@@ -34,18 +34,20 @@ CREATE TABLE IF NOT EXISTS undangan (
 CREATE UNIQUE INDEX IF NOT EXISTS undangan_akses_token_unique
   ON undangan (LOWER(akses_token));
 
--- 1b. Akun admin (login email + password). Password disimpan sebagai hash
--- scrypt, dibuat lewat `npm run create-admin`. Tidak ada kredensial di kode.
-CREATE TABLE IF NOT EXISTS admin_users (
+-- 1b. Akun pengguna (admin & tenant). Password disimpan sebagai hash scrypt,
+-- dibuat lewat `npm run create-admin`. Tidak ada kredensial di kode.
+CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   email VARCHAR(255) UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'tenant', -- 'admin' | 'tenant'
+  name VARCHAR(255),
   session_version INTEGER NOT NULL DEFAULT 1,
   created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS admin_users_email_lower_unique
-  ON admin_users (LOWER(email));
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_unique
+  ON users (LOWER(email));
 
 -- Berkas foto dan musik dari panel admin. Disimpan di database agar tidak
 -- hilang setelah redeploy atau restart server.

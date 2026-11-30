@@ -36,7 +36,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   // database. Menaikkan session_version langsung membatalkan cookie lama.
   try {
     const result = await pool.query<{ session_version: number | null }>(
-      "SELECT session_version FROM admin_users WHERE LOWER(email) = LOWER($1) LIMIT 1",
+      "SELECT session_version FROM users WHERE LOWER(email) = LOWER($1) AND role = 'admin' LIMIT 1",
       [payload.sub]
     );
     const row = result.rows[0];
@@ -149,12 +149,14 @@ export async function authenticateAdmin(
 > {
   try {
     const result = await pool.query<AdminRow>(
-      "SELECT id, email, password_hash, session_version FROM admin_users WHERE LOWER(email) = LOWER($1) LIMIT 1",
+      "SELECT id, email, password_hash, session_version FROM users WHERE LOWER(email) = LOWER($1) AND role = 'admin' LIMIT 1",
       [email.trim()]
     );
 
     if (result.rows.length === 0) {
-      const count = await pool.query<{ total: string }>("SELECT COUNT(*)::text AS total FROM admin_users");
+      const count = await pool.query<{ total: string }>(
+        "SELECT COUNT(*)::text AS total FROM users WHERE role = 'admin'"
+      );
       return { ok: false, reason: count.rows[0]?.total === "0" ? "not_ready" : "invalid" };
     }
 
@@ -185,7 +187,7 @@ export async function changeAdminPassword(
 > {
   try {
     const result = await pool.query<AdminRow>(
-      "SELECT id, email, password_hash, session_version FROM admin_users WHERE LOWER(email) = LOWER($1) LIMIT 1",
+      "SELECT id, email, password_hash, session_version FROM users WHERE LOWER(email) = LOWER($1) AND role = 'admin' LIMIT 1",
       [email]
     );
     const admin = result.rows[0];
@@ -199,9 +201,9 @@ export async function changeAdminPassword(
     }
 
     const updated = await pool.query<{ session_version: number }>(
-      `UPDATE admin_users
+      `UPDATE users
        SET password_hash = $1, session_version = session_version + 1
-       WHERE id = $2 AND session_version = $3
+       WHERE id = $2 AND role = 'admin' AND session_version = $3
        RETURNING session_version`,
       [hashPassword(newPassword), admin.id, sessionVersion]
     );
@@ -225,10 +227,10 @@ export async function rotateAdminSessionVersion(
 > {
   try {
     const result = await pool.query<{ session_version: number }>(
-      `UPDATE admin_users
-       SET session_version = session_version + 1
-       WHERE LOWER(email) = LOWER($1) AND session_version = $2
-       RETURNING session_version`,
+      `UPDATE users
+        SET session_version = session_version + 1
+        WHERE LOWER(email) = LOWER($1) AND role = 'admin' AND session_version = $2
+        RETURNING session_version`,
       [email, sessionVersion]
     );
     if (!result.rows[0]) return { ok: false, reason: "session_changed" };
