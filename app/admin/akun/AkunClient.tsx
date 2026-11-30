@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faChevronLeft, faCircleCheck, faCircleExclamation } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -122,19 +124,7 @@ export default function AkunClient({ email }: { email: string }) {
           prefetch={false}
           className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-slate-500 transition hover:bg-white hover:text-slate-900"
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
+          <FontAwesomeIcon icon={faChevronLeft} size="sm" aria-hidden="true" />
           Kembali ke editor
         </Link>
 
@@ -161,7 +151,10 @@ export default function AkunClient({ email }: { email: string }) {
             }`}
           >
             <span className="mt-px" aria-hidden="true">
-              {message.type === "success" ? "✓" : "!"}
+              <FontAwesomeIcon
+                icon={message.type === "success" ? faCircleCheck : faCircleExclamation}
+                size="sm"
+              />
             </span>
             <span className="leading-relaxed">{message.text}</span>
           </div>

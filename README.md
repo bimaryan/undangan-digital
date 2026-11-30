@@ -45,9 +45,10 @@ psql "$DATABASE_URL" -f migrations/003_admin_session.sql
 
 Migrasi `001` menambahkan tabel auth lama, kolom `undangan.token_version`, indeks
 unik token, dan indeks relasi tamu/RSVP. Migrasi `002` membuat tabel `users`
-(admin & tenant), memindahkan akun `admin_users`, dan menambahkan kolom
-`undangan.user_id` sebagai pemilik undangan. Migrasi `003` menambahkan
-`session_version` pada `users` dan `admin_users` untuk membatalkan sesi admin lama.
+(admin & tenant), memindahkan akun dari tabel `admin_users` legacy, dan
+menambahkan kolom `undangan.user_id` sebagai pemilik undangan. Migrasi `003`
+menambahkan `session_version` pada `users` untuk membatalkan sesi admin lama.
+Migrasi `004` menghapus tabel `admin_users` (akun kini hanya ada di `users`).
 
 ### 2. Buat akun admin
 

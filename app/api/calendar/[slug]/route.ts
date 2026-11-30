@@ -21,12 +21,16 @@ export async function GET(
     console.error("DB error in calendar route:", err);
   }
 
-  const namaAnak = data?.nama_anak || "Zayyan Arkana Alfarizqi";
-  const labelAcara = data?.data_json?.label_acara || "Khitanan :";
+  const namaAnak = data?.nama_anak;
+  const jenisAcara = data?.data_json?.jenis_acara;
+  const labelAcara =
+    data?.data_json?.label_acara ||
+    (typeof jenisAcara === "string" && jenisAcara.trim()
+      ? `${jenisAcara.trim()} :`
+      : "Undangan :");
   const lokasi =
-    data?.lokasi ||
-    "Desa Rambatan Kulon (Bangkir) Rt. 07 Rw. 01 blok Kangkung Kec. Lohbener Kab. Indramayu";
-  const mapsUrl = data?.maps_url || "";
+    data?.lokasi;
+  const mapsUrl = data?.maps_url;
 
   let dateObj = new Date("2026-11-18T08:00:00+07:00");
   if (data?.tanggal) {
@@ -97,8 +101,6 @@ export async function GET(
     status: 200,
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      // iOS Safari: inline → sistem langsung tawarkan "Add to Calendar" sheet
-      // Android/Desktop: attachment → browser download file .ics, lalu buka manual
       "Content-Disposition": iosSafari
         ? `inline; filename="undangan-${slug}.ics"`
         : `attachment; filename="undangan-${slug}.ics"`,

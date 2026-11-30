@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { getUndanganBySlug } from "@/lib/undangan";
-import UndanganClient from "@/components/undangan/UndanganClient";
+import { getUndanganBySlug, getTamuByUndangan, getRsvpByUndangan } from "@/lib/undangan";
+import UndanganTemplate from "@/components/undangan/UndanganTemplate";
 
 export async function generateMetadata({
   params,
@@ -18,7 +18,15 @@ export async function generateMetadata({
   } catch {}
 
   const namaAnak = data?.nama_anak || "Zayyan Arkana Alfarizqi";
-  const label = (data?.data_json?.label_acara || "Khitanan :").replace(/:/g, "").trim();
+  const jenisAcara = data?.data_json?.jenis_acara;
+  const label = (
+    data?.data_json?.label_acara ||
+    (typeof jenisAcara === "string" && jenisAcara.trim()
+      ? `${jenisAcara.trim()} :`
+      : "Undangan :")
+  )
+    .replace(/:/g, "")
+    .trim();
   const title = to
     ? `Undangan ${label} ${namaAnak} - Kepada Yth. ${to}`
     : `Undangan ${label} ${namaAnak}`;
@@ -80,7 +88,18 @@ async function Loader({
     );
   }
 
-  return <UndanganClient data={data} guest={to || "[Nama Tamu]"} />;
+  let tamu: Awaited<ReturnType<typeof getTamuByUndangan>> = [];
+  let rsvp: Awaited<ReturnType<typeof getRsvpByUndangan>> = [];
+  if (data?.id) {
+    try {
+      [tamu, rsvp] = await Promise.all([
+        getTamuByUndangan(Number(data.id)),
+        getRsvpByUndangan(Number(data.id)),
+      ]);
+    } catch {}
+  }
+
+  return <UndanganTemplate data={data} guest={to || ""} tamu={tamu} rsvp={rsvp} />;
 }
 
 export default function Page({

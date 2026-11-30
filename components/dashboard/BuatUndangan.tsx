@@ -31,7 +31,7 @@ const EMPTY_FORM: BuatForm = {
   nama_acara: "",
 };
 
-const MARRIAGE_TYPES = ["Pernikahan", "Perkahwinan", "Qabul"];
+const MARRIAGE_TYPES = ["Pernikahan"];
 
 function buildSlug(values: string[]): string {
   return (
@@ -44,6 +44,30 @@ function buildSlug(values: string[]): string {
       .replace(/^-+|-+$/g, "")
       .slice(0, 60) || "acara"
   );
+}
+
+function formatTanggalPanjang(iso: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function formatHari(iso: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("id-ID", {
+    weekday: "long",
+  });
+}
+
+function formatJam(jam: string): string {
+  const value = jam.trim();
+  if (!value) return "";
+  return `Pkl. ${value.slice(0, 5)} Wib s/d Selesai`;
 }
 
 export default function BuatUndangan() {
@@ -131,10 +155,22 @@ export default function BuatUndangan() {
           jam: form.jam || "08:00:00",
           lokasi: form.lokasi.trim(),
           data_json: {
-            ...(jenisAcara ? { jenis_acara: jenisAcara } : {}),
+            judul_sampul: "UNDANGAN",
+            ...(jenisAcara
+              ? { jenis_acara: jenisAcara, label_acara: `${jenisAcara} :` }
+              : {}),
             ...(form.agama.trim() ? { agama: form.agama.trim() } : {}),
             ...(form.nama_acara.trim() ? { nama_acara: form.nama_acara.trim() } : {}),
-            ...(form.tanggal ? { tanggal_acara: form.tanggal, tanggal_sampul: form.tanggal } : {}),
+            ...(form.tanggal
+              ? {
+                  tanggal_sampul: form.tanggal,
+                  tanggal_acara: formatTanggalPanjang(form.tanggal),
+                  hari_acara: formatHari(form.tanggal),
+                }
+              : {}),
+            ...(formatJam(form.jam) ? { jam_acara: formatJam(form.jam) } : {}),
+            ...(form.lokasi.trim() ? { tempat_singkat: form.lokasi.trim().split("\n")[0] } : {}),
+            sekeluarga: "Sekeluarga",
             no_wa_penerima: noWaPenerima
               .split(/[\n,]+/)
               .map((value) => value.trim())

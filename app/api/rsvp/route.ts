@@ -13,8 +13,8 @@ export async function POST(req: NextRequest) {
   const rsvp = await simpanRsvp(
     undangan.id,
     body.nama,
-    body.hadir || "Hadir",
-    body.ucapan || "",
+    body.hadir,
+    body.ucapan,
     body.tamuId ? Number(body.tamuId) : null
   );
   return NextResponse.json(rsvp);

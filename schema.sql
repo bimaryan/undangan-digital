@@ -57,18 +57,6 @@ BEGIN
   END IF;
 END $$;
 
--- Kompatibilitas mundur dengan admin_users
-CREATE TABLE IF NOT EXISTS admin_users (
-  id SERIAL PRIMARY KEY,
-  email VARCHAR(255) UNIQUE NOT NULL,
-  password_hash TEXT NOT NULL,
-  session_version INTEGER NOT NULL DEFAULT 1,
-  created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
-);
-
-CREATE UNIQUE INDEX IF NOT EXISTS admin_users_email_lower_unique
-  ON admin_users (LOWER(email));
-
 -- Berkas foto dan musik dari panel admin. Disimpan di database agar tidak
 -- hilang setelah redeploy atau restart server.
 CREATE TABLE IF NOT EXISTS uploaded_media (

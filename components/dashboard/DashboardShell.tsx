@@ -12,8 +12,21 @@ import React, {
 } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import {
+  faTableCellsLarge,
+  faCalendarDays,
+  faUsers,
+  faBars,
+  faArrowUpRightFromSquare,
+  faArrowRightFromBracket,
+  faAnglesLeft,
+  faXmark,
+  faPlus,
+  faList,
+} from "@fortawesome/free-solid-svg-icons";
 import type { Undangan } from "@/types";
-import { EDITOR_SECTIONS, EDITOR_SECTION_META } from "@/lib/dashboard-sections";
 
 /* ──────────────────────────────────────────────────────────────
  * Navbar + Sidebar dalam SATU file.
@@ -50,93 +63,21 @@ export function useDashboard() {
   return context;
 }
 
-type NavIconName =
-  | "grid"
-  | "key"
-  | "image"
-  | "calendar"
-  | "users"
-  | "card"
-  | "music";
-
-const SECTION_ICONS: Record<(typeof EDITOR_SECTIONS)[number], NavIconName> = {
-  identitas: "key",
-  media: "image",
-  acara: "calendar",
-  keluarga: "users",
-  amplop: "card",
-  musik: "music",
-};
+type NavIconName = "grid" | "list" | "users";
 
 function NavIcon({ name, className = "size-4" }: { name: NavIconName; className?: string }) {
-  const paths: Record<NavIconName, React.ReactNode> = {
-    grid: (
-      <>
-        <rect x="3" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="14" width="7" height="7" rx="1" />
-        <rect x="3" y="14" width="7" height="7" rx="1" />
-      </>
-    ),
-    key: (
-      <>
-        <circle cx="7.5" cy="16.5" r="4.5" />
-        <path d="m10.5 13.5 8-8" />
-        <path d="m18 2 2 2" />
-        <path d="m15 5 2 2" />
-      </>
-    ),
-    image: (
-      <>
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-        <circle cx="8.5" cy="8.5" r="1.5" />
-        <polyline points="21 15 16 10 5 21" />
-      </>
-    ),
-    calendar: (
-      <>
-        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-        <line x1="16" y1="2" x2="16" y2="6" />
-        <line x1="8" y1="2" x2="8" y2="6" />
-        <line x1="3" y1="10" x2="21" y2="10" />
-      </>
-    ),
-    users: (
-      <>
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      </>
-    ),
-    card: (
-      <>
-        <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
-        <line x1="1" y1="10" x2="23" y2="10" />
-      </>
-    ),
-    music: (
-      <>
-        <path d="M9 18V5l12-2v13" />
-        <circle cx="6" cy="18" r="3" />
-        <circle cx="18" cy="16" r="3" />
-      </>
-    ),
+  const icons: Record<NavIconName, IconDefinition> = {
+    grid: faTableCellsLarge,
+    list: faList,
+    users: faUsers,
   };
 
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <FontAwesomeIcon
+      icon={icons[name]}
       className={className}
       aria-hidden="true"
-    >
-      {paths[name]}
-    </svg>
+    />
   );
 }
 
@@ -285,15 +226,8 @@ function ShellInner({
         label: "Menu Utama",
         items: [
           { href: "/dashboard", label: "Dashboard", icon: "grid" as NavIconName },
+          { href: "/dashboard/undangan", label: "Daftar Undangan", icon: "list" as NavIconName },
         ],
-      },
-      {
-        label: "Editor Undangan",
-        items: EDITOR_SECTIONS.map((id) => ({
-          href: `/dashboard/${id}`,
-          label: EDITOR_SECTION_META[id].label,
-          icon: SECTION_ICONS[id],
-        })),
       },
       {
         label: "Tamu",
@@ -304,8 +238,6 @@ function ShellInner({
     ],
     []
   );
-
-  const greeting = user.name || user.email.split("@")[0];
 
   return (
     <DashboardContext.Provider value={contextValue}>
@@ -319,11 +251,7 @@ function ShellInner({
               className="inline-flex size-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-2xs transition hover:bg-slate-50 lg:hidden"
               aria-label="Buka menu navigasi"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5">
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
+              <FontAwesomeIcon icon={faBars} className="size-5" aria-hidden="true" />
             </button>
 
             {/* Brand */}
@@ -332,20 +260,14 @@ function ShellInner({
               onClick={() => setMobileOpen(false)}
               className="flex min-w-0 items-center gap-3"
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-slate-950 to-slate-800 text-sm font-black text-white shadow-xs ring-1 ring-white/10">
-                I
-              </span>
               <span className="min-w-0">
                 <span className="flex items-center gap-2">
                   <span className="truncate text-sm font-extrabold tracking-tight text-slate-900">
                     InovaInvite
                   </span>
                   <span className="hidden rounded-full border border-sky-200/70 bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700 sm:inline">
-                    Client Portal
+                    Portal
                   </span>
-                </span>
-                <span className="hidden truncate text-xs text-slate-500 md:block">
-                  Halo, <span className="font-semibold text-slate-700">{greeting}</span>
                 </span>
               </span>
             </Link>
@@ -377,11 +299,7 @@ function ShellInner({
                   className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition hover:bg-slate-50 sm:inline-flex"
                 >
                   <span>Buka Undangan</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-3.5 text-slate-400">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <polyline points="15 3 21 3 21 9" />
-                    <line x1="10" y1="14" x2="21" y2="3" />
-                  </svg>
+                  <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="size-3.5 text-slate-400" aria-hidden="true" />
                 </a>
               )}
 
@@ -391,11 +309,7 @@ function ShellInner({
                 disabled={loggingOut}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 shadow-2xs transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-3.5">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                  <polyline points="16 17 21 12 16 7" />
-                  <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
+                <FontAwesomeIcon icon={faArrowRightFromBracket} className="size-3.5" aria-hidden="true" />
                 <span>{loggingOut ? "Keluar…" : "Keluar"}</span>
               </button>
             </div>
@@ -419,6 +333,16 @@ function ShellInner({
           } ${collapsed ? "lg:w-20" : "lg:w-64"}`}
           aria-label="Navigasi dashboard"
         >
+          <div className={`px-3 pt-3 ${collapsed ? "lg:flex lg:justify-center" : ""}`}>
+            <Link
+              href="/dashboard/buat"
+              onClick={() => setMobileOpen(false)}
+              className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2.5 text-[12.5px] font-bold text-white shadow-xs transition hover:bg-emerald-700"
+            >
+              <FontAwesomeIcon icon={faPlus} className="size-4" aria-hidden="true" />
+              <span className={collapsed ? "lg:hidden" : ""}>Buat Undangan</span>
+            </Link>
+          </div>
           <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
             {navGroups.map((group) => (
               <div key={group.label} className="mb-4 last:mb-0">
@@ -488,10 +412,7 @@ function ShellInner({
               className="inline-flex size-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-200/60 hover:text-slate-700 lg:hidden"
               aria-label="Tutup menu"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-4">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
+              <FontAwesomeIcon icon={faXmark} className="size-4" aria-hidden="true" />
             </button>
 
             <button
@@ -501,16 +422,11 @@ function ShellInner({
               aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
               title={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
+              <FontAwesomeIcon
+                icon={faAnglesLeft}
                 className={`size-4 transition-transform duration-200 ${collapsed ? "rotate-180" : ""}`}
-              >
-                <polyline points="11 17 6 12 11 7" />
-                <polyline points="18 17 13 12 18 7" />
-              </svg>
+                aria-hidden="true"
+              />
             </button>
           </div>
         </aside>
@@ -538,12 +454,7 @@ function NoInvitation({ email }: { email: string }) {
   return (
     <div className="mt-12 flex flex-col items-center justify-center rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xs sm:p-12">
       <div className="flex size-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-7">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-          <line x1="16" y1="2" x2="16" y2="6" />
-          <line x1="8" y1="2" x2="8" y2="6" />
-          <line x1="3" y1="10" x2="21" y2="10" />
-        </svg>
+        <FontAwesomeIcon icon={faCalendarDays} className="size-7" aria-hidden="true" />
       </div>
       <h2 className="mt-4 text-xl font-black text-slate-900">Belum Ada Undangan Ditugaskan</h2>
       <p className="mt-1 text-xs text-slate-400">

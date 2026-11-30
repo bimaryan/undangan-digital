@@ -2,6 +2,15 @@
 
 import React, { FormEvent, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faImage,
+  faEnvelopeOpenText,
+  faChevronRight,
+  faXmark,
+  faCheck,
+} from "@fortawesome/free-solid-svg-icons";
+import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import type { Rekening as Account, FloraVariant, UndanganData } from "@/types";
 
 const defaultAccounts: Account[] = [
@@ -180,19 +189,13 @@ function FallingPetals() {
 
 function PictureIcon({ size = 34 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <g
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <circle cx="9" cy="10" r="2" />
-        <path d="M21 16l-5-5-9 9" />
-      </g>
-    </svg>
+    <FontAwesomeIcon
+      icon={faImage}
+      size={size === 24 ? "xl" : "2x"}
+      style={{ width: size, height: size }}
+      className="text-current"
+      aria-hidden="true"
+    />
   );
 }
 
@@ -367,8 +370,13 @@ export default function UndanganClient({
   const noWaPhone = noWaList.length > 0 ? noWaList[0].trim() : "628976632321";
 
   // Variabel teks yang terintegrasi penuh
+  const tanggalIso = /^\d{4}-\d{2}-\d{2}/.test(String(data?.tanggal || ""))
+    ? String(data?.tanggal).slice(0, 10)
+    : "";
+  const jenisAcara =
+    typeof dj.jenis_acara === "string" ? dj.jenis_acara.trim() : "";
   const judulSampul = dj.judul_sampul || "UNDANGAN";
-  const rawTanggalSampul = dj.tanggal_sampul || "";
+  const rawTanggalSampul = dj.tanggal_sampul || tanggalIso;
   const formatTanggalSampul = (iso: string) => {
     const [isoYear, isoMonth, isoDay] = iso.split("-").map(Number);
     return new Date(isoYear, isoMonth - 1, isoDay).toLocaleDateString("id-ID", {
@@ -378,15 +386,36 @@ export default function UndanganClient({
       year: "numeric",
     });
   };
+  const formatTanggalAcara = (iso: string) => {
+    const [isoYear, isoMonth, isoDay] = iso.split("-").map(Number);
+    return new Date(isoYear, isoMonth - 1, isoDay).toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  };
+  const formatHariAcara = (iso: string) => {
+    const [isoYear, isoMonth, isoDay] = iso.split("-").map(Number);
+    return new Date(isoYear, isoMonth - 1, isoDay).toLocaleDateString("id-ID", {
+      weekday: "long",
+    });
+  };
   const tanggalSampul = /^\d{4}-\d{2}-\d{2}$/.test(rawTanggalSampul)
     ? formatTanggalSampul(rawTanggalSampul)
-    : rawTanggalSampul || "Rabu, 18 November 2026";
+    : rawTanggalSampul || (tanggalIso ? formatTanggalSampul(tanggalIso) : "");
   const namaAnak = data?.nama_anak || "Zayyan Arkana Alfarizqi";
-  const labelAcara = dj.label_acara || "Khitanan :";
+  const labelAcara =
+    dj.label_acara || (jenisAcara ? `${jenisAcara} :` : "Undangan :");
   const hiburan = data?.hiburan || "Seni Reog Vikar Group";
-  const tempatSingkat = dj.tempat_singkat || "Rambatan Kulon, November 2026";
-  const hariAcara = dj.hari_acara || "Rabu malam Kamis";
-  const tanggalAcara = dj.tanggal_acara || "18 – 19 November 2026";
+  const tempatSingkat =
+    dj.tempat_singkat ||
+    (typeof data?.lokasi === "string" ? data.lokasi.split("\n")[0] : "");
+  const hariAcara =
+    dj.hari_acara || (tanggalIso ? formatHariAcara(tanggalIso) : "Rabu malam Kamis");
+  const rawTanggalAcara = dj.tanggal_acara || tanggalIso;
+  const tanggalAcara = /^\d{4}-\d{2}-\d{2}$/.test(rawTanggalAcara)
+    ? formatTanggalAcara(rawTanggalAcara)
+    : rawTanggalAcara || "18 – 19 November 2026";
   const jamAcara =
     dj.jam_acara ||
     (data?.jam ? `Pkl. ${String(data.jam).slice(0, 5)} Wib s/d Selesai` : "Pkl. 08.00 Wib s/d Selesai");
@@ -396,8 +425,7 @@ export default function UndanganClient({
   const mapsUrl = data?.maps_url || "";
   const sekeluarga = dj.sekeluarga || "Sekeluarga";
   const alamatKeluarga =
-    dj.alamat_keluarga ||
-    "Desa Rambatan Kulon (Bangkir) Rt. 07 Rw. 01\nblok Kangkung Kec. Lohbener\nKab. Indramayu";
+    dj.alamat_keluarga || (typeof data?.lokasi === "string" ? data.lokasi : "");
   const ayat =
     data?.ayat ||
     "Dizana zakaria memohon kepada Tuhannya ia berkata : Ya Tuhanku anugerahkanlah aku seorang anak yang baik dari sisimu, sesungguhnya engkau maha mendengar do'a";
@@ -578,7 +606,7 @@ export default function UndanganClient({
     if (Array.isArray(list) && list.length > 0) {
       return list as string[];
     }
-    return defaultTurutMengundang;
+    return data ? [] : defaultTurutMengundang;
   }, [data]);
 
   const orangBerbahagiaList = useMemo(() => {
@@ -596,7 +624,7 @@ export default function UndanganClient({
     if (data?.nama_orang_tua) {
       return [{ nama: data.nama_orang_tua, keterangan: "" }];
     }
-    return defaultOrangBerbahagia;
+    return data ? [] : defaultOrangBerbahagia;
   }, [data]);
 
   return (
@@ -814,7 +842,7 @@ export default function UndanganClient({
                 className="btn"
                 onClick={() => goToSection(3)}
               >
-                Selanjutnya →
+                Selanjutnya <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -907,20 +935,12 @@ export default function UndanganClient({
           <section id="amplop">
             <div className="wrap">
               <div className="ico">
-                <svg
-                  width="28"
-                  height="28"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#fff"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                <FontAwesomeIcon
+                  icon={faEnvelopeOpenText}
+                  size="lg"
+                  className="text-white"
                   aria-hidden="true"
-                >
-                  <rect x="3" y="5" width="18" height="14" rx="2" />
-                  <path d="M3 7l9 6 9-6" />
-                </svg>
+                />
               </div>
               <h2 className="gift-title">Amplop Digital</h2>
               <div className="gift-rule" />
@@ -989,15 +1009,7 @@ export default function UndanganClient({
                     rel="noopener noreferrer"
                     className="btn btn-wa-confirm"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="20"
-                      height="20"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm.01 1.67c4.54 0 8.24 3.7 8.24 8.24 0 2.2-.86 4.28-2.42 5.84a8.19 8.19 0 01-5.82 2.41c-1.45 0-2.88-.38-4.14-1.11l-.3-.17-3.12.82.83-3.04-.2-.31a8.19 8.19 0 01-1.26-4.44c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.64c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.14.17-.25.25-.41.08-.17.04-.32-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.61c.13.17 1.78 2.71 4.31 3.8.6.26 1.07.41 1.44.53.61.19 1.16.17 1.6.1.49-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.07-.1-.23-.17-.48-.29z" />
-                    </svg>
+                    <FontAwesomeIcon icon={faWhatsapp} size="lg" aria-hidden="true" />
                     <span>Konfirmasi Bukti Transfer</span>
                   </a>
                 </div>
@@ -1031,7 +1043,7 @@ export default function UndanganClient({
                 onClick={() => setShowCalendarModal(false)}
                 aria-label="Tutup"
               >
-                ✕
+                <FontAwesomeIcon icon={faXmark} size="lg" aria-hidden="true" />
               </button>
             </div>
             <p className="calendar-modal-desc">
@@ -1051,7 +1063,12 @@ export default function UndanganClient({
                 <div style={{ flex: 1 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" }}>
                     <strong>Google Calendar</strong>
-                    {!isIos && <span className="cal-badge">{isAndroid ? "Direkomendasikan ✓" : "Direkomendasikan"}</span>}
+                    {!isIos && (
+                      <span className="cal-badge">
+                        {isAndroid && <FontAwesomeIcon icon={faCheck} className="mr-1 size-2.5 inline" aria-hidden="true" />}
+                        {isAndroid ? "Direkomendasikan" : "Direkomendasikan"}
+                      </span>
+                    )}
                   </div>
                   <small>{isAndroid ? "Ketuk untuk buka langsung di Google Calendar" : "Cocok untuk HP Android & Laptop/PC"}</small>
                 </div>
@@ -1068,7 +1085,12 @@ export default function UndanganClient({
                 <div style={{ flex: 1 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" }}>
                     <strong>{isIos ? "Apple Calendar (iPhone/iPad)" : "Apple / Outlook Calendar"}</strong>
-                    {isIos && <span className="cal-badge">Direkomendasikan ✓</span>}
+                    {isIos && (
+                      <span className="cal-badge">
+                        <FontAwesomeIcon icon={faCheck} className="mr-1 size-2.5 inline" aria-hidden="true" />
+                        Direkomendasikan
+                      </span>
+                    )}
                   </div>
                   <small>
                     {isIos

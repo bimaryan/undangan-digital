@@ -110,17 +110,7 @@ export async function emailExists(email: string): Promise<boolean> {
     "SELECT 1 FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1",
     [normalized]
   );
-  if (res.rows.length > 0) return true;
-
-  try {
-    const legacy = await pool.query(
-      "SELECT 1 FROM admin_users WHERE LOWER(email) = LOWER($1) LIMIT 1",
-      [normalized]
-    );
-    return legacy.rows.length > 0;
-  } catch {
-    return false;
-  }
+  return res.rows.length > 0;
 }
 
 export async function deleteTenantUser(id: number) {
@@ -145,6 +135,31 @@ export async function assignUndanganTenantBySlug(slug: string, userId: number | 
   const res = await pool.query(
     "UPDATE undangan SET user_id = $1 WHERE slug = $2 RETURNING *",
     [userId, slug]
+  );
+  return res.rows[0];
+}
+
+export async function setUndanganDesign(
+  undanganId: number,
+  theme: string,
+  design: Record<string, unknown>
+) {
+  const res = await pool.query(
+    `UPDATE undangan
+     SET data_json = jsonb_set(
+       jsonb_set(
+         COALESCE(data_json, '{}'::jsonb),
+         '{theme}',
+         to_jsonb($1::text),
+         true
+       ),
+       '{design}',
+       to_jsonb($2::jsonb),
+       true
+     )
+     WHERE id = $3
+     RETURNING *`,
+    [theme, JSON.stringify(design), undanganId]
   );
   return res.rows[0];
 }
@@ -196,7 +211,11 @@ export async function updateUndanganLengkap(id: number, body: Record<string, unk
     ...previousDataJson,
     judul_sampul: body.judul_sampul || "UNDANGAN",
     tanggal_sampul: body.tanggal_sampul || "Rabu, 18 November 2026",
-    label_acara: body.label_acara || "Khitanan :",
+    label_acara:
+      body.label_acara ||
+      (typeof previousDataJson.jenis_acara === "string" && previousDataJson.jenis_acara.trim()
+        ? `${previousDataJson.jenis_acara.trim()} :`
+        : "Undangan :"),
     tempat_singkat: body.tempat_singkat || "Rambatan Kulon, November 2026",
     hari_acara: body.hari_acara || "Rabu malam Kamis",
     tanggal_acara: body.tanggal_acara || "18 – 19 November 2026",

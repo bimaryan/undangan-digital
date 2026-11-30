@@ -2,166 +2,99 @@
 
 import React, { useEffect, useState, useMemo, Suspense } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faCheck,
+  faCircleCheck,
+  faCircleXmark,
+  faClock,
+  faCopy,
+  faLink,
+  faArrowUpRightFromSquare,
+  faMagnifyingGlass,
+  faUsers,
+  faUserPlus,
+  faCommentDots,
+  faPenToSquare,
+  faTrash,
+  faRotateRight,
+  faShieldHalved,
+  faWandMagicSparkles,
+} from "@fortawesome/free-solid-svg-icons";
+import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import type { UndanganKelola as Undangan, Tamu, Rsvp } from "@/types";
 
 // ==========================================
-// SVG ICONS (PROFESSIONAL & CLEAN)
+// ICONS (Font Awesome)
 // ==========================================
-function IconWhatsApp({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm.01 1.67c4.54 0 8.24 3.7 8.24 8.24 0 2.2-.86 4.28-2.42 5.84a8.19 8.19 0 01-5.82 2.41c-1.45 0-2.88-.38-4.14-1.11l-.3-.17-3.12.82.83-3.04-.2-.31a8.19 8.19 0 01-1.26-4.44c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.64c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.14.17-.25.25-.41.08-.17.04-.32-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.61c.13.17 1.78 2.71 4.31 3.8.6.26 1.07.41 1.44.53.61.19 1.16.17 1.6.1.49-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.07-.1-.23-.17-.48-.29z" />
-    </svg>
-  );
+type IconProps = { className?: string };
+
+function IconWhatsApp({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faWhatsapp} className={className} aria-hidden="true" />;
 }
 
-function IconCheck({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
-  );
+function IconCheck({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faCheck} className={className} aria-hidden="true" />;
 }
 
-function IconCheckCircle({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-      <polyline points="22 4 12 14.01 9 11.01" />
-    </svg>
-  );
+function IconCheckCircle({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faCircleCheck} className={className} aria-hidden="true" />;
 }
 
-function IconXCircle({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <circle cx="12" cy="12" r="10" />
-      <line x1="15" y1="9" x2="9" y2="15" />
-      <line x1="9" y1="9" x2="15" y2="15" />
-    </svg>
-  );
+function IconXCircle({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faCircleXmark} className={className} aria-hidden="true" />;
 }
 
-function IconClock({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
-  );
+function IconClock({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faClock} className={className} aria-hidden="true" />;
 }
 
-function IconCopy({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-    </svg>
-  );
+function IconCopy({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faCopy} className={className} aria-hidden="true" />;
 }
 
-function IconLink({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-    </svg>
-  );
+function IconLink({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faLink} className={className} aria-hidden="true" />;
 }
 
-function IconExternalLink({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-      <polyline points="15 3 21 3 21 9" />
-      <line x1="10" y1="14" x2="21" y2="3" />
-    </svg>
-  );
+function IconExternalLink({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faArrowUpRightFromSquare} className={className} aria-hidden="true" />;
 }
 
-function IconSearch({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <circle cx="11" cy="11" r="8" />
-      <line x1="21" y1="21" x2="16.65" y2="16.65" />
-    </svg>
-  );
+function IconSearch({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faMagnifyingGlass} className={className} aria-hidden="true" />;
 }
 
-function IconUsers({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    </svg>
-  );
+function IconUsers({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faUsers} className={className} aria-hidden="true" />;
 }
 
-function IconUserPlus({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-      <circle cx="8.5" cy="7" r="4" />
-      <line x1="20" y1="8" x2="20" y2="14" />
-      <line x1="23" y1="11" x2="17" y2="11" />
-    </svg>
-  );
+function IconUserPlus({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faUserPlus} className={className} aria-hidden="true" />;
 }
 
-function IconMessageSquare({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-    </svg>
-  );
+function IconMessageSquare({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faCommentDots} className={className} aria-hidden="true" />;
 }
 
-function IconEdit({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-    </svg>
-  );
+function IconEdit({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faPenToSquare} className={className} aria-hidden="true" />;
 }
 
-function IconTrash({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <polyline points="3 6 5 6 21 6" />
-      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-    </svg>
-  );
+function IconTrash({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faTrash} className={className} aria-hidden="true" />;
 }
 
-function IconRefresh({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <polyline points="23 4 23 10 17 10" />
-      <polyline points="1 20 1 14 7 14" />
-      <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
-    </svg>
-  );
+function IconRefresh({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faRotateRight} className={className} aria-hidden="true" />;
 }
 
-function IconShieldLock({ className = "w-6 h-6" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      <circle cx="12" cy="11" r="2" />
-      <path d="M12 13v3" />
-    </svg>
-  );
+function IconShieldLock({ className = "w-6 h-6" }: IconProps) {
+  return <FontAwesomeIcon icon={faShieldHalved} className={className} aria-hidden="true" />;
 }
 
-function IconSparkles({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-    </svg>
-  );
+function IconSparkles({ className = "w-4 h-4" }: IconProps) {
+  return <FontAwesomeIcon icon={faWandMagicSparkles} className={className} aria-hidden="true" />;
 }
 
 export type KelolaProps = {
@@ -415,7 +348,13 @@ function KelolaContent({
   const getWaMessage = (tamuNama: string, tamuId?: number) => {
     const link = getGuestLink(tamuNama, tamuId);
     const namaAnak = undangan?.nama_anak || "Zayyan Arkana Alfarizqi";
-    const labelAcara = (undangan?.data_json?.label_acara || "Khitanan :")
+    const jenisAcara = undangan?.data_json?.jenis_acara;
+    const labelAcara = (
+      undangan?.data_json?.label_acara ||
+      (typeof jenisAcara === "string" && jenisAcara.trim()
+        ? `${jenisAcara.trim()} :`
+        : "Undangan :")
+    )
       .replace(/:/g, "")
       .trim();
     const hariTgl = undangan?.data_json?.tanggal_acara || "18 – 19 November 2026";

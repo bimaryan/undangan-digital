@@ -31,6 +31,13 @@ export type UndanganDataJson = {
   musik_end?: string;
   musik_disabled?: boolean;
   no_wa_penerima?: string[];
+  theme?: string;
+  design?: {
+    layout?: string;
+    font?: string;
+    align?: string;
+    petals?: boolean;
+  };
 };
 
 export type Undangan = {
@@ -89,6 +96,8 @@ export type UndanganKelola = {
     label_acara?: string;
     tanggal_acara?: string;
     jam_acara?: string;
+    jenis_acara?: string;
+    nama_acara?: string;
     sekeluarga?: string;
     alamat_keluarga?: string;
   };
@@ -128,6 +137,13 @@ export type UndanganData = {
     musik_judul?: string;
     musik_start?: string;
     musik_end?: string;
+    theme?: string;
+    design?: {
+      layout?: string;
+      font?: string;
+      align?: string;
+      petals?: boolean;
+    };
   };
 };
 

@@ -11,7 +11,10 @@ import {
   getRsvpByUndangan,
   hapusRsvp,
   updateUndanganLengkap,
+  setUndanganDesign,
 } from "@/lib/undangan";
+import { isInvitationThemeId } from "@/lib/invitation-themes";
+import { normalizeDesign } from "@/lib/invitation-design";
 import { getLatestUploadedAudioForUndangan } from "@/lib/media";
 import { getHostAccess } from "@/lib/auth";
 import { isSameOrigin } from "@/lib/session";
@@ -191,6 +194,14 @@ export async function PUT(
 
     if (auth.access === "tenant") {
       delete body.user_id;
+    }
+
+    if (body.themeOnly === true) {
+      const theme = isInvitationThemeId(body.theme) ? body.theme : "classic";
+      const design = normalizeDesign(body.design);
+      const updated = await setUndanganDesign(undanganId, theme, design);
+      revalidatePath(`/u/${slug}`);
+      return NextResponse.json({ ok: true, undangan: updated });
     }
 
     const required = ["nama_anak", "tanggal", "jam", "lokasi"] as const;

@@ -134,16 +134,6 @@ async function main() {
       [email, hash]
     );
 
-    // Kompatibilitas mundur dengan tabel admin_users jika ada
-    await client.query(
-      `INSERT INTO admin_users (email, password_hash)
-       VALUES ($1, $2)
-       ON CONFLICT (email) DO UPDATE SET
-         password_hash = EXCLUDED.password_hash,
-         session_version = admin_users.session_version + 1`,
-      [email, hash]
-    ).catch(() => {});
-
     console.log(`\nAkun admin siap: ${result.rows[0].email}`);
     console.log("Login di /login. Jangan simpan password di dalam kode atau repository.");
   } finally {

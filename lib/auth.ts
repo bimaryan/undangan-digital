@@ -46,19 +46,6 @@ async function getAdminSessionVersion(email: string): Promise<number | null> {
     console.error("Admin session version check failed:", error);
   }
 
-  // Kompatibilitas mundur untuk akun yang masih hanya ada di `admin_users`.
-  try {
-    const legacy = await pool.query<{ session_version: number | null }>(
-      "SELECT session_version FROM admin_users WHERE LOWER(email) = LOWER($1) LIMIT 1",
-      [email]
-    );
-    if (legacy.rows[0]) {
-      return Number(legacy.rows[0].session_version ?? 1);
-    }
-  } catch (error) {
-    console.error("Legacy admin session version check failed:", error);
-  }
-
   return null;
 }
 
@@ -222,25 +209,6 @@ export async function authenticateUser(
     );
 
     if (result.rows.length === 0) {
-      // Fallback cek tabel legacy `admin_users`
-      const legacy = await pool.query<{ id: number; email: string; password_hash: string }>(
-        "SELECT id, email, password_hash FROM admin_users WHERE LOWER(email) = LOWER($1) LIMIT 1",
-        [email.trim()]
-      ).catch(() => ({ rows: [] }));
-
-      if (legacy.rows.length > 0 && verifyPassword(password, legacy.rows[0].password_hash)) {
-        return {
-          ok: true,
-          user: {
-            id: legacy.rows[0].id,
-            email: legacy.rows[0].email,
-            role: "admin",
-            name: "Administrator",
-            created_at: new Date(),
-          },
-        };
-      }
-
       const count = await pool.query<{ total: string }>("SELECT COUNT(*)::text AS total FROM users");
       return { ok: false, reason: count.rows[0]?.total === "0" ? "not_ready" : "invalid" };
     }
@@ -283,36 +251,18 @@ type AdminRow = {
   session_version: number | null;
 };
 
-type AdminAccount = {
-  row: AdminRow;
-  table: "users" | "admin_users";
-};
-
-async function loadAdminAccount(email: string): Promise<AdminAccount | null> {
+async function loadAdminAccount(email: string): Promise<AdminRow | null> {
   try {
     const result = await pool.query<AdminRow>(
       "SELECT id, email, password_hash, session_version FROM users WHERE LOWER(email) = LOWER($1) AND role = 'admin' LIMIT 1",
       [email]
     );
     if (result.rows[0]) {
-      return { row: result.rows[0], table: "users" };
+      return result.rows[0];
     }
   } catch (error) {
     console.error("Admin account lookup failed:", error);
   }
-
-  try {
-    const legacy = await pool.query<AdminRow>(
-      "SELECT id, email, password_hash, session_version FROM admin_users WHERE LOWER(email) = LOWER($1) LIMIT 1",
-      [email]
-    );
-    if (legacy.rows[0]) {
-      return { row: legacy.rows[0], table: "admin_users" };
-    }
-  } catch (error) {
-    console.error("Legacy admin account lookup failed:", error);
-  }
-
   return null;
 }
 
@@ -326,10 +276,9 @@ export async function changeAdminPassword(
   | { ok: false; reason: "invalid_password" | "session_changed" | "not_found" | "db_error" }
 > {
   try {
-    const account = await loadAdminAccount(email);
-    if (!account) return { ok: false, reason: "not_found" };
+    const row = await loadAdminAccount(email);
+    if (!row) return { ok: false, reason: "not_found" };
 
-    const { row, table } = account;
     if (Number(row.session_version ?? 1) !== sessionVersion) {
       return { ok: false, reason: "session_changed" };
     }
@@ -339,7 +288,7 @@ export async function changeAdminPassword(
 
     const newHash = hashPassword(newPassword);
     const updated = await pool.query<{ session_version: number }>(
-      `UPDATE ${table}
+      `UPDATE users
        SET password_hash = $1, session_version = session_version + 1
        WHERE id = $2 AND session_version = $3
        RETURNING session_version`,
@@ -350,19 +299,7 @@ export async function changeAdminPassword(
       return { ok: false, reason: "session_changed" };
     }
 
-    const nextVersion = Number(updated.rows[0].session_version);
-
-    // Jaga agar akun legacy `admin_users` tetap sinkron untuk fallback login.
-    if (table === "users") {
-      await pool.query(
-        `UPDATE admin_users
-         SET password_hash = $1, session_version = $2
-         WHERE LOWER(email) = LOWER($3)`,
-        [newHash, nextVersion, email]
-      ).catch(() => {});
-    }
-
-    return { ok: true, sessionVersion: nextVersion };
+    return { ok: true, sessionVersion: Number(updated.rows[0].session_version) };
   } catch (error) {
     console.error("Admin password change failed:", error);
     return { ok: false, reason: "db_error" };
@@ -379,9 +316,9 @@ export async function rotateAdminSessionVersion(
     const account = await loadAdminAccount(email);
     if (!account) return { ok: false, reason: "session_changed" };
 
-    const { row, table } = account;
+    const row = account;
     const result = await pool.query<{ session_version: number }>(
-      `UPDATE ${table}
+      `UPDATE users
        SET session_version = session_version + 1
        WHERE id = $1 AND session_version = $2
        RETURNING session_version`,
@@ -390,18 +327,7 @@ export async function rotateAdminSessionVersion(
 
     if (!result.rows[0]) return { ok: false, reason: "session_changed" };
 
-    const nextVersion = Number(result.rows[0].session_version);
-
-    if (table === "users") {
-      await pool.query(
-        `UPDATE admin_users
-         SET session_version = $1
-         WHERE LOWER(email) = LOWER($2)`,
-        [nextVersion, email]
-      ).catch(() => {});
-    }
-
-    return { ok: true, sessionVersion: nextVersion };
+    return { ok: true, sessionVersion: Number(result.rows[0].session_version) };
   } catch (error) {
     console.error("Admin session rotation failed:", error);
     return { ok: false, reason: "db_error" };
