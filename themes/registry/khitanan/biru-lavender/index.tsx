@@ -2,16 +2,13 @@
 
 import React, { FormEvent, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { FallingPetals } from "@/themes/shared/FallingPetals";
+import { MusicPlayer } from "@/themes/shared/MusicPlayer";
+import { PhotoFrame } from "@/themes/shared/PhotoFrame";
+import type { AccountItem, ThemeProps } from "@/themes/types";
+import "./biru-lavender.css";
 
-type Account = {
-  id?: string;
-  type: "bank" | "wallet";
-  label: string;
-  no: string;
-  name: string;
-};
-
-const defaultAccounts: Account[] = [
+const defaultAccounts: AccountItem[] = [
   { id: "bca", type: "bank", label: "BCA", no: "[NO. REKENING]", name: "[NAMA PEMILIK]" },
   { id: "bri", type: "bank", label: "BRI", no: "[NO. REKENING]", name: "[NAMA PEMILIK]" },
   { id: "mandiri", type: "bank", label: "Mandiri", no: "[NO. REKENING]", name: "[NAMA PEMILIK]" },
@@ -54,338 +51,7 @@ function Flora({ variant = "tl" }: { variant?: FloraVariant }) {
   );
 }
 
-// Komponen kelopak bunga berguguran (Canvas Particle Engine)
-// Menggunakan HTML5 Canvas agar 100% mulus 60fps, tidak macet di pojok/CSS transform,
-// dan otomatis menyebar proporsional di seluruh layar baik di HP maupun desktop.
-function FallingPetals() {
-  const canvasRef = React.useRef<HTMLCanvasElement>(null);
-
-  React.useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    // Aksesibilitas: hormati pengguna yang mematikan animasi
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-
-    let animId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
-
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-    window.addEventListener("resize", handleResize);
-
-    // Muat 3 varian kelopak bunga watercolor asli
-    const images: HTMLImageElement[] = [];
-    const sources = [
-      "/images/petal-blue.png",
-      "/images/petal-white.png",
-      "/images/petal-lilac.png",
-    ];
-    sources.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-      images.push(img);
-    });
-
-    // 16 kelopak bunga dengan variasi ukuran, kecepatan, goyangan angin, & posisi
-    const COUNT = 16;
-    type Petal = {
-      x: number;
-      y: number;
-      size: number;
-      speedY: number;
-      speedX: number;
-      angle: number;
-      angleSpeed: number;
-      swaySpeed: number;
-      swayDist: number;
-      imgIndex: number;
-      opacity: number;
-    };
-
-    const petals: Petal[] = [];
-    for (let i = 0; i < COUNT; i++) {
-      petals.push({
-        x: Math.random() * width,
-        y: Math.random() * height, // Langsung bertebaran di seluruh layar sejak awal buka
-        size: 18 + Math.random() * 12, // 18px s/d 30px
-        speedY: 0.8 + Math.random() * 1.2, // Jatuh lembut & anggun
-        speedX: -0.2 + Math.random() * 0.4,
-        angle: Math.random() * Math.PI * 2,
-        angleSpeed: (Math.random() - 0.5) * 0.02,
-        swaySpeed: 0.012 + Math.random() * 0.015,
-        swayDist: 0.6 + Math.random() * 0.9,
-        imgIndex: i % 3,
-        opacity: 0.65 + Math.random() * 0.25,
-      });
-    }
-
-    let tick = 0;
-    const render = () => {
-      tick++;
-      ctx.clearRect(0, 0, width, height);
-
-      for (let i = 0; i < petals.length; i++) {
-        const p = petals[i];
-        p.y += p.speedY;
-        p.x += Math.sin(tick * p.swaySpeed + i) * p.swayDist + p.speedX;
-        p.angle += p.angleSpeed;
-
-        // Reset ke atas dengan posisi horizontal acak setelah lewat bawah layar
-        if (p.y > height + 35) {
-          p.y = -30;
-          p.x = Math.random() * width;
-        }
-        if (p.x > width + 35) p.x = -25;
-        if (p.x < -35) p.x = width + 25;
-
-        const img = images[p.imgIndex];
-        if (img && img.complete && img.naturalWidth > 0) {
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.angle);
-          ctx.globalAlpha = p.opacity;
-          ctx.drawImage(img, -p.size / 2, -p.size / 2, p.size, p.size);
-          ctx.restore();
-        }
-      }
-
-      animId = requestAnimationFrame(render);
-    };
-
-    animId = requestAnimationFrame(render);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      className="falling-petals-canvas"
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        pointerEvents: "none",
-        zIndex: 10,
-      }}
-      aria-hidden="true"
-    />
-  );
-}
-
-function PictureIcon({ size = 34 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <g
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <circle cx="9" cy="10" r="2" />
-        <path d="M21 16l-5-5-9 9" />
-      </g>
-    </svg>
-  );
-}
-
-function PhotoFrame({ round = false, src }: { round?: boolean; src?: string }) {
-  return (
-    <div
-      className={`frame${round ? " round" : ""}`}
-      role="img"
-      aria-label="Foto Dokumentasi"
-    >
-      <div className="ph">
-        <PictureIcon size={round ? 30 : 34} />
-        <span>{round ? "Foto" : "Pasang foto di sini"}</span>
-      </div>
-      {src && <img src={src} alt="" onError={(event) => event.currentTarget.remove()} />}
-    </div>
-  );
-}
-
-function parseTimeToSeconds(val?: string | number): number {
-  if (val === undefined || val === null || val === "") return 0;
-  if (typeof val === "number") return val >= 0 ? val : 0;
-  const s = String(val).trim();
-  if (!s) return 0;
-  if (s.includes(":")) {
-    const parts = s.split(":");
-    if (parts.length === 2) {
-      const min = parseFloat(parts[0]) || 0;
-      const sec = parseFloat(parts[1]) || 0;
-      return Math.max(0, min * 60 + sec);
-    }
-    if (parts.length === 3) {
-      const hr = parseFloat(parts[0]) || 0;
-      const min = parseFloat(parts[1]) || 0;
-      const sec = parseFloat(parts[2]) || 0;
-      return Math.max(0, hr * 3600 + min * 60 + sec);
-    }
-  }
-  const num = parseFloat(s);
-  return !isNaN(num) && num >= 0 ? num : 0;
-}
-
-function MusicPlayer({
-  src,
-  startTime,
-  endTime,
-}: {
-  src: string;
-  title?: string;
-  startTime?: string;
-  endTime?: string;
-}) {
-  const audioRef = React.useRef<HTMLAudioElement>(null);
-  const startedRef = React.useRef(false);
-
-  const startSec = React.useMemo(() => parseTimeToSeconds(startTime), [startTime]);
-  const endSec = React.useMemo(() => parseTimeToSeconds(endTime), [endTime]);
-
-  // Coba autoplay saat mount; jika diblokir browser, mulai pada interaksi pertama tamu.
-  React.useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    const setStartPos = () => {
-      if (startSec > 0 && Math.abs(audio.currentTime - startSec) > 1) {
-        try {
-          audio.currentTime = startSec;
-        } catch {}
-      }
-    };
-
-    const tryPlay = () => {
-      if (startedRef.current) return;
-      setStartPos();
-      audio
-        .play()
-        .then(() => {
-          startedRef.current = true;
-          setStartPos();
-        })
-        .catch(() => {
-          // Autoplay diblokir — tunggu gesture pertama tamu
-        });
-    };
-
-    const onFirstGesture = () => {
-      tryPlay();
-    };
-
-    // Saat pemutaran mencapai batas akhir yang diatur admin, loop kembali ke startSec
-    const onTimeUpdate = () => {
-      if (endSec > startSec && audio.currentTime >= endSec) {
-        audio.currentTime = startSec;
-        audio.play().catch(() => {});
-      }
-    };
-
-    // Saat audio habis secara alami, loop kembali ke startSec
-    const onEnded = () => {
-      audio.currentTime = startSec;
-      audio.play().catch(() => {});
-    };
-
-    if (audio.readyState >= 1) {
-      setStartPos();
-    }
-
-    if (audio.readyState >= 3) {
-      tryPlay();
-    } else {
-      audio.addEventListener("loadedmetadata", setStartPos, { once: true });
-      audio.addEventListener("canplay", tryPlay, { once: true });
-    }
-
-    audio.addEventListener("timeupdate", onTimeUpdate);
-    audio.addEventListener("ended", onEnded);
-
-    document.addEventListener("click",      onFirstGesture, { once: true, capture: true });
-    document.addEventListener("touchstart", onFirstGesture, { once: true, capture: true });
-    document.addEventListener("keydown",    onFirstGesture, { once: true, capture: true });
-
-    return () => {
-      audio.removeEventListener("loadedmetadata", setStartPos);
-      audio.removeEventListener("canplay", tryPlay);
-      audio.removeEventListener("timeupdate", onTimeUpdate);
-      audio.removeEventListener("ended", onEnded);
-      document.removeEventListener("click",      onFirstGesture, { capture: true });
-      document.removeEventListener("touchstart", onFirstGesture, { capture: true });
-      document.removeEventListener("keydown",    onFirstGesture, { capture: true });
-    };
-  }, [src, startSec, endSec]);
-
-  return (
-    <audio
-      ref={audioRef}
-      src={src}
-      loop={endSec <= startSec}
-      preload="auto"
-      style={{ display: "none" }}
-      aria-hidden="true"
-    />
-  );
-}
-
-type UndanganData = {
-  slug?: string;
-  nama_anak?: string;
-  nama_orang_tua?: string;
-  tanggal?: string | Date;
-  jam?: string;
-  lokasi?: string;
-  foto_cover?: string;
-  foto_acara?: string;
-  maps_url?: string;
-  hiburan?: string;
-  turut_mengundang?: string[];
-  orang_berbahagia?: Array<{ nama: string; keterangan: string }>;
-  rekening?: Array<{ type: "bank" | "wallet"; label: string; no: string; name: string }>;
-  ayat?: string;
-  data_json?: {
-    judul_sampul?: string;
-    tanggal_sampul?: string;
-    label_acara?: string;
-    tempat_singkat?: string;
-    hari_acara?: string;
-    tanggal_acara?: string;
-    jam_acara?: string;
-    sekeluarga?: string;
-    alamat_keluarga?: string;
-    footer_text?: string;
-    musik_url?: string;
-    musik_judul?: string;
-    musik_start?: string;
-    musik_end?: string;
-  };
-};
-
-export default function UndanganClient({
-  data,
-  guest: initialGuest,
-}: {
-  data?: UndanganData | null;
-  guest?: string;
-}) {
+export default function BiruLavenderTheme({ data, guest: initialGuest }: ThemeProps) {
   const searchParams = useSearchParams();
   const guestParam = searchParams.get("to");
   const guestIdParam = searchParams.get("tid") || searchParams.get("tamu_id");
@@ -396,7 +62,6 @@ export default function UndanganClient({
   const goToSection = (nextStep: 1 | 2 | 3) => {
     setSection(nextStep);
     if (typeof window !== "undefined") {
-      // Use requestAnimationFrame to ensure the new section has rendered before scrolling
       requestAnimationFrame(() => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -405,7 +70,6 @@ export default function UndanganClient({
 
   const dj = data?.data_json || {};
 
-  // Variabel teks yang terintegrasi penuh
   const judulSampul = dj.judul_sampul || "UNDANGAN";
   const tanggalSampul = dj.tanggal_sampul || "Rabu, 18 November 2026";
   const namaAnak = data?.nama_anak || "Zayyan Arkana Alfarizqi";
@@ -429,13 +93,13 @@ export default function UndanganClient({
     data?.ayat ||
     "Dizana zakaria memohon kepada Tuhannya ia berkata : Ya Tuhanku anugerahkanlah aku seorang anak yang baik dari sisimu, sesungguhnya engkau maha mendengar do'a";
   const footerText = dj.footer_text || "Terima kasih atas do'a restu Bapak/Ibu/Saudara/i";
-  const musikUrl = (dj as Record<string, string>).musik_url || "";
-  const musikJudul = (dj as Record<string, string>).musik_judul || "";
-  const musikStart = (dj as Record<string, string>).musik_start || "";
-  const musikEnd = (dj as Record<string, string>).musik_end || "";
+  const musikUrl = typeof dj.musik_url === "string" ? dj.musik_url : "";
+  const musikJudul = typeof dj.musik_judul === "string" ? dj.musik_judul : "";
+  const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : "";
+  const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : "";
 
   const rekeningData = data?.rekening;
-  const accountList = useMemo<Account[]>(() => {
+  const accountList = useMemo<AccountItem[]>(() => {
     if (rekeningData && Array.isArray(rekeningData) && rekeningData.length > 0) {
       return rekeningData.map((r, i) => ({
         id: `acc-${i}-${r.label.toLowerCase().replace(/[^a-z0-9]/g, "")}`,
@@ -453,10 +117,13 @@ export default function UndanganClient({
   const [copied, setCopied] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [showCalendarModal, setShowCalendarModal] = useState(false);
-  // Deteksi platform perangkat (SSR-safe, tanpa useEffect)
+
   const isIos = React.useSyncExternalStore(
     () => () => {},
-    () => typeof window !== "undefined" && /iPad|iPhone|iPod/.test(window.navigator.userAgent) && !/CriOS/.test(window.navigator.userAgent),
+    () =>
+      typeof window !== "undefined" &&
+      /iPad|iPhone|iPod/.test(window.navigator.userAgent) &&
+      !/CriOS/.test(window.navigator.userAgent),
     () => false
   );
   const isAndroid = React.useSyncExternalStore(
@@ -484,9 +151,7 @@ export default function UndanganClient({
               targetTime = customTime;
             }
           }
-        } catch {
-          // fallback jika tanggal tidak dapat diparse
-        }
+        } catch {}
       }
       const distance = Math.max(0, targetTime - Date.now());
       const pad = (value: number) => String(value).padStart(2, "0");
@@ -501,7 +166,6 @@ export default function UndanganClient({
     return () => window.clearInterval(timer);
   }, [data?.tanggal, data?.jam]);
 
-  // Helper mendapatkan waktu acara yang presisi dan benar dalam zona waktu WIB (UTC+7)
   const getEventDates = () => {
     let dateObj = new Date("2026-11-18T08:00:00+07:00");
     if (data?.tanggal) {
@@ -509,10 +173,7 @@ export default function UndanganClient({
         const d = data.tanggal instanceof Date ? data.tanggal : new Date(data.tanggal);
         if (!isNaN(d.getTime())) {
           const dateStr = d.toISOString().slice(0, 10);
-          let jamStr = "08:00";
-          if (data?.jam) {
-            jamStr = String(data.jam).slice(0, 5);
-          }
+          const jamStr = data?.jam ? String(data.jam).slice(0, 5) : "08:00";
           const parsed = new Date(`${dateStr}T${jamStr}:00+07:00`);
           if (!isNaN(parsed.getTime())) {
             dateObj = parsed;
@@ -521,7 +182,6 @@ export default function UndanganClient({
       } catch {}
     }
     const startUtc = new Date(dateObj.getTime());
-    // Durasi acara default 5 jam
     const endUtc = new Date(dateObj.getTime() + 5 * 3600 * 1000);
     return { startUtc, endUtc };
   };
@@ -537,10 +197,10 @@ export default function UndanganClient({
     const currentUrl = typeof window !== "undefined" ? window.location.href : "";
     const details = encodeURIComponent(
       `Syukuran ${cleanTitle}\n\n` +
-      `📍 Lokasi:\n${lokasi}\n\n` +
-      (mapsUrl ? `🗺 Google Maps: ${mapsUrl}\n` : "") +
-      (currentUrl ? `💌 Undangan Online: ${currentUrl}\n` : "") +
-      `\nKami menantikan kehadiran dan do'a restu Bapak/Ibu/Saudara/i.`
+        `📍 Lokasi:\n${lokasi}\n\n` +
+        (mapsUrl ? `🗺 Google Maps: ${mapsUrl}\n` : "") +
+        (currentUrl ? `💌 Undangan Online: ${currentUrl}\n` : "") +
+        `\nKami menantikan kehadiran dan do'a restu Bapak/Ibu/Saudara/i.`
     );
     const loc = encodeURIComponent(lokasi);
 
@@ -564,9 +224,7 @@ export default function UndanganClient({
           ucapan: form.get("ucapan"),
         }),
       });
-    } catch {
-      // Abaikan bila offline/tanpa db
-    }
+    } catch {}
   };
 
   const copyNumber = async () => {
@@ -627,11 +285,9 @@ export default function UndanganClient({
   }, [data]);
 
   return (
-    <>
-      {/* Kelopak bunga berguguran — tampil di semua section */}
+    <div className="theme-biru-lavender">
       <FallingPetals />
 
-      {/* Musik latar — tampil di semua section jika tersedia */}
       {musikUrl && (
         <MusicPlayer
           src={musikUrl}
@@ -641,9 +297,7 @@ export default function UndanganClient({
         />
       )}
 
-      {/* ========================================================
-          1. SECTION COVER (Halaman Pembuka / Sampul)
-          ======================================================== */}
+      {/* 1. SECTION COVER */}
       {section === 1 && (
         <header className="cover cover-fullscreen section-animate" id="sampul">
           <div className="flora cover-flora">
@@ -683,10 +337,10 @@ export default function UndanganClient({
                           idx === 1
                             ? "20px"
                             : idx === 2
-                            ? "42px"
-                            : idx > 2
-                            ? `${42 + (idx - 2) * 18}px`
-                            : "0px",
+                              ? "42px"
+                              : idx > 2
+                                ? `${42 + (idx - 2) * 18}px`
+                                : "0px",
                         color: idx === 1 ? "#232a8c" : "var(--ink)",
                       }}
                     >
@@ -715,16 +369,12 @@ export default function UndanganClient({
         </header>
       )}
 
-      {/* ========================================================
-          2. SECTION ACARA (Rundown, Lokasi, Do'a Restu & Orang Tua)
-          ======================================================== */}
+      {/* 2. SECTION ACARA */}
       {section === 2 && (
         <section id="acara" className="alt section-animate">
-          {/* Bunga kanan atas section acara */}
           <div className="flora acara-flora-tr">
             <Flora variant="tr" />
           </div>
-          {/* Bunga kiri bawah section acara */}
           <div className="flora acara-flora-bl">
             <Flora variant="bl" />
           </div>
@@ -805,7 +455,6 @@ export default function UndanganClient({
                 </p>
                 <p className="closing-salam">Wassalamu&apos;allaikum Wr. Wb</p>
 
-                {/* Daftar Tuan Rumah / Kami yang Berbahagia — terintegrasi dengan daftar orang_berbahagia di Admin */}
                 <div className="hosts-list">
                   {orangBerbahagiaList.map((p, idx) => (
                     <div key={idx} className="host-item" style={{ marginTop: idx === 0 ? "16px" : "14px" }}>
@@ -834,13 +483,8 @@ export default function UndanganClient({
               </div>
             </div>
 
-            {/* Tombol Selanjutnya menuju Section 3 */}
             <div className="nav-section-bar">
-              <button
-                type="button"
-                className="btn"
-                onClick={() => goToSection(3)}
-              >
+              <button type="button" className="btn" onClick={() => goToSection(3)}>
                 Selanjutnya →
               </button>
             </div>
@@ -848,12 +492,9 @@ export default function UndanganClient({
         </section>
       )}
 
-      {/* ========================================================
-          3. SECTION KELUARGA, RSVP & AMPLOP DIGITAL
-          ======================================================== */}
+      {/* 3. SECTION KELUARGA, RSVP & AMPLOP */}
       {section === 3 && (
         <div className="section-animate">
-          {/* Turut Mengundang & Kami yang Berbahagia */}
           <section id="keluarga">
             <div className="flora family-flora">
               <Flora variant="tl" />
@@ -891,7 +532,6 @@ export default function UndanganClient({
             </div>
           </section>
 
-          {/* Konfirmasi Kehadiran / RSVP */}
           <section id="rsvp" className="alt rsvp-section">
             <div className="wrap">
               <form className="card rsvp-form" onSubmit={submitRsvp}>
@@ -930,7 +570,6 @@ export default function UndanganClient({
             </div>
           </section>
 
-          {/* Amplop Digital */}
           <section id="amplop">
             <div className="wrap">
               <div className="ico">
@@ -1016,13 +655,7 @@ export default function UndanganClient({
                     rel="noopener noreferrer"
                     className="btn btn-wa-confirm"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="20"
-                      height="20"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
                       <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm.01 1.67c4.54 0 8.24 3.7 8.24 8.24 0 2.2-.86 4.28-2.42 5.84a8.19 8.19 0 01-5.82 2.41c-1.45 0-2.88-.38-4.14-1.11l-.3-.17-3.12.82.83-3.04-.2-.31a8.19 8.19 0 01-1.26-4.44c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.64c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.14.17-.25.25-.41.08-.17.04-.32-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.61c.13.17 1.78 2.71 4.31 3.8.6.26 1.07.41 1.44.53.61.19 1.16.17 1.6.1.49-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.07-.1-.23-.17-.48-.29z" />
                     </svg>
                     <span>Konfirmasi Bukti Transfer</span>
@@ -1040,7 +673,7 @@ export default function UndanganClient({
         </div>
       )}
 
-      {/* Modal Pilihan Simpan ke Kalender */}
+      {/* Modal Simpan ke Kalender */}
       {showCalendarModal && (
         <div
           className="calendar-modal-overlay"
@@ -1066,7 +699,6 @@ export default function UndanganClient({
             </p>
 
             <div className="calendar-options">
-              {/* Google Calendar — terbaik untuk Android & Desktop */}
               <a
                 href={getGoogleCalendarUrl()}
                 target="_blank"
@@ -1074,24 +706,33 @@ export default function UndanganClient({
                 className={`cal-btn gcal-btn${!isIos ? " cal-btn-recommended" : ""}`}
                 onClick={() => setShowCalendarModal(false)}
               >
-                <span className="cal-icon" aria-hidden="true"></span>
+                <span className="cal-icon" aria-hidden="true" />
                 <div style={{ flex: 1 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" }}>
                     <strong>Google Calendar</strong>
-                    {!isIos && <span className="cal-badge">{isAndroid ? "Direkomendasikan ✓" : "Direkomendasikan"}</span>}
+                    {!isIos && (
+                      <span className="cal-badge">
+                        {isAndroid ? "Direkomendasikan ✓" : "Direkomendasikan"}
+                      </span>
+                    )}
                   </div>
-                  <small>{isAndroid ? "Ketuk untuk buka langsung di Google Calendar" : "Cocok untuk HP Android & Laptop/PC"}</small>
+                  <small>
+                    {isAndroid
+                      ? "Ketuk untuk buka langsung di Google Calendar"
+                      : "Cocok untuk HP Android & Laptop/PC"}
+                  </small>
                 </div>
               </a>
 
-              {/* Apple / ICS — terbaik untuk iPhone/iPad, bisa juga Outlook */}
               <a
                 href={`/api/calendar/${data?.slug || "khitanan-zayyan-arkana-alfarizqi"}`}
-                {...(!isIos ? { download: `undangan-${data?.slug || "khitanan-zayyan-arkana-alfarizqi"}.ics` } : {})}
+                {...(!isIos
+                  ? { download: `undangan-${data?.slug || "khitanan-zayyan-arkana-alfarizqi"}.ics` }
+                  : {})}
                 className={`cal-btn ics-btn${isIos ? " cal-btn-recommended" : ""}`}
                 onClick={() => setShowCalendarModal(false)}
               >
-                <span className="cal-icon" aria-hidden="true">{isIos ? "" : ""}</span>
+                <span className="cal-icon" aria-hidden="true" />
                 <div style={{ flex: 1 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" }}>
                     <strong>{isIos ? "Apple Calendar (iPhone/iPad)" : "Apple / Outlook Calendar"}</strong>
@@ -1116,6 +757,6 @@ export default function UndanganClient({
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

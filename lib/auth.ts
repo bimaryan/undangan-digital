@@ -8,7 +8,9 @@ import {
   type AdminSession,
   type HostSession,
   constantTimeEquals,
+  extractHostToken,
   hashPassword,
+  normalizeHostToken,
   signSession,
   verifyPassword,
   verifySession,
@@ -61,17 +63,22 @@ export async function getHostAccess(slug: string): Promise<"admin" | "host" | nu
   if (await getAdminSession()) return "admin";
 
   const host = await getHostSession();
-  if (!host || host.slug !== slug) return null;
+  if (!host || host.slug.toLowerCase() !== slug.toLowerCase()) return null;
 
   try {
-    const result = await pool.query<{ token_version: number | null }>(
-      "SELECT token_version FROM undangan WHERE slug = $1",
+    const result = await pool.query<{ token_version?: number | null }>(
+      "SELECT token_version FROM undangan WHERE LOWER(slug) = LOWER($1) LIMIT 1",
       [slug]
     );
     if (result.rows.length === 0) return null;
     const version = Number(result.rows[0].token_version ?? 1);
     return host.ver === version ? "host" : null;
-  } catch (error) {
+  } catch (error: unknown) {
+    // Fallback jika kolom token_version belum ada pada database lama
+    if (typeof error === "object" && error !== null && (error as { code?: string }).code === "42703") {
+      const fallback = await pool.query("SELECT id FROM undangan WHERE LOWER(slug) = LOWER($1) LIMIT 1", [slug]);
+      return fallback.rows.length > 0 && host.ver === 1 ? "host" : null;
+    }
     console.error("Host access check failed:", error);
     return null;
   }
@@ -93,20 +100,29 @@ export async function setAdminSessionCookie(email: string, sessionVersion: numbe
   });
 }
 
-export async function setHostSessionCookie(slug: string, tokenVersion: number): Promise<void> {
+export function buildHostSessionCookie(slug: string, tokenVersion: number) {
   const expiresAt = Date.now() + HOST_SESSION_TTL_SECONDS * 1000;
-  const token = signSession({
+  const value = signSession({
     role: "host",
     slug,
     ver: tokenVersion,
     exp: Math.floor(expiresAt / 1000),
   });
 
-  (await cookies()).set(HOST_COOKIE, token, {
-    ...baseCookieOptions,
-    maxAge: HOST_SESSION_TTL_SECONDS,
-    expires: new Date(expiresAt),
-  });
+  return {
+    name: HOST_COOKIE,
+    value,
+    options: {
+      ...baseCookieOptions,
+      maxAge: HOST_SESSION_TTL_SECONDS,
+      expires: new Date(expiresAt),
+    },
+  };
+}
+
+export async function setHostSessionCookie(slug: string, tokenVersion: number): Promise<void> {
+  const cookie = buildHostSessionCookie(slug, tokenVersion);
+  (await cookies()).set(cookie.name, cookie.value, cookie.options);
 }
 
 export async function clearAdminSessionCookie(): Promise<void> {
@@ -225,21 +241,57 @@ export async function rotateAdminSessionVersion(
 
 export async function verifyHostTokenForSlug(
   slug: string,
-  token: string
-): Promise<{ ok: true; tokenVersion: number } | { ok: false }> {
-  if (!slug || !token) return { ok: false };
+  rawToken: string
+): Promise<{ ok: true; tokenVersion: number; canonicalSlug: string } | { ok: false }> {
+  const cleanSlug = slug.trim();
+  const token = extractHostToken(rawToken);
+  if (!cleanSlug || !token) return { ok: false };
 
   try {
-    const result = await pool.query<{ akses_token: string | null; token_version: number | null }>(
-      "SELECT akses_token, token_version FROM undangan WHERE slug = $1 LIMIT 1",
-      [slug]
-    );
+    let row: { slug: string; akses_token: string | null; token_version?: number | null } | undefined;
 
-    const row = result.rows[0];
-    if (!row?.akses_token) return { ok: false };
-    if (!constantTimeEquals(row.akses_token, token)) return { ok: false };
+    try {
+      const result = await pool.query<{
+        slug: string;
+        akses_token: string | null;
+        token_version: number | null;
+      }>(
+        "SELECT slug, akses_token, token_version FROM undangan WHERE LOWER(slug) = LOWER($1) LIMIT 1",
+        [cleanSlug]
+      );
+      row = result.rows[0];
+    } catch (colError: unknown) {
+      if (
+        typeof colError === "object" &&
+        colError !== null &&
+        (colError as { code?: string }).code === "42703"
+      ) {
+        const fallback = await pool.query<{ slug: string; akses_token: string | null }>(
+          "SELECT slug, akses_token FROM undangan WHERE LOWER(slug) = LOWER($1) LIMIT 1",
+          [cleanSlug]
+        );
+        row = fallback.rows[0];
+      } else {
+        throw colError;
+      }
+    }
 
-    return { ok: true, tokenVersion: Number(row.token_version ?? 1) };
+    if (!row?.akses_token) {
+      console.warn(`[host-auth] Slug "${cleanSlug}" tidak ditemukan atau belum memiliki akses_token.`);
+      return { ok: false };
+    }
+
+    const storedToken = normalizeHostToken(row.akses_token);
+    if (!storedToken || !constantTimeEquals(storedToken, token)) {
+      console.warn(`[host-auth] Token tidak cocok untuk slug "${cleanSlug}".`);
+      return { ok: false };
+    }
+
+    return {
+      ok: true,
+      tokenVersion: Number(row.token_version ?? 1),
+      canonicalSlug: row.slug,
+    };
   } catch (error) {
     console.error("Host token verification failed:", error);
     return { ok: false };

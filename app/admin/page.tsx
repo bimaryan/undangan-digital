@@ -9,15 +9,20 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Halaman ini membaca cookie sesi dan wajib dirender saat request.
+// Halaman ini membaca cookie sesi dan query slug saat request.
 export const instant = false;
 
-export default async function AdminPage() {
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ slug?: string }>;
+}) {
   await connection();
   const session = await getAdminSession();
   if (!session) {
     redirect("/admin/login");
   }
 
-  return <AdminEditor adminEmail={session.sub} />;
+  const { slug } = await searchParams;
+  return <AdminEditor adminEmail={session.sub} initialSlug={slug} />;
 }

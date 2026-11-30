@@ -75,3 +75,19 @@ export async function getLatestUploadedAudioForUndangan(
   );
   return result.rows[0] ?? null;
 }
+
+export async function getUploadedImagesForUndangan(
+  undanganId: number,
+  limit = 8
+): Promise<UploadedMediaReference[]> {
+  await ensureMediaTable();
+  const result = await pool.query<UploadedMediaReference>(
+    `SELECT id, filename, content_type, size
+     FROM uploaded_media
+     WHERE undangan_id = $1 AND content_type LIKE 'image/%'
+     ORDER BY created_at DESC
+     LIMIT $2`,
+    [undanganId, limit]
+  );
+  return result.rows;
+}

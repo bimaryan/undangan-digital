@@ -106,6 +106,35 @@ export function normalizeHostToken(value: string): string {
   return value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
 }
 
+/**
+ * Accepts a plain token (`abc12345`), a query fragment (`?token=abc12345`),
+ * or a pasted full magic link (`https://.../admin/u/slug?token=abc12345`)
+ * and extracts the normalized host token cleanly.
+ */
+export function extractHostToken(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+
+  try {
+    if (/^https?:\/\//i.test(trimmed)) {
+      const parsed = new URL(trimmed);
+      const qToken = parsed.searchParams.get("token");
+      if (qToken) return normalizeHostToken(qToken);
+    }
+  } catch {}
+
+  const match = trimmed.match(/(?:[?&]|^)token=([^&#\s]+)/i);
+  if (match?.[1]) {
+    try {
+      return normalizeHostToken(decodeURIComponent(match[1]));
+    } catch {
+      return normalizeHostToken(match[1]);
+    }
+  }
+
+  return normalizeHostToken(trimmed);
+}
+
 export function isValidHostToken(value: string): boolean {
   return HOST_TOKEN_PATTERN.test(value);
 }

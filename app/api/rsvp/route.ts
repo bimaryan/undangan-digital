@@ -10,6 +10,12 @@ export async function POST(req: NextRequest) {
   if (!undangan) {
     return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
   }
+  if (undangan.status === "archived") {
+    return NextResponse.json(
+      { error: "Acara telah berakhir dan undangan ini sudah diarsipkan." },
+      { status: 403 }
+    );
+  }
   const rsvp = await simpanRsvp(
     undangan.id,
     body.nama,

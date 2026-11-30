@@ -6,6 +6,8 @@
 CREATE TABLE IF NOT EXISTS undangan (
   id SERIAL PRIMARY KEY,
   slug VARCHAR(255) UNIQUE NOT NULL,
+  kategori VARCHAR(50) NOT NULL DEFAULT 'khitanan',
+  tema_id VARCHAR(100) NOT NULL DEFAULT 'biru-lavender',
   nama_anak VARCHAR(255) NOT NULL,
   nama_orang_tua VARCHAR(255) NOT NULL,
   tanggal DATE NOT NULL,
@@ -22,6 +24,8 @@ CREATE TABLE IF NOT EXISTS undangan (
   ayat TEXT,
   data_json JSONB DEFAULT '{}'::jsonb,
   token_version INTEGER NOT NULL DEFAULT 1,
+  status VARCHAR(20) NOT NULL DEFAULT 'active',
+  archived_at TIMESTAMP WITHOUT TIME ZONE,
   created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW()
 );
 
@@ -80,6 +84,26 @@ CREATE TABLE IF NOT EXISTS rsvp (
 -- Indeks untuk mempercepat panel admin & pencocokan RSVP per undangan.
 CREATE INDEX IF NOT EXISTS tamu_undangan_idx ON tamu (undangan_id);
 CREATE INDEX IF NOT EXISTS rsvp_undangan_idx ON rsvp (undangan_id);
+
+-- 4. Tabel Pesanan Masuk (Alur Opsi B: konfirmasi admin)
+CREATE TABLE IF NOT EXISTS pesanan (
+  id SERIAL PRIMARY KEY,
+  kode_pesanan VARCHAR(32) UNIQUE NOT NULL,
+  kategori VARCHAR(50) NOT NULL DEFAULT 'khitanan',
+  tema_id VARCHAR(100) NOT NULL DEFAULT 'biru-lavender',
+  nama_tema VARCHAR(120) NOT NULL,
+  nama_pemesan VARCHAR(255) NOT NULL,
+  whatsapp VARCHAR(40) NOT NULL,
+  judul_acara VARCHAR(255),
+  tanggal_acara DATE,
+  catatan TEXT,
+  status VARCHAR(30) NOT NULL DEFAULT 'pending',
+  undangan_id INTEGER REFERENCES undangan(id) ON DELETE SET NULL,
+  confirmed_at TIMESTAMP WITHOUT TIME ZONE,
+  created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS pesanan_status_idx ON pesanan (status, created_at DESC);
 
 -- Data Awal Contoh Undangan
 -- Token di bawah hanya contoh. Ganti lewat panel /admin setelah login.

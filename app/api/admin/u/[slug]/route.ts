@@ -11,8 +11,13 @@ import {
   getRsvpByUndangan,
   hapusRsvp,
   updateUndanganLengkap,
+  setUndanganStatus,
+  deleteUndanganById,
 } from "@/lib/undangan";
-import { getLatestUploadedAudioForUndangan } from "@/lib/media";
+import {
+  getLatestUploadedAudioForUndangan,
+  getUploadedImagesForUndangan,
+} from "@/lib/media";
 import { getHostAccess } from "@/lib/auth";
 import {
   isValidHostToken,
@@ -93,12 +98,22 @@ export async function GET(
       undangan.akses_token = null;
     }
 
-    const [tamu, rsvp] = await Promise.all([
+    const [tamu, rsvp, uploadedImages] = await Promise.all([
       getTamuByUndangan(Number(undangan.id)),
       getRsvpByUndangan(Number(undangan.id)),
+      auth.access === "admin"
+        ? getUploadedImagesForUndangan(Number(undangan.id))
+        : Promise.resolve([]),
     ]);
 
-    return NextResponse.json({ undangan, tamu, rsvp, musicRecovered, access: auth.access });
+    return NextResponse.json({
+      undangan,
+      tamu,
+      rsvp,
+      uploadedImages,
+      musicRecovered,
+      access: auth.access,
+    });
   } catch (err: unknown) {
     console.error("API GET admin error:", err);
     return NextResponse.json(
@@ -244,6 +259,51 @@ export async function PUT(
   }
 }
 
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ slug: string }> }
+) {
+  try {
+    if (!isSameOrigin(req)) {
+      return NextResponse.json({ error: "Permintaan ditolak." }, { status: 403 });
+    }
+
+    const { slug } = await params;
+    const auth = await authorize(slug);
+    if (auth.status !== "ok") {
+      return auth.status === "not_found"
+        ? NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 })
+        : unauthorized();
+    }
+
+    if (auth.access !== "admin") {
+      return NextResponse.json(
+        { error: "Hanya admin yang dapat mengubah status arsip undangan." },
+        { status: 403 }
+      );
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const nextStatus = body?.status;
+    if (nextStatus !== "active" && nextStatus !== "archived") {
+      return NextResponse.json(
+        { error: "Status undangan harus bernilai 'active' atau 'archived'." },
+        { status: 400 }
+      );
+    }
+
+    const updated = await setUndanganStatus(Number(auth.data.id), nextStatus);
+    revalidatePath(`/u/${slug}`);
+    revalidatePath("/admin");
+    revalidatePath("/admin/pesanan");
+
+    return NextResponse.json({ ok: true, undangan: updated });
+  } catch (err: unknown) {
+    console.error("API PATCH admin error:", err);
+    return NextResponse.json({ error: "Gagal mengubah status undangan." }, { status: 500 });
+  }
+}
+
 export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
@@ -262,6 +322,38 @@ export async function DELETE(
     }
 
     const undanganId = Number(auth.data.id);
+    const scope = req.nextUrl.searchParams.get("scope");
+
+    if (scope === "undangan") {
+      if (auth.access !== "admin") {
+        return NextResponse.json(
+          { error: "Hanya admin yang dapat menghapus undangan." },
+          { status: 403 }
+        );
+      }
+
+      const body = await req.json().catch(() => ({}));
+      const confirmSlug =
+        typeof body?.confirmSlug === "string" ? body.confirmSlug.trim().toLowerCase() : "";
+
+      if (!confirmSlug || confirmSlug !== slug.trim().toLowerCase()) {
+        return NextResponse.json(
+          { error: "Konfirmasi slug tidak sesuai. Ketik slug undangan dengan tepat untuk menghapus." },
+          { status: 400 }
+        );
+      }
+
+      const deleted = await deleteUndanganById(undanganId);
+      revalidatePath(`/u/${slug}`);
+      revalidatePath("/admin");
+      revalidatePath("/admin/pesanan");
+
+      return NextResponse.json({
+        ok: true,
+        deletedSlug: deleted?.slug || slug,
+      });
+    }
+
     const tamuId = req.nextUrl.searchParams.get("tamuId");
     if (tamuId) {
       const id = Number(tamuId);

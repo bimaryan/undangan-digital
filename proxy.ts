@@ -50,7 +50,7 @@ export function proxy(request: NextRequest) {
       request.cookies.get(HOST_COOKIE)?.value
     );
 
-    if (host?.role === "host" && host.slug === slug) {
+    if (host?.role === "host" && host.slug.toLowerCase() === slug.toLowerCase()) {
       return NextResponse.next();
     }
 

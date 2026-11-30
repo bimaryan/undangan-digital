@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { IconEye, IconShieldCheck } from "@/components/icons";
+import styles from "./akun.module.css";
 
 type Message = { type: "success" | "error"; text: string } | null;
 
@@ -11,31 +13,38 @@ export default function AkunClient({ email }: { email: string }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPasswords, setShowPasswords] = useState(false);
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [endingSessions, setEndingSessions] = useState(false);
   const [message, setMessage] = useState<Message>(null);
+
+  const hasMinLength = newPassword.length >= 12;
+  const isDifferent = Boolean(newPassword) && newPassword !== currentPassword;
+  const isMatching = Boolean(confirmPassword) && newPassword === confirmPassword;
+  const avatarInitial = (email.trim()[0] || "A").toUpperCase();
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage(null);
 
     if (!currentPassword || !newPassword || !confirmPassword) {
-      setMessage({ type: "error", text: "Semua kolom password wajib diisi." });
+      setMessage({ type: "error", text: "Semua kolom kata sandi wajib diisi." });
       return;
     }
     if (newPassword.length < 12) {
-      setMessage({ type: "error", text: "Password baru minimal 12 karakter." });
+      setMessage({ type: "error", text: "Kata sandi baru minimal 12 karakter." });
       return;
     }
     if (newPassword !== confirmPassword) {
-      setMessage({ type: "error", text: "Konfirmasi password baru tidak cocok." });
+      setMessage({ type: "error", text: "Konfirmasi kata sandi baru tidak cocok." });
       return;
     }
     if (newPassword === currentPassword) {
       setMessage({
         type: "error",
-        text: "Password baru harus berbeda dari password saat ini.",
+        text: "Kata sandi baru harus berbeda dari kata sandi saat ini.",
       });
       return;
     }
@@ -57,7 +66,7 @@ export default function AkunClient({ email }: { email: string }) {
       if (!res.ok) {
         setMessage({
           type: "error",
-          text: data.error || "Password gagal diubah. Coba lagi.",
+          text: data.error || "Kata sandi gagal diubah. Coba lagi.",
         });
         return;
       }
@@ -65,12 +74,14 @@ export default function AkunClient({ email }: { email: string }) {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      setShowPasswords(false);
+      setShowCurrent(false);
+      setShowNew(false);
+      setShowConfirm(false);
       setMessage({
         type: "success",
         text:
           data.message ||
-          "Password berhasil diubah. Semua perangkat lain telah dikeluarkan.",
+          "Kata sandi berhasil diubah. Semua perangkat lain telah dikeluarkan.",
       });
     } catch {
       setMessage({
@@ -84,7 +95,7 @@ export default function AkunClient({ email }: { email: string }) {
 
   const logoutAll = async () => {
     const confirmed = window.confirm(
-      "Keluar dari semua perangkat? Sesi ini juga akan berakhir dan Anda harus login ulang."
+      "Keluar dari semua perangkat? Sesi ini juga akan berakhir dan Anda harus masuk ulang."
     );
     if (!confirmed) return;
 
@@ -112,185 +123,229 @@ export default function AkunClient({ email }: { email: string }) {
     }
   };
 
-  const inputType = showPasswords ? "text" : "password";
-
   return (
-    <main className="min-h-screen bg-stone-50 p-4 font-sans text-slate-800 antialiased sm:p-6 xl:p-8">
-      <div className="mx-auto max-w-4xl space-y-5">
-        <Link
-          href="/admin"
-          prefetch={false}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-slate-500 transition hover:bg-white hover:text-slate-900"
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-          Kembali ke editor
-        </Link>
+    <main className={styles.page}>
+      {/* Top Navy Brand Bar */}
+      <div className={styles.topBar}>
+        <div className={styles.topBarInner}>
+          <Link href="/admin" prefetch={false} className={styles.brand}>
+            <span className={styles.brandMark} aria-hidden="true">
+              I
+            </span>
+            <span className={styles.brandName}>InovaInvite</span>
+          </Link>
 
-        <header className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-sky-600">
-            Pengaturan Akun
-          </p>
-          <h1 className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-            Akun &amp; Keamanan
+          <Link href="/admin" prefetch={false} className={styles.backBtn}>
+            <span aria-hidden="true">←</span>
+            <span>Kembali ke Editor</span>
+          </Link>
+        </div>
+      </div>
+
+      <div className={styles.container}>
+        <header className={styles.pageHeader}>
+          <p className={styles.eyebrow}>Pengaturan Akun</p>
+          <h1 className={styles.pageTitle}>
+            Akun &amp; <em>Keamanan</em>
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">
-            Ubah password admin dan akhiri sesi di perangkat lain. Perubahan
-            password langsung membatalkan semua sesi admin yang lama.
+          <p className={styles.pageDesc}>
+            Perbarui kata sandi pengelola atau akhiri sesi login di seluruh perangkat.
+            Perubahan kata sandi otomatis membatalkan seluruh sesi admin pada perangkat lain.
           </p>
         </header>
 
         {message ? (
           <div
             role={message.type === "error" ? "alert" : "status"}
-            className={`flex items-start gap-3 rounded-xl border p-4 text-sm font-semibold ${
-              message.type === "success"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                : "border-rose-200 bg-rose-50 text-rose-800"
+            className={`${styles.alert} ${
+              message.type === "success" ? styles.alertSuccess : styles.alertError
             }`}
           >
-            <span className="mt-px" aria-hidden="true">
-              {message.type === "success" ? "✓" : "!"}
-            </span>
-            <span className="leading-relaxed">{message.text}</span>
+            <div className={styles.alertBody}>
+              <span aria-hidden="true">{message.type === "success" ? "✓" : "⚠"}</span>
+              <span>{message.text}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMessage(null)}
+              className={styles.alertClose}
+              aria-label="Tutup pemberitahuan"
+            >
+              ✕
+            </button>
           </div>
         ) : null}
 
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className={styles.grid}>
+          {/* LEFT: FORM UBAH KATA SANDI */}
+          <article className={styles.card}>
+            <div className={styles.cardHeader}>
+              <div className={styles.cardIconBadge}>
+                <IconShieldCheck />
+              </div>
               <div>
-                <h2 className="text-lg font-bold tracking-tight text-slate-900">
-                  Ubah Password
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                  Minimal 12 karakter. Gunakan password yang tidak dipakai di
-                  layanan lain.
+                <h2 className={styles.cardTitle}>Ubah Kata Sandi</h2>
+                <p className={styles.cardDesc}>
+                  Gunakan kombinasi minimal 12 karakter yang unik dan tidak dipakai di layanan lain.
                 </p>
               </div>
-              <label className="flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">
-                <input
-                  type="checkbox"
-                  checked={showPasswords}
-                  onChange={(event) => setShowPasswords(event.target.checked)}
-                  className="size-4 accent-sky-600"
-                />
-                Tampilkan
-              </label>
             </div>
 
-            <form onSubmit={submit} className="mt-5 space-y-4">
-              <div>
-                <label
-                  htmlFor="current-password"
-                  className="block text-xs font-bold uppercase tracking-wide text-slate-600"
-                >
-                  Password saat ini
+            <form onSubmit={submit} className={styles.form} noValidate>
+              <div className={styles.field}>
+                <label htmlFor="current-password" className={styles.fieldLabel}>
+                  Kata Sandi Saat Ini
                 </label>
-                <input
-                  id="current-password"
-                  type={inputType}
-                  value={currentPassword}
-                  onChange={(event) => setCurrentPassword(event.target.value)}
-                  autoComplete="current-password"
-                  className="mt-1.5 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
-                />
+                <div className={styles.inputWrap}>
+                  <input
+                    id="current-password"
+                    type={showCurrent ? "text" : "password"}
+                    value={currentPassword}
+                    onChange={(event) => setCurrentPassword(event.target.value)}
+                    autoComplete="current-password"
+                    placeholder="Masukkan kata sandi saat ini"
+                    className={styles.input}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrent((v) => !v)}
+                    aria-label={showCurrent ? "Sembunyikan kata sandi saat ini" : "Tampilkan kata sandi saat ini"}
+                    aria-pressed={showCurrent}
+                    className={styles.eyeBtn}
+                  >
+                    <IconEye open={showCurrent} />
+                  </button>
+                </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="new-password"
-                  className="block text-xs font-bold uppercase tracking-wide text-slate-600"
-                >
-                  Password baru
+              <div className={styles.field}>
+                <label htmlFor="new-password" className={styles.fieldLabel}>
+                  Kata Sandi Baru
                 </label>
-                <input
-                  id="new-password"
-                  type={inputType}
-                  value={newPassword}
-                  onChange={(event) => setNewPassword(event.target.value)}
-                  autoComplete="new-password"
-                  className="mt-1.5 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
-                />
-                <p className="mt-1.5 text-[11px] text-slate-400">
-                  {newPassword.length}/12 karakter minimum
-                </p>
+                <div className={styles.inputWrap}>
+                  <input
+                    id="new-password"
+                    type={showNew ? "text" : "password"}
+                    value={newPassword}
+                    onChange={(event) => setNewPassword(event.target.value)}
+                    autoComplete="new-password"
+                    placeholder="Minimal 12 karakter"
+                    className={styles.input}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNew((v) => !v)}
+                    aria-label={showNew ? "Sembunyikan kata sandi baru" : "Tampilkan kata sandi baru"}
+                    aria-pressed={showNew}
+                    className={styles.eyeBtn}
+                  >
+                    <IconEye open={showNew} />
+                  </button>
+                </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="confirm-password"
-                  className="block text-xs font-bold uppercase tracking-wide text-slate-600"
-                >
-                  Konfirmasi password baru
+              <div className={styles.field}>
+                <label htmlFor="confirm-password" className={styles.fieldLabel}>
+                  Konfirmasi Kata Sandi Baru
                 </label>
-                <input
-                  id="confirm-password"
-                  type={inputType}
-                  value={confirmPassword}
-                  onChange={(event) => setConfirmPassword(event.target.value)}
-                  autoComplete="new-password"
-                  className="mt-1.5 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
-                />
+                <div className={styles.inputWrap}>
+                  <input
+                    id="confirm-password"
+                    type={showConfirm ? "text" : "password"}
+                    value={confirmPassword}
+                    onChange={(event) => setConfirmPassword(event.target.value)}
+                    autoComplete="new-password"
+                    placeholder="Ulangi kata sandi baru"
+                    className={styles.input}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirm((v) => !v)}
+                    aria-label={showConfirm ? "Sembunyikan konfirmasi kata sandi" : "Tampilkan konfirmasi kata sandi"}
+                    aria-pressed={showConfirm}
+                    className={styles.eyeBtn}
+                  >
+                    <IconEye open={showConfirm} />
+                  </button>
+                </div>
               </div>
 
-              <div className="rounded-xl bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-500 ring-1 ring-slate-100">
-                Setelah password diubah, perangkat ini tetap masuk. Semua sesi
-                admin di perangkat lain otomatis dikeluarkan.
+              <div className={styles.checklist} aria-live="polite">
+                <div className={`${styles.checkItem} ${hasMinLength ? styles.checkItemOk : ""}`}>
+                  <span className={styles.checkDot} aria-hidden="true">
+                    {hasMinLength ? "✓" : ""}
+                  </span>
+                  <span>Minimal 12 karakter ({newPassword.length}/12)</span>
+                </div>
+                <div className={`${styles.checkItem} ${isDifferent ? styles.checkItemOk : ""}`}>
+                  <span className={styles.checkDot} aria-hidden="true">
+                    {isDifferent ? "✓" : ""}
+                  </span>
+                  <span>Berbeda dari kata sandi saat ini</span>
+                </div>
+                <div className={`${styles.checkItem} ${isMatching ? styles.checkItemOk : ""}`}>
+                  <span className={styles.checkDot} aria-hidden="true">
+                    {isMatching ? "✓" : ""}
+                  </span>
+                  <span>Konfirmasi kata sandi baru cocok</span>
+                </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={saving}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white transition hover:bg-slate-700 disabled:cursor-wait disabled:opacity-60"
-              >
-                {saving ? "Menyimpan..." : "Simpan Password Baru"}
+              <div className={styles.infoNote}>
+                Setelah kata sandi disimpan, perangkat ini tetap masuk. Semua sesi admin pada
+                perangkat lain akan otomatis dikeluarkan demi keamanan.
+              </div>
+
+              <button type="submit" disabled={saving} className={styles.submitBtn}>
+                <span>{saving ? "Menyimpan..." : "Simpan Kata Sandi Baru"}</span>
+                <span aria-hidden="true">→</span>
               </button>
             </form>
-          </section>
+          </article>
 
-          <div className="space-y-5">
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                Email Login
-              </p>
-              <p className="mt-2 break-all text-sm font-bold text-slate-900">
-                {email}
-              </p>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                Email ini dipakai untuk masuk ke panel admin. Perubahan email
-                belum tersedia dari panel.
-              </p>
-            </section>
+          {/* RIGHT: IDENTITAS PENGELOLA & KEAMANAN SESI */}
+          <div className={styles.sideCol}>
+            <article className={styles.profileCard}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/flora-br.png"
+                alt=""
+                aria-hidden="true"
+                className={styles.profileFlora}
+              />
 
-            <section className="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-bold text-slate-900">
-                Keluar dari semua perangkat
-              </h2>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                Mengakhiri seluruh sesi admin, termasuk sesi di perangkat ini.
-                Anda harus login ulang setelahnya.
+              <div className={styles.profileHead}>
+                <span className={styles.profileAvatar} aria-hidden="true">
+                  {avatarInitial}
+                </span>
+                <div>
+                  <span className={styles.profileBadge}>Admin Aktif</span>
+                  <p className={styles.profileEmail}>{email}</p>
+                </div>
+              </div>
+
+              <p className={styles.profileNote}>
+                Email ini digunakan untuk masuk ke panel pengelola InovaInvite. Perubahan alamat
+                email dilakukan melalui skrip server untuk menjaga keamanan akun.
+              </p>
+            </article>
+
+            <article className={styles.sessionCard}>
+              <p className={styles.eyebrow}>Keamanan Sesi</p>
+              <h2 className={styles.sessionTitle}>Keluar Semua Perangkat</h2>
+              <p className={styles.sessionDesc}>
+                Mengakhiri seluruh sesi admin yang aktif di semua browser maupun perangkat,
+                termasuk sesi yang sedang dipakai saat ini.
               </p>
               <button
                 type="button"
                 onClick={logoutAll}
                 disabled={endingSessions}
-                className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:cursor-wait disabled:opacity-60"
+                className={styles.dangerOutlineBtn}
               >
-                {endingSessions ? "Mengakhiri sesi..." : "Keluar dari semua perangkat"}
+                {endingSessions ? "Mengakhiri sesi..." : "Keluar Semua Perangkat"}
               </button>
-            </section>
+            </article>
           </div>
         </div>
       </div>
