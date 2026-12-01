@@ -2,6 +2,7 @@
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import type { Metadata } from "next";
+import { Toaster } from "react-hot-toast";
 import "./globals.css";
 import "./styles/tokens.css";
 
@@ -70,7 +71,21 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            duration: 3500,
+            style: {
+              padding: "8px 12px",
+              fontSize: "12.5px",
+              maxWidth: "320px",
+              borderRadius: "12px",
+            },
+          }}
+        />
+      </body>
     </html>
   );
 }

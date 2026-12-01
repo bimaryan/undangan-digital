@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
-import { IconPlay, IconTrash, IconUpload } from "@/components/icons";
+import { IconPlay, IconSearch, IconTrash, IconUpload } from "@/components/icons";
+import { MusicPlayer, parseYouTubeId } from "@/themes/shared/MusicPlayer";
+import type { YouTubeMusicResult } from "@/app/api/admin/youtube-search/route";
 import type { AdminUndangan } from "./types";
 import styles from "../admin.module.css";
 
@@ -38,8 +40,8 @@ function parseSec(val?: string): number {
 function diagnoseAudioUrl(url: string): string | null {
   const clean = url.trim();
   if (!clean) return null;
-  if (/youtube\.com|youtu\.be|spotify\.com|soundcloud\.com/i.test(clean)) {
-    return "Tautan YouTube/Spotify/SoundCloud tidak dapat diputar langsung oleh browser. Unduh lagunya dalam format MP3/M4A lalu unggah melalui tombol Pilih File Musik.";
+  if (/spotify\.com|soundcloud\.com/i.test(clean)) {
+    return "Tautan Spotify/SoundCloud tidak dapat diputar langsung oleh browser. Gunakan tautan YouTube, unduh lagunya dalam format MP3/M4A lalu unggah melalui tombol Pilih File Musik.";
   }
   if (/^\/uploads\//i.test(clean)) {
     return "File audio lama (/uploads/...) tidak lagi tersedia di server. Silakan unggah ulang file musik agar tersimpan permanen di database.";
@@ -61,8 +63,14 @@ export function SectionMusik({
     duration: number | null;
   }>({ url: "", error: null, duration: null });
   const [testingLoop, setTestingLoop] = useState(false);
+  const [ytQuery, setYtQuery] = useState("");
+  const [ytResults, setYtResults] = useState<YouTubeMusicResult[]>([]);
+  const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
+  const [ytSearching, setYtSearching] = useState(false);
+  const [ytError, setYtError] = useState<string | null>(null);
 
   const audioUrl = (editing.musik_url || "").trim();
+  const youtubeId = useMemo(() => parseYouTubeId(audioUrl), [audioUrl]);
   const urlWarning = useMemo(() => diagnoseAudioUrl(audioUrl), [audioUrl]);
   const activeError =
     audioFeedback.url === audioUrl ? audioFeedback.error : null;
@@ -184,6 +192,39 @@ export function SectionMusik({
     }
   };
 
+  const searchYouTube = async () => {
+    const q = ytQuery.trim();
+    if (!q) return;
+    setYtSearching(true);
+    setYtError(null);
+    try {
+      const res = await fetch(`/api/admin/youtube-search?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      if (!res.ok) {
+        setYtResults([]);
+        setYtError(data.error || "Gagal mencari musik di YouTube.");
+        return;
+      }
+      setYtResults(Array.isArray(data.results) ? data.results : []);
+    } catch {
+      setYtResults([]);
+      setYtError("Tidak dapat terhubung ke server pencarian YouTube.");
+    } finally {
+      setYtSearching(false);
+    }
+  };
+
+  const pilihMusikYouTube = (r: YouTubeMusicResult) => {
+    setTestingLoop(false);
+    onUpdate({
+      musik_url: r.url,
+      musik_judul: r.title,
+      musik_start: "",
+      musik_end: "",
+      musik_disabled: false,
+    });
+  };
+
   const formatDuration = (sec: number | null) => {
     if (!sec || !Number.isFinite(sec)) return null;
     const m = Math.floor(sec / 60);
@@ -244,7 +285,7 @@ export function SectionMusik({
 
           <div className={styles.field}>
             <label htmlFor="field-musik-url" className={styles.fieldLabel}>
-              URL Audio Langsung
+              URL Audio Langsung / YouTube
             </label>
             <input
               id="field-musik-url"
@@ -254,11 +295,123 @@ export function SectionMusik({
                 setTestingLoop(false);
                 onUpdate({ musik_url: e.target.value, musik_disabled: false });
               }}
-              placeholder="/api/media/... atau https://.../lagu.mp3"
+              placeholder="/api/media/... , https://.../lagu.mp3 , atau https://youtube.com/watch?v=..."
               className={`${styles.input} ${styles.inputMono}`}
             />
           </div>
         </div>
+      </div>
+
+      {/* Cari Musik YouTube */}
+      <div className={styles.softBox}>
+        <h3 className={styles.subGroupTitle}>Cari Musik YouTube</h3>
+        <p className={styles.subGroupNote}>
+          Ketik judul lagu atau nama artis, lalu pilih hasil untuk memakainya sebagai musik latar.
+        </p>
+        <div className={styles.inputWithBtn}>
+          <span className={styles.searchIcon}>
+            <IconSearch size={14} />
+          </span>
+          <input
+            type="text"
+            value={ytQuery}
+            onChange={(e) => setYtQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void searchYouTube();
+              }
+            }}
+            placeholder="Contoh: nasyid, piano instrumental, lagu pernikahan..."
+            className={styles.input}
+            aria-label="Cari musik YouTube"
+          />
+          <button
+            type="button"
+            onClick={() => void searchYouTube()}
+            disabled={ytSearching || !ytQuery.trim()}
+            className={styles.btnSecondary}
+          >
+            {ytSearching ? "Mencari..." : "Cari"}
+          </button>
+        </div>
+
+        {ytError ? (
+          <div role="alert" className={styles.warningBox}>
+            {ytError}
+          </div>
+        ) : null}
+
+        {ytResults.length > 0 ? (
+          <ul
+            style={{
+              listStyle: "none",
+              margin: "10px 0 0",
+              padding: 0,
+              display: "flex",
+              flexDirection: "column",
+              gap: 8,
+            }}
+          >
+            {ytResults.map((r) => (
+              <li
+                key={r.videoId}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  border: "1px solid var(--line)",
+                  borderRadius: 12,
+                  padding: 8,
+                  background: "var(--surface)",
+                }}
+              >
+                {r.thumbnail ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={r.thumbnail}
+                    alt=""
+                    width={64}
+                    height={48}
+                    style={{ borderRadius: 8, objectFit: "cover", flexShrink: 0 }}
+                  />
+                ) : null}
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <strong style={{ display: "block", fontSize: 13, color: "var(--navy)" }}>
+                    {r.title}
+                  </strong>
+                  <small style={{ color: "var(--ink-muted)" }}>{r.channelTitle}</small>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPlayingVideoId((cur) => (cur === r.videoId ? null : r.videoId))
+                  }
+                  className={styles.btnSecondary}
+                  aria-label={`Putar pratinjau ${r.title}`}
+                >
+                  <IconPlay size={13} />
+                  <span>{playingVideoId === r.videoId ? "Stop" : "Putar"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => pilihMusikYouTube(r)}
+                  className={styles.btnPrimary}
+                >
+                  <span>Pakai</span>
+                </button>
+                {playingVideoId === r.videoId ? (
+                  <MusicPlayer
+                    key={r.videoId}
+                    src={r.url}
+                    startTime={editing.musik_start}
+                    endTime={editing.musik_end}
+                  />
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
 
       {/* Preview Audio */}
@@ -279,7 +432,7 @@ export function SectionMusik({
               ) : null}
             </h3>
             <div className={styles.actionRow}>
-              {editing.musik_start || editing.musik_end ? (
+              {!youtubeId && (editing.musik_start || editing.musik_end) ? (
                 <button
                   type="button"
                   onClick={testTrimmedPlay}
@@ -310,18 +463,30 @@ export function SectionMusik({
             </div>
           </div>
 
-          <audio
-            key={audioUrl}
-            ref={previewAudioRef}
-            controls
-            preload="metadata"
-            src={audioUrl}
-            onLoadedMetadata={handleLoadedMetadata}
-            onError={handleAudioError}
-            onTimeUpdate={handleTimeUpdate}
-            onPause={() => setTestingLoop(false)}
-            className={styles.audioPlayer}
-          />
+          {youtubeId ? (
+            <iframe
+              key={audioUrl}
+              title="Pratinjau musik YouTube"
+              src={`https://www.youtube-nocookie.com/embed/${youtubeId}${editing.musik_start ? `?start=${Math.floor(parseSec(editing.musik_start))}` : ""}`}
+              className={styles.audioPlayer}
+              style={{ width: "100%", height: 180, border: 0, borderRadius: 12 }}
+              allow="autoplay; encrypted-media"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          ) : (
+            <audio
+              key={audioUrl}
+              ref={previewAudioRef}
+              controls
+              preload="metadata"
+              src={audioUrl}
+              onLoadedMetadata={handleLoadedMetadata}
+              onError={handleAudioError}
+              onTimeUpdate={handleTimeUpdate}
+              onPause={() => setTestingLoop(false)}
+              className={styles.audioPlayer}
+            />
+          )}
 
           {activeError || urlWarning ? (
             <div role="alert" className={styles.warningBox}>
@@ -334,7 +499,11 @@ export function SectionMusik({
               Judul aktif:{" "}
               <strong style={{ color: "#131b2e" }}>{editing.musik_judul || "(belum diisi)"}</strong>
             </span>
-            <span>Geser pemutar di atas lalu klik Ambil Waktu di bawah untuk memotong reff.</span>
+            <span>
+              {youtubeId
+                ? "Musik dari YouTube. Isi menit mulai/selesai manual di bawah untuk memotong reff."
+                : "Geser pemutar di atas lalu klik Ambil Waktu di bawah untuk memotong reff."}
+            </span>
           </div>
         </div>
       ) : (
@@ -364,7 +533,7 @@ export function SectionMusik({
                 placeholder="00:30"
                 className={`${styles.input} ${styles.inputMono}`}
               />
-              {audioUrl ? (
+              {audioUrl && !youtubeId ? (
                 <button
                   type="button"
                   onClick={() => setTimeFromCurrent("musik_start")}
@@ -390,7 +559,7 @@ export function SectionMusik({
                 placeholder="02:15"
                 className={`${styles.input} ${styles.inputMono}`}
               />
-              {audioUrl ? (
+              {audioUrl && !youtubeId ? (
                 <button
                   type="button"
                   onClick={() => setTimeFromCurrent("musik_end")}

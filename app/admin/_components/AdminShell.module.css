@@ -948,7 +948,6 @@
     z-index: 40;
     display: block;
     background: rgba(19, 27, 46, 0.52);
-    backdrop-filter: blur(3px);
     opacity: 0;
     pointer-events: none;
     transition: opacity 180ms ease;

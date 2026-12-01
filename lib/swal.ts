@@ -1,19 +1,7 @@
 "use client";
 
 import Swal, { type SweetAlertIcon } from "sweetalert2";
-
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  showConfirmButton: false,
-  showCloseButton: true,
-  timer: 3500,
-  timerProgressBar: true,
-  didOpen: (toast) => {
-    toast.addEventListener("mouseenter", Swal.stopTimer);
-    toast.addEventListener("mouseleave", Swal.resumeTimer);
-  },
-});
+import { toast } from "react-hot-toast";
 
 type ToastOptions = {
   icon: SweetAlertIcon;
@@ -22,25 +10,16 @@ type ToastOptions = {
   timer?: number;
 };
 
-export function showToast({ icon, title, text, timer = 3500 }: ToastOptions) {
-  const toneClass =
-    icon === "success"
-      ? "swal-toast-success"
-      : icon === "error"
-        ? "swal-toast-error"
-        : icon === "warning"
-          ? "swal-toast-warning"
-          : "";
+function formatMessage(title: string, text?: string): string {
+  return text ? `${title}\n${text}` : title;
+}
 
-  return Toast.fire({
-    icon,
-    title,
-    text,
-    timer,
-    customClass: {
-      popup: `swal-flat-toast ${toneClass}`.trim(),
-    },
-  });
+export function showToast({ icon, title, text, timer = 3500 }: ToastOptions) {
+  const options = { duration: timer, style: { whiteSpace: "pre-wrap" as const } };
+  if (icon === "success") return toast.success(formatMessage(title, text), options);
+  if (icon === "error") return toast.error(formatMessage(title, text), { ...options, duration: timer });
+  if (icon === "warning") return toast(formatMessage(title, text), { ...options, icon: "⚠️" });
+  return toast(formatMessage(title, text), options);
 }
 
 export function toastSuccess(title: string, text?: string) {
