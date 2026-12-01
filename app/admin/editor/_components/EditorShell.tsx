@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import {
   IconExternalLink,
+  IconLink,
   IconSave,
   IconSectionAcara,
   IconSectionAmplop,
@@ -137,7 +138,12 @@ export default function EditorShell({
       <AdminShell
         eyebrow={`Editor Undangan · ${currentLabel}`}
         title={editing.nama_anak || "Editor Undangan Digital"}
-        subtitle={`/u/${editing.slug}`}
+        subtitle={
+          <span className={shellStyles.slugChip}>
+            <IconLink size={11} />
+            <span>/u/{editing.slug}</span>
+          </span>
+        }
         status={
           <>
             {editing.status === "archived" ? (
@@ -171,6 +177,7 @@ export default function EditorShell({
               <IconUsers size={14} />
               <span>Kelola Tamu</span>
             </button>
+            <span className={shellStyles.actionDivider} aria-hidden="true" />
             <button
               type="button"
               onClick={save}

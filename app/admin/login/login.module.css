@@ -285,7 +285,7 @@
   width: 36px;
   height: 42px;
   border: 0;
-  background: transparent;
+  background: var(--surface, #ffffff);
   color: #8c877c;
   display: flex;
   align-items: center;

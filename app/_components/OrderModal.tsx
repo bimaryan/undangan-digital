@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { getCategoryById, THEMES } from "@/lib/catalog";
+import { getCategoryById, THEMES, type ThemeItem } from "@/lib/catalog";
 import styles from "../home.module.css";
 
 export type CreatedOrderSummary = {
@@ -14,6 +14,7 @@ export type CreatedOrderSummary = {
 
 type OrderModalProps = {
   open: boolean;
+  themes?: ThemeItem[];
   orderThemeId: string;
   customerName: string;
   customerWhatsapp: string;
@@ -35,6 +36,7 @@ type OrderModalProps = {
 
 export function OrderModal({
   open,
+  themes = THEMES,
   orderThemeId,
   customerName,
   customerWhatsapp,
@@ -174,7 +176,7 @@ export function OrderModal({
                 onChange={(e) => onChangeThemeId(e.target.value)}
                 className={styles.select}
               >
-                {THEMES.map((theme) => {
+                {themes.map((theme) => {
                   const cat = getCategoryById(theme.category);
                   return (
                     <option key={theme.id} value={theme.id}>

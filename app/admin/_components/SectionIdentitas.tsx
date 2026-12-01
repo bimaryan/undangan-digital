@@ -1,10 +1,18 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { IconCheck, IconCopy, IconExternalLink, IconLock, IconSparkles } from "@/components/icons";
-import { getCategoryById, THEMES } from "@/lib/catalog";
+import { getCategoryById, THEMES, type CategoryId } from "@/lib/catalog";
 import type { AdminUndangan } from "./types";
 import styles from "../admin.module.css";
+
+type CustomThemeOption = {
+  id: number;
+  slug: string;
+  name: string;
+  category: CategoryId;
+  status: "draft" | "published";
+};
 
 type SectionIdentitasProps = {
   editing: AdminUndangan;
@@ -29,6 +37,24 @@ export function SectionIdentitas({
   onGenerateToken,
   onCopyHostLink,
 }: SectionIdentitasProps) {
+  const [customThemes, setCustomThemes] = useState<CustomThemeOption[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/themes", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data || !Array.isArray(data.themes)) return;
+        setCustomThemes(
+          data.themes.filter((t: CustomThemeOption) => t.status === "published")
+        );
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <article className={styles.card}>
       <div className={styles.cardHeader}>
@@ -189,23 +215,43 @@ export function SectionIdentitas({
               id="field-tema"
               value={editing.tema_id || "biru-lavender"}
               onChange={(e) => {
-                const chosen = THEMES.find((t) => t.id === e.target.value);
+                const val = e.target.value;
+                const chosenBuiltIn = THEMES.find((t) => t.id === val);
+                const chosenCustom = customThemes.find((t) => t.slug === val);
                 onUpdate({
-                  tema_id: e.target.value,
-                  kategori: chosen ? chosen.category : editing.kategori || "khitanan",
+                  tema_id: val,
+                  kategori: chosenBuiltIn
+                    ? chosenBuiltIn.category
+                    : chosenCustom
+                    ? chosenCustom.category
+                    : editing.kategori || "khitanan",
                 });
               }}
               className={styles.select}
             >
-              {THEMES.map((theme) => {
-                const cat = getCategoryById(theme.category);
-                return (
-                  <option key={theme.id} value={theme.id}>
-                    {theme.name} — {cat.label}
-                    {theme.hasLiveDemo ? " (Aktif)" : " (Segera hadir)"}
-                  </option>
-                );
-              })}
+              {customThemes.length > 0 ? (
+                <optgroup label="Tema Buatan Studio (Custom)">
+                  {customThemes.map((ct) => {
+                    const cat = getCategoryById(ct.category);
+                    return (
+                      <option key={`custom-${ct.id}`} value={ct.slug}>
+                        ★ {ct.name} — {cat.label} (Studio)
+                      </option>
+                    );
+                  })}
+                </optgroup>
+              ) : null}
+              <optgroup label="Tema Bawaan Katalog">
+                {THEMES.map((theme) => {
+                  const cat = getCategoryById(theme.category);
+                  return (
+                    <option key={theme.id} value={theme.id}>
+                      {theme.name} — {cat.label}
+                      {theme.hasLiveDemo ? " (Aktif)" : " (Segera hadir)"}
+                    </option>
+                  );
+                })}
+              </optgroup>
             </select>
             <p className={styles.fieldHint}>
               Menentukan tampilan tema saat tamu membuka tautan undangan.

@@ -105,7 +105,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  background: transparent;
+  background: var(--surface, #ffffff);
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
@@ -272,7 +272,7 @@
 
 .alertClose {
   border: 0;
-  background: transparent;
+  background: var(--surface, #ffffff);
   color: inherit;
   cursor: pointer;
   opacity: 0.7;
@@ -635,6 +635,7 @@
   gap: 6px;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
+  background: var(--surface, #ffffff);
 }
 
 .btnDangerGhost:hover {

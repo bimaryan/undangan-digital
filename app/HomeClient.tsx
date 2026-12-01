@@ -8,30 +8,164 @@ import {
   PLATFORM_FEATURES,
   THEMES,
   type CategoryId,
+  type ThemeItem,
   getCategoryById,
   getThemePreviewPath,
 } from "@/lib/catalog";
+import { getCategoryById as getFullCategoryById } from "@/themes";
 import { ThemeCover } from "@/themes/ThemeCover";
+import {
+  CANVAS_HEIGHT,
+  CANVAS_WIDTH,
+  type CustomThemeDesign,
+  type CustomThemeRecord,
+} from "@/themes/customThemeTypes";
+import { CustomElementVisual, getPagePatternStyle } from "@/themes/CustomElementVisual";
 import { OrderModal, type CreatedOrderSummary } from "./_components/OrderModal";
 import styles from "./home.module.css";
+
+type CatalogEntry = ThemeItem & {
+  customDesign?: CustomThemeDesign;
+};
+
+function CustomThemeThumb({
+  design,
+  category,
+  fallbackBg,
+}: {
+  design: CustomThemeDesign;
+  category: CategoryId;
+  fallbackBg: string;
+}) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.5);
+  const firstPage = design.pages?.[0];
+  const sampleData = useMemo(() => getFullCategoryById(category).sampleData, [category]);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setScale(Math.min(rect.width / CANVAS_WIDTH, rect.height / CANVAS_HEIGHT));
+      }
+    };
+    update();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  if (!firstPage) return null;
+
+  return (
+    <div
+      ref={hostRef}
+      style={{
+        position: "relative",
+        width: "100%",
+        height: "100%",
+        overflow: "hidden",
+        background: firstPage.background || fallbackBg,
+        ...getPagePatternStyle(firstPage.pattern),
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      {firstPage.backgroundImage ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={firstPage.backgroundImage}
+          alt=""
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            pointerEvents: "none",
+          }}
+        />
+      ) : null}
+      <div
+        style={{
+          position: "relative",
+          width: CANVAS_WIDTH,
+          height: CANVAS_HEIGHT,
+          transform: `scale(${scale})`,
+          transformOrigin: "center center",
+          flexShrink: 0,
+          pointerEvents: "none",
+        }}
+      >
+        {firstPage.elements
+          .filter((item) => !item.hidden)
+          .map((item) => (
+            <div
+              key={item.id}
+              style={{
+                position: "absolute",
+                left: item.x,
+                top: item.y,
+                width: item.w,
+                height: item.h,
+                transform: item.rotation ? `rotate(${item.rotation}deg)` : undefined,
+                opacity: item.opacity ?? 1,
+              }}
+            >
+              <CustomElementVisual element={item} data={sampleData} />
+            </div>
+          ))}
+      </div>
+    </div>
+  );
+}
 
 type Props = {
   defaultDemoSlug?: string;
   adminWhatsapp: string;
   adminEmail: string;
+  isAdmin?: boolean;
+  hostSlug?: string | null;
+  customThemes?: CustomThemeRecord[];
 };
 
 export default function HomeClient({
   adminWhatsapp,
   adminEmail,
+  isAdmin = false,
+  hostSlug = null,
+  customThemes = [],
 }: Props) {
+  const allThemes: CatalogEntry[] = useMemo(() => {
+    const customEntries: CatalogEntry[] = customThemes.map((ct) => ({
+      id: ct.slug,
+      name: ct.name,
+      category: ct.category,
+      tags: ct.tags || "Custom Studio",
+      priceLabel: ct.price_label || "Mulai Rp 129.000",
+      bg: ct.bg || "#f7f4ec",
+      ink: ct.ink || "#131b2e",
+      accent: ct.accent || "#a44b5c",
+      shape: ct.accent || "#a44b5c",
+      radius: "50% 50% 0 0",
+      summary: ct.summary || `Tema undangan kustom ${ct.name}.`,
+      hasLiveDemo: true,
+      customDesign: ct.design_json,
+    }));
+    return [...customEntries, ...THEMES];
+  }, [customThemes]);
+
   const [selectedCategory, setSelectedCategory] = useState<"semua" | CategoryId>("semua");
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [orderModalOpen, setOrderModalOpen] = useState(false);
-  const [orderThemeId, setOrderThemeId] = useState<string>(THEMES[0].id);
+  const [orderThemeId, setOrderThemeId] = useState<string>(allThemes[0]?.id || THEMES[0].id);
   const [customerName, setCustomerName] = useState("");
   const [customerWhatsapp, setCustomerWhatsapp] = useState("");
   const [eventTitle, setEventTitle] = useState("");
@@ -64,7 +198,7 @@ export default function HomeClient({
 
   const filteredThemes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return THEMES.filter((theme) => {
+    return allThemes.filter((theme) => {
       const matchCat = selectedCategory === "semua" || theme.category === selectedCategory;
       if (!matchCat) return false;
       if (!q) return true;
@@ -75,11 +209,11 @@ export default function HomeClient({
         cat.label.toLowerCase().includes(q)
       );
     });
-  }, [selectedCategory, searchQuery]);
+  }, [allThemes, selectedCategory, searchQuery]);
 
   const openOrderModal = (themeIdOrName?: string) => {
     if (themeIdOrName) {
-      const matched = THEMES.find(
+      const matched = allThemes.find(
         (t) => t.id === themeIdOrName || t.name === themeIdOrName
       );
       if (matched) setOrderThemeId(matched.id);
@@ -109,7 +243,7 @@ export default function HomeClient({
       return;
     }
 
-    const chosenTheme = THEMES.find((t) => t.id === orderThemeId) ?? THEMES[0];
+    const chosenTheme = allThemes.find((t) => t.id === orderThemeId) ?? allThemes[0] ?? THEMES[0];
     const categoryLabel = getCategoryById(chosenTheme.category).label;
 
     setOrderError("");
@@ -228,17 +362,37 @@ export default function HomeClient({
               </svg>
             </button>
 
-            <Link href="/admin/login" prefetch={false} className={styles.headerAdminLink}>
-              Masuk
-            </Link>
+            {isAdmin ? (
+              <Link
+                href="/admin/dashboard"
+                prefetch={false}
+                className={styles.headerOrderBtn}
+              >
+                <span>Dashboard</span>
+              </Link>
+            ) : hostSlug ? (
+              <Link
+                href={`/admin/u/${encodeURIComponent(hostSlug)}`}
+                prefetch={false}
+                className={styles.headerOrderBtn}
+              >
+                <span>Panel Tuan Rumah</span>
+              </Link>
+            ) : (
+              <>
+                <Link href="/admin/login" prefetch={false} className={styles.headerAdminLink}>
+                  Masuk
+                </Link>
 
-            <button
-              type="button"
-              onClick={() => openOrderModal()}
-              className={styles.headerOrderBtn}
-            >
-              <span>Pesan</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={() => openOrderModal()}
+                  className={styles.headerOrderBtn}
+                >
+                  <span>Pesan</span>
+                </button>
+              </>
+            )}
 
             <button
               type="button"
@@ -300,9 +454,23 @@ export default function HomeClient({
             >
               Bantuan
             </a>
-            <Link href="/admin/login" prefetch={false} className={styles.mobileDrawerLink}>
-              Masuk Pengelola
-            </Link>
+            {isAdmin ? (
+              <Link href="/admin/dashboard" prefetch={false} className={styles.mobileDrawerLink}>
+                Dashboard
+              </Link>
+            ) : hostSlug ? (
+              <Link
+                href={`/admin/u/${encodeURIComponent(hostSlug)}`}
+                prefetch={false}
+                className={styles.mobileDrawerLink}
+              >
+                Panel Tuan Rumah
+              </Link>
+            ) : (
+              <Link href="/admin/login" prefetch={false} className={styles.mobileDrawerLink}>
+                Masuk Pengelola
+              </Link>
+            )}
           </nav>
         ) : null}
       </header>
@@ -642,7 +810,15 @@ export default function HomeClient({
                         <span className={styles.demoPill}>Demo Aktif</span>
                       ) : null}
                       <div className={styles.themeCoverInner}>
-                        <ThemeCover theme={theme} />
+                        {theme.customDesign ? (
+                          <CustomThemeThumb
+                            design={theme.customDesign}
+                            category={theme.category}
+                            fallbackBg={theme.bg}
+                          />
+                        ) : (
+                          <ThemeCover theme={theme} />
+                        )}
                       </div>
                     </a>
 
@@ -664,7 +840,7 @@ export default function HomeClient({
                       </a>
                       <button
                         type="button"
-                        onClick={() => openOrderModal(theme.name)}
+                        onClick={() => openOrderModal(theme.id)}
                         className={styles.orderBtn}
                       >
                         Pesan
@@ -945,6 +1121,7 @@ export default function HomeClient({
 
       <OrderModal
         open={orderModalOpen}
+        themes={allThemes}
         orderThemeId={orderThemeId}
         customerName={customerName}
         customerWhatsapp={customerWhatsapp}
