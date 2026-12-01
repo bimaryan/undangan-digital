@@ -740,6 +740,14 @@
   gap: 22px;
 }
 
+.page .card + .card {
+  margin-top: 20px;
+}
+
+.page .archivedBanner + .card {
+  margin-top: 20px;
+}
+
 .cardHeader {
   display: flex;
   align-items: flex-start;
@@ -1491,6 +1499,7 @@
   background: var(--amber-bg);
   border: 1px solid var(--amber-border);
   color: var(--amber);
+  margin-bottom: 20px;
 }
 
 .archivedBannerText {

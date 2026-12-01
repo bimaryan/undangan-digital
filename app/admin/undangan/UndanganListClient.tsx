@@ -8,7 +8,6 @@ import {
   IconClock,
   IconEdit,
   IconExternalLink,
-  IconInvitations,
   IconMessageSquare,
   IconRefresh,
   IconSearch,
@@ -22,7 +21,6 @@ import { confirmDialog, toastError, toastSuccess } from "@/lib/swal";
 import type { CategoryId } from "@/themes/types";
 import AdminLoading from "../_components/AdminLoading";
 import AdminShell from "../_components/AdminShell";
-import { AdminNavSidebar } from "../_components/AdminNavSidebar";
 import shellStyles from "../_components/AdminShell.module.css";
 import type { InvitationSummary } from "../_components/types";
 import styles from "./undangan.module.css";
@@ -205,31 +203,6 @@ export default function UndanganListClient({ adminEmail }: { adminEmail?: string
               <span>Pesanan Masuk</span>
             </Link>
           </>
-        }
-        sidebar={
-          <AdminNavSidebar
-            groupLabel="Manajemen"
-            items={[
-              {
-                label: "Daftar Undangan",
-                href: "/admin/undangan",
-                active: true,
-                icon: <IconInvitations size={15} />,
-                badge: counts.total || undefined,
-              },
-              {
-                label: "Pesanan Masuk",
-                href: "/admin/pesanan",
-                icon: <IconSparkles size={15} />,
-                badge: pendingOrdersCount || undefined,
-              },
-              {
-                label: "Editor Undangan",
-                href: "/admin",
-                icon: <IconEdit size={15} />,
-              },
-            ]}
-          />
         }
         email={adminEmail}
         pendingOrdersCount={pendingOrdersCount}

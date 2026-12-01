@@ -10,7 +10,6 @@ import {
   IconCopy,
   IconEdit,
   IconExternalLink,
-  IconInvitations,
   IconRefresh,
   IconSearch,
   IconSparkles,
@@ -23,7 +22,6 @@ import { confirmDialog, toastError, toastSuccess } from "@/lib/swal";
 import type { CategoryId } from "@/themes/types";
 import AdminLoading from "../_components/AdminLoading";
 import AdminShell from "../_components/AdminShell";
-import { AdminNavSidebar } from "../_components/AdminNavSidebar";
 import shellStyles from "../_components/AdminShell.module.css";
 import styles from "./pesanan.module.css";
 
@@ -339,30 +337,6 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
             <IconRefresh size={14} />
             <span>Segarkan</span>
           </button>
-        }
-        sidebar={
-          <AdminNavSidebar
-            groupLabel="Manajemen"
-            items={[
-              {
-                label: "Daftar Undangan",
-                href: "/admin/undangan",
-                icon: <IconInvitations size={15} />,
-              },
-              {
-                label: "Pesanan Masuk",
-                href: "/admin/pesanan",
-                active: true,
-                icon: <IconSparkles size={15} />,
-                badge: counts.pending || undefined,
-              },
-              {
-                label: "Editor Undangan",
-                href: "/admin",
-                icon: <IconEdit size={15} />,
-              },
-            ]}
-          />
         }
         email={adminEmail}
         pendingOrdersCount={counts.pending}

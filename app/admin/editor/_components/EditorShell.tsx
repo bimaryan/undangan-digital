@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import {
   IconExternalLink,
-  IconInvitations,
   IconSave,
   IconSectionAcara,
   IconSectionAmplop,
@@ -13,11 +12,10 @@ import {
   IconSectionMedia,
   IconSectionMusik,
   IconSectionStatus,
-  IconSparkles,
   IconUsers,
 } from "@/components/icons";
 import AdminLoading from "../../_components/AdminLoading";
-import AdminShell from "../../_components/AdminShell";
+import AdminShell, { AdminSidebar } from "../../_components/AdminShell";
 import shellStyles from "../../_components/AdminShell.module.css";
 import { NAV_SECTIONS } from "../../_components/types";
 import styles from "../../admin.module.css";
@@ -103,33 +101,10 @@ export default function EditorShell({
 
   const sidebar = (
     <>
-      <p className={shellStyles.groupLabel} style={{ marginTop: 4 }}>
-        Menu Utama
-      </p>
-      <ul className={shellStyles.navList}>
-        <li>
-          <Link href="/admin/undangan" prefetch={false} className={shellStyles.navItem}>
-            <span className={shellStyles.navIcon}>
-              <IconInvitations size={14} />
-            </span>
-            <span className={shellStyles.navLabel}>Daftar Undangan</span>
-            {invitations.length > 0 ? (
-              <span className={shellStyles.navBadge}>{invitations.length}</span>
-            ) : null}
-          </Link>
-        </li>
-        <li>
-          <Link href="/admin/pesanan" prefetch={false} className={shellStyles.navItem}>
-            <span className={shellStyles.navIcon}>
-              <IconSparkles size={14} />
-            </span>
-            <span className={shellStyles.navLabel}>Pesanan Masuk</span>
-            {pendingOrdersCount > 0 ? (
-              <span className={shellStyles.navBadge}>{pendingOrdersCount}</span>
-            ) : null}
-          </Link>
-        </li>
-      </ul>
+      <AdminSidebar
+        pendingOrdersCount={pendingOrdersCount}
+        totalUndangan={invitations.length || undefined}
+      />
 
       <p className={shellStyles.groupLabel}>Bagian Form</p>
       <nav aria-label="Bagian editor undangan">

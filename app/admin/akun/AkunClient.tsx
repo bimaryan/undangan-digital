@@ -2,16 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  IconEdit,
-  IconEye,
-  IconInvitations,
-  IconShieldCheck,
-  IconSparkles,
-} from "@/components/icons";
+import { IconEye, IconShieldCheck } from "@/components/icons";
 import { confirmDialog, toastError, toastSuccess } from "@/lib/swal";
 import AdminShell from "../_components/AdminShell";
-import { AdminNavSidebar } from "../_components/AdminNavSidebar";
 import shellStyles from "../_components/AdminShell.module.css";
 import styles from "./akun.module.css";
 
@@ -144,28 +137,6 @@ export default function AkunClient({ email }: { email: string }) {
         title="Akun & Keamanan"
         subtitle={email}
         status={<span className={`${shellStyles.pill} ${shellStyles.pillSuccess}`}>Admin Aktif</span>}
-        sidebar={
-          <AdminNavSidebar
-            groupLabel="Pengaturan"
-            items={[
-              {
-                label: "Daftar Undangan",
-                href: "/admin/undangan",
-                icon: <IconInvitations size={15} />,
-              },
-              {
-                label: "Pesanan Masuk",
-                href: "/admin/pesanan",
-                icon: <IconSparkles size={15} />,
-              },
-              {
-                label: "Editor Undangan",
-                href: "/admin",
-                icon: <IconEdit size={15} />,
-              },
-            ]}
-          />
-        }
         email={email}
         onLogout={logout}
       >

@@ -1,14 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {
   IconBell,
   IconChevronDown,
   IconCollapse,
+  IconEdit,
+  IconInvitations,
   IconLogout,
   IconMenu,
+  IconMessageSquare,
+  IconSparkles,
+  IconUsers,
 } from "@/components/icons";
 import s from "./AdminShell.module.css";
 
@@ -24,13 +29,127 @@ type AdminShellProps = {
   subtitle?: ReactNode;
   status?: ReactNode;
   actions?: ReactNode;
-  sidebar: ReactNode;
+  sidebar?: ReactNode;
   email?: string;
   pendingOrdersCount?: number;
   onLogout?: () => void;
   loggingOut?: boolean;
   children: ReactNode;
 };
+
+export type AdminNavEntry = {
+  label: string;
+  href?: string;
+  icon?: ReactNode;
+  badge?: ReactNode;
+  active?: boolean;
+  onClick?: () => void;
+};
+
+export function AdminNavSidebar({
+  groupLabel = "Navigasi",
+  items,
+  note,
+}: {
+  groupLabel?: string;
+  items: AdminNavEntry[];
+  note?: string;
+}) {
+  return (
+    <>
+      <p className={s.groupLabel} style={{ marginTop: 4 }}>
+        {groupLabel}
+      </p>
+      <nav aria-label={groupLabel}>
+        <ul className={s.navList}>
+          {items.map((item) => (
+            <li key={item.label}>
+              {item.href && !item.onClick ? (
+                <Link
+                  href={item.href}
+                  prefetch={false}
+                  className={`${s.navItem} ${item.active ? s.navItemActive : ""}`}
+                >
+                  {item.icon ? <span className={s.navIcon}>{item.icon}</span> : null}
+                  <span className={s.navLabel}>{item.label}</span>
+                  {item.badge ? <span className={s.navBadge}>{item.badge}</span> : null}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={item.onClick}
+                  className={`${s.navItem} ${item.active ? s.navItemActive : ""}`}
+                >
+                  {item.icon ? <span className={s.navIcon}>{item.icon}</span> : null}
+                  <span className={s.navLabel}>{item.label}</span>
+                  {item.badge ? <span className={s.navBadge}>{item.badge}</span> : null}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {note ? (
+        <div className={s.sidebarFooter}>
+          <p className={s.dropdownNote}>{note}</p>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+export function AdminSidebar({
+  pendingOrdersCount = 0,
+  totalUndangan,
+  totalOrders,
+  groupLabel = "Menu Utama",
+}: {
+  pendingOrdersCount?: number;
+  totalUndangan?: number;
+  totalOrders?: number;
+  groupLabel?: string;
+}) {
+  const pathname = usePathname() || "";
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  const items: AdminNavEntry[] = [
+    {
+      label: "Dashboard",
+      href: "/admin/dashboard",
+      active: isActive("/admin/dashboard"),
+      icon: <IconUsers size={15} />,
+    },
+    {
+      label: "Daftar Undangan",
+      href: "/admin/undangan",
+      active: isActive("/admin/undangan"),
+      icon: <IconInvitations size={15} />,
+      badge: totalUndangan || undefined,
+    },
+    {
+      label: "Pesanan Masuk",
+      href: "/admin/pesanan",
+      active: isActive("/admin/pesanan"),
+      icon: <IconSparkles size={15} />,
+      badge: pendingOrdersCount || undefined,
+    },
+    {
+      label: "Riwayat Pesanan",
+      href: "/admin/riwayat-pesanan",
+      active: isActive("/admin/riwayat-pesanan"),
+      icon: <IconMessageSquare size={15} />,
+      badge: totalOrders || undefined,
+    },
+    {
+      label: "Editor Undangan",
+      href: "/admin/editor",
+      active: isActive("/admin/editor"),
+      icon: <IconEdit size={15} />,
+    },
+  ];
+
+  return <AdminNavSidebar groupLabel={groupLabel} items={items} />;
+}
 
 export default function AdminShell({
   mode = "admin",
@@ -231,7 +350,9 @@ export default function AdminShell({
         data-collapsed={collapsed ? "true" : "false"}
         aria-label="Navigasi utama admin"
       >
-        <div className={s.sidebarInner}>{sidebar}</div>
+        <div className={s.sidebarInner}>
+          {sidebar ?? (isHost ? null : <AdminSidebar pendingOrdersCount={pendingOrdersCount} />)}
+        </div>
         <div className={s.sidebarFoot}>
           <span className={s.online}>
             <span className={s.onlineDot} />

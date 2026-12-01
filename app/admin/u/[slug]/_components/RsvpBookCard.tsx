@@ -3,7 +3,10 @@
 import React from "react";
 import { IconCheck, IconMessageSquare, IconRefresh, IconTrash, IconXCircle } from "@/components/icons";
 import type { RsvpItem } from "./types";
+import { getPageNumbers } from "./GuestListCard";
 import styles from "../kelola.module.css";
+
+const PAGE_SIZE = 10;
 
 type RsvpBookCardProps = {
   rsvpList: RsvpItem[];
@@ -12,6 +15,13 @@ type RsvpBookCardProps = {
 };
 
 export function RsvpBookCard({ rsvpList, onRefresh, onDeleteRsvp }: RsvpBookCardProps) {
+  const [currentPage, setCurrentPage] = React.useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(rsvpList.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pageStart = (safePage - 1) * PAGE_SIZE;
+  const pagedRsvp = rsvpList.slice(pageStart, pageStart + PAGE_SIZE);
+
   return (
     <article className={styles.card}>
       <div className={styles.cardContent}>
@@ -51,7 +61,7 @@ export function RsvpBookCard({ rsvpList, onRefresh, onDeleteRsvp }: RsvpBookCard
           </div>
         ) : (
           <div className={styles.rsvpGrid}>
-            {rsvpList.map((r) => (
+            {pagedRsvp.map((r) => (
               <div key={r.id} className={styles.rsvpCard}>
                 <div className={styles.rsvpCardHead}>
                   <div className={styles.cardHeaderText}>
@@ -96,6 +106,55 @@ export function RsvpBookCard({ rsvpList, onRefresh, onDeleteRsvp }: RsvpBookCard
             ))}
           </div>
         )}
+
+        {rsvpList.length > 0 && totalPages > 1 ? (
+          <nav className={styles.pagination} aria-label="Navigasi halaman buku tamu">
+            <span className={styles.paginationInfo}>
+              Menampilkan {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, rsvpList.length)} dari{" "}
+              {rsvpList.length} ucapan
+            </span>
+            <div className={styles.paginationControls}>
+              <button
+                type="button"
+                onClick={() => setCurrentPage(safePage - 1)}
+                disabled={safePage <= 1}
+                className={styles.paginationBtn}
+                aria-label="Halaman sebelumnya"
+              >
+                ‹ Sebelumnya
+              </button>
+              {getPageNumbers(safePage, totalPages).map((p, i) =>
+                p === "ellipsis" ? (
+                  <span key={`ellipsis-${i}`} className={styles.paginationEllipsis}>
+                    …
+                  </span>
+                ) : (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setCurrentPage(p)}
+                    className={`${styles.paginationBtn} ${
+                      p === safePage ? styles.paginationBtnActive : ""
+                    }`}
+                    aria-label={`Halaman ${p}`}
+                    aria-current={p === safePage ? "page" : undefined}
+                  >
+                    {p}
+                  </button>
+                ),
+              )}
+              <button
+                type="button"
+                onClick={() => setCurrentPage(safePage + 1)}
+                disabled={safePage >= totalPages}
+                className={styles.paginationBtn}
+                aria-label="Halaman berikutnya"
+              >
+                Berikutnya ›
+              </button>
+            </div>
+          </nav>
+        ) : null}
       </div>
     </article>
   );
