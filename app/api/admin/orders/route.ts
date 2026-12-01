@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 import { getAdminSession } from "@/lib/auth";
 import { listOrders } from "@/lib/orders";
 
 export async function GET() {
-  try {
-    const admin = await getAdminSession();
-    if (!admin) {
-      return NextResponse.json({ error: "Sesi admin tidak valid." }, { status: 401 });
-    }
+  const admin = await getAdminSession();
+  if (!admin) {
+    return NextResponse.json({ error: "Sesi admin tidak valid." }, { status: 401 });
+  }
 
+  try {
     const orders = await listOrders();
     const counts = {
       total: orders.length,
@@ -19,6 +20,7 @@ export async function GET() {
 
     return NextResponse.json({ orders, counts });
   } catch (error) {
+    unstable_rethrow(error);
     console.error("GET /api/admin/orders error:", error);
     return NextResponse.json(
       { error: "Gagal memuat daftar pesanan dari database." },

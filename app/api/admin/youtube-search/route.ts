@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 import { execFile } from "node:child_process";
 import { getAdminSession } from "@/lib/auth";
 
@@ -73,12 +74,15 @@ async function runYtDlp(args: string[]): Promise<string> {
 }
 
 export async function GET(request: Request) {
-  try {
-    const admin = await getAdminSession();
-    if (!admin) {
-      return NextResponse.json({ error: "Sesi admin tidak valid." }, { status: 401 });
-    }
+  // Route ini butuh request (cookies admin); jangan ikut prerender saat build.
+  await connection();
 
+  const admin = await getAdminSession();
+  if (!admin) {
+    return NextResponse.json({ error: "Sesi admin tidak valid." }, { status: 401 });
+  }
+
+  try {
     const { searchParams } = new URL(request.url);
     const query = (searchParams.get("q") || "").trim();
     if (!query) {
@@ -146,6 +150,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ results });
   } catch (error) {
+    unstable_rethrow(error);
     console.error("GET /api/admin/youtube-search error:", error);
     return NextResponse.json({ error: "Gagal mencari musik." }, { status: 500 });
   }
