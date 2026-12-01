@@ -1,0 +1,414 @@
+import { randomBytes } from "crypto";
+import pool from "./db";
+import { getCategoryById, getThemeById, DEFAULT_THEME_ID } from "@/themes";
+import type { CategoryId } from "@/themes/types";
+import { isValidHostToken, normalizeHostToken } from "./session";
+
+export type OrderStatus = "pending" | "confirmed" | "cancelled";
+
+export type OrderRecord = {
+  id: number;
+  kode_pesanan: string;
+  kategori: CategoryId;
+  tema_id: string;
+  nama_tema: string;
+  nama_pemesan: string;
+  whatsapp: string;
+  judul_acara: string | null;
+  tanggal_acara: string | null;
+  catatan: string | null;
+  status: OrderStatus;
+  undangan_id: number | null;
+  confirmed_at: string | null;
+  created_at: string;
+  undangan_slug?: string | null;
+  undangan_akses_token?: string | null;
+  undangan_nama_anak?: string | null;
+  undangan_status?: "active" | "archived" | null;
+};
+
+const REQUIRED_TABLES = [
+  "undangan",
+  "users",
+  "pesanan",
+  "uploaded_media",
+  "tamu",
+  "rsvp",
+  "rate_limit_counters",
+];
+const REQUIRED_COLUMNS: Array<[string, string]> = [
+  ["undangan", "token_version"],
+  ["undangan", "kategori"],
+  ["undangan", "tema_id"],
+  ["undangan", "status"],
+  ["undangan", "archived_at"],
+  ["users", "session_version"],
+];
+
+let schemaCheck: Promise<void> | undefined;
+
+export function assertDbSchema(): Promise<void> {
+  if (!schemaCheck) {
+    schemaCheck = (async () => {
+      const [tables, columns] = await Promise.all([
+        pool.query<{ table_name: string }>(
+          `SELECT table_name FROM information_schema.tables
+           WHERE table_schema = current_schema() AND table_name = ANY($1::text[])`,
+          [REQUIRED_TABLES]
+        ),
+        pool.query<{ table_name: string; column_name: string }>(
+          `SELECT table_name, column_name FROM information_schema.columns
+           WHERE table_schema = current_schema()
+             AND table_name = ANY($1::text[]) AND column_name = ANY($2::text[])`,
+          [["undangan", "users"], REQUIRED_COLUMNS.map((entry) => entry[1])]
+        ),
+      ]);
+
+      const foundTables = new Set(tables.rows.map((row) => row.table_name));
+      const foundColumns = new Set(
+        columns.rows.map((row) => `${row.table_name}.${row.column_name}`)
+      );
+      const missing = [
+        ...REQUIRED_TABLES.filter((table) => !foundTables.has(table)).map(
+          (table) => `tabel ${table}`
+        ),
+        ...REQUIRED_COLUMNS.filter(
+          ([table, column]) => !foundColumns.has(`${table}.${column}`)
+        ).map(([table, column]) => `kolom ${table}.${column}`),
+      ];
+
+      if (missing.length > 0) {
+        throw new Error(
+          `Skema database belum lengkap (${missing.join(", ")}). ` +
+            `Jalankan psql "$DATABASE_URL" -f schema.sql untuk database baru, atau ` +
+            `migrations/001_auth.sql, 002_admin_session.sql, 003_orders_and_multi_theme.sql, ` +
+            `004_invitation_archive.sql, 005_rate_limits.sql untuk database yang sudah ada.`
+        );
+      }
+    })().catch((error) => {
+      schemaCheck = undefined;
+      throw error;
+    });
+  }
+  return schemaCheck;
+}
+
+export function slugifyText(input: string): string {
+  return input
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+}
+
+export function generateRandomHostToken(length = 10): string {
+  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+  const bytes = randomBytes(length);
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+}
+
+function generateOrderCode(): string {
+  const now = new Date();
+  const yy = String(now.getFullYear()).slice(-2);
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  const rand = randomBytes(2).toString("hex").toUpperCase();
+  return `INV-${yy}${mm}${dd}-${rand}`;
+}
+
+export async function createOrder(input: {
+  tema_id?: string;
+  nama_tema?: string;
+  kategori?: string;
+  nama_pemesan: string;
+  whatsapp: string;
+  judul_acara?: string;
+  tanggal_acara?: string;
+  catatan?: string;
+}): Promise<OrderRecord> {
+  await assertDbSchema();
+
+  const resolvedTheme =
+    getThemeById(input.tema_id) ||
+    getThemeById(slugifyText(input.nama_tema || "")) ||
+    getThemeById(DEFAULT_THEME_ID)!;
+
+  const kategori: CategoryId = resolvedTheme.category;
+  const temaId = resolvedTheme.id;
+  const namaTema = input.nama_tema?.trim() || resolvedTheme.name;
+  const cleanDate =
+    input.tanggal_acara && /^\d{4}-\d{2}-\d{2}$/.test(input.tanggal_acara.trim())
+      ? input.tanggal_acara.trim()
+      : null;
+
+  const kode = generateOrderCode();
+  const res = await pool.query<OrderRecord>(
+    `INSERT INTO pesanan (
+      kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+      judul_acara, tanggal_acara, catatan, status
+    )
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending')
+    RETURNING
+      id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+      judul_acara, tanggal_acara::text AS tanggal_acara, catatan, status,
+      undangan_id, confirmed_at, created_at`,
+    [
+      kode,
+      kategori,
+      temaId,
+      namaTema.slice(0, 120),
+      input.nama_pemesan.trim().slice(0, 255),
+      input.whatsapp.trim().slice(0, 40),
+      input.judul_acara?.trim().slice(0, 255) || null,
+      cleanDate,
+      input.catatan?.trim().slice(0, 2000) || null,
+    ]
+  );
+
+  return res.rows[0];
+}
+
+export async function listOrders(): Promise<OrderRecord[]> {
+  await assertDbSchema();
+  const res = await pool.query<OrderRecord>(
+    `SELECT
+       p.id, p.kode_pesanan, p.kategori, p.tema_id, p.nama_tema,
+       p.nama_pemesan, p.whatsapp, p.judul_acara,
+       p.tanggal_acara::text AS tanggal_acara,
+       p.catatan, p.status, p.undangan_id, p.confirmed_at, p.created_at,
+       u.slug AS undangan_slug,
+       u.akses_token AS undangan_akses_token,
+       u.nama_anak AS undangan_nama_anak,
+       u.status AS undangan_status
+     FROM pesanan p
+     LEFT JOIN undangan u ON u.id = p.undangan_id
+     ORDER BY
+       CASE p.status WHEN 'pending' THEN 0 WHEN 'confirmed' THEN 1 ELSE 2 END,
+       p.created_at DESC`
+  );
+  return res.rows;
+}
+
+export async function getPendingOrdersCount(): Promise<number> {
+  await assertDbSchema();
+  const res = await pool.query<{ count: string }>(
+    `SELECT COUNT(*)::text AS count FROM pesanan WHERE status = 'pending'`
+  );
+  return Number(res.rows[0]?.count || 0);
+}
+
+export async function updateOrderStatus(
+  id: number,
+  status: "pending" | "cancelled"
+): Promise<OrderRecord | null> {
+  await assertDbSchema();
+  const res = await pool.query<OrderRecord>(
+    `UPDATE pesanan
+     SET status = $1
+     WHERE id = $2
+     RETURNING
+       id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+       judul_acara, tanggal_acara::text AS tanggal_acara, catatan, status,
+       undangan_id, confirmed_at, created_at`,
+    [status, id]
+  );
+  return res.rows[0] ?? null;
+}
+
+export async function deleteOrder(id: number): Promise<boolean> {
+  await assertDbSchema();
+  const res = await pool.query(`DELETE FROM pesanan WHERE id = $1`, [id]);
+  return (res.rowCount ?? 0) > 0;
+}
+
+function formatDateIndonesian(isoDate: string): string {
+  try {
+    const d = new Date(`${isoDate}T08:00:00+07:00`);
+    if (isNaN(d.getTime())) return isoDate;
+    return d.toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  } catch {
+    return isoDate;
+  }
+}
+
+export async function confirmOrderAndCreateInvitation(
+  orderId: number,
+  options?: { customSlug?: string; customToken?: string }
+): Promise<{
+  order: OrderRecord;
+  undangan: {
+    id: number;
+    slug: string;
+    akses_token: string;
+    nama_anak: string;
+    kategori: string;
+    tema_id: string;
+  };
+  alreadyConfirmed: boolean;
+}> {
+  await assertDbSchema();
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const orderRes = await client.query<OrderRecord>(
+      `SELECT
+         id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+         judul_acara, tanggal_acara::text AS tanggal_acara, catatan, status,
+         undangan_id, confirmed_at, created_at
+       FROM pesanan
+       WHERE id = $1
+       FOR UPDATE`,
+      [orderId]
+    );
+
+    const order = orderRes.rows[0];
+    if (!order) {
+      throw new Error("NOT_FOUND");
+    }
+
+    // Jika sudah dikonfirmasi dan masih terhubung ke undangan, kembalikan langsung.
+    if (order.status === "confirmed" && order.undangan_id) {
+      const existingRes = await client.query(
+        `SELECT id, slug, akses_token, nama_anak, kategori, tema_id FROM undangan WHERE id = $1`,
+        [order.undangan_id]
+      );
+      if (existingRes.rows[0]) {
+        await client.query("COMMIT");
+        return {
+          order: {
+            ...order,
+            undangan_slug: existingRes.rows[0].slug,
+            undangan_akses_token: existingRes.rows[0].akses_token,
+            undangan_nama_anak: existingRes.rows[0].nama_anak,
+          },
+          undangan: existingRes.rows[0],
+          alreadyConfirmed: true,
+        };
+      }
+    }
+
+    const categoryMeta = getCategoryById(order.kategori);
+    const sample = categoryMeta.sampleData;
+
+    // 1. Tentukan slug unik
+    const rawBaseSlug = options?.customSlug?.trim()
+      ? slugifyText(options.customSlug)
+      : slugifyText(`${order.kategori}-${order.judul_acara || order.nama_pemesan}`);
+    const baseSlug = rawBaseSlug.length >= 3 ? rawBaseSlug : `${order.kategori}-${order.id}`;
+
+    let finalSlug = baseSlug;
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const exists = await client.query(`SELECT 1 FROM undangan WHERE slug = $1`, [finalSlug]);
+      if (exists.rowCount === 0) break;
+      finalSlug = `${baseSlug}-${randomBytes(2).toString("hex")}`;
+    }
+
+    // 2. Tentukan token tuan rumah unik
+    let finalToken = options?.customToken?.trim()
+      ? normalizeHostToken(options.customToken)
+      : generateRandomHostToken(10);
+
+    if (!isValidHostToken(finalToken)) {
+      throw new Error("INVALID_TOKEN");
+    }
+
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const exists = await client.query(
+        `SELECT 1 FROM undangan WHERE LOWER(akses_token) = LOWER($1)`,
+        [finalToken]
+      );
+      if (exists.rowCount === 0) break;
+      if (options?.customToken?.trim()) {
+        throw new Error("DUPLICATE_TOKEN");
+      }
+      finalToken = generateRandomHostToken(10);
+    }
+
+    // 3. Siapkan data awal undangan dari pesanan + default kategori
+    const namaUtama = order.judul_acara?.trim() || sample.nama_anak || order.nama_pemesan;
+    const namaOrtu = order.nama_pemesan;
+    const tanggal = order.tanggal_acara || (typeof sample.tanggal === "string" ? sample.tanggal : "2026-12-01");
+    const jam = sample.jam || "09:00:00";
+    const lokasi = sample.lokasi || "Lokasi acara akan segera dilengkapi oleh admin";
+    const tanggalLabel = formatDateIndonesian(tanggal);
+
+    const dataJson = {
+      ...(sample.data_json || {}),
+      kategori: order.kategori,
+      tema_id: order.tema_id,
+      tanggal_sampul: tanggalLabel,
+      tanggal_acara: tanggalLabel,
+    };
+
+    const insertRes = await client.query(
+      `INSERT INTO undangan (
+        slug, kategori, tema_id, nama_anak, nama_orang_tua, tanggal, jam, lokasi,
+        akses_token, foto_cover, foto_acara, maps_url, hiburan,
+        turut_mengundang, orang_berbahagia, rekening, ayat, data_json
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, '', '', '', $10, $11, $12, $13, $14, $15)
+      RETURNING id, slug, akses_token, nama_anak, kategori, tema_id`,
+      [
+        finalSlug,
+        order.kategori,
+        order.tema_id,
+        namaUtama,
+        namaOrtu,
+        tanggal,
+        jam,
+        lokasi,
+        finalToken,
+        sample.hiburan || "",
+        JSON.stringify(sample.turut_mengundang || []),
+        JSON.stringify(
+          sample.orang_berbahagia && sample.orang_berbahagia.length > 0
+            ? [{ nama: order.nama_pemesan, keterangan: "Tuan Rumah" }]
+            : [{ nama: order.nama_pemesan, keterangan: "" }]
+        ),
+        JSON.stringify([]),
+        sample.ayat || "",
+        JSON.stringify(dataJson),
+      ]
+    );
+
+    const newUndangan = insertRes.rows[0];
+
+    const updatedOrderRes = await client.query<OrderRecord>(
+      `UPDATE pesanan
+       SET status = 'confirmed', undangan_id = $1, confirmed_at = NOW()
+       WHERE id = $2
+       RETURNING
+         id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+         judul_acara, tanggal_acara::text AS tanggal_acara, catatan, status,
+         undangan_id, confirmed_at, created_at`,
+      [newUndangan.id, orderId]
+    );
+
+    await client.query("COMMIT");
+
+    return {
+      order: {
+        ...updatedOrderRes.rows[0],
+        undangan_slug: newUndangan.slug,
+        undangan_akses_token: newUndangan.akses_token,
+        undangan_nama_anak: newUndangan.nama_anak,
+      },
+      undangan: newUndangan,
+      alreadyConfirmed: false,
+    };
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}

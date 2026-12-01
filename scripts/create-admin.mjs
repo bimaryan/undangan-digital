@@ -123,9 +123,12 @@ async function main() {
 
   try {
     const result = await client.query(
-      `INSERT INTO admin_users (email, password_hash)
-       VALUES ($1, $2)
-       ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash
+      `INSERT INTO users (email, password_hash, role, name)
+       VALUES ($1, $2, 'admin', 'Administrator')
+       ON CONFLICT (email) DO UPDATE SET
+         password_hash = EXCLUDED.password_hash,
+         role = 'admin',
+         session_version = users.session_version + 1
        RETURNING email`,
       [email, hashPassword(password)]
     );

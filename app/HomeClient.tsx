@@ -1,0 +1,968 @@
+"use client";
+
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  CATEGORIES,
+  ORDER_STEPS,
+  PLATFORM_FEATURES,
+  THEMES,
+  type CategoryId,
+  getCategoryById,
+  getThemePreviewPath,
+} from "@/lib/catalog";
+import { ThemeCover } from "@/themes/ThemeCover";
+import { OrderModal, type CreatedOrderSummary } from "./_components/OrderModal";
+import styles from "./home.module.css";
+
+type Props = {
+  defaultDemoSlug?: string;
+  adminWhatsapp: string;
+  adminEmail: string;
+};
+
+export default function HomeClient({
+  adminWhatsapp,
+  adminEmail,
+}: Props) {
+  const [selectedCategory, setSelectedCategory] = useState<"semua" | CategoryId>("semua");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const [orderModalOpen, setOrderModalOpen] = useState(false);
+  const [orderThemeId, setOrderThemeId] = useState<string>(THEMES[0].id);
+  const [customerName, setCustomerName] = useState("");
+  const [customerWhatsapp, setCustomerWhatsapp] = useState("");
+  const [eventTitle, setEventTitle] = useState("");
+  const [eventDate, setEventDate] = useState("");
+  const [orderNotes, setOrderNotes] = useState("");
+  const [orderError, setOrderError] = useState("");
+  const [submittingOrder, setSubmittingOrder] = useState(false);
+  const [createdOrder, setCreatedOrder] = useState<CreatedOrderSummary | null>(null);
+
+  const [notice, setNotice] = useState("");
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (searchOpen) {
+      searchInputRef.current?.focus();
+    }
+  }, [searchOpen]);
+
+  useEffect(() => {
+    if (!orderModalOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOrderModalOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [orderModalOpen]);
+
+  const filteredThemes = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return THEMES.filter((theme) => {
+      const matchCat = selectedCategory === "semua" || theme.category === selectedCategory;
+      if (!matchCat) return false;
+      if (!q) return true;
+      const cat = getCategoryById(theme.category);
+      return (
+        theme.name.toLowerCase().includes(q) ||
+        theme.tags.toLowerCase().includes(q) ||
+        cat.label.toLowerCase().includes(q)
+      );
+    });
+  }, [selectedCategory, searchQuery]);
+
+  const openOrderModal = (themeIdOrName?: string) => {
+    if (themeIdOrName) {
+      const matched = THEMES.find(
+        (t) => t.id === themeIdOrName || t.name === themeIdOrName
+      );
+      if (matched) setOrderThemeId(matched.id);
+    }
+    setOrderError("");
+    setCreatedOrder(null);
+    setOrderModalOpen(true);
+  };
+
+  const handleCategoryPick = (catId: "semua" | CategoryId) => {
+    setSelectedCategory(catId);
+    setMobileMenuOpen(false);
+  };
+
+  const handleToggleSearch = () => {
+    setSearchOpen((prev) => {
+      const next = !prev;
+      if (!next) setSearchQuery("");
+      return next;
+    });
+  };
+
+  const handleSubmitOrder = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!customerName.trim() || !customerWhatsapp.trim()) {
+      setOrderError("Nama pemesan dan nomor WhatsApp wajib diisi.");
+      return;
+    }
+
+    const chosenTheme = THEMES.find((t) => t.id === orderThemeId) ?? THEMES[0];
+    const categoryLabel = getCategoryById(chosenTheme.category).label;
+
+    setOrderError("");
+    setSubmittingOrder(true);
+
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tema_id: chosenTheme.id,
+          nama_tema: chosenTheme.name,
+          nama_pemesan: customerName.trim(),
+          whatsapp: customerWhatsapp.trim(),
+          judul_acara: eventTitle.trim(),
+          tanggal_acara: eventDate,
+          catatan: orderNotes.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.order) {
+        setOrderError(data.error || "Gagal mengirim pesanan. Silakan coba lagi.");
+        return;
+      }
+
+      const kodePesanan: string = data.order.kode_pesanan;
+      const message =
+        `Halo Admin InovaInvite, saya sudah mengirim pesanan undangan digital:\n\n` +
+        `• *Kode Pesanan:* ${kodePesanan}\n` +
+        `• *Tema:* ${chosenTheme.name} (${categoryLabel})\n` +
+        (eventTitle.trim() ? `• *Acara:* ${eventTitle.trim()}\n` : "") +
+        `• *Nama Pemesan:* ${customerName.trim()}\n` +
+        `• *WhatsApp:* ${customerWhatsapp.trim()}\n` +
+        (eventDate ? `• *Rencana Tanggal:* ${eventDate}\n` : "") +
+        (orderNotes.trim() ? `• *Catatan:* ${orderNotes.trim()}\n` : "") +
+        `\nMohon konfirmasi agar undangan & tautan khusus pengelolaan tamu dapat segera aktif. Terima kasih.`;
+
+      const cleanWa = adminWhatsapp.replace(/[^0-9]/g, "");
+      const waUrl = `https://api.whatsapp.com/send?phone=${cleanWa}&text=${encodeURIComponent(message)}`;
+
+      setCreatedOrder({
+        kode_pesanan: kodePesanan,
+        nama_tema: chosenTheme.name,
+        kategoriLabel: categoryLabel,
+        nama_pemesan: customerName.trim(),
+        waUrl,
+      });
+      setNotice(`${chosenTheme.name} (${kodePesanan})`);
+      setCustomerName("");
+      setCustomerWhatsapp("");
+      setEventTitle("");
+      setEventDate("");
+      setOrderNotes("");
+    } catch {
+      setOrderError("Tidak dapat terhubung ke server. Periksa koneksi Anda lalu coba lagi.");
+    } finally {
+      setSubmittingOrder(false);
+    }
+  };
+
+  const demoHref = getThemePreviewPath(THEMES[0]);
+  const formattedWaDisplay = adminWhatsapp.startsWith("62")
+    ? `+${adminWhatsapp.slice(0, 2)} ${adminWhatsapp.slice(2, 5)}-${adminWhatsapp.slice(5, 9)}-${adminWhatsapp.slice(9)}`
+    : adminWhatsapp;
+
+  return (
+    <div className={styles.page}>
+      {/* HEADER NAVIGASI */}
+      <header className={styles.siteHeader}>
+        <div className={styles.headerInner}>
+          <Link href="/" className={styles.brand}>
+            <span className={styles.brandMark} aria-hidden="true">
+              I
+            </span>
+            <span className={styles.brandName}>InovaInvite</span>
+          </Link>
+
+          <nav aria-label="Navigasi utama" className={styles.desktopNav}>
+            <a href="#kategori" className={styles.navLink}>
+              Kategori
+            </a>
+            <a href="#katalog" className={styles.navLink}>
+              Katalog Tema
+            </a>
+            <a href="#fitur" className={styles.navLink}>
+              Fitur
+            </a>
+            <a href="#cara" className={styles.navLink}>
+              Cara Pesan
+            </a>
+            <a href="#bantuan" className={styles.navLink}>
+              Bantuan
+            </a>
+          </nav>
+
+          <div className={styles.headerActions}>
+            <button
+              type="button"
+              onClick={handleToggleSearch}
+              aria-label="Cari tema"
+              aria-expanded={searchOpen}
+              className={styles.iconBtn}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-4-4" />
+              </svg>
+            </button>
+
+            <Link href="/admin/login" prefetch={false} className={styles.headerAdminLink}>
+              Masuk
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => openOrderModal()}
+              className={styles.headerOrderBtn}
+            >
+              <span>Pesan</span>
+            </button>
+
+            <button
+              type="button"
+              aria-label="Menu"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className={`${styles.iconBtn} ${styles.mobileMenuBtn}`}
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {mobileMenuOpen ? (
+          <nav aria-label="Navigasi seluler" className={styles.mobileDrawer}>
+            <a
+              href="#kategori"
+              onClick={() => setMobileMenuOpen(false)}
+              className={styles.mobileDrawerLink}
+            >
+              Kategori
+            </a>
+            <a
+              href="#katalog"
+              onClick={() => setMobileMenuOpen(false)}
+              className={styles.mobileDrawerLink}
+            >
+              Katalog Tema
+            </a>
+            <a
+              href="#fitur"
+              onClick={() => setMobileMenuOpen(false)}
+              className={styles.mobileDrawerLink}
+            >
+              Fitur
+            </a>
+            <a
+              href="#cara"
+              onClick={() => setMobileMenuOpen(false)}
+              className={styles.mobileDrawerLink}
+            >
+              Cara Pesan
+            </a>
+            <a
+              href="#bantuan"
+              onClick={() => setMobileMenuOpen(false)}
+              className={styles.mobileDrawerLink}
+            >
+              Bantuan
+            </a>
+            <Link href="/admin/login" prefetch={false} className={styles.mobileDrawerLink}>
+              Masuk Pengelola
+            </Link>
+          </nav>
+        ) : null}
+      </header>
+
+      {/* PANEL PENCARIAN TEMA */}
+      {searchOpen ? (
+        <div className={styles.searchBarWrap}>
+          <div className={styles.searchBarInner}>
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(event) => {
+                setSearchQuery(event.target.value);
+                if (selectedCategory !== "semua") setSelectedCategory("semua");
+              }}
+              placeholder="Cari nama tema atau kategori (mis. Biru Lavender, Pernikahan, Khitanan)..."
+              className={styles.searchInput}
+            />
+            {searchQuery ? (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className={styles.searchActionBtn}
+              >
+                Bersihkan
+              </button>
+            ) : null}
+            <a
+              href="#katalog"
+              onClick={() => setSearchOpen(false)}
+              className={styles.searchActionBtn}
+            >
+              Lihat Hasil
+            </a>
+          </div>
+        </div>
+      ) : null}
+
+      {/* NOTICE KONFIRMASI PESANAN */}
+      {notice ? (
+        <div role="status" className={styles.noticeBar}>
+          <div className={styles.noticeInner}>
+            <span>
+              Pesanan tema <strong>{notice}</strong> telah diteruskan ke admin. Setelah
+              dikonfirmasi, Anda akan menerima tautan khusus untuk mengelola daftar tamu dan
+              membagikan undangan.
+            </span>
+            <button
+              type="button"
+              onClick={() => setNotice("")}
+              className={styles.noticeCloseBtn}
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {/* HERO SECTION */}
+      <section className={styles.hero}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/flora-tl.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.heroFloraTL}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/flora-br.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.heroFloraBR}
+        />
+
+        <div className={styles.heroInner}>
+          <div>
+            <p className={styles.heroEyebrow}>Undangan Digital</p>
+            <h1 className={styles.heroTitle}>
+              Untuk momen
+              <br />
+              yang{" "}
+              <em>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/flora-tr.png"
+                  alt=""
+                  aria-hidden="true"
+                  className={styles.heroTitleFlora}
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/petal-white.png"
+                  alt=""
+                  aria-hidden="true"
+                  className={styles.heroTitlePetal}
+                />
+                <span className={styles.heroEmText}>berarti.</span>
+              </em>
+            </h1>
+            <p className={styles.heroLead}>
+              Pilih tema undangan yang sesuai dengan acara Anda, pesan melalui konfirmasi admin,
+              lalu kelola daftar tamu dan bagikan tautan undangan khusus dari satu halaman.
+            </p>
+
+            <div className={styles.heroCtas}>
+              <a href="#katalog" className={styles.heroPrimaryBtn}>
+                <span>Lihat Katalog Tema</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => openOrderModal()}
+                className={styles.heroGhostBtn}
+              >
+                Pesan Undangan
+              </button>
+            </div>
+
+            <div className={styles.heroMeta}>
+              <span>Pratinjau terbuka untuk semua</span>
+              <span>Panel khusus kelola tamu &amp; RSVP</span>
+            </div>
+          </div>
+
+          <figure className={styles.heroFigure}>
+            <div className={styles.heroCardFrame}>
+              <div className={styles.heroInviteCard}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/flora-tr.png"
+                  alt=""
+                  aria-hidden="true"
+                  className={styles.inviteFloraCorner}
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/flora-bl.png"
+                  alt=""
+                  aria-hidden="true"
+                  className={styles.inviteFloraBottom}
+                />
+                <span className={styles.inviteEyebrow}>Undangan</span>
+                <div className={styles.inviteArch} aria-hidden="true">
+                  I
+                </div>
+                <span className={styles.inviteName}>Nama Acara Anda</span>
+                <span className={styles.inviteDate}>18 · 11 · 2026</span>
+              </div>
+
+              <figcaption className={styles.heroCaption}>
+                <span>
+                  Tema unggulan · <strong>Biru Lavender</strong>
+                </span>
+                <a
+                  href={demoHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.captionLink}
+                >
+                  Lihat Demo →
+                </a>
+              </figcaption>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      {/* KATEGORI ACARA */}
+      <section id="kategori" className={styles.categories}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/flora-tr.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.catFloraRight}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/petal-lilac.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.catPetalOne}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/petal-blue.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.catPetalTwo}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/petal-white.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.catPetalThree}
+        />
+        <div className={styles.container}>
+          <div className={styles.sectionHeader}>
+            <div className={styles.sectionTitleWrap}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/flora-tl.png"
+                alt=""
+                aria-hidden="true"
+                className={styles.titleCatFlora}
+              />
+              <p className={styles.sectionEyebrow}>Kategori</p>
+              <h2 className={styles.sectionTitle}>
+                Jelajahi sesuai{" "}
+                <em className={styles.titleCatEm}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/petal-lilac.png"
+                    alt=""
+                    aria-hidden="true"
+                    className={styles.titleCatPetal}
+                  />
+                  <span className={styles.heroEmText}>acara Anda</span>
+                </em>
+              </h2>
+            </div>
+            <p className={styles.sectionSubnote}>Enam kategori pilihan untuk berbagai momen</p>
+          </div>
+
+          <div className={styles.categoryGrid}>
+            {CATEGORIES.map((category) => (
+              <a
+                key={category.id}
+                href="#katalog"
+                onClick={() => handleCategoryPick(category.id)}
+                className={styles.categoryCard}
+              >
+                <div className={styles.categoryTop}>
+                  <span className={styles.categoryNo}>{category.no}</span>
+                  <span
+                    className={styles.categoryDot}
+                    style={{ background: category.color }}
+                    aria-hidden="true"
+                  />
+                </div>
+                <span className={styles.categoryLabel}>{category.label}</span>
+                <span className={styles.categoryDesc}>{category.desc}</span>
+                <span className={styles.categoryMore}>Lihat tema →</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* KATALOG TEMA */}
+      <section id="katalog" className={styles.catalog}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/flora-bl.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.catalogFloraBottomLeft}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/flora-br.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.catalogFloraMidRight}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/petal-lilac.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.catalogPetalTop}
+        />
+        <div className={styles.container}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionEyebrow}>Katalog Tema</p>
+              <h2 className={styles.sectionTitle}>
+                Pilih tema{" "}
+                <em className={styles.titleCatalogEm}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/flora-bl.png"
+                    alt=""
+                    aria-hidden="true"
+                    className={styles.titleCatalogFlora}
+                  />
+                  <span className={styles.heroEmText}>undangan</span>
+                </em>
+              </h2>
+            </div>
+            <p className={styles.sectionSubnote}>Menampilkan {filteredThemes.length} tema</p>
+          </div>
+
+          <div className={styles.tabs} role="tablist" aria-label="Filter kategori tema">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selectedCategory === "semua"}
+              onClick={() => setSelectedCategory("semua")}
+              className={`${styles.tabBtn} ${selectedCategory === "semua" ? styles.tabBtnActive : ""}`}
+            >
+              Semua
+            </button>
+            {CATEGORIES.map((category) => (
+              <button
+                key={category.id}
+                type="button"
+                role="tab"
+                aria-selected={selectedCategory === category.id}
+                onClick={() => setSelectedCategory(category.id)}
+                className={`${styles.tabBtn} ${
+                  selectedCategory === category.id ? styles.tabBtnActive : ""
+                }`}
+              >
+                {category.label}
+              </button>
+            ))}
+          </div>
+
+          {filteredThemes.length > 0 ? (
+            <div className={styles.themeGrid}>
+              {filteredThemes.map((theme) => {
+                const cat = getCategoryById(theme.category);
+                return (
+                  <article key={theme.id} className={styles.themeCard}>
+                    <a
+                      href={getThemePreviewPath(theme)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.themePreview}
+                      aria-label={`Pratinjau tema ${theme.name}`}
+                    >
+                      {theme.hasLiveDemo ? (
+                        <span className={styles.demoPill}>Demo Aktif</span>
+                      ) : null}
+                      <div className={styles.themeCoverInner}>
+                        <ThemeCover theme={theme} />
+                      </div>
+                    </a>
+
+                    <p className={styles.themeCat} style={{ color: cat.color }}>
+                      {cat.label}
+                    </p>
+                    <h3 className={styles.themeName}>{theme.name}</h3>
+                    <p className={styles.themeTags}>{theme.tags}</p>
+                    <p className={styles.themePrice}>{theme.priceLabel}</p>
+
+                    <div className={styles.themeActions}>
+                      <a
+                        href={getThemePreviewPath(theme)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.previewBtn}
+                      >
+                        Pratinjau
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => openOrderModal(theme.name)}
+                        className={styles.orderBtn}
+                      >
+                        Pesan
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className={styles.emptyCatalog}>
+              Tidak ada tema yang cocok dengan pencarian &ldquo;{searchQuery}&rdquo;.{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedCategory("semua");
+                }}
+                className={styles.searchActionBtn}
+                style={{ marginLeft: 10 }}
+              >
+                Tampilkan semua
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* FITUR */}
+      <section id="fitur" className={styles.features}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/flora-tl.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.featuresFloraCenterRight}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/petal-blue.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.featuresPetalLeftOne}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/petal-lilac.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.featuresPetalLeftTwo}
+        />
+        <div className={styles.container}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionEyebrow}>Fitur Lengkap</p>
+              <h2 className={styles.sectionTitle}>
+                Semua yang dibutuhkan tamu, dalam{" "}
+                <em className={styles.titleWreathEm}>
+                  <span className={styles.titleWreathRing} aria-hidden="true" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/petal-blue.png"
+                    alt=""
+                    aria-hidden="true"
+                    className={styles.titleWreathPetalTop}
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/petal-lilac.png"
+                    alt=""
+                    aria-hidden="true"
+                    className={styles.titleWreathPetalBottom}
+                  />
+                  <span className={styles.heroEmText}>satu halaman</span>
+                </em>
+              </h2>
+            </div>
+            <p className={styles.sectionSubnote}>Sudah termasuk di setiap pilihan tema</p>
+          </div>
+
+          <div className={styles.featuresGrid}>
+            {PLATFORM_FEATURES.map((feature) => (
+              <div key={feature.no} className={styles.featureItem}>
+                <span className={styles.featureNo}>{feature.no}</span>
+                <b className={styles.featureItemTitle}>{feature.title}</b>
+                <p className={styles.featureItemDesc}>{feature.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CARA MEMESAN */}
+      <section id="cara" className={styles.steps}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/flora-bl.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.stepsFloraTopLeft}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/petal-lilac.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.stepsPetalRight}
+        />
+        <div className={styles.container}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <p className={styles.sectionEyebrow}>
+                Alur Pemesanan
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/petal-blue.png"
+                  alt=""
+                  aria-hidden="true"
+                  className={styles.titleStepsEyebrowPetal}
+                />
+              </p>
+              <h2 className={styles.sectionTitle}>
+                Tiga langkah{" "}
+                <em className={styles.titleStepsEm}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/flora-br.png"
+                    alt=""
+                    aria-hidden="true"
+                    className={styles.titleStepsFlora}
+                  />
+                  <span className={styles.heroEmText}>sederhana</span>
+                </em>
+              </h2>
+            </div>
+            <p className={styles.sectionSubnote}>Dikonfirmasi &amp; didampingi langsung oleh admin</p>
+          </div>
+
+          <div className={styles.stepsGrid}>
+            {ORDER_STEPS.map((step) => (
+              <div key={step.no} className={styles.stepCard}>
+                <span className={styles.stepNo}>{step.no}</span>
+                <h3 className={styles.stepTitle}>{step.title}</h3>
+                <p className={styles.stepDesc}>{step.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className={styles.ctaBanner}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/flora-tr.png"
+              alt=""
+              aria-hidden="true"
+              className={styles.ctaFloraLeft}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/flora-br.png"
+              alt=""
+              aria-hidden="true"
+              className={styles.ctaFlora}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/petal-white.png"
+              alt=""
+              aria-hidden="true"
+              className={styles.ctaPetal}
+            />
+            <div className={styles.ctaCopy}>
+              <p className={styles.ctaEyebrow}>Mulai Sekarang</p>
+              <h3 className={styles.ctaTitle}>
+                Siap mengabarkan hari{" "}
+                <em className={styles.ctaTitleEm}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/flora-tr.png"
+                    alt=""
+                    aria-hidden="true"
+                    className={styles.ctaTitleFlora}
+                  />
+                  <span className={styles.heroEmText}>bahagia</span>
+                </em>{" "}
+                Anda?
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => openOrderModal()}
+              className={styles.ctaBtn}
+            >
+              <span>Pesan Undangan</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer id="bantuan" className={styles.footer}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/flora-bl.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.footerFloraBL}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/flora-tr.png"
+          alt=""
+          aria-hidden="true"
+          className={styles.footerFloraTR}
+        />
+        <div className={styles.footerMain}>
+          <div className={styles.footerBrandCol}>
+            <div className={styles.brand}>
+              <span className={styles.brandMark} aria-hidden="true">
+                I
+              </span>
+              <span className={styles.brandName}>InovaInvite</span>
+            </div>
+            <p className={styles.footerTagline}>
+              Platform undangan digital yang tenang, rapi, dan mudah dibagikan untuk setiap momen
+              yang berarti.
+            </p>
+          </div>
+
+          <div className={styles.footerCol}>
+            <span className={styles.footerColHeading}>Jelajah</span>
+            <a href="#kategori" className={styles.footerLink}>
+              Kategori
+            </a>
+            <a href="#katalog" className={styles.footerLink}>
+              Katalog Tema
+            </a>
+            <a href="#fitur" className={styles.footerLink}>
+              Fitur
+            </a>
+            <a href="#cara" className={styles.footerLink}>
+              Cara Memesan
+            </a>
+            <Link href="/admin/login" prefetch={false} className={styles.footerLink}>
+              Masuk Pengelola
+            </Link>
+          </div>
+
+          <div className={styles.footerCol}>
+            <span className={styles.footerColHeading}>Bantuan</span>
+            <a href={`mailto:${adminEmail}`} className={styles.footerLink}>
+              {adminEmail}
+            </a>
+            <a
+              href={`https://api.whatsapp.com/send?phone=${adminWhatsapp.replace(/[^0-9]/g, "")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.footerLink}
+            >
+              WhatsApp {formattedWaDisplay}
+            </a>
+            <a
+              href={demoHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.footerLink}
+            >
+              Lihat Demo Undangan →
+            </a>
+          </div>
+        </div>
+
+        <div className={styles.footerBottom}>
+          <span>InovaInvite</span>
+          <span>Indramayu — Indonesia</span>
+        </div>
+      </footer>
+
+      <OrderModal
+        open={orderModalOpen}
+        orderThemeId={orderThemeId}
+        customerName={customerName}
+        customerWhatsapp={customerWhatsapp}
+        eventTitle={eventTitle}
+        eventDate={eventDate}
+        orderNotes={orderNotes}
+        orderError={orderError}
+        submitting={submittingOrder}
+        createdOrder={createdOrder}
+        onChangeThemeId={setOrderThemeId}
+        onChangeName={setCustomerName}
+        onChangeWhatsapp={setCustomerWhatsapp}
+        onChangeEventTitle={setEventTitle}
+        onChangeDate={setEventDate}
+        onChangeNotes={setOrderNotes}
+        onClose={() => setOrderModalOpen(false)}
+        onSubmit={handleSubmitOrder}
+      />
+    </div>
+  );
+}

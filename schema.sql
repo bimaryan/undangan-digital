@@ -6,6 +6,8 @@
 CREATE TABLE IF NOT EXISTS undangan (
   id SERIAL PRIMARY KEY,
   slug VARCHAR(255) UNIQUE NOT NULL,
+  kategori VARCHAR(50) NOT NULL DEFAULT 'khitanan',
+  tema_id VARCHAR(100) NOT NULL DEFAULT 'biru-lavender',
   nama_anak VARCHAR(255) NOT NULL,
   nama_orang_tua VARCHAR(255) NOT NULL,
   tanggal DATE NOT NULL,
@@ -22,6 +24,8 @@ CREATE TABLE IF NOT EXISTS undangan (
   ayat TEXT,
   data_json JSONB DEFAULT '{}'::jsonb,
   token_version INTEGER NOT NULL DEFAULT 1,
+  status VARCHAR(20) NOT NULL DEFAULT 'active',
+  archived_at TIMESTAMP WITHOUT TIME ZONE,
   created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW()
 );
 
@@ -30,17 +34,20 @@ CREATE TABLE IF NOT EXISTS undangan (
 CREATE UNIQUE INDEX IF NOT EXISTS undangan_akses_token_unique
   ON undangan (LOWER(akses_token));
 
--- 1b. Akun admin (login email + password). Password disimpan sebagai hash
--- scrypt, dibuat lewat `npm run create-admin`. Tidak ada kredensial di kode.
-CREATE TABLE IF NOT EXISTS admin_users (
+-- 1b. Akun pengguna (admin & tenant). Password disimpan sebagai hash scrypt,
+-- dibuat lewat `npm run create-admin`. Tidak ada kredensial di kode.
+CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   email VARCHAR(255) UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'tenant', -- 'admin' | 'tenant'
+  name VARCHAR(255),
+  session_version INTEGER NOT NULL DEFAULT 1,
   created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS admin_users_email_lower_unique
-  ON admin_users (LOWER(email));
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_unique
+  ON users (LOWER(email));
 
 -- Berkas foto dan musik dari panel admin. Disimpan di database agar tidak
 -- hilang setelah redeploy atau restart server.
@@ -59,12 +66,17 @@ CREATE TABLE IF NOT EXISTS tamu (
   id SERIAL PRIMARY KEY,
   undangan_id INTEGER REFERENCES undangan(id) ON DELETE CASCADE,
   nama VARCHAR(255) NOT NULL,
+  short_code VARCHAR(16),
   hadir BOOLEAN DEFAULT NULL,
   jumlah_orang INTEGER DEFAULT 1,
   ucapan TEXT,
   rsvp_at TIMESTAMP WITHOUT TIME ZONE,
   created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW()
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS tamu_short_code_unique
+  ON tamu (LOWER(short_code))
+  WHERE short_code IS NOT NULL;
 
 -- 3. Tabel Konfirmasi Kehadiran: rsvp
 CREATE TABLE IF NOT EXISTS rsvp (
@@ -79,6 +91,33 @@ CREATE TABLE IF NOT EXISTS rsvp (
 -- Indeks untuk mempercepat panel admin & pencocokan RSVP per undangan.
 CREATE INDEX IF NOT EXISTS tamu_undangan_idx ON tamu (undangan_id);
 CREATE INDEX IF NOT EXISTS rsvp_undangan_idx ON rsvp (undangan_id);
+
+-- 3b. Penghitung rate limit bersama (shared antar instance aplikasi).
+CREATE TABLE IF NOT EXISTS rate_limit_counters (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL,
+  reset_at TIMESTAMPTZ NOT NULL
+);
+
+-- 4. Tabel Pesanan Masuk (Alur Opsi B: konfirmasi admin)
+CREATE TABLE IF NOT EXISTS pesanan (
+  id SERIAL PRIMARY KEY,
+  kode_pesanan VARCHAR(32) UNIQUE NOT NULL,
+  kategori VARCHAR(50) NOT NULL DEFAULT 'khitanan',
+  tema_id VARCHAR(100) NOT NULL DEFAULT 'biru-lavender',
+  nama_tema VARCHAR(120) NOT NULL,
+  nama_pemesan VARCHAR(255) NOT NULL,
+  whatsapp VARCHAR(40) NOT NULL,
+  judul_acara VARCHAR(255),
+  tanggal_acara DATE,
+  catatan TEXT,
+  status VARCHAR(30) NOT NULL DEFAULT 'pending',
+  undangan_id INTEGER REFERENCES undangan(id) ON DELETE SET NULL,
+  confirmed_at TIMESTAMP WITHOUT TIME ZONE,
+  created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS pesanan_status_idx ON pesanan (status, created_at DESC);
 
 -- Data Awal Contoh Undangan
 -- Token di bawah hanya contoh. Ganti lewat panel /admin setelah login.

@@ -1,0 +1,239 @@
+import React from "react";
+import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
+import {
+  faAnglesLeft,
+  faArrowUpRightFromSquare,
+  faArrowsRotate,
+  faBars,
+  faBell,
+  faBoxArchive,
+  faCalendarDays,
+  faCheck,
+  faChevronDown,
+  faCircleCheck,
+  faCircleExclamation,
+  faCircleXmark,
+  faClock,
+  faCommentDots,
+  faCopy,
+  faEnvelopeOpenText,
+  faEye,
+  faEyeSlash,
+  faFloppyDisk,
+  faGift,
+  faIdCard,
+  faImage,
+  faImages,
+  faKey,
+  faLink,
+  faLock,
+  faMagnifyingGlass,
+  faMusic,
+  faPenToSquare,
+  faPeopleGroup,
+  faPlay,
+  faPlus,
+  faRightFromBracket,
+  faShieldHalved,
+  faTrash,
+  faUpload,
+  faUserLock,
+  faUserPlus,
+  faUsers,
+  faWandMagicSparkles,
+} from "@fortawesome/free-solid-svg-icons";
+
+type IconProps = {
+  size?: number;
+  className?: string;
+};
+
+function FaIcon({
+  icon,
+  size = 14,
+  className,
+}: {
+  icon: IconDefinition;
+  size?: number;
+  className?: string;
+}) {
+  return (
+    <FontAwesomeIcon
+      icon={icon}
+      fixedWidth
+      aria-hidden="true"
+      className={className}
+      style={{ width: size, height: size, fontSize: size, flexShrink: 0 }}
+    />
+  );
+}
+
+export function IconSave({ size = 15, className }: IconProps) {
+  return <FaIcon icon={faFloppyDisk} size={size} className={className} />;
+}
+
+export function IconKey({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faKey} size={size} className={className} />;
+}
+
+export function IconCopy({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faCopy} size={size} className={className} />;
+}
+
+export function IconCheck({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faCheck} size={size} className={className} />;
+}
+
+export function IconCheckCircle({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faCircleCheck} size={size} className={className} />;
+}
+
+export function IconXCircle({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faCircleXmark} size={size} className={className} />;
+}
+
+export function IconCircleExclamation({ size = 16, className }: IconProps) {
+  return <FaIcon icon={faCircleExclamation} size={size} className={className} />;
+}
+
+export function IconClock({ size = 13, className }: IconProps) {
+  return <FaIcon icon={faClock} size={size} className={className} />;
+}
+
+export function IconLink({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faLink} size={size} className={className} />;
+}
+
+export function IconExternalLink({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faArrowUpRightFromSquare} size={size} className={className} />;
+}
+
+export function IconSearch({ size = 15, className }: IconProps) {
+  return <FaIcon icon={faMagnifyingGlass} size={size} className={className} />;
+}
+
+export function IconUsers({ size = 15, className }: IconProps) {
+  return <FaIcon icon={faUsers} size={size} className={className} />;
+}
+
+export function IconUserPlus({ size = 15, className }: IconProps) {
+  return <FaIcon icon={faUserPlus} size={size} className={className} />;
+}
+
+export function IconMessageSquare({ size = 15, className }: IconProps) {
+  return <FaIcon icon={faCommentDots} size={size} className={className} />;
+}
+
+export function IconEdit({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faPenToSquare} size={size} className={className} />;
+}
+
+export function IconUpload({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faUpload} size={size} className={className} />;
+}
+
+export function IconPlay({ size = 13, className }: IconProps) {
+  return <FaIcon icon={faPlay} size={size} className={className} />;
+}
+
+export function IconTrash({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faTrash} size={size} className={className} />;
+}
+
+export function IconPlus({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faPlus} size={size} className={className} />;
+}
+
+export function IconSparkles({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faWandMagicSparkles} size={size} className={className} />;
+}
+
+export function IconRefresh({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faArrowsRotate} size={size} className={className} />;
+}
+
+export function IconLogout({ size = 13, className }: IconProps) {
+  return <FaIcon icon={faRightFromBracket} size={size} className={className} />;
+}
+
+export function IconLock({ size = 13, className }: IconProps) {
+  return <FaIcon icon={faLock} size={size} className={className} />;
+}
+
+export function IconShieldCheck({ size = 17, className }: IconProps) {
+  return <FaIcon icon={faShieldHalved} size={size} className={className} />;
+}
+
+export function IconShieldLock({ size = 22, className }: IconProps) {
+  return <FaIcon icon={faUserLock} size={size} className={className} />;
+}
+
+export function IconPhoto({ size = 22, className }: IconProps) {
+  return <FaIcon icon={faImage} size={size} className={className} />;
+}
+
+export function IconWhatsApp({ size = 15, className }: IconProps) {
+  return <FaIcon icon={faWhatsapp} size={size} className={className} />;
+}
+
+export function IconEye({
+  open,
+  size = 16,
+  className,
+}: {
+  open: boolean;
+  size?: number;
+  className?: string;
+}) {
+  return <FaIcon icon={open ? faEyeSlash : faEye} size={size} className={className} />;
+}
+
+export function IconMenu({ size = 16, className }: IconProps) {
+  return <FaIcon icon={faBars} size={size} className={className} />;
+}
+
+export function IconBell({ size = 15, className }: IconProps) {
+  return <FaIcon icon={faBell} size={size} className={className} />;
+}
+
+export function IconChevronDown({ size = 12, className }: IconProps) {
+  return <FaIcon icon={faChevronDown} size={size} className={className} />;
+}
+
+export function IconCollapse({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faAnglesLeft} size={size} className={className} />;
+}
+
+export function IconSectionIdentitas({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faIdCard} size={size} className={className} />;
+}
+
+export function IconSectionMedia({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faImages} size={size} className={className} />;
+}
+
+export function IconSectionAcara({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faCalendarDays} size={size} className={className} />;
+}
+
+export function IconSectionKeluarga({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faPeopleGroup} size={size} className={className} />;
+}
+
+export function IconSectionAmplop({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faGift} size={size} className={className} />;
+}
+
+export function IconSectionMusik({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faMusic} size={size} className={className} />;
+}
+
+export function IconSectionStatus({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faBoxArchive} size={size} className={className} />;
+}
+
+export function IconInvitations({ size = 15, className }: IconProps) {
+  return <FaIcon icon={faEnvelopeOpenText} size={size} className={className} />;
+}

@@ -14,16 +14,18 @@ ALTER TABLE undangan
 CREATE UNIQUE INDEX IF NOT EXISTS undangan_akses_token_unique
   ON undangan (LOWER(akses_token));
 
--- Akun admin. Password di-hash oleh `npm run create-admin`.
-CREATE TABLE IF NOT EXISTS admin_users (
+-- Akun pengguna (admin & tenant). Password di-hash oleh `npm run create-admin`.
+CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   email VARCHAR(255) UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'tenant',
+  name VARCHAR(255),
   created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS admin_users_email_lower_unique
-  ON admin_users (LOWER(email));
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_unique
+  ON users (LOWER(email));
 
 -- Indeks untuk panel admin & pencocokan RSVP.
 CREATE INDEX IF NOT EXISTS tamu_undangan_idx ON tamu (undangan_id);

@@ -32,10 +32,20 @@ jalankan migrasi sekali:
 
 ```bash
 psql "$DATABASE_URL" -f migrations/001_auth.sql
+psql "$DATABASE_URL" -f migrations/002_admin_session.sql
+psql "$DATABASE_URL" -f migrations/003_orders_and_multi_theme.sql
+psql "$DATABASE_URL" -f migrations/004_invitation_archive.sql
+psql "$DATABASE_URL" -f migrations/005_rate_limits.sql
 ```
 
-Migrasi menambahkan tabel `admin_users`, kolom `undangan.token_version`, indeks
-unik token, dan indeks relasi tamu/RSVP.
+Skema akan diverifikasi sekali saat aplikasi berjalan. Jika tabel/kolom di atas
+belum ada, aplikasi menampilkan pesan error yang menyebutkan migrasi yang perlu
+dijalankan — tidak lagi membuat atau mengubah tabel otomatis.
+
+Migrasi 001 menambahkan tabel `users` (admin & tenant), kolom
+`undangan.token_version`, indeks unik token, dan indeks relasi tamu/RSVP. Migrasi
+002 menambahkan `users.session_version` untuk membatalkan sesi admin lama dan
+memindahkan akun dari tabel `admin_users` lama jika ada.
 
 ### 2. Buat akun admin
 
@@ -49,9 +59,17 @@ Atau tanpa argumen (interaktif):
 npm run create-admin
 ```
 
-Password disimpan sebagai hash scrypt. Password minimal 8 karakter.
+Password disimpan sebagai hash scrypt. Password minimal 8 karakter. Menjalankan
+ulang perintah untuk email yang sama akan mengganti password dan mengakhiri
+semua sesi admin lama.
 
-### 3. Atur token tuan rumah
+### 3. Ubah password dari panel
+
+Buka `/admin/akun` dari sidebar editor. Halaman ini meminta password saat ini,
+lalu mengganti password dan mengeluarkan semua sesi admin di perangkat lain.
+Tersedia juga tombol **Keluar dari semua perangkat**.
+
+### 4. Atur token tuan rumah
 
 1. Login ke `/admin`.
 2. Pada bagian **Token Akses Tuan Rumah**, isi token (6–32 karakter, huruf kecil,
@@ -59,9 +77,15 @@ Password disimpan sebagai hash scrypt. Password minimal 8 karakter.
 3. Klik **Simpan Perubahan**.
 4. Salin **Link Tuan Rumah** dan kirim ke tuan rumah.
 
-Tautan berbentuk `/admin/u/<slug>?token=<token>`. Saat dibuka, token ditukar
-menjadi cookie sesi lalu URL dibersihkan. Mengganti token akan otomatis
-mengakhiri sesi tuan rumah yang lama.
+Tautan berbentuk `/admin/u/<slug>/masuk#token=<token>`. Token ditempatkan pada
+fragmen URL (tidak dikirim ke server / tidak masuk log akses), ditukar lewat
+permintaan POST menjadi cookie sesi, lalu langsung dihapus dari URL dan riwayat
+browser. Tautan lama berbentuk `?token=<token>` tetap diterima dan dialihkan ke
+format baru. Mengganti token akan otomatis mengakhiri sesi tuan rumah yang lama.
+
+Semua permintaan yang mengubah data wajib memiliki header `Origin` yang sesuai
+(same-origin). Pembatasan laju permintaan disimpan di tabel
+`rate_limit_counters`, sehingga berlaku untuk banyak instance aplikasi.
 
 ## Environment Penting
 

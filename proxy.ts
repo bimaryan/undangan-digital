@@ -35,13 +35,16 @@ export function proxy(request: NextRequest) {
     const rest = pathname.slice("/admin/u/".length);
     const rawSlug = rest.split("/")[0] || "";
     const slug = decodeURIComponent(rawSlug);
-    const isAccessPage = rest === `${rawSlug}/akses` || rest.endsWith("/akses");
+    const isAccessPage =
+      rest === `${rawSlug}/akses` ||
+      rest.endsWith("/akses") ||
+      rest === `${rawSlug}/masuk` ||
+      rest.endsWith("/masuk");
 
     if (isAccessPage) {
       return NextResponse.next();
     }
 
-    // Magic link: biarkan halaman menukar ?token= menjadi cookie sesi.
     if (request.nextUrl.searchParams.has("token")) {
       return NextResponse.next();
     }
@@ -50,7 +53,7 @@ export function proxy(request: NextRequest) {
       request.cookies.get(HOST_COOKIE)?.value
     );
 
-    if (host?.role === "host" && host.slug === slug) {
+    if (host?.role === "host" && host.slug.toLowerCase() === slug.toLowerCase()) {
       return NextResponse.next();
     }
 
