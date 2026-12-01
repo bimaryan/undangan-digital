@@ -30,11 +30,11 @@ export function SectionIdentitas({
   onCopyHostLink,
 }: SectionIdentitasProps) {
   return (
-    <article id="identitas" className={styles.card}>
+    <article className={styles.card}>
       <div className={styles.cardHeader}>
         <div className={styles.cardHeaderLeft}>
           <span className={styles.sectionBadge}>01</span>
-          <div>
+          <div className={styles.cardHeaderText}>
             <h2 className={styles.cardTitle}>Sampul Depan &amp; Akses Tuan Rumah</h2>
             <p className={styles.cardDesc}>
               Atur teks yang muncul di halaman sampul depan serta tautan panel khusus untuk tuan rumah.
@@ -56,16 +56,16 @@ export function SectionIdentitas({
               onClick={onGenerateToken}
               className={`${styles.btnSecondary} ${styles.btnSmall}`}
             >
-              <IconSparkles />
-              <span>Buat Token Acak</span>
+              <IconSparkles size={13} />
+              <span>Buat Token</span>
             </button>
             <button
               type="button"
               onClick={onCopyHostLink}
               className={`${styles.btnPrimary} ${styles.btnSmall}`}
             >
-              {copiedHostLink ? <IconCheck /> : <IconCopy />}
-              <span>{copiedHostLink ? "Tersalin" : "Salin Link Tuan Rumah"}</span>
+              {copiedHostLink ? <IconCheck size={13} /> : <IconCopy size={13} />}
+              <span>{copiedHostLink ? "Tersalin" : "Salin Link"}</span>
             </button>
             <a
               href={hostAccessPath}
@@ -74,18 +74,20 @@ export function SectionIdentitas({
               className={`${styles.btnSecondary} ${styles.btnSmall}`}
             >
               <span>Buka Panel</span>
-              <IconExternalLink />
+              <IconExternalLink size={12} />
             </a>
           </div>
         </div>
 
         <div className={styles.grid2}>
           <div className={styles.field}>
-            <label htmlFor="field-token" className={styles.fieldLabel}>
-              Kode Token Tuan Rumah
-            </label>
+            <div className={styles.fieldLabelRow}>
+              <label htmlFor="field-token" className={styles.fieldLabel}>
+                Kode Token Tuan Rumah
+              </label>
+            </div>
             <div className={styles.prefixInputWrap}>
-              <span className={styles.prefixTag}>?token=</span>
+              <span className={styles.prefixTag}>#token=</span>
               <input
                 id="field-token"
                 type="text"
@@ -113,10 +115,9 @@ export function SectionIdentitas({
               <button
                 type="button"
                 onClick={onToggleSlugLock}
-                className={`${styles.btnSecondary} ${styles.btnSmall}`}
-                style={{ height: 26, padding: "0 10px", fontSize: 11 }}
+                className={`${styles.btnSecondary} ${styles.btnMini}`}
               >
-                <IconLock />
+                <IconLock size={11} />
                 <span>{slugUnlocked ? "Kunci Slug" : "Ubah Slug"}</span>
               </button>
             </div>
@@ -141,8 +142,8 @@ export function SectionIdentitas({
         </div>
 
         <div className={styles.urlPreviewBar}>
-          <span>Tautan Panel Tuan Rumah:</span>
-          <span className={styles.urlPreviewCode}>{hostAccessPath}</span>
+          <span className={styles.urlPreviewLabel}>Tautan Panel Tuan Rumah</span>
+          <code className={styles.urlPreviewCode}>{hostAccessPath}</code>
         </div>
 
         {tokenUnsaved ? (
@@ -154,7 +155,7 @@ export function SectionIdentitas({
       </div>
 
       {/* SUBGROUP B: TEKS SAMPUL */}
-      <div className={styles.subGroup}>
+      <div className={`${styles.subGroup} ${styles.subGroupDivider}`}>
         <div className={styles.subGroupHead}>
           <h3 className={styles.subGroupTitle}>Teks Halaman Sampul (Cover)</h3>
         </div>
@@ -164,6 +165,23 @@ export function SectionIdentitas({
 
         <div className={styles.grid2}>
           <div className={`${styles.field} ${styles.colSpan2}`}>
+            <label htmlFor="field-nama-anak" className={styles.fieldLabel}>
+              Nama Lengkap Anak / Mempelai
+            </label>
+            <input
+              id="field-nama-anak"
+              type="text"
+              value={editing.nama_anak}
+              onChange={(e) => onUpdate({ nama_anak: e.target.value })}
+              placeholder="Contoh: Zayyan Arkana Alfarizqi"
+              className={`${styles.input} ${styles.inputStrong}`}
+            />
+            <p className={styles.fieldHint}>
+              Tampil paling menonjol dengan huruf kaligrafi di sampul depan dan bagian utama acara.
+            </p>
+          </div>
+
+          <div className={styles.field}>
             <label htmlFor="field-tema" className={styles.fieldLabel}>
               Tema &amp; Kategori Undangan
             </label>
@@ -190,25 +208,23 @@ export function SectionIdentitas({
               })}
             </select>
             <p className={styles.fieldHint}>
-              Menentukan tampilan tema yang digunakan saat tamu membuka tautan undangan ini.
+              Menentukan tampilan tema saat tamu membuka tautan undangan.
             </p>
           </div>
 
-          <div className={`${styles.field} ${styles.colSpan2}`}>
-            <label htmlFor="field-nama-anak" className={styles.fieldLabel}>
-              Nama Lengkap Anak (Yang Dikhitan)
+          <div className={styles.field}>
+            <label htmlFor="field-label-acara" className={styles.fieldLabel}>
+              Label Jenis Acara
             </label>
             <input
-              id="field-nama-anak"
+              id="field-label-acara"
               type="text"
-              value={editing.nama_anak}
-              onChange={(e) => onUpdate({ nama_anak: e.target.value })}
-              placeholder="Contoh: Zayyan Arkana Alfarizqi"
-              className={`${styles.input} ${styles.inputStrong}`}
+              value={editing.label_acara || ""}
+              onChange={(e) => onUpdate({ label_acara: e.target.value })}
+              placeholder="Khitanan :"
+              className={styles.input}
             />
-            <p className={styles.fieldHint}>
-              Tampil paling menonjol dengan huruf kaligrafi di sampul depan dan bagian utama acara.
-            </p>
+            <p className={styles.fieldHint}>Muncul tepat di atas nama utama.</p>
           </div>
 
           <div className={styles.field}>
@@ -224,21 +240,6 @@ export function SectionIdentitas({
               className={styles.input}
             />
             <p className={styles.fieldHint}>Teks kecil paling atas di sampul depan.</p>
-          </div>
-
-          <div className={styles.field}>
-            <label htmlFor="field-label-acara" className={styles.fieldLabel}>
-              Label Jenis Acara
-            </label>
-            <input
-              id="field-label-acara"
-              type="text"
-              value={editing.label_acara || ""}
-              onChange={(e) => onUpdate({ label_acara: e.target.value })}
-              placeholder="Khitanan :"
-              className={styles.input}
-            />
-            <p className={styles.fieldHint}>Muncul tepat di atas nama anak.</p>
           </div>
 
           <div className={styles.field}>
@@ -271,7 +272,7 @@ export function SectionIdentitas({
             <p className={styles.fieldHint}>Tampil di bagian penutup salam undangan.</p>
           </div>
 
-          <div className={`${styles.field} ${styles.colSpan2}`}>
+          <div className={styles.field}>
             <label htmlFor="field-sekeluarga" className={styles.fieldLabel}>
               Teks Penutup Keluarga
             </label>

@@ -12,7 +12,7 @@ type SectionAmplopProps = {
 
 export function SectionAmplop({ editing, onUpdate }: SectionAmplopProps) {
   return (
-    <article id="amplop" className={styles.card}>
+    <article className={styles.card}>
       <div className={styles.cardHeader}>
         <div className={styles.cardHeaderLeft}>
           <span className={styles.sectionBadge}>05</span>

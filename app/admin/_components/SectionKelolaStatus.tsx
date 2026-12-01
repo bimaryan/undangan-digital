@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { IconRefresh, IconTrash } from "@/components/icons";
+import { confirmDialog } from "@/lib/swal";
 import type { AdminUndangan, FeedbackMessage, InvitationSummary } from "./types";
 import styles from "../admin.module.css";
 
@@ -65,7 +66,7 @@ export function SectionKelolaStatus({
 
   return (
     <>
-      <article id="status" className={styles.card}>
+      <article className={styles.card}>
         <div className={styles.cardHeader}>
           <div className={styles.cardHeaderLeft}>
             <span className={styles.sectionBadge}>07</span>
@@ -99,7 +100,18 @@ export function SectionKelolaStatus({
             <button
               type="button"
               disabled={archiving || deleting}
-              onClick={() => onToggleArchive(isArchived ? "active" : "archived")}
+              onClick={async () => {
+                const nextStatus = isArchived ? "active" : "archived";
+                const ok = await confirmDialog({
+                  title: isArchived ? "Aktifkan kembali undangan?" : "Arsipkan undangan ini?",
+                  text: isArchived
+                    ? `Undangan "${editing.nama_anak}" akan kembali dapat diakses oleh tamu.`
+                    : `Halaman publik /u/${editing.slug} akan menampilkan pemberitahuan acara telah berlangsung dan formulir RSVP ditutup.`,
+                  confirmText: isArchived ? "Ya, Aktifkan" : "Ya, Arsipkan",
+                  icon: isArchived ? "question" : "warning",
+                });
+                if (ok) void onToggleArchive(nextStatus);
+              }}
               className={isArchived ? styles.btnPrimary : styles.btnAmber}
             >
               <IconRefresh size={14} />

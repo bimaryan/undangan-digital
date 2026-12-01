@@ -5,7 +5,8 @@ import {
   getClientIp,
   setAdminSessionCookie,
 } from "@/lib/auth";
-import { isSameOrigin, rateLimit } from "@/lib/session";
+import { rateLimit } from "@/lib/rate-limit";
+import { isSameOrigin } from "@/lib/session";
 
 export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) {
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest) {
   }
 
   const ip = getClientIp(req);
-  if (!rateLimit(`admin-password:${ip}`, 5, 5 * 60_000)) {
+  if (!(await rateLimit(`admin-password:${ip}`, 5, 5 * 60_000))) {
     return NextResponse.json(
       { error: "Terlalu banyak percobaan. Coba lagi dalam 5 menit." },
       { status: 429 }

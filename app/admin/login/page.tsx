@@ -3,6 +3,8 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { IconCircleExclamation, IconEye } from "@/components/icons";
+import AdminLoading from "../_components/AdminLoading";
 import styles from "./login.module.css";
 
 function LoginForm() {
@@ -101,21 +103,7 @@ function LoginForm() {
 
           {error ? (
             <div role="alert" className={styles.error}>
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className={styles.errorIcon}
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 8v5M12 16.5v.01" />
-              </svg>
+              <IconCircleExclamation size={16} className={styles.errorIcon} />
               <span>{error}</span>
             </div>
           ) : null}
@@ -154,39 +142,7 @@ function LoginForm() {
                 aria-pressed={showPassword}
                 className={styles.eyeButton}
               >
-                {showPassword ? (
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 3l18 18" />
-                    <path d="M10.6 10.6a2 2 0 002.8 2.8" />
-                    <path d="M9.9 5.2A9.5 9.5 0 0112 5c6.5 0 10 7 10 7a16 16 0 01-3 4.1" />
-                    <path d="M6.6 6.6C3.6 8.6 2 12 2 12s3.5 7 10 7a9.6 9.6 0 004.2-.9" />
-                  </svg>
-                ) : (
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                )}
+                <IconEye open={showPassword} size={17} />
               </button>
             </div>
 
@@ -217,20 +173,11 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <main
-          style={{
-            minHeight: "100vh",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "#F7F4EC",
-            color: "#131B2E",
-            fontFamily: "Inter, sans-serif",
-            fontSize: 13,
-          }}
-        >
-          Memuat halaman masuk...
-        </main>
+        <AdminLoading
+          eyebrow="Konsol Admin"
+          title="Memuat Halaman Masuk..."
+          subtitle="Menyiapkan autentikasi pengelola InovaInvite."
+        />
       }
     >
       <LoginForm />

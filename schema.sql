@@ -66,12 +66,17 @@ CREATE TABLE IF NOT EXISTS tamu (
   id SERIAL PRIMARY KEY,
   undangan_id INTEGER REFERENCES undangan(id) ON DELETE CASCADE,
   nama VARCHAR(255) NOT NULL,
+  short_code VARCHAR(16),
   hadir BOOLEAN DEFAULT NULL,
   jumlah_orang INTEGER DEFAULT 1,
   ucapan TEXT,
   rsvp_at TIMESTAMP WITHOUT TIME ZONE,
   created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW()
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS tamu_short_code_unique
+  ON tamu (LOWER(short_code))
+  WHERE short_code IS NOT NULL;
 
 -- 3. Tabel Konfirmasi Kehadiran: rsvp
 CREATE TABLE IF NOT EXISTS rsvp (
@@ -86,6 +91,13 @@ CREATE TABLE IF NOT EXISTS rsvp (
 -- Indeks untuk mempercepat panel admin & pencocokan RSVP per undangan.
 CREATE INDEX IF NOT EXISTS tamu_undangan_idx ON tamu (undangan_id);
 CREATE INDEX IF NOT EXISTS rsvp_undangan_idx ON rsvp (undangan_id);
+
+-- 3b. Penghitung rate limit bersama (shared antar instance aplikasi).
+CREATE TABLE IF NOT EXISTS rate_limit_counters (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL,
+  reset_at TIMESTAMPTZ NOT NULL
+);
 
 -- 4. Tabel Pesanan Masuk (Alur Opsi B: konfirmasi admin)
 CREATE TABLE IF NOT EXISTS pesanan (

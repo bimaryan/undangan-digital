@@ -30,7 +30,7 @@ type GuestListCardProps = {
   searchQuery: string;
   sentMap: Record<number, boolean>;
   copiedKey: string | null;
-  buildGuestLink: (nama: string, id?: number) => string;
+  buildGuestLink: (nama: string, id?: number, shortCode?: string | null) => string;
   onChangeFilter: (filter: GuestFilter) => void;
   onChangeSearch: (query: string) => void;
   onKirimWa: (tamu: TamuItem) => void;
@@ -64,110 +64,110 @@ export function GuestListCard({
 }: GuestListCardProps) {
   return (
     <article className={styles.card}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/flora-br.png" alt="" aria-hidden="true" className={styles.cardFloraBr} />
-
       <div className={styles.cardContent}>
         <div className={styles.cardHeader}>
-          <div>
-            <h2 className={styles.cardTitle}>
-              Daftar Nama{" "}
-              <span className={styles.floralWord}>
-                Tamu
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/petal-lilac.png"
-                  alt=""
-                  aria-hidden="true"
-                  className={styles.wordPetalTopRight}
-                />
-              </span>
-            </h2>
-            <p className={styles.cardDesc}>
-              Kirim tautan via WhatsApp, pantau konfirmasi kehadiran, dan baca do&apos;a tamu.
-            </p>
+          <div className={styles.cardHeaderLeft}>
+            <span className={styles.cardIconBox}>
+              <IconUsers size={16} />
+            </span>
+            <div className={styles.cardHeaderText}>
+              <h2 className={styles.cardTitle}>Daftar Nama Tamu</h2>
+              <p className={styles.cardDesc}>
+                Kirim tautan via WhatsApp, pantau konfirmasi kehadiran, dan baca do&apos;a tamu.
+              </p>
+            </div>
           </div>
 
-          <div className={styles.filterPills}>
-            <button
-              type="button"
-              onClick={() => onChangeFilter("all")}
-              className={`${styles.filterPill} ${
-                filterKirim === "all" ? styles.filterPillActive : ""
-              }`}
-            >
-              Semua ({totalTamu})
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeFilter("hadir")}
-              className={`${styles.filterPill} ${
-                filterKirim === "hadir" ? styles.filterPillSageActive : ""
-              }`}
-            >
-              <IconCheckCircle size={13} />
-              <span>Hadir ({konfirmasiHadirCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeFilter("berhalangan")}
-              className={`${styles.filterPill} ${
-                filterKirim === "berhalangan" ? styles.filterPillRoseActive : ""
-              }`}
-            >
-              <IconXCircle size={13} />
-              <span>Berhalangan ({konfirmasiBerhalanganCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeFilter("unconfirmed")}
-              className={`${styles.filterPill} ${
-                filterKirim === "unconfirmed" ? styles.filterPillActive : ""
-              }`}
-            >
-              <IconClock size={12} />
-              <span>Belum Konfirmasi ({belumKonfirmasiCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeFilter("unsent")}
-              className={`${styles.filterPill} ${
-                filterKirim === "unsent" ? styles.filterPillActive : ""
-              }`}
-            >
-              Belum Kirim WA ({belumDikirimCount})
-            </button>
+          <div className={styles.searchWrap}>
+            <span className={styles.searchIcon}>
+              <IconSearch size={14} />
+            </span>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onChangeSearch(e.target.value)}
+              placeholder="Cari nama tamu..."
+              aria-label="Cari nama tamu undangan"
+              className={`${styles.input} ${styles.inputPill} ${styles.searchInput}`}
+            />
+            {searchQuery ? (
+              <button
+                type="button"
+                onClick={() => onChangeSearch("")}
+                className={styles.searchClear}
+                aria-label="Hapus pencarian"
+              >
+                ✕
+              </button>
+            ) : null}
           </div>
         </div>
 
-        <div className={styles.searchWrap}>
-          <span className={styles.searchIcon}>
-            <IconSearch size={15} />
-          </span>
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onChangeSearch(e.target.value)}
-            placeholder="Cari nama tamu undangan..."
-            aria-label="Cari nama tamu undangan"
-            className={`${styles.input} ${styles.inputPill} ${styles.searchInput}`}
-          />
-          {searchQuery ? (
-            <button
-              type="button"
-              onClick={() => onChangeSearch("")}
-              className={styles.searchClear}
-              aria-label="Hapus pencarian"
-            >
-              ✕
-            </button>
-          ) : null}
+        <div className={styles.filterPills} role="tablist" aria-label="Filter tamu">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filterKirim === "all"}
+            onClick={() => onChangeFilter("all")}
+            className={`${styles.filterPill} ${
+              filterKirim === "all" ? styles.filterPillActive : ""
+            }`}
+          >
+            Semua ({totalTamu})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filterKirim === "hadir"}
+            onClick={() => onChangeFilter("hadir")}
+            className={`${styles.filterPill} ${
+              filterKirim === "hadir" ? styles.filterPillSageActive : ""
+            }`}
+          >
+            <IconCheckCircle size={12} />
+            <span>Hadir ({konfirmasiHadirCount})</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filterKirim === "berhalangan"}
+            onClick={() => onChangeFilter("berhalangan")}
+            className={`${styles.filterPill} ${
+              filterKirim === "berhalangan" ? styles.filterPillRoseActive : ""
+            }`}
+          >
+            <IconXCircle size={12} />
+            <span>Berhalangan ({konfirmasiBerhalanganCount})</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filterKirim === "unconfirmed"}
+            onClick={() => onChangeFilter("unconfirmed")}
+            className={`${styles.filterPill} ${
+              filterKirim === "unconfirmed" ? styles.filterPillActive : ""
+            }`}
+          >
+            <IconClock size={12} />
+            <span>Belum Konfirmasi ({belumKonfirmasiCount})</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filterKirim === "unsent"}
+            onClick={() => onChangeFilter("unsent")}
+            className={`${styles.filterPill} ${
+              filterKirim === "unsent" ? styles.filterPillActive : ""
+            }`}
+          >
+            Belum Kirim WA ({belumDikirimCount})
+          </button>
         </div>
 
         {filteredTamu.length === 0 ? (
           <div className={styles.emptyState}>
             <div className={styles.emptyIcon}>
-              <IconUsers size={22} />
+              <IconUsers size={20} />
             </div>
             <p className={styles.emptyTitle}>
               {searchQuery
@@ -181,7 +181,7 @@ export function GuestListCard({
         ) : (
           <div className={styles.guestList}>
             {filteredTamu.map((t, index) => {
-              const guestLink = buildGuestLink(t.nama, t.id);
+              const guestLink = buildGuestLink(t.nama, t.id, t.short_code);
               const isSent = !!sentMap[t.id];
               const cardTone =
                 t.hadir === true
@@ -202,14 +202,14 @@ export function GuestListCard({
 
                         {t.hadir === true ? (
                           <span className={`${styles.badge} ${styles.badgeHadir}`}>
-                            <IconCheckCircle size={12} />
+                            <IconCheckCircle size={11} />
                             <span>Hadir</span>
                           </span>
                         ) : null}
 
                         {t.hadir === false ? (
                           <span className={`${styles.badge} ${styles.badgeAbsen}`}>
-                            <IconXCircle size={12} />
+                            <IconXCircle size={11} />
                             <span>Berhalangan</span>
                           </span>
                         ) : null}
@@ -232,7 +232,7 @@ export function GuestListCard({
                       </div>
 
                       <div className={styles.guestLinkRow}>
-                        <IconLink size={13} />
+                        <IconLink size={12} />
                         <a
                           href={guestLink}
                           target="_blank"
@@ -273,7 +273,7 @@ export function GuestListCard({
                         className={styles.btnWa}
                         title="Kirim pesan langsung via WhatsApp"
                       >
-                        <IconWhatsApp size={15} />
+                        <IconWhatsApp size={14} />
                         <span>Kirim WA</span>
                       </button>
 
@@ -285,64 +285,66 @@ export function GuestListCard({
                         }`}
                         title="Salin template teks undangan lengkap"
                       >
-                        {copiedKey === `wa-${t.id}` ? <IconCheck size={13} /> : <IconCopy size={13} />}
+                        {copiedKey === `wa-${t.id}` ? <IconCheck size={12} /> : <IconCopy size={12} />}
                         <span>{copiedKey === `wa-${t.id}` ? "Tersalin" : "Salin Pesan"}</span>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => onSalinLink(t)}
-                        className={`${styles.btnIconSquare} ${
-                          copiedKey === `link-${t.id}` ? styles.btnActionCopied : ""
-                        }`}
-                        title="Salin tautan web undangan"
-                        aria-label={`Salin tautan ${t.nama}`}
-                      >
-                        {copiedKey === `link-${t.id}` ? <IconCheck size={14} /> : <IconLink size={14} />}
-                      </button>
+                      <div className={styles.guestIconGroup}>
+                        <button
+                          type="button"
+                          onClick={() => onSalinLink(t)}
+                          className={`${styles.btnIconSquare} ${
+                            copiedKey === `link-${t.id}` ? styles.btnActionCopied : ""
+                          }`}
+                          title="Salin tautan web undangan"
+                          aria-label={`Salin tautan ${t.nama}`}
+                        >
+                          {copiedKey === `link-${t.id}` ? <IconCheck size={13} /> : <IconLink size={13} />}
+                        </button>
 
-                      <a
-                        href={guestLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.btnIconSquare}
-                        title="Buka tampilan undangan khusus tamu ini"
-                        aria-label={`Buka undangan ${t.nama}`}
-                      >
-                        <IconExternalLink size={14} />
-                      </a>
+                        <a
+                          href={guestLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.btnIconSquare}
+                          title="Buka tampilan undangan khusus tamu ini"
+                          aria-label={`Buka undangan ${t.nama}`}
+                        >
+                          <IconExternalLink size={13} />
+                        </a>
 
-                      <button
-                        type="button"
-                        onClick={() => onToggleSent(t.id)}
-                        className={`${styles.btnIconSquare} ${
-                          isSent ? styles.btnIconSentActive : ""
-                        }`}
-                        title={isSent ? "Tandai belum dikirim" : "Tandai sudah terkirim"}
-                        aria-label={`Tandai status kirim ${t.nama}`}
-                      >
-                        <IconCheck size={14} />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => onToggleSent(t.id)}
+                          className={`${styles.btnIconSquare} ${
+                            isSent ? styles.btnIconSentActive : ""
+                          }`}
+                          title={isSent ? "Tandai belum dikirim" : "Tandai sudah terkirim"}
+                          aria-label={`Tandai status kirim ${t.nama}`}
+                        >
+                          <IconCheck size={13} />
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => onEditTamu(t)}
-                        className={styles.btnIconSquare}
-                        title="Edit nama tamu atau perbarui status kehadiran"
-                        aria-label={`Edit ${t.nama}`}
-                      >
-                        <IconEdit size={14} />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => onEditTamu(t)}
+                          className={styles.btnIconSquare}
+                          title="Edit nama tamu atau perbarui status kehadiran"
+                          aria-label={`Edit ${t.nama}`}
+                        >
+                          <IconEdit size={13} />
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => onDeleteTamu(t.id, t.nama)}
-                        className={`${styles.btnIconSquare} ${styles.btnIconDanger}`}
-                        title="Hapus tamu ini"
-                        aria-label={`Hapus ${t.nama}`}
-                      >
-                        <IconTrash size={14} />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteTamu(t.id, t.nama)}
+                          className={`${styles.btnIconSquare} ${styles.btnIconDanger}`}
+                          title="Hapus tamu ini"
+                          aria-label={`Hapus ${t.nama}`}
+                        >
+                          <IconTrash size={13} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -1,4 +1,10 @@
 import pool from "./db";
+import { assertDbSchema } from "./orders";
+
+const MAX_FILES_PER_UNDANGAN = 60;
+const MAX_BYTES_PER_UNDANGAN = 250 * 1024 * 1024;
+
+export class MediaQuotaError extends Error {}
 
 export type UploadedMedia = {
   id: string;
@@ -14,35 +20,27 @@ export type UploadedMediaReference = Pick<
   "id" | "filename" | "content_type" | "size"
 >;
 
-let tableReady: Promise<void> | undefined;
+export async function saveUploadedMedia(media: UploadedMedia) {
+  await assertDbSchema();
+  const usage = await pool.query<{ count: string; total: string }>(
+    `SELECT COUNT(*)::text AS count, COALESCE(SUM(size), 0)::text AS total
+     FROM uploaded_media WHERE undangan_id = $1`,
+    [media.undangan_id]
+  );
+  const count = Number(usage.rows[0]?.count ?? 0);
+  const total = Number(usage.rows[0]?.total ?? 0);
 
-/** Media must survive a server restart or deployment. */
-function ensureMediaTable() {
-  if (!tableReady) {
-    tableReady = pool
-      .query(`
-        CREATE TABLE IF NOT EXISTS uploaded_media (
-          id VARCHAR(64) PRIMARY KEY,
-          undangan_id INTEGER NOT NULL REFERENCES undangan(id) ON DELETE CASCADE,
-          filename VARCHAR(255) NOT NULL,
-          content_type VARCHAR(100) NOT NULL,
-          size INTEGER NOT NULL CHECK (size > 0),
-          content BYTEA NOT NULL,
-          created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
-        )
-      `)
-      .then(() => undefined)
-      .catch((error) => {
-        tableReady = undefined;
-        throw error;
-      });
+  if (count >= MAX_FILES_PER_UNDANGAN) {
+    throw new MediaQuotaError(
+      `Batas ${MAX_FILES_PER_UNDANGAN} berkas per undangan sudah tercapai. Hapus berkas lama terlebih dahulu.`
+    );
+  }
+  if (total + media.size > MAX_BYTES_PER_UNDANGAN) {
+    throw new MediaQuotaError(
+      `Total penyimpanan undangan maksimal ${MAX_BYTES_PER_UNDANGAN / (1024 * 1024)} MB. Hapus berkas lama terlebih dahulu.`
+    );
   }
 
-  return tableReady;
-}
-
-export async function saveUploadedMedia(media: UploadedMedia) {
-  await ensureMediaTable();
   await pool.query(
     `INSERT INTO uploaded_media (id, undangan_id, filename, content_type, size, content)
      VALUES ($1, $2, $3, $4, $5, $6)`,
@@ -51,7 +49,7 @@ export async function saveUploadedMedia(media: UploadedMedia) {
 }
 
 export async function getUploadedMedia(id: string) {
-  await ensureMediaTable();
+  await assertDbSchema();
   const result = await pool.query<UploadedMedia>(
     `SELECT id, undangan_id, filename, content_type, size, content
      FROM uploaded_media
@@ -64,7 +62,7 @@ export async function getUploadedMedia(id: string) {
 export async function getLatestUploadedAudioForUndangan(
   undanganId: number
 ): Promise<UploadedMediaReference | null> {
-  await ensureMediaTable();
+  await assertDbSchema();
   const result = await pool.query<UploadedMediaReference>(
     `SELECT id, filename, content_type, size
      FROM uploaded_media
@@ -80,7 +78,7 @@ export async function getUploadedImagesForUndangan(
   undanganId: number,
   limit = 8
 ): Promise<UploadedMediaReference[]> {
-  await ensureMediaTable();
+  await assertDbSchema();
   const result = await pool.query<UploadedMediaReference>(
     `SELECT id, filename, content_type, size
      FROM uploaded_media

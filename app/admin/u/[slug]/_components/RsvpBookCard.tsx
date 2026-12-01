@@ -13,29 +13,19 @@ type RsvpBookCardProps = {
 
 export function RsvpBookCard({ rsvpList, onRefresh, onDeleteRsvp }: RsvpBookCardProps) {
   return (
-    <article id="buku-ucapan" className={styles.card}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/flora-tl.png" alt="" aria-hidden="true" className={styles.cardFloraTl} />
-
+    <article className={styles.card}>
       <div className={styles.cardContent}>
         <div className={styles.cardHeader}>
-          <div>
-            <h2 className={styles.cardTitle}>
-              Buku Tamu &amp;{" "}
-              <span className={styles.floralWord}>
-                Do&apos;a Restu
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/petal-lilac.png"
-                  alt=""
-                  aria-hidden="true"
-                  className={styles.wordPetalTopRight}
-                />
-              </span>
-            </h2>
-            <p className={styles.cardDesc}>
-              Daftar seluruh tamu yang telah mengirimkan ucapan dan konfirmasi kehadiran.
-            </p>
+          <div className={styles.cardHeaderLeft}>
+            <span className={styles.cardIconBox}>
+              <IconMessageSquare size={16} />
+            </span>
+            <div className={styles.cardHeaderText}>
+              <h2 className={styles.cardTitle}>Buku Tamu &amp; Do&apos;a Restu</h2>
+              <p className={styles.cardDesc}>
+                Daftar seluruh tamu yang telah mengirimkan ucapan dan konfirmasi kehadiran.
+              </p>
+            </div>
           </div>
           <button
             type="button"
@@ -50,7 +40,7 @@ export function RsvpBookCard({ rsvpList, onRefresh, onDeleteRsvp }: RsvpBookCard
         {rsvpList.length === 0 ? (
           <div className={styles.emptyState}>
             <div className={styles.emptyIcon}>
-              <IconMessageSquare size={22} />
+              <IconMessageSquare size={20} />
             </div>
             <p className={styles.emptyTitle}>
               Belum ada konfirmasi kehadiran atau do&apos;a yang masuk.
@@ -64,7 +54,7 @@ export function RsvpBookCard({ rsvpList, onRefresh, onDeleteRsvp }: RsvpBookCard
             {rsvpList.map((r) => (
               <div key={r.id} className={styles.rsvpCard}>
                 <div className={styles.rsvpCardHead}>
-                  <div>
+                  <div className={styles.cardHeaderText}>
                     <div className={styles.guestTitleLine}>
                       <strong className={styles.rsvpAuthor}>{r.nama}</strong>
                       {r.hadir ? (
@@ -97,7 +87,7 @@ export function RsvpBookCard({ rsvpList, onRefresh, onDeleteRsvp }: RsvpBookCard
                     title="Hapus pesan ucapan ini"
                     aria-label={`Hapus ucapan ${r.nama}`}
                   >
-                    <IconTrash size={14} />
+                    <IconTrash size={13} />
                   </button>
                 </div>
 

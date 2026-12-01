@@ -12,7 +12,7 @@ type SectionKeluargaProps = {
 
 export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
   return (
-    <article id="keluarga" className={styles.card}>
+    <article className={styles.card}>
       <div className={styles.cardHeader}>
         <div className={styles.cardHeaderLeft}>
           <span className={styles.sectionBadge}>04</span>

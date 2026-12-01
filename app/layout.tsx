@@ -1,7 +1,11 @@
 /* eslint-disable @next/next/no-page-custom-font */
+import { config } from "@fortawesome/fontawesome-svg-core";
+import "@fortawesome/fontawesome-svg-core/styles.css";
 import type { Metadata } from "next";
 import "./globals.css";
 import "./styles/tokens.css";
+
+config.autoAddCss = false;
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://inovainvite.com";
 

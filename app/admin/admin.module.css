@@ -650,6 +650,13 @@
   font-size: 11.5px;
 }
 
+.btnMini {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 11px;
+  gap: 5px;
+}
+
 .btnDangerGhost {
   height: 30px;
   padding: 0 10px;
@@ -747,6 +754,12 @@
   align-items: flex-start;
   gap: 14px;
   min-width: 0;
+  flex: 1;
+}
+
+.cardHeaderText {
+  min-width: 0;
+  flex: 1;
 }
 
 .sectionBadge {
@@ -808,6 +821,7 @@
   color: var(--navy);
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -880,7 +894,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
+  min-height: 26px;
 }
 
 .page .fieldLabel {
@@ -991,6 +1007,8 @@
 .prefixInputWrap {
   display: flex;
   align-items: center;
+  width: 100%;
+  min-width: 0;
   height: 44px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
@@ -1005,6 +1023,7 @@
 }
 
 .prefixTag {
+  flex: none;
   height: 100%;
   padding: 0 12px;
   background: var(--cream);
@@ -1019,6 +1038,8 @@
 }
 
 .page .prefixInput {
+  flex: 1;
+  min-width: 0;
   border: 0;
   border-radius: 0;
   height: 100%;
@@ -1032,11 +1053,10 @@
 
 .urlPreviewBar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 10px 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
   border-radius: 12px;
   background: #ffffff;
   border: 1px dashed var(--line-strong);
@@ -1044,11 +1064,20 @@
   color: var(--ink-secondary);
 }
 
+.urlPreviewLabel {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rose-dark);
+}
+
 .urlPreviewCode {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
   color: var(--navy);
   word-break: break-all;
+  line-height: 1.45;
 }
 
 .actionRow {
@@ -1428,63 +1457,6 @@
   color: var(--ink-muted);
 }
 
-/* =========================================
-   BOTTOM SAVE BAR
-   ========================================= */
-.bottomSaveBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 18px 24px;
-  background: var(--navy);
-  color: var(--cream);
-  border-radius: 20px;
-}
-
-.bottomSaveText strong {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--cream);
-}
-
-.bottomSaveText span {
-  display: block;
-  font-size: 12px;
-  color: #9da6bb;
-  margin-top: 2px;
-}
-
-.bottomSaveBtn {
-  height: 42px;
-  padding: 0 22px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--cream);
-  color: var(--navy);
-  font-family: Inter, sans-serif;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.bottomSaveBtn:hover:not(:disabled) {
-  background: #ffffff;
-}
-
-.bottomSaveBtn:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
 .page button:focus-visible,
 .page a:focus-visible {
   outline: 2px solid var(--rose-dark);
@@ -1792,15 +1764,7 @@
   }
 }
 
-@media (max-width: 720px) {
-  .shell {
-    padding: 12px;
-  }
-
-  .page .card {
-    padding: 20px 18px;
-  }
-
+@media (max-width: 900px) {
   .grid2,
   .grid3 {
     grid-template-columns: 1fr;
@@ -1808,6 +1772,44 @@
 
   .colSpan2 {
     grid-column: span 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .shell {
+    padding: 12px;
+  }
+
+  .page .card {
+    padding: 20px 16px;
+    border-radius: 16px;
+    gap: 18px;
+  }
+
+  .softBox {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .cardHeader {
+    flex-direction: column;
+    align-items: stretch;
+    padding-bottom: 14px;
+  }
+
+  .subGroupHead {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .actionRow {
+    width: 100%;
+  }
+
+  .actionRow > * {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 
   .topBar {

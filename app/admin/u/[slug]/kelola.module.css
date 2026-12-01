@@ -618,8 +618,15 @@
 }
 
 /* =========================================
-   STATISTIC METRIC CARDS
+   MAIN CONTAINER & STATISTIC METRIC CARDS
    ========================================= */
+.container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .statsGrid {
   scroll-margin-top: 24px;
   display: grid;
@@ -755,52 +762,59 @@
    TAB SWITCHER
    ========================================= */
 .tabBar {
-  display: flex;
+  display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  border-bottom: 1px solid var(--line);
-  padding: 0 4px;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  width: fit-content;
+  max-width: 100%;
 }
 
 .tabBtn {
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: 999px;
   background: transparent;
-  padding: 10px 14px 14px;
-  margin-bottom: -1px;
+  padding: 9px 16px;
   font-family: Inter, sans-serif;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .tabBtn:hover {
+  background: var(--cream);
   color: var(--navy);
 }
 
-.tabBtnActive {
-  border-bottom-color: var(--navy);
-  color: var(--navy);
+.tabBtnActive,
+.tabBtnActive:hover {
+  background: var(--navy);
+  color: var(--cream);
 }
 
 .tabBadge {
-  padding: 2px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 600;
-  background: #eae4d7;
+  font-weight: 700;
+  background: var(--cream);
   color: var(--ink-secondary);
   font-variant-numeric: tabular-nums;
 }
 
 .tabBtnActive .tabBadge {
-  background: var(--navy);
-  color: var(--cream);
+  background: rgba(247, 244, 236, 0.16);
+  color: var(--rose-light);
 }
 
 /* =========================================
@@ -884,6 +898,12 @@
   align-items: flex-start;
   gap: 13px;
   min-width: 0;
+  flex: 1;
+}
+
+.cardHeaderText {
+  min-width: 0;
+  flex: 1;
 }
 
 .cardIconBox {
@@ -939,10 +959,12 @@
 }
 
 .segmentBtn:hover {
+  background: rgba(19, 27, 46, 0.06);
   color: var(--navy);
 }
 
-.segmentBtnActive {
+.segmentBtnActive,
+.segmentBtnActive:hover {
   background: var(--navy);
   color: var(--cream);
 }
@@ -954,6 +976,18 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.btnSubmitSingle {
+  height: 46px;
+  padding: 0 22px;
+  flex-shrink: 0;
+}
+
+.bulkWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .page .fieldLabel {
@@ -1083,44 +1117,67 @@
 
 .filterPill:hover {
   border-color: var(--navy);
+  background: #ffffff;
   color: var(--navy);
 }
 
-.filterPillActive {
+.filterPillActive,
+.filterPillActive:hover {
   background: var(--navy);
   border-color: var(--navy);
   color: var(--cream);
 }
 
-.filterPillSageActive {
+.filterPillActive:hover {
+  background: var(--navy-hover);
+  border-color: var(--navy-hover);
+}
+
+.filterPillSageActive,
+.filterPillSageActive:hover {
   background: var(--sage);
   border-color: var(--sage);
   color: #ffffff;
 }
 
-.filterPillRoseActive {
+.filterPillSageActive:hover {
+  background: var(--sage-hover);
+  border-color: var(--sage-hover);
+}
+
+.filterPillRoseActive,
+.filterPillRoseActive:hover {
   background: var(--rose-dark);
   border-color: var(--rose-dark);
   color: #ffffff;
+}
+
+.filterPillRoseActive:hover {
+  background: #8c3c4b;
+  border-color: #8c3c4b;
 }
 
 .searchWrap {
   position: relative;
   display: flex;
   align-items: center;
+  width: 280px;
+  max-width: 100%;
+  flex-shrink: 0;
 }
 
 .searchIcon {
   position: absolute;
-  left: 16px;
+  left: 15px;
   color: var(--ink-muted);
   display: inline-flex;
   pointer-events: none;
 }
 
 .page .searchInput {
-  padding-left: 42px;
-  padding-right: 40px;
+  height: 40px;
+  padding-left: 38px;
+  padding-right: 36px;
 }
 
 .searchClear {
@@ -1265,6 +1322,9 @@
 }
 
 .guestLink {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11.5px;
   color: var(--slate-accent);
@@ -1272,7 +1332,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 460px;
 }
 
 .guestLink:hover {
@@ -1329,8 +1388,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
+}
+
+.guestIconGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .btnWa {
@@ -1707,19 +1773,22 @@
   color: var(--navy);
 }
 
-.statusChoiceHadir {
+.statusChoiceHadir,
+.statusChoiceHadir:hover {
   background: var(--sage);
   border-color: var(--sage);
   color: #ffffff;
 }
 
-.statusChoiceAbsen {
+.statusChoiceAbsen,
+.statusChoiceAbsen:hover {
   background: var(--rose-dark);
   border-color: var(--rose-dark);
   color: #ffffff;
 }
 
-.statusChoiceNeutral {
+.statusChoiceNeutral,
+.statusChoiceNeutral:hover {
   background: var(--navy);
   border-color: var(--navy);
   color: var(--cream);
@@ -1740,49 +1809,11 @@
 /* =========================================
    RESPONSIVE
    ========================================= */
-@media (max-width: 1120px) {
-  .shell {
-    grid-template-columns: 1fr;
-  }
-
-  .sidebar {
-    display: none;
-  }
-
-  .mobileNav {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-
-  .mobileNavChip {
-    flex-shrink: 0;
-    height: 36px;
-    padding: 0 15px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: #ffffff;
-    color: var(--ink-secondary);
-    font-family: Inter, sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-  }
-
-  .mobileNavChipActive {
-    background: var(--navy);
-    border-color: var(--navy);
-    color: var(--cream);
-  }
-
+@media (max-width: 1240px) {
   .guestRow {
     flex-direction: column;
     align-items: stretch;
+    gap: 14px;
   }
 
   .guestActions {
@@ -1791,14 +1822,29 @@
   }
 }
 
+@media (max-width: 1180px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 820px) {
-  .heroHeader {
+  .cardHeader {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .statsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .searchWrap {
+    width: 100%;
+  }
+
+  .tabBar {
+    width: 100%;
+    border-radius: 16px;
+  }
+
+  .tabBtn {
+    flex: 1 1 auto;
   }
 
   .rsvpGrid {
@@ -1807,15 +1853,15 @@
 }
 
 @media (max-width: 600px) {
-  .shell {
-    padding: 12px;
-  }
-
-  .heroHeader,
   .page .card,
   .guideCard,
   .modalCard {
-    padding: 20px 18px;
+    padding: 18px 16px;
+    border-radius: 16px;
+  }
+
+  .guestCard {
+    padding: 14px 16px;
   }
 
   .singleFormRow {
@@ -1823,12 +1869,32 @@
     align-items: stretch;
   }
 
-  .heroActions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  .btnSubmitSingle {
+    width: 100%;
+  }
+
+  .guestActions {
+    gap: 8px;
+  }
+
+  .btnWa,
+  .btnActionPill {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .guestIconGroup {
+    width: 100%;
+    justify-content: flex-start;
   }
 
   .statusChoiceGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 460px) {
+  .statsGrid {
     grid-template-columns: 1fr;
   }
 }

@@ -33,9 +33,6 @@ export function EditGuestModal({
       aria-labelledby="modal-edit-tamu-title"
     >
       <div className={styles.modalCard}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/flora-tr.png" alt="" aria-hidden="true" className={styles.modalFloraTr} />
-
         <div className={styles.modalBody}>
           <div className={styles.modalHeader}>
             <h3 id="modal-edit-tamu-title" className={styles.modalTitle}>

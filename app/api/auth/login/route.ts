@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authenticateAdmin, getClientIp, setAdminSessionCookie } from "@/lib/auth";
-import { isSameOrigin, rateLimit } from "@/lib/session";
+import { rateLimit } from "@/lib/rate-limit";
+import { isSameOrigin } from "@/lib/session";
 
 function safeNextPath(value: unknown): string {
   const next = typeof value === "string" ? value : "";
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest) {
   }
 
   const ip = getClientIp(req);
-  if (!rateLimit(`login:${ip}`, 8, 60_000)) {
+  if (!(await rateLimit(`login:${ip}`, 8, 60_000))) {
     return NextResponse.json(
       { error: "Terlalu banyak percobaan login. Coba lagi dalam 1 menit." },
       { status: 429 }

@@ -33,54 +33,42 @@ export function AddGuestCard({
 
   return (
     <article className={styles.card}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/flora-bl.png" alt="" aria-hidden="true" className={styles.cardFloraBl} />
-
       <div className={styles.cardContent}>
         <div className={styles.cardHeader}>
           <div className={styles.cardHeaderLeft}>
             <span className={styles.cardIconBox}>
-              <IconUserPlus size={17} />
+              <IconUserPlus size={16} />
             </span>
-            <div>
-              <h2 className={styles.cardTitle}>
-                Tambah{" "}
-                <span className={styles.floralWord}>
-                  Tamu
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/petal-blue.png"
-                    alt=""
-                    aria-hidden="true"
-                    className={styles.wordPetalBottom}
-                  />
-                </span>{" "}
-                Undangan
-              </h2>
+            <div className={styles.cardHeaderText}>
+              <h2 className={styles.cardTitle}>Tambah Tamu Undangan</h2>
               <p className={styles.cardDesc}>
                 Tambahkan nama perorangan atau rombongan keluarga untuk dibuatkan tautan undangan khusus.
               </p>
             </div>
           </div>
 
-          <div className={styles.segmentWrap}>
+          <div className={styles.segmentWrap} role="tablist" aria-label="Mode tambah tamu">
             <button
               type="button"
+              role="tab"
+              aria-selected={modeTambah === "single"}
               onClick={() => onChangeMode("single")}
               className={`${styles.segmentBtn} ${
                 modeTambah === "single" ? styles.segmentBtnActive : ""
               }`}
             >
-              + Satu Tamu
+              Satu Tamu
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={modeTambah === "bulk"}
               onClick={() => onChangeMode("bulk")}
               className={`${styles.segmentBtn} ${
                 modeTambah === "bulk" ? styles.segmentBtnActive : ""
               }`}
             >
-              + Import Banyak
+              Import Banyak
             </button>
           </div>
         </div>
@@ -99,21 +87,20 @@ export function AddGuestCard({
             <button
               type="submit"
               disabled={prosesTambah || !namaTamuBaru.trim()}
-              className={styles.btnPrimary}
-              style={{ height: 46, padding: "0 24px" }}
+              className={`${styles.btnPrimary} ${styles.btnSubmitSingle}`}
             >
-              <IconUserPlus size={15} />
+              <IconUserPlus size={14} />
               <span>{prosesTambah ? "Menyimpan..." : "Simpan Tamu"}</span>
             </button>
           </form>
         ) : (
-          <div className={styles.stackSection} style={{ gap: 12 }}>
+          <div className={styles.bulkWrap}>
             <div className={styles.bulkTip}>
               <strong>Tips:</strong> Salin daftar nama tamu dari WhatsApp atau Excel, lalu tempel di bawah dengan format{" "}
               <strong>1 nama per baris</strong>.
             </div>
             <textarea
-              rows={6}
+              rows={5}
               value={inputBanyakTamu}
               onChange={(e) => onChangeBanyak(e.target.value)}
               placeholder={"Bpk. H. Supardi & Keluarga\nIbu Hj. Aminah\nBpk. Rusdi - Ibu Titin\ndr. Hendrawan & Istri\nKeluarga Besar Bani Kastam"}
@@ -131,7 +118,7 @@ export function AddGuestCard({
                 disabled={prosesTambah || detectedBulkCount === 0}
                 className={styles.btnPrimary}
               >
-                <IconUserPlus size={15} />
+                <IconUserPlus size={14} />
                 <span>{prosesTambah ? "Menyimpan Semua..." : "Import Semua Tamu"}</span>
               </button>
             </div>

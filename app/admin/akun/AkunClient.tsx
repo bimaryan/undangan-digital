@@ -1,9 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { IconEye, IconShieldCheck } from "@/components/icons";
+import {
+  IconEdit,
+  IconEye,
+  IconInvitations,
+  IconShieldCheck,
+  IconSparkles,
+} from "@/components/icons";
+import { confirmDialog, toastError, toastSuccess } from "@/lib/swal";
+import AdminShell from "../_components/AdminShell";
+import { AdminNavSidebar } from "../_components/AdminNavSidebar";
+import shellStyles from "../_components/AdminShell.module.css";
 import styles from "./akun.module.css";
 
 type Message = { type: "success" | "error"; text: string } | null;
@@ -64,10 +73,9 @@ export default function AkunClient({ email }: { email: string }) {
         return;
       }
       if (!res.ok) {
-        setMessage({
-          type: "error",
-          text: data.error || "Kata sandi gagal diubah. Coba lagi.",
-        });
+        const msg = data.error || "Kata sandi gagal diubah. Coba lagi.";
+        setMessage({ type: "error", text: msg });
+        void toastError("Gagal mengubah kata sandi", msg);
         return;
       }
 
@@ -77,26 +85,27 @@ export default function AkunClient({ email }: { email: string }) {
       setShowCurrent(false);
       setShowNew(false);
       setShowConfirm(false);
-      setMessage({
-        type: "success",
-        text:
-          data.message ||
-          "Kata sandi berhasil diubah. Semua perangkat lain telah dikeluarkan.",
-      });
+      const okMsg =
+        data.message ||
+        "Kata sandi berhasil diubah. Semua perangkat lain telah dikeluarkan.";
+      setMessage({ type: "success", text: okMsg });
+      void toastSuccess("Kata sandi diperbarui", okMsg);
     } catch {
-      setMessage({
-        type: "error",
-        text: "Tidak dapat terhubung ke server. Coba lagi.",
-      });
+      const msg = "Tidak dapat terhubung ke server. Coba lagi.";
+      setMessage({ type: "error", text: msg });
+      void toastError("Gagal terhubung", msg);
     } finally {
       setSaving(false);
     }
   };
 
   const logoutAll = async () => {
-    const confirmed = window.confirm(
-      "Keluar dari semua perangkat? Sesi ini juga akan berakhir dan Anda harus masuk ulang."
-    );
+    const confirmed = await confirmDialog({
+      title: "Keluar dari semua perangkat?",
+      text: "Sesi ini juga akan berakhir dan Anda harus masuk ulang menggunakan email dan kata sandi.",
+      confirmText: "Ya, Keluar Semua",
+      danger: true,
+    });
     if (!confirmed) return;
 
     setMessage(null);
@@ -105,55 +114,62 @@ export default function AkunClient({ email }: { email: string }) {
       const res = await fetch("/api/admin/account/logout-all", { method: "POST" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setMessage({
-          type: "error",
-          text: data.error || "Gagal mengakhiri semua sesi. Coba lagi.",
-        });
+        const msg = data.error || "Gagal mengakhiri semua sesi. Coba lagi.";
+        setMessage({ type: "error", text: msg });
+        void toastError("Gagal mengakhiri sesi", msg);
         return;
       }
+      void toastSuccess("Semua sesi telah diakhiri");
       router.replace("/admin/login");
       router.refresh();
     } catch {
-      setMessage({
-        type: "error",
-        text: "Tidak dapat terhubung ke server. Coba lagi.",
-      });
+      const msg = "Tidak dapat terhubung ke server. Coba lagi.";
+      setMessage({ type: "error", text: msg });
+      void toastError("Gagal terhubung", msg);
     } finally {
       setEndingSessions(false);
     }
   };
 
+  const logout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+    router.replace("/admin/login");
+    router.refresh();
+  };
+
   return (
     <main className={styles.page}>
-      {/* Top Navy Brand Bar */}
-      <div className={styles.topBar}>
-        <div className={styles.topBarInner}>
-          <Link href="/admin" prefetch={false} className={styles.brand}>
-            <span className={styles.brandMark} aria-hidden="true">
-              I
-            </span>
-            <span className={styles.brandName}>InovaInvite</span>
-          </Link>
-
-          <Link href="/admin" prefetch={false} className={styles.backBtn}>
-            <span aria-hidden="true">←</span>
-            <span>Kembali ke Editor</span>
-          </Link>
-        </div>
-      </div>
-
-      <div className={styles.container}>
-        <header className={styles.pageHeader}>
-          <p className={styles.eyebrow}>Pengaturan Akun</p>
-          <h1 className={styles.pageTitle}>
-            Akun &amp; <em>Keamanan</em>
-          </h1>
-          <p className={styles.pageDesc}>
-            Perbarui kata sandi pengelola atau akhiri sesi login di seluruh perangkat.
-            Perubahan kata sandi otomatis membatalkan seluruh sesi admin pada perangkat lain.
-          </p>
-        </header>
-
+      <AdminShell
+        eyebrow="Pengaturan Akun"
+        title="Akun & Keamanan"
+        subtitle={email}
+        status={<span className={`${shellStyles.pill} ${shellStyles.pillSuccess}`}>Admin Aktif</span>}
+        sidebar={
+          <AdminNavSidebar
+            groupLabel="Pengaturan"
+            items={[
+              {
+                label: "Daftar Undangan",
+                href: "/admin/undangan",
+                icon: <IconInvitations size={15} />,
+              },
+              {
+                label: "Pesanan Masuk",
+                href: "/admin/pesanan",
+                icon: <IconSparkles size={15} />,
+              },
+              {
+                label: "Editor Undangan",
+                href: "/admin",
+                icon: <IconEdit size={15} />,
+              },
+            ]}
+          />
+        }
+        email={email}
+        onLogout={logout}
+      >
+        <div className={styles.container}>
         {message ? (
           <div
             role={message.type === "error" ? "alert" : "status"}
@@ -348,7 +364,8 @@ export default function AkunClient({ email }: { email: string }) {
             </article>
           </div>
         </div>
-      </div>
+        </div>
+      </AdminShell>
     </main>
   );
 }

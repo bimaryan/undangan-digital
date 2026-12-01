@@ -1,8 +1,100 @@
+import { randomBytes } from "crypto";
 import pool from "./db";
-import { ensureOrdersSchema } from "./orders";
+import { assertDbSchema } from "./orders";
+
+const SHORT_CODE_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
+
+function generateShortCode(length = 6): string {
+  const bytes = randomBytes(length);
+  let out = "";
+  for (let i = 0; i < length; i++) {
+    out += SHORT_CODE_ALPHABET[bytes[i] % SHORT_CODE_ALPHABET.length];
+  }
+  return out;
+}
+
+let shortCodeSchemaReady: Promise<void> | undefined;
+
+async function ensureShortCodeColumn(): Promise<void> {
+  if (!shortCodeSchemaReady) {
+    shortCodeSchemaReady = (async () => {
+      await pool.query(
+        `ALTER TABLE tamu ADD COLUMN IF NOT EXISTS short_code VARCHAR(16)`
+      );
+      await pool.query(
+        `CREATE UNIQUE INDEX IF NOT EXISTS tamu_short_code_unique
+         ON tamu (LOWER(short_code))
+         WHERE short_code IS NOT NULL`
+      );
+    })().catch((err) => {
+      shortCodeSchemaReady = undefined;
+      throw err;
+    });
+  }
+  return shortCodeSchemaReady;
+}
+
+async function assignShortCodeToTamu(tamuId: number): Promise<string> {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const code = generateShortCode(attempt >= 3 ? 7 : 6);
+    try {
+      const res = await pool.query<{ short_code: string }>(
+        `UPDATE tamu SET short_code = $1 WHERE id = $2 AND short_code IS NULL RETURNING short_code`,
+        [code, tamuId]
+      );
+      if (res.rows[0]?.short_code) return res.rows[0].short_code;
+      const existing = await pool.query<{ short_code: string | null }>(
+        `SELECT short_code FROM tamu WHERE id = $1 LIMIT 1`,
+        [tamuId]
+      );
+      if (existing.rows[0]?.short_code) return existing.rows[0].short_code;
+    } catch (err: unknown) {
+      if ((err as { code?: string })?.code === "23505") continue;
+      throw err;
+    }
+  }
+  throw new Error("Gagal membuat kode tautan pendek unik.");
+}
+
+async function insertTamuWithShortCode(undanganId: number, nama: string) {
+  await ensureShortCodeColumn();
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const code = generateShortCode(attempt >= 3 ? 7 : 6);
+    try {
+      const res = await pool.query(
+        "INSERT INTO tamu (undangan_id, nama, short_code) VALUES ($1, $2, $3) RETURNING *",
+        [undanganId, nama.trim(), code]
+      );
+      return res.rows[0];
+    } catch (err: unknown) {
+      if ((err as { code?: string })?.code === "23505") continue;
+      throw err;
+    }
+  }
+  throw new Error("Gagal menyimpan tamu dengan tautan pendek unik.");
+}
+
+export async function getShortLinkTarget(code: string) {
+  await ensureShortCodeColumn();
+  const clean = code.trim();
+  if (!clean || clean.length > 16) return null;
+  const res = await pool.query<{
+    tamu_id: number;
+    nama: string;
+    slug: string;
+  }>(
+    `SELECT t.id AS tamu_id, t.nama, u.slug
+     FROM tamu t
+     JOIN undangan u ON u.id = t.undangan_id
+     WHERE LOWER(t.short_code) = LOWER($1)
+     LIMIT 1`,
+    [clean]
+  );
+  return res.rows[0] || null;
+}
 
 export async function getUndanganBySlug(slug: string) {
-  await ensureOrdersSchema();
+  await assertDbSchema();
   // `tanggal::text` mencegah pergeseran tanggal akibat konversi DATE -> Date
   // menggunakan zona waktu server (lihat countdown & file kalender).
   const res = await pool.query(
@@ -23,7 +115,7 @@ export async function getUndanganByToken(token: string) {
 }
 
 export async function getAllUndangan() {
-  await ensureOrdersSchema();
+  await assertDbSchema();
   const res = await pool.query(
     `SELECT
        u.id, u.slug, u.kategori, u.tema_id, u.nama_anak, u.nama_orang_tua,
@@ -42,7 +134,7 @@ export async function getAllUndangan() {
 }
 
 export async function setUndanganStatus(id: number, status: "active" | "archived") {
-  await ensureOrdersSchema();
+  await assertDbSchema();
   const res = await pool.query(
     status === "archived"
       ? `UPDATE undangan
@@ -59,7 +151,7 @@ export async function setUndanganStatus(id: number, status: "active" | "archived
 }
 
 export async function deleteUndanganById(id: number) {
-  await ensureOrdersSchema();
+  await assertDbSchema();
   // Tabel tamu, rsvp, dan uploaded_media memiliki ON DELETE CASCADE,
   // sedangkan pesanan memiliki ON DELETE SET NULL agar riwayat order tetap terjaga.
   const res = await pool.query<{ id: number; slug: string }>(
@@ -132,7 +224,7 @@ export async function updateUndanganLengkap(id: number, body: Record<string, unk
       ? (body.data_json as Record<string, unknown>)
       : {};
 
-  await ensureOrdersSchema();
+  await assertDbSchema();
 
   const dataJson = {
     ...previousDataJson,
@@ -208,11 +300,13 @@ export async function updateUndanganLengkap(id: number, body: Record<string, unk
 }
 
 export async function getTamuByUndangan(undanganId: number) {
+  await ensureShortCodeColumn();
   const res = await pool.query(
     `SELECT 
       t.id,
       t.undangan_id,
       t.nama,
+      t.short_code,
       COALESCE(t.hadir, r.hadir) AS hadir,
       COALESCE(t.ucapan, r.ucapan) AS ucapan,
       COALESCE(t.rsvp_at, r.created_at) AS rsvp_at,
@@ -229,15 +323,19 @@ export async function getTamuByUndangan(undanganId: number) {
      ORDER BY t.id ASC`,
     [undanganId]
   );
+
+  // Backfill otomatis bagi tamu lama yang belum memiliki kode tautan pendek.
+  for (const row of res.rows) {
+    if (!row.short_code) {
+      row.short_code = await assignShortCodeToTamu(Number(row.id));
+    }
+  }
+
   return res.rows;
 }
 
 export async function tambahTamu(undanganId: number, nama: string) {
-  const res = await pool.query(
-    "INSERT INTO tamu (undangan_id, nama) VALUES ($1, $2) RETURNING *",
-    [undanganId, nama.trim()]
-  );
-  return res.rows[0];
+  return insertTamuWithShortCode(undanganId, nama);
 }
 
 export async function tambahBanyakTamu(undanganId: number, daftarNama: string[]) {
@@ -245,11 +343,7 @@ export async function tambahBanyakTamu(undanganId: number, daftarNama: string[])
   for (const nama of daftarNama) {
     const bersih = nama.trim();
     if (bersih) {
-      const res = await pool.query(
-        "INSERT INTO tamu (undangan_id, nama) VALUES ($1, $2) RETURNING *",
-        [undanganId, bersih]
-      );
-      hasil.push(res.rows[0]);
+      hasil.push(await insertTamuWithShortCode(undanganId, bersih));
     }
   }
   return hasil;

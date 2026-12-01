@@ -23,11 +23,9 @@ export default async function Page({
   const { slug } = await params;
   const { token } = await searchParams;
 
-  // Magic link: serahkan ke Route Handler untuk menukar token menjadi cookie
-  // httpOnly (cookie tidak boleh diubah dari Server Component), lalu URL bersih.
   if (token) {
     redirect(
-      `/api/auth/host?slug=${encodeURIComponent(slug)}&token=${encodeURIComponent(token)}`
+      `/admin/u/${encodeURIComponent(slug)}/masuk#token=${encodeURIComponent(token)}`
     );
   }
 

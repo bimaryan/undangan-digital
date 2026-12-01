@@ -3,26 +3,19 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
+import { IconCircleExclamation } from "@/components/icons";
+import AdminLoading from "../../../_components/AdminLoading";
 import styles from "../../../login/login.module.css";
 
 export default function HostAccessPage() {
   return (
     <Suspense
       fallback={
-        <main
-          style={{
-            minHeight: "100vh",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "#F7F4EC",
-            color: "#131B2E",
-            fontFamily: "Inter, sans-serif",
-            fontSize: 13,
-          }}
-        >
-          Memuat halaman akses...
-        </main>
+        <AdminLoading
+          eyebrow="Panel Tuan Rumah"
+          title="Memuat Halaman Akses..."
+          subtitle="Menyiapkan verifikasi token tuan rumah."
+        />
       }
     >
       <HostAccessForm />
@@ -122,21 +115,7 @@ function HostAccessForm() {
 
           {error ? (
             <div role="alert" className={styles.error}>
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className={styles.errorIcon}
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 8v5M12 16.5v.01" />
-              </svg>
+              <IconCircleExclamation size={16} className={styles.errorIcon} />
               <span>{error}</span>
             </div>
           ) : null}
@@ -165,7 +144,7 @@ function HostAccessForm() {
           <p className={styles.hintText}>
             Atau buka langsung tautan akses yang diberikan admin berbentuk{" "}
             <span style={{ fontFamily: "ui-monospace, monospace", color: "#131B2E" }}>
-              /admin/u/{params.slug}?token=...
+              /admin/u/{params.slug}/masuk#token=...
             </span>
           </p>
 

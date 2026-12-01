@@ -12,7 +12,7 @@ type SectionAcaraProps = {
 
 export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
   return (
-    <article id="acara" className={styles.card}>
+    <article className={styles.card}>
       <div className={styles.cardHeader}>
         <div className={styles.cardHeaderLeft}>
           <span className={styles.sectionBadge}>03</span>

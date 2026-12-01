@@ -62,8 +62,8 @@ export async function GET(
     if (auth.status === "not_found") {
       return NextResponse.json(
         {
-          error: `Data undangan "${slug}" belum ada di database.`,
-          detail: "Tabel mungkin sudah dibuat tapi data awal belum di-insert. Silakan jalankan/import file schema.sql ke database hosting Anda.",
+          error: `Data undangan "${slug}" tidak ditemukan di database.`,
+          detail: `Undangan dengan slug "${slug}" tidak ada atau sudah dihapus/diganti slug-nya.`,
         },
         { status: 404 }
       );

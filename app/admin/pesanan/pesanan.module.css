@@ -118,12 +118,13 @@
 
 /* CONTAINER & HEADER */
 .container {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 32px 24px 64px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
 }
 
 .heroBanner {
@@ -319,13 +320,20 @@
 
 .filterPill:hover {
   border-color: var(--navy);
+  background: #ffffff;
   color: var(--navy);
 }
 
-.filterPillActive {
+.filterPillActive,
+.filterPillActive:hover {
   background: var(--navy);
   border-color: var(--navy);
   color: var(--cream);
+}
+
+.filterPillActive:hover {
+  background: var(--navy-hover);
+  border-color: var(--navy-hover);
 }
 
 .searchWrap {
@@ -757,9 +765,6 @@
 @media (max-width: 600px) {
   .topBarInner {
     padding: 13px 16px;
-  }
-  .container {
-    padding: 20px 14px 48px;
   }
   .heroBanner,
   .mainCard,

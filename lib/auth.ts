@@ -66,19 +66,14 @@ export async function getHostAccess(slug: string): Promise<"admin" | "host" | nu
   if (!host || host.slug.toLowerCase() !== slug.toLowerCase()) return null;
 
   try {
-    const result = await pool.query<{ token_version?: number | null }>(
+    const result = await pool.query<{ token_version: number | null }>(
       "SELECT token_version FROM undangan WHERE LOWER(slug) = LOWER($1) LIMIT 1",
       [slug]
     );
     if (result.rows.length === 0) return null;
     const version = Number(result.rows[0].token_version ?? 1);
     return host.ver === version ? "host" : null;
-  } catch (error: unknown) {
-    // Fallback jika kolom token_version belum ada pada database lama
-    if (typeof error === "object" && error !== null && (error as { code?: string }).code === "42703") {
-      const fallback = await pool.query("SELECT id FROM undangan WHERE LOWER(slug) = LOWER($1) LIMIT 1", [slug]);
-      return fallback.rows.length > 0 && host.ver === 1 ? "host" : null;
-    }
+  } catch (error) {
     console.error("Host access check failed:", error);
     return null;
   }
@@ -250,33 +245,15 @@ export async function verifyHostTokenForSlug(
   if (!cleanSlug || !token) return { ok: false };
 
   try {
-    let row: { slug: string; akses_token: string | null; token_version?: number | null } | undefined;
-
-    try {
-      const result = await pool.query<{
-        slug: string;
-        akses_token: string | null;
-        token_version: number | null;
-      }>(
-        "SELECT slug, akses_token, token_version FROM undangan WHERE LOWER(slug) = LOWER($1) LIMIT 1",
-        [cleanSlug]
-      );
-      row = result.rows[0];
-    } catch (colError: unknown) {
-      if (
-        typeof colError === "object" &&
-        colError !== null &&
-        (colError as { code?: string }).code === "42703"
-      ) {
-        const fallback = await pool.query<{ slug: string; akses_token: string | null }>(
-          "SELECT slug, akses_token FROM undangan WHERE LOWER(slug) = LOWER($1) LIMIT 1",
-          [cleanSlug]
-        );
-        row = fallback.rows[0];
-      } else {
-        throw colError;
-      }
-    }
+    const result = await pool.query<{
+      slug: string;
+      akses_token: string | null;
+      token_version: number | null;
+    }>(
+      "SELECT slug, akses_token, token_version FROM undangan WHERE LOWER(slug) = LOWER($1) LIMIT 1",
+      [cleanSlug]
+    );
+    const row = result.rows[0];
 
     if (!row?.akses_token) {
       console.warn(`[host-auth] Slug "${cleanSlug}" tidak ditemukan atau belum memiliki akses_token.`);

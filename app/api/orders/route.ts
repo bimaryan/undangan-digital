@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createOrder } from "@/lib/orders";
-import { isSameOrigin, rateLimit } from "@/lib/session";
+import { rateLimit } from "@/lib/rate-limit";
+import { isSameOrigin } from "@/lib/session";
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,7 +10,7 @@ export async function POST(req: NextRequest) {
     }
 
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-    if (!rateLimit(`public-order:${ip}`, 12, 15 * 60 * 1000)) {
+    if (!(await rateLimit(`public-order:${ip}`, 12, 15 * 60 * 1000))) {
       return NextResponse.json(
         { error: "Terlalu banyak pengiriman pesanan. Mohon tunggu beberapa menit lalu coba lagi." },
         { status: 429 }

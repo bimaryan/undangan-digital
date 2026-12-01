@@ -1,6 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import { getThemeById, getThemePreviewPath } from "@/themes";
 
+export const instant = false;
+
 export default async function LegacyDemoRedirectPage({
   params,
 }: {

@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { saveUploadedMedia } from "@/lib/media";
+import { MediaQuotaError, saveUploadedMedia } from "@/lib/media";
 import { attachUploadedMedia, getUndanganBySlug } from "@/lib/undangan";
 import { getAdminSession } from "@/lib/auth";
 import { isSameOrigin } from "@/lib/session";
@@ -25,6 +25,7 @@ const EXTENSION_TYPES: Record<string, FileTypeSpec> = {
   ogg: { mime: "audio/ogg", category: "audio", maxMb: 20 },
   wav: { mime: "audio/wav", category: "audio", maxMb: 20 },
   aac: { mime: "audio/aac", category: "audio", maxMb: 20 },
+  flac: { mime: "audio/flac", category: "audio", maxMb: 20 },
 };
 
 const MIME_TYPES: Record<string, FileTypeSpec> = {
@@ -43,6 +44,7 @@ const MIME_TYPES: Record<string, FileTypeSpec> = {
   "audio/wav": EXTENSION_TYPES.wav,
   "audio/x-wav": EXTENSION_TYPES.wav,
   "audio/aac": EXTENSION_TYPES.aac,
+  "audio/flac": EXTENSION_TYPES.flac,
 };
 
 function getExtension(filename: string) {
@@ -111,6 +113,43 @@ function detectImageFromBytes(buf: Buffer): FileTypeSpec | null {
   return null;
 }
 
+function detectAudioFromBytes(buf: Buffer): FileTypeSpec | null {
+  if (buf.length < 12) return null;
+
+  if (buf.toString("ascii", 0, 3) === "ID3") {
+    return EXTENSION_TYPES.mp3;
+  }
+
+  if (buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0) {
+    const layer = (buf[1] >> 1) & 0x03;
+    return layer === 0 ? EXTENSION_TYPES.aac : EXTENSION_TYPES.mp3;
+  }
+
+  if (
+    buf.toString("ascii", 0, 4) === "RIFF" &&
+    buf.toString("ascii", 8, 12) === "WAVE"
+  ) {
+    return EXTENSION_TYPES.wav;
+  }
+
+  if (buf.toString("ascii", 0, 4) === "OggS") {
+    return EXTENSION_TYPES.ogg;
+  }
+
+  if (buf.toString("ascii", 4, 8) === "ftyp") {
+    const brand = buf.toString("ascii", 8, 12);
+    if (/^(M4A |M4B |isom|iso2|mp41|mp42)/.test(brand)) {
+      return EXTENSION_TYPES.m4a;
+    }
+  }
+
+  if (buf.toString("ascii", 0, 4) === "fLaC") {
+    return EXTENSION_TYPES.flac;
+  }
+
+  return null;
+}
+
 async function canUpload(slug: string) {
   if (!slug) return null;
 
@@ -151,18 +190,23 @@ export async function POST(req: NextRequest) {
 
     const buffer = Buffer.from(await rawFile.arrayBuffer());
     const extension = getExtension(rawFile.name);
-    const detectedFromBytes = detectImageFromBytes(buffer);
-    const fileType =
-      detectedFromBytes ??
-      MIME_TYPES[rawFile.type.toLowerCase()] ??
-      EXTENSION_TYPES[extension];
+    const fileType = detectImageFromBytes(buffer) ?? detectAudioFromBytes(buffer);
+    const declaredType =
+      MIME_TYPES[rawFile.type.toLowerCase()] ?? EXTENSION_TYPES[extension] ?? null;
 
     if (!fileType) {
       return NextResponse.json(
         {
           error:
-            "Format file tidak didukung. Gunakan foto JPG, PNG, WebP, GIF, AVIF, BMP atau audio MP3, M4A, OGG, WAV, AAC.",
+            "Format file tidak dikenali atau tidak didukung. Gunakan foto JPG, PNG, WebP, GIF, AVIF, BMP atau audio MP3, M4A, OGG, WAV, AAC, FLAC.",
         },
+        { status: 400 }
+      );
+    }
+
+    if (declaredType && declaredType.category !== fileType.category) {
+      return NextResponse.json(
+        { error: "Jenis file tidak sesuai dengan isi file. Periksa kembali berkas Anda." },
         { status: 400 }
       );
     }
@@ -206,6 +250,9 @@ export async function POST(req: NextRequest) {
       filename: rawFile.name,
     });
   } catch (error) {
+    if (error instanceof MediaQuotaError) {
+      return NextResponse.json({ error: error.message }, { status: 413 });
+    }
     console.error("Upload error:", error);
     return NextResponse.json(
       { error: "Gagal mengunggah file. Pastikan database aktif dan coba lagi." },

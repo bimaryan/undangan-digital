@@ -107,9 +107,9 @@ export function normalizeHostToken(value: string): string {
 }
 
 /**
- * Accepts a plain token (`abc12345`), a query fragment (`?token=abc12345`),
- * or a pasted full magic link (`https://.../admin/u/slug?token=abc12345`)
- * and extracts the normalized host token cleanly.
+ * Accepts a plain token (`abc12345`), a token parameter (`?token=abc12345`
+ * or `#token=abc12345`), or a pasted full magic link and extracts the
+ * normalized host token cleanly.
  */
 export function extractHostToken(raw: string): string {
   const trimmed = raw.trim();
@@ -173,43 +173,30 @@ export function verifyPassword(password: string, stored: string | null | undefin
   }
 }
 
-/**
- * Best-effort in-memory rate limiter. It protects a single server instance;
- * for multi-instance deployments put a shared limiter in front of the app.
- */
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
-
-export function rateLimit(key: string, limit = 8, windowMs = 60_000): boolean {
-  const now = Date.now();
-  const bucket = rateBuckets.get(key);
-
-  if (!bucket || bucket.resetAt <= now) {
-    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
-    return true;
-  }
-
-  bucket.count += 1;
-  return bucket.count <= limit;
-}
-
-/** Reject cross-site mutations. Same-origin requests without Origin are allowed. */
 export function isSameOrigin(request: Request): boolean {
+  const method = request.method.toUpperCase();
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS") return true;
+
   const origin = request.headers.get("origin");
-  if (!origin) return true;
+  if (!origin) return false;
+  if (request.headers.get("sec-fetch-site") === "cross-site") return false;
 
   const host = request.headers.get("host");
   if (!host) return false;
 
+  let parsed: URL;
   try {
-    if (new URL(origin).host === host) return true;
+    parsed = new URL(origin);
   } catch {
     return false;
   }
 
+  if (parsed.host === host) return true;
+
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   if (siteUrl) {
     try {
-      return new URL(origin).origin === new URL(siteUrl).origin;
+      return parsed.origin === new URL(siteUrl).origin;
     } catch {
       return false;
     }

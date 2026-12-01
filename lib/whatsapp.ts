@@ -12,8 +12,7 @@ export type WaUndanganContext = {
   };
 };
 
-export function getGuestLink(
-  origin: string,
+export function getLongGuestPath(
   slug: string,
   tamuNama: string,
   tamuId?: number
@@ -24,7 +23,20 @@ export function getGuestLink(
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
   const tidParam = tamuId ? `&tid=${tamuId}` : "";
-  return `${origin}/u/${slug}/${namaSlug || "tamu"}?to=${encodeURIComponent(tamuNama)}${tidParam}`;
+  return `/u/${encodeURIComponent(slug)}/${namaSlug || "tamu"}?to=${encodeURIComponent(tamuNama)}${tidParam}`;
+}
+
+export function getGuestLink(
+  origin: string,
+  slug: string,
+  tamuNama: string,
+  tamuId?: number,
+  shortCode?: string | null
+): string {
+  if (shortCode && shortCode.trim()) {
+    return `${origin}/i/${encodeURIComponent(shortCode.trim())}`;
+  }
+  return `${origin}${getLongGuestPath(slug, tamuNama, tamuId)}`;
 }
 
 export function buildGuestWaMessage(
@@ -32,9 +44,10 @@ export function buildGuestWaMessage(
   undangan: WaUndanganContext | null,
   slug: string,
   tamuNama: string,
-  tamuId?: number
+  tamuId?: number,
+  shortCode?: string | null
 ): string {
-  const link = getGuestLink(origin, slug, tamuNama, tamuId);
+  const link = getGuestLink(origin, slug, tamuNama, tamuId, shortCode);
   const namaAnak = undangan?.nama_anak || "Zayyan Arkana Alfarizqi";
   const labelAcara = (undangan?.data_json?.label_acara || "Khitanan :")
     .replace(/:/g, "")

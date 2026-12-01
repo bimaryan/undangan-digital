@@ -20,6 +20,7 @@ export type KelolaUndangan = {
 export type TamuItem = {
   id: number;
   nama: string;
+  short_code?: string | null;
   hadir?: boolean | null;
   ucapan?: string | null;
   rsvp_at?: string | null;

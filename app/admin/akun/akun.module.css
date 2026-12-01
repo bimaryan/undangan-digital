@@ -110,12 +110,13 @@
    MAIN CONTAINER & HEADER
    ========================================= */
 .container {
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 36px 24px 64px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
 .pageHeader {
@@ -593,10 +594,6 @@
 @media (max-width: 600px) {
   .topBarInner {
     padding: 13px 16px;
-  }
-
-  .container {
-    padding: 24px 16px 48px;
   }
 
   .page .card,

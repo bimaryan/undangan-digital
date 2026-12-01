@@ -37,13 +37,22 @@ export async function POST(
     revalidatePath("/admin/pesanan");
     revalidatePath(`/u/${result.undangan.slug}`);
 
+    const safeOrder = { ...result.order };
+    delete safeOrder.undangan_akses_token;
+
     return NextResponse.json({
       ok: true,
       alreadyConfirmed: result.alreadyConfirmed,
-      order: result.order,
-      undangan: result.undangan,
+      order: safeOrder,
+      undangan: {
+        id: result.undangan.id,
+        slug: result.undangan.slug,
+        nama_anak: result.undangan.nama_anak,
+        kategori: result.undangan.kategori,
+        tema_id: result.undangan.tema_id,
+      },
       publicPath: `/u/${result.undangan.slug}`,
-      hostPath: `/admin/u/${result.undangan.slug}?token=${result.undangan.akses_token}`,
+      hostPath: `/admin/u/${result.undangan.slug}/akses`,
     });
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : "";
@@ -64,6 +73,9 @@ export async function POST(
         { error: "Token tuan rumah tersebut sudah digunakan undangan lain. Pilih token lain." },
         { status: 409 }
       );
+    }
+    if (msg.startsWith("Skema database belum lengkap")) {
+      return NextResponse.json({ error: msg }, { status: 500 });
     }
 
     console.error("POST /api/admin/orders/[id]/confirm error:", error);

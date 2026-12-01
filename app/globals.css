@@ -55,3 +55,117 @@
   }
 
 }
+
+/* SweetAlert2 & Top-Right Toast Theme (InovaInvite editorial landing-page theme) */
+.swal2-container {
+  z-index: 2000 !important;
+}
+
+.swal2-container.swal2-top-end {
+  padding: 16px 16px 0 0 !important;
+}
+
+.swal-flat-popup {
+  border-radius: 20px !important;
+  border: 1px solid #e3ddd0 !important;
+  background: #ffffff !important;
+  box-shadow: 0 24px 60px rgba(19, 27, 46, 0.22) !important;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif !important;
+  color: #131b2e !important;
+}
+
+.swal-flat-toast {
+  border-radius: 14px !important;
+  border: 1px solid #e3ddd0 !important;
+  border-left: 4px solid #131b2e !important;
+  background: #ffffff !important;
+  box-shadow: 0 14px 36px rgba(19, 27, 46, 0.16) !important;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif !important;
+  padding: 12px 16px !important;
+}
+
+.swal-flat-toast.swal-toast-success {
+  border-left-color: #1f6347 !important;
+}
+
+.swal-flat-toast.swal-toast-error {
+  border-left-color: #a44b5c !important;
+}
+
+.swal-flat-toast.swal-toast-warning {
+  border-left-color: #b45309 !important;
+}
+
+.swal-flat-toast .swal2-title {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: #131b2e !important;
+  line-height: 1.4 !important;
+}
+
+.swal-flat-toast .swal2-html-container {
+  font-size: 12.5px !important;
+  color: #4e566a !important;
+  margin-top: 2px !important;
+}
+
+.swal-flat-title {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif !important;
+  font-size: 22px !important;
+  font-weight: 500 !important;
+  color: #131b2e !important;
+  letter-spacing: -0.01em !important;
+}
+
+.swal-flat-html {
+  font-size: 13.5px !important;
+  color: #4e566a !important;
+  line-height: 1.6 !important;
+}
+
+.swal-flat-confirm,
+.swal-flat-cancel {
+  border-radius: 999px !important;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  padding: 10px 20px !important;
+  box-shadow: none !important;
+  transition: background 150ms ease, border-color 150ms ease !important;
+}
+
+.swal-flat-confirm {
+  background: #131b2e !important;
+  color: #f7f4ec !important;
+  border: 1px solid #131b2e !important;
+}
+
+.swal-flat-confirm:hover {
+  background: #1e2a45 !important;
+}
+
+.swal-flat-confirm-danger {
+  background: #a44b5c !important;
+  color: #f7f4ec !important;
+  border: 1px solid #a44b5c !important;
+}
+
+.swal-flat-confirm-danger:hover {
+  background: #8c3c4b !important;
+}
+
+.swal-flat-cancel {
+  background: #faf8f2 !important;
+  color: #131b2e !important;
+  border: 1px solid #d4cdbd !important;
+}
+
+.swal-flat-cancel:hover {
+  border-color: #131b2e !important;
+}
+
+.swal-flat-toast .swal2-timer-progress-bar {
+  background: #a44b5c !important;
+}

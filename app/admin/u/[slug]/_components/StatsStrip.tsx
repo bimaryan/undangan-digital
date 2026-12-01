@@ -22,15 +22,13 @@ export function StatsStrip({
   belumKonfirmasiCount,
 }: StatsStripProps) {
   return (
-    <div id="ringkasan" className={styles.statsGrid}>
+    <div className={styles.statsGrid}>
       <div className={styles.statCard}>
         <div className={`${styles.statAccentBar} ${styles.statBarNavy}`} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/petal-white.png" alt="" aria-hidden="true" className={styles.statPetalCorner} />
         <div className={styles.statTop}>
           <span className={styles.statLabel}>Total Tamu</span>
           <span className={`${styles.statIcon} ${styles.statIconNavy}`}>
-            <IconUsers size={15} />
+            <IconUsers size={14} />
           </span>
         </div>
         <div className={styles.statValue}>{totalTamu}</div>
@@ -39,12 +37,10 @@ export function StatsStrip({
 
       <div className={styles.statCard}>
         <div className={`${styles.statAccentBar} ${styles.statBarSlate}`} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/petal-blue.png" alt="" aria-hidden="true" className={styles.statPetalCorner} />
         <div className={styles.statTop}>
           <span className={styles.statLabel}>Terkirim WA</span>
           <span className={`${styles.statIcon} ${styles.statIconSlate}`}>
-            <IconWhatsApp size={15} />
+            <IconWhatsApp size={14} />
           </span>
         </div>
         <div className={`${styles.statValue} ${styles.statValueSlate}`}>{sudahDikirimCount}</div>
@@ -53,12 +49,10 @@ export function StatsStrip({
 
       <div className={styles.statCard}>
         <div className={`${styles.statAccentBar} ${styles.statBarSage}`} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/petal-white.png" alt="" aria-hidden="true" className={styles.statPetalCorner} />
         <div className={styles.statTop}>
           <span className={styles.statLabel}>Konfirmasi Hadir</span>
           <span className={`${styles.statIcon} ${styles.statIconSage}`}>
-            <IconCheckCircle size={15} />
+            <IconCheckCircle size={14} />
           </span>
         </div>
         <div className={`${styles.statValue} ${styles.statValueSage}`}>{konfirmasiHadirCount}</div>
@@ -67,12 +61,10 @@ export function StatsStrip({
 
       <div className={styles.statCard}>
         <div className={`${styles.statAccentBar} ${styles.statBarRose}`} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/petal-lilac.png" alt="" aria-hidden="true" className={styles.statPetalCorner} />
         <div className={styles.statTop}>
           <span className={styles.statLabel}>Berhalangan</span>
           <span className={`${styles.statIcon} ${styles.statIconRose}`}>
-            <IconXCircle size={15} />
+            <IconXCircle size={14} />
           </span>
         </div>
         <div className={`${styles.statValue} ${styles.statValueRose}`}>{konfirmasiBerhalanganCount}</div>

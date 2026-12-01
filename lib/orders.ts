@@ -27,51 +27,70 @@ export type OrderRecord = {
   undangan_status?: "active" | "archived" | null;
 };
 
-let schemaReady: Promise<void> | undefined;
+const REQUIRED_TABLES = [
+  "undangan",
+  "users",
+  "pesanan",
+  "uploaded_media",
+  "tamu",
+  "rsvp",
+  "rate_limit_counters",
+];
+const REQUIRED_COLUMNS: Array<[string, string]> = [
+  ["undangan", "token_version"],
+  ["undangan", "kategori"],
+  ["undangan", "tema_id"],
+  ["undangan", "status"],
+  ["undangan", "archived_at"],
+  ["users", "session_version"],
+];
 
-/**
- * Ensures `undangan` multi-theme columns and `pesanan` table exist even if
- * migration 003 hasn't been executed manually yet.
- */
-export function ensureOrdersSchema(): Promise<void> {
-  if (!schemaReady) {
-    schemaReady = pool
-      .query(`
-        ALTER TABLE undangan
-          ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 1,
-          ADD COLUMN IF NOT EXISTS kategori VARCHAR(50) NOT NULL DEFAULT 'khitanan',
-          ADD COLUMN IF NOT EXISTS tema_id VARCHAR(100) NOT NULL DEFAULT 'biru-lavender',
-          ADD COLUMN IF NOT EXISTS status VARCHAR(20) NOT NULL DEFAULT 'active',
-          ADD COLUMN IF NOT EXISTS archived_at TIMESTAMP WITHOUT TIME ZONE;
+let schemaCheck: Promise<void> | undefined;
 
-        CREATE INDEX IF NOT EXISTS undangan_status_idx ON undangan (status, created_at DESC);
+export function assertDbSchema(): Promise<void> {
+  if (!schemaCheck) {
+    schemaCheck = (async () => {
+      const [tables, columns] = await Promise.all([
+        pool.query<{ table_name: string }>(
+          `SELECT table_name FROM information_schema.tables
+           WHERE table_schema = current_schema() AND table_name = ANY($1::text[])`,
+          [REQUIRED_TABLES]
+        ),
+        pool.query<{ table_name: string; column_name: string }>(
+          `SELECT table_name, column_name FROM information_schema.columns
+           WHERE table_schema = current_schema()
+             AND table_name = ANY($1::text[]) AND column_name = ANY($2::text[])`,
+          [["undangan", "users"], REQUIRED_COLUMNS.map((entry) => entry[1])]
+        ),
+      ]);
 
-        CREATE TABLE IF NOT EXISTS pesanan (
-          id SERIAL PRIMARY KEY,
-          kode_pesanan VARCHAR(32) UNIQUE NOT NULL,
-          kategori VARCHAR(50) NOT NULL DEFAULT 'khitanan',
-          tema_id VARCHAR(100) NOT NULL DEFAULT 'biru-lavender',
-          nama_tema VARCHAR(120) NOT NULL,
-          nama_pemesan VARCHAR(255) NOT NULL,
-          whatsapp VARCHAR(40) NOT NULL,
-          judul_acara VARCHAR(255),
-          tanggal_acara DATE,
-          catatan TEXT,
-          status VARCHAR(30) NOT NULL DEFAULT 'pending',
-          undangan_id INTEGER REFERENCES undangan(id) ON DELETE SET NULL,
-          confirmed_at TIMESTAMP WITHOUT TIME ZONE,
-          created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
+      const foundTables = new Set(tables.rows.map((row) => row.table_name));
+      const foundColumns = new Set(
+        columns.rows.map((row) => `${row.table_name}.${row.column_name}`)
+      );
+      const missing = [
+        ...REQUIRED_TABLES.filter((table) => !foundTables.has(table)).map(
+          (table) => `tabel ${table}`
+        ),
+        ...REQUIRED_COLUMNS.filter(
+          ([table, column]) => !foundColumns.has(`${table}.${column}`)
+        ).map(([table, column]) => `kolom ${table}.${column}`),
+      ];
+
+      if (missing.length > 0) {
+        throw new Error(
+          `Skema database belum lengkap (${missing.join(", ")}). ` +
+            `Jalankan psql "$DATABASE_URL" -f schema.sql untuk database baru, atau ` +
+            `migrations/001_auth.sql, 002_admin_session.sql, 003_orders_and_multi_theme.sql, ` +
+            `004_invitation_archive.sql, 005_rate_limits.sql untuk database yang sudah ada.`
         );
-
-        CREATE INDEX IF NOT EXISTS pesanan_status_idx ON pesanan (status, created_at DESC);
-      `)
-      .then(() => undefined)
-      .catch((err) => {
-        schemaReady = undefined;
-        throw err;
-      });
+      }
+    })().catch((error) => {
+      schemaCheck = undefined;
+      throw error;
+    });
   }
-  return schemaReady;
+  return schemaCheck;
 }
 
 export function slugifyText(input: string): string {
@@ -109,7 +128,7 @@ export async function createOrder(input: {
   tanggal_acara?: string;
   catatan?: string;
 }): Promise<OrderRecord> {
-  await ensureOrdersSchema();
+  await assertDbSchema();
 
   const resolvedTheme =
     getThemeById(input.tema_id) ||
@@ -152,7 +171,7 @@ export async function createOrder(input: {
 }
 
 export async function listOrders(): Promise<OrderRecord[]> {
-  await ensureOrdersSchema();
+  await assertDbSchema();
   const res = await pool.query<OrderRecord>(
     `SELECT
        p.id, p.kode_pesanan, p.kategori, p.tema_id, p.nama_tema,
@@ -173,7 +192,7 @@ export async function listOrders(): Promise<OrderRecord[]> {
 }
 
 export async function getPendingOrdersCount(): Promise<number> {
-  await ensureOrdersSchema();
+  await assertDbSchema();
   const res = await pool.query<{ count: string }>(
     `SELECT COUNT(*)::text AS count FROM pesanan WHERE status = 'pending'`
   );
@@ -184,7 +203,7 @@ export async function updateOrderStatus(
   id: number,
   status: "pending" | "cancelled"
 ): Promise<OrderRecord | null> {
-  await ensureOrdersSchema();
+  await assertDbSchema();
   const res = await pool.query<OrderRecord>(
     `UPDATE pesanan
      SET status = $1
@@ -199,7 +218,7 @@ export async function updateOrderStatus(
 }
 
 export async function deleteOrder(id: number): Promise<boolean> {
-  await ensureOrdersSchema();
+  await assertDbSchema();
   const res = await pool.query(`DELETE FROM pesanan WHERE id = $1`, [id]);
   return (res.rowCount ?? 0) > 0;
 }
@@ -234,7 +253,7 @@ export async function confirmOrderAndCreateInvitation(
   };
   alreadyConfirmed: boolean;
 }> {
-  await ensureOrdersSchema();
+  await assertDbSchema();
   const client = await pool.connect();
 
   try {

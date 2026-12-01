@@ -192,7 +192,7 @@ export function SectionMusik({
   };
 
   return (
-    <article id="musik" className={styles.card}>
+    <article className={styles.card}>
       <div className={styles.cardHeader}>
         <div className={styles.cardHeaderLeft}>
           <span className={styles.sectionBadge}>06</span>

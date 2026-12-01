@@ -4,13 +4,16 @@ import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   IconExternalLink,
-  IconMessageSquare,
   IconRefresh,
   IconShieldLock,
   IconSparkles,
-  IconUsers,
 } from "@/components/icons";
 import { buildGuestWaMessage, getGuestLink } from "@/lib/whatsapp";
+import { confirmDialog, toastError, toastSuccess } from "@/lib/swal";
+import AdminLoading from "../../_components/AdminLoading";
+import AdminShell from "../../_components/AdminShell";
+import shellStyles from "../../_components/AdminShell.module.css";
+import { KelolaSidebar } from "./_components/KelolaSidebar";
 import { AddGuestCard } from "./_components/AddGuestCard";
 import { EditGuestModal } from "./_components/EditGuestModal";
 import { GuestListCard } from "./_components/GuestListCard";
@@ -143,8 +146,12 @@ function KelolaContent() {
         body: JSON.stringify({ nama: namaTamuBaru.trim() }),
       });
       if (res.ok) {
+        const addedName = namaTamuBaru.trim();
         setNamaTamuBaru("");
         await muat();
+        void toastSuccess("Tamu ditambahkan", `"${addedName}" berhasil ditambahkan ke daftar tamu.`);
+      } else {
+        void toastError("Gagal menambahkan tamu");
       }
     } finally {
       setProsesTambah(false);
@@ -170,6 +177,9 @@ function KelolaContent() {
         setInputBanyakTamu("");
         setModeTambah("single");
         await muat();
+        void toastSuccess("Tamu ditambahkan", `${baris.length} tamu berhasil ditambahkan.`);
+      } else {
+        void toastError("Gagal menambahkan daftar tamu");
       }
     } finally {
       setProsesTambah(false);
@@ -192,42 +202,71 @@ function KelolaContent() {
       if (res.ok) {
         setEditingTamu(null);
         await muat();
+        void toastSuccess("Data tamu diperbarui");
+      } else {
+        void toastError("Gagal memperbarui data tamu");
       }
-    } catch {}
+    } catch {
+      void toastError("Gagal terhubung ke server");
+    }
   };
 
   const hapus = async (id: number, nama: string) => {
-    if (!confirm(`Hapus tamu "${nama}" dari daftar undangan?`)) return;
-    await fetch(`/api/admin/u/${params.slug}?tamuId=${id}`, { method: "DELETE" });
-    muat();
+    const ok = await confirmDialog({
+      title: `Hapus tamu "${nama}"?`,
+      text: "Tamu ini akan dihapus dari daftar undangan.",
+      confirmText: "Ya, Hapus",
+      danger: true,
+    });
+    if (!ok) return;
+    const res = await fetch(`/api/admin/u/${params.slug}?tamuId=${id}`, { method: "DELETE" });
+    if (res.ok) {
+      void toastSuccess("Tamu dihapus", `"${nama}" telah dihapus dari daftar.`);
+    } else {
+      void toastError("Gagal menghapus tamu");
+    }
+    await muat();
   };
 
   const hapusRsvp = async (id: number) => {
-    if (!confirm("Hapus pesan ucapan/konfirmasi kehadiran ini?")) return;
-    await fetch(`/api/admin/u/${params.slug}?rsvpId=${id}`, { method: "DELETE" });
-    muat();
+    const ok = await confirmDialog({
+      title: "Hapus pesan ucapan ini?",
+      text: "Ucapan atau konfirmasi kehadiran akan dihapus dari buku tamu.",
+      confirmText: "Ya, Hapus",
+      danger: true,
+    });
+    if (!ok) return;
+    const res = await fetch(`/api/admin/u/${params.slug}?rsvpId=${id}`, { method: "DELETE" });
+    if (res.ok) {
+      void toastSuccess("Ucapan dihapus");
+    } else {
+      void toastError("Gagal menghapus ucapan");
+    }
+    await muat();
   };
 
-  const buildGuestLink = (tamuNama: string, tamuId?: number) =>
-    getGuestLink(getOrigin(), params.slug, tamuNama, tamuId);
+  const buildGuestLink = (tamuNama: string, tamuId?: number, shortCode?: string | null) =>
+    getGuestLink(getOrigin(), params.slug, tamuNama, tamuId, shortCode);
 
   const handleKirimWa = (t: TamuItem) => {
     markAsSent(t.id);
-    const msg = buildGuestWaMessage(getOrigin(), undangan, params.slug, t.nama, t.id);
+    const msg = buildGuestWaMessage(getOrigin(), undangan, params.slug, t.nama, t.id, t.short_code);
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, "_blank");
   };
 
   const handleSalinPesanWa = (t: TamuItem) => {
-    const msg = buildGuestWaMessage(getOrigin(), undangan, params.slug, t.nama, t.id);
+    const msg = buildGuestWaMessage(getOrigin(), undangan, params.slug, t.nama, t.id, t.short_code);
     navigator.clipboard.writeText(msg);
     setCopiedKey(`wa-${t.id}`);
     setTimeout(() => setCopiedKey(null), 2500);
+    void toastSuccess("Pesan WhatsApp disalin", `Siap dikirim ke ${t.nama}.`);
   };
 
   const handleSalinLink = (t: TamuItem) => {
-    navigator.clipboard.writeText(buildGuestLink(t.nama, t.id));
+    navigator.clipboard.writeText(buildGuestLink(t.nama, t.id, t.short_code));
     setCopiedKey(`link-${t.id}`);
     setTimeout(() => setCopiedKey(null), 2500);
+    void toastSuccess("Tautan undangan disalin", `Tautan khusus untuk ${t.nama} tersalin.`);
   };
 
   const filteredTamu = useMemo(() => {
@@ -252,13 +291,11 @@ function KelolaContent() {
 
   if (loading) {
     return (
-      <main className={styles.statePage}>
-        <div className={styles.stateCard}>
-          <div className={styles.spinner} />
-          <h2 className={styles.stateTitle}>Memuat Panel Tuan Rumah</h2>
-          <p className={styles.stateDesc}>Menyiapkan daftar tamu &amp; konfirmasi kehadiran...</p>
-        </div>
-      </main>
+      <AdminLoading
+        eyebrow="Panel Tuan Rumah"
+        title="Memuat Panel Tuan Rumah..."
+        subtitle="Menyiapkan daftar tamu & konfirmasi kehadiran."
+      />
     );
   }
 
@@ -291,160 +328,53 @@ function KelolaContent() {
   }
 
   return (
-    <main className={styles.page}>
-      <div className={styles.shell}>
-        {/* SIDEBAR */}
-        <aside className={styles.sidebar} aria-label="Navigasi panel tuan rumah">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/flora-tl.png" alt="" aria-hidden="true" className={styles.sidebarFloraTop} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/flora-br.png" alt="" aria-hidden="true" className={styles.sidebarFloraBottom} />
-
-          <a href={`/u/${undangan.slug}`} target="_blank" rel="noopener noreferrer" className={styles.brand}>
-            <span className={styles.brandMark} aria-hidden="true">
-              I
-            </span>
-            <span>
-              <strong className={styles.brandName}>InovaInvite</strong>
-              <span className={styles.brandRole}>Panel tuan rumah</span>
-            </span>
-          </a>
-
-          <div className={styles.eventMiniCard}>
-            <p className={styles.eventMiniEyebrow}>Acara Aktif</p>
-            <p className={styles.eventMiniName}>{undangan.nama_anak}</p>
-            <p className={styles.eventMiniParents}>{undangan.nama_orang_tua}</p>
-          </div>
-
-          <p className={styles.navHeading}>Menu Utama</p>
-          <nav className={styles.sideNav}>
-            <a href="#ringkasan" className={styles.navItem}>
-              <IconSparkles />
-              <span>Ringkasan</span>
-            </a>
-            <button
-              type="button"
-              onClick={() => setActiveTab("tamu")}
-              className={`${styles.navItem} ${activeTab === "tamu" ? styles.navItemActive : ""}`}
-            >
-              <IconUsers size={15} />
-              <span>Daftar Tamu</span>
-              <span className={styles.navCount}>{tamu.length}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("rsvp")}
-              className={`${styles.navItem} ${activeTab === "rsvp" ? styles.navItemActive : ""}`}
-            >
-              <IconMessageSquare />
-              <span>Buku Ucapan</span>
-              <span className={styles.navCount}>{rsvpList.length}</span>
-            </button>
-          </nav>
-
-          <div className={styles.sidebarFooter}>
-            <button type="button" onClick={muat} className={styles.sidebarGhostBtn}>
-              <IconRefresh />
+    <div className={styles.page}>
+      <AdminShell
+        mode="host"
+        brandHref={`/admin/u/${encodeURIComponent(undangan.slug)}`}
+        brandSubtitle="PANEL TUAN RUMAH"
+        userLabel={undangan.nama_orang_tua || undangan.nama_anak}
+        userRole="TUAN RUMAH"
+        publicUrl={`/u/${undangan.slug}`}
+        eyebrow={`Panel Tuan Rumah · ${activeTab === "tamu" ? "Daftar Tamu" : "Buku Ucapan"}`}
+        title={`Pengelolaan Tamu · ${undangan.nama_anak}`}
+        subtitle={`${undangan.nama_orang_tua} · /u/${undangan.slug}`}
+        status={
+          <span className={`${shellStyles.pill} ${shellStyles.pillSuccess}`}>
+            Akses Tuan Rumah
+          </span>
+        }
+        actions={
+          <>
+            <button type="button" onClick={muat} className={shellStyles.btn}>
+              <IconRefresh size={14} />
               <span>Segarkan Data</span>
             </button>
             <a
               href={`/u/${undangan.slug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className={styles.sidebarPrimaryLink}
+              className={`${shellStyles.btn} ${shellStyles.btnPrimary}`}
             >
+              <IconExternalLink size={14} />
               <span>Lihat Undangan</span>
-              <IconExternalLink />
             </a>
-          </div>
-        </aside>
-
-        {/* MAIN CONTENT */}
-        <div className={styles.content}>
-          <header className={styles.heroHeader}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/flora-tr.png" alt="" aria-hidden="true" className={styles.heroFloraTr} />
-
-            <div className={styles.heroInfo}>
-              <div className={styles.heroMeta}>
-                <span className={styles.eyebrow}>Panel Tuan Rumah</span>
-                <span className={styles.accessPill}>
-                  <span>Akses:</span>
-                  <strong>Tuan Rumah</strong>
-                </span>
-              </div>
-
-              <h1 className={styles.heroTitle}>
-                Pengelolaan{" "}
-                <span className={styles.floralWord}>
-                  Tamu
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/petal-lilac.png"
-                    alt=""
-                    aria-hidden="true"
-                    className={styles.wordPetalTopRight}
-                  />
-                </span>{" "}
-                Undangan
-              </h1>
-
-              <p className={styles.heroSub}>
-                <span>Syukuran</span>
-                <strong style={{ color: "#131b2e" }}>{undangan.nama_anak}</strong>
-                <span className={styles.heroSubDot}>•</span>
-                <span>{undangan.nama_orang_tua}</span>
-              </p>
-            </div>
-
-            <div className={styles.heroActions}>
-              <a
-                href={`/u/${undangan.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.btnPrimary}
-              >
-                <span>Lihat Undangan</span>
-                <IconExternalLink />
-              </a>
-              <button
-                type="button"
-                onClick={keluar}
-                disabled={loggingOut}
-                className={styles.btnSecondary}
-              >
-                {loggingOut ? "Keluar..." : "Keluar"}
-              </button>
-            </div>
-          </header>
-
-          <nav aria-label="Navigasi panel tuan rumah" className={styles.mobileNav}>
-            <a href="#ringkasan" className={styles.mobileNavChip}>
-              Ringkasan
-            </a>
-            <button
-              type="button"
-              onClick={() => setActiveTab("tamu")}
-              className={`${styles.mobileNavChip} ${
-                activeTab === "tamu" ? styles.mobileNavChipActive : ""
-              }`}
-            >
-              Daftar Tamu ({tamu.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("rsvp")}
-              className={`${styles.mobileNavChip} ${
-                activeTab === "rsvp" ? styles.mobileNavChipActive : ""
-              }`}
-            >
-              Buku Ucapan ({rsvpList.length})
-            </button>
-            <button type="button" onClick={muat} className={styles.mobileNavChip}>
-              Segarkan
-            </button>
-          </nav>
-
+          </>
+        }
+        sidebar={
+          <KelolaSidebar
+            namaAnak={undangan.nama_anak}
+            namaOrangTua={undangan.nama_orang_tua}
+            tamuCount={tamu.length}
+            rsvpCount={rsvpList.length}
+            activeTab={activeTab}
+            onSelectTab={setActiveTab}
+          />
+        }
+        onLogout={keluar}
+        loggingOut={loggingOut}
+      >
+        <div className={styles.container}>
           <StatsStrip
             totalTamu={totalTamu}
             sudahDikirimCount={sudahDikirimCount}
@@ -454,34 +384,8 @@ function KelolaContent() {
             belumKonfirmasiCount={belumKonfirmasiCount}
           />
 
-          <div className={styles.tabBar} role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "tamu"}
-              onClick={() => setActiveTab("tamu")}
-              className={`${styles.tabBtn} ${activeTab === "tamu" ? styles.tabBtnActive : ""}`}
-            >
-              <IconUsers size={15} />
-              <span>Daftar Tamu &amp; Undangan</span>
-              <span className={styles.tabBadge}>{tamu.length}</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "rsvp"}
-              onClick={() => setActiveTab("rsvp")}
-              className={`${styles.tabBtn} ${activeTab === "rsvp" ? styles.tabBtnActive : ""}`}
-            >
-              <IconMessageSquare />
-              <span>Do&apos;a Restu &amp; Buku Tamu</span>
-              <span className={styles.tabBadge}>{rsvpList.length}</span>
-            </button>
-          </div>
-
           {activeTab === "tamu" ? (
-            <div id="daftar-tamu" className={styles.stackSection}>
+            <div className={styles.stackSection}>
               <AddGuestCard
                 modeTambah={modeTambah}
                 namaTamuBaru={namaTamuBaru}
@@ -522,14 +426,9 @@ function KelolaContent() {
               />
 
               <article className={styles.guideCard}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/flora-tr.png" alt="" aria-hidden="true" className={styles.guideFloraTr} />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/flora-bl.png" alt="" aria-hidden="true" className={styles.guideFloraBl} />
-
                 <div className={styles.guideInner}>
                   <h3 className={styles.guideTitle}>
-                    <IconSparkles size={16} />
+                    <IconSparkles size={15} />
                     <span>
                       Panduan Membagikan <em>Undangan Digital</em>
                     </span>
@@ -568,8 +467,8 @@ function KelolaContent() {
             />
           ) : null}
         </div>
-      </div>
-    </main>
+      </AdminShell>
+    </div>
   );
 }
 
@@ -577,12 +476,11 @@ export default function KelolaPage() {
   return (
     <Suspense
       fallback={
-        <div className={styles.statePage}>
-          <div className={styles.stateCard}>
-            <div className={styles.spinner} />
-            <p className={styles.stateDesc}>Memuat Panel Tuan Rumah...</p>
-          </div>
-        </div>
+        <AdminLoading
+          eyebrow="Panel Tuan Rumah"
+          title="Memuat Panel Tuan Rumah..."
+          subtitle="Menyiapkan daftar tamu & konfirmasi kehadiran."
+        />
       }
     >
       <KelolaContent />
