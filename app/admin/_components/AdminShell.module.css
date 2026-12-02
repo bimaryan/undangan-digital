@@ -159,6 +159,20 @@
   border-color: rgba(247, 244, 236, 0.28);
 }
 
+.iconBtnActive {
+  background: rgba(217, 161, 170, 0.2);
+  border-color: var(--ui-rose-light);
+  color: var(--ui-rose-light);
+}
+
+.settingsBtn svg {
+  transition: transform 220ms ease;
+}
+
+.settingsBtn:hover svg {
+  transform: rotate(35deg);
+}
+
 .notifBadge {
   position: absolute;
   top: -4px;

@@ -10,7 +10,7 @@ type PhotoFieldCardProps = {
   title: string;
   badge: string;
   hint: string;
-  shape: "arch" | "circle";
+  shape: "arch" | "circle" | "rect" | "wide";
   value: string;
   localPreview: string | null;
   uploading: boolean;
@@ -19,6 +19,9 @@ type PhotoFieldCardProps = {
   uploadedImages: UploadedImageItem[];
   onChangeUrl: (nextUrl: string) => void;
   onSelectFile: (file: File) => void;
+  caption?: string;
+  captionPlaceholder?: string;
+  onChangeCaption?: (nextCaption: string) => void;
 };
 
 export function PhotoFieldCard({
@@ -34,6 +37,9 @@ export function PhotoFieldCard({
   uploadedImages,
   onChangeUrl,
   onSelectFile,
+  caption,
+  captionPlaceholder,
+  onChangeCaption,
 }: PhotoFieldCardProps) {
   const [dragging, setDragging] = useState(false);
   const [loadState, setLoadState] = useState<{
@@ -78,8 +84,22 @@ export function PhotoFieldCard({
     }
   };
 
-  const frameEmptyClass = shape === "arch" ? styles.coverArchEmpty : styles.circlePreviewEmpty;
-  const frameImgClass = shape === "arch" ? styles.coverArchImg : styles.circlePreviewImg;
+  const frameEmptyClass =
+    shape === "arch"
+      ? styles.coverArchEmpty
+      : shape === "circle"
+        ? styles.circlePreviewEmpty
+        : shape === "wide"
+          ? styles.widePreviewEmpty
+          : styles.rectPreviewEmpty;
+  const frameImgClass =
+    shape === "arch"
+      ? styles.coverArchImg
+      : shape === "circle"
+        ? styles.circlePreviewImg
+        : shape === "wide"
+          ? styles.widePreviewImg
+          : styles.rectPreviewImg;
 
   return (
     <div className={styles.mediaCard}>
@@ -211,6 +231,17 @@ export function PhotoFieldCard({
           aria-label={`URL ${title}`}
           className={`${styles.input} ${styles.inputMono}`}
         />
+
+        {onChangeCaption ? (
+          <input
+            type="text"
+            value={caption || ""}
+            onChange={(e) => onChangeCaption(e.target.value)}
+            placeholder={captionPlaceholder || "Keterangan singkat foto (opsional)"}
+            aria-label={`Keterangan ${title}`}
+            className={styles.input}
+          />
+        ) : null}
 
         <div className={styles.mediaMetaRow}>
           <span>

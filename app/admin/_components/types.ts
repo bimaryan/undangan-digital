@@ -31,6 +31,17 @@ export type InvitationSummary = {
   total_rsvp?: number;
 };
 
+export type GalleryItem = {
+  url: string;
+  caption?: string;
+};
+
+export type TimelineItem = {
+  time: string;
+  title: string;
+  desc: string;
+};
+
 export type AdminUndangan = {
   id: number;
   slug: string;
@@ -38,6 +49,18 @@ export type AdminUndangan = {
   archived_at?: string | null;
   kategori?: string;
   tema_id?: string;
+  fitur?: string[];
+  layout_id?: string;
+  gallery?: GalleryItem[];
+  foto_mempelai_pria?: string;
+  foto_mempelai_wanita?: string;
+  akad_jam?: string;
+  akad_lokasi?: string;
+  resepsi_jam?: string;
+  resepsi_lokasi?: string;
+  timeline?: TimelineItem[];
+  dresscode_note?: string;
+  dresscode_colors?: string[];
   nama_anak: string;
   nama_orang_tua: string;
   tanggal: string;

@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { getAdminSession, getHostAccess, getHostSession } from "@/lib/auth";
 import { listCustomThemes } from "@/lib/customThemes";
+import { getSiteSettings } from "@/lib/siteSettings";
 import HomeClient from "./HomeClient";
 
 export const instant = false;
@@ -10,12 +11,11 @@ export default async function Home() {
 
   const defaultDemoSlug =
     process.env.NEXT_PUBLIC_FIXED_SLUG || "khitanan-zayyan-arkana-alfarizqi";
-  const adminWhatsapp = process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || "628976632321";
-  const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL || "admin@inovainvite.com";
 
-  const [admin, customThemes] = await Promise.all([
+  const [admin, customThemes, siteSettings] = await Promise.all([
     getAdminSession(),
     listCustomThemes(true).catch(() => []),
+    getSiteSettings(),
   ]);
   const isAdmin = !!admin;
 
@@ -31,8 +31,7 @@ export default async function Home() {
   return (
     <HomeClient
       defaultDemoSlug={defaultDemoSlug}
-      adminWhatsapp={adminWhatsapp}
-      adminEmail={adminEmail}
+      siteSettings={siteSettings}
       isAdmin={isAdmin}
       hostSlug={hostSlug}
       customThemes={customThemes}

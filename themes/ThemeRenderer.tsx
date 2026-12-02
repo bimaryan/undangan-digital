@@ -29,6 +29,14 @@ const BiruLavenderTheme = dynamic(() => import("./registry/khitanan/biru-lavende
   loading: () => <ThemeFallback />,
 });
 
+const HeirloomRomanceTheme = dynamic(() => import("./registry/pernikahan/heirloom-romance"), {
+  loading: () => <ThemeFallback />,
+});
+
+const RoyalAmethystTheme = dynamic(() => import("./registry/pernikahan/royal-amethyst"), {
+  loading: () => <ThemeFallback />,
+});
+
 const CustomThemeRenderer = dynamic(() => import("./CustomThemeRenderer"), {
   loading: () => <ThemeFallback />,
 });
@@ -39,6 +47,8 @@ const CustomThemeRenderer = dynamic(() => import("./CustomThemeRenderer"), {
  */
 const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
   "biru-lavender": BiruLavenderTheme,
+  "heirloom-romance": HeirloomRomanceTheme,
+  "royal-amethyst": RoyalAmethystTheme,
 };
 
 export default function ThemeRenderer({
@@ -46,12 +56,22 @@ export default function ThemeRenderer({
   customDesign,
   data,
   guest,
+  previewMode,
+  previewSection,
+  onPreviewSectionChange,
 }: ThemeProps & {
   themeId?: string | null;
   customDesign?: CustomThemeDesign | null;
 }) {
   if (customDesign && Array.isArray(customDesign.pages) && customDesign.pages.length > 0) {
-    return <CustomThemeRenderer design={customDesign} data={data} guest={guest} />;
+    return (
+      <CustomThemeRenderer
+        design={customDesign}
+        data={data}
+        guest={guest}
+        previewMode={previewMode}
+      />
+    );
   }
 
   const resolvedId =
@@ -61,5 +81,13 @@ export default function ThemeRenderer({
     DEFAULT_THEME_ID;
 
   const SelectedTheme = THEME_COMPONENTS[resolvedId] ?? THEME_COMPONENTS[DEFAULT_THEME_ID];
-  return <SelectedTheme data={data} guest={guest} />;
+  return (
+    <SelectedTheme
+      data={data}
+      guest={guest}
+      previewMode={previewMode}
+      previewSection={previewSection}
+      onPreviewSectionChange={onPreviewSectionChange}
+    />
+  );
 }

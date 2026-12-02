@@ -1,7 +1,18 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import {
+  IconClock,
+  IconExternalLink,
+  IconFacebook,
+  IconInstagram,
+  IconMail,
+  IconMapPin,
+  IconTikTok,
+  IconWhatsApp,
+  IconYouTube,
+} from "@/components/icons";
 import {
   CATEGORIES,
   ORDER_STEPS,
@@ -12,6 +23,16 @@ import {
   getCategoryById,
   getThemePreviewPath,
 } from "@/lib/catalog";
+import type { SiteSettings } from "@/lib/siteSettings";
+import {
+  getCategoryLayoutLabel,
+  getDefaultFeaturesForCategory,
+  getFeatureLabel,
+  getRecommendedLayout,
+  type FeatureId,
+  type LayoutId,
+  type OptionalFeatureId,
+} from "@/lib/orderPresets";
 import { getCategoryById as getFullCategoryById } from "@/themes";
 import { ThemeCover } from "@/themes/ThemeCover";
 import {
@@ -21,7 +42,11 @@ import {
   type CustomThemeRecord,
 } from "@/themes/customThemeTypes";
 import { CustomElementVisual, getPagePatternStyle } from "@/themes/CustomElementVisual";
-import { OrderModal, type CreatedOrderSummary } from "./_components/OrderModal";
+import {
+  OrderModal,
+  type CreatedOrderSummary,
+  type OrderStep,
+} from "./_components/OrderModal";
 import styles from "./home.module.css";
 
 type CatalogEntry = ThemeItem & {
@@ -126,20 +151,20 @@ function CustomThemeThumb({
 
 type Props = {
   defaultDemoSlug?: string;
-  adminWhatsapp: string;
-  adminEmail: string;
+  siteSettings: SiteSettings;
   isAdmin?: boolean;
   hostSlug?: string | null;
   customThemes?: CustomThemeRecord[];
 };
 
 export default function HomeClient({
-  adminWhatsapp,
-  adminEmail,
+  siteSettings,
   isAdmin = false,
   hostSlug = null,
   customThemes = [],
 }: Props) {
+  const adminWhatsapp = siteSettings.whatsapp || "628976632321";
+  const adminEmail = siteSettings.email || "";
   const allThemes: CatalogEntry[] = useMemo(() => {
     const customEntries: CatalogEntry[] = customThemes.map((ct) => ({
       id: ct.slug,
@@ -164,8 +189,21 @@ export default function HomeClient({
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const defaultInitialTheme = allThemes[0] ?? THEMES[0];
   const [orderModalOpen, setOrderModalOpen] = useState(false);
-  const [orderThemeId, setOrderThemeId] = useState<string>(allThemes[0]?.id || THEMES[0].id);
+  const [orderStep, setOrderStep] = useState<OrderStep>(1);
+  const [orderThemeId, setOrderThemeId] = useState<string>(defaultInitialTheme.id);
+  const [orderCategory, setOrderCategory] = useState<CategoryId>(defaultInitialTheme.category);
+  const [orderFeatures, setOrderFeatures] = useState<FeatureId[]>(() =>
+    getDefaultFeaturesForCategory(defaultInitialTheme.category)
+  );
+  const [orderLayoutId, setOrderLayoutId] = useState<LayoutId>(() =>
+    getRecommendedLayout(
+      defaultInitialTheme.category,
+      getDefaultFeaturesForCategory(defaultInitialTheme.category)
+    )
+  );
+  const [layoutManualOverride, setLayoutManualOverride] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [customerWhatsapp, setCustomerWhatsapp] = useState("");
   const [eventTitle, setEventTitle] = useState("");
@@ -211,16 +249,55 @@ export default function HomeClient({
     });
   }, [allThemes, selectedCategory, searchQuery]);
 
+  const applyCategoryPreset = (cat: CategoryId) => {
+    const defaults = getDefaultFeaturesForCategory(cat);
+    setOrderCategory(cat);
+    setOrderFeatures(defaults);
+    setOrderLayoutId(getRecommendedLayout(cat, defaults));
+    setLayoutManualOverride(false);
+  };
+
   const openOrderModal = (themeIdOrName?: string) => {
-    if (themeIdOrName) {
-      const matched = allThemes.find(
-        (t) => t.id === themeIdOrName || t.name === themeIdOrName
-      );
-      if (matched) setOrderThemeId(matched.id);
+    const matched = themeIdOrName
+      ? allThemes.find((t) => t.id === themeIdOrName || t.name === themeIdOrName)
+      : allThemes.find((t) => t.id === orderThemeId) ?? allThemes[0] ?? THEMES[0];
+
+    if (matched) {
+      setOrderThemeId(matched.id);
+      applyCategoryPreset(matched.category);
     }
+    setOrderStep(1);
     setOrderError("");
     setCreatedOrder(null);
     setOrderModalOpen(true);
+  };
+
+  const handleOrderThemeChange = (nextThemeId: string) => {
+    setOrderThemeId(nextThemeId);
+    const matched = allThemes.find((t) => t.id === nextThemeId);
+    if (matched) {
+      applyCategoryPreset(matched.category);
+    }
+  };
+
+  const handleToggleOrderFeature = (featureId: OptionalFeatureId) => {
+    setOrderFeatures((prev) => {
+      const next = prev.includes(featureId)
+        ? prev.filter((id) => id !== featureId)
+        : [...prev, featureId];
+      if (!layoutManualOverride) {
+        setOrderLayoutId(getRecommendedLayout(orderCategory, next));
+      }
+      return next;
+    });
+  };
+
+  const handleUseRecommended = () => {
+    const defaults = getDefaultFeaturesForCategory(orderCategory);
+    setOrderFeatures(defaults);
+    setOrderLayoutId(getRecommendedLayout(orderCategory, defaults));
+    setLayoutManualOverride(false);
+    setOrderStep(3);
   };
 
   const handleCategoryPick = (catId: "semua" | CategoryId) => {
@@ -244,7 +321,8 @@ export default function HomeClient({
     }
 
     const chosenTheme = allThemes.find((t) => t.id === orderThemeId) ?? allThemes[0] ?? THEMES[0];
-    const categoryLabel = getCategoryById(chosenTheme.category).label;
+    const categoryLabel = getCategoryById(orderCategory).label;
+    const layoutLabel = getCategoryLayoutLabel(orderCategory, orderLayoutId);
 
     setOrderError("");
     setSubmittingOrder(true);
@@ -256,6 +334,9 @@ export default function HomeClient({
         body: JSON.stringify({
           tema_id: chosenTheme.id,
           nama_tema: chosenTheme.name,
+          kategori: orderCategory,
+          fitur: orderFeatures,
+          layout_id: orderLayoutId,
           nama_pemesan: customerName.trim(),
           whatsapp: customerWhatsapp.trim(),
           judul_acara: eventTitle.trim(),
@@ -270,10 +351,13 @@ export default function HomeClient({
       }
 
       const kodePesanan: string = data.order.kode_pesanan;
+      const featureLabels = orderFeatures.map((id) => getFeatureLabel(id)).join(", ");
       const message =
         `Halo Admin InovaInvite, saya sudah mengirim pesanan undangan digital:\n\n` +
         `• *Kode Pesanan:* ${kodePesanan}\n` +
         `• *Tema:* ${chosenTheme.name} (${categoryLabel})\n` +
+        `• *Tampilan Grid:* ${layoutLabel}\n` +
+        `• *Fitur Dipilih:* ${featureLabels}\n` +
         (eventTitle.trim() ? `• *Acara:* ${eventTitle.trim()}\n` : "") +
         `• *Nama Pemesan:* ${customerName.trim()}\n` +
         `• *WhatsApp:* ${customerWhatsapp.trim()}\n` +
@@ -288,6 +372,8 @@ export default function HomeClient({
         kode_pesanan: kodePesanan,
         nama_tema: chosenTheme.name,
         kategoriLabel: categoryLabel,
+        layoutLabel,
+        featureCount: orderFeatures.length,
         nama_pemesan: customerName.trim(),
         waUrl,
       });
@@ -305,9 +391,67 @@ export default function HomeClient({
   };
 
   const demoHref = getThemePreviewPath(THEMES[0]);
-  const formattedWaDisplay = adminWhatsapp.startsWith("62")
-    ? `+${adminWhatsapp.slice(0, 2)} ${adminWhatsapp.slice(2, 5)}-${adminWhatsapp.slice(5, 9)}-${adminWhatsapp.slice(9)}`
+  const waDigits = adminWhatsapp.replace(/[^0-9]/g, "");
+  const waHref = `https://api.whatsapp.com/send?phone=${waDigits}`;
+  const formattedWaDisplay = waDigits.startsWith("62")
+    ? `+${waDigits.slice(0, 2)} ${waDigits.slice(2, 5)}-${waDigits.slice(5, 9)}-${waDigits.slice(9)}`
     : adminWhatsapp;
+
+  const extractSocialHandle = (url: string, fallback: string) => {
+    try {
+      const parsed = new URL(url);
+      const seg = parsed.pathname.split("/").filter(Boolean)[0];
+      if (!seg) return fallback;
+      return seg.startsWith("@") ? seg : `@${seg}`;
+    } catch {
+      return fallback;
+    }
+  };
+
+  const socialItems = [
+    siteSettings.instagram_url
+      ? {
+          id: "instagram",
+          label: "Instagram",
+          handle: extractSocialHandle(siteSettings.instagram_url, "Instagram"),
+          href: siteSettings.instagram_url,
+          icon: <IconInstagram size={17} />,
+        }
+      : null,
+    siteSettings.tiktok_url
+      ? {
+          id: "tiktok",
+          label: "TikTok",
+          handle: extractSocialHandle(siteSettings.tiktok_url, "TikTok"),
+          href: siteSettings.tiktok_url,
+          icon: <IconTikTok size={16} />,
+        }
+      : null,
+    siteSettings.facebook_url
+      ? {
+          id: "facebook",
+          label: "Facebook",
+          handle: extractSocialHandle(siteSettings.facebook_url, "Facebook"),
+          href: siteSettings.facebook_url,
+          icon: <IconFacebook size={15} />,
+        }
+      : null,
+    siteSettings.youtube_url
+      ? {
+          id: "youtube",
+          label: "YouTube",
+          handle: extractSocialHandle(siteSettings.youtube_url, "YouTube"),
+          href: siteSettings.youtube_url,
+          icon: <IconYouTube size={17} />,
+        }
+      : null,
+  ].filter(Boolean) as Array<{
+    id: string;
+    label: string;
+    handle: string;
+    href: string;
+    icon: ReactNode;
+  }>;
 
   return (
     <div className={styles.page}>
@@ -1068,6 +1212,45 @@ export default function HomeClient({
               Platform undangan digital yang tenang, rapi, dan mudah dibagikan untuk setiap momen
               yang berarti.
             </p>
+
+            {/* IKON KONTAK & SOSIAL MEDIA CEPAT */}
+            <div className={styles.footerSocialRow} aria-label="Kontak dan sosial media InovaInvite">
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp InovaInvite"
+                title={`WhatsApp ${formattedWaDisplay}`}
+                className={`${styles.socialIconBtn} ${styles.socialIconWa}`}
+              >
+                <IconWhatsApp size={17} />
+              </a>
+
+              {adminEmail ? (
+                <a
+                  href={`mailto:${adminEmail}`}
+                  aria-label="Email InovaInvite"
+                  title={adminEmail}
+                  className={styles.socialIconBtn}
+                >
+                  <IconMail size={16} />
+                </a>
+              ) : null}
+
+              {socialItems.map((item) => (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${item.label} InovaInvite`}
+                  title={`${item.label} ${item.handle}`}
+                  className={styles.socialIconBtn}
+                >
+                  {item.icon}
+                </a>
+              ))}
+            </div>
           </div>
 
           <div className={styles.footerCol}>
@@ -1082,47 +1265,98 @@ export default function HomeClient({
               Fitur
             </a>
             <a href="#cara" className={styles.footerLink}>
-              Cara Memesan
+              Cara Pesan
             </a>
-            <Link href="/admin/login" prefetch={false} className={styles.footerLink}>
-              Masuk Pengelola
-            </Link>
+            <a href="#bantuan" className={styles.footerLink}>
+              Bantuan
+            </a>
           </div>
 
-          <div className={styles.footerCol}>
-            <span className={styles.footerColHeading}>Bantuan</span>
-            <a href={`mailto:${adminEmail}`} className={styles.footerLink}>
-              {adminEmail}
-            </a>
-            <a
-              href={`https://api.whatsapp.com/send?phone=${adminWhatsapp.replace(/[^0-9]/g, "")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.footerLink}
-            >
-              WhatsApp {formattedWaDisplay}
-            </a>
-            <a
-              href={demoHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.footerLink}
-            >
-              Lihat Demo Undangan →
-            </a>
+          <div className={styles.footerHelpCol}>
+            <span className={styles.footerColHeading}>Bantuan &amp; Kontak</span>
+
+            <div className={styles.helpCardList}>
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.helpContactCard}
+              >
+                <span className={`${styles.helpIconBadge} ${styles.helpIconWa}`}>
+                  <IconWhatsApp size={17} />
+                </span>
+                <span className={styles.helpCardText}>
+                  <strong className={styles.helpCardTitle}>WhatsApp Admin</strong>
+                  <span className={styles.helpCardSub}>{formattedWaDisplay}</span>
+                </span>
+                <IconExternalLink size={13} className={styles.helpCardArrow} />
+              </a>
+
+              {adminEmail ? (
+                <a href={`mailto:${adminEmail}`} className={styles.helpContactCard}>
+                  <span className={`${styles.helpIconBadge} ${styles.helpIconMail}`}>
+                    <IconMail size={16} />
+                  </span>
+                  <span className={styles.helpCardText}>
+                    <strong className={styles.helpCardTitle}>Email Bantuan</strong>
+                    <span className={styles.helpCardSub}>{adminEmail}</span>
+                  </span>
+                  <IconExternalLink size={13} className={styles.helpCardArrow} />
+                </a>
+              ) : null}
+            </div>
+
+            {socialItems.length > 0 ? (
+              <div className={styles.helpSocialPills}>
+                {socialItems.map((item) => (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.helpSocialPill}
+                    title={`${item.label} ${item.handle}`}
+                  >
+                    <span className={styles.helpSocialPillIcon}>{item.icon}</span>
+                    <span className={styles.helpSocialPillLabel}>{item.label}</span>
+                  </a>
+                ))}
+              </div>
+            ) : null}
+
+            {siteSettings.jam_layanan || siteSettings.lokasi ? (
+              <div className={styles.helpMetaList}>
+                {siteSettings.jam_layanan ? (
+                  <span className={styles.helpMetaItem}>
+                    <IconClock size={13} />
+                    <span>{siteSettings.jam_layanan}</span>
+                  </span>
+                ) : null}
+                {siteSettings.lokasi ? (
+                  <span className={styles.helpMetaItem}>
+                    <IconMapPin size={13} />
+                    <span>{siteSettings.lokasi}</span>
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         </div>
 
         <div className={styles.footerBottom}>
           <span>InovaInvite</span>
-          <span>Indramayu — Indonesia</span>
+          <span>{siteSettings.lokasi || "Indramayu — Indonesia"}</span>
         </div>
       </footer>
 
       <OrderModal
         open={orderModalOpen}
         themes={allThemes}
+        step={orderStep}
         orderThemeId={orderThemeId}
+        orderCategory={orderCategory}
+        orderFeatures={orderFeatures}
+        orderLayoutId={orderLayoutId}
         customerName={customerName}
         customerWhatsapp={customerWhatsapp}
         eventTitle={eventTitle}
@@ -1131,7 +1365,18 @@ export default function HomeClient({
         orderError={orderError}
         submitting={submittingOrder}
         createdOrder={createdOrder}
-        onChangeThemeId={setOrderThemeId}
+        onChangeStep={(next) => {
+          setOrderError("");
+          setOrderStep(next);
+        }}
+        onChangeThemeId={handleOrderThemeChange}
+        onChangeCategory={applyCategoryPreset}
+        onToggleFeature={handleToggleOrderFeature}
+        onChangeLayoutId={(lid) => {
+          setOrderLayoutId(lid);
+          setLayoutManualOverride(true);
+        }}
+        onUseRecommended={handleUseRecommended}
         onChangeName={setCustomerName}
         onChangeWhatsapp={setCustomerWhatsapp}
         onChangeEventTitle={setEventTitle}

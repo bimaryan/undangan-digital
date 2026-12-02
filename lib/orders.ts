@@ -3,6 +3,13 @@ import pool from "./db";
 import { getCategoryById, getThemeById, DEFAULT_THEME_ID } from "@/themes";
 import type { CategoryId } from "@/themes/types";
 import { getCustomThemeBySlug } from "./customThemes";
+import {
+  getRecommendedLayout,
+  sanitizeFeatures,
+  sanitizeLayoutId,
+  type FeatureId,
+  type LayoutId,
+} from "./orderPresets";
 import { isValidHostToken, normalizeHostToken } from "./session";
 
 export type OrderStatus = "pending" | "confirmed" | "cancelled";
@@ -18,6 +25,8 @@ export type OrderRecord = {
   judul_acara: string | null;
   tanggal_acara: string | null;
   catatan: string | null;
+  fitur?: FeatureId[];
+  layout_id?: LayoutId;
   status: OrderStatus;
   undangan_id: number | null;
   confirmed_at: string | null;
@@ -119,6 +128,34 @@ function generateOrderCode(): string {
   return `INV-${yy}${mm}${dd}-${rand}`;
 }
 
+let orderPresetColsReady: Promise<void> | undefined;
+
+async function ensureOrderPresetColumns(): Promise<void> {
+  if (!orderPresetColsReady) {
+    orderPresetColsReady = pool
+      .query(`
+        ALTER TABLE pesanan
+          ADD COLUMN IF NOT EXISTS fitur JSONB NOT NULL DEFAULT '[]'::jsonb,
+          ADD COLUMN IF NOT EXISTS layout_id VARCHAR(40) NOT NULL DEFAULT 'ringkas';
+      `)
+      .then(() => undefined)
+      .catch((err) => {
+        orderPresetColsReady = undefined;
+        throw err;
+      });
+  }
+  return orderPresetColsReady;
+}
+
+const VALID_CATEGORIES = new Set<CategoryId>([
+  "pernikahan",
+  "khitanan",
+  "aqiqah",
+  "ulangtahun",
+  "syukuran",
+  "reuni",
+]);
+
 export async function createOrder(input: {
   tema_id?: string;
   nama_tema?: string;
@@ -128,8 +165,11 @@ export async function createOrder(input: {
   judul_acara?: string;
   tanggal_acara?: string;
   catatan?: string;
+  fitur?: unknown;
+  layout_id?: unknown;
 }): Promise<OrderRecord> {
   await assertDbSchema();
+  await ensureOrderPresetColumns();
 
   const builtInTheme =
     getThemeById(input.tema_id) || getThemeById(slugifyText(input.nama_tema || ""));
@@ -139,11 +179,20 @@ export async function createOrder(input: {
       (await getCustomThemeBySlug(slugifyText(input.nama_tema || "")).catch(() => null));
   const fallbackTheme = getThemeById(DEFAULT_THEME_ID)!;
 
-  const kategori: CategoryId = builtInTheme
+  const themeCategory: CategoryId = builtInTheme
     ? builtInTheme.category
     : customTheme
       ? customTheme.category
       : fallbackTheme.category;
+
+  const requestedCat = input.kategori?.trim().toLowerCase() as CategoryId | undefined;
+  const kategori: CategoryId =
+    requestedCat && VALID_CATEGORIES.has(requestedCat) ? requestedCat : themeCategory;
+
+  const fitur = sanitizeFeatures(input.fitur, kategori);
+  const recommendedLayout = getRecommendedLayout(kategori, fitur);
+  const layoutId = sanitizeLayoutId(input.layout_id, recommendedLayout);
+
   const temaId = builtInTheme
     ? builtInTheme.id
     : customTheme
@@ -161,13 +210,13 @@ export async function createOrder(input: {
   const res = await pool.query<OrderRecord>(
     `INSERT INTO pesanan (
       kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
-      judul_acara, tanggal_acara, catatan, status
+      judul_acara, tanggal_acara, catatan, fitur, layout_id, status
     )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending')
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, 'pending')
     RETURNING
       id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
-      judul_acara, tanggal_acara::text AS tanggal_acara, catatan, status,
-      undangan_id, confirmed_at, created_at`,
+      judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id,
+      status, undangan_id, confirmed_at, created_at`,
     [
       kode,
       kategori,
@@ -178,6 +227,8 @@ export async function createOrder(input: {
       input.judul_acara?.trim().slice(0, 255) || null,
       cleanDate,
       input.catatan?.trim().slice(0, 2000) || null,
+      JSON.stringify(fitur),
+      layoutId,
     ]
   );
 
@@ -186,12 +237,13 @@ export async function createOrder(input: {
 
 export async function listOrders(): Promise<OrderRecord[]> {
   await assertDbSchema();
+  await ensureOrderPresetColumns();
   const res = await pool.query<OrderRecord>(
     `SELECT
        p.id, p.kode_pesanan, p.kategori, p.tema_id, p.nama_tema,
        p.nama_pemesan, p.whatsapp, p.judul_acara,
        p.tanggal_acara::text AS tanggal_acara,
-       p.catatan, p.status, p.undangan_id, p.confirmed_at, p.created_at,
+       p.catatan, p.fitur, p.layout_id, p.status, p.undangan_id, p.confirmed_at, p.created_at,
        u.slug AS undangan_slug,
        u.akses_token AS undangan_akses_token,
        u.nama_anak AS undangan_nama_anak,
@@ -268,6 +320,7 @@ export async function confirmOrderAndCreateInvitation(
   alreadyConfirmed: boolean;
 }> {
   await assertDbSchema();
+  await ensureOrderPresetColumns();
   const client = await pool.connect();
 
   try {
@@ -276,7 +329,7 @@ export async function confirmOrderAndCreateInvitation(
     const orderRes = await client.query<OrderRecord>(
       `SELECT
          id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
-         judul_acara, tanggal_acara::text AS tanggal_acara, catatan, status,
+         judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id, status,
          undangan_id, confirmed_at, created_at
        FROM pesanan
        WHERE id = $1
@@ -355,10 +408,18 @@ export async function confirmOrderAndCreateInvitation(
     const lokasi = sample.lokasi || "Lokasi acara akan segera dilengkapi oleh admin";
     const tanggalLabel = formatDateIndonesian(tanggal);
 
+    const resolvedFeatures = sanitizeFeatures(order.fitur, order.kategori);
+    const resolvedLayout = sanitizeLayoutId(
+      order.layout_id,
+      getRecommendedLayout(order.kategori, resolvedFeatures)
+    );
+
     const dataJson = {
       ...(sample.data_json || {}),
       kategori: order.kategori,
       tema_id: order.tema_id,
+      fitur: resolvedFeatures,
+      layout_id: resolvedLayout,
       tanggal_sampul: tanggalLabel,
       tanggal_acara: tanggalLabel,
     };
