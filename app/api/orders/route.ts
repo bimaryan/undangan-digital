@@ -26,9 +26,12 @@ export async function POST(req: NextRequest) {
     const whatsapp = String(body.whatsapp ?? "").trim();
     const temaId = String(body.tema_id ?? "").trim();
     const namaTema = String(body.nama_tema ?? "").trim();
+    const kategori = String(body.kategori ?? "").trim();
     const judulAcara = String(body.judul_acara ?? "").trim();
     const tanggalAcara = String(body.tanggal_acara ?? "").trim();
     const catatan = String(body.catatan ?? "").trim();
+    const fitur = Array.isArray(body.fitur) ? body.fitur : undefined;
+    const layoutId = typeof body.layout_id === "string" ? body.layout_id.trim() : undefined;
 
     if (!namaPemesan || namaPemesan.length < 2) {
       return NextResponse.json({ error: "Nama pemesan wajib diisi." }, { status: 400 });
@@ -42,11 +45,14 @@ export async function POST(req: NextRequest) {
     const order = await createOrder({
       tema_id: temaId || undefined,
       nama_tema: namaTema || undefined,
+      kategori: kategori || undefined,
       nama_pemesan: namaPemesan,
       whatsapp,
       judul_acara: judulAcara || undefined,
       tanggal_acara: tanggalAcara || undefined,
       catatan: catatan || undefined,
+      fitur,
+      layout_id: layoutId,
     });
 
     return NextResponse.json({ ok: true, order }, { status: 201 });

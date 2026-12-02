@@ -1,8 +1,25 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { IconCheck, IconCopy, IconExternalLink, IconLock, IconSparkles } from "@/components/icons";
+import {
+  IconCheck,
+  IconCopy,
+  IconExternalLink,
+  IconLock,
+  IconRefresh,
+  IconSparkles,
+} from "@/components/icons";
 import { getCategoryById, THEMES, type CategoryId } from "@/lib/catalog";
+import {
+  FEATURE_CATALOG,
+  getCategoryGridSpec,
+  getCategoryOrderPreset,
+  getDefaultFeaturesForCategory,
+  getRecommendedLayout,
+  REQUIRED_FEATURE_IDS,
+  type FeatureId,
+  type LayoutId,
+} from "@/lib/orderPresets";
 import type { AdminUndangan } from "./types";
 import styles from "../admin.module.css";
 
@@ -334,6 +351,160 @@ export function SectionIdentitas({
           </div>
         </div>
       </div>
+
+      {/* SUBGROUP C: FITUR AKTIF & TAMPILAN GRID */}
+      {(() => {
+        const activeCategory = (editing.kategori || "khitanan") as CategoryId;
+        const preset = getCategoryOrderPreset(activeCategory);
+        const currentFeatures = (
+          Array.isArray(editing.fitur) && editing.fitur.length > 0
+            ? editing.fitur
+            : getDefaultFeaturesForCategory(activeCategory)
+        ) as FeatureId[];
+        const selectedSet = new Set<FeatureId>(currentFeatures);
+        const currentLayout = (editing.layout_id ||
+          getRecommendedLayout(activeCategory, currentFeatures)) as LayoutId;
+        const recommendedLayout = getRecommendedLayout(activeCategory, currentFeatures);
+        const configurableIds = [...preset.recommended, ...preset.optional];
+
+        const toggleFeature = (fid: FeatureId) => {
+          const next = selectedSet.has(fid)
+            ? currentFeatures.filter((id) => id !== fid)
+            : [...currentFeatures, fid];
+          onUpdate({ fitur: next });
+        };
+
+        const resetToPreset = () => {
+          const defaults = getDefaultFeaturesForCategory(activeCategory);
+          onUpdate({
+            fitur: defaults,
+            layout_id: getRecommendedLayout(activeCategory, defaults),
+          });
+        };
+
+        return (
+          <div className={`${styles.subGroup} ${styles.subGroupDivider}`}>
+            <div className={styles.subGroupHead}>
+              <h3 className={styles.subGroupTitle}>
+                <span>Fitur Aktif &amp; Tampilan Grid</span>
+                <span className={styles.subGroupBadge}>{currentFeatures.length} fitur aktif</span>
+              </h3>
+              <button
+                type="button"
+                onClick={resetToPreset}
+                className={`${styles.btnSecondary} ${styles.btnSmall}`}
+              >
+                <IconRefresh size={13} />
+                <span>Reset ke Rekomendasi</span>
+              </button>
+            </div>
+            <p className={styles.subGroupNote}>
+              Otomatis disalin dari pilihan pembeli saat memesan. Admin tetap bebas menambah,
+              mematikan fitur, atau mengganti preset tampilan grid kapan saja.
+            </p>
+
+            <div className={styles.grid2}>
+              <div className={styles.field}>
+                <label htmlFor="field-layout-id" className={styles.fieldLabel}>
+                  Preset Tampilan Grid
+                </label>
+                <select
+                  id="field-layout-id"
+                  value={currentLayout}
+                  onChange={(e) => onUpdate({ layout_id: e.target.value })}
+                  className={styles.select}
+                >
+                  {preset.availableLayouts.map((lid) => {
+                    const spec = getCategoryGridSpec(activeCategory, lid);
+                    return (
+                      <option key={lid} value={lid}>
+                        {spec.label} ({spec.photoHint})
+                        {lid === recommendedLayout ? " — Rekomendasi" : ""}
+                      </option>
+                    );
+                  })}
+                </select>
+                <p className={styles.fieldHint}>
+                  {getCategoryGridSpec(activeCategory, currentLayout).desc}
+                </p>
+              </div>
+
+              <div className={styles.field}>
+                <span className={styles.fieldLabel}>Fitur Wajib (Selalu Aktif)</span>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
+                  {REQUIRED_FEATURE_IDS.map((fid) => (
+                    <span
+                      key={fid}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 5,
+                        padding: "5px 10px",
+                        borderRadius: 999,
+                        background: "#eef7f2",
+                        border: "1px solid #c5e2d3",
+                        color: "#246348",
+                        fontSize: 11.5,
+                        fontWeight: 600,
+                      }}
+                    >
+                      ✓ {FEATURE_CATALOG[fid].label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))",
+                gap: 10,
+                marginTop: 4,
+              }}
+            >
+              {configurableIds.map((fid) => {
+                const meta = FEATURE_CATALOG[fid];
+                const isOn = selectedSet.has(fid);
+                return (
+                  <label
+                    key={fid}
+                    style={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: 9,
+                      padding: "10px 12px",
+                      borderRadius: 12,
+                      border: isOn ? "1px solid #131b2e" : "1px solid #e3ddd0",
+                      background: isOn ? "#faf8f2" : "#ffffff",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isOn}
+                      onChange={() => toggleFeature(fid)}
+                      style={{
+                        width: 15,
+                        height: 15,
+                        marginTop: 2,
+                        accentColor: "#131b2e",
+                        cursor: "pointer",
+                      }}
+                    />
+                    <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                      <strong style={{ fontSize: 12.5, color: "#131b2e" }}>{meta.label}</strong>
+                      <small style={{ fontSize: 11, color: "#767e92", lineHeight: 1.35 }}>
+                        {meta.shortDesc}
+                      </small>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
     </article>
   );
 }

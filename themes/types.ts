@@ -31,6 +31,8 @@ export type HostPerson = {
 export type InvitationDataJson = {
   kategori?: CategoryId;
   tema_id?: string;
+  fitur?: string[];
+  layout_id?: string;
   judul_sampul?: string;
   tanggal_sampul?: string;
   label_acara?: string;
@@ -46,6 +48,16 @@ export type InvitationDataJson = {
   musik_start?: string;
   musik_end?: string;
   musik_disabled?: boolean;
+  gallery?: Array<{ url?: string; caption?: string }>;
+  foto_mempelai_pria?: string;
+  foto_mempelai_wanita?: string;
+  akad_jam?: string;
+  akad_lokasi?: string;
+  resepsi_jam?: string;
+  resepsi_lokasi?: string;
+  timeline?: Array<{ time: string; title: string; desc: string }>;
+  dresscode_note?: string;
+  dresscode_colors?: string[];
   [key: string]: unknown;
 };
 
@@ -75,6 +87,9 @@ export type InvitationData = {
 export type ThemeProps = {
   data?: InvitationData | null;
   guest?: string;
+  previewMode?: boolean;
+  previewSection?: 1 | 2 | 3;
+  onPreviewSectionChange?: (section: 1 | 2 | 3) => void;
 };
 
 export type ThemeManifest = {

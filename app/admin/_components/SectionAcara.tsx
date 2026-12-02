@@ -1,8 +1,13 @@
 "use client";
 
 import React from "react";
-import { IconExternalLink } from "@/components/icons";
-import type { AdminUndangan } from "./types";
+import { IconExternalLink, IconPlus, IconRefresh, IconTrash } from "@/components/icons";
+import {
+  DEFAULT_DRESSCODE_COLORS,
+  parseDresscodeColorsFromText,
+  resolveDresscodeColors,
+} from "@/lib/dresscodeColors";
+import type { AdminUndangan, TimelineItem } from "./types";
 import styles from "../admin.module.css";
 
 type SectionAcaraProps = {
@@ -10,7 +15,54 @@ type SectionAcaraProps = {
   onUpdate: (patch: Partial<AdminUndangan>) => void;
 };
 
+const DEFAULT_LOVE_STORY: TimelineItem[] = [
+  { time: "2022", title: "Awal Pertemuan", desc: "Pertemuan pertama yang penuh makna." },
+  { time: "2025", title: "Lamaran", desc: "Mengikat janji bersama kedua keluarga." },
+  { time: "2026", title: "Hari Bahagia", desc: "Melangkah menuju lembaran baru." },
+];
+
+const DEFAULT_RUNDOWN: TimelineItem[] = [
+  { time: "08.00", title: "Pembukaan & Doa", desc: "Penyambutan tamu & pembacaan doa." },
+  { time: "09.30", title: "Acara Inti", desc: "Prosesi utama bersama keluarga besar." },
+  { time: "11.30", title: "Ramah Tamah", desc: "Foto bersama & santap siang." },
+];
+
 export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
+  const activeFeatures = new Set(editing.fitur || []);
+  const hasFiturList = Array.isArray(editing.fitur) && editing.fitur.length > 0;
+  const isOn = (id: string, defaultOn = true) => (hasFiturList ? activeFeatures.has(id) : defaultOn);
+
+  const showCountdown = isOn("countdown", true);
+  const showAkadResepsi = isOn("akad_resepsi", false);
+  const showHiburan = isOn("hiburan", true);
+  const showLoveStory = isOn("love_story", false);
+  const showRundown = isOn("rundown", false);
+  const showTimeline = showLoveStory || showRundown;
+  const showDresscode = isOn("dresscode", false);
+
+  const timelineItems: TimelineItem[] =
+    Array.isArray(editing.timeline) && editing.timeline.length > 0
+      ? editing.timeline
+      : showLoveStory
+        ? DEFAULT_LOVE_STORY
+        : DEFAULT_RUNDOWN;
+
+  const updateTimelineItem = (idx: number, patch: Partial<TimelineItem>) => {
+    const next = timelineItems.map((item, i) => (i === idx ? { ...item, ...patch } : item));
+    onUpdate({ timeline: next });
+  };
+
+  const addTimelineItem = () => {
+    onUpdate({
+      timeline: [...timelineItems, { time: "", title: "", desc: "" }],
+    });
+  };
+
+  const removeTimelineItem = (idx: number) => {
+    const next = timelineItems.filter((_, i) => i !== idx);
+    onUpdate({ timeline: next });
+  };
+
   return (
     <article className={styles.card}>
       <div className={styles.cardHeader}>
@@ -19,7 +71,7 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
           <div>
             <h2 className={styles.cardTitle}>Waktu, Jadwal &amp; Lokasi Acara</h2>
             <p className={styles.cardDesc}>
-              Dipisahkan antara target timer hitung mundur, teks tampilan jadwal, dan alamat peta agar tidak tertukar.
+              Bagian formulir di bawah ini otomatis menyesuaikan fitur yang aktif pada undangan.
             </p>
           </div>
         </div>
@@ -30,11 +82,15 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
         <div className={styles.subGroupHead}>
           <h3 className={styles.subGroupTitle}>
             <span>A. Target Hitung Mundur (Countdown)</span>
-            <span className={styles.subGroupBadge}>Khusus Timer Otomatis</span>
+            <span className={styles.subGroupBadge}>
+              {showCountdown ? "Aktif di Undangan" : "Nonaktif (Disembunyikan)"}
+            </span>
           </h3>
         </div>
         <p className={styles.subGroupNote}>
-          Dipakai sistem untuk menghitung sisa hari, jam, menit, dan detik menuju acara.
+          {showCountdown
+            ? "Dipakai sistem untuk menghitung sisa hari, jam, dan menit menuju acara."
+            : "Fitur Countdown sedang dimatikan di Sampul & Akses, namun tanggal tetap digunakan untuk Kalender."}
         </p>
 
         <div className={styles.grid2}>
@@ -118,19 +174,21 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
             />
           </div>
 
-          <div className={styles.field}>
-            <label htmlFor="field-hiburan" className={styles.fieldLabel}>
-              Hiburan Acara (Opsional)
-            </label>
-            <input
-              id="field-hiburan"
-              type="text"
-              value={editing.hiburan || ""}
-              onChange={(e) => onUpdate({ hiburan: e.target.value })}
-              placeholder="Seni Reog Vikar Group"
-              className={styles.input}
-            />
-          </div>
+          {showHiburan ? (
+            <div className={styles.field}>
+              <label htmlFor="field-hiburan" className={styles.fieldLabel}>
+                Hiburan Acara
+              </label>
+              <input
+                id="field-hiburan"
+                type="text"
+                value={editing.hiburan || ""}
+                onChange={(e) => onUpdate({ hiburan: e.target.value })}
+                placeholder="Seni Reog Vikar Group / Live Acoustic"
+                className={styles.input}
+              />
+            </div>
+          ) : null}
 
           <div className={`${styles.field} ${styles.colSpan2}`}>
             <label htmlFor="field-tempat-singkat" className={styles.fieldLabel}>
@@ -150,6 +208,79 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
           </div>
         </div>
       </div>
+
+      {/* SUBGROUP DINAMIS: AKAD & RESEPSI TERPISAH */}
+      {showAkadResepsi ? (
+        <div className={`${styles.subGroup} ${styles.subGroupDivider}`}>
+          <div className={styles.subGroupHead}>
+            <h3 className={styles.subGroupTitle}>
+              <span>Jadwal Akad &amp; Resepsi (2 Kartu Terpisah)</span>
+              <span className={styles.subGroupBadge}>Fitur Aktif</span>
+            </h3>
+          </div>
+          <p className={styles.subGroupNote}>
+            Jika dikosongkan, sistem akan memakai alamat utama dan jam default (Akad 08.00–10.00,
+            Resepsi 11.00–Selesai).
+          </p>
+          <div className={styles.grid2}>
+            <div className={styles.field}>
+              <label htmlFor="field-akad-jam" className={styles.fieldLabel}>
+                Jam Akad Nikah
+              </label>
+              <input
+                id="field-akad-jam"
+                type="text"
+                value={editing.akad_jam || ""}
+                onChange={(e) => onUpdate({ akad_jam: e.target.value })}
+                placeholder="Pkl. 08.00 – 10.00 WIB"
+                className={styles.input}
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="field-resepsi-jam" className={styles.fieldLabel}>
+                Jam Resepsi
+              </label>
+              <input
+                id="field-resepsi-jam"
+                type="text"
+                value={editing.resepsi_jam || ""}
+                onChange={(e) => onUpdate({ resepsi_jam: e.target.value })}
+                placeholder="Pkl. 11.00 WIB s/d Selesai"
+                className={styles.input}
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="field-akad-lokasi" className={styles.fieldLabel}>
+                Lokasi Akad Nikah (Opsional)
+              </label>
+              <input
+                id="field-akad-lokasi"
+                type="text"
+                value={editing.akad_lokasi || ""}
+                onChange={(e) => onUpdate({ akad_lokasi: e.target.value })}
+                placeholder="Masjid Agung / Kediaman Mempelai Wanita"
+                className={styles.input}
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="field-resepsi-lokasi" className={styles.fieldLabel}>
+                Lokasi Resepsi (Opsional)
+              </label>
+              <input
+                id="field-resepsi-lokasi"
+                type="text"
+                value={editing.resepsi_lokasi || ""}
+                onChange={(e) => onUpdate({ resepsi_lokasi: e.target.value })}
+                placeholder="Gedung Ballroom / Hotel"
+                className={styles.input}
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* SUBGROUP C: LOKASI & MAPS */}
       <div className={`${styles.subGroup} ${styles.subGroupDivider}`}>
@@ -200,6 +331,286 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
           </div>
         </div>
       </div>
+
+      {/* SUBGROUP DINAMIS: KISAH CINTA / RUNDOWN ACARA */}
+      {showTimeline ? (
+        <div className={`${styles.subGroup} ${styles.subGroupDivider}`}>
+          <div className={styles.subGroupHead}>
+            <h3 className={styles.subGroupTitle}>
+              <span>
+                {showLoveStory && showRundown
+                  ? "Kisah Cinta & Rundown Acara"
+                  : showLoveStory
+                    ? "Kisah Cinta (Love Story)"
+                    : "Susunan / Rundown Acara"}
+              </span>
+              <span className={styles.subGroupBadge}>{timelineItems.length} item</span>
+            </h3>
+            <button
+              type="button"
+              onClick={addTimelineItem}
+              className={`${styles.btnSecondary} ${styles.btnSmall}`}
+            >
+              <IconPlus size={13} />
+              <span>Tambah Momen</span>
+            </button>
+          </div>
+          <p className={styles.subGroupNote}>
+            Isi urutan tahun/jam, judul momen, dan keterangan singkat yang akan tampil sebagai
+            timeline vertikal di undangan.
+          </p>
+
+          <div className={styles.repeaterList}>
+            {timelineItems.map((item, idx) => (
+              <div key={idx} className={styles.repeaterItem}>
+                <div className={styles.repeaterItemHead}>
+                  <span className={styles.repeaterIndex}>
+                    <span className={styles.repeaterPill}>#{idx + 1}</span>
+                    <span>{item.title || (showLoveStory ? "Tahap Kisah" : "Sesi Acara")}</span>
+                  </span>
+                  {timelineItems.length > 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => removeTimelineItem(idx)}
+                      className={styles.btnDangerGhost}
+                    >
+                      <IconTrash />
+                      <span>Hapus</span>
+                    </button>
+                  ) : null}
+                </div>
+
+                <div className={styles.grid2}>
+                  <div className={styles.field}>
+                    <label className={styles.fieldLabel}>
+                      {showLoveStory ? "Tahun / Waktu" : "Jam / Sesi"}
+                    </label>
+                    <input
+                      type="text"
+                      value={item.time}
+                      onChange={(e) => updateTimelineItem(idx, { time: e.target.value })}
+                      placeholder={showLoveStory ? "2022" : "08.30 WIB"}
+                      className={styles.input}
+                    />
+                  </div>
+                  <div className={styles.field}>
+                    <label className={styles.fieldLabel}>Judul Momen</label>
+                    <input
+                      type="text"
+                      value={item.title}
+                      onChange={(e) => updateTimelineItem(idx, { title: e.target.value })}
+                      placeholder={showLoveStory ? "Awal Pertemuan" : "Pembukaan & Doa"}
+                      className={styles.input}
+                    />
+                  </div>
+                  <div className={`${styles.field} ${styles.colSpan2}`}>
+                    <label className={styles.fieldLabel}>Deskripsi Singkat</label>
+                    <input
+                      type="text"
+                      value={item.desc}
+                      onChange={(e) => updateTimelineItem(idx, { desc: e.target.value })}
+                      placeholder="Tulis ringkasan singkat..."
+                      className={styles.input}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {/* SUBGROUP DINAMIS: DRESSCODE */}
+      {showDresscode
+        ? (() => {
+            const parsedFromText = parseDresscodeColorsFromText(editing.dresscode_note);
+            const savedColors = Array.isArray(editing.dresscode_colors)
+              ? editing.dresscode_colors
+              : [];
+            const isSyncedWithText =
+              savedColors.length === 0 ||
+              (savedColors.length === parsedFromText.length &&
+                savedColors.every(
+                  (c, i) => c.toLowerCase() === parsedFromText[i]?.toLowerCase()
+                ));
+            const hasCustomColors = savedColors.length > 0 && !isSyncedWithText;
+            const displayedColors = resolveDresscodeColors(
+              editing.dresscode_colors,
+              editing.dresscode_note,
+              DEFAULT_DRESSCODE_COLORS
+            );
+
+            const updateColorAt = (idx: number, nextHex: string) => {
+              const base = [...displayedColors];
+              base[idx] = nextHex.toLowerCase();
+              onUpdate({ dresscode_colors: base });
+            };
+
+            const addColor = () => {
+              if (displayedColors.length >= 6) return;
+              onUpdate({ dresscode_colors: [...displayedColors, "#3b82f6"] });
+            };
+
+            const removeColorAt = (idx: number) => {
+              if (displayedColors.length <= 1) return;
+              onUpdate({ dresscode_colors: displayedColors.filter((_, i) => i !== idx) });
+            };
+
+            const syncFromText = () => {
+              const detected = parseDresscodeColorsFromText(editing.dresscode_note);
+              onUpdate({ dresscode_colors: detected });
+            };
+
+            return (
+              <div className={`${styles.subGroup} ${styles.subGroupDivider}`}>
+                <div className={styles.subGroupHead}>
+                  <h3 className={styles.subGroupTitle}>
+                    <span>Panduan Dresscode Tamu</span>
+                    <span className={styles.subGroupBadge}>
+                      {hasCustomColors
+                        ? `${displayedColors.length} Warna Kustom`
+                        : parsedFromText.length > 0
+                          ? `Otomatis dari Teks (${parsedFromText.length})`
+                          : "Default Tema"}
+                    </span>
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={syncFromText}
+                    className={`${styles.btnSecondary} ${styles.btnSmall}`}
+                    title="Deteksi ulang bulatan warna berdasarkan teks yang ditulis"
+                  >
+                    <IconRefresh size={13} />
+                    <span>Cocokkan dari Teks</span>
+                  </button>
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="field-dresscode-note" className={styles.fieldLabel}>
+                    Catatan Warna / Pakaian Tamu
+                  </label>
+                  <input
+                    id="field-dresscode-note"
+                    type="text"
+                    value={editing.dresscode_note || ""}
+                    onChange={(e) => {
+                      const nextNote = e.target.value;
+                      const autoColors = parseDresscodeColorsFromText(nextNote);
+                      onUpdate({
+                        dresscode_note: nextNote,
+                        ...(isSyncedWithText ? { dresscode_colors: autoColors } : {}),
+                      });
+                    }}
+                    placeholder="Contoh: Biru, Tosca, Orange atau Nuansa Ivory & Navy"
+                    className={styles.input}
+                  />
+                  <p className={styles.fieldHint}>
+                    Bulatan warna otomatis mendeteksi nama warna dari teks (mis. Biru, Tosca,
+                    Orange, Sage, Maroon, Ivory) dan bisa Anda ubah manual di bawah ini.
+                  </p>
+                </div>
+
+                <div className={styles.field}>
+                  <span className={styles.fieldLabel}>Bulatan Palet Warna di Undangan</span>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: 10,
+                      marginTop: 6,
+                    }}
+                  >
+                    {displayedColors.map((hex, idx) => (
+                      <div
+                        key={`${idx}-${hex}`}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          padding: "5px 8px 5px 6px",
+                          borderRadius: 999,
+                          background: "#ffffff",
+                          border: "1px solid #e3ddd0",
+                        }}
+                      >
+                        <label
+                          style={{
+                            position: "relative",
+                            width: 26,
+                            height: 26,
+                            borderRadius: "50%",
+                            background: hex,
+                            border: "2px solid #ffffff",
+                            boxShadow: "0 0 0 1px rgba(19, 27, 46, 0.2)",
+                            cursor: "pointer",
+                            display: "inline-block",
+                            overflow: "hidden",
+                            flexShrink: 0,
+                          }}
+                          title="Klik untuk ganti warna"
+                        >
+                          <input
+                            type="color"
+                            value={hex.length === 7 ? hex : "#3b82f6"}
+                            onChange={(e) => updateColorAt(idx, e.target.value)}
+                            aria-label={`Pilih warna dresscode ${idx + 1}`}
+                            style={{
+                              position: "absolute",
+                              inset: 0,
+                              opacity: 0,
+                              width: "100%",
+                              height: "100%",
+                              cursor: "pointer",
+                            }}
+                          />
+                        </label>
+                        <code
+                          style={{
+                            fontSize: 11,
+                            color: "#4e566a",
+                            textTransform: "uppercase",
+                          }}
+                        >
+                          {hex}
+                        </code>
+                        {displayedColors.length > 1 ? (
+                          <button
+                            type="button"
+                            onClick={() => removeColorAt(idx)}
+                            aria-label={`Hapus warna ${idx + 1}`}
+                            style={{
+                              border: 0,
+                              background: "transparent",
+                              color: "#8c93a5",
+                              fontSize: 13,
+                              lineHeight: 1,
+                              cursor: "pointer",
+                              padding: "0 2px",
+                            }}
+                          >
+                            ×
+                          </button>
+                        ) : null}
+                      </div>
+                    ))}
+
+                    {displayedColors.length < 6 ? (
+                      <button
+                        type="button"
+                        onClick={addColor}
+                        className={`${styles.btnSecondary} ${styles.btnMini}`}
+                      >
+                        <IconPlus size={12} />
+                        <span>Tambah Warna</span>
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            );
+          })()
+        : null}
     </article>
   );
 }

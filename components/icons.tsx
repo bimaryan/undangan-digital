@@ -1,7 +1,13 @@
 import React from "react";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
+import {
+  faFacebookF,
+  faInstagram,
+  faTiktok,
+  faWhatsapp,
+  faYoutube,
+} from "@fortawesome/free-brands-svg-icons";
 import {
   faAnglesLeft,
   faArrowDown,
@@ -22,16 +28,19 @@ import {
   faCommentDots,
   faCopy,
   faDownload,
+  faEnvelope,
   faEnvelopeOpenText,
   faEye,
   faEyeSlash,
   faFloppyDisk,
+  faGear,
   faGift,
   faIdCard,
   faImage,
   faImages,
   faKey,
   faLink,
+  faLocationDot,
   faLock,
   faMagnifyingGlass,
   faMusic,
@@ -266,4 +275,32 @@ export function IconReceipt({ size = 14, className }: IconProps) {
 
 export function IconPalette({ size = 15, className }: IconProps) {
   return <FaIcon icon={faPalette} size={size} className={className} />;
+}
+
+export function IconSettings({ size = 15, className }: IconProps) {
+  return <FaIcon icon={faGear} size={size} className={className} />;
+}
+
+export function IconMail({ size = 15, className }: IconProps) {
+  return <FaIcon icon={faEnvelope} size={size} className={className} />;
+}
+
+export function IconMapPin({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faLocationDot} size={size} className={className} />;
+}
+
+export function IconInstagram({ size = 16, className }: IconProps) {
+  return <FaIcon icon={faInstagram} size={size} className={className} />;
+}
+
+export function IconTikTok({ size = 15, className }: IconProps) {
+  return <FaIcon icon={faTiktok} size={size} className={className} />;
+}
+
+export function IconFacebook({ size = 15, className }: IconProps) {
+  return <FaIcon icon={faFacebookF} size={size} className={className} />;
+}
+
+export function IconYouTube({ size = 16, className }: IconProps) {
+  return <FaIcon icon={faYoutube} size={size} className={className} />;
 }

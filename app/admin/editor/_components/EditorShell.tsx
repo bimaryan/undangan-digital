@@ -15,6 +15,7 @@ import {
   IconSectionStatus,
   IconUsers,
 } from "@/components/icons";
+import { getCategoryLayoutLabel } from "@/lib/orderPresets";
 import AdminLoading from "../../_components/AdminLoading";
 import AdminShell, { AdminSidebar } from "../../_components/AdminShell";
 import shellStyles from "../../_components/AdminShell.module.css";
@@ -99,6 +100,16 @@ export default function EditorShell({
   }
 
   const currentLabel = NAV_SECTIONS.find((item) => item.id === section)?.label || "Editor";
+  const activeFeatureSet = new Set(editing.fitur || []);
+  const hasFeatureConfig = Array.isArray(editing.fitur) && editing.fitur.length > 0;
+  const isSectionInactive = (sectionId: string) => {
+    if (!hasFeatureConfig) return false;
+    if (sectionId === "amplop") return !activeFeatureSet.has("amplop");
+    if (sectionId === "musik") return !activeFeatureSet.has("musik");
+    if (sectionId === "keluarga") return !activeFeatureSet.has("turut_mengundang");
+    return false;
+  };
+  const layoutLabel = getCategoryLayoutLabel(editing.kategori, editing.layout_id);
 
   const sidebar = (
     <>
@@ -110,24 +121,33 @@ export default function EditorShell({
       <p className={shellStyles.groupLabel}>Bagian Form</p>
       <nav aria-label="Bagian editor undangan">
         <ul className={shellStyles.navList}>
-          {NAV_SECTIONS.map((item) => (
-            <li key={item.id}>
-              <Link
-                href={editorPath(slug, item.id)}
-                prefetch={false}
-                aria-current={section === item.id ? "page" : undefined}
-                className={`${shellStyles.navItem} ${
-                  section === item.id ? shellStyles.navItemActive : ""
-                }`}
-              >
-                <span className={shellStyles.navIcon}>
-                  {SECTION_ICONS[item.id] ?? <span className={shellStyles.navBadge}>{item.num}</span>}
-                </span>
-                <span className={shellStyles.navLabel}>{item.label}</span>
-                <span className={shellStyles.navBadge}>{item.num}</span>
-              </Link>
-            </li>
-          ))}
+          {NAV_SECTIONS.map((item) => {
+            const inactive = isSectionInactive(item.id);
+            return (
+              <li key={item.id}>
+                <Link
+                  href={editorPath(slug, item.id)}
+                  prefetch={false}
+                  aria-current={section === item.id ? "page" : undefined}
+                  className={`${shellStyles.navItem} ${
+                    section === item.id ? shellStyles.navItemActive : ""
+                  }`}
+                  style={inactive ? { opacity: 0.6 } : undefined}
+                  title={
+                    inactive
+                      ? "Fitur ini sedang nonaktif pada tampilan undangan (bisa diaktifkan di Sampul & Akses)"
+                      : undefined
+                  }
+                >
+                  <span className={shellStyles.navIcon}>
+                    {SECTION_ICONS[item.id] ?? <span className={shellStyles.navBadge}>{item.num}</span>}
+                  </span>
+                  <span className={shellStyles.navLabel}>{item.label}</span>
+                  <span className={shellStyles.navBadge}>{inactive ? "Off" : item.num}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </nav>
     </>
@@ -146,6 +166,7 @@ export default function EditorShell({
         }
         status={
           <>
+            <span className={shellStyles.pill}>Grid: {layoutLabel}</span>
             {editing.status === "archived" ? (
               <span className={`${shellStyles.pill} ${shellStyles.pillWarning}`}>Diarsipkan</span>
             ) : null}

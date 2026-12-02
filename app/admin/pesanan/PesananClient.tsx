@@ -18,6 +18,7 @@ import {
   IconXCircle,
 } from "@/components/icons";
 import { getCategoryById } from "@/lib/catalog";
+import { getCategoryLayoutLabel, getFeatureLabel } from "@/lib/orderPresets";
 import { confirmDialog, toastError, toastSuccess } from "@/lib/swal";
 import type { CategoryId } from "@/themes/types";
 import AdminLoading from "../_components/AdminLoading";
@@ -36,6 +37,8 @@ type OrderItem = {
   judul_acara: string | null;
   tanggal_acara: string | null;
   catatan: string | null;
+  fitur?: string[];
+  layout_id?: string | null;
   status: "pending" | "confirmed" | "cancelled";
   undangan_id: number | null;
   confirmed_at: string | null;
@@ -517,6 +520,13 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                           >
                             {order.nama_tema} · {cat.label}
                           </span>
+                          {order.layout_id ? (
+                            <span
+                              className={`${styles.badge} ${styles.badgeTheme}`}
+                            >
+                              Grid: {getCategoryLayoutLabel(order.kategori, order.layout_id)}
+                            </span>
+                          ) : null}
                           {order.status === "confirmed" &&
                           order.undangan_status === "archived" ? (
                             <span
@@ -575,6 +585,13 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                           </div>
                         </div>
                       </div>
+
+                      {Array.isArray(order.fitur) && order.fitur.length > 0 ? (
+                        <div className={styles.orderNotes}>
+                          <strong>Fitur Dipilih ({order.fitur.length}):</strong>{" "}
+                          {order.fitur.map((fid) => getFeatureLabel(fid)).join(" · ")}
+                        </div>
+                      ) : null}
 
                       {order.catatan ? (
                         <div className={styles.orderNotes}>

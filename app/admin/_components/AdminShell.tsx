@@ -14,6 +14,7 @@ import {
   IconMenu,
   IconMessageSquare,
   IconPalette,
+  IconSettings,
   IconSparkles,
   IconUsers,
 } from "@/components/icons";
@@ -185,6 +186,7 @@ export default function AdminShell({
   children,
 }: AdminShellProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
@@ -250,45 +252,63 @@ export default function AdminShell({
 
         <div className={s.topbarRight}>
           {!isHost ? (
-            <div className={s.dropdownWrap}>
-              <button
-                type="button"
-                className={s.iconBtn}
-                aria-label="Notifikasi pesanan"
-                aria-expanded={notifOpen}
+            <>
+              <Link
+                href="/admin/kontak"
+                prefetch={false}
+                className={`${s.iconBtn} ${s.settingsBtn} ${
+                  pathname?.startsWith("/admin/kontak") ? s.iconBtnActive : ""
+                }`}
+                aria-label="Pengaturan Kontak & Sosial Media"
+                title="Pengaturan Kontak & Sosial Media"
                 onClick={() => {
-                  setNotifOpen((value) => !value);
+                  setNotifOpen(false);
                   setUserOpen(false);
                 }}
               >
-                <IconBell />
-                {pendingOrdersCount > 0 ? (
-                  <span className={s.notifBadge}>
-                    {pendingOrdersCount > 99 ? "99+" : pendingOrdersCount}
-                  </span>
+                <IconSettings size={15} />
+              </Link>
+
+              <div className={s.dropdownWrap}>
+                <button
+                  type="button"
+                  className={s.iconBtn}
+                  aria-label="Notifikasi pesanan"
+                  aria-expanded={notifOpen}
+                  onClick={() => {
+                    setNotifOpen((value) => !value);
+                    setUserOpen(false);
+                  }}
+                >
+                  <IconBell />
+                  {pendingOrdersCount > 0 ? (
+                    <span className={s.notifBadge}>
+                      {pendingOrdersCount > 99 ? "99+" : pendingOrdersCount}
+                    </span>
+                  ) : null}
+                </button>
+                {notifOpen ? (
+                  <div className={s.dropdown}>
+                    <p className={s.dropdownHead}>Notifikasi</p>
+                    <p className={s.dropdownNote}>
+                      {pendingOrdersCount > 0
+                        ? `Ada ${pendingOrdersCount} pesanan menunggu konfirmasi.`
+                        : "Tidak ada pesanan yang menunggu konfirmasi."}
+                    </p>
+                    <button
+                      type="button"
+                      className={s.dropdownLink}
+                      onClick={() => {
+                        setNotifOpen(false);
+                        router.push("/admin/pesanan");
+                      }}
+                    >
+                      Lihat Pesanan Masuk →
+                    </button>
+                  </div>
                 ) : null}
-              </button>
-              {notifOpen ? (
-                <div className={s.dropdown}>
-                  <p className={s.dropdownHead}>Notifikasi</p>
-                  <p className={s.dropdownNote}>
-                    {pendingOrdersCount > 0
-                      ? `Ada ${pendingOrdersCount} pesanan menunggu konfirmasi.`
-                      : "Tidak ada pesanan yang menunggu konfirmasi."}
-                  </p>
-                  <button
-                    type="button"
-                    className={s.dropdownLink}
-                    onClick={() => {
-                      setNotifOpen(false);
-                      router.push("/admin/pesanan");
-                    }}
-                  >
-                    Lihat Pesanan Masuk →
-                  </button>
-                </div>
-              ) : null}
-            </div>
+              </div>
+            </>
           ) : null}
 
           <div className={s.dropdownWrap}>
