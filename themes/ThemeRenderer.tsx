@@ -37,6 +37,18 @@ const RoyalAmethystTheme = dynamic(() => import("./registry/pernikahan/royal-ame
   loading: () => <ThemeFallback />,
 });
 
+const VerdantMinimalistTheme = dynamic(() => import("./registry/pernikahan/verdant-minimalist"), {
+  loading: () => <ThemeFallback />,
+});
+
+const KeratonHeritageTheme = dynamic(() => import("./registry/pernikahan/keraton-heritage"), {
+  loading: () => <ThemeFallback />,
+});
+
+const VelvetTulipTheme = dynamic(() => import("./registry/pernikahan/velvet-tulip"), {
+  loading: () => <ThemeFallback />,
+});
+
 const CustomThemeRenderer = dynamic(() => import("./CustomThemeRenderer"), {
   loading: () => <ThemeFallback />,
 });
@@ -49,6 +61,9 @@ const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
   "biru-lavender": BiruLavenderTheme,
   "heirloom-romance": HeirloomRomanceTheme,
   "royal-amethyst": RoyalAmethystTheme,
+  "verdant-minimalist": VerdantMinimalistTheme,
+  "keraton-heritage": KeratonHeritageTheme,
+  "velvet-tulip": VelvetTulipTheme,
 };
 
 export default function ThemeRenderer({

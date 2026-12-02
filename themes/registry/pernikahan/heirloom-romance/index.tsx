@@ -367,22 +367,37 @@ export default function HeirloomRomanceTheme({
   const showLoveStory = hasFeature("love_story", false);
   const showRundown = hasFeature("rundown", false);
   const showDresscode = hasFeature("dresscode", false);
-  const showTurutMengundang = hasFeature("turut_mengundang", false);
   const showAmplop = hasFeature("amplop", true);
   const showMusik = hasFeature("musik", true);
 
+  const orangBerbahagiaList = Array.isArray(data?.orang_berbahagia)
+    ? data.orang_berbahagia.filter((p) => (p?.nama || "").trim() || (p?.keterangan || "").trim())
+    : [];
+  const alamatKeluarga = (dj.alamat_keluarga || "").trim();
+  const sekeluarga = (dj.sekeluarga || "").trim();
+  const turutMengundangList = Array.isArray(data?.turut_mengundang)
+    ? data.turut_mengundang.map((s) => String(s || "").trim()).filter(Boolean)
+    : [];
+
   const namaPasangan = data?.nama_anak || "Raka & Nadia";
   const coupleParts = (() => {
-    if (namaPasangan.includes("&")) {
-      const [first, second] = namaPasangan.split("&").map((s) => s.trim());
-      return { first: first || "Raka", second: second || "Nadia" };
+    const explicitParts = namaPasangan
+      .trim()
+      .split(/\s*(?:&|\+|\/|,|\s-\s|\bdan\b|\band\b)\s*/i)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (explicitParts.length >= 2) {
+      return { first: explicitParts[0], second: explicitParts.slice(1).join(" & ") };
     }
-    const words = namaPasangan.trim().split(/\s+/);
+    const words = namaPasangan.trim().split(/\s+/).filter(Boolean);
     if (words.length >= 2) {
       return { first: words[0], second: words.slice(1).join(" ") };
     }
-    return { first: namaPasangan, second: "Pasangan" };
+    return { first: namaPasangan.trim() || "Raka", second: "" };
   })();
+  const coupleDisplay = coupleParts.second
+    ? `${coupleParts.first} & ${coupleParts.second}`
+    : coupleParts.first;
 
   const eventDateObj = useMemo(() => parseEventDateObj(data?.tanggal), [data?.tanggal]);
   const calendarData = useMemo(() => buildCalendarMonth(eventDateObj), [eventDateObj]);
@@ -455,8 +470,8 @@ export default function HeirloomRomanceTheme({
         name: r.name,
       }));
     }
-    return DEFAULT_ACCOUNTS;
-  }, [rekeningData]);
+    return DEFAULT_ACCOUNTS.map((acc) => ({ ...acc, name: coupleDisplay }));
+  }, [rekeningData, coupleDisplay]);
 
   const [selectedAccId, setSelectedAccId] = useState(DEFAULT_ACCOUNTS[0].id);
   const [copied, setCopied] = useState(false);
@@ -916,6 +931,72 @@ export default function HeirloomRomanceTheme({
                     />
                   ) : null}
 
+                  {/* KAMI YANG BERBAHAGIA (Section Keluarga & Doa) */}
+                  {orangBerbahagiaList.length > 0 || alamatKeluarga ? (
+                    <div className="hr-card" style={{ textAlign: "center" }}>
+                      <p className="hr-eyebrow" style={{ color: "var(--hr-maroon)", marginBottom: 10 }}>
+                        Kami yang Berbahagia
+                      </p>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                        {orangBerbahagiaList.map((p, idx) => (
+                          <div key={`host-${idx}`}>
+                            {p.nama ? (
+                              <div
+                                style={{
+                                  fontFamily: '"Cormorant Garamond", Georgia, serif',
+                                  fontSize: 20,
+                                  fontWeight: 700,
+                                  color: "var(--hr-maroon)",
+                                }}
+                              >
+                                {p.nama}
+                              </div>
+                            ) : null}
+                            {p.keterangan ? (
+                              <div
+                                style={{
+                                  fontSize: 14.5,
+                                  color: "var(--hr-muted)",
+                                  marginTop: 2,
+                                  whiteSpace: "pre-line",
+                                }}
+                              >
+                                {p.keterangan}
+                              </div>
+                            ) : null}
+                          </div>
+                        ))}
+                      </div>
+                      {sekeluarga ? (
+                        <p
+                          style={{
+                            marginTop: 10,
+                            fontFamily: '"Cormorant Garamond", Georgia, serif',
+                            fontStyle: "italic",
+                            fontSize: 17,
+                            color: "var(--hr-maroon)",
+                          }}
+                        >
+                          {sekeluarga}
+                        </p>
+                      ) : null}
+                      {alamatKeluarga ? (
+                        <p
+                          style={{
+                            marginTop: 10,
+                            paddingTop: 10,
+                            borderTop: "1px solid rgba(110, 20, 34, 0.16)",
+                            fontSize: 13.5,
+                            color: "var(--hr-muted)",
+                            whiteSpace: "pre-line",
+                          }}
+                        >
+                          {alamatKeluarga}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+
                   <div style={{ marginTop: 24 }}>
                     <button
                       type="button"
@@ -943,13 +1024,13 @@ export default function HeirloomRomanceTheme({
                     </button>
                   </div>
 
-                  {showTurutMengundang && Array.isArray(data?.turut_mengundang) && data.turut_mengundang.length > 0 ? (
+                  {turutMengundangList.length > 0 ? (
                     <div className="hr-card" style={{ textAlign: "left" }}>
                       <p className="hr-eyebrow" style={{ textAlign: "center", color: "var(--hr-maroon)", marginBottom: 10 }}>
                         Turut Mengundang
                       </p>
                       <ol style={{ margin: 0, paddingLeft: 18, fontSize: 15.5, color: "var(--hr-ink)" }}>
-                        {data.turut_mengundang.map((item, idx) => (
+                        {turutMengundangList.map((item, idx) => (
                           <li key={idx} style={{ padding: "4px 0" }}>
                             {item}
                           </li>

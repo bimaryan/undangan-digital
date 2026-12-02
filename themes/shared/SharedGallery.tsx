@@ -15,6 +15,10 @@ export type SharedGalleryTokens = {
   cardBg: string;
   cardBorder: string;
   photoBg: string;
+  photoBorder?: string;
+  badgeBg?: string;
+  badgeInk?: string;
+  frameBg?: string;
   headingFont: string;
   scriptFont: string;
   sharpCorners?: boolean;
@@ -53,7 +57,9 @@ function PhotoTile({
         height,
         borderRadius: radius,
         background: tokens.photoBg,
-        border: `3px solid ${tokens.sharpCorners ? tokens.cardBorder : "rgba(255,255,255,0.92)"}`,
+        border: `${tokens.photoBorder ? "1.5px" : "3px"} solid ${
+          tokens.photoBorder ?? (tokens.sharpCorners ? tokens.cardBorder : "rgba(255,255,255,0.92)")
+        }`,
         boxShadow: "0 6px 18px rgba(19, 27, 46, 0.14)",
         overflow: "hidden",
         display: "flex",
@@ -117,8 +123,9 @@ function PhotoTile({
             bottom: 7,
             padding: "2px 8px",
             borderRadius: tokens.sharpCorners ? 3 : 999,
-            background: "rgba(255, 255, 255, 0.9)",
-            color: "#1b1f4a",
+            background: tokens.badgeBg ?? "rgba(255, 255, 255, 0.9)",
+            color: tokens.badgeInk ?? "#1b1f4a",
+            border: tokens.photoBorder ? `1px solid ${tokens.photoBorder}` : undefined,
             fontSize: 10.5,
             fontWeight: 700,
             letterSpacing: "0.06em",
@@ -462,7 +469,7 @@ export function SharedGallery({
             <div
               key={idx}
               style={{
-                background: "#ffffff",
+                background: tokens.frameBg ?? "#ffffff",
                 padding: "7px 7px 22px",
                 borderRadius: 6,
                 border: `1px solid ${tokens.cardBorder}`,

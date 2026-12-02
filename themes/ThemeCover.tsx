@@ -1,10 +1,11 @@
 import React, { type ComponentType } from "react";
 import type { ThemeManifest } from "./types";
 import BiruLavenderCover from "./registry/khitanan/biru-lavender/cover";
+import VelvetTulipCover from "./registry/pernikahan/velvet-tulip/cover";
+import KeratonHeritageCover from "./registry/pernikahan/keraton-heritage/cover";
+import VerdantMinimalistCover from "./registry/pernikahan/verdant-minimalist/cover";
 import RoyalAmethystCover from "./registry/pernikahan/royal-amethyst/cover";
 import HeirloomRomanceCover from "./registry/pernikahan/heirloom-romance/cover";
-import MidnightNavyCover from "./registry/pernikahan/midnight-navy/cover";
-import MawarGadingCover from "./registry/pernikahan/mawar-gading/cover";
 import BiruTeduhCover from "./registry/aqiqah/biru-teduh/cover";
 import SenjaEmasCover from "./registry/ulangtahun/senja-emas/cover";
 import KremBotaniCover from "./registry/ulangtahun/krem-botani/cover";
@@ -18,10 +19,11 @@ import EditorialKlasikCover from "./registry/reuni/editorial-klasik/cover";
  */
 const THEME_COVERS: Record<string, ComponentType> = {
   "biru-lavender": BiruLavenderCover,
+  "velvet-tulip": VelvetTulipCover,
+  "keraton-heritage": KeratonHeritageCover,
+  "verdant-minimalist": VerdantMinimalistCover,
   "royal-amethyst": RoyalAmethystCover,
   "heirloom-romance": HeirloomRomanceCover,
-  "midnight-navy": MidnightNavyCover,
-  "mawar-gading": MawarGadingCover,
   "biru-teduh": BiruTeduhCover,
   "senja-emas": SenjaEmasCover,
   "krem-botani": KremBotaniCover,

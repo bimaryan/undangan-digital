@@ -409,7 +409,6 @@ export const BACKGROUND_PRESETS = [
 export type StarterTemplateKey =
   | "blank"
   | "royal-ivory"
-  | "adat-nusantara"
   | "midnight-gold"
   | "sage-botanical"
   | "rose-romantic";
@@ -432,15 +431,6 @@ export const STARTER_TEMPLATES: StarterTemplateMeta[] = [
     bg: "#f7f4ec",
     ink: "#131b2e",
     accent: "#a44b5c",
-    category: "pernikahan",
-  },
-  {
-    key: "adat-nusantara",
-    name: "Adat Nusantara Keraton",
-    desc: "Nuansa coklat sogan & emas keraton dengan ornamen Gunungan Wayang & kilau emas hangat.",
-    bg: "#231914",
-    ink: "#f8ecd7",
-    accent: "#d4a853",
     category: "pernikahan",
   },
   {
@@ -597,19 +587,6 @@ export function createStarterDesign(key: StarterTemplateKey = "royal-ivory"): Cu
       mask: "arch",
       ornament: "floral-corner",
       ambient: "petals",
-    },
-    "adat-nusantara": {
-      bg: "#231914",
-      pageBg: "linear-gradient(168deg, #2b1e17 0%, #19110d 100%)",
-      cardBg: "rgba(248, 236, 215, 0.08)",
-      ink: "#f8ecd7",
-      muted: "#d8c3a5",
-      accent: "#d4a853",
-      btnBg: "#d4a853",
-      btnInk: "#1d140f",
-      mask: "arch",
-      ornament: "gunungan-wayang",
-      ambient: "sparkles",
     },
     "midnight-gold": {
       bg: "#131b2e",
