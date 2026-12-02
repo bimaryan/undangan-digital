@@ -112,12 +112,115 @@ CREATE TABLE IF NOT EXISTS pesanan (
   tanggal_acara DATE,
   catatan TEXT,
   status VARCHAR(30) NOT NULL DEFAULT 'pending',
+  nominal INTEGER,
+  metode_bayar VARCHAR(60),
+  status_bayar VARCHAR(20) NOT NULL DEFAULT 'paid',
   undangan_id INTEGER REFERENCES undangan(id) ON DELETE SET NULL,
   confirmed_at TIMESTAMP WITHOUT TIME ZONE,
   created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX IF NOT EXISTS pesanan_status_idx ON pesanan (status, created_at DESC);
+
+-- 5. Tabel Transaksi Keuangan Manual (Pemasukan & Pengeluaran Admin)
+CREATE TABLE IF NOT EXISTS transaksi_keuangan (
+  id SERIAL PRIMARY KEY,
+  tanggal DATE NOT NULL DEFAULT CURRENT_DATE,
+  tipe VARCHAR(20) NOT NULL CHECK (tipe IN ('income', 'expense')),
+  kategori VARCHAR(80) NOT NULL,
+  deskripsi VARCHAR(255) NOT NULL,
+  nominal INTEGER NOT NULL CHECK (nominal > 0),
+  metode VARCHAR(60),
+  status_bayar VARCHAR(20) NOT NULL DEFAULT 'paid',
+  referensi VARCHAR(100),
+  catatan TEXT,
+  pesanan_id INTEGER REFERENCES pesanan(id) ON DELETE SET NULL,
+  created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS transaksi_keuangan_tanggal_idx
+  ON transaksi_keuangan (tanggal DESC, id DESC);
+
+CREATE TABLE IF NOT EXISTS anggaran_keuangan (
+  id SERIAL PRIMARY KEY,
+  kategori VARCHAR(80) UNIQUE NOT NULL,
+  batas_bulanan INTEGER NOT NULL CHECK (batas_bulanan > 0),
+  updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS pengaturan_keuangan (
+  kunci VARCHAR(64) PRIMARY KEY,
+  nilai_angka INTEGER NOT NULL DEFAULT 0,
+  updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+-- 6. Tabel Tema Kustom (Studio Desain Visual bergaya Canva)
+CREATE TABLE IF NOT EXISTS tema_kustom (
+  id SERIAL PRIMARY KEY,
+  slug VARCHAR(100) UNIQUE NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  category VARCHAR(50) NOT NULL DEFAULT 'pernikahan',
+  tags VARCHAR(160) NOT NULL DEFAULT 'Custom Studio',
+  price_label VARCHAR(80) NOT NULL DEFAULT 'Mulai Rp 129.000',
+  summary TEXT,
+  status VARCHAR(20) NOT NULL DEFAULT 'published',
+  bg VARCHAR(40) NOT NULL DEFAULT '#f7f4ec',
+  ink VARCHAR(40) NOT NULL DEFAULT '#131b2e',
+  accent VARCHAR(40) NOT NULL DEFAULT '#a44b5c',
+  design_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS tema_kustom_status_idx ON tema_kustom (status, updated_at DESC);
+
+-- 6b. Tabel Template Studio Tema (Starter & Template Buatan Admin)
+CREATE TABLE IF NOT EXISTS tema_kustom_template (
+  id SERIAL PRIMARY KEY,
+  key VARCHAR(100) UNIQUE NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  category VARCHAR(50) NOT NULL DEFAULT 'pernikahan',
+  description TEXT NOT NULL DEFAULT '',
+  bg VARCHAR(40) NOT NULL DEFAULT '#f7f4ec',
+  ink VARCHAR(40) NOT NULL DEFAULT '#131b2e',
+  accent VARCHAR(40) NOT NULL DEFAULT '#a44b5c',
+  design_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  is_builtin BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS tema_kustom_template_updated_idx
+  ON tema_kustom_template (is_builtin DESC, updated_at DESC, id DESC);
+
+-- 6c. Tabel Pustaka Media Gambar Studio Tema (BYTEA di Database)
+CREATE TABLE IF NOT EXISTS tema_kustom_media (
+  id VARCHAR(64) PRIMARY KEY,
+  tema_id INTEGER REFERENCES tema_kustom(id) ON DELETE SET NULL,
+  filename VARCHAR(255) NOT NULL,
+  content_type VARCHAR(100) NOT NULL,
+  size INTEGER NOT NULL CHECK (size > 0),
+  content BYTEA NOT NULL,
+  created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS tema_kustom_media_created_idx
+  ON tema_kustom_media (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS tema_kustom_media_tema_idx
+  ON tema_kustom_media (tema_id, created_at DESC);
+
+-- 6d. Tabel Riwayat Versi / Snapshot Tema Studio
+CREATE TABLE IF NOT EXISTS tema_kustom_revisi (
+  id SERIAL PRIMARY KEY,
+  tema_id INTEGER NOT NULL REFERENCES tema_kustom(id) ON DELETE CASCADE,
+  label VARCHAR(160) NOT NULL DEFAULT 'Simpan Manual',
+  design_json JSONB NOT NULL,
+  created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS tema_kustom_revisi_tema_idx
+  ON tema_kustom_revisi (tema_id, created_at DESC, id DESC);
 
 -- Data Awal Contoh Undangan
 -- Token di bawah hanya contoh. Ganti lewat panel /admin setelah login.

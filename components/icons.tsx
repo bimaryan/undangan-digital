@@ -4,12 +4,15 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import {
   faAnglesLeft,
+  faArrowDown,
+  faArrowUp,
   faArrowUpRightFromSquare,
   faArrowsRotate,
   faBars,
   faBell,
   faBoxArchive,
   faCalendarDays,
+  faChartLine,
   faCheck,
   faChevronDown,
   faCircleCheck,
@@ -18,6 +21,7 @@ import {
   faClock,
   faCommentDots,
   faCopy,
+  faDownload,
   faEnvelopeOpenText,
   faEye,
   faEyeSlash,
@@ -31,10 +35,12 @@ import {
   faLock,
   faMagnifyingGlass,
   faMusic,
+  faPalette,
   faPenToSquare,
   faPeopleGroup,
   faPlay,
   faPlus,
+  faReceipt,
   faRightFromBracket,
   faShieldHalved,
   faTrash,
@@ -236,4 +242,28 @@ export function IconSectionStatus({ size = 14, className }: IconProps) {
 
 export function IconInvitations({ size = 15, className }: IconProps) {
   return <FaIcon icon={faEnvelopeOpenText} size={size} className={className} />;
+}
+
+export function IconFinance({ size = 15, className }: IconProps) {
+  return <FaIcon icon={faChartLine} size={size} className={className} />;
+}
+
+export function IconDownload({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faDownload} size={size} className={className} />;
+}
+
+export function IconArrowUp({ size = 13, className }: IconProps) {
+  return <FaIcon icon={faArrowUp} size={size} className={className} />;
+}
+
+export function IconArrowDown({ size = 13, className }: IconProps) {
+  return <FaIcon icon={faArrowDown} size={size} className={className} />;
+}
+
+export function IconReceipt({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faReceipt} size={size} className={className} />;
+}
+
+export function IconPalette({ size = 15, className }: IconProps) {
+  return <FaIcon icon={faPalette} size={size} className={className} />;
 }

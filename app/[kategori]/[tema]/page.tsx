@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { getCategoryById, getThemeByRoute } from "@/themes";
 import { ThemeCover } from "@/themes/ThemeCover";
 import ThemeRenderer from "@/themes/ThemeRenderer";
+import { getCustomThemeByRoute } from "@/lib/customThemes";
 
 export async function generateMetadata({
   params,
@@ -13,15 +14,24 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { kategori, tema } = await params;
   const theme = getThemeByRoute(kategori, tema);
-  if (!theme) {
-    return { title: "Tema Tidak Ditemukan" };
+  if (theme) {
+    const category = getCategoryById(theme.category);
+    return {
+      title: `Pratinjau ${theme.name} — ${category.label}`,
+      description: theme.summary,
+    };
   }
 
-  const category = getCategoryById(theme.category);
-  return {
-    title: `Pratinjau ${theme.name} — ${category.label}`,
-    description: theme.summary,
-  };
+  const custom = await getCustomThemeByRoute(kategori, tema).catch(() => null);
+  if (custom) {
+    const category = getCategoryById(custom.category);
+    return {
+      title: `Pratinjau ${custom.name} — ${category.label}`,
+      description: custom.summary || `Tema kustom ${custom.name}`,
+    };
+  }
+
+  return { title: "Tema Tidak Ditemukan" };
 }
 
 async function ThemePreviewLoader({
@@ -36,7 +46,24 @@ async function ThemePreviewLoader({
   const theme = getThemeByRoute(kategori, tema);
 
   if (!theme) {
-    notFound();
+    const custom = await getCustomThemeByRoute(kategori, tema).catch(() => null);
+    if (!custom) {
+      notFound();
+    }
+    const category = getCategoryById(custom.category);
+    const demoData = {
+      ...category.sampleData,
+      kategori: custom.category,
+      tema_id: custom.slug,
+    };
+    return (
+      <ThemeRenderer
+        themeId={custom.slug}
+        customDesign={custom.design_json}
+        data={demoData}
+        guest={to || "Bpk. & Ibu Tamu Undangan"}
+      />
+    );
   }
 
   const category = getCategoryById(theme.category);

@@ -1,0 +1,198 @@
+/* =========================================
+   CUSTOM THEME MOTION ENGINE — ENTRANCE
+   ========================================= */
+@keyframes ct-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ct-fade-up {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ct-fade-down {
+  from { opacity: 0; transform: translate3d(0, -28px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ct-slide-left {
+  from { opacity: 0; transform: translate3d(-44px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ct-slide-right {
+  from { opacity: 0; transform: translate3d(44px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ct-zoom-in {
+  from { opacity: 0; transform: scale(0.76); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ct-zoom-out {
+  from { opacity: 0; transform: scale(1.24); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ct-pop-bounce {
+  0% { opacity: 0; transform: scale(0.55); }
+  62% { opacity: 1; transform: scale(1.07); }
+  82% { transform: scale(0.97); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ct-flip-x {
+  from { opacity: 0; transform: perspective(600px) rotateX(65deg); }
+  to { opacity: 1; transform: perspective(600px) rotateX(0deg); }
+}
+
+@keyframes ct-flip-y {
+  from { opacity: 0; transform: perspective(600px) rotateY(-65deg); }
+  to { opacity: 1; transform: perspective(600px) rotateY(0deg); }
+}
+
+@keyframes ct-blur-in {
+  from { opacity: 0; filter: blur(10px); transform: scale(0.95); }
+  to { opacity: 1; filter: blur(0px); transform: scale(1); }
+}
+
+/* =========================================
+   CONTINUOUS / IDLE LOOP ANIMATIONS
+   ========================================= */
+@keyframes ct-loop-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -8px, 0); }
+}
+
+@keyframes ct-loop-sway {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
+@keyframes ct-loop-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+
+@keyframes ct-loop-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ct-loop-shimmer {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 0px rgba(255, 255, 255, 0)); }
+  50% { filter: brightness(1.16) drop-shadow(0 0 10px rgba(212, 175, 106, 0.55)); }
+}
+
+@keyframes ct-loop-heartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.09); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.06); }
+  56% { transform: scale(1); }
+}
+
+@keyframes ct-loop-swing {
+  0%, 100% { transform: rotate(-6deg); transform-origin: top center; }
+  50% { transform: rotate(6deg); transform-origin: top center; }
+}
+
+/* =========================================
+   PAGE TRANSITIONS
+   ========================================= */
+@keyframes ct-page-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ct-page-slide-up {
+  from { opacity: 0; transform: translate3d(0, 26px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ct-page-slide-left {
+  from { opacity: 0; transform: translate3d(34px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ct-page-zoom-fade {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ct-page-curtain {
+  from { opacity: 0; clip-path: inset(0 0 100% 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+/* =========================================
+   AMBIENT PARTICLE EFFECTS
+   ========================================= */
+@keyframes ct-fall-drift {
+  0% {
+    transform: translate3d(0, -30px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% { opacity: 0.85; }
+  50% {
+    transform: translate3d(18px, 340px, 0) rotate(180deg);
+  }
+  88% { opacity: 0.78; }
+  100% {
+    transform: translate3d(-12px, 720px, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ct-rise-drift {
+  0% {
+    transform: translate3d(0, 710px, 0) scale(0.75);
+    opacity: 0;
+  }
+  15% { opacity: 0.82; }
+  50% {
+    transform: translate3d(-14px, 340px, 0) scale(1);
+  }
+  88% { opacity: 0.65; }
+  100% {
+    transform: translate3d(14px, -30px, 0) scale(0.85);
+    opacity: 0;
+  }
+}
+
+@keyframes ct-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.6) rotate(0deg); }
+  50% { opacity: 0.95; transform: scale(1.25) rotate(45deg); }
+}
+
+@keyframes ct-flutter {
+  0% { transform: translate3d(-20px, 520px, 0) rotate(-10deg) scale(0.85); opacity: 0; }
+  15% { opacity: 0.88; }
+  35% { transform: translate3d(40px, 370px, 0) rotate(12deg) scale(1); }
+  65% { transform: translate3d(-25px, 210px, 0) rotate(-14deg) scale(0.95); }
+  88% { opacity: 0.75; }
+  100% { transform: translate3d(35px, -20px, 0) rotate(8deg) scale(0.85); opacity: 0; }
+}
+
+@keyframes ct-eq-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+.ct-page-enter-fade { animation: ct-page-fade 420ms ease-out both; }
+.ct-page-enter-slide-up { animation: ct-page-slide-up 460ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ct-page-enter-slide-left { animation: ct-page-slide-left 440ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ct-page-enter-zoom-fade { animation: ct-page-zoom-fade 480ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ct-page-enter-curtain { animation: ct-page-curtain 620ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Hide native scrollbars on inner widgets & nav while keeping wheel/touch scroll smooth */
+.ct-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ct-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

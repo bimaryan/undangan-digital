@@ -27,11 +27,15 @@ export function normalizeImageUrl(raw?: string | null): NormalizedImageResult {
   }
 
   // Relative local paths without leading slash (e.g. "images/cover.jpg" or "uploads/foo.jpg")
-  if (/^(uploads|images|api\/media)\//i.test(trimmed)) {
+  if (/^(uploads|images|api\/media|api\/theme-media)\//i.test(trimmed)) {
     const withSlash = `/${trimmed}`;
     return {
       src: withSlash,
-      sourceLabel: withSlash.startsWith("/api/media/") ? "Database media" : "File lokal",
+      sourceLabel: withSlash.startsWith("/api/theme-media/")
+        ? "Database media studio"
+        : withSlash.startsWith("/api/media/")
+          ? "Database media"
+          : "File lokal",
       isLegacyUpload: withSlash.startsWith("/uploads/"),
       wasConverted: true,
     };
@@ -40,11 +44,13 @@ export function normalizeImageUrl(raw?: string | null): NormalizedImageResult {
   if (trimmed.startsWith("/")) {
     return {
       src: trimmed,
-      sourceLabel: trimmed.startsWith("/api/media/")
-        ? "Database media"
-        : trimmed.startsWith("/uploads/")
-          ? "Path lokal lama (/uploads)"
-          : "Aset situs",
+      sourceLabel: trimmed.startsWith("/api/theme-media/")
+        ? "Database media studio"
+        : trimmed.startsWith("/api/media/")
+          ? "Database media"
+          : trimmed.startsWith("/uploads/")
+            ? "Path lokal lama (/uploads)"
+            : "Aset situs",
       isLegacyUpload: trimmed.startsWith("/uploads/"),
       wasConverted: false,
     };

@@ -1,8 +1,17 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
-import { IconPlay, IconSearch, IconTrash, IconUpload } from "@/components/icons";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  IconCheck,
+  IconPlay,
+  IconSearch,
+  IconSectionMusik,
+  IconTrash,
+  IconUpload,
+  IconXCircle,
+} from "@/components/icons";
 import { MusicPlayer, parseYouTubeId } from "@/themes/shared/MusicPlayer";
+import { loadYouTubeIframeApi, YT_STATE, type YTPlayer } from "@/themes/shared/youtubeIframeApi";
 import type { YouTubeMusicResult } from "@/app/api/admin/youtube-search/route";
 import type { AdminUndangan } from "./types";
 import styles from "../admin.module.css";
@@ -49,6 +58,19 @@ function diagnoseAudioUrl(url: string): string | null {
   return null;
 }
 
+function formatYouTubeError(code?: number): string {
+  if (code === 101 || code === 150) {
+    return "Pemilik video YouTube ini menonaktifkan pemutaran di luar YouTube (embed). Silakan pilih video/lagu YouTube lain.";
+  }
+  if (code === 100) {
+    return "Video YouTube tidak ditemukan atau bersifat pribadi. Silakan pilih lagu lain.";
+  }
+  if (code === 2) {
+    return "Tautan atau ID video YouTube tidak valid.";
+  }
+  return "Video YouTube tidak dapat diputar saat ini. Coba pilih hasil lain atau periksa koneksi Anda.";
+}
+
 export function SectionMusik({
   editing,
   uploading,
@@ -57,12 +79,16 @@ export function SectionMusik({
   onUploadMusik,
 }: SectionMusikProps) {
   const previewAudioRef = useRef<HTMLAudioElement>(null);
+  const ytPreviewHostRef = useRef<HTMLDivElement>(null);
+  const ytPlayerRef = useRef<YTPlayer | null>(null);
+  const ytReadyRef = useRef(false);
   const [audioFeedback, setAudioFeedback] = useState<{
     url: string;
     error: string | null;
     duration: number | null;
   }>({ url: "", error: null, duration: null });
   const [testingLoop, setTestingLoop] = useState(false);
+  const testingLoopRef = useRef(false);
   const [ytQuery, setYtQuery] = useState("");
   const [ytResults, setYtResults] = useState<YouTubeMusicResult[]>([]);
   const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
@@ -77,10 +103,184 @@ export function SectionMusik({
   const activeDuration =
     audioFeedback.url === audioUrl ? audioFeedback.duration : null;
 
+  const trimRangeRef = useRef({
+    start: parseSec(editing.musik_start),
+    end: parseSec(editing.musik_end),
+  });
+  const hasAutoSeekedStartRef = useRef(false);
+
+  useEffect(() => {
+    const nextStart = parseSec(editing.musik_start);
+    const nextEnd = parseSec(editing.musik_end);
+    if (nextStart !== trimRangeRef.current.start) {
+      hasAutoSeekedStartRef.current = false;
+    }
+    trimRangeRef.current = {
+      start: nextStart,
+      end: nextEnd,
+    };
+  }, [editing.musik_start, editing.musik_end]);
+
+  useEffect(() => {
+    testingLoopRef.current = testingLoop;
+  }, [testingLoop]);
+
+  useEffect(() => {
+    if (!youtubeId) {
+      ytReadyRef.current = false;
+      ytPlayerRef.current = null;
+      return;
+    }
+
+    const container = ytPreviewHostRef.current;
+    if (!container) return;
+
+    let cancelled = false;
+    let pollId: number | null = null;
+    ytReadyRef.current = false;
+    hasAutoSeekedStartRef.current = false;
+
+    const mountEl = document.createElement("div");
+    container.innerHTML = "";
+    container.appendChild(mountEl);
+
+    const initialStart = Math.floor(trimRangeRef.current.start);
+
+    const syncDuration = (target: YTPlayer) => {
+      try {
+        const dur = target.getDuration();
+        if (Number.isFinite(dur) && dur > 0) {
+          setAudioFeedback((prev) =>
+            prev.url === audioUrl && prev.duration === dur && prev.error === null
+              ? prev
+              : { url: audioUrl, error: null, duration: dur }
+          );
+        }
+      } catch {}
+    };
+
+    void loadYouTubeIframeApi()
+      .then((YT) => {
+        if (cancelled) return;
+
+        const player = new YT.Player(mountEl, {
+          host: "https://www.youtube-nocookie.com",
+          videoId: youtubeId,
+          width: "100%",
+          height: "200",
+          playerVars: {
+            controls: 1,
+            modestbranding: 1,
+            playsinline: 1,
+            rel: 0,
+            enablejsapi: 1,
+            origin: window.location.origin,
+            ...(initialStart > 0 ? { start: initialStart } : {}),
+          },
+          events: {
+            onReady: (event) => {
+              if (cancelled) return;
+              ytReadyRef.current = true;
+              syncDuration(event.target);
+            },
+            onStateChange: (event) => {
+              if (cancelled) return;
+              syncDuration(event.target);
+              if (event.data === YT_STATE.PLAYING) {
+                const { start } = trimRangeRef.current;
+                if (start > 0 && !hasAutoSeekedStartRef.current) {
+                  try {
+                    const cur = event.target.getCurrentTime();
+                    hasAutoSeekedStartRef.current = true;
+                    if (Number.isFinite(cur) && cur < 1.5 && start > 1.5) {
+                      event.target.seekTo(start, true);
+                    }
+                  } catch {}
+                }
+              } else if (event.data === YT_STATE.PAUSED) {
+                setTestingLoop(false);
+              } else if (event.data === YT_STATE.ENDED) {
+                const { start } = trimRangeRef.current;
+                if (testingLoopRef.current || start > 0) {
+                  try {
+                    event.target.seekTo(start, true);
+                    event.target.playVideo();
+                  } catch {}
+                }
+              }
+            },
+            onError: (event) => {
+              if (cancelled) return;
+              setTestingLoop(false);
+              setAudioFeedback({
+                url: audioUrl,
+                error: formatYouTubeError(event.data),
+                duration: null,
+              });
+            },
+          },
+        });
+
+        ytPlayerRef.current = player;
+
+        pollId = window.setInterval(() => {
+          if (!ytReadyRef.current || !ytPlayerRef.current) return;
+          try {
+            if (ytPlayerRef.current.getPlayerState() !== YT_STATE.PLAYING) return;
+            const { start, end } = trimRangeRef.current;
+            if (end > start) {
+              const cur = ytPlayerRef.current.getCurrentTime();
+              const crossedNaturally = cur >= end && cur < end + 1.5;
+              if (
+                Number.isFinite(cur) &&
+                (testingLoopRef.current ? cur >= end : crossedNaturally)
+              ) {
+                ytPlayerRef.current.seekTo(start, true);
+                ytPlayerRef.current.playVideo();
+              }
+            }
+          } catch {}
+        }, 250);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setAudioFeedback({
+          url: audioUrl,
+          error: "Gagal memuat pemutar pratinjau YouTube. Periksa koneksi internet Anda.",
+          duration: null,
+        });
+      });
+
+    return () => {
+      cancelled = true;
+      ytReadyRef.current = false;
+      if (pollId !== null) window.clearInterval(pollId);
+      if (ytPlayerRef.current) {
+        try {
+          ytPlayerRef.current.destroy();
+        } catch {}
+        ytPlayerRef.current = null;
+      }
+      container.innerHTML = "";
+    };
+  }, [youtubeId, audioUrl]);
+
   const setTimeFromCurrent = (field: "musik_start" | "musik_end") => {
-    const audio = previewAudioRef.current;
-    if (!audio) return;
-    const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+    let cur = 0;
+    if (youtubeId) {
+      const player = ytPlayerRef.current;
+      if (!player || !ytReadyRef.current) return;
+      try {
+        const t = player.getCurrentTime();
+        cur = Number.isFinite(t) && t >= 0 ? t : 0;
+      } catch {
+        return;
+      }
+    } else {
+      const audio = previewAudioRef.current;
+      if (!audio) return;
+      cur = Number.isFinite(audio.currentTime) && audio.currentTime >= 0 ? audio.currentTime : 0;
+    }
     const m = Math.floor(cur / 60);
     const s = Math.floor(cur % 60);
     onUpdate({ [field]: `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` });
@@ -112,8 +312,47 @@ export function SectionMusik({
   };
 
   const testTrimmedPlay = async () => {
+    if (!audioUrl) return;
+    setPlayingVideoId(null);
+
+    if (youtubeId) {
+      const player = ytPlayerRef.current;
+      if (!player || !ytReadyRef.current) {
+        setAudioFeedback({
+          url: audioUrl,
+          error: "Pemutar YouTube masih dimuat. Tunggu sebentar lalu coba klik Uji Potongan lagi.",
+          duration: activeDuration,
+        });
+        return;
+      }
+      try {
+        const dur = player.getDuration();
+        const rawStart = parseSec(editing.musik_start);
+        const maxStart =
+          Number.isFinite(dur) && dur > 1 ? Math.max(0, dur - 0.5) : rawStart;
+        const targetStart = Math.min(rawStart, maxStart);
+        testingLoopRef.current = true;
+        setTestingLoop(true);
+        player.seekTo(targetStart, true);
+        player.playVideo();
+        setAudioFeedback({
+          url: audioUrl,
+          error: null,
+          duration: Number.isFinite(dur) && dur > 0 ? dur : activeDuration,
+        });
+      } catch {
+        setTestingLoop(false);
+        setAudioFeedback({
+          url: audioUrl,
+          error: "Gagal menguji potongan YouTube. Tekan tombol Play pada pemutar di bawah.",
+          duration: activeDuration,
+        });
+      }
+      return;
+    }
+
     const audio = previewAudioRef.current;
-    if (!audio || !audioUrl) return;
+    if (!audio) return;
 
     if (urlWarning) {
       setAudioFeedback({ url: audioUrl, error: urlWarning, duration: null });
@@ -216,6 +455,7 @@ export function SectionMusik({
 
   const pilihMusikYouTube = (r: YouTubeMusicResult) => {
     setTestingLoop(false);
+    setPlayingVideoId(null);
     onUpdate({
       musik_url: r.url,
       musik_judul: r.title,
@@ -303,14 +543,27 @@ export function SectionMusik({
       </div>
 
       {/* Cari Musik YouTube */}
-      <div className={styles.softBox}>
-        <h3 className={styles.subGroupTitle}>Cari Musik YouTube</h3>
-        <p className={styles.subGroupNote}>
-          Ketik judul lagu atau nama artis, lalu pilih hasil untuk memakainya sebagai musik latar.
-        </p>
-        <div className={styles.inputWithBtn}>
-          <span className={styles.searchIcon}>
-            <IconSearch size={14} />
+      <div className={`${styles.softBox} ${styles.ytSearchCard}`}>
+        <div className={styles.ytSearchHead}>
+          <div className={styles.ytSearchTitleWrap}>
+            <span className={styles.ytSearchIconBadge}>
+              <IconSectionMusik size={15} />
+            </span>
+            <div className={styles.ytSearchTitleText}>
+              <h3 className={styles.subGroupTitle}>Cari Musik YouTube</h3>
+              <p className={styles.ytSearchDesc}>
+                Ketik judul lagu atau nama artis, lalu pilih hasil untuk memakainya sebagai musik latar.
+              </p>
+            </div>
+          </div>
+          {ytResults.length > 0 ? (
+            <span className={styles.subGroupBadge}>{ytResults.length} hasil</span>
+          ) : null}
+        </div>
+
+        <div className={styles.ytSearchBar}>
+          <span className={styles.ytSearchIcon} aria-hidden="true">
+            <IconSearch size={15} />
           </span>
           <input
             type="text"
@@ -323,16 +576,37 @@ export function SectionMusik({
               }
             }}
             placeholder="Contoh: nasyid, piano instrumental, lagu pernikahan..."
-            className={styles.input}
+            className={`${styles.input} ${styles.ytSearchInput}`}
             aria-label="Cari musik YouTube"
           />
+          {ytQuery && !ytSearching ? (
+            <button
+              type="button"
+              onClick={() => {
+                setYtQuery("");
+                setYtError(null);
+              }}
+              className={styles.ytSearchClear}
+              aria-label="Hapus kata kunci pencarian"
+              title="Hapus pencarian"
+            >
+              <IconXCircle size={15} />
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={() => void searchYouTube()}
             disabled={ytSearching || !ytQuery.trim()}
-            className={styles.btnSecondary}
+            className={`${styles.ytSearchSubmit} ${ytSearching ? styles.ytSearchSubmitLoading : ""}`}
           >
-            {ytSearching ? "Mencari..." : "Cari"}
+            {ytSearching ? (
+              <>
+                <span className={styles.ytSearchSpinner} aria-hidden="true" />
+                <span>Mencari...</span>
+              </>
+            ) : (
+              <span>Cari</span>
+            )}
           </button>
         </div>
 
@@ -343,73 +617,63 @@ export function SectionMusik({
         ) : null}
 
         {ytResults.length > 0 ? (
-          <ul
-            style={{
-              listStyle: "none",
-              margin: "10px 0 0",
-              padding: 0,
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-            }}
-          >
-            {ytResults.map((r) => (
-              <li
-                key={r.videoId}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 10,
-                  border: "1px solid var(--line)",
-                  borderRadius: 12,
-                  padding: 8,
-                  background: "var(--surface)",
-                }}
-              >
-                {r.thumbnail ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={r.thumbnail}
-                    alt=""
-                    width={64}
-                    height={48}
-                    style={{ borderRadius: 8, objectFit: "cover", flexShrink: 0 }}
-                  />
-                ) : null}
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <strong style={{ display: "block", fontSize: 13, color: "var(--navy)" }}>
-                    {r.title}
-                  </strong>
-                  <small style={{ color: "var(--ink-muted)" }}>{r.channelTitle}</small>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPlayingVideoId((cur) => (cur === r.videoId ? null : r.videoId))
-                  }
-                  className={styles.btnSecondary}
-                  aria-label={`Putar pratinjau ${r.title}`}
+          <ul className={styles.ytResults}>
+            {ytResults.map((r) => {
+              const isPlaying = playingVideoId === r.videoId;
+              const isSelected = youtubeId === r.videoId;
+              return (
+                <li
+                  key={r.videoId}
+                  className={`${styles.ytResult} ${isPlaying ? styles.ytResultActive : ""} ${isSelected ? styles.ytResultSelected : ""}`}
                 >
-                  <IconPlay size={13} />
-                  <span>{playingVideoId === r.videoId ? "Stop" : "Putar"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => pilihMusikYouTube(r)}
-                  className={styles.btnPrimary}
-                >
-                  <span>Pakai</span>
-                </button>
-                {playingVideoId === r.videoId ? (
-                  <MusicPlayer
-                    key={r.videoId}
-                    src={r.url}
-                    startTime={editing.musik_start}
-                    endTime={editing.musik_end}
-                  />
-                ) : null}
-              </li>
-            ))}
+                  {r.thumbnail ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={r.thumbnail}
+                      alt=""
+                      className={styles.ytThumb}
+                    />
+                  ) : (
+                    <span className={styles.ytThumbFallback}>
+                      <IconPlay size={16} />
+                    </span>
+                  )}
+                  <div className={styles.ytMeta}>
+                    <strong className={styles.ytTitle}>{r.title}</strong>
+                    {r.channelTitle ? <small className={styles.ytChannel}>{r.channelTitle}</small> : null}
+                  </div>
+                  <div className={styles.ytActions}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPlayingVideoId((cur) => (cur === r.videoId ? null : r.videoId))
+                      }
+                      className={`${styles.btnSecondary} ${styles.btnSmall}`}
+                      aria-label={`Putar pratinjau ${r.title}`}
+                    >
+                      <IconPlay size={12} />
+                      <span>{isPlaying ? "Stop" : "Putar"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => pilihMusikYouTube(r)}
+                      className={`${isSelected ? styles.ytBtnSelected : styles.btnPrimary} ${styles.btnSmall}`}
+                    >
+                      {isSelected ? <IconCheck size={12} /> : null}
+                      <span>{isSelected ? "Dipakai" : "Pakai"}</span>
+                    </button>
+                  </div>
+                  {isPlaying ? (
+                    <MusicPlayer
+                      key={r.videoId}
+                      src={r.url}
+                      startTime={isSelected ? editing.musik_start : undefined}
+                      endTime={isSelected ? editing.musik_end : undefined}
+                    />
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         ) : null}
       </div>
@@ -432,20 +696,21 @@ export function SectionMusik({
               ) : null}
             </h3>
             <div className={styles.actionRow}>
-              {!youtubeId && (editing.musik_start || editing.musik_end) ? (
+              {editing.musik_start || editing.musik_end ? (
                 <button
                   type="button"
                   onClick={testTrimmedPlay}
                   className={`${styles.btnPrimary} ${styles.btnSmall}`}
                 >
                   <IconPlay />
-                  <span>Uji Potongan</span>
+                  <span>{testingLoop ? "Ulangi Potongan" : "Uji Potongan"}</span>
                 </button>
               ) : null}
               <button
                 type="button"
                 onClick={() => {
                   setTestingLoop(false);
+                  setPlayingVideoId(null);
                   setAudioFeedback({ url: "", error: null, duration: null });
                   onUpdate({
                     musik_url: "",
@@ -464,14 +729,16 @@ export function SectionMusik({
           </div>
 
           {youtubeId ? (
-            <iframe
-              key={audioUrl}
-              title="Pratinjau musik YouTube"
-              src={`https://www.youtube-nocookie.com/embed/${youtubeId}${editing.musik_start ? `?start=${Math.floor(parseSec(editing.musik_start))}` : ""}`}
-              className={styles.audioPlayer}
-              style={{ width: "100%", height: 180, border: 0, borderRadius: 12 }}
-              allow="autoplay; encrypted-media"
-              referrerPolicy="strict-origin-when-cross-origin"
+            <div
+              ref={ytPreviewHostRef}
+              aria-label="Pratinjau musik YouTube"
+              style={{
+                width: "100%",
+                height: 200,
+                borderRadius: 12,
+                overflow: "hidden",
+                background: "#131b2e",
+              }}
             />
           ) : (
             <audio
@@ -500,9 +767,7 @@ export function SectionMusik({
               <strong style={{ color: "#131b2e" }}>{editing.musik_judul || "(belum diisi)"}</strong>
             </span>
             <span>
-              {youtubeId
-                ? "Musik dari YouTube. Isi menit mulai/selesai manual di bawah untuk memotong reff."
-                : "Geser pemutar di atas lalu klik Ambil Waktu di bawah untuk memotong reff."}
+              Geser pemutar di atas lalu klik Ambil Waktu di bawah untuk memotong reff.
             </span>
           </div>
         </div>
@@ -533,7 +798,7 @@ export function SectionMusik({
                 placeholder="00:30"
                 className={`${styles.input} ${styles.inputMono}`}
               />
-              {audioUrl && !youtubeId ? (
+              {audioUrl ? (
                 <button
                   type="button"
                   onClick={() => setTimeFromCurrent("musik_start")}
@@ -559,7 +824,7 @@ export function SectionMusik({
                 placeholder="02:15"
                 className={`${styles.input} ${styles.inputMono}`}
               />
-              {audioUrl && !youtubeId ? (
+              {audioUrl ? (
                 <button
                   type="button"
                   onClick={() => setTimeFromCurrent("musik_end")}

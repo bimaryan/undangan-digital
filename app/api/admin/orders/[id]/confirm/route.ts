@@ -35,6 +35,7 @@ export async function POST(
 
     revalidatePath("/admin");
     revalidatePath("/admin/pesanan");
+    revalidatePath("/admin/keuangan");
     revalidatePath(`/u/${result.undangan.slug}`);
 
     const safeOrder = { ...result.order };

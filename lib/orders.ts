@@ -2,6 +2,7 @@ import { randomBytes } from "crypto";
 import pool from "./db";
 import { getCategoryById, getThemeById, DEFAULT_THEME_ID } from "@/themes";
 import type { CategoryId } from "@/themes/types";
+import { getCustomThemeBySlug } from "./customThemes";
 import { isValidHostToken, normalizeHostToken } from "./session";
 
 export type OrderStatus = "pending" | "confirmed" | "cancelled";
@@ -130,14 +131,27 @@ export async function createOrder(input: {
 }): Promise<OrderRecord> {
   await assertDbSchema();
 
-  const resolvedTheme =
-    getThemeById(input.tema_id) ||
-    getThemeById(slugifyText(input.nama_tema || "")) ||
-    getThemeById(DEFAULT_THEME_ID)!;
+  const builtInTheme =
+    getThemeById(input.tema_id) || getThemeById(slugifyText(input.nama_tema || ""));
+  const customTheme = builtInTheme
+    ? null
+    : (await getCustomThemeBySlug(input.tema_id).catch(() => null)) ||
+      (await getCustomThemeBySlug(slugifyText(input.nama_tema || "")).catch(() => null));
+  const fallbackTheme = getThemeById(DEFAULT_THEME_ID)!;
 
-  const kategori: CategoryId = resolvedTheme.category;
-  const temaId = resolvedTheme.id;
-  const namaTema = input.nama_tema?.trim() || resolvedTheme.name;
+  const kategori: CategoryId = builtInTheme
+    ? builtInTheme.category
+    : customTheme
+      ? customTheme.category
+      : fallbackTheme.category;
+  const temaId = builtInTheme
+    ? builtInTheme.id
+    : customTheme
+      ? customTheme.slug
+      : fallbackTheme.id;
+  const namaTema =
+    input.nama_tema?.trim() ||
+    (builtInTheme ? builtInTheme.name : customTheme ? customTheme.name : fallbackTheme.name);
   const cleanDate =
     input.tanggal_acara && /^\d{4}-\d{2}-\d{2}$/.test(input.tanggal_acara.trim())
       ? input.tanggal_acara.trim()

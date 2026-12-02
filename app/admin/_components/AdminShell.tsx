@@ -8,10 +8,12 @@ import {
   IconChevronDown,
   IconCollapse,
   IconEdit,
+  IconFinance,
   IconInvitations,
   IconLogout,
   IconMenu,
   IconMessageSquare,
+  IconPalette,
   IconSparkles,
   IconUsers,
 } from "@/components/icons";
@@ -139,6 +141,18 @@ export function AdminSidebar({
       active: isActive("/admin/riwayat-pesanan"),
       icon: <IconMessageSquare size={15} />,
       badge: totalOrders || undefined,
+    },
+    {
+      label: "Laporan Keuangan",
+      href: "/admin/keuangan",
+      active: isActive("/admin/keuangan"),
+      icon: <IconFinance size={15} />,
+    },
+    {
+      label: "Studio Tema",
+      href: "/admin/tema",
+      active: isActive("/admin/tema"),
+      icon: <IconPalette size={15} />,
     },
     {
       label: "Editor Undangan",
@@ -373,13 +387,17 @@ export default function AdminShell({
         <header className={s.pageHeader}>
           <div className={s.pageHeaderMain}>
             {eyebrow ? <p className={s.eyebrow}>{eyebrow}</p> : null}
-            <h1 className={s.title}>{title}</h1>
+            <div className={s.titleRow}>
+              <h1 className={s.title}>{title}</h1>
+              {status ? <div className={s.statusWrap}>{status}</div> : null}
+            </div>
             {subtitle ? <div className={s.subtitle}>{subtitle}</div> : null}
           </div>
-          <div className={s.pageHeaderSide}>
-            {status ? <div className={s.statusWrap}>{status}</div> : null}
-            {actions ? <div className={s.actions}>{actions}</div> : null}
-          </div>
+          {actions ? (
+            <div className={s.pageHeaderSide}>
+              <div className={s.actions}>{actions}</div>
+            </div>
+          ) : null}
         </header>
         {children}
       </main>
