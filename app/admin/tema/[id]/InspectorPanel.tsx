@@ -984,6 +984,25 @@ export function InspectorPanel({
         </div>
       ) : null}
 
+      {element.type === "asset" ? (
+        <div className={styles.insSection}>
+          <span className={styles.insLabel}>Aset Elemen Kustom</span>
+          <div className={styles.insField}>
+            <label className={styles.insFieldLabel}>URL Aset</label>
+            <input
+              type="text"
+              value={element.imageUrl || ""}
+              onChange={(e) => onUpdateElement({ imageUrl: e.target.value })}
+              placeholder="/api/theme-media/... atau URL gambar"
+              className={styles.insInput}
+            />
+          </div>
+          <p className={styles.drawerHint}>
+            Aset diunggah lewat tab Elemen dan bisa dipakai di tema mana pun.
+          </p>
+        </div>
+      ) : null}
+
       {/* Ornament Props (All 18 variants) */}
       {element.type === "ornament" ? (
         <div className={styles.insSection}>

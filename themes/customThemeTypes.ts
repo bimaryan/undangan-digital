@@ -8,6 +8,7 @@ export type CanvasElementType =
   | "shape"
   | "photo"
   | "ornament"
+  | "asset"
   | "countdown"
   | "button"
   | "rekening"

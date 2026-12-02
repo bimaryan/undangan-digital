@@ -6,7 +6,22 @@ import { listThemeMedia, saveThemeMedia } from "@/lib/customThemes";
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
 
+function isSafeSvg(buf: Buffer): boolean {
+  const text = buf.toString("utf8").toLowerCase();
+  if (!text.includes("<svg") || text.length > 1024 * 1024) return false;
+  if (/<script|<\/?iframe|<\/?foreignobject|<\/?object|<\/?embed|<link|@import/.test(text)) {
+    return false;
+  }
+  if (/\son[a-z]+\s*=/.test(text) || /javascript\s*:/.test(text)) return false;
+  if (/(?:xlink:)?href\s*=\s*["'](?:https?:)?\/\//.test(text)) return false;
+  return true;
+}
+
 function detectImageMime(buf: Buffer): string | null {
+  const head = buf.subarray(0, 512).toString("utf8").trimStart().toLowerCase();
+  if (head.startsWith("<svg") || head.startsWith("<?xml")) {
+    return isSafeSvg(buf) ? "image/svg+xml" : null;
+  }
   if (buf.length < 12) return null;
   // JPEG
   if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
@@ -97,7 +112,7 @@ export async function POST(req: NextRequest) {
     const mime = detectImageMime(buffer);
     if (!mime) {
       return NextResponse.json(
-        { error: "Format gambar tidak didukung. Gunakan JPG, PNG, WebP, GIF, AVIF, atau BMP." },
+        { error: "Format gambar tidak didukung. Gunakan JPG, PNG, WebP, GIF, AVIF, BMP, atau SVG." },
         { status: 400 }
       );
     }

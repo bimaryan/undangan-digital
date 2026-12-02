@@ -351,6 +351,37 @@ export function CustomElementVisual({
     );
   }
 
+  if (element.type === "asset") {
+    const src = element.imageUrl ? normalizeImageUrl(element.imageUrl).src : "";
+    return (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          pointerEvents: "none",
+        }}
+      >
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={src}
+            alt={element.name}
+            draggable={false}
+            style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+          />
+        ) : (
+          <div style={{ fontSize: 11, fontWeight: 600, color: "#9ca3af", textAlign: "center" }}>
+            <div style={{ fontSize: 22 }}>✦</div>
+            Aset Elemen
+          </div>
+        )}
+      </div>
+    );
+  }
+
   // 4. ORNAMENT (18 VARIANTS)
   if (element.type === "ornament") {
     return (
