@@ -19,10 +19,21 @@ export type SharedGalleryTokens = {
   badgeBg?: string;
   badgeInk?: string;
   frameBg?: string;
+  frameInk?: string;
   headingFont: string;
   scriptFont: string;
   sharpCorners?: boolean;
 };
+
+function isLightHexColor(color: string): boolean {
+  const clean = color.trim().replace(/^#/, "");
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.65;
+}
 
 type SharedGalleryProps = {
   spec: CategoryGridSpec;
@@ -454,6 +465,13 @@ export function SharedGallery({
   // 6. POLAROID COLLAGE (4 atau 6 foto — Ulang Tahun)
   if (spec.galleryVariant === "polaroid") {
     const tilts = [-1.6, 1.4, 1.2, -1.5, -1.1, 1.5];
+    const polaroidCaptionColor =
+      tokens.frameInk ??
+      (tokens.frameBg
+        ? tokens.ink
+        : isLightHexColor(tokens.ink)
+          ? "#2F261D"
+          : tokens.ink);
     return (
       <div style={{ marginTop: 28 }}>
         {headingEl}
@@ -522,7 +540,7 @@ export function SharedGallery({
                   fontStyle: "italic",
                   fontSize: 12.5,
                   fontWeight: 600,
-                  color: "#2b2f5e",
+                  color: polaroidCaptionColor,
                   textAlign: "center",
                   whiteSpace: "nowrap",
                   overflow: "hidden",

@@ -214,7 +214,11 @@ const SAMPLE_COPY: Record<
     timeLabel: string;
     placeShort: string;
     location: string;
+    greeting: string;
     opening: string;
+    rundown: Array<{ k: string; d: string }>;
+    entertainment: string;
+    footerText: string;
   }
 > = {
   pernikahan: {
@@ -226,8 +230,15 @@ const SAMPLE_COPY: Record<
     timeLabel: "Pkl. 09.00 WIB s/d Selesai",
     placeShort: "Cirebon, Desember 2026",
     location: "Ballroom Hotel Grage, Jl. R.A. Kartini No. 77, Cirebon",
+    greeting: "Assalamu'alaikum Wr. Wb.",
     opening:
       "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami yang insya Allah dilaksanakan pada :",
+    rundown: [
+      { k: "08.00 · Akad Nikah", d: "Prosesi ijab kabul bersama keluarga inti." },
+      { k: "11.00 · Resepsi", d: "Ramah tamah & pemberian ucapan selamat." },
+    ],
+    entertainment: "Chamber Orchestra & Live Acoustic",
+    footerText: "Merupakan kehormatan & kebahagiaan bagi kami atas kehadiran dan doa restu Anda.",
   },
   khitanan: {
     eyebrow: "WALIMATUL KHITAN",
@@ -238,8 +249,15 @@ const SAMPLE_COPY: Record<
     timeLabel: "Pkl. 08.00 WIB s/d Selesai",
     placeShort: "Indramayu, November 2026",
     location: "Kediaman Bpk. Hendra Pratama, Jl. Sudirman No. 12, Indramayu",
+    greeting: "Assalamu'alaikum Wr. Wb.",
     opening:
       "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan syukuran khitanan putra kami yang insya Allah dilaksanakan pada :",
+    rundown: [
+      { k: "08.00 · Pembukaan & Doa", d: "Penyambutan tamu & pembacaan doa syukur." },
+      { k: "09.30 · Acara Inti", d: "Prosesi walimatul khitan & ramah tamah keluarga." },
+    ],
+    entertainment: "Hadroh & Hiburan Keluarga",
+    footerText: "Terima kasih atas kehadiran dan doa restu Bapak/Ibu/Saudara/i.",
   },
   aqiqah: {
     eyebrow: "TASYAKURAN AQIQAH",
@@ -250,8 +268,15 @@ const SAMPLE_COPY: Record<
     timeLabel: "Pkl. 09.00 WIB s/d Selesai",
     placeShort: "Indramayu, Desember 2026",
     location: "Kediaman Bpk. Dimas & Ibu Aulia, Perum Bumi Asri Blok C4",
+    greeting: "Assalamu'alaikum Wr. Wb.",
     opening:
       "Alhamdulillah telah lahir putri kami tercinta. Kami bermaksud menyelenggarakan tasyakuran aqiqah yang insya Allah dilaksanakan pada :",
+    rundown: [
+      { k: "09.00 · Pembukaan & Doa", d: "Pembacaan doa syukur & shalawat bersama." },
+      { k: "10.00 · Cukur Rambut", d: "Prosesi pemotongan rambut bersama sesepuh." },
+    ],
+    entertainment: "Marhaban & Pembacaan Maulid",
+    footerText: "Terima kasih atas doa terbaik untuk buah hati kami.",
   },
   ulangtahun: {
     eyebrow: "BIRTHDAY CELEBRATION",
@@ -262,8 +287,15 @@ const SAMPLE_COPY: Record<
     timeLabel: "Pkl. 16.00 – 20.00 WIB",
     placeShort: "Bandung, Desember 2026",
     location: "Garden Pavilion Café, Jl. Ciumbuleuit No. 45, Bandung",
+    greeting: "Halo Sahabat & Keluarga!",
     opening:
       "Dengan penuh sukacita, kami mengundang kehadiran teman-teman dan keluarga untuk merayakan momen spesial bersama pada :",
+    rundown: [
+      { k: "16.00 · Open Gate & Photo Booth", d: "Registrasi tamu & foto bersama di photobooth." },
+      { k: "17.00 · Sambutan & Tiup Lilin", d: "Pemotongan kue ulang tahun & harapan bersama." },
+    ],
+    entertainment: "Live Acoustic & Photo Booth",
+    footerText: "Sampai jumpa dan mari rayakan momen spesial ini bersama!",
   },
   syukuran: {
     eyebrow: "UNDANGAN SYUKURAN",
@@ -274,8 +306,15 @@ const SAMPLE_COPY: Record<
     timeLabel: "Pkl. 10.00 WIB s/d Selesai",
     placeShort: "Indramayu, Desember 2026",
     location: "Kediaman Baru Jl. Merdeka No. 28, Karangampel, Indramayu",
+    greeting: "Assalamu'alaikum Wr. Wb.",
     opening:
       "Sebagai wujud rasa syukur ke hadirat Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara tasyakuran yang dilaksanakan pada :",
+    rundown: [
+      { k: "10.00 · Pembukaan & Doa", d: "Doa bersama & ungkapan rasa syukur." },
+      { k: "11.30 · Ramah Tamah", d: "Santap siang bersama tamu undangan." },
+    ],
+    entertainment: "Hadroh & Pengajian",
+    footerText: "Atas kehadiran dan doa Bapak/Ibu/Saudara/i kami ucapkan terima kasih.",
   },
   reuni: {
     eyebrow: "REUNI AKBAR",
@@ -286,8 +325,15 @@ const SAMPLE_COPY: Record<
     timeLabel: "Pkl. 09.00 – 15.00 WIB",
     placeShort: "Indramayu, Januari 2027",
     location: "Aula Utama SMAN 1 Indramayu, Jl. Soekarno Hatta",
+    greeting: "Salam Hangat & Nostalgia",
     opening:
       "Mari merajut kembali kenangan indah dan mempererat silaturahmi lintas kelas dalam acara Reuni Akbar yang diselenggarakan pada :",
+    rundown: [
+      { k: "09.00 · Registrasi & Coffee Break", d: "Pengambilan name tag & temu kangen." },
+      { k: "11.00 · Nostalgia & Doorprize", d: "Video kenangan, foto angkatan, dan hiburan." },
+    ],
+    entertainment: "Live Band & Doorprize",
+    footerText: "Mari pererat kembali tali silaturahmi dan kenangan indah kita.",
   },
 };
 
@@ -970,7 +1016,7 @@ function CatalogThemeFullPreview({
           <div>
             <p style={{ margin: 0, fontSize: 14, color: profile.muted }}>{sample.placeShort}</p>
             <p style={{ margin: "8px 0 0", fontSize: 20, fontWeight: 700 }}>
-              Assalamu&apos;alaikum Wr. Wb.
+              {sample.greeting}
             </p>
             <p style={{ margin: "8px 0 16px", fontSize: 16, lineHeight: 1.55 }}>{sample.opening}</p>
 
@@ -1099,10 +1145,7 @@ function CatalogThemeFullPreview({
                       { k: "2022 · Pertemuan", d: "Awal kisah penuh kesan yang tak terlupakan." },
                       { k: "2025 · Lamaran", d: "Mengikat janji suci bersama keluarga besar." },
                     ]
-                  : [
-                      { k: "08.00 · Pembukaan", d: "Penyambutan tamu & pembacaan doa." },
-                      { k: "09.30 · Acara Inti", d: "Rangkaian prosesi utama & foto bersama." },
-                    ]
+                  : sample.rundown
                 ).map((item) => (
                   <div key={item.k} style={{ position: "relative" }}>
                     <span
@@ -1167,7 +1210,7 @@ function CatalogThemeFullPreview({
             <div>
               <div style={{ fontSize: 14, color: profile.muted }}>Hiburan :</div>
               <div style={{ fontSize: 22, fontStyle: "italic", color: profile.accent, marginTop: 4 }}>
-                ” Live Acoustic &amp; Hadroh “
+                ” {sample.entertainment} “
               </div>
             </div>
           ) : null}
@@ -1305,7 +1348,7 @@ function CatalogThemeFullPreview({
           ) : null}
 
           <footer style={{ paddingTop: 12, fontSize: 14, color: profile.muted }}>
-            Terima kasih atas kehadiran dan doa restu Bapak/Ibu/Saudara/i.
+            {sample.footerText}
           </footer>
         </div>
       ) : null}

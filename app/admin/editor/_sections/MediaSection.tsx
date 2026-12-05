@@ -17,10 +17,12 @@ export default function MediaSection() {
     localPreviews,
     galleryPreviews,
     uploading,
+    deletingMediaId,
     uploadedImages,
     updateEditing,
     uploadImageFile,
     uploadGalleryImage,
+    deleteUploadedImage,
   } = useEditor();
 
   if (!editing) return null;
@@ -109,6 +111,8 @@ export default function MediaSection() {
             disabled={uploading !== null}
             uploadLabel="Unggah Foto Cover"
             uploadedImages={uploadedImages}
+            deletingMediaId={deletingMediaId}
+            onDeleteSavedImage={(item) => void deleteUploadedImage(item)}
             onChangeUrl={(nextUrl) => updateEditing({ foto_cover: nextUrl })}
             onSelectFile={(file) => void uploadImageFile(file, "foto_cover")}
           />
@@ -124,6 +128,8 @@ export default function MediaSection() {
             disabled={uploading !== null}
             uploadLabel="Unggah Foto Pria"
             uploadedImages={uploadedImages}
+            deletingMediaId={deletingMediaId}
+            onDeleteSavedImage={(item) => void deleteUploadedImage(item)}
             onChangeUrl={(nextUrl) => updateEditing({ foto_mempelai_pria: nextUrl })}
             onSelectFile={(file) => void uploadImageFile(file, "foto_mempelai_pria")}
           />
@@ -139,6 +145,8 @@ export default function MediaSection() {
             disabled={uploading !== null}
             uploadLabel="Unggah Foto Wanita"
             uploadedImages={uploadedImages}
+            deletingMediaId={deletingMediaId}
+            onDeleteSavedImage={(item) => void deleteUploadedImage(item)}
             onChangeUrl={(nextUrl) => updateEditing({ foto_mempelai_wanita: nextUrl })}
             onSelectFile={(file) => void uploadImageFile(file, "foto_mempelai_wanita")}
           />
@@ -160,6 +168,8 @@ export default function MediaSection() {
             disabled={uploading !== null}
             uploadLabel="Unggah Foto Cover"
             uploadedImages={uploadedImages}
+            deletingMediaId={deletingMediaId}
+            onDeleteSavedImage={(item) => void deleteUploadedImage(item)}
             onChangeUrl={(nextUrl) => updateEditing({ foto_cover: nextUrl })}
             onSelectFile={(file) => void uploadImageFile(file, "foto_cover")}
           />
@@ -179,6 +189,8 @@ export default function MediaSection() {
             disabled={uploading !== null}
             uploadLabel="Unggah Foto Acara"
             uploadedImages={uploadedImages}
+            deletingMediaId={deletingMediaId}
+            onDeleteSavedImage={(item) => void deleteUploadedImage(item)}
             onChangeUrl={(nextUrl) => updateEditing({ foto_acara: nextUrl })}
             onSelectFile={(file) => void uploadImageFile(file, "foto_acara")}
           />
@@ -242,6 +254,8 @@ export default function MediaSection() {
                   disabled={uploading !== null}
                   uploadLabel={`Unggah Foto ${slot.index + 1}`}
                   uploadedImages={uploadedImages}
+                  deletingMediaId={deletingMediaId}
+                  onDeleteSavedImage={(mediaItem) => void deleteUploadedImage(mediaItem)}
                   onChangeUrl={(nextUrl) => updateGallerySlot(slot.index, { url: nextUrl })}
                   onSelectFile={(file) => void uploadGalleryImage(file, slot.index)}
                   caption={item.caption}

@@ -1512,3 +1512,665 @@
 .theme-verdant-minimalist .vm-replay-btn:hover {
   background: rgba(38, 74, 65, 0.96);
 }
+
+/* =====================================================================
+   BESPOKE VERDANT MINIMALIST HERBARIUM GALLERY (8 FOTO)
+   ===================================================================== */
+.theme-verdant-minimalist .vm-gallery {
+  margin-top: 10px;
+}
+
+.theme-verdant-minimalist .vm-gal-index-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--vm-muted);
+}
+
+.theme-verdant-minimalist .vm-gal-index-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--vm-gold);
+}
+
+.theme-verdant-minimalist .vm-gal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.theme-verdant-minimalist .vm-gal-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-verdant-minimalist .vm-gal-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px;
+  color: var(--vm-emerald);
+  background:
+    radial-gradient(circle at 50% 24%, rgba(255, 253, 248, 0.72), transparent 65%),
+    linear-gradient(155deg, #ecf2ee 0%, #d8e5df 100%);
+  text-align: center;
+}
+
+.theme-verdant-minimalist .vm-gal-placeholder-num {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--vm-tosca);
+}
+
+.theme-verdant-minimalist .vm-gal-placeholder-label {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--vm-emerald);
+  line-height: 1.2;
+}
+
+.theme-verdant-minimalist .vm-gal-placeholder.is-compact .vm-gal-placeholder-num {
+  font-size: 8.5px;
+}
+
+.theme-verdant-minimalist .vm-gal-placeholder.is-compact .vm-gal-placeholder-label {
+  font-size: 12px;
+}
+
+/* --- 01: EDITORIAL HERBARIUM SPLIT PLATE --- */
+.theme-verdant-minimalist .vm-gal-plate01 {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 0;
+  width: 100%;
+  padding: 8px;
+  border-radius: 14px;
+  background: #fdfbf6;
+  border: 1px solid rgba(38, 74, 65, 0.18);
+  box-shadow: 0 10px 26px rgba(27, 56, 49, 0.08);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.32s ease, box-shadow 0.32s ease;
+}
+
+.theme-verdant-minimalist .vm-gal-plate01.is-clickable {
+  cursor: pointer;
+}
+
+.theme-verdant-minimalist .vm-gal-plate01.is-clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(27, 56, 49, 0.13);
+}
+
+.theme-verdant-minimalist .vm-gal-plate01.is-clickable:hover .vm-gal-img {
+  transform: scale(1.045);
+}
+
+.theme-verdant-minimalist .vm-gal-plate01-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.4;
+  border-radius: 120px 120px 8px 8px;
+  overflow: hidden;
+  border: 1px solid rgba(38, 74, 65, 0.2);
+  background: var(--vm-sage-soft);
+}
+
+.theme-verdant-minimalist .vm-gal-plate01-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px 10px 12px 14px;
+  border-left: 1px solid rgba(38, 74, 65, 0.12);
+  margin-left: 8px;
+  gap: 8px;
+}
+
+.theme-verdant-minimalist .vm-gal-plate-code {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--vm-gold);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 155, 103, 0.45);
+}
+
+.theme-verdant-minimalist .vm-gal-twig {
+  display: block;
+}
+
+.theme-verdant-minimalist .vm-gal-plate01-caption {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--vm-emerald);
+}
+
+.theme-verdant-minimalist .vm-gal-plate01-meta {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: var(--vm-muted);
+}
+
+/* --- 02, 03 & 04: 3-COLUMN GLASSHOUSE HERBARIUM STRIP --- */
+.theme-verdant-minimalist .vm-gal-strip {
+  display: grid;
+  gap: 9px;
+}
+
+.theme-verdant-minimalist .vm-gal-strip.count-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.theme-verdant-minimalist .vm-gal-strip.count-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.theme-verdant-minimalist .vm-gal-strip.count-1 {
+  grid-template-columns: minmax(0, 200px);
+  justify-content: center;
+}
+
+.theme-verdant-minimalist .vm-gal-specimen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 6px 6px 8px;
+  border-radius: 10px;
+  background: #fdfbf6;
+  border: 1px solid rgba(38, 74, 65, 0.16);
+  box-shadow: 0 6px 16px rgba(27, 56, 49, 0.06);
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: default;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.theme-verdant-minimalist .vm-gal-specimen.is-clickable {
+  cursor: pointer;
+}
+
+.theme-verdant-minimalist .vm-gal-specimen.is-clickable:hover {
+  transform: translateY(-2px);
+  border-color: rgba(184, 155, 103, 0.65);
+}
+
+.theme-verdant-minimalist .vm-gal-specimen.is-clickable:hover .vm-gal-img {
+  transform: scale(1.06);
+}
+
+.theme-verdant-minimalist .vm-gal-specimen-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--vm-muted);
+  margin-bottom: 5px;
+  padding: 0 2px;
+}
+
+.theme-verdant-minimalist .vm-gal-specimen-leaf {
+  color: var(--vm-sage);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.theme-verdant-minimalist .vm-gal-specimen-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--vm-sage-soft);
+  border: 1px solid rgba(38, 74, 65, 0.15);
+}
+
+.theme-verdant-minimalist .vm-gal-specimen-photo.is-dome-left {
+  border-radius: 40px 4px 4px 4px;
+}
+
+.theme-verdant-minimalist .vm-gal-specimen-photo.is-dome-mid {
+  border-radius: 44px 44px 4px 4px;
+}
+
+.theme-verdant-minimalist .vm-gal-specimen-photo.is-dome-right {
+  border-radius: 4px 40px 4px 4px;
+}
+
+.theme-verdant-minimalist .vm-gal-specimen-cap {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--vm-emerald);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- 05 & 06: ORGANIC LEAF-DROP ASYMMETRIC PAIR --- */
+.theme-verdant-minimalist .vm-gal-leaf-pair {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+}
+
+.theme-verdant-minimalist .vm-gal-leaf-pair.count-2 {
+  grid-template-columns: 1.12fr 0.88fr;
+}
+
+.theme-verdant-minimalist .vm-gal-leaf-pair.count-1 {
+  grid-template-columns: minmax(0, 260px);
+  justify-content: center;
+}
+
+.theme-verdant-minimalist .vm-gal-leaf-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.32s ease;
+}
+
+.theme-verdant-minimalist .vm-gal-leaf-card.is-clickable {
+  cursor: pointer;
+}
+
+.theme-verdant-minimalist .vm-gal-leaf-card.is-clickable:hover {
+  transform: translateY(-2px);
+}
+
+.theme-verdant-minimalist .vm-gal-leaf-card.is-clickable:hover .vm-gal-img {
+  transform: scale(1.05);
+}
+
+.theme-verdant-minimalist .vm-gal-leaf-photo {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--vm-sage-soft);
+  border: 1.5px solid rgba(38, 74, 65, 0.24);
+  box-shadow: 0 10px 22px rgba(27, 56, 49, 0.12);
+}
+
+.theme-verdant-minimalist .vm-gal-leaf-photo.is-left {
+  aspect-ratio: 4 / 3.8;
+  border-radius: 44px 6px 44px 6px;
+}
+
+.theme-verdant-minimalist .vm-gal-leaf-offset-wrap {
+  position: relative;
+  width: 100%;
+  padding: 0 6px 6px 0;
+}
+
+.theme-verdant-minimalist .vm-gal-leaf-offset-wrap::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  right: 0;
+  bottom: 0;
+  border-radius: 6px 42px 6px 42px;
+  border: 1.25px solid var(--vm-gold);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.theme-verdant-minimalist .vm-gal-leaf-photo.is-right {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 3 / 3.8;
+  border-radius: 6px 42px 6px 42px;
+}
+
+.theme-verdant-minimalist .vm-gal-leaf-tag {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 20px);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(27, 56, 49, 0.78);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(215, 192, 147, 0.45);
+  color: #faf7f0;
+  font-size: 10.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-verdant-minimalist .vm-gal-leaf-subcap {
+  margin-top: 6px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 13.5px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--vm-emerald);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-verdant-minimalist .vm-gal-leaf-subcap em {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--vm-gold);
+}
+
+/* --- 07: ARCHITECTURAL GLASSHOUSE SEMICIRCLE ARCH --- */
+.theme-verdant-minimalist .vm-gal-greenhouse {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.32s ease;
+}
+
+.theme-verdant-minimalist .vm-gal-greenhouse.is-clickable {
+  cursor: pointer;
+}
+
+.theme-verdant-minimalist .vm-gal-greenhouse.is-clickable:hover {
+  transform: translateY(-2px);
+}
+
+.theme-verdant-minimalist .vm-gal-greenhouse.is-clickable:hover .vm-gal-img {
+  transform: scale(1.04);
+}
+
+.theme-verdant-minimalist .vm-gal-greenhouse-outer {
+  width: 100%;
+  padding: 7px;
+  border-radius: 170px 170px 12px 12px;
+  background: #fdfbf6;
+  border: 1px solid rgba(184, 155, 103, 0.55);
+  box-shadow: 0 10px 24px rgba(27, 56, 49, 0.1);
+}
+
+.theme-verdant-minimalist .vm-gal-greenhouse-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9.8;
+  border-radius: 164px 164px 7px 7px;
+  overflow: hidden;
+  border: 1px solid rgba(38, 74, 65, 0.22);
+  background: var(--vm-sage-soft);
+}
+
+.theme-verdant-minimalist .vm-gal-greenhouse-foot {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.theme-verdant-minimalist .vm-gal-code-pill {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--vm-emerald);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(134, 163, 145, 0.22);
+  border: 1px solid rgba(38, 74, 65, 0.18);
+}
+
+.theme-verdant-minimalist .vm-gal-greenhouse-cap {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--vm-emerald);
+}
+
+/* --- 08: MINIMALIST MUSEUM LINEN PRINT FINALE --- */
+.theme-verdant-minimalist .vm-gal-linen-finale {
+  display: block;
+  width: 100%;
+  padding: 12px 12px 11px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fdfbf6 0%, #f3eee2 100%);
+  border: 1px solid rgba(38, 74, 65, 0.22);
+  box-shadow: 0 10px 24px rgba(27, 56, 49, 0.1);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: default;
+  transition: transform 0.32s ease, box-shadow 0.32s ease;
+}
+
+.theme-verdant-minimalist .vm-gal-linen-finale.is-clickable {
+  cursor: pointer;
+}
+
+.theme-verdant-minimalist .vm-gal-linen-finale.is-clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(27, 56, 49, 0.15);
+}
+
+.theme-verdant-minimalist .vm-gal-linen-finale.is-clickable:hover .vm-gal-img {
+  transform: scale(1.04);
+}
+
+.theme-verdant-minimalist .vm-gal-linen-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(38, 74, 65, 0.16);
+  background: var(--vm-sage-soft);
+}
+
+.theme-verdant-minimalist .vm-gal-linen-bar {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(38, 74, 65, 0.14);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.theme-verdant-minimalist .vm-gal-linen-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.theme-verdant-minimalist .vm-gal-linen-kicker {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--vm-gold);
+}
+
+.theme-verdant-minimalist .vm-gal-linen-cap {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--vm-emerald);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-verdant-minimalist .vm-gal-linen-sign {
+  flex-shrink: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--vm-muted);
+}
+
+/* --- VERDANT MINIMALIST LIGHTBOX --- */
+.theme-verdant-minimalist .vm-gal-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(17, 36, 31, 0.88);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.theme-verdant-minimalist .vm-gal-lightbox-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  border-radius: 14px;
+  padding: 14px;
+  background: #faf7f0;
+  border: 1px solid rgba(184, 155, 103, 0.65);
+  box-shadow: 0 24px 56px rgba(8, 19, 16, 0.6);
+  text-align: left;
+}
+
+.theme-verdant-minimalist .vm-gal-lightbox-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #faf7f0;
+  background: var(--vm-emerald);
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(10, 24, 19, 0.45);
+}
+
+.theme-verdant-minimalist .vm-gal-lightbox-stage {
+  border-radius: 8px;
+  overflow: hidden;
+  background: #142b25;
+  border: 1px solid rgba(38, 74, 65, 0.28);
+  max-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-verdant-minimalist .vm-gal-lightbox-img {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  display: block;
+}
+
+.theme-verdant-minimalist .vm-gal-lightbox-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.theme-verdant-minimalist .vm-gal-lightbox-num {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--vm-gold);
+}
+
+.theme-verdant-minimalist .vm-gal-lightbox-caption {
+  margin: 2px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--vm-emerald);
+}
+
+.theme-verdant-minimalist .vm-gal-lightbox-nav {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.theme-verdant-minimalist .vm-gal-lightbox-nav button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--vm-emerald);
+  background: #fdfbf6;
+  color: var(--vm-emerald);
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.theme-verdant-minimalist .vm-gal-lightbox-nav button:hover {
+  background: var(--vm-emerald);
+  color: #faf7f0;
+}
+
+.theme-verdant-minimalist.is-preview .vm-gal-plate01 {
+  grid-template-columns: 1.24fr 0.76fr;
+}
+
+.theme-verdant-minimalist.is-preview .vm-gal-plate01-caption {
+  font-size: 15.5px;
+}

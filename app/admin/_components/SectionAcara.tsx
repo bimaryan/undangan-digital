@@ -7,6 +7,7 @@ import {
   parseDresscodeColorsFromText,
   resolveDresscodeColors,
 } from "@/lib/dresscodeColors";
+import { getCategoryEditorMeta } from "@/lib/editorCategoryMeta";
 import type { AdminUndangan, TimelineItem } from "./types";
 import styles from "../admin.module.css";
 
@@ -21,13 +22,8 @@ const DEFAULT_LOVE_STORY: TimelineItem[] = [
   { time: "2026", title: "Hari Bahagia", desc: "Melangkah menuju lembaran baru." },
 ];
 
-const DEFAULT_RUNDOWN: TimelineItem[] = [
-  { time: "08.00", title: "Pembukaan & Doa", desc: "Penyambutan tamu & pembacaan doa." },
-  { time: "09.30", title: "Acara Inti", desc: "Prosesi utama bersama keluarga besar." },
-  { time: "11.30", title: "Ramah Tamah", desc: "Foto bersama & santap siang." },
-];
-
 export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
+  const catMeta = getCategoryEditorMeta(editing.kategori);
   const activeFeatures = new Set(editing.fitur || []);
   const hasFiturList = Array.isArray(editing.fitur) && editing.fitur.length > 0;
   const isOn = (id: string, defaultOn = true) => (hasFiturList ? activeFeatures.has(id) : defaultOn);
@@ -45,7 +41,7 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
       ? editing.timeline
       : showLoveStory
         ? DEFAULT_LOVE_STORY
-        : DEFAULT_RUNDOWN;
+        : catMeta.defaultRundown;
 
   const updateTimelineItem = (idx: number, patch: Partial<TimelineItem>) => {
     const next = timelineItems.map((item, i) => (i === idx ? { ...item, ...patch } : item));
@@ -141,7 +137,7 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
               type="text"
               value={editing.hari_acara || ""}
               onChange={(e) => onUpdate({ hari_acara: e.target.value })}
-              placeholder="Rabu malam Kamis"
+              placeholder={catMeta.hariPlaceholder}
               className={styles.input}
             />
           </div>
@@ -155,7 +151,7 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
               type="text"
               value={editing.tanggal_acara || ""}
               onChange={(e) => onUpdate({ tanggal_acara: e.target.value })}
-              placeholder="18 – 19 November 2026"
+              placeholder={catMeta.tanggalAcaraPlaceholder}
               className={styles.input}
             />
           </div>
@@ -169,7 +165,7 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
               type="text"
               value={editing.jam_acara || ""}
               onChange={(e) => onUpdate({ jam_acara: e.target.value })}
-              placeholder="Pkl. 08.00 Wib s/d Selesai"
+              placeholder={catMeta.jamAcaraPlaceholder}
               className={styles.input}
             />
           </div>
@@ -184,7 +180,7 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
                 type="text"
                 value={editing.hiburan || ""}
                 onChange={(e) => onUpdate({ hiburan: e.target.value })}
-                placeholder="Seni Reog Vikar Group / Live Acoustic"
+                placeholder={catMeta.hiburanPlaceholder}
                 className={styles.input}
               />
             </div>
@@ -199,7 +195,7 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
               type="text"
               value={editing.tempat_singkat || ""}
               onChange={(e) => onUpdate({ tempat_singkat: e.target.value })}
-              placeholder="Rambatan Kulon, November 2026"
+              placeholder={catMeta.tempatSingkatPlaceholder}
               className={styles.input}
             />
             <p className={styles.fieldHint}>
@@ -295,7 +291,7 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
               rows={3}
               value={editing.lokasi}
               onChange={(e) => onUpdate({ lokasi: e.target.value })}
-              placeholder="Desa Rambatan Kulon (Bangkir) Rt. 07 Rw. 01 blok Kangkung Kec. Lohbener Kab. Indramayu"
+              placeholder={catMeta.lokasiPlaceholder}
               className={styles.textarea}
             />
             <p className={styles.fieldHint}>
@@ -389,7 +385,9 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
                       type="text"
                       value={item.time}
                       onChange={(e) => updateTimelineItem(idx, { time: e.target.value })}
-                      placeholder={showLoveStory ? "2022" : "08.30 WIB"}
+                      placeholder={
+                        showLoveStory ? "2022" : `${catMeta.defaultRundown[0]?.time || "08.30"} WIB`
+                      }
                       className={styles.input}
                     />
                   </div>
@@ -399,7 +397,11 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
                       type="text"
                       value={item.title}
                       onChange={(e) => updateTimelineItem(idx, { title: e.target.value })}
-                      placeholder={showLoveStory ? "Awal Pertemuan" : "Pembukaan & Doa"}
+                      placeholder={
+                        showLoveStory
+                          ? "Awal Pertemuan"
+                          : catMeta.defaultRundown[0]?.title || "Pembukaan & Doa"
+                      }
                       className={styles.input}
                     />
                   </div>
@@ -501,7 +503,7 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
                         ...(isSyncedWithText ? { dresscode_colors: autoColors } : {}),
                       });
                     }}
-                    placeholder="Contoh: Biru, Tosca, Orange atau Nuansa Ivory & Navy"
+                    placeholder={`Contoh: ${catMeta.dresscodePlaceholder}`}
                     className={styles.input}
                   />
                   <p className={styles.fieldHint}>

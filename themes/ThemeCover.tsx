@@ -1,6 +1,9 @@
 import React, { type ComponentType } from "react";
 import type { ThemeManifest } from "./types";
 import BiruLavenderCover from "./registry/khitanan/biru-lavender/cover";
+import CelestialTideCover from "./registry/pernikahan/celestial-tide/cover";
+import ButtercupGardenCover from "./registry/pernikahan/buttercup-garden/cover";
+import VersaillesGoldCover from "./registry/pernikahan/versailles-gold/cover";
 import VelvetTulipCover from "./registry/pernikahan/velvet-tulip/cover";
 import KeratonHeritageCover from "./registry/pernikahan/keraton-heritage/cover";
 import VerdantMinimalistCover from "./registry/pernikahan/verdant-minimalist/cover";
@@ -19,6 +22,9 @@ import EditorialKlasikCover from "./registry/reuni/editorial-klasik/cover";
  */
 const THEME_COVERS: Record<string, ComponentType> = {
   "biru-lavender": BiruLavenderCover,
+  "celestial-tide": CelestialTideCover,
+  "buttercup-garden": ButtercupGardenCover,
+  "versailles-gold": VersaillesGoldCover,
   "velvet-tulip": VelvetTulipCover,
   "keraton-heritage": KeratonHeritageCover,
   "verdant-minimalist": VerdantMinimalistCover,

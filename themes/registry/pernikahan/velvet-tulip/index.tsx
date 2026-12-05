@@ -6,7 +6,7 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingTulipPetals } from "@/themes/shared/FallingTulipPetals";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import { SharedGallery } from "@/themes/shared/SharedGallery";
+import { VelvetTulipGallery } from "./VelvetTulipGallery";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
 import "./velvet-tulip.css";
 
@@ -848,24 +848,12 @@ export default function VelvetTulipTheme({
                               <h2 className="vt-sec-title">{gridSpec.galleryTitle}</h2>
                             </div>
 
-                            <SharedGallery
-                              spec={gridSpec}
+                            <VelvetTulipGallery
                               items={galleryItems}
+                              coupleDisplay={coupleDisplay}
+                              weddingYear={String(eventDate.getFullYear())}
+                              maxSlots={layoutId === "ringkas" ? Math.min(2, gridSpec.gallerySlotCount || 2) : 8}
                               previewMode={previewMode}
-                              tokens={{
-                                ink: "#4d3b3d",
-                                muted: "#766263",
-                                accent: "#844351",
-                                cardBg: "#fdfbf6",
-                                cardBorder: "rgba(194, 160, 100, 0.45)",
-                                photoBg: "linear-gradient(155deg, #f3e4e7 0%, #eadbd2 100%)",
-                                photoBorder: "rgba(194, 160, 100, 0.62)",
-                                badgeBg: "rgba(251, 248, 241, 0.92)",
-                                badgeInk: "#844351",
-                                frameBg: "#fdfbf6",
-                                headingFont: '"Cormorant Garamond", Georgia, serif',
-                                scriptFont: '"Pinyon Script", "Cormorant Garamond", cursive',
-                              }}
                             />
                           </section>
                         </>

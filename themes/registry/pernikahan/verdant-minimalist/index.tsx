@@ -6,7 +6,7 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingBotanicalLeaves } from "@/themes/shared/FallingBotanicalLeaves";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import { SharedGallery } from "@/themes/shared/SharedGallery";
+import { VerdantGallery } from "./VerdantGallery";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
 import "./verdant-minimalist.css";
 
@@ -886,20 +886,13 @@ export default function VerdantMinimalistTheme({
                               <h2 className="vm-sec-title">{gridSpec.galleryTitle}</h2>
                             </div>
 
-                            <SharedGallery
-                              spec={gridSpec}
+                            <VerdantGallery
                               items={galleryItems}
+                              coupleDisplay={coupleDisplay}
+                              monogram={`${firstInitial} · ${secondInitial}`}
+                              weddingYear={String(eventDate.getFullYear())}
+                              maxSlots={layoutId === "ringkas" ? Math.min(2, gridSpec.gallerySlotCount || 2) : 8}
                               previewMode={previewMode}
-                              tokens={{
-                                ink: "#24423a",
-                                muted: "#567067",
-                                accent: "#2d5a4f",
-                                cardBg: "#fdfbf6",
-                                cardBorder: "rgba(38, 74, 65, 0.14)",
-                                photoBg: "#e6eee9",
-                                headingFont: '"Cormorant Garamond", Georgia, serif',
-                                scriptFont: '"Cormorant Garamond", Georgia, serif',
-                              }}
                             />
                           </section>
                         </>

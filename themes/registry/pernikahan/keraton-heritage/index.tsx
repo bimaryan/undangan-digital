@@ -6,7 +6,7 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingKeratonGold } from "@/themes/shared/FallingKeratonGold";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import { SharedGallery } from "@/themes/shared/SharedGallery";
+import { KeratonGallery } from "./KeratonGallery";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
 import "./keraton-heritage.css";
 
@@ -791,24 +791,12 @@ export default function KeratonHeritageTheme({
                               <h2 className="kh-sec-title">{gridSpec.galleryTitle}</h2>
                             </div>
 
-                            <SharedGallery
-                              spec={gridSpec}
+                            <KeratonGallery
                               items={galleryItems}
+                              coupleDisplay={coupleDisplay}
+                              weddingYear={String(eventDate.getFullYear())}
+                              maxSlots={layoutId === "ringkas" ? Math.min(2, gridSpec.gallerySlotCount || 2) : 8}
                               previewMode={previewMode}
-                              tokens={{
-                                ink: "#f8ebd0",
-                                muted: "#cab38a",
-                                accent: "#d9ae56",
-                                cardBg: "#2c170c",
-                                cardBorder: "rgba(217, 174, 86, 0.52)",
-                                photoBg: "linear-gradient(155deg, #3a2011 0%, #241209 100%)",
-                                photoBorder: "rgba(217, 174, 86, 0.65)",
-                                badgeBg: "rgba(28, 14, 7, 0.88)",
-                                badgeInk: "#f4d999",
-                                frameBg: "#2c170c",
-                                headingFont: '"Cormorant Garamond", Georgia, serif',
-                                scriptFont: '"Cormorant Garamond", Georgia, serif',
-                              }}
                             />
                           </section>
                         </>

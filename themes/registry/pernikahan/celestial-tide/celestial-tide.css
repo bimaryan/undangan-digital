@@ -1,0 +1,2236 @@
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.theme-celestial-tide {
+  --ct-navy-deep: #0c192b;
+  --ct-navy: #13263e;
+  --ct-navy-mid: #1b3453;
+  --ct-navy-soft: #26456c;
+  --ct-gold: #d8b262;
+  --ct-gold-bright: #f3d997;
+  --ct-gold-deep: #a47e34;
+  --ct-ivory: #f6f1e6;
+  --ct-ivory-soft: #fbf8f0;
+  --ct-dusty: #5f82ad;
+  --ct-periwinkle: #85a2cf;
+  --ct-pearl: #faf9f5;
+  --ct-muted: #c2cfe0;
+
+  /* Crisp SVG marine sea-fan & pearl liner pattern */
+  --ct-liner-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Crect width='110' height='110' fill='%2312243b'/%3E%3Cg stroke='%23d8b262' stroke-width='0.95' fill='none' opacity='0.65'%3E%3Cpath d='M26 54 L26 24 M26 42 L14 30 M26 36 L38 25 M26 30 L18 18 M26 32 L34 18 M14 30 L10 22 M38 25 L43 18'/%3E%3Cpath d='M82 96 L82 64 M82 84 L68 72 M82 78 L96 66 M82 72 L73 58 M82 74 L91 59'/%3E%3C/g%3E%3Cg stroke='%236c8eb8' stroke-width='1.1' fill='none' opacity='0.58'%3E%3Cpath d='M78 46 Q86 32 96 22 M78 46 Q72 34 68 24 M20 96 Q28 82 38 72 M20 96 Q14 84 10 74'/%3E%3C/g%3E%3Cg fill='%23faf9f5' opacity='0.85'%3E%3Ccircle cx='54' cy='24' r='2'/%3E%3Ccircle cx='54' cy='86' r='1.8'/%3E%3Ccircle cx='18' cy='60' r='1.7'/%3E%3Ccircle cx='96' cy='50' r='1.9'/%3E%3C/g%3E%3C/svg%3E");
+
+  position: relative;
+  min-height: 100vh;
+  color: var(--ct-ivory);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: var(--ct-navy-deep);
+  background-image:
+    linear-gradient(180deg, rgba(10, 22, 38, 0.14) 0%, rgba(10, 22, 38, 0.34) 100%),
+    url("/images/celestial-tide-table-wide.jpg");
+  background-repeat: no-repeat, no-repeat;
+  background-position: center center, center center;
+  background-size: cover, cover;
+  background-attachment: fixed, fixed;
+  overflow-x: clip;
+  line-height: 1.65;
+}
+
+@media (max-width: 768px) {
+  .theme-celestial-tide {
+    background-image:
+      linear-gradient(180deg, rgba(10, 22, 38, 0.14) 0%, rgba(10, 22, 38, 0.32) 100%),
+      url("/images/celestial-tide-table.jpg");
+    background-size: auto, 100% auto;
+    background-position: top center, top center;
+    background-attachment: scroll, scroll;
+  }
+}
+
+.theme-celestial-tide.is-preview {
+  min-height: 100%;
+  background-image:
+    linear-gradient(180deg, rgba(10, 22, 38, 0.14) 0%, rgba(10, 22, 38, 0.32) 100%),
+    url("/images/celestial-tide-table.jpg");
+  background-size: auto, 100% auto;
+  background-position: top center, top center;
+  background-attachment: scroll, scroll;
+}
+
+.theme-celestial-tide * {
+  box-sizing: border-box;
+}
+
+.theme-celestial-tide h1,
+.theme-celestial-tide h2,
+.theme-celestial-tide h3 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  margin: 0;
+  color: var(--ct-gold-bright);
+}
+
+/* =====================================================================
+   COVER: MIDNIGHT NAVY ENVELOPE + VELLUM TAG + GOLD SEA-FAN WAX SEAL
+   ===================================================================== */
+.theme-celestial-tide .ct-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background-color: var(--ct-navy-deep);
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(19, 38, 62, 0.4) 0%, rgba(8, 17, 30, 0.62) 100%),
+    url("/images/celestial-tide-table-wide.jpg");
+  background-size: cover, cover;
+  background-position: center, center;
+  overflow-y: auto;
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+@media (max-width: 768px) {
+  .theme-celestial-tide .ct-cover {
+    background-image:
+      radial-gradient(circle at 50% 42%, rgba(19, 38, 62, 0.4) 0%, rgba(8, 17, 30, 0.6) 100%),
+      url("/images/celestial-tide-table.jpg");
+  }
+}
+
+.theme-celestial-tide.is-preview .ct-cover {
+  position: relative;
+  min-height: 700px;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(19, 38, 62, 0.4) 0%, rgba(8, 17, 30, 0.6) 100%),
+    url("/images/celestial-tide-table.jpg");
+}
+
+.theme-celestial-tide .ct-cover.is-unsealing {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.theme-celestial-tide .ct-cover-stage {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 15px;
+}
+
+.theme-celestial-tide .ct-cover-top {
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: rgba(15, 31, 52, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(216, 178, 98, 0.48);
+  box-shadow: 0 10px 28px rgba(4, 10, 20, 0.48);
+}
+
+.theme-celestial-tide .ct-cover-kicker {
+  font-family: "Cinzel", serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--ct-muted);
+}
+
+.theme-celestial-tide .ct-cover-couple {
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.06;
+  color: var(--ct-gold-bright);
+  margin-top: 2px;
+}
+
+.theme-celestial-tide .ct-cover-date {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 14px;
+  color: var(--ct-ivory);
+}
+
+/* 3D Midnight Navy Envelope + Peeking Constellation Vellum Tag */
+.theme-celestial-tide .ct-envelope-scene {
+  position: relative;
+  width: 100%;
+  max-width: 344px;
+  perspective: 1100px;
+  margin: 8px 0 4px;
+}
+
+.theme-celestial-tide .ct-cover-vellum-peek {
+  position: absolute;
+  top: -20px;
+  left: -18px;
+  width: 90px;
+  height: 120px;
+  border-radius: 4px;
+  background: rgba(246, 241, 230, 0.2);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(243, 217, 151, 0.42);
+  transform: rotate(-11deg);
+  z-index: 1;
+  box-shadow: 0 10px 24px rgba(4, 10, 20, 0.42);
+  pointer-events: none;
+}
+
+.theme-celestial-tide .ct-cover-eyelet {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #0f2036;
+  border: 2px solid #d8b262;
+}
+
+.theme-celestial-tide .ct-cover-constellation-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.theme-celestial-tide .ct-envelope {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  aspect-ratio: 1.46 / 1;
+  border-radius: 7px;
+  box-shadow: 0 24px 50px rgba(3, 8, 16, 0.65);
+}
+
+.theme-celestial-tide .ct-env-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: linear-gradient(155deg, #1b3454 0%, #13263e 55%, #0d1c30 100%);
+  border: 1px solid rgba(216, 178, 98, 0.42);
+}
+
+.theme-celestial-tide .ct-env-liner {
+  position: absolute;
+  inset: 6px;
+  border-radius: 4px;
+  background-image: var(--ct-liner-pattern);
+  background-size: 98px 98px;
+}
+
+.theme-celestial-tide .ct-env-letter {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 10%;
+  bottom: 10%;
+  z-index: 2;
+  background: linear-gradient(180deg, #1a3352 0%, #11233a 100%);
+  border: 2px solid var(--ct-gold);
+  border-radius: 3px;
+  padding: 5px;
+  box-shadow: 0 8px 20px rgba(3, 8, 16, 0.55);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-celestial-tide .ct-cover.is-unsealing .ct-env-letter {
+  transform: translateY(-48%);
+}
+
+.theme-celestial-tide .ct-env-letter-inner {
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(216, 178, 98, 0.38);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px;
+}
+
+.theme-celestial-tide .ct-env-letter-kicker {
+  font-family: "Cinzel", serif;
+  font-size: 6.5px;
+  letter-spacing: 0.2em;
+  color: var(--ct-muted);
+}
+
+.theme-celestial-tide .ct-env-letter-couple {
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: 24px;
+  line-height: 1.05;
+  color: var(--ct-gold-bright);
+}
+
+.theme-celestial-tide .ct-env-letter-date {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 10.5px;
+  color: var(--ct-ivory);
+}
+
+.theme-celestial-tide .ct-env-pocket-left,
+.theme-celestial-tide .ct-env-pocket-right,
+.theme-celestial-tide .ct-env-pocket-bottom {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  pointer-events: none;
+}
+
+.theme-celestial-tide .ct-env-pocket-left {
+  z-index: 3;
+  clip-path: polygon(0 0, 52% 52%, 0 100%);
+  background: linear-gradient(135deg, #1b3453 0%, #12243b 100%);
+}
+
+.theme-celestial-tide .ct-env-pocket-right {
+  z-index: 3;
+  clip-path: polygon(100% 0, 100% 100%, 48% 52%);
+  background: linear-gradient(225deg, #1b3453 0%, #102035 100%);
+}
+
+.theme-celestial-tide .ct-env-pocket-bottom {
+  z-index: 4;
+  clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+  background: linear-gradient(180deg, #1e395b 0%, #13263e 100%);
+  filter: drop-shadow(0 -2px 6px rgba(4, 10, 20, 0.45));
+}
+
+.theme-celestial-tide .ct-env-flap {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  transform-origin: top center;
+  clip-path: polygon(0 0, 100% 0, 50% 56%);
+  background: linear-gradient(180deg, #213e63 0%, #162b47 78%, #102138 100%);
+  border-radius: 7px 7px 0 0;
+  filter: drop-shadow(0 6px 12px rgba(4, 10, 20, 0.5));
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-celestial-tide .ct-cover.is-unsealing .ct-env-flap {
+  transform: rotateX(-165deg);
+}
+
+.theme-celestial-tide .ct-wax-seal-btn {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.25s ease, opacity 0.35s ease;
+  animation: ctSealPulse 2.8s ease-in-out infinite;
+}
+
+.theme-celestial-tide .ct-wax-seal-btn:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.theme-celestial-tide .ct-cover.is-unsealing .ct-wax-seal-btn {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.75);
+}
+
+.theme-celestial-tide .ct-wax-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 8px 16px rgba(3, 8, 16, 0.62));
+}
+
+@keyframes ctSealPulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(216, 178, 98, 0.28));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgba(243, 217, 151, 0.5));
+  }
+}
+
+/* Ivory Deckle-Edge Hanging Gift Tag for Guest Name */
+.theme-celestial-tide .ct-gift-tag-guest {
+  position: relative;
+  padding: 10px 26px 10px 30px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #faf6ec 0%, #f1eadb 100%);
+  border: 1.5px dashed rgba(216, 178, 98, 0.68);
+  box-shadow: 0 10px 24px rgba(3, 8, 16, 0.45);
+  min-width: 246px;
+}
+
+.theme-celestial-tide .ct-gift-tag-hole {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ct-navy);
+  border: 2px solid var(--ct-gold);
+}
+
+.theme-celestial-tide .ct-gift-tag-label {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #586c85;
+}
+
+.theme-celestial-tide .ct-gift-tag-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 21px;
+  font-weight: 700;
+  font-style: italic;
+  color: #162b47;
+  margin-top: 1px;
+}
+
+.theme-celestial-tide .ct-cover-open-btn {
+  padding: 12px 32px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ct-gold-bright);
+  background: linear-gradient(135deg, #e5c372 0%, #c0963f 100%);
+  color: #102138;
+  font-family: "Cinzel", serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(3, 8, 16, 0.55);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.theme-celestial-tide .ct-cover-open-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(3, 8, 16, 0.65);
+}
+
+.theme-celestial-tide .ct-cover-hint {
+  font-size: 11px;
+  color: var(--ct-ivory);
+  background: rgba(12, 25, 43, 0.68);
+  padding: 3px 13px;
+  border-radius: 999px;
+}
+
+/* =====================================================================
+   MAIN FOLIO: GOLD-GILDED DECKLE-EDGE MIDNIGHT NAVY CARD
+   ===================================================================== */
+.theme-celestial-tide .ct-main {
+  position: relative;
+  z-index: 5;
+  padding: 36px 16px 68px;
+  display: flex;
+  justify-content: center;
+}
+
+.theme-celestial-tide.is-preview .ct-main {
+  padding: 20px 10px 34px;
+}
+
+.theme-celestial-tide .ct-folio-stage {
+  position: relative;
+  width: 100%;
+  max-width: 604px;
+}
+
+.theme-celestial-tide .ct-peeking-arch {
+  position: absolute;
+  top: -26px;
+  left: -34px;
+  width: 196px;
+  height: 220px;
+  border-radius: 110px 110px 8px 8px;
+  background: linear-gradient(180deg, #fbf8f0 0%, #efe9da 100%);
+  transform: rotate(-8deg);
+  box-shadow: 0 16px 34px rgba(3, 8, 16, 0.5);
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding-top: 26px;
+  pointer-events: none;
+}
+
+.theme-celestial-tide .ct-peeking-arch span {
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: 32px;
+  color: #1f3c61;
+}
+
+.theme-celestial-tide .ct-peeking-seal {
+  position: absolute;
+  top: 210px;
+  left: -30px;
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  z-index: 4;
+  filter: drop-shadow(0 8px 16px rgba(3, 8, 16, 0.6));
+  pointer-events: none;
+}
+
+@media (max-width: 660px) {
+  .theme-celestial-tide .ct-peeking-arch,
+  .theme-celestial-tide .ct-peeking-seal {
+    display: none;
+  }
+}
+
+.theme-celestial-tide.is-preview .ct-peeking-arch,
+.theme-celestial-tide.is-preview .ct-peeking-seal {
+  display: none;
+}
+
+.theme-celestial-tide .ct-folio {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  background:
+    radial-gradient(circle at 50% 8%, rgba(44, 78, 120, 0.36) 0%, transparent 56%),
+    linear-gradient(175deg, #19314f 0%, #13263e 52%, #0e1e33 100%);
+  border-radius: 6px;
+  border: 3px solid #d8b262;
+  box-shadow:
+    0 28px 64px rgba(3, 8, 16, 0.68),
+    0 0 0 1px rgba(243, 217, 151, 0.45),
+    inset 0 0 0 3px rgba(13, 27, 45, 0.85),
+    inset 0 0 28px rgba(7, 15, 28, 0.55);
+  overflow: hidden;
+}
+
+.theme-celestial-tide .ct-folio-inner-rule {
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(216, 178, 98, 0.34);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 4 Marine Botanical + Sea Fan + Pearl Corner Illustrations */
+.theme-celestial-tide .ct-corner-marine {
+  position: absolute;
+  width: 168px;
+  height: 176px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.96;
+}
+
+.theme-celestial-tide .ct-corner-marine.is-tl {
+  top: 4px;
+  left: 4px;
+}
+
+.theme-celestial-tide .ct-corner-marine.is-tr {
+  top: 4px;
+  right: 4px;
+  transform: scaleX(-1);
+}
+
+.theme-celestial-tide .ct-corner-marine.is-bl {
+  bottom: 4px;
+  left: 4px;
+  transform: scaleY(-1);
+}
+
+.theme-celestial-tide .ct-corner-marine.is-br {
+  bottom: 4px;
+  right: 4px;
+  transform: scale(-1);
+}
+
+@media (max-width: 520px) {
+  .theme-celestial-tide .ct-corner-marine {
+    width: 118px;
+    height: 124px;
+  }
+}
+
+.theme-celestial-tide.is-preview .ct-corner-marine {
+  width: 112px;
+  height: 118px;
+}
+
+.theme-celestial-tide .ct-folio-inner {
+  position: relative;
+  z-index: 4;
+  padding: 54px 38px 62px;
+}
+
+@media (max-width: 520px) {
+  .theme-celestial-tide .ct-folio-inner {
+    padding: 46px 22px 54px;
+  }
+}
+
+.theme-celestial-tide.is-preview .ct-folio-inner {
+  padding: 42px 20px 50px;
+}
+
+/* =====================================================================
+   HERO CHAPTER
+   ===================================================================== */
+.theme-celestial-tide .ct-chapter {
+  position: relative;
+  text-align: center;
+}
+
+.theme-celestial-tide .ct-chapter-hero {
+  padding-top: 6px;
+}
+
+.theme-celestial-tide .ct-monogram {
+  position: relative;
+  width: 132px;
+  height: 106px;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-celestial-tide .ct-monogram.is-compact {
+  width: 72px;
+  height: 58px;
+  margin-bottom: 2px;
+}
+
+.theme-celestial-tide .ct-monogram-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.theme-celestial-tide .ct-monogram-letters {
+  position: relative;
+  z-index: 2;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  color: var(--ct-gold-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  margin-top: 6px;
+}
+
+.theme-celestial-tide .ct-mono-l {
+  font-size: 26px;
+  font-weight: 500;
+  transform: translateY(-4px);
+}
+
+.theme-celestial-tide .ct-mono-amp {
+  font-size: 15px;
+  font-style: italic;
+  margin: 0 2px;
+}
+
+.theme-celestial-tide .ct-mono-r {
+  font-size: 26px;
+  font-weight: 500;
+  transform: translateY(5px);
+}
+
+.theme-celestial-tide .ct-monogram.is-compact .ct-mono-l,
+.theme-celestial-tide .ct-monogram.is-compact .ct-mono-r {
+  font-size: 15px;
+}
+
+.theme-celestial-tide .ct-monogram.is-compact .ct-mono-amp {
+  font-size: 9px;
+}
+
+.theme-celestial-tide .ct-hero-kicker {
+  font-family: "Cinzel", serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--ct-muted);
+  margin: 0;
+}
+
+.theme-celestial-tide .ct-hero-couple {
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1.08;
+  color: var(--ct-gold-bright);
+  text-shadow: 0 2px 16px rgba(6, 14, 26, 0.55);
+  margin: 8px 0 4px;
+}
+
+@media (max-width: 520px) {
+  .theme-celestial-tide .ct-hero-couple {
+    font-size: 42px;
+  }
+}
+
+.theme-celestial-tide.is-preview .ct-hero-couple {
+  font-size: 40px;
+}
+
+.theme-celestial-tide .ct-hero-date {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ct-ivory);
+  margin: 0;
+}
+
+.theme-celestial-tide .ct-hero-intro {
+  max-width: 400px;
+  margin: 14px auto 22px;
+  font-size: 13px;
+  line-height: 1.72;
+  color: var(--ct-muted);
+}
+
+/* Dual-Column Divided Gold-Framed Event Summary Box */
+.theme-celestial-tide .ct-hero-events-box {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  max-width: 468px;
+  margin: 0 auto 24px;
+  padding: 18px 14px;
+  background: rgba(13, 27, 46, 0.72);
+  border: 1.25px solid rgba(216, 178, 98, 0.74);
+  box-shadow:
+    inset 0 0 0 4px rgba(16, 33, 56, 0.85),
+    inset 0 0 0 5px rgba(216, 178, 98, 0.28);
+}
+
+@media (max-width: 500px) {
+  .theme-celestial-tide .ct-hero-events-box {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 18px 16px;
+  }
+  .theme-celestial-tide .ct-hero-ev-divider {
+    width: 60%;
+    height: 1px !important;
+    margin: 0 auto;
+  }
+}
+
+.theme-celestial-tide.is-preview .ct-hero-events-box {
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.theme-celestial-tide.is-preview .ct-hero-ev-divider {
+  width: 60%;
+  height: 1px !important;
+  margin: 0 auto;
+}
+
+.theme-celestial-tide .ct-box-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--ct-gold-bright);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.theme-celestial-tide .ct-box-corner.tl {
+  top: 4px;
+  left: 4px;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.theme-celestial-tide .ct-box-corner.tr {
+  top: 4px;
+  right: 4px;
+  border-width: 1.5px 1.5px 0 0;
+}
+
+.theme-celestial-tide .ct-box-corner.bl {
+  bottom: 4px;
+  left: 4px;
+  border-width: 0 0 1.5px 1.5px;
+}
+
+.theme-celestial-tide .ct-box-corner.br {
+  bottom: 4px;
+  right: 4px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+.theme-celestial-tide .ct-hero-ev-col {
+  padding: 2px 10px;
+}
+
+.theme-celestial-tide .ct-hero-ev-divider {
+  width: 1px;
+  height: 76%;
+  background: linear-gradient(180deg, transparent, rgba(216, 178, 98, 0.72), transparent);
+}
+
+.theme-celestial-tide .ct-hero-ev-title {
+  font-family: "Cinzel", serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ct-gold-bright);
+}
+
+.theme-celestial-tide .ct-hero-ev-time {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ct-ivory);
+  margin-top: 4px;
+}
+
+.theme-celestial-tide .ct-hero-ev-loc {
+  font-size: 11.5px;
+  color: var(--ct-muted);
+  margin-top: 3px;
+  line-height: 1.44;
+}
+
+/* Monthly Calendar */
+.theme-celestial-tide .ct-mini-cal {
+  max-width: 240px;
+  margin: 0 auto 18px;
+}
+
+.theme-celestial-tide .ct-mini-cal-month {
+  font-family: "Cinzel", serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--ct-gold-bright);
+  margin-bottom: 8px;
+}
+
+.theme-celestial-tide .ct-mini-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  font-size: 11px;
+  color: var(--ct-muted);
+}
+
+.theme-celestial-tide .ct-mini-cal-dow {
+  font-weight: 700;
+  font-size: 10px;
+  color: var(--ct-gold);
+  padding-bottom: 3px;
+}
+
+.theme-celestial-tide .ct-mini-cal-day {
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.theme-celestial-tide .ct-mini-cal-day.is-highlight {
+  background: rgba(216, 178, 98, 0.22);
+  border: 1.4px solid var(--ct-gold-bright);
+  color: var(--ct-gold-bright);
+  font-weight: 700;
+}
+
+.theme-celestial-tide .ct-hero-closing {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--ct-muted);
+  margin: 6px 0 0;
+}
+
+/* =====================================================================
+   SEPARATORS, COUNTDOWN, COUPLE, IVORY ARCH DETAILS, VELLUM STORY
+   ===================================================================== */
+.theme-celestial-tide .ct-chapter-sep {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 30px auto;
+  max-width: 260px;
+}
+
+.theme-celestial-tide .ct-chapter-sep span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(216, 178, 98, 0.58), transparent);
+}
+
+.theme-celestial-tide .ct-sec-head {
+  margin-bottom: 18px;
+}
+
+.theme-celestial-tide .ct-sec-kicker {
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ct-periwinkle);
+}
+
+.theme-celestial-tide .ct-sec-title {
+  margin-top: 4px;
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--ct-gold-bright);
+  line-height: 1.12;
+}
+
+.theme-celestial-tide .ct-countdown-band {
+  margin: 28px 0;
+  padding: 18px 14px;
+  border-top: 1px solid rgba(216, 178, 98, 0.36);
+  border-bottom: 1px solid rgba(216, 178, 98, 0.36);
+  background: rgba(11, 24, 42, 0.45);
+  text-align: center;
+}
+
+.theme-celestial-tide .ct-countdown-strip {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-width: 340px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.theme-celestial-tide .ct-cd-cell {
+  padding: 10px 4px;
+  border-radius: 10px;
+  background: rgba(20, 41, 67, 0.85);
+  border: 1px solid rgba(216, 178, 98, 0.42);
+}
+
+.theme-celestial-tide .ct-cd-num {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ct-gold-bright);
+}
+
+.theme-celestial-tide .ct-cd-label {
+  margin-top: 3px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ct-muted);
+}
+
+/* Couple Arch Spread */
+.theme-celestial-tide .ct-couple-spread {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+@media (max-width: 480px) {
+  .theme-celestial-tide .ct-couple-spread {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+.theme-celestial-tide.is-preview .ct-couple-spread {
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.theme-celestial-tide .ct-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.theme-celestial-tide .ct-person-arch {
+  width: 118px;
+  height: 144px;
+  border-radius: 70px 70px 10px 10px;
+  padding: 5px;
+  background: linear-gradient(180deg, #27466d 0%, #13263e 100%);
+  border: 1.5px solid var(--ct-gold);
+  box-shadow: 0 10px 24px rgba(3, 8, 16, 0.5);
+  overflow: hidden;
+}
+
+.theme-celestial-tide .ct-person-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 64px 64px 6px 6px;
+  object-fit: cover;
+  display: block;
+}
+
+.theme-celestial-tide .ct-person-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 64px 64px 6px 6px;
+  background: linear-gradient(160deg, #223f63 0%, #102137 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: 40px;
+  color: var(--ct-gold-bright);
+}
+
+.theme-celestial-tide .ct-person-role {
+  margin-top: 10px;
+  font-family: "Cinzel", serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ct-periwinkle);
+}
+
+.theme-celestial-tide .ct-person-name {
+  margin-top: 3px;
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--ct-gold-bright);
+  line-height: 1.1;
+}
+
+.theme-celestial-tide .ct-person-parents {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ct-muted);
+  max-width: 185px;
+  line-height: 1.5;
+}
+
+.theme-celestial-tide .ct-couple-amp-center {
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: 36px;
+  color: var(--ct-gold);
+}
+
+/* IVORY ARCH "Details" CARD (Balances Dark Midnight Navy Folio!) */
+.theme-celestial-tide .ct-ivory-details-arch {
+  max-width: 472px;
+  margin: 0 auto;
+  padding: 34px 22px 26px;
+  border-radius: 170px 170px 14px 14px;
+  background: linear-gradient(180deg, #fcf9f2 0%, #f3ede0 100%);
+  color: #1a314f;
+  border: 2px solid rgba(216, 178, 98, 0.72);
+  box-shadow: 0 18px 36px rgba(3, 8, 16, 0.45);
+}
+
+.theme-celestial-tide .ct-details-script {
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: 44px;
+  line-height: 1;
+  color: #1f3c61;
+}
+
+.theme-celestial-tide .ct-details-kicker {
+  font-family: "Cinzel", serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6b7f9a;
+  margin-top: 4px;
+}
+
+.theme-celestial-tide .ct-details-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 480px) {
+  .theme-celestial-tide .ct-details-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .theme-celestial-tide .ct-details-vline {
+    display: none;
+  }
+}
+
+.theme-celestial-tide.is-preview .ct-details-grid {
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.theme-celestial-tide.is-preview .ct-details-vline {
+  display: none;
+}
+
+.theme-celestial-tide .ct-details-vline {
+  width: 1px;
+  height: 100%;
+  min-height: 98px;
+  background: linear-gradient(180deg, transparent, rgba(216, 178, 98, 0.72), transparent);
+}
+
+.theme-celestial-tide .ct-details-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #5f82ad;
+}
+
+.theme-celestial-tide .ct-details-title {
+  margin-top: 3px;
+  font-size: 22px;
+  color: #13263e;
+}
+
+.theme-celestial-tide .ct-details-meta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #243e60;
+  margin-top: 2px;
+}
+
+.theme-celestial-tide .ct-details-meta.is-time {
+  color: #9b772c;
+}
+
+.theme-celestial-tide .ct-details-addr {
+  font-size: 12px;
+  color: #4f637d;
+  margin: 5px 0 0;
+  line-height: 1.48;
+}
+
+.theme-celestial-tide .ct-details-map {
+  margin-top: 18px;
+}
+
+.theme-celestial-tide .ct-btn-navy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1b3659 0%, #102238 100%);
+  color: #f3d997 !important;
+  border: 1px solid rgba(216, 178, 98, 0.7);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(15, 31, 52, 0.25);
+}
+
+.theme-celestial-tide .ct-details-dresscode {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(216, 178, 98, 0.42);
+}
+
+.theme-celestial-tide .ct-details-dc-label {
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #1b3659;
+}
+
+.theme-celestial-tide .ct-details-dc-text {
+  font-size: 12px;
+  color: #4f637d;
+  margin: 4px 0 10px;
+}
+
+.theme-celestial-tide .ct-swatches {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.theme-celestial-tide .ct-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 31, 52, 0.28);
+}
+
+/* VELLUM CONSTELLATION STORY CARD */
+.theme-celestial-tide .ct-vellum-story-card {
+  position: relative;
+  max-width: 458px;
+  margin: 0 auto;
+  padding: 28px 22px 16px;
+  border-radius: 10px;
+  background: rgba(246, 241, 230, 0.08);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(243, 217, 151, 0.36);
+  box-shadow: 0 14px 32px rgba(4, 10, 20, 0.36);
+}
+
+.theme-celestial-tide .ct-vellum-eyelet-top {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #0d1c30;
+  border: 2px solid var(--ct-gold);
+}
+
+.theme-celestial-tide .ct-story-stem {
+  max-width: 390px;
+  margin: 0 auto;
+  text-align: left;
+  border-left: 1.5px solid rgba(216, 178, 98, 0.45);
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.theme-celestial-tide .ct-stem-item {
+  position: relative;
+}
+
+.theme-celestial-tide .ct-stem-dot {
+  position: absolute;
+  left: -24px;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ct-pearl);
+  border: 2px solid var(--ct-gold);
+}
+
+.theme-celestial-tide .ct-stem-year {
+  font-family: "Cinzel", serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ct-gold);
+}
+
+.theme-celestial-tide .ct-stem-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ct-ivory);
+}
+
+.theme-celestial-tide .ct-stem-desc {
+  font-size: 12.5px;
+  color: var(--ct-muted);
+  margin-top: 2px;
+}
+
+.theme-celestial-tide .ct-vellum-wave-foot {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  display: block;
+  margin: 14px auto 0;
+}
+
+/* Family & Turut Mengundang */
+.theme-celestial-tide .ct-family-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.theme-celestial-tide .ct-family-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--ct-gold-bright);
+}
+
+.theme-celestial-tide .ct-family-desc {
+  font-size: 13px;
+  color: var(--ct-muted);
+  white-space: pre-line;
+}
+
+.theme-celestial-tide .ct-family-sub {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 16px;
+  font-style: italic;
+  color: var(--ct-ivory);
+}
+
+.theme-celestial-tide .ct-family-addr {
+  font-size: 12.5px;
+  color: var(--ct-muted);
+  white-space: pre-line;
+  margin: 0;
+}
+
+.theme-celestial-tide .ct-turut-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--ct-ivory);
+}
+
+/* Buttons */
+.theme-celestial-tide .ct-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 24px;
+  border-radius: 999px;
+  border: 1.25px solid rgba(216, 178, 98, 0.72);
+  background: transparent;
+  color: var(--ct-gold-bright);
+  font-family: "Cinzel", serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.theme-celestial-tide .ct-btn:hover {
+  background: rgba(216, 178, 98, 0.16);
+  transform: translateY(-1px);
+}
+
+.theme-celestial-tide .ct-btn-gold {
+  background: linear-gradient(135deg, #e5c372 0%, #c0963f 100%);
+  color: #102138 !important;
+  border-color: var(--ct-gold-bright);
+  box-shadow: 0 10px 22px rgba(3, 8, 16, 0.45);
+}
+
+.theme-celestial-tide .ct-btn-gold:hover {
+  background: linear-gradient(135deg, #f3d997 0%, #cfa44b 100%);
+}
+
+/* =====================================================================
+   SECTION 3: IVORY THANK-YOU FOLDED CARD + AMPLOP + RSVP
+   ===================================================================== */
+.theme-celestial-tide .ct-thankyou-card {
+  position: relative;
+  max-width: 410px;
+  margin: 0 auto 26px;
+  padding: 10px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fcf9f2 0%, #f2ece0 100%);
+  box-shadow: 0 14px 32px rgba(3, 8, 16, 0.48);
+  overflow: hidden;
+  text-align: left;
+}
+
+.theme-celestial-tide .ct-thankyou-inner {
+  position: relative;
+  z-index: 2;
+  padding: 18px 86px 18px 18px;
+  border: 1.25px solid rgba(216, 178, 98, 0.72);
+}
+
+.theme-celestial-tide .ct-thankyou-kicker {
+  font-family: "Cinzel", serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #5f82ad;
+}
+
+.theme-celestial-tide .ct-thankyou-title {
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: 32px;
+  font-weight: 400;
+  color: #162c49;
+  line-height: 1.08;
+  margin-top: 2px;
+}
+
+.theme-celestial-tide .ct-thankyou-text {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 14.5px;
+  font-style: italic;
+  color: #465b76;
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+
+.theme-celestial-tide .ct-thankyou-flora {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.theme-celestial-tide .ct-gift-intro {
+  max-width: 420px;
+  margin: 0 auto 14px;
+  font-size: 13px;
+  color: var(--ct-muted);
+}
+
+.theme-celestial-tide .ct-acc-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.theme-celestial-tide .ct-acc-pill {
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 178, 98, 0.52);
+  background: rgba(15, 31, 52, 0.75);
+  color: var(--ct-gold-bright);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-celestial-tide .ct-acc-pill.is-active {
+  background: var(--ct-gold);
+  color: #102138;
+  border-color: var(--ct-gold-bright);
+}
+
+.theme-celestial-tide .ct-gift-panel {
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 22px 20px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #1b3657 0%, #0e1e33 100%);
+  border: 1.5px solid rgba(216, 178, 98, 0.65);
+  box-shadow: 0 16px 32px rgba(3, 8, 16, 0.55);
+}
+
+.theme-celestial-tide .ct-gift-bank {
+  font-family: "Cinzel", serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--ct-periwinkle);
+}
+
+.theme-celestial-tide .ct-gift-no {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-top: 6px;
+  color: var(--ct-gold-bright);
+}
+
+.theme-celestial-tide .ct-gift-name {
+  font-size: 12.5px;
+  color: var(--ct-muted);
+  margin-top: 3px;
+}
+
+.theme-celestial-tide .ct-gift-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.theme-celestial-tide a.ct-gift-wa {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 178, 98, 0.48);
+  color: var(--ct-gold-bright) !important;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* RSVP Form */
+.theme-celestial-tide .ct-rsvp-form {
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  text-align: left;
+}
+
+.theme-celestial-tide .ct-field label {
+  display: block;
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ct-gold);
+  margin-bottom: 4px;
+}
+
+.theme-celestial-tide .ct-field input,
+.theme-celestial-tide .ct-field textarea {
+  width: 100%;
+  padding: 9px 4px;
+  border: none;
+  border-bottom: 1px solid rgba(216, 178, 98, 0.42);
+  background: transparent;
+  color: var(--ct-ivory);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.theme-celestial-tide .ct-field textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.theme-celestial-tide .ct-field input:focus,
+.theme-celestial-tide .ct-field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--ct-gold-bright);
+}
+
+.theme-celestial-tide .ct-rsvp-radios {
+  display: flex;
+  gap: 22px;
+  padding: 4px 0;
+}
+
+.theme-celestial-tide .ct-radio-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--ct-ivory);
+  cursor: pointer;
+}
+
+.theme-celestial-tide .ct-radio-opt input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ct-gold);
+}
+
+.theme-celestial-tide .ct-rsvp-status {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(216, 178, 98, 0.16);
+  border: 1px solid rgba(216, 178, 98, 0.45);
+  color: var(--ct-gold-bright);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.theme-celestial-tide .ct-nav-bar {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0 4px;
+}
+
+.theme-celestial-tide .ct-nav-bar-top {
+  display: flex;
+  justify-content: center;
+  padding: 0 0 18px;
+}
+
+.theme-celestial-tide .ct-folio-footer {
+  text-align: center;
+  padding: 24px 10px 4px;
+}
+
+.theme-celestial-tide .ct-footer-couple {
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: 40px;
+  color: var(--ct-gold-bright);
+  line-height: 1.08;
+  margin-top: 6px;
+}
+
+.theme-celestial-tide .ct-footer-sub {
+  font-size: 12px;
+  color: var(--ct-muted);
+  max-width: 360px;
+  margin: 6px auto 0;
+}
+
+.theme-celestial-tide .ct-replay-btn {
+  position: fixed;
+  left: 16px;
+  bottom: 18px;
+  z-index: 40;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 178, 98, 0.65);
+  background: rgba(15, 31, 52, 0.92);
+  backdrop-filter: blur(6px);
+  color: var(--ct-gold-bright);
+  font-family: "Cinzel", serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(3, 8, 16, 0.65);
+}
+
+/* =====================================================================
+   BESPOKE CELESTIAL TIDE 8-PHOTO GALLERY (2 - 1 - 2 - 3)
+   ===================================================================== */
+.theme-celestial-tide .ct-gallery {
+  margin-top: 8px;
+}
+
+.theme-celestial-tide .ct-gal-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-family: "Cinzel", serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--ct-gold);
+}
+
+.theme-celestial-tide .ct-gal-subline {
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(216, 178, 98, 0.72), transparent);
+}
+
+.theme-celestial-tide .ct-gal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.theme-celestial-tide .ct-gal-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-celestial-tide .ct-gal-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px;
+  color: var(--ct-gold);
+  background:
+    radial-gradient(circle at 50% 25%, rgba(133, 162, 207, 0.2), transparent 65%),
+    linear-gradient(155deg, #213c5f 0%, #102138 100%);
+  text-align: center;
+}
+
+.theme-celestial-tide .ct-gal-placeholder.is-light {
+  color: #1f3c61;
+  background:
+    radial-gradient(circle at 50% 25%, rgba(255, 253, 248, 0.72), transparent 65%),
+    linear-gradient(155deg, #eef2f8 0%, #dce4ef 100%);
+}
+
+.theme-celestial-tide .ct-gal-placeholder-num {
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.theme-celestial-tide .ct-gal-placeholder-label {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 13.5px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.theme-celestial-tide .ct-gal-placeholder.is-compact .ct-gal-placeholder-num {
+  font-size: 8.5px;
+}
+
+.theme-celestial-tide .ct-gal-placeholder.is-compact .ct-gal-placeholder-label {
+  font-size: 11.5px;
+}
+
+/* --- 01 & 02: VELLUM CONSTELLATION EYELET TAG + IVORY ARCH --- */
+.theme-celestial-tide .ct-gal-pair {
+  display: grid;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.theme-celestial-tide .ct-gal-pair.count-2 {
+  grid-template-columns: 0.96fr 1.04fr;
+}
+
+.theme-celestial-tide .ct-gal-pair.count-1 {
+  grid-template-columns: minmax(0, 220px);
+  justify-content: center;
+}
+
+.theme-celestial-tide .ct-gal-vellum-tag {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 22px 8px 9px;
+  border-radius: 6px;
+  background: rgba(246, 241, 230, 0.11);
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(243, 217, 151, 0.45);
+  box-shadow: 0 12px 24px rgba(3, 8, 16, 0.42);
+  font: inherit;
+  color: var(--ct-ivory);
+  cursor: default;
+  transition: transform 0.32s ease;
+}
+
+.theme-celestial-tide .ct-gal-vellum-tag.is-clickable {
+  cursor: pointer;
+}
+
+.theme-celestial-tide .ct-gal-vellum-tag.is-clickable:hover {
+  transform: translateY(-2px);
+}
+
+.theme-celestial-tide .ct-gal-vellum-tag.is-clickable:hover .ct-gal-img {
+  transform: scale(1.06);
+}
+
+.theme-celestial-tide .ct-gal-eyelet {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #0e1e33;
+  border: 2px solid var(--ct-gold);
+}
+
+.theme-celestial-tide .ct-gal-vellum-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.4;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(243, 217, 151, 0.42);
+  background: #142942;
+}
+
+.theme-celestial-tide .ct-gal-vellum-wave {
+  width: 100%;
+  margin-top: 4px;
+  line-height: 0;
+}
+
+.theme-celestial-tide .ct-gal-ivory-arch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 8px 8px 10px;
+  border-radius: 110px 110px 10px 10px;
+  background: linear-gradient(180deg, #fcf9f2 0%, #f1eadb 100%);
+  border: 1.5px solid rgba(216, 178, 98, 0.72);
+  box-shadow: 0 12px 26px rgba(3, 8, 16, 0.45);
+  font: inherit;
+  color: #162c49;
+  cursor: default;
+  transition: transform 0.32s ease;
+}
+
+.theme-celestial-tide .ct-gal-ivory-arch.is-clickable {
+  cursor: pointer;
+}
+
+.theme-celestial-tide .ct-gal-ivory-arch.is-clickable:hover {
+  transform: translateY(-2px);
+}
+
+.theme-celestial-tide .ct-gal-ivory-arch.is-clickable:hover .ct-gal-img {
+  transform: scale(1.06);
+}
+
+.theme-celestial-tide .ct-gal-ivory-arch-photo {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  aspect-ratio: 4 / 4.6;
+  border-radius: 104px 104px 5px 5px;
+  overflow: hidden;
+  border: 1px solid rgba(216, 178, 98, 0.55);
+  background: #e5ebf3;
+}
+
+.theme-celestial-tide .ct-gal-mini-cap {
+  margin-top: 5px;
+  width: 100%;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 12.5px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--ct-ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-celestial-tide .ct-gal-mini-cap em {
+  font-family: "Cinzel", serif;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--ct-gold-bright);
+}
+
+.theme-celestial-tide .ct-gal-ivory-cap {
+  margin-top: 6px;
+  width: 100%;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 12.5px;
+  font-style: italic;
+  font-weight: 700;
+  color: #162c49;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-celestial-tide .ct-gal-ivory-cap em {
+  font-family: "Cinzel", serif;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  color: #9e782e;
+}
+
+/* --- 03: GOLD-GILDED OCEAN TIDE PANORAMA --- */
+.theme-celestial-tide .ct-gal-gilded-pano {
+  display: block;
+  width: 100%;
+  padding: 6px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #f3d997 0%, #c89f48 48%, #e8c775 100%);
+  border: none;
+  box-shadow: 0 14px 30px rgba(3, 8, 16, 0.55);
+  font: inherit;
+  cursor: default;
+  transition: transform 0.32s ease;
+}
+
+.theme-celestial-tide .ct-gal-gilded-pano.is-clickable {
+  cursor: pointer;
+}
+
+.theme-celestial-tide .ct-gal-gilded-pano.is-clickable:hover {
+  transform: translateY(-2px);
+}
+
+.theme-celestial-tide .ct-gal-gilded-pano.is-clickable:hover .ct-gal-img {
+  transform: scale(1.045);
+}
+
+.theme-celestial-tide .ct-gal-gilded-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9.2;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #142942;
+}
+
+.theme-celestial-tide .ct-gal-pano-badge {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 20px);
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(13, 27, 45, 0.84);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(243, 217, 151, 0.65);
+  color: var(--ct-gold-bright);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 13.5px;
+  font-style: italic;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- 04 & 05: PEARL-STUDDED NAVY CANVAS + CORAL SHIELD CREST --- */
+.theme-celestial-tide .ct-gal-pearl-row {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+}
+
+.theme-celestial-tide .ct-gal-pearl-row.count-2 {
+  grid-template-columns: 1.08fr 0.92fr;
+}
+
+.theme-celestial-tide .ct-gal-pearl-row.count-1 {
+  grid-template-columns: minmax(0, 240px);
+  justify-content: center;
+}
+
+.theme-celestial-tide .ct-gal-pearl-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 11px 11px 9px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #1b3658 0%, #102238 100%);
+  border: 1.5px solid rgba(216, 178, 98, 0.68);
+  box-shadow: 0 12px 26px rgba(3, 8, 16, 0.5);
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.32s ease;
+}
+
+.theme-celestial-tide .ct-gal-pearl-card.is-clickable {
+  cursor: pointer;
+}
+
+.theme-celestial-tide .ct-gal-pearl-card.is-clickable:hover {
+  transform: translateY(-2px);
+}
+
+.theme-celestial-tide .ct-gal-pearl-card.is-clickable:hover .ct-gal-img {
+  transform: scale(1.05);
+}
+
+.theme-celestial-tide .ct-gal-pearl {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #ffffff 0%, #f1ede4 58%, #bcb5a6 100%);
+  box-shadow: 0 2px 5px rgba(3, 8, 16, 0.55);
+  z-index: 3;
+}
+
+.theme-celestial-tide .ct-gal-pearl.tl {
+  top: 5px;
+  left: 5px;
+}
+
+.theme-celestial-tide .ct-gal-pearl.tr {
+  top: 5px;
+  right: 5px;
+}
+
+.theme-celestial-tide .ct-gal-pearl.bl {
+  bottom: 5px;
+  left: 5px;
+}
+
+.theme-celestial-tide .ct-gal-pearl.br {
+  bottom: 5px;
+  right: 5px;
+}
+
+.theme-celestial-tide .ct-gal-pearl-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.2;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(216, 178, 98, 0.45);
+  background: #142942;
+}
+
+.theme-celestial-tide .ct-gal-shield-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  filter: drop-shadow(0 12px 22px rgba(3, 8, 16, 0.52));
+  transition: transform 0.34s ease;
+}
+
+.theme-celestial-tide .ct-gal-shield-card.is-clickable {
+  cursor: pointer;
+}
+
+.theme-celestial-tide .ct-gal-shield-card.is-clickable:hover {
+  transform: translateY(-3px);
+}
+
+.theme-celestial-tide .ct-gal-shield-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* --- 06, 07 & 08: TWIN PORTHOLE MEDALLIONS + DECKLE GIFT-TAG FINALE --- */
+.theme-celestial-tide .ct-gal-trio-wrap {
+  padding: 12px 10px 10px;
+  border-radius: 12px;
+  background: rgba(11, 24, 42, 0.55);
+  border: 1px solid rgba(216, 178, 98, 0.45);
+}
+
+.theme-celestial-tide .ct-gal-trio {
+  display: grid;
+  align-items: center;
+  gap: 9px;
+}
+
+.theme-celestial-tide .ct-gal-trio.count-3 {
+  grid-template-columns: 0.94fr 0.94fr 1.12fr;
+}
+
+.theme-celestial-tide .ct-gal-trio.count-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.theme-celestial-tide .ct-gal-trio.count-1 {
+  grid-template-columns: minmax(0, 185px);
+  justify-content: center;
+}
+
+.theme-celestial-tide .ct-gal-trio-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.3s ease;
+}
+
+.theme-celestial-tide .ct-gal-trio-cell.is-clickable {
+  cursor: pointer;
+}
+
+.theme-celestial-tide .ct-gal-trio-cell.is-clickable:hover {
+  transform: translateY(-2px);
+}
+
+.theme-celestial-tide .ct-gal-trio-cell.is-clickable:hover .ct-gal-img {
+  transform: scale(1.06);
+}
+
+.theme-celestial-tide .ct-gal-trio-cell.is-porthole .ct-gal-trio-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--ct-gold);
+  box-shadow: 0 0 0 3px #12243b, 0 8px 18px rgba(3, 8, 16, 0.5);
+  background: #142942;
+}
+
+.theme-celestial-tide .ct-gal-trio-cell.is-gifttag {
+  padding: 6px 6px 7px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fcf9f2 0%, #f1eadb 100%);
+  border: 1.25px dashed rgba(216, 178, 98, 0.72);
+  box-shadow: 0 10px 22px rgba(3, 8, 16, 0.45);
+}
+
+.theme-celestial-tide .ct-gal-trio-cell.is-gifttag .ct-gal-trio-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3.8;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(216, 178, 98, 0.52);
+  background: #e5ebf3;
+}
+
+.theme-celestial-tide .ct-gal-trio-sign {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.theme-celestial-tide .ct-gal-trio-sign span {
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: 26px;
+  line-height: 1.08;
+  color: var(--ct-gold-bright);
+}
+
+/* --- CELESTIAL TIDE LIGHTBOX --- */
+.theme-celestial-tide .ct-gal-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(7, 15, 28, 0.92);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.theme-celestial-tide .ct-gal-lightbox-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  border-radius: 10px;
+  padding: 14px;
+  background: linear-gradient(180deg, #19314f 0%, #0f2036 100%);
+  border: 1.5px solid var(--ct-gold);
+  box-shadow: 0 28px 64px rgba(2, 6, 14, 0.8);
+  text-align: left;
+}
+
+.theme-celestial-tide .ct-gal-lightbox-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ct-gold-bright);
+  background: #102138;
+  color: var(--ct-gold-bright);
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(2, 6, 14, 0.7);
+}
+
+.theme-celestial-tide .ct-gal-lightbox-stage {
+  border-radius: 4px;
+  overflow: hidden;
+  background: #091322;
+  border: 1px solid rgba(216, 178, 98, 0.55);
+  max-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-celestial-tide .ct-gal-lightbox-img {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  display: block;
+}
+
+.theme-celestial-tide .ct-gal-lightbox-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.theme-celestial-tide .ct-gal-lightbox-num {
+  display: block;
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--ct-gold);
+}
+
+.theme-celestial-tide .ct-gal-lightbox-caption {
+  margin: 2px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--ct-ivory);
+}
+
+.theme-celestial-tide .ct-gal-lightbox-nav {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.theme-celestial-tide .ct-gal-lightbox-nav button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(216, 178, 98, 0.68);
+  background: #13263e;
+  color: var(--ct-gold-bright);
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.theme-celestial-tide .ct-gal-lightbox-nav button:hover {
+  background: var(--ct-gold);
+  color: #102138;
+}

@@ -6,7 +6,7 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingAmethystBlossoms } from "@/themes/shared/FallingAmethystBlossoms";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import { SharedGallery } from "@/themes/shared/SharedGallery";
+import { RoyalAmethystGallery } from "./RoyalAmethystGallery";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
 import "./royal-amethyst.css";
 
@@ -394,16 +394,7 @@ export default function RoyalAmethystTheme({
   const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : "";
   const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : "";
 
-  const galleryTokens = {
-    ink: "#472559",
-    muted: "#765c82",
-    accent: "#5a2e72",
-    cardBg: "rgba(255, 253, 248, 0.92)",
-    cardBorder: "rgba(184, 147, 82, 0.45)",
-    photoBg: "linear-gradient(155deg, #ebe2f0 0%, #ded0e6 100%)",
-    headingFont: '"Cormorant Garamond", Georgia, serif',
-    scriptFont: '"Pinyon Script", "Cormorant Garamond", cursive',
-  };
+  const galleryMaxSlots = layoutId === "ringkas" ? Math.min(2, gridSpec.gallerySlotCount || 2) : 8;
 
   const showMainBody = activeSection === 2;
   const showClosingBody = activeSection === 3;
@@ -800,13 +791,15 @@ export default function RoyalAmethystTheme({
                       </a>
                     </div>
 
-                    {/* GALERI PREWEDDING / PERSONALISASI GRID */}
+                    {/* GALERI PREWEDDING BESPOKE ROYAL AMETHYST (8 FOTO) */}
                     {showGallery && !gridSpec.timelineBeforeGallery ? (
-                      <SharedGallery
-                        spec={gridSpec}
+                      <RoyalAmethystGallery
                         items={galleryItems}
+                        kicker={gridSpec.galleryKicker}
+                        title={gridSpec.galleryTitle}
+                        coupleDisplay={coupleDisplay}
+                        maxSlots={galleryMaxSlots}
                         previewMode={previewMode}
-                        tokens={galleryTokens}
                       />
                     ) : null}
 
@@ -849,11 +842,13 @@ export default function RoyalAmethystTheme({
                     ) : null}
 
                     {showGallery && gridSpec.timelineBeforeGallery ? (
-                      <SharedGallery
-                        spec={gridSpec}
+                      <RoyalAmethystGallery
                         items={galleryItems}
+                        kicker={gridSpec.galleryKicker}
+                        title={gridSpec.galleryTitle}
+                        coupleDisplay={coupleDisplay}
+                        maxSlots={galleryMaxSlots}
                         previewMode={previewMode}
-                        tokens={galleryTokens}
                       />
                     ) : null}
 

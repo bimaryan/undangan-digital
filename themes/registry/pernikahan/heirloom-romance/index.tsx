@@ -6,7 +6,7 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingHearts } from "@/themes/shared/FallingHearts";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import { SharedGallery } from "@/themes/shared/SharedGallery";
+import { HeirloomGallery } from "./HeirloomGallery";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
 import "./heirloom-romance.css";
 
@@ -532,16 +532,8 @@ export default function HeirloomRomanceTheme({
   const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : "";
   const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : "";
 
-  const galleryTokens = {
-    ink: "#4f0e14",
-    muted: "#7d4c50",
-    accent: "#6e1119",
-    cardBg: "rgba(255, 252, 247, 0.9)",
-    cardBorder: "rgba(110, 17, 25, 0.22)",
-    photoBg: "linear-gradient(155deg, #ede0cc 0%, #decbb0 100%)",
-    headingFont: '"Cormorant Garamond", Georgia, serif',
-    scriptFont: '"Pinyon Script", "Cormorant Garamond", cursive',
-  };
+  const weddingYear = String(eventDateObj.getFullYear());
+  const galleryMaxSlots = layoutId === "ringkas" ? Math.min(2, gridSpec.gallerySlotCount || 2) : 8;
 
   const showMainBody = activeSection === 2;
   const showClosingBody = activeSection === 3;
@@ -872,13 +864,16 @@ export default function HeirloomRomanceTheme({
                     </a>
                   </div>
 
-                  {/* 6. GALERI PREWEDDING / PERSONALISASI GRID */}
+                  {/* 6. GALERI PREWEDDING BESPOKE HEIRLOOM ROMANCE (8 FOTO) */}
                   {showGallery && !gridSpec.timelineBeforeGallery ? (
-                    <SharedGallery
-                      spec={gridSpec}
+                    <HeirloomGallery
                       items={galleryItems}
+                      kicker={gridSpec.galleryKicker}
+                      title={gridSpec.galleryTitle}
+                      coupleDisplay={coupleDisplay}
+                      weddingYear={weddingYear}
+                      maxSlots={galleryMaxSlots}
                       previewMode={previewMode}
-                      tokens={galleryTokens}
                     />
                   ) : null}
 
@@ -923,11 +918,14 @@ export default function HeirloomRomanceTheme({
                   ) : null}
 
                   {showGallery && gridSpec.timelineBeforeGallery ? (
-                    <SharedGallery
-                      spec={gridSpec}
+                    <HeirloomGallery
                       items={galleryItems}
+                      kicker={gridSpec.galleryKicker}
+                      title={gridSpec.galleryTitle}
+                      coupleDisplay={coupleDisplay}
+                      weddingYear={weddingYear}
+                      maxSlots={galleryMaxSlots}
                       previewMode={previewMode}
-                      tokens={galleryTokens}
                     />
                   ) : null}
 

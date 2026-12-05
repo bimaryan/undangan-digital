@@ -10,12 +10,13 @@ import React, {
 } from "react";
 import { useRouter } from "next/navigation";
 import { normalizeImageUrl, prepareImageForUpload } from "@/lib/imageUrl";
+import { getCategoryEditorMeta } from "@/lib/editorCategoryMeta";
 import {
   getRecommendedLayout,
   sanitizeFeatures,
   sanitizeLayoutId,
 } from "@/lib/orderPresets";
-import { toastError, toastInfo, toastSuccess } from "@/lib/swal";
+import { confirmDialog, toastError, toastInfo, toastSuccess } from "@/lib/swal";
 import type { CategoryId } from "@/themes/types";
 import {
   type AdminUndangan,
@@ -48,6 +49,7 @@ type EditorContextValue = {
     | "musik"
     | `gallery-${number}`
     | null;
+  deletingMediaId: string | null;
   uploadedImages: UploadedImageItem[];
   localPreviews: {
     foto_cover: string | null;
@@ -78,6 +80,7 @@ type EditorContextValue = {
     field: "foto_cover" | "foto_acara" | "foto_mempelai_pria" | "foto_mempelai_wanita"
   ) => Promise<void>;
   uploadGalleryImage: (file: File, index: number) => Promise<void>;
+  deleteUploadedImage: (item: UploadedImageItem) => Promise<void>;
   uploadMusik: (event: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
   generateToken: () => void;
   copyHostLink: () => void;
@@ -136,6 +139,7 @@ export function EditorProvider({
   const [uploading, setUploading] = useState<
     "cover" | "acara" | "pria" | "wanita" | "musik" | `gallery-${number}` | null
   >(null);
+  const [deletingMediaId, setDeletingMediaId] = useState<string | null>(null);
   const [copiedHostLink, setCopiedHostLink] = useState(false);
 
   const isDirty = useMemo(() => {
@@ -241,6 +245,8 @@ export function EditorProvider({
               desc: typeof item?.desc === "string" ? item.desc : "",
             }))
           : [];
+        const catMeta = getCategoryEditorMeta(resolvedKategori);
+        const isKhitanan = resolvedKategori === "khitanan";
         const normalized: AdminUndangan = {
           ...u,
           status: u.status === "archived" ? "archived" : "active",
@@ -263,34 +269,46 @@ export function EditorProvider({
           dresscode_colors: Array.isArray(dj.dresscode_colors)
             ? dj.dresscode_colors.filter((c: unknown): c is string => typeof c === "string")
             : [],
-          judul_sampul: dj.judul_sampul || "UNDANGAN",
-          tanggal_sampul: dj.tanggal_sampul || "Rabu, 18 November 2026",
-          label_acara: dj.label_acara || "Khitanan :",
-          tempat_singkat: dj.tempat_singkat || "Rambatan Kulon, November 2026",
-          hari_acara: dj.hari_acara || "Rabu malam Kamis",
-          tanggal_acara: dj.tanggal_acara || "18 – 19 November 2026",
+          judul_sampul: dj.judul_sampul || catMeta.judulSampulDefault,
+          tanggal_sampul:
+            dj.tanggal_sampul || (isKhitanan ? "Rabu, 18 November 2026" : ""),
+          label_acara: dj.label_acara || catMeta.labelAcaraDefault,
+          tempat_singkat:
+            dj.tempat_singkat || (isKhitanan ? "Rambatan Kulon, November 2026" : ""),
+          hari_acara: dj.hari_acara || (isKhitanan ? "Rabu malam Kamis" : ""),
+          tanggal_acara:
+            dj.tanggal_acara || (isKhitanan ? "18 – 19 November 2026" : ""),
           jam_acara:
             dj.jam_acara ||
-            (u.jam ? `Pkl. ${String(u.jam).slice(0, 5)} Wib s/d Selesai` : "Pkl. 08.00 Wib s/d Selesai"),
-          sekeluarga: dj.sekeluarga || "Sekeluarga",
+            (u.jam
+              ? `Pkl. ${String(u.jam).slice(0, 5)} WIB s/d Selesai`
+              : isKhitanan
+                ? "Pkl. 08.00 Wib s/d Selesai"
+                : ""),
+          sekeluarga: dj.sekeluarga || catMeta.sekeluargaDefault,
           alamat_keluarga:
             dj.alamat_keluarga ||
-            "Desa Rambatan Kulon (Bangkir) Rt. 07 Rw. 01\nblok Kangkung Kec. Lohbener\nKab. Indramayu",
-          footer_text: dj.footer_text || "Terima kasih atas do'a restu Bapak/Ibu/Saudara/i",
+            (isKhitanan
+              ? "Desa Rambatan Kulon (Bangkir) Rt. 07 Rw. 01\nblok Kangkung Kec. Lohbener\nKab. Indramayu"
+              : ""),
+          footer_text: dj.footer_text || catMeta.footerDefault,
           turut_mengundang: parseJson<string[]>(u.turut_mengundang, []),
           orang_berbahagia:
             loadedOrangBerbahagia.length > 0
               ? loadedOrangBerbahagia
-              : [
-                  {
-                    nama: "Bpk. KASTAM",
-                    keterangan: "Bin Bpk. Rekiwan, Alm. - Ibu Minah, Almh.\n(Telukagung)",
-                  },
-                  {
-                    nama: "Ibu SARINIH",
-                    keterangan: "Binti Bpk. Kartam, Alm. - Ibu Sari, Almh.\n(Rambatan Kulon-Bangkir)",
-                  },
-                ],
+              : isKhitanan
+                ? [
+                    {
+                      nama: "Bpk. KASTAM",
+                      keterangan: "Bin Bpk. Rekiwan, Alm. - Ibu Minah, Almh.\n(Telukagung)",
+                    },
+                    {
+                      nama: "Ibu SARINIH",
+                      keterangan:
+                        "Binti Bpk. Kartam, Alm. - Ibu Sari, Almh.\n(Rambatan Kulon-Bangkir)",
+                    },
+                  ]
+                : [],
           rekening: parseJson<Rekening[]>(u.rekening, []),
           musik_url: dj.musik_url || "",
           musik_judul: dj.musik_judul || "",
@@ -540,7 +558,7 @@ export function EditorProvider({
                   size: data.size || readyFile.size,
                 },
                 ...prev.filter((item) => item.id !== data.id),
-              ].slice(0, 8)
+              ].slice(0, 24)
             );
           }
           const imgMsg = optimized
@@ -608,7 +626,7 @@ export function EditorProvider({
                   size: data.size || readyFile.size,
                 },
                 ...prev.filter((item) => item.id !== data.id),
-              ].slice(0, 12)
+              ].slice(0, 24)
             );
           }
           const imgMsg = optimized
@@ -637,6 +655,97 @@ export function EditorProvider({
       }
     },
     [editing, slug]
+  );
+
+  const deleteUploadedImage = useCallback(
+    async (item: UploadedImageItem) => {
+      if (!editing || deletingMediaId) return;
+      const targetUrl = `/api/media/${item.id}`;
+      const usedIn: string[] = [];
+      if (normalizeImageUrl(editing.foto_cover || "").src === targetUrl) usedIn.push("Foto Cover");
+      if (normalizeImageUrl(editing.foto_acara || "").src === targetUrl) usedIn.push("Foto Profil Acara");
+      if (normalizeImageUrl(editing.foto_mempelai_pria || "").src === targetUrl)
+        usedIn.push("Foto Mempelai Pria");
+      if (normalizeImageUrl(editing.foto_mempelai_wanita || "").src === targetUrl)
+        usedIn.push("Foto Mempelai Wanita");
+      (editing.gallery || []).forEach((g, idx) => {
+        if (normalizeImageUrl(g.url || "").src === targetUrl) {
+          usedIn.push(`Foto Galeri #${idx + 1}`);
+        }
+      });
+
+      const confirmed = await confirmDialog({
+        title: "Hapus foto dari database?",
+        text:
+          usedIn.length > 0
+            ? `Foto "${item.filename}" sedang dipakai di ${usedIn.join(", ")}. Jika dihapus, foto akan dihapus permanen dari database dan dikosongkan dari slot tersebut.`
+            : `Foto "${item.filename}" akan dihapus permanen dari database agar tidak menumpuk.`,
+        confirmText: "Ya, Hapus Foto",
+        cancelText: "Batal",
+        danger: true,
+      });
+      if (!confirmed) return;
+
+      const stripUrl = (inv: AdminUndangan): AdminUndangan => ({
+        ...inv,
+        foto_cover: normalizeImageUrl(inv.foto_cover || "").src === targetUrl ? "" : inv.foto_cover,
+        foto_acara: normalizeImageUrl(inv.foto_acara || "").src === targetUrl ? "" : inv.foto_acara,
+        foto_mempelai_pria:
+          normalizeImageUrl(inv.foto_mempelai_pria || "").src === targetUrl
+            ? ""
+            : inv.foto_mempelai_pria,
+        foto_mempelai_wanita:
+          normalizeImageUrl(inv.foto_mempelai_wanita || "").src === targetUrl
+            ? ""
+            : inv.foto_mempelai_wanita,
+        gallery: (inv.gallery || []).map((g) =>
+          normalizeImageUrl(g.url || "").src === targetUrl ? { ...g, url: "" } : g
+        ),
+      });
+
+      setDeletingMediaId(item.id);
+      try {
+        const res = await fetch(
+          `/api/media/${encodeURIComponent(item.id)}?slug=${encodeURIComponent(slug)}`,
+          { method: "DELETE" }
+        );
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const errText = data.error || "Gagal menghapus foto dari database.";
+          setPesan({ text: errText, tipe: "error" });
+          void toastError("Gagal menghapus foto", errText);
+          return;
+        }
+
+        if (Array.isArray(data.uploadedImages)) {
+          setUploadedImages(data.uploadedImages);
+        } else {
+          setUploadedImages((prev) => prev.filter((img) => img.id !== item.id));
+        }
+
+        setEditing((prev) => (prev ? stripUrl(prev) : prev));
+        setSavedSnapshot((prev) => {
+          if (!prev) return prev;
+          try {
+            const parsed = JSON.parse(prev) as AdminUndangan;
+            return JSON.stringify(stripUrl(parsed));
+          } catch {
+            return prev;
+          }
+        });
+
+        const okMsg = `Foto "${item.filename}" berhasil dihapus dari database.`;
+        setPesan({ text: okMsg, tipe: "success" });
+        void toastSuccess("Foto dihapus", okMsg);
+      } catch (error) {
+        const errText = `Terjadi kesalahan saat menghapus foto: ${String(error)}`;
+        setPesan({ text: errText, tipe: "error" });
+        void toastError("Gagal menghapus foto", String(error));
+      } finally {
+        setDeletingMediaId(null);
+      }
+    },
+    [deletingMediaId, editing, slug]
   );
 
   const uploadMusik = useCallback(
@@ -728,6 +837,7 @@ export function EditorProvider({
     pesan,
     statusNotice,
     uploading,
+    deletingMediaId,
     uploadedImages,
     localPreviews,
     galleryPreviews,
@@ -750,6 +860,7 @@ export function EditorProvider({
     logout,
     uploadImageFile,
     uploadGalleryImage,
+    deleteUploadedImage,
     uploadMusik,
     generateToken,
     copyHostLink,

@@ -1494,3 +1494,687 @@
 .theme-velvet-tulip .vt-replay-btn:hover {
   background: rgba(107, 50, 63, 0.96);
 }
+
+/* =====================================================================
+   BESPOKE VELVET TULIP DECKLE-EDGE & FILMSTRIP GALLERY (8 FOTO)
+   ===================================================================== */
+.theme-velvet-tulip .vt-gallery {
+  margin-top: 8px;
+}
+
+.theme-velvet-tulip .vt-gal-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--vt-muted);
+}
+
+.theme-velvet-tulip .vt-gal-subdot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--vt-blush);
+}
+
+.theme-velvet-tulip .vt-gal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.theme-velvet-tulip .vt-gal-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-velvet-tulip .vt-gal-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px;
+  color: var(--vt-rose);
+  background:
+    radial-gradient(circle at 50% 28%, rgba(255, 253, 249, 0.72), transparent 65%),
+    linear-gradient(155deg, #f6e7ea 0%, #eadbd2 100%);
+  text-align: center;
+}
+
+.theme-velvet-tulip .vt-gal-placeholder-num {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--vt-gold-deep);
+}
+
+.theme-velvet-tulip .vt-gal-placeholder-label {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--vt-rose);
+  line-height: 1.2;
+}
+
+.theme-velvet-tulip .vt-gal-placeholder.is-compact .vt-gal-placeholder-num {
+  font-size: 8.5px;
+}
+
+.theme-velvet-tulip .vt-gal-placeholder.is-compact .vt-gal-placeholder-label {
+  font-size: 11.5px;
+}
+
+/* --- 01 & 02: DECKLE-EDGE COTTON PRINTS + SILK RIBBON TAPE --- */
+.theme-velvet-tulip .vt-gal-taped-pair {
+  display: grid;
+  gap: 14px;
+  padding: 6px 2px 2px;
+  align-items: start;
+}
+
+.theme-velvet-tulip .vt-gal-taped-pair.count-2 {
+  grid-template-columns: 1.06fr 0.94fr;
+}
+
+.theme-velvet-tulip .vt-gal-taped-pair.count-1 {
+  grid-template-columns: minmax(0, 220px);
+  justify-content: center;
+}
+
+.theme-velvet-tulip .vt-gal-cotton-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 9px 9px 11px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fffdf9 0%, #f6efe4 100%);
+  border: 1px solid rgba(194, 160, 100, 0.35);
+  box-shadow:
+    0 10px 24px rgba(107, 50, 63, 0.1),
+    0 0 0 3px rgba(251, 248, 241, 0.95);
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.34s ease, box-shadow 0.34s ease;
+}
+
+.theme-velvet-tulip .vt-gal-cotton-card.is-second {
+  margin-top: 16px;
+}
+
+.theme-velvet-tulip .vt-gal-cotton-card.is-clickable {
+  cursor: pointer;
+}
+
+.theme-velvet-tulip .vt-gal-cotton-card.is-clickable:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 14px 28px rgba(107, 50, 63, 0.16),
+    0 0 0 3px rgba(251, 248, 241, 0.98);
+}
+
+.theme-velvet-tulip .vt-gal-cotton-card.is-clickable:hover .vt-gal-img {
+  transform: scale(1.05);
+}
+
+.theme-velvet-tulip .vt-gal-silk-tape {
+  position: absolute;
+  top: -8px;
+  width: 58px;
+  height: 17px;
+  background: linear-gradient(
+    90deg,
+    rgba(223, 180, 188, 0.72) 0%,
+    rgba(235, 198, 205, 0.88) 50%,
+    rgba(223, 180, 188, 0.72) 100%
+  );
+  border: 1px solid rgba(194, 160, 100, 0.28);
+  box-shadow: 0 2px 6px rgba(107, 50, 63, 0.14);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.theme-velvet-tulip .vt-gal-silk-tape.is-tl {
+  left: 10px;
+  transform: rotate(-14deg);
+}
+
+.theme-velvet-tulip .vt-gal-silk-tape.is-tr {
+  right: 10px;
+  transform: rotate(14deg);
+}
+
+.theme-velvet-tulip .vt-gal-cotton-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.8;
+  overflow: hidden;
+  border-radius: 2px;
+  border: 1px solid rgba(194, 160, 100, 0.28);
+  background: #f3e4e7;
+}
+
+.theme-velvet-tulip .vt-gal-cotton-foot {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.theme-velvet-tulip .vt-gal-sage-num {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #4f6645;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(115, 139, 103, 0.16);
+  flex-shrink: 0;
+}
+
+.theme-velvet-tulip .vt-gal-cotton-cap {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--vt-rose);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- 03, 04 & 05: PARISIAN BLUSH 35MM ANALOG FILMSTRIP --- */
+.theme-velvet-tulip .vt-gal-filmstrip {
+  padding: 8px 8px 9px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ead7da 0%, #e1cbd0 100%);
+  border: 1px solid rgba(194, 160, 100, 0.5);
+  box-shadow: 0 10px 24px rgba(107, 50, 63, 0.12);
+}
+
+.theme-velvet-tulip .vt-gal-film-perf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.theme-velvet-tulip .vt-gal-film-perf.is-top {
+  margin-bottom: 7px;
+}
+
+.theme-velvet-tulip .vt-gal-film-perf.is-bottom {
+  margin-top: 7px;
+  justify-content: center;
+}
+
+.theme-velvet-tulip .vt-gal-film-code {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--vt-rose-deep);
+  opacity: 0.78;
+  flex-shrink: 0;
+}
+
+.theme-velvet-tulip .vt-gal-film-holes {
+  flex: 1;
+  height: 7px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(251, 248, 241, 0.92) 0px,
+    rgba(251, 248, 241, 0.92) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+  border-radius: 2px;
+  opacity: 0.9;
+}
+
+.theme-velvet-tulip .vt-gal-film-frames {
+  display: grid;
+  gap: 7px;
+}
+
+.theme-velvet-tulip .vt-gal-film-frames.count-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.theme-velvet-tulip .vt-gal-film-frames.count-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.theme-velvet-tulip .vt-gal-film-frames.count-1 {
+  grid-template-columns: minmax(0, 210px);
+  justify-content: center;
+}
+
+.theme-velvet-tulip .vt-gal-film-cell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 4px 4px 5px;
+  border-radius: 5px;
+  background: #fdfbf7;
+  border: 1px solid rgba(132, 67, 81, 0.16);
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.28s ease;
+}
+
+.theme-velvet-tulip .vt-gal-film-cell.is-clickable {
+  cursor: pointer;
+}
+
+.theme-velvet-tulip .vt-gal-film-cell.is-clickable:hover {
+  transform: translateY(-2px);
+}
+
+.theme-velvet-tulip .vt-gal-film-cell.is-clickable:hover .vt-gal-img {
+  transform: scale(1.06);
+}
+
+.theme-velvet-tulip .vt-gal-film-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 3.9;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #f3e4e7;
+}
+
+.theme-velvet-tulip .vt-gal-film-label {
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--vt-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-velvet-tulip .vt-gal-film-label em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 8.5px;
+  color: var(--vt-gold-deep);
+  letter-spacing: 0.08em;
+}
+
+/* --- 06 & 07: TULIP-BUD SILHOUETTE + PARISIAN GEOMETRIC NOTCHED CARD --- */
+.theme-velvet-tulip .vt-gal-duo {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+}
+
+.theme-velvet-tulip .vt-gal-duo.count-2 {
+  grid-template-columns: 0.86fr 1.14fr;
+}
+
+.theme-velvet-tulip .vt-gal-duo.count-1 {
+  grid-template-columns: minmax(0, 210px);
+  justify-content: center;
+}
+
+.theme-velvet-tulip .vt-gal-tulip-cup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.32s ease;
+}
+
+.theme-velvet-tulip .vt-gal-tulip-cup.is-clickable {
+  cursor: pointer;
+}
+
+.theme-velvet-tulip .vt-gal-tulip-cup.is-clickable:hover {
+  transform: translateY(-2px);
+}
+
+.theme-velvet-tulip .vt-gal-tulip-cup.is-clickable:hover .vt-gal-img {
+  transform: scale(1.06);
+}
+
+.theme-velvet-tulip .vt-gal-tulip-cup-outer {
+  width: 100%;
+  padding: 7px;
+  border-radius: 52% 52% 40% 40% / 36% 36% 24% 24%;
+  background: linear-gradient(180deg, #f8eaed 0%, #efd7dc 100%);
+  border: 1.5px solid rgba(194, 160, 100, 0.65);
+  box-shadow: 0 10px 20px rgba(107, 50, 63, 0.13);
+}
+
+.theme-velvet-tulip .vt-gal-tulip-cup-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 50% 50% 38% 38% / 34% 34% 22% 22%;
+  overflow: hidden;
+  border: 1.5px solid #fbf8f1;
+  background: #f3e4e7;
+}
+
+.theme-velvet-tulip .vt-gal-duo-cap {
+  margin-top: 7px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 13.5px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--vt-rose);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-velvet-tulip .vt-gal-duo-cap em {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--vt-gold-deep);
+}
+
+.theme-velvet-tulip .vt-gal-geo-card {
+  display: block;
+  width: 100%;
+  padding: 7px;
+  border-radius: 6px;
+  background: #fdfbf6;
+  border: 1px solid rgba(194, 160, 100, 0.52);
+  box-shadow: 0 10px 22px rgba(107, 50, 63, 0.11);
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.32s ease;
+}
+
+.theme-velvet-tulip .vt-gal-geo-card.is-clickable {
+  cursor: pointer;
+}
+
+.theme-velvet-tulip .vt-gal-geo-card.is-clickable:hover {
+  transform: translateY(-2px);
+}
+
+.theme-velvet-tulip .vt-gal-geo-card.is-clickable:hover .vt-gal-img {
+  transform: scale(1.05);
+}
+
+.theme-velvet-tulip .vt-gal-geo-border {
+  padding: 7px 7px 9px;
+  border: 1px solid rgba(194, 160, 100, 0.65);
+  background:
+    radial-gradient(circle at 0 0, transparent 7px, rgba(194, 160, 100, 0.12) 7.5px, transparent 8.5px),
+    radial-gradient(circle at 100% 0, transparent 7px, rgba(194, 160, 100, 0.12) 7.5px, transparent 8.5px),
+    radial-gradient(circle at 0 100%, transparent 7px, rgba(194, 160, 100, 0.12) 7.5px, transparent 8.5px),
+    radial-gradient(circle at 100% 100%, transparent 7px, rgba(194, 160, 100, 0.12) 7.5px, transparent 8.5px),
+    #fbf8f1;
+}
+
+.theme-velvet-tulip .vt-gal-geo-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3.9;
+  overflow: hidden;
+  border-radius: 3px;
+  border: 1px solid rgba(194, 160, 100, 0.35);
+  background: #f3e4e7;
+}
+
+.theme-velvet-tulip .vt-gal-geo-foot {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.theme-velvet-tulip .vt-gal-gold-num {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--vt-gold-deep);
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(194, 160, 100, 0.55);
+  flex-shrink: 0;
+}
+
+.theme-velvet-tulip .vt-gal-geo-cap {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--vt-rose);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- 08: WAX-SEALED DUSTY PINK ENVELOPE FINALE --- */
+.theme-velvet-tulip .vt-gal-envelope-finale {
+  display: block;
+  width: 100%;
+  padding: 12px 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #e7c2c9 0%, #d8aeb7 55%, #cf9fa9 100%);
+  border: 1px solid rgba(194, 160, 100, 0.6);
+  box-shadow: 0 12px 28px rgba(107, 50, 63, 0.18);
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.32s ease, box-shadow 0.32s ease;
+}
+
+.theme-velvet-tulip .vt-gal-envelope-finale.is-clickable {
+  cursor: pointer;
+}
+
+.theme-velvet-tulip .vt-gal-envelope-finale.is-clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(107, 50, 63, 0.24);
+}
+
+.theme-velvet-tulip .vt-gal-envelope-finale.is-clickable:hover .vt-gal-img {
+  transform: scale(1.04);
+}
+
+.theme-velvet-tulip .vt-gal-env-sheet {
+  position: relative;
+  padding: 8px;
+  border-radius: 6px;
+  background: #fbf8f1;
+  border: 1px solid rgba(194, 160, 100, 0.45);
+  box-shadow: 0 6px 16px rgba(90, 42, 54, 0.14);
+}
+
+.theme-velvet-tulip .vt-gal-env-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9.4;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #f3e4e7;
+}
+
+.theme-velvet-tulip .vt-gal-env-seal {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #e8cb92 0%, #c29b59 58%, #987439 100%);
+  border: 2px solid rgba(251, 248, 241, 0.9);
+  box-shadow: 0 5px 12px rgba(72, 36, 44, 0.32), inset 0 1px 3px rgba(255, 248, 232, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.theme-velvet-tulip .vt-gal-env-foot {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.theme-velvet-tulip .vt-gal-env-script {
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: 30px;
+  line-height: 1.05;
+  color: #5d2632;
+}
+
+.theme-velvet-tulip .vt-gal-env-couple {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6b323f;
+  opacity: 0.85;
+}
+
+/* --- VELVET TULIP LIGHTBOX --- */
+.theme-velvet-tulip .vt-gal-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(58, 34, 41, 0.88);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.theme-velvet-tulip .vt-gal-lightbox-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  border-radius: 14px;
+  padding: 14px;
+  background: #fbf8f1;
+  border: 1.5px solid rgba(194, 160, 100, 0.72);
+  box-shadow: 0 24px 56px rgba(45, 22, 29, 0.55);
+  text-align: left;
+}
+
+.theme-velvet-tulip .vt-gal-lightbox-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #fbf8f1;
+  background: var(--vt-rose);
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(60, 26, 35, 0.4);
+}
+
+.theme-velvet-tulip .vt-gal-lightbox-stage {
+  border-radius: 8px;
+  overflow: hidden;
+  background: #3d242b;
+  border: 1px solid rgba(194, 160, 100, 0.55);
+  max-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-velvet-tulip .vt-gal-lightbox-img {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  display: block;
+}
+
+.theme-velvet-tulip .vt-gal-lightbox-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.theme-velvet-tulip .vt-gal-lightbox-num {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--vt-gold-deep);
+}
+
+.theme-velvet-tulip .vt-gal-lightbox-caption {
+  margin: 2px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--vt-rose);
+}
+
+.theme-velvet-tulip .vt-gal-lightbox-nav {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.theme-velvet-tulip .vt-gal-lightbox-nav button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--vt-rose);
+  background: #fdfbf6;
+  color: var(--vt-rose);
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.theme-velvet-tulip .vt-gal-lightbox-nav button:hover {
+  background: var(--vt-rose);
+  color: #fbf8f1;
+}

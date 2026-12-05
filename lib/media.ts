@@ -76,7 +76,7 @@ export async function getLatestUploadedAudioForUndangan(
 
 export async function getUploadedImagesForUndangan(
   undanganId: number,
-  limit = 8
+  limit = 24
 ): Promise<UploadedMediaReference[]> {
   await assertDbSchema();
   const result = await pool.query<UploadedMediaReference>(
@@ -88,4 +88,94 @@ export async function getUploadedImagesForUndangan(
     [undanganId, limit]
   );
   return result.rows;
+}
+
+export async function deleteUploadedMedia(
+  id: string,
+  expectedUndanganId?: number
+): Promise<{
+  deleted: Pick<UploadedMedia, "id" | "undangan_id" | "filename" | "content_type">;
+  uploadedImages: UploadedMediaReference[];
+} | null> {
+  await assertDbSchema();
+
+  const deleteResult = expectedUndanganId
+    ? await pool.query<Pick<UploadedMedia, "id" | "undangan_id" | "filename" | "content_type">>(
+        `DELETE FROM uploaded_media
+         WHERE id = $1 AND undangan_id = $2
+         RETURNING id, undangan_id, filename, content_type`,
+        [id, expectedUndanganId]
+      )
+    : await pool.query<Pick<UploadedMedia, "id" | "undangan_id" | "filename" | "content_type">>(
+        `DELETE FROM uploaded_media
+         WHERE id = $1
+         RETURNING id, undangan_id, filename, content_type`,
+        [id]
+      );
+
+  const deleted = deleteResult.rows[0];
+  if (!deleted) return null;
+
+  const mediaUrl = `/api/media/${deleted.id}`;
+  const invRes = await pool.query<{
+    foto_cover: string | null;
+    foto_acara: string | null;
+    data_json: Record<string, unknown> | null;
+  }>(
+    `SELECT foto_cover, foto_acara, data_json
+     FROM undangan
+     WHERE id = $1`,
+    [deleted.undangan_id]
+  );
+
+  const inv = invRes.rows[0];
+  if (inv) {
+    let changed = false;
+    const nextCover = inv.foto_cover === mediaUrl ? "" : inv.foto_cover;
+    if (nextCover !== inv.foto_cover) changed = true;
+
+    const nextAcara = inv.foto_acara === mediaUrl ? "" : inv.foto_acara;
+    if (nextAcara !== inv.foto_acara) changed = true;
+
+    const dataJson =
+      inv.data_json && typeof inv.data_json === "object" ? { ...inv.data_json } : {};
+
+    for (const key of ["foto_mempelai_pria", "foto_mempelai_wanita", "musik_url"] as const) {
+      if (dataJson[key] === mediaUrl) {
+        dataJson[key] = "";
+        changed = true;
+      }
+    }
+
+    if (Array.isArray(dataJson.gallery)) {
+      let galleryChanged = false;
+      const nextGallery = dataJson.gallery.map((entry: unknown) => {
+        if (
+          entry &&
+          typeof entry === "object" &&
+          (entry as { url?: unknown }).url === mediaUrl
+        ) {
+          galleryChanged = true;
+          return { ...(entry as Record<string, unknown>), url: "" };
+        }
+        return entry;
+      });
+      if (galleryChanged) {
+        dataJson.gallery = nextGallery;
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      await pool.query(
+        `UPDATE undangan
+         SET foto_cover = $1, foto_acara = $2, data_json = $3::jsonb
+         WHERE id = $4`,
+        [nextCover, nextAcara, JSON.stringify(dataJson), deleted.undangan_id]
+      );
+    }
+  }
+
+  const uploadedImages = await getUploadedImagesForUndangan(deleted.undangan_id);
+  return { deleted, uploadedImages };
 }

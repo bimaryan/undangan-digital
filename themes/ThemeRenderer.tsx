@@ -49,6 +49,18 @@ const VelvetTulipTheme = dynamic(() => import("./registry/pernikahan/velvet-tuli
   loading: () => <ThemeFallback />,
 });
 
+const VersaillesGoldTheme = dynamic(() => import("./registry/pernikahan/versailles-gold"), {
+  loading: () => <ThemeFallback />,
+});
+
+const ButtercupGardenTheme = dynamic(() => import("./registry/pernikahan/buttercup-garden"), {
+  loading: () => <ThemeFallback />,
+});
+
+const CelestialTideTheme = dynamic(() => import("./registry/pernikahan/celestial-tide"), {
+  loading: () => <ThemeFallback />,
+});
+
 const CustomThemeRenderer = dynamic(() => import("./CustomThemeRenderer"), {
   loading: () => <ThemeFallback />,
 });
@@ -64,6 +76,9 @@ const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
   "verdant-minimalist": VerdantMinimalistTheme,
   "keraton-heritage": KeratonHeritageTheme,
   "velvet-tulip": VelvetTulipTheme,
+  "versailles-gold": VersaillesGoldTheme,
+  "buttercup-garden": ButtercupGardenTheme,
+  "celestial-tide": CelestialTideTheme,
 };
 
 export default function ThemeRenderer({
