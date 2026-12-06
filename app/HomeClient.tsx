@@ -166,22 +166,42 @@ export default function HomeClient({
   const adminWhatsapp = siteSettings.whatsapp || "628976632321";
   const adminEmail = siteSettings.email || "";
   const allThemes: CatalogEntry[] = useMemo(() => {
-    const customEntries: CatalogEntry[] = customThemes.map((ct) => ({
-      id: ct.slug,
-      name: ct.name,
-      category: ct.category,
-      tags: ct.tags || "Custom Studio",
-      priceLabel: ct.price_label || "Mulai Rp 129.000",
-      bg: ct.bg || "#f7f4ec",
-      ink: ct.ink || "#131b2e",
-      accent: ct.accent || "#a44b5c",
-      shape: ct.accent || "#a44b5c",
-      radius: "50% 50% 0 0",
-      summary: ct.summary || `Tema undangan kustom ${ct.name}.`,
-      hasLiveDemo: true,
-      customDesign: ct.design_json,
-    }));
-    return [...customEntries, ...THEMES];
+    if (customThemes.length === 0) {
+      return THEMES;
+    }
+
+    const builtinMap = new Map(THEMES.map((t) => [t.id.toLowerCase(), t]));
+    const seenSlugs = new Set(customThemes.map((ct) => ct.slug.toLowerCase()));
+
+    const dbEntries: CatalogEntry[] = customThemes
+      .filter((ct) => ct.status === "published")
+      .map((ct) => {
+        const builtin = builtinMap.get((ct.manifest_key || ct.slug).toLowerCase());
+        const useStudioThumb = ct.source === "custom" || ct.customized || !builtin;
+        return {
+          id: ct.slug,
+          name: ct.name,
+          category: ct.category,
+          tags: ct.tags || builtin?.tags || "Custom Studio",
+          priceLabel: ct.price_label || builtin?.priceLabel || "Mulai Rp 129.000",
+          bg: ct.bg || builtin?.bg || "#f7f4ec",
+          ink: ct.ink || builtin?.ink || "#131b2e",
+          accent: ct.accent || builtin?.accent || "#a44b5c",
+          shape: builtin?.shape || ct.accent || "#a44b5c",
+          radius: builtin?.radius || "50% 50% 0 0",
+          coverImage: useStudioThumb ? undefined : builtin?.coverImage,
+          summary: ct.summary || builtin?.summary || `Tema undangan ${ct.name}.`,
+          hasLiveDemo:
+            ct.source === "custom" ||
+            ct.customized ||
+            ct.has_live_demo ||
+            Boolean(builtin?.hasLiveDemo),
+          customDesign: useStudioThumb ? ct.design_json : undefined,
+        };
+      });
+
+    const missingBuiltins = THEMES.filter((t) => !seenSlugs.has(t.id.toLowerCase()));
+    return [...dbEntries, ...missingBuiltins];
   }, [customThemes]);
 
   const [selectedCategory, setSelectedCategory] = useState<"semua" | CategoryId>("semua");

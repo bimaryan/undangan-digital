@@ -171,18 +171,18 @@ export async function createOrder(input: {
   await assertDbSchema();
   await ensureOrderPresetColumns();
 
-  const builtInTheme =
-    getThemeById(input.tema_id) || getThemeById(slugifyText(input.nama_tema || ""));
-  const customTheme = builtInTheme
+  const customTheme =
+    (await getCustomThemeBySlug(input.tema_id).catch(() => null)) ||
+    (await getCustomThemeBySlug(slugifyText(input.nama_tema || "")).catch(() => null));
+  const builtInTheme = customTheme
     ? null
-    : (await getCustomThemeBySlug(input.tema_id).catch(() => null)) ||
-      (await getCustomThemeBySlug(slugifyText(input.nama_tema || "")).catch(() => null));
+    : getThemeById(input.tema_id) || getThemeById(slugifyText(input.nama_tema || ""));
   const fallbackTheme = getThemeById(DEFAULT_THEME_ID)!;
 
-  const themeCategory: CategoryId = builtInTheme
-    ? builtInTheme.category
-    : customTheme
-      ? customTheme.category
+  const themeCategory: CategoryId = customTheme
+    ? customTheme.category
+    : builtInTheme
+      ? builtInTheme.category
       : fallbackTheme.category;
 
   const requestedCat = input.kategori?.trim().toLowerCase() as CategoryId | undefined;
@@ -193,14 +193,14 @@ export async function createOrder(input: {
   const recommendedLayout = getRecommendedLayout(kategori, fitur);
   const layoutId = sanitizeLayoutId(input.layout_id, recommendedLayout);
 
-  const temaId = builtInTheme
-    ? builtInTheme.id
-    : customTheme
-      ? customTheme.slug
+  const temaId = customTheme
+    ? customTheme.slug
+    : builtInTheme
+      ? builtInTheme.id
       : fallbackTheme.id;
   const namaTema =
     input.nama_tema?.trim() ||
-    (builtInTheme ? builtInTheme.name : customTheme ? customTheme.name : fallbackTheme.name);
+    (customTheme ? customTheme.name : builtInTheme ? builtInTheme.name : fallbackTheme.name);
   const cleanDate =
     input.tanggal_acara && /^\d{4}-\d{2}-\d{2}$/.test(input.tanggal_acara.trim())
       ? input.tanggal_acara.trim()

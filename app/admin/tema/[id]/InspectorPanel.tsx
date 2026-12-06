@@ -46,6 +46,7 @@ type InspectorPanelProps = {
   themeSummary: string;
   themeStatus: "draft" | "published";
   themeSlug: string;
+  themeSource?: "builtin" | "custom";
   revisions: ThemeRevisionRecord[];
   restoringRevId: number | null;
   onUpdateElement: (patch: Partial<CanvasElement>) => void;
@@ -78,6 +79,7 @@ const WIDGET_TYPES = new Set([
   "music-badge",
   "quote-card",
   "family-card",
+  "mini-calendar",
 ]);
 
 export function InspectorPanel({
@@ -90,6 +92,7 @@ export function InspectorPanel({
   themeSummary,
   themeStatus,
   themeSlug,
+  themeSource = "custom",
   revisions,
   restoringRevId,
   onUpdateElement,
@@ -317,6 +320,7 @@ export function InspectorPanel({
             <input
               type="text"
               value={themeSlug}
+              disabled={themeSource === "builtin"}
               onChange={(e) =>
                 onUpdateMeta({
                   slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
@@ -324,6 +328,11 @@ export function InspectorPanel({
               }
               className={styles.insInput}
             />
+            {themeSource === "builtin" ? (
+              <span style={{ fontSize: 10.5, color: "#64748b", marginTop: 2 }}>
+                Slug tema bawaan dikunci agar sinkronisasi tetap aman.
+              </span>
+            ) : null}
           </div>
           <div className={styles.insField}>
             <label className={styles.insFieldLabel}>Status Publikasi</label>

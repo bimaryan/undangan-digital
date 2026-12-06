@@ -19,7 +19,8 @@ export type CanvasElementType =
   | "gallery"
   | "music-badge"
   | "quote-card"
-  | "family-card";
+  | "family-card"
+  | "mini-calendar";
 
 export type ShapeVariant =
   | "rect"
@@ -52,6 +53,9 @@ export type OrnamentVariant =
   | "bismillah-crest"
   | "double-rings"
   | "heart-flourish"
+  | "heart-locket"
+  | "velvet-heart-seal"
+  | "royal-monogram"
   | "butterfly-pair"
   | "wax-seal"
   | "ornate-border"
@@ -150,20 +154,24 @@ export type CanvasElement = {
   lineHeight?: number;
   letterSpacing?: number;
   color?: string;
+  textShadow?: string;
 
   // Box / Shape props
   fill?: string;
   borderColor?: string;
   borderWidth?: number;
+  borderStyle?: "solid" | "dashed" | "double";
   borderRadius?: number;
   shadow?: "none" | "soft" | "elevated";
   padding?: number;
   shapeVariant?: ShapeVariant;
 
-  // Photo props
+  // Photo / Asset props
   photoBinding?: PhotoBinding;
   imageUrl?: string;
   photoMask?: PhotoMask;
+  blendMode?: "normal" | "multiply" | "screen";
+  imageFilter?: string;
 
   // Ornament props
   ornamentVariant?: OrnamentVariant;
@@ -240,6 +248,10 @@ export type CustomThemeRecord = {
   ink: string;
   accent: string;
   design_json: CustomThemeDesign;
+  source: "builtin" | "custom";
+  manifest_key: string | null;
+  has_live_demo: boolean;
+  customized: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -368,6 +380,9 @@ export const ORNAMENT_CATALOG: Array<{
   // Romantis
   { variant: "double-rings", label: "Cincin Kembar", group: "romantis", w: 100, h: 76 },
   { variant: "heart-flourish", label: "Sulur Hati", group: "romantis", w: 160, h: 48 },
+  { variant: "heart-locket", label: "Liontin Hati Ganda", group: "romantis", w: 260, h: 86 },
+  { variant: "velvet-heart-seal", label: "Segel Hati Velvet", group: "romantis", w: 88, h: 88 },
+  { variant: "royal-monogram", label: "Karangan Monogram", group: "bingkai", w: 108, h: 108 },
   { variant: "butterfly-pair", label: "Kupu-Kupu", group: "romantis", w: 108, h: 84 },
 ];
 

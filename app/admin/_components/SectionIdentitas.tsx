@@ -29,6 +29,9 @@ type CustomThemeOption = {
   name: string;
   category: CategoryId;
   status: "draft" | "published";
+  source?: "builtin" | "custom";
+  has_live_demo?: boolean;
+  customized?: boolean;
 };
 
 type SectionIdentitasProps = {
@@ -54,7 +57,7 @@ export function SectionIdentitas({
   onGenerateToken,
   onCopyHostLink,
 }: SectionIdentitasProps) {
-  const [customThemes, setCustomThemes] = useState<CustomThemeOption[]>([]);
+  const [dbThemes, setDbThemes] = useState<CustomThemeOption[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -62,15 +65,22 @@ export function SectionIdentitas({
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data || !Array.isArray(data.themes)) return;
-        setCustomThemes(
-          data.themes.filter((t: CustomThemeOption) => t.status === "published")
-        );
+        setDbThemes(data.themes as CustomThemeOption[]);
       })
       .catch(() => {});
     return () => {
       active = false;
     };
   }, []);
+
+  const publishedDbThemes = dbThemes.filter((t) => t.status === "published");
+  const studioCustomThemes = publishedDbThemes.filter((t) => t.source !== "builtin");
+  const dbBuiltinThemes = publishedDbThemes.filter((t) => t.source === "builtin");
+  const seenSlugs = new Set(dbThemes.map((t) => t.slug.toLowerCase()));
+  const fallbackBuiltins =
+    dbThemes.length === 0
+      ? THEMES
+      : THEMES.filter((t) => !seenSlugs.has(t.id.toLowerCase()));
 
   return (
     <article className={styles.card}>
@@ -233,22 +243,22 @@ export function SectionIdentitas({
               value={editing.tema_id || "biru-lavender"}
               onChange={(e) => {
                 const val = e.target.value;
+                const chosenDb = publishedDbThemes.find((t) => t.slug === val);
                 const chosenBuiltIn = THEMES.find((t) => t.id === val);
-                const chosenCustom = customThemes.find((t) => t.slug === val);
                 onUpdate({
                   tema_id: val,
-                  kategori: chosenBuiltIn
-                    ? chosenBuiltIn.category
-                    : chosenCustom
-                    ? chosenCustom.category
-                    : editing.kategori || "khitanan",
+                  kategori: chosenDb
+                    ? chosenDb.category
+                    : chosenBuiltIn
+                      ? chosenBuiltIn.category
+                      : editing.kategori || "khitanan",
                 });
               }}
               className={styles.select}
             >
-              {customThemes.length > 0 ? (
+              {studioCustomThemes.length > 0 ? (
                 <optgroup label="Tema Buatan Studio (Custom)">
-                  {customThemes.map((ct) => {
+                  {studioCustomThemes.map((ct) => {
                     const cat = getCategoryById(ct.category);
                     return (
                       <option key={`custom-${ct.id}`} value={ct.slug}>
@@ -259,7 +269,21 @@ export function SectionIdentitas({
                 </optgroup>
               ) : null}
               <optgroup label="Tema Bawaan Katalog">
-                {THEMES.map((theme) => {
+                {dbBuiltinThemes.map((bt) => {
+                  const cat = getCategoryById(bt.category);
+                  const statusText = bt.customized
+                    ? " (Dikustom Studio)"
+                    : bt.has_live_demo
+                      ? " (Aktif)"
+                      : " (Siap Studio)";
+                  return (
+                    <option key={`builtin-${bt.id}`} value={bt.slug}>
+                      {bt.name} — {cat.label}
+                      {statusText}
+                    </option>
+                  );
+                })}
+                {fallbackBuiltins.map((theme) => {
                   const cat = getCategoryById(theme.category);
                   return (
                     <option key={theme.id} value={theme.id}>

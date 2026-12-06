@@ -2768,6 +2768,7 @@ export default function ThemeStudioClient({
             themeSummary={summary}
             themeStatus={status}
             themeSlug={slug}
+            themeSource={initialTheme.source}
             revisions={revisions}
             restoringRevId={restoringRevId}
             onUpdateElement={(patch) => updateSelectedElement(patch)}

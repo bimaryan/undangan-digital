@@ -1,5 +1,6 @@
 import pool from "./db";
-import { resolveCategoryIdFromSlug } from "@/themes";
+import { resolveCategoryIdFromSlug, THEME_LIST } from "@/themes";
+import { createBuiltinThemeDesign } from "@/themes/builtinThemeDesign";
 import type { CategoryId } from "@/themes/types";
 import {
   createStarterDesign,
@@ -39,6 +40,17 @@ export function ensureCustomThemesSchema(): Promise<void> {
       await pool.query(`
         CREATE INDEX IF NOT EXISTS tema_kustom_status_idx
         ON tema_kustom (status, updated_at DESC)
+      `);
+      await pool.query(`
+        ALTER TABLE tema_kustom
+          ADD COLUMN IF NOT EXISTS source VARCHAR(20) NOT NULL DEFAULT 'custom',
+          ADD COLUMN IF NOT EXISTS manifest_key VARCHAR(100),
+          ADD COLUMN IF NOT EXISTS has_live_demo BOOLEAN NOT NULL DEFAULT FALSE,
+          ADD COLUMN IF NOT EXISTS customized BOOLEAN NOT NULL DEFAULT FALSE
+      `);
+      await pool.query(`
+        CREATE INDEX IF NOT EXISTS tema_kustom_source_idx
+        ON tema_kustom (source, status, updated_at DESC)
       `);
 
       await pool.query(`
@@ -117,12 +129,117 @@ export function ensureCustomThemesSchema(): Promise<void> {
           ]
         );
       }
+      await syncBuiltinThemesInternal();
     })().catch((error) => {
       customThemeSchemaPromise = undefined;
       throw error;
     });
   }
   return customThemeSchemaPromise;
+}
+
+const THEME_SELECT_COLUMNS = `
+  id, slug, name, category, tags, price_label, summary, status,
+  bg, ink, accent, design_json,
+  source, manifest_key, has_live_demo, customized,
+  created_at::text AS created_at,
+  updated_at::text AS updated_at
+`;
+
+async function syncBuiltinThemesInternal(): Promise<{
+  total: number;
+  synced: number;
+  preservedCustomized: number;
+}> {
+  let synced = 0;
+  let preservedCustomized = 0;
+  for (const manifest of THEME_LIST) {
+    const design = createBuiltinThemeDesign(manifest);
+    const res = await pool.query<{ customized: boolean }>(
+      `INSERT INTO tema_kustom (
+        slug, name, category, tags, price_label, summary, status,
+        bg, ink, accent, design_json, source, manifest_key, has_live_demo, customized
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12, $13, $14, FALSE)
+      ON CONFLICT (slug) DO UPDATE SET
+        name = CASE WHEN tema_kustom.customized THEN tema_kustom.name ELSE EXCLUDED.name END,
+        category = CASE WHEN tema_kustom.customized THEN tema_kustom.category ELSE EXCLUDED.category END,
+        tags = CASE WHEN tema_kustom.customized THEN tema_kustom.tags ELSE EXCLUDED.tags END,
+        price_label = CASE WHEN tema_kustom.customized THEN tema_kustom.price_label ELSE EXCLUDED.price_label END,
+        summary = CASE WHEN tema_kustom.customized THEN tema_kustom.summary ELSE EXCLUDED.summary END,
+        status = CASE WHEN tema_kustom.customized THEN tema_kustom.status ELSE EXCLUDED.status END,
+        bg = CASE WHEN tema_kustom.customized THEN tema_kustom.bg ELSE EXCLUDED.bg END,
+        ink = CASE WHEN tema_kustom.customized THEN tema_kustom.ink ELSE EXCLUDED.ink END,
+        accent = CASE WHEN tema_kustom.customized THEN tema_kustom.accent ELSE EXCLUDED.accent END,
+        design_json = CASE WHEN tema_kustom.customized THEN tema_kustom.design_json ELSE EXCLUDED.design_json END,
+        source = EXCLUDED.source,
+        manifest_key = EXCLUDED.manifest_key,
+        has_live_demo = EXCLUDED.has_live_demo,
+        updated_at = CASE WHEN tema_kustom.customized THEN tema_kustom.updated_at ELSE NOW() END
+      WHERE tema_kustom.source = 'builtin'
+      RETURNING customized`,
+      [
+        manifest.id,
+        manifest.name,
+        manifest.category,
+        manifest.tags,
+        manifest.priceLabel,
+        manifest.summary,
+        "published",
+        manifest.bg,
+        manifest.ink,
+        manifest.accent,
+        JSON.stringify(design),
+        "builtin",
+        manifest.id,
+        Boolean(manifest.hasLiveDemo),
+      ]
+    );
+      if (res.rows[0]) {
+        if (res.rows[0].customized) preservedCustomized += 1;
+        else synced += 1;
+      }
+
+      // Also expose featured live built-in themes as Studio starter templates in DB
+      if (manifest.hasLiveDemo) {
+        await pool.query(
+          `INSERT INTO tema_kustom_template (
+            key, name, category, description, bg, ink, accent, design_json, is_builtin
+          )
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, TRUE)
+          ON CONFLICT (key) DO UPDATE SET
+            name = EXCLUDED.name,
+            category = EXCLUDED.category,
+            description = EXCLUDED.description,
+            bg = EXCLUDED.bg,
+            ink = EXCLUDED.ink,
+            accent = EXCLUDED.accent,
+            design_json = EXCLUDED.design_json,
+            updated_at = NOW()
+          WHERE tema_kustom_template.is_builtin = TRUE`,
+          [
+            `builtin-${manifest.id}`,
+            manifest.name,
+            manifest.category,
+            manifest.summary,
+            manifest.bg,
+            manifest.ink,
+            manifest.accent,
+            JSON.stringify(design),
+          ]
+        );
+      }
+    }
+  return { total: THEME_LIST.length, synced, preservedCustomized };
+}
+
+export async function syncBuiltinThemes(): Promise<{
+  total: number;
+  synced: number;
+  preservedCustomized: number;
+}> {
+  await ensureCustomThemesSchema();
+  return syncBuiltinThemesInternal();
 }
 
 type RawThemeRow = {
@@ -138,6 +255,10 @@ type RawThemeRow = {
   ink: string;
   accent: string;
   design_json: CustomThemeDesign | string | null;
+  source?: string;
+  manifest_key?: string | null;
+  has_live_demo?: boolean;
+  customized?: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -209,6 +330,10 @@ function mapRow(row: RawThemeRow): CustomThemeRecord {
     ink: row.ink || design.palette?.ink || "#131b2e",
     accent: row.accent || design.palette?.accent || "#a44b5c",
     design_json: design,
+    source: row.source === "builtin" ? "builtin" : "custom",
+    manifest_key: row.manifest_key ?? null,
+    has_live_demo: Boolean(row.has_live_demo),
+    customized: Boolean(row.customized),
     created_at: row.created_at,
     updated_at: row.updated_at,
   };
@@ -268,14 +393,15 @@ export async function listCustomThemes(onlyPublished = false): Promise<CustomThe
   await ensureCustomThemesSchema();
   const where = onlyPublished ? `WHERE status = 'published'` : "";
   const res = await pool.query<RawThemeRow>(`
-    SELECT
-      id, slug, name, category, tags, price_label, summary, status,
-      bg, ink, accent, design_json,
-      created_at::text AS created_at,
-      updated_at::text AS updated_at
+    SELECT ${THEME_SELECT_COLUMNS}
     FROM tema_kustom
     ${where}
-    ORDER BY updated_at DESC, id DESC
+    ORDER BY
+      CASE WHEN source = 'custom' THEN 0 ELSE 1 END,
+      has_live_demo DESC,
+      customized DESC,
+      updated_at DESC,
+      id ASC
   `);
   return res.rows.map(mapRow);
 }
@@ -283,11 +409,7 @@ export async function listCustomThemes(onlyPublished = false): Promise<CustomThe
 export async function getCustomThemeById(id: number): Promise<CustomThemeRecord | null> {
   await ensureCustomThemesSchema();
   const res = await pool.query<RawThemeRow>(
-    `SELECT
-       id, slug, name, category, tags, price_label, summary, status,
-       bg, ink, accent, design_json,
-       created_at::text AS created_at,
-       updated_at::text AS updated_at
+    `SELECT ${THEME_SELECT_COLUMNS}
      FROM tema_kustom
      WHERE id = $1`,
     [id]
@@ -301,11 +423,7 @@ export async function getCustomThemeBySlug(slug?: string | null): Promise<Custom
   const clean = slug.trim().toLowerCase();
   if (!clean) return null;
   const res = await pool.query<RawThemeRow>(
-    `SELECT
-       id, slug, name, category, tags, price_label, summary, status,
-       bg, ink, accent, design_json,
-       created_at::text AS created_at,
-       updated_at::text AS updated_at
+    `SELECT ${THEME_SELECT_COLUMNS}
      FROM tema_kustom
      WHERE LOWER(slug) = $1`,
     [clean]
@@ -391,14 +509,11 @@ export async function createCustomTheme(input: {
 
   const res = await pool.query<RawThemeRow>(
     `INSERT INTO tema_kustom (
-      slug, name, category, tags, price_label, summary, status, bg, ink, accent, design_json
+      slug, name, category, tags, price_label, summary, status, bg, ink, accent, design_json,
+      source, manifest_key, has_live_demo, customized
     )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb)
-    RETURNING
-      id, slug, name, category, tags, price_label, summary, status,
-      bg, ink, accent, design_json,
-      created_at::text AS created_at,
-      updated_at::text AS updated_at`,
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, 'custom', NULL, TRUE, TRUE)
+    RETURNING ${THEME_SELECT_COLUMNS}`,
     [
       slug,
       input.name.trim().slice(0, 120),
@@ -440,9 +555,11 @@ export async function updateCustomTheme(
 
   const nextName = input.name?.trim() ? input.name.trim().slice(0, 120) : existing.name;
   const nextSlug =
-    input.slug && input.slug.trim() && input.slug.trim().toLowerCase() !== existing.slug
-      ? await generateUniqueSlug(input.slug.trim(), id)
-      : existing.slug;
+    existing.source === "builtin"
+      ? existing.slug
+      : input.slug && input.slug.trim() && input.slug.trim().toLowerCase() !== existing.slug
+        ? await generateUniqueSlug(input.slug.trim(), id)
+        : existing.slug;
   const nextCategory = input.category || existing.category;
   const nextTags =
     typeof input.tags === "string" ? input.tags.trim().slice(0, 160) : existing.tags;
@@ -462,6 +579,7 @@ export async function updateCustomTheme(
   const bg = (nextDesign.palette?.bg || existing.bg).slice(0, 40);
   const ink = (nextDesign.palette?.ink || existing.ink).slice(0, 40);
   const accent = (nextDesign.palette?.accent || existing.accent).slice(0, 40);
+  const nextCustomized = existing.source === "builtin" ? true : existing.customized;
 
   const res = await pool.query<RawThemeRow>(
     `UPDATE tema_kustom
@@ -476,13 +594,10 @@ export async function updateCustomTheme(
          ink = $9,
          accent = $10,
          design_json = $11::jsonb,
+         customized = $12,
          updated_at = NOW()
-     WHERE id = $12
-     RETURNING
-       id, slug, name, category, tags, price_label, summary, status,
-       bg, ink, accent, design_json,
-       created_at::text AS created_at,
-       updated_at::text AS updated_at`,
+     WHERE id = $13
+     RETURNING ${THEME_SELECT_COLUMNS}`,
     [
       nextSlug,
       nextName,
@@ -495,6 +610,7 @@ export async function updateCustomTheme(
       ink,
       accent,
       JSON.stringify(nextDesign),
+      nextCustomized,
       id,
     ]
   );
@@ -510,10 +626,59 @@ export async function updateCustomTheme(
   return updated;
 }
 
-export async function deleteCustomTheme(id: number): Promise<boolean> {
+export async function deleteCustomTheme(
+  id: number
+): Promise<"deleted" | "builtin" | "not_found"> {
   await ensureCustomThemesSchema();
-  const res = await pool.query(`DELETE FROM tema_kustom WHERE id = $1`, [id]);
-  return (res.rowCount ?? 0) > 0;
+  const existing = await getCustomThemeById(id);
+  if (!existing) return "not_found";
+  if (existing.source === "builtin") return "builtin";
+  await pool.query(`DELETE FROM tema_kustom WHERE id = $1`, [id]);
+  return "deleted";
+}
+
+export async function resetBuiltinTheme(id: number): Promise<CustomThemeRecord | null> {
+  await ensureCustomThemesSchema();
+  const existing = await getCustomThemeById(id);
+  if (!existing || existing.source !== "builtin") return null;
+  const manifest = THEME_LIST.find(
+    (m) => m.id === (existing.manifest_key || existing.slug)
+  );
+  if (!manifest) return null;
+
+  const design = createBuiltinThemeDesign(manifest);
+  const res = await pool.query<RawThemeRow>(
+    `UPDATE tema_kustom
+     SET name = $1,
+         category = $2,
+         tags = $3,
+         price_label = $4,
+         summary = $5,
+         status = 'published',
+         bg = $6,
+         ink = $7,
+         accent = $8,
+         design_json = $9::jsonb,
+         has_live_demo = $10,
+         customized = FALSE,
+         updated_at = NOW()
+     WHERE id = $11
+     RETURNING ${THEME_SELECT_COLUMNS}`,
+    [
+      manifest.name,
+      manifest.category,
+      manifest.tags,
+      manifest.priceLabel,
+      manifest.summary,
+      manifest.bg,
+      manifest.ink,
+      manifest.accent,
+      JSON.stringify(design),
+      Boolean(manifest.hasLiveDemo),
+      id,
+    ]
+  );
+  return res.rows[0] ? mapRow(res.rows[0]) : null;
 }
 
 export async function duplicateCustomTheme(id: number): Promise<CustomThemeRecord | null> {

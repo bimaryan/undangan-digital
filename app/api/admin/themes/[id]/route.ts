@@ -6,6 +6,7 @@ import {
   deleteCustomTheme,
   duplicateCustomTheme,
   getCustomThemeById,
+  resetBuiltinTheme,
   updateCustomTheme,
 } from "@/lib/customThemes";
 import { getCategoryUrlSlug } from "@/themes";
@@ -124,6 +125,22 @@ export async function POST(
       return NextResponse.json({ error: "ID tema tidak valid." }, { status: 400 });
     }
 
+    const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+    if (body.action === "reset") {
+      const restored = await resetBuiltinTheme(themeId);
+      if (!restored) {
+        return NextResponse.json(
+          { error: "Hanya tema bawaan yang dapat dikembalikan ke desain awal." },
+          { status: 400 }
+        );
+      }
+      revalidatePath("/admin/tema");
+      revalidatePath(`/admin/tema/${themeId}`);
+      revalidatePath(`/${getCategoryUrlSlug(restored.category)}/${restored.slug}`);
+      revalidatePath("/");
+      return NextResponse.json({ ok: true, theme: restored });
+    }
+
     const copy = await duplicateCustomTheme(themeId);
     if (!copy) {
       return NextResponse.json({ error: "Tema asal tidak ditemukan." }, { status: 404 });
@@ -156,9 +173,18 @@ export async function DELETE(
       return NextResponse.json({ error: "ID tema tidak valid." }, { status: 400 });
     }
 
-    const deleted = await deleteCustomTheme(themeId);
-    if (!deleted) {
+    const result = await deleteCustomTheme(themeId);
+    if (result === "not_found") {
       return NextResponse.json({ error: "Tema tidak ditemukan." }, { status: 404 });
+    }
+    if (result === "builtin") {
+      return NextResponse.json(
+        {
+          error:
+            "Tema bawaan tidak dapat dihapus permanen. Ubah statusnya ke Draft di Studio jika ingin menyembunyikannya.",
+        },
+        { status: 400 }
+      );
     }
 
     revalidatePath("/admin/tema");

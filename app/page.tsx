@@ -14,7 +14,7 @@ export default async function Home() {
 
   const [admin, customThemes, siteSettings] = await Promise.all([
     getAdminSession(),
-    listCustomThemes(true).catch(() => []),
+    listCustomThemes(false).catch(() => []),
     getSiteSettings(),
   ]);
   const isAdmin = !!admin;
