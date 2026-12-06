@@ -140,7 +140,7 @@ export default function KontakClient({
           href="/#bantuan"
           target="_blank"
           rel="noopener noreferrer"
-          className={shellStyles.btnSecondary}
+          className={`${shellStyles.btn} ${shellStyles.btnPrimary}`}
         >
           <span>Lihat Section Bantuan</span>
           <IconExternalLink size={13} />

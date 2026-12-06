@@ -365,14 +365,14 @@
 }
 
 .btnSecondary {
-  border: 1px solid var(--line-strong);
-  background: #ffffff;
-  color: var(--navy);
+  border: 1px solid var(--navy);
+  background: var(--navy);
+  color: var(--cream);
 }
 
 .btnSecondary:hover {
-  background: var(--cream);
-  border-color: var(--navy);
+  background: var(--navy-hover);
+  border-color: var(--navy-hover);
 }
 
 .btnAmber {

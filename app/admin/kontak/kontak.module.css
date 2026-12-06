@@ -211,8 +211,7 @@
 
 /* LIVE PREVIEW */
 .previewSticky {
-  position: sticky;
-  top: 84px;
+  position: static;
   display: flex;
   flex-direction: column;
   gap: 12px;

@@ -597,10 +597,10 @@
 .btnSecondary {
   height: 40px;
   padding: 0 16px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--navy);
   border-radius: 999px;
-  background: var(--cream-soft);
-  color: var(--navy);
+  background: var(--navy);
+  color: var(--cream);
   font-family: Inter, sans-serif;
   font-size: 12px;
   font-weight: 600;
@@ -615,8 +615,8 @@
 }
 
 .btnSecondary:hover {
-  border-color: var(--navy);
-  background: #ffffff;
+  border-color: var(--navy-hover);
+  background: var(--navy-hover);
 }
 
 .btnRoseOutline {
