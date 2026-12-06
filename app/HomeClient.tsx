@@ -163,7 +163,7 @@ export default function HomeClient({
   hostSlug = null,
   customThemes = [],
 }: Props) {
-  const adminWhatsapp = siteSettings.whatsapp || "628976632321";
+  const adminWhatsapp = siteSettings.whatsapp || "6287892603030";
   const adminEmail = siteSettings.email || "";
   const allThemes: CatalogEntry[] = useMemo(() => {
     if (customThemes.length === 0) {

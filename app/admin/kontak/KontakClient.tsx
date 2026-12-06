@@ -197,7 +197,7 @@ export default function KontakClient({
                   required
                   value={form.whatsapp}
                   onChange={(e) => update({ whatsapp: e.target.value })}
-                  placeholder="08976632321 atau 628976632321"
+                  placeholder="087892603030 atau 6287892603030"
                   className={styles.input}
                 />
                 <p className={styles.fieldHint}>

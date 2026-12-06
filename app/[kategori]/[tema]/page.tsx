@@ -127,7 +127,7 @@ async function ThemePreviewLoader({
 
   // Untuk tema katalog yang desain interaktifnya sedang disiapkan, tampilkan
   // halaman pratinjau konsep tema yang selaras dengan palet warna tema tersebut.
-  const adminWa = (process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || "628976632321").replace(/[^0-9]/g, "");
+  const adminWa = (process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || "6287892603030").replace(/[^0-9]/g, "");
   const orderMsg = `Halo Admin InovaInvite, saya ingin memesan tema *${theme.name}* (${category.label}).`;
   const waHref = `https://api.whatsapp.com/send?phone=${adminWa}&text=${encodeURIComponent(orderMsg)}`;
 

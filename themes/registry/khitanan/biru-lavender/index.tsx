@@ -363,7 +363,7 @@ export default function BiruLavenderTheme({
   };
 
   const getWaConfirmTransferUrl = () => {
-    if (!selected) return "https://api.whatsapp.com/send?phone=628976632321";
+    if (!selected) return "https://api.whatsapp.com/send?phone=6287892603030";
     const cleanLabelAcara = labelAcara.replace(/:/g, "").trim();
     const bankName = selected.type === "bank" ? `Bank ${selected.label}` : selected.label;
     const pengirim = guest && guest !== "[Nama Tamu]" ? guest : "Tamu Undangan";
@@ -373,7 +373,7 @@ export default function BiruLavenderTheme({
       `👤 *Nama Pengirim:* ${pengirim}\n` +
       `💳 *Tujuan Transfer:* ${bankName} (a.n. ${selected.name})\n\n` +
       `Berikut bukti transfer terlampir. Terima kasih.`;
-    return `https://api.whatsapp.com/send?phone=628976632321&text=${encodeURIComponent(msg)}`;
+    return `https://api.whatsapp.com/send?phone=6287892603030&text=${encodeURIComponent(msg)}`;
   };
 
   const turutMengundangList = useMemo(() => {
