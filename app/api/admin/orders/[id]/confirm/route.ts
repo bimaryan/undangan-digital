@@ -3,6 +3,12 @@ import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/auth";
 import { confirmOrderAndCreateInvitation } from "@/lib/orders";
 import { isSameOrigin } from "@/lib/session";
+import {
+  enqueueWaMessage,
+  getWaBotRuntime,
+  readWaConfig,
+  renderWaTemplate,
+} from "@/lib/waBot";
 
 export async function POST(
   req: NextRequest,
@@ -27,6 +33,7 @@ export async function POST(
     const body = await req.json().catch(() => ({}));
     const customSlug = typeof body?.slug === "string" ? body.slug.trim() : undefined;
     const customToken = typeof body?.akses_token === "string" ? body.akses_token.trim() : undefined;
+    const resendToken = body?.resendToken === true;
 
     const result = await confirmOrderAndCreateInvitation(orderId, {
       customSlug,
@@ -41,6 +48,47 @@ export async function POST(
     const safeOrder = { ...result.order };
     delete safeOrder.undangan_akses_token;
 
+    const origin = (process.env.NEXT_PUBLIC_SITE_URL || "https://inovainvite.com").replace(
+      /\/+$/,
+      ""
+    );
+    const publicUrl = `${origin}/u/${result.undangan.slug}`;
+    const hostUrl = `${origin}/admin/u/${result.undangan.slug}/masuk#token=${result.undangan.akses_token}`;
+
+    let wa = {
+      queued: false,
+      connected: false,
+      message: "Token tidak dikirim ulang karena pesanan sudah pernah dikonfirmasi.",
+    };
+
+    if ((!result.alreadyConfirmed || resendToken) && result.undangan.akses_token) {
+      const config = readWaConfig();
+      const runtime = getWaBotRuntime();
+      const text = renderWaTemplate(config.tokenMessage, {
+        nama: result.order.nama_pemesan,
+        judul: result.order.judul_acara || result.undangan.nama_anak || "-",
+        link: publicUrl,
+        token: result.undangan.akses_token,
+        hostLink: hostUrl,
+        kode: result.order.kode_pesanan,
+      });
+      const job = enqueueWaMessage({
+        to: result.order.whatsapp,
+        message: text,
+        orderId: result.order.id,
+      });
+
+      wa = {
+        queued: Boolean(job),
+        connected: runtime.state === "open",
+        message: !job
+          ? "Token gagal dimasukkan ke antrean WhatsApp."
+          : runtime.state === "open"
+            ? "Token dikirim melalui bot WhatsApp."
+            : "Token masuk antrean dan akan dikirim saat bot WhatsApp terhubung.",
+      };
+    }
+
     return NextResponse.json({
       ok: true,
       alreadyConfirmed: result.alreadyConfirmed,
@@ -54,6 +102,7 @@ export async function POST(
       },
       publicPath: `/u/${result.undangan.slug}`,
       hostPath: `/admin/u/${result.undangan.slug}/akses`,
+      wa,
     });
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : "";

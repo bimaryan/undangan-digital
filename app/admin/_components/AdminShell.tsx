@@ -17,6 +17,7 @@ import {
   IconSettings,
   IconSparkles,
   IconUsers,
+  IconWhatsApp,
 } from "@/components/icons";
 import s from "./AdminShell.module.css";
 
@@ -160,6 +161,12 @@ export function AdminSidebar({
       href: "/admin/editor",
       active: isActive("/admin/editor"),
       icon: <IconEdit size={15} />,
+    },
+    {
+      label: "Bot WhatsApp",
+      href: "/admin/whatsapp",
+      active: isActive("/admin/whatsapp"),
+      icon: <IconWhatsApp size={15} />,
     },
   ];
 

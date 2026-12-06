@@ -37,6 +37,9 @@ yarn-error.log*
 # uploaded files (user content - keep on server, not in git)
 /public/uploads/
 
+# WhatsApp bot runtime & session (never commit credentials)
+/data/wa-bot/
+
 # PM2 logs
 logs/
 *.log
