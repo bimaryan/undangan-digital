@@ -15,10 +15,25 @@ export type SharedGalleryTokens = {
   cardBg: string;
   cardBorder: string;
   photoBg: string;
+  photoBorder?: string;
+  badgeBg?: string;
+  badgeInk?: string;
+  frameBg?: string;
+  frameInk?: string;
   headingFont: string;
   scriptFont: string;
   sharpCorners?: boolean;
 };
+
+function isLightHexColor(color: string): boolean {
+  const clean = color.trim().replace(/^#/, "");
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.65;
+}
 
 type SharedGalleryProps = {
   spec: CategoryGridSpec;
@@ -53,7 +68,9 @@ function PhotoTile({
         height,
         borderRadius: radius,
         background: tokens.photoBg,
-        border: `3px solid ${tokens.sharpCorners ? tokens.cardBorder : "rgba(255,255,255,0.92)"}`,
+        border: `${tokens.photoBorder ? "1.5px" : "3px"} solid ${
+          tokens.photoBorder ?? (tokens.sharpCorners ? tokens.cardBorder : "rgba(255,255,255,0.92)")
+        }`,
         boxShadow: "0 6px 18px rgba(19, 27, 46, 0.14)",
         overflow: "hidden",
         display: "flex",
@@ -117,8 +134,9 @@ function PhotoTile({
             bottom: 7,
             padding: "2px 8px",
             borderRadius: tokens.sharpCorners ? 3 : 999,
-            background: "rgba(255, 255, 255, 0.9)",
-            color: "#1b1f4a",
+            background: tokens.badgeBg ?? "rgba(255, 255, 255, 0.9)",
+            color: tokens.badgeInk ?? "#1b1f4a",
+            border: tokens.photoBorder ? `1px solid ${tokens.photoBorder}` : undefined,
             fontSize: 10.5,
             fontWeight: 700,
             letterSpacing: "0.06em",
@@ -447,6 +465,13 @@ export function SharedGallery({
   // 6. POLAROID COLLAGE (4 atau 6 foto — Ulang Tahun)
   if (spec.galleryVariant === "polaroid") {
     const tilts = [-1.6, 1.4, 1.2, -1.5, -1.1, 1.5];
+    const polaroidCaptionColor =
+      tokens.frameInk ??
+      (tokens.frameBg
+        ? tokens.ink
+        : isLightHexColor(tokens.ink)
+          ? "#2F261D"
+          : tokens.ink);
     return (
       <div style={{ marginTop: 28 }}>
         {headingEl}
@@ -462,7 +487,7 @@ export function SharedGallery({
             <div
               key={idx}
               style={{
-                background: "#ffffff",
+                background: tokens.frameBg ?? "#ffffff",
                 padding: "7px 7px 22px",
                 borderRadius: 6,
                 border: `1px solid ${tokens.cardBorder}`,
@@ -515,7 +540,7 @@ export function SharedGallery({
                   fontStyle: "italic",
                   fontSize: 12.5,
                   fontWeight: 600,
-                  color: "#2b2f5e",
+                  color: polaroidCaptionColor,
                   textAlign: "center",
                   whiteSpace: "nowrap",
                   overflow: "hidden",

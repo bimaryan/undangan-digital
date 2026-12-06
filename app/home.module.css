@@ -2717,6 +2717,7 @@
 }
 
 @media (max-width: 820px) {
+
   .container,
   .headerInner,
   .heroInner,
@@ -2842,6 +2843,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .navLink,
   .iconBtn,
   .headerOrderBtn,

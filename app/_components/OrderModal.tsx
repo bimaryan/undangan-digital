@@ -2,6 +2,7 @@
 
 import React from "react";
 import { CATEGORIES, getCategoryById, THEMES, type CategoryId } from "@/lib/catalog";
+import { getCategoryEditorMeta } from "@/lib/editorCategoryMeta";
 import {
   FEATURE_CATALOG,
   getCategoryGridSpec,
@@ -188,6 +189,15 @@ const STEP_LABELS: Array<{ num: OrderStep; label: string }> = [
   { num: 3, label: "Data Pemesan" },
 ];
 
+const ORDER_NOTES_PLACEHOLDER: Record<CategoryId, string> = {
+  pernikahan: "Contoh: Mohon siapkan 8 slot foto prewedding dan musik instrumen lembut",
+  khitanan: "Contoh: Mohon sertakan jadwal walimatul khitan & info hiburan hadroh",
+  aqiqah: "Contoh: Mohon siapkan 3 foto newborn dan doa kelahiran untuk buah hati",
+  ulangtahun: "Contoh: Mohon siapkan 4 foto polaroid, dresscode warna krem-emas, & lagu ceria",
+  syukuran: "Contoh: Mohon buat tampilan bersih khidmat tanpa foto & daftar turut mengundang",
+  reuni: "Contoh: Mohon tonjolkan rundown acara reuni & 4 foto kenangan angkatan",
+};
+
 export function OrderModal({
   open,
   themes = THEMES,
@@ -225,6 +235,7 @@ export function OrderModal({
   const selectedSet = new Set<FeatureId>(orderFeatures);
   const chosenTheme = themes.find((t) => t.id === orderThemeId) ?? themes[0] ?? THEMES[0];
   const categoryLabel = getCategoryById(orderCategory).label;
+  const catMeta = getCategoryEditorMeta(orderCategory);
   const recommendedDefaults = getDefaultFeaturesForCategory(orderCategory);
 
   return (
@@ -383,14 +394,14 @@ export function OrderModal({
                 </div>
 
                 <label htmlFor="order-event-title" className={styles.fieldLabel} style={{ marginTop: 12 }}>
-                  Nama Acara / Yang Berbahagia
+                  {catMeta.mainNameLabel}
                 </label>
                 <input
                   id="order-event-title"
                   type="text"
                   value={eventTitle}
                   onChange={(e) => onChangeEventTitle(e.target.value)}
-                  placeholder="Contoh: Khitanan Rafa Pratama / Raka & Nadia"
+                  placeholder={catMeta.mainNamePlaceholder}
                   className={styles.input}
                 />
 
@@ -403,7 +414,7 @@ export function OrderModal({
                   required
                   value={customerName}
                   onChange={(e) => onChangeName(e.target.value)}
-                  placeholder="Contoh: Bpk. Budi Santoso"
+                  placeholder={`Contoh: ${catMeta.hostNamePlaceholder}`}
                   className={styles.input}
                 />
 
@@ -438,7 +449,7 @@ export function OrderModal({
                   id="order-notes"
                   value={orderNotes}
                   onChange={(e) => onChangeNotes(e.target.value)}
-                  placeholder="Contoh: Mohon siapkan 8 slot foto prewedding dan musik instrumen lembut"
+                  placeholder={ORDER_NOTES_PLACEHOLDER[orderCategory]}
                   className={styles.textarea}
                 />
 

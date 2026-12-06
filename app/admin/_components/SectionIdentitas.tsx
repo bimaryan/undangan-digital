@@ -11,6 +11,10 @@ import {
 } from "@/components/icons";
 import { getCategoryById, THEMES, type CategoryId } from "@/lib/catalog";
 import {
+  getCategoryEditorMeta,
+  isDefaultOrEmptyCategoryText,
+} from "@/lib/editorCategoryMeta";
+import {
   FEATURE_CATALOG,
   getCategoryGridSpec,
   getCategoryOrderPreset,
@@ -20,6 +24,7 @@ import {
   type FeatureId,
   type LayoutId,
 } from "@/lib/orderPresets";
+import { toastInfo } from "@/lib/swal";
 import type { AdminUndangan } from "./types";
 import styles from "../admin.module.css";
 
@@ -81,6 +86,57 @@ export function SectionIdentitas({
     dbThemes.length === 0
       ? THEMES
       : THEMES.filter((t) => !seenSlugs.has(t.id.toLowerCase()));
+
+  const activeCategory = (editing.kategori || "khitanan") as CategoryId;
+  const catMeta = getCategoryEditorMeta(activeCategory);
+
+  const handleThemeChange = (nextThemeId: string) => {
+    const chosenBuiltIn = THEMES.find((t) => t.id === nextThemeId);
+    const chosenCustom = publishedDbThemes.find((t) => t.slug === nextThemeId);
+    const nextCategory = (
+      chosenBuiltIn
+        ? chosenBuiltIn.category
+        : chosenCustom
+          ? chosenCustom.category
+          : activeCategory
+    ) as CategoryId;
+
+    const patch: Partial<AdminUndangan> = {
+      tema_id: nextThemeId,
+      kategori: nextCategory,
+    };
+
+    if (nextCategory !== activeCategory) {
+      const nextFeatures = getDefaultFeaturesForCategory(nextCategory);
+      const nextLayout = getRecommendedLayout(nextCategory, nextFeatures);
+      const nextMeta = getCategoryEditorMeta(nextCategory);
+      const nextGridSpec = getCategoryGridSpec(nextCategory, nextLayout);
+
+      patch.fitur = nextFeatures;
+      patch.layout_id = nextLayout;
+
+      if (isDefaultOrEmptyCategoryText("judul_sampul", editing.judul_sampul)) {
+        patch.judul_sampul = nextMeta.judulSampulDefault;
+      }
+      if (isDefaultOrEmptyCategoryText("label_acara", editing.label_acara)) {
+        patch.label_acara = nextMeta.labelAcaraDefault;
+      }
+      if (isDefaultOrEmptyCategoryText("sekeluarga", editing.sekeluarga)) {
+        patch.sekeluarga = nextMeta.sekeluargaDefault;
+      }
+      if (isDefaultOrEmptyCategoryText("footer_text", editing.footer_text)) {
+        patch.footer_text = nextMeta.footerDefault;
+      }
+
+      const nextCatLabel = getCategoryById(nextCategory).label;
+      void toastInfo(
+        `Kategori berpindah ke ${nextCatLabel}`,
+        `Fitur aktif & grid otomatis disinkronkan ke preset ${nextGridSpec.label} (${nextGridSpec.photoHint}).`
+      );
+    }
+
+    onUpdate(patch);
+  };
 
   return (
     <article className={styles.card}>
@@ -219,19 +275,17 @@ export function SectionIdentitas({
         <div className={styles.grid2}>
           <div className={`${styles.field} ${styles.colSpan2}`}>
             <label htmlFor="field-nama-anak" className={styles.fieldLabel}>
-              Nama Lengkap Anak / Mempelai
+              {catMeta.mainNameLabel}
             </label>
             <input
               id="field-nama-anak"
               type="text"
               value={editing.nama_anak}
               onChange={(e) => onUpdate({ nama_anak: e.target.value })}
-              placeholder="Contoh: Zayyan Arkana Alfarizqi"
+              placeholder={catMeta.mainNamePlaceholder}
               className={`${styles.input} ${styles.inputStrong}`}
             />
-            <p className={styles.fieldHint}>
-              Tampil paling menonjol dengan huruf kaligrafi di sampul depan dan bagian utama acara.
-            </p>
+            <p className={styles.fieldHint}>{catMeta.mainNameHint}</p>
           </div>
 
           <div className={styles.field}>
@@ -241,19 +295,7 @@ export function SectionIdentitas({
             <select
               id="field-tema"
               value={editing.tema_id || "biru-lavender"}
-              onChange={(e) => {
-                const val = e.target.value;
-                const chosenDb = publishedDbThemes.find((t) => t.slug === val);
-                const chosenBuiltIn = THEMES.find((t) => t.id === val);
-                onUpdate({
-                  tema_id: val,
-                  kategori: chosenDb
-                    ? chosenDb.category
-                    : chosenBuiltIn
-                      ? chosenBuiltIn.category
-                      : editing.kategori || "khitanan",
-                });
-              }}
+              onChange={(e) => handleThemeChange(e.target.value)}
               className={styles.select}
             >
               {studioCustomThemes.length > 0 ? (
@@ -295,7 +337,7 @@ export function SectionIdentitas({
               </optgroup>
             </select>
             <p className={styles.fieldHint}>
-              Menentukan tampilan tema saat tamu membuka tautan undangan.
+              Berpindah ke tema kategori lain otomatis menyinkronkan fitur aktif, preset grid, dan teks default kategori.
             </p>
           </div>
 
@@ -308,7 +350,7 @@ export function SectionIdentitas({
               type="text"
               value={editing.label_acara || ""}
               onChange={(e) => onUpdate({ label_acara: e.target.value })}
-              placeholder="Khitanan :"
+              placeholder={catMeta.labelAcaraPlaceholder}
               className={styles.input}
             />
             <p className={styles.fieldHint}>Muncul tepat di atas nama utama.</p>
@@ -323,7 +365,7 @@ export function SectionIdentitas({
               type="text"
               value={editing.judul_sampul || ""}
               onChange={(e) => onUpdate({ judul_sampul: e.target.value })}
-              placeholder="UNDANGAN"
+              placeholder={catMeta.judulSampulPlaceholder}
               className={styles.input}
             />
             <p className={styles.fieldHint}>Teks kecil paling atas di sampul depan.</p>
@@ -338,7 +380,7 @@ export function SectionIdentitas({
               type="text"
               value={editing.tanggal_sampul || ""}
               onChange={(e) => onUpdate({ tanggal_sampul: e.target.value })}
-              placeholder="Rabu, 18 November 2026"
+              placeholder={catMeta.tanggalSampulPlaceholder}
               className={styles.input}
             />
             <p className={styles.fieldHint}>Khusus teks tanggal ringkas pada halaman sampul.</p>
@@ -346,17 +388,17 @@ export function SectionIdentitas({
 
           <div className={styles.field}>
             <label htmlFor="field-nama-ortu" className={styles.fieldLabel}>
-              Nama Orang Tua
+              {catMeta.parentLabel}
             </label>
             <input
               id="field-nama-ortu"
               type="text"
               value={editing.nama_orang_tua}
               onChange={(e) => onUpdate({ nama_orang_tua: e.target.value })}
-              placeholder="Bpk. Kastam - Ibu Sarinih"
+              placeholder={catMeta.parentPlaceholder}
               className={styles.input}
             />
-            <p className={styles.fieldHint}>Tampil di bagian penutup salam undangan.</p>
+            <p className={styles.fieldHint}>{catMeta.parentHint}</p>
           </div>
 
           <div className={styles.field}>
@@ -368,17 +410,16 @@ export function SectionIdentitas({
               type="text"
               value={editing.sekeluarga || ""}
               onChange={(e) => onUpdate({ sekeluarga: e.target.value })}
-              placeholder="Sekeluarga"
+              placeholder={catMeta.sekeluargaPlaceholder}
               className={styles.input}
             />
-            <p className={styles.fieldHint}>Muncul tepat di bawah nama orang tua.</p>
+            <p className={styles.fieldHint}>Muncul tepat di bawah nama orang tua / penyelenggara.</p>
           </div>
         </div>
       </div>
 
       {/* SUBGROUP C: FITUR AKTIF & TAMPILAN GRID */}
       {(() => {
-        const activeCategory = (editing.kategori || "khitanan") as CategoryId;
         const preset = getCategoryOrderPreset(activeCategory);
         const currentFeatures = (
           Array.isArray(editing.fitur) && editing.fitur.length > 0

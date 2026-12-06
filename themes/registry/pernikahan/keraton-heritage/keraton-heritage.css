@@ -1,0 +1,2036 @@
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.theme-keraton-heritage {
+  --kh-espresso: #160a04;
+  --kh-sogan: #231209;
+  --kh-sogan-mid: #311a0e;
+  --kh-sogan-soft: #432615;
+  --kh-gold: #d9ae56;
+  --kh-gold-bright: #f4d999;
+  --kh-gold-deep: #9c722c;
+  --kh-ivory: #f8ebd0;
+  --kh-muted: #cab38a;
+  --kh-line: rgba(217, 174, 86, 0.34);
+
+  /* SharedGallery theme tokens */
+  --bg: #231209;
+  --card: #2c170c;
+  --ink: #f8ebd0;
+  --muted: #cab38a;
+  --accent: #d9ae56;
+  --border: rgba(217, 174, 86, 0.32);
+
+  position: relative;
+  min-height: 100vh;
+  color: var(--kh-ivory);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: var(--kh-espresso);
+  background-image:
+    radial-gradient(circle at 50% 10%, rgba(217, 174, 86, 0.14) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(20, 9, 4, 0.6) 0%, rgba(16, 7, 3, 0.85) 100%),
+    url("/images/keraton-heritage-batik.jpg");
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: auto, auto, 240px 300px;
+  overflow-x: clip;
+  line-height: 1.65;
+}
+
+.theme-keraton-heritage.is-preview {
+  min-height: 100%;
+}
+
+.theme-keraton-heritage * {
+  box-sizing: border-box;
+}
+
+.theme-keraton-heritage h1,
+.theme-keraton-heritage h2,
+.theme-keraton-heritage h3 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  margin: 0;
+  font-weight: 600;
+  color: var(--kh-gold-bright);
+}
+
+/* =====================================================================
+   COVER: 3D PINTU GEBYOK KERATON & GUNUNGAN WAYANG EMAS
+   ===================================================================== */
+.theme-keraton-heritage .kh-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 42%, #3a2011 0%, #1d0e07 65%, #120803 100%);
+  perspective: 1600px;
+  overflow: hidden;
+  transition: opacity 0.65s ease;
+}
+
+.theme-keraton-heritage.is-preview .kh-cover {
+  position: relative;
+  inset: auto;
+  min-height: 670px;
+  z-index: 10;
+}
+
+.theme-keraton-heritage .kh-cover.is-revealed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Warm golden light peeking from behind the Gebyok doors */
+.theme-keraton-heritage .kh-cover-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 44%, rgba(244, 217, 153, 0.34) 0%, rgba(217, 174, 86, 0.08) 42%, transparent 70%);
+  opacity: 0.4;
+  transition: opacity 0.7s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.theme-keraton-heritage .kh-cover.is-opening .kh-cover-glow {
+  opacity: 1;
+}
+
+/* Twin 3D Carved Javanese Gebyok Doors */
+.theme-keraton-heritage .kh-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.2%;
+  z-index: 3;
+  background-color: #25130a;
+  background-image:
+    linear-gradient(180deg, rgba(217, 174, 86, 0.08) 0%, transparent 22%, transparent 78%, rgba(217, 174, 86, 0.08) 100%),
+    url("/images/keraton-heritage-batik.jpg");
+  background-repeat: no-repeat, repeat;
+  background-size: auto, 220px 275px;
+  transform-style: preserve-3d;
+  transition: transform 0.95s cubic-bezier(0.32, 0.04, 0.18, 1);
+  overflow: hidden;
+}
+
+.theme-keraton-heritage .kh-door-left {
+  left: 0;
+  transform-origin: left center;
+  border-right: 2px solid rgba(217, 174, 86, 0.55);
+  box-shadow: inset -18px 0 38px rgba(10, 4, 1, 0.65);
+}
+
+.theme-keraton-heritage .kh-door-right {
+  right: 0;
+  transform-origin: right center;
+  border-left: 2px solid rgba(217, 174, 86, 0.55);
+  box-shadow: inset 18px 0 38px rgba(10, 4, 1, 0.65);
+}
+
+/* Recessed golden Gebyok door paneling inside each door */
+.theme-keraton-heritage .kh-door-panel {
+  position: absolute;
+  inset: 22px 18px;
+  border: 1.5px solid rgba(217, 174, 86, 0.45);
+  box-shadow:
+    inset 0 0 0 5px rgba(20, 9, 4, 0.72),
+    inset 0 0 0 6.5px rgba(217, 174, 86, 0.28);
+  pointer-events: none;
+}
+
+.theme-keraton-heritage .kh-door-corner {
+  position: absolute;
+  width: clamp(72px, 18vw, 138px);
+  height: auto;
+  opacity: 0.76;
+  pointer-events: none;
+}
+
+.theme-keraton-heritage .kh-door-left .kh-dc-top {
+  top: 24px;
+  left: 20px;
+}
+
+.theme-keraton-heritage .kh-door-left .kh-dc-bot {
+  bottom: 24px;
+  left: 20px;
+  transform: scaleY(-1);
+}
+
+.theme-keraton-heritage .kh-door-right .kh-dc-top {
+  top: 24px;
+  right: 20px;
+  transform: scaleX(-1);
+}
+
+.theme-keraton-heritage .kh-door-right .kh-dc-bot {
+  bottom: 24px;
+  right: 20px;
+  transform: scale(-1, -1);
+}
+
+/* Twin brass Gebyok door pull rings near center seam */
+.theme-keraton-heritage .kh-door-ring {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2.5px solid var(--kh-gold);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.65),
+    inset 0 0 4px rgba(244, 217, 153, 0.45);
+  transform: translateY(-50%);
+}
+
+.theme-keraton-heritage .kh-door-left .kh-door-ring {
+  right: 12px;
+}
+
+.theme-keraton-heritage .kh-door-right .kh-door-ring {
+  left: 12px;
+}
+
+/* 3D Door Swing Open Animation */
+.theme-keraton-heritage .kh-cover.is-opening .kh-door-left {
+  transform: rotateY(-82deg);
+}
+
+.theme-keraton-heritage .kh-cover.is-opening .kh-door-right {
+  transform: rotateY(82deg);
+}
+
+/* Centered Royal Gunungan Medallion & Cover Copy */
+.theme-keraton-heritage .kh-cover-center {
+  position: relative;
+  z-index: 6;
+  max-width: 440px;
+  width: 90%;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-keraton-heritage .kh-cover.is-opening .kh-cover-center {
+  opacity: 0;
+  transform: scale(1.06) translateY(-14px);
+  pointer-events: none;
+}
+
+.theme-keraton-heritage .kh-cover-gunungan-btn {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: khGununganBreath 3.6s ease-in-out infinite;
+}
+
+.theme-keraton-heritage .kh-cover-gunungan-btn:hover {
+  transform: scale(1.05);
+}
+
+.theme-keraton-heritage .kh-cover.is-ascending .kh-cover-gunungan-btn {
+  animation: none;
+  transform: translateY(-14px) scale(1.08);
+}
+
+.theme-keraton-heritage .kh-cover-gunungan-img {
+  width: clamp(134px, 34vw, 178px);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 18px rgba(217, 174, 86, 0.34));
+}
+
+.theme-keraton-heritage.is-preview .kh-cover-gunungan-img {
+  width: 132px;
+}
+
+@keyframes khGununganBreath {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.025);
+  }
+}
+
+.theme-keraton-heritage .kh-cover-divider {
+  width: min(260px, 76%);
+  height: auto;
+  display: block;
+  margin: 4px auto;
+  opacity: 0.94;
+}
+
+.theme-keraton-heritage .kh-cover-kicker {
+  font-family: "Cinzel", serif;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--kh-gold);
+  margin: 6px 0 4px;
+}
+
+.theme-keraton-heritage .kh-cover-couple {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(34px, 8.5vw, 48px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: 0.04em;
+  color: var(--kh-gold-bright);
+  text-shadow: 0 3px 16px rgba(10, 4, 1, 0.85);
+}
+
+.theme-keraton-heritage .kh-cover-amp {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--kh-gold);
+  margin: 0 6px;
+}
+
+.theme-keraton-heritage .kh-cover-date {
+  font-family: "Cinzel", serif;
+  font-size: 11.5px;
+  letter-spacing: 0.2em;
+  color: var(--kh-ivory);
+  margin-top: 6px;
+}
+
+.theme-keraton-heritage .kh-cover-guest {
+  margin-top: 14px;
+  padding: 9px 22px;
+  border-radius: 6px;
+  background: rgba(24, 11, 5, 0.78);
+  border: 1px solid rgba(217, 174, 86, 0.42);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  min-width: 240px;
+}
+
+.theme-keraton-heritage .kh-cover-guest small {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--kh-muted);
+}
+
+.theme-keraton-heritage .kh-cover-guest strong {
+  display: block;
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 19px;
+  color: var(--kh-gold-bright);
+}
+
+.theme-keraton-heritage .kh-open-btn {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 217, 153, 0.72);
+  background: linear-gradient(135deg, #d8ad56 0%, #a97b2f 100%);
+  color: #1c0e06;
+  font-family: "Cinzel", "Plus Jakarta Sans", serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 245, 214, 0.65);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+.theme-keraton-heritage .kh-open-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.65);
+}
+
+/* =====================================================================
+   MAIN INVITATION: ONE UNIFIED CONTINUOUS ROYAL KERATON FOLIO
+   ===================================================================== */
+.theme-keraton-heritage .kh-main {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 34px 14px 72px;
+  animation: khFadeRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.theme-keraton-heritage.is-preview .kh-main {
+  padding: 16px 10px 40px;
+}
+
+@keyframes khFadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Outer carved wooden-gold frame holding the single continuous sogan Batik Kawung folio */
+.theme-keraton-heritage .kh-folio {
+  position: relative;
+  background-color: #231209;
+  background-image:
+    radial-gradient(ellipse at 50% 6%, rgba(217, 174, 86, 0.15) 0%, transparent 45%),
+    linear-gradient(180deg, rgba(35, 18, 9, 0.45) 0%, rgba(28, 14, 7, 0.6) 100%),
+    url("/images/keraton-heritage-batik.jpg");
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: auto, auto, 240px 300px;
+  padding: 26px;
+  border: 1.5px solid rgba(217, 174, 86, 0.65);
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(217, 174, 86, 0.22);
+  overflow: hidden;
+}
+
+.theme-keraton-heritage.is-preview .kh-folio {
+  padding: 18px;
+}
+
+/* Authentic carved gold Javanese border strips along all 4 outer edges */
+.theme-keraton-heritage .kh-edge-top,
+.theme-keraton-heritage .kh-edge-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background-image: url("/images/keraton-heritage-border-h.jpg");
+  background-repeat: repeat-x;
+  background-size: auto 22px;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.95;
+}
+
+.theme-keraton-heritage .kh-edge-top {
+  top: 0;
+}
+
+.theme-keraton-heritage .kh-edge-bottom {
+  bottom: 0;
+  transform: scaleY(-1);
+}
+
+.theme-keraton-heritage .kh-edge-left,
+.theme-keraton-heritage .kh-edge-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  background-image: url("/images/keraton-heritage-border-v.jpg");
+  background-repeat: repeat-y;
+  background-size: 22px auto;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.95;
+}
+
+.theme-keraton-heritage .kh-edge-left {
+  left: 0;
+}
+
+.theme-keraton-heritage .kh-edge-right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.theme-keraton-heritage.is-preview .kh-edge-top,
+.theme-keraton-heritage.is-preview .kh-edge-bottom {
+  height: 15px;
+  background-size: auto 15px;
+}
+
+.theme-keraton-heritage.is-preview .kh-edge-left,
+.theme-keraton-heritage.is-preview .kh-edge-right {
+  width: 15px;
+  background-size: 15px auto;
+}
+
+/* Inner double antique gold hairline frame */
+.theme-keraton-heritage .kh-folio-frame {
+  position: relative;
+  border: 1.5px solid rgba(217, 174, 86, 0.58);
+  padding: 5px;
+}
+
+.theme-keraton-heritage .kh-folio-inner {
+  position: relative;
+  border: 1px solid rgba(217, 174, 86, 0.34);
+  padding: 42px 30px 44px;
+}
+
+.theme-keraton-heritage.is-preview .kh-folio-inner {
+  padding: 28px 14px 32px;
+}
+
+/* 4 Gilded Javanese Corner Filigree Carvings (exact reference artwork!) */
+.theme-keraton-heritage .kh-corner {
+  position: absolute;
+  width: clamp(92px, 24%, 152px);
+  height: auto;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.92;
+}
+
+.theme-keraton-heritage .kh-corner-tl {
+  top: 4px;
+  left: 4px;
+}
+
+.theme-keraton-heritage .kh-corner-tr {
+  top: 4px;
+  right: 4px;
+  transform: scaleX(-1);
+}
+
+.theme-keraton-heritage .kh-corner-bl {
+  bottom: 4px;
+  left: 4px;
+  transform: scaleY(-1);
+}
+
+.theme-keraton-heritage .kh-corner-br {
+  bottom: 4px;
+  right: 4px;
+  transform: scale(-1, -1);
+}
+
+.theme-keraton-heritage .kh-folio-body {
+  position: relative;
+  z-index: 2;
+}
+
+/* Continuous Chapter Flow (separated by authentic gold filigree dividers — ZERO boxy cards!) */
+.theme-keraton-heritage .kh-chapter {
+  padding: 26px 0;
+}
+
+.theme-keraton-heritage .kh-chapter-hero {
+  padding: 6px 0 28px;
+  text-align: center;
+}
+
+.theme-keraton-heritage .kh-filigree-sep {
+  display: flex;
+  justify-content: center;
+  margin: 6px auto;
+}
+
+.theme-keraton-heritage .kh-filigree-sep img {
+  width: min(290px, 78%);
+  height: auto;
+  display: block;
+  opacity: 0.9;
+}
+
+.theme-keraton-heritage .kh-filigree-sep.is-flipped img {
+  transform: scaleY(-1);
+}
+
+/* Hero Gunungan & Reference-Faithful Royal Typography */
+.theme-keraton-heritage .kh-hero-gunungan {
+  width: clamp(148px, 34%, 196px);
+  height: auto;
+  display: block;
+  margin: 0 auto 14px;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.72));
+}
+
+.theme-keraton-heritage .kh-hero-kicker {
+  font-family: "Cinzel", serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--kh-gold);
+  margin: 8px 0 6px;
+}
+
+.theme-keraton-heritage .kh-hero-couple {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(38px, 8.8vw, 54px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  color: var(--kh-gold-bright);
+  text-shadow: 0 3px 14px rgba(10, 4, 1, 0.75);
+}
+
+.theme-keraton-heritage .kh-hero-amp {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--kh-gold);
+  margin: 0 8px;
+}
+
+.theme-keraton-heritage .kh-hero-date {
+  font-family: "Cinzel", serif;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: var(--kh-ivory);
+  margin: 10px 0 6px;
+}
+
+.theme-keraton-heritage .kh-hero-intro {
+  max-width: 450px;
+  margin: 14px auto 20px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--kh-muted);
+}
+
+.theme-keraton-heritage .kh-hero-schedule {
+  max-width: 350px;
+  margin: 0 auto 20px;
+}
+
+.theme-keraton-heritage .kh-hero-sched-item {
+  padding: 9px 0;
+}
+
+.theme-keraton-heritage .kh-hero-sched-item + .kh-hero-sched-item {
+  border-top: 1px solid rgba(217, 174, 86, 0.28);
+}
+
+.theme-keraton-heritage .kh-hero-sched-title {
+  font-family: "Cinzel", serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--kh-gold-bright);
+}
+
+.theme-keraton-heritage .kh-hero-sched-loc {
+  font-size: 12.5px;
+  color: var(--kh-muted);
+  margin-top: 2px;
+}
+
+/* Gilded Minimalist Monthly Calendar */
+.theme-keraton-heritage .kh-mini-cal {
+  max-width: 250px;
+  margin: 6px auto 8px;
+  text-align: center;
+}
+
+.theme-keraton-heritage .kh-mini-cal-month {
+  font-family: "Cinzel", serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--kh-gold);
+  margin-bottom: 8px;
+}
+
+.theme-keraton-heritage .kh-mini-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  font-size: 11px;
+}
+
+.theme-keraton-heritage .kh-mini-cal-dow {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--kh-gold);
+  opacity: 0.78;
+  padding-bottom: 3px;
+}
+
+.theme-keraton-heritage .kh-mini-cal-day {
+  height: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 11px;
+  color: var(--kh-ivory);
+}
+
+.theme-keraton-heritage .kh-mini-cal-day.is-highlight {
+  font-weight: 700;
+  color: #1c0e06;
+  background: linear-gradient(135deg, #f3d796 0%, #c8983e 100%);
+  box-shadow: 0 0 12px rgba(217, 174, 86, 0.55);
+}
+
+/* Section Headers */
+.theme-keraton-heritage .kh-sec-head {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.theme-keraton-heritage .kh-sec-kicker {
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--kh-gold);
+  margin-bottom: 5px;
+}
+
+.theme-keraton-heritage .kh-sec-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(28px, 6vw, 36px);
+  color: var(--kh-gold-bright);
+  line-height: 1.12;
+}
+
+/* Seamless Royal Gold-Wash Countdown Band */
+.theme-keraton-heritage .kh-countdown-band {
+  margin: 8px -30px;
+  padding: 24px 28px;
+  background: linear-gradient(
+    90deg,
+    rgba(217, 174, 86, 0.04) 0%,
+    rgba(217, 174, 86, 0.14) 50%,
+    rgba(217, 174, 86, 0.04) 100%
+  );
+  border-top: 1px solid rgba(217, 174, 86, 0.35);
+  border-bottom: 1px solid rgba(217, 174, 86, 0.35);
+  text-align: center;
+}
+
+.theme-keraton-heritage.is-preview .kh-countdown-band {
+  margin: 8px -14px;
+  padding: 20px 14px;
+}
+
+.theme-keraton-heritage .kh-countdown-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 440px;
+  margin: 12px auto 0;
+}
+
+.theme-keraton-heritage .kh-cd-cell {
+  position: relative;
+  padding: 4px 6px;
+}
+
+.theme-keraton-heritage .kh-cd-cell + .kh-cd-cell::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 1px;
+  background: rgba(217, 174, 86, 0.34);
+}
+
+.theme-keraton-heritage .kh-cd-num {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(32px, 6.5vw, 42px);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--kh-gold-bright);
+}
+
+.theme-keraton-heritage .kh-cd-label {
+  font-family: "Cinzel", serif;
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--kh-muted);
+  margin-top: 5px;
+}
+
+/* Couple Arch Portraits */
+.theme-keraton-heritage .kh-couple-spread {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+}
+
+@media (max-width: 560px) {
+  .theme-keraton-heritage .kh-couple-spread {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+.theme-keraton-heritage.is-preview .kh-couple-spread {
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+.theme-keraton-heritage .kh-couple-amp-center {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 46px;
+  line-height: 1;
+  color: var(--kh-gold);
+  text-align: center;
+}
+
+.theme-keraton-heritage .kh-person {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.theme-keraton-heritage .kh-person-arch {
+  position: relative;
+  width: 136px;
+  height: 174px;
+  border-radius: 120px 120px 10px 10px;
+  padding: 6px;
+  border: 1.5px solid var(--kh-gold);
+  background: rgba(26, 13, 6, 0.85);
+  margin-bottom: 14px;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
+}
+
+.theme-keraton-heritage .kh-person-arch::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 126px 126px 14px 14px;
+  border: 1px solid rgba(217, 174, 86, 0.28);
+  pointer-events: none;
+}
+
+.theme-keraton-heritage .kh-person-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 114px 114px 6px 6px;
+  object-fit: cover;
+  display: block;
+}
+
+.theme-keraton-heritage .kh-person-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 114px 114px 6px 6px;
+  background: linear-gradient(160deg, #3c2213 0%, #1d0e06 100%);
+  color: var(--kh-gold-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Cinzel", serif;
+  font-size: 42px;
+}
+
+.theme-keraton-heritage .kh-person-role {
+  font-family: "Cinzel", serif;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--kh-gold);
+  margin-bottom: 4px;
+}
+
+.theme-keraton-heritage .kh-person-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 27px;
+  font-weight: 700;
+  color: var(--kh-gold-bright);
+  line-height: 1.12;
+}
+
+.theme-keraton-heritage .kh-person-parents {
+  font-size: 12.5px;
+  color: var(--kh-muted);
+  margin-top: 6px;
+  line-height: 1.55;
+  max-width: 220px;
+}
+
+/* Editorial Split Columns for Akad & Resepsi */
+.theme-keraton-heritage .kh-events-editorial {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+@media (max-width: 560px) {
+  .theme-keraton-heritage .kh-events-editorial {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .theme-keraton-heritage .kh-events-vline {
+    width: 120px !important;
+    height: 1px !important;
+    margin: 0 auto;
+  }
+}
+
+.theme-keraton-heritage.is-preview .kh-events-editorial {
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.theme-keraton-heritage.is-preview .kh-events-vline {
+  width: 120px;
+  height: 1px;
+  margin: 0 auto;
+}
+
+.theme-keraton-heritage .kh-events-vline {
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(217, 174, 86, 0.58) 20%,
+    rgba(217, 174, 86, 0.58) 80%,
+    transparent 100%
+  );
+}
+
+.theme-keraton-heritage .kh-event-col {
+  text-align: center;
+  padding: 6px 8px;
+}
+
+.theme-keraton-heritage .kh-event-tag {
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--kh-gold);
+  margin-bottom: 6px;
+}
+
+.theme-keraton-heritage .kh-event-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 27px;
+  color: var(--kh-gold-bright);
+  margin-bottom: 8px;
+}
+
+.theme-keraton-heritage .kh-event-meta {
+  font-size: 13px;
+  color: var(--kh-ivory);
+  font-weight: 500;
+  margin-bottom: 3px;
+}
+
+.theme-keraton-heritage .kh-event-addr {
+  font-size: 12.5px;
+  color: var(--kh-muted);
+  line-height: 1.6;
+  margin-top: 6px;
+}
+
+.theme-keraton-heritage .kh-map-action {
+  margin-top: 22px;
+  text-align: center;
+}
+
+/* Dresscode Swatches */
+.theme-keraton-heritage .kh-dresscode-strip {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(217, 174, 86, 0.22);
+  text-align: center;
+}
+
+.theme-keraton-heritage .kh-dresscode-title {
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--kh-gold);
+  margin-bottom: 5px;
+}
+
+.theme-keraton-heritage .kh-dresscode-text {
+  font-size: 13px;
+  color: var(--kh-muted);
+  margin: 0 auto 12px;
+  max-width: 390px;
+}
+
+.theme-keraton-heritage .kh-swatches {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.theme-keraton-heritage .kh-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--kh-gold-bright);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* Vertical Golden Lung-lungan Story Timeline */
+.theme-keraton-heritage .kh-story-stem {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-left: 28px;
+}
+
+.theme-keraton-heritage .kh-story-stem::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(217, 174, 86, 0.2) 0%,
+    rgba(217, 174, 86, 0.8) 20%,
+    rgba(217, 174, 86, 0.8) 80%,
+    rgba(217, 174, 86, 0.2) 100%
+  );
+}
+
+.theme-keraton-heritage .kh-stem-item {
+  position: relative;
+  padding-bottom: 22px;
+}
+
+.theme-keraton-heritage .kh-stem-item:last-child {
+  padding-bottom: 0;
+}
+
+.theme-keraton-heritage .kh-stem-dot {
+  position: absolute;
+  left: -26px;
+  top: 7px;
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  background: var(--kh-gold-bright);
+  box-shadow: 0 0 0 3px #231209, 0 0 10px rgba(217, 174, 86, 0.55);
+}
+
+.theme-keraton-heritage .kh-stem-year {
+  font-family: "Cinzel", serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--kh-gold);
+}
+
+.theme-keraton-heritage .kh-stem-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 23px;
+  font-weight: 600;
+  color: var(--kh-gold-bright);
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
+.theme-keraton-heritage .kh-stem-desc {
+  font-size: 13px;
+  color: var(--kh-muted);
+  margin-top: 4px;
+  line-height: 1.65;
+}
+
+/* High-Contrast Royal Gold & Bronze Buttons */
+.theme-keraton-heritage .kh-btn,
+.theme-keraton-heritage a.kh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 217, 153, 0.65);
+  background: linear-gradient(135deg, #d8ad56 0%, #a97b2f 100%);
+  color: #1c0e06 !important;
+  text-decoration: none;
+  font-family: "Cinzel", "Plus Jakarta Sans", serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+}
+
+.theme-keraton-heritage .kh-btn:hover,
+.theme-keraton-heritage a.kh-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+  color: #1c0e06 !important;
+}
+
+.theme-keraton-heritage .kh-btn-outline,
+.theme-keraton-heritage a.kh-btn-outline {
+  background: rgba(35, 18, 9, 0.72);
+  color: var(--kh-gold-bright) !important;
+  border: 1px solid rgba(217, 174, 86, 0.55);
+  box-shadow: none;
+}
+
+.theme-keraton-heritage .kh-btn-outline:hover,
+.theme-keraton-heritage a.kh-btn-outline:hover {
+  background: rgba(217, 174, 86, 0.16);
+  color: var(--kh-gold-bright) !important;
+}
+
+/* Section 3: Tabbed Royal Keraton Digital Gift Card */
+.theme-keraton-heritage .kh-acc-tabs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.theme-keraton-heritage .kh-acc-tab {
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 174, 86, 0.42);
+  background: transparent;
+  color: var(--kh-gold-bright);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.theme-keraton-heritage .kh-acc-tab.is-active {
+  background: linear-gradient(135deg, #d8ad56 0%, #a97b2f 100%);
+  color: #1c0e06;
+  border-color: var(--kh-gold-bright);
+}
+
+.theme-keraton-heritage .kh-gift-card {
+  max-width: 420px;
+  margin: 0 auto;
+  border-radius: 10px;
+  padding: 26px 22px;
+  background:
+    radial-gradient(circle at 86% 12%, rgba(244, 217, 153, 0.18) 0%, transparent 52%),
+    linear-gradient(145deg, #331b0e 0%, #1b0d06 100%);
+  border: 1.5px solid rgba(217, 174, 86, 0.55);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.52);
+  text-align: center;
+}
+
+.theme-keraton-heritage .kh-gift-type {
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--kh-gold);
+}
+
+.theme-keraton-heritage .kh-gift-bank {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  margin-top: 4px;
+  color: var(--kh-ivory);
+}
+
+.theme-keraton-heritage .kh-gift-no {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-top: 6px;
+  color: var(--kh-gold-bright);
+}
+
+.theme-keraton-heritage .kh-gift-name {
+  font-size: 12.5px;
+  color: var(--kh-muted);
+  margin-top: 4px;
+}
+
+.theme-keraton-heritage .kh-gift-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.theme-keraton-heritage a.kh-gift-wa {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 174, 86, 0.45);
+  background: rgba(217, 174, 86, 0.1);
+  color: var(--kh-gold-bright) !important;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  transition: background 0.2s ease;
+}
+
+.theme-keraton-heritage a.kh-gift-wa:hover {
+  background: rgba(217, 174, 86, 0.22);
+  color: var(--kh-gold-bright) !important;
+}
+
+/* Gold-Underlined RSVP Form directly on Sogan Batik Folio */
+.theme-keraton-heritage .kh-rsvp-form {
+  max-width: 460px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.theme-keraton-heritage .kh-field label {
+  display: block;
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--kh-gold);
+  margin-bottom: 4px;
+}
+
+.theme-keraton-heritage .kh-field input,
+.theme-keraton-heritage .kh-field select,
+.theme-keraton-heritage .kh-field textarea {
+  width: 100%;
+  padding: 9px 4px;
+  border: none;
+  border-bottom: 1px solid rgba(217, 174, 86, 0.36);
+  border-radius: 0;
+  background: transparent;
+  color: var(--kh-ivory);
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s ease;
+}
+
+.theme-keraton-heritage .kh-field select option {
+  background: #231209;
+  color: #f8ebd0;
+}
+
+.theme-keraton-heritage .kh-field textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.theme-keraton-heritage .kh-field input:focus,
+.theme-keraton-heritage .kh-field select:focus,
+.theme-keraton-heritage .kh-field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--kh-gold-bright);
+}
+
+.theme-keraton-heritage .kh-rsvp-radios {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 4px 0;
+}
+
+.theme-keraton-heritage .kh-radio-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14.5px;
+  color: var(--kh-ivory);
+  cursor: pointer;
+}
+
+.theme-keraton-heritage .kh-radio-opt input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--kh-gold);
+  cursor: pointer;
+}
+
+.theme-keraton-heritage .kh-rsvp-status {
+  font-size: 12.5px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: rgba(217, 174, 86, 0.14);
+  color: var(--kh-gold-bright);
+  border: 1px solid rgba(217, 174, 86, 0.36);
+  text-align: center;
+}
+
+/* Navigation & Footer */
+.theme-keraton-heritage .kh-nav-bar {
+  display: flex;
+  justify-content: center;
+  padding: 18px 0 4px;
+}
+
+.theme-keraton-heritage .kh-nav-bar-top {
+  display: flex;
+  justify-content: center;
+  padding: 0 0 18px;
+}
+
+.theme-keraton-heritage .kh-folio-footer {
+  text-align: center;
+  padding: 20px 10px 6px;
+}
+
+.theme-keraton-heritage .kh-footer-gunungan {
+  width: 72px;
+  height: auto;
+  display: block;
+  margin: 0 auto 8px;
+  opacity: 0.9;
+}
+
+.theme-keraton-heritage .kh-footer-couple {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--kh-gold-bright);
+  letter-spacing: 0.04em;
+}
+
+.theme-keraton-heritage .kh-footer-sub {
+  font-size: 12px;
+  color: var(--kh-muted);
+  margin: 6px auto 0;
+  max-width: 380px;
+}
+
+/* Floating Replay Gebyok Door Button */
+.theme-keraton-heritage .kh-replay-btn {
+  position: fixed;
+  left: 16px;
+  bottom: 18px;
+  z-index: 40;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 174, 86, 0.6);
+  background: rgba(28, 14, 7, 0.9);
+  backdrop-filter: blur(6px);
+  color: var(--kh-gold-bright);
+  font-family: "Cinzel", serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+.theme-keraton-heritage .kh-replay-btn:hover {
+  background: rgba(48, 25, 13, 0.96);
+}
+
+/* =====================================================================
+   BESPOKE KERATON HERITAGE PENDOPO & GUNUNGAN GALLERY (8 FOTO)
+   ===================================================================== */
+.theme-keraton-heritage .kh-gallery {
+  margin-top: 8px;
+}
+
+.theme-keraton-heritage .kh-gal-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-family: "Cinzel", serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--kh-gold);
+}
+
+.theme-keraton-heritage .kh-gal-subline {
+  width: 30px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(217, 174, 86, 0.7), transparent);
+}
+
+.theme-keraton-heritage .kh-gal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.theme-keraton-heritage .kh-gal-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-keraton-heritage .kh-gal-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px;
+  color: var(--kh-gold);
+  background:
+    radial-gradient(circle at 50% 25%, rgba(217, 174, 86, 0.14), transparent 65%),
+    linear-gradient(160deg, #3a2011 0%, #221007 100%);
+  text-align: center;
+}
+
+.theme-keraton-heritage .kh-gal-placeholder-roman {
+  font-family: "Cinzel", serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--kh-gold-bright);
+}
+
+.theme-keraton-heritage .kh-gal-placeholder-label {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--kh-ivory);
+  opacity: 0.88;
+  line-height: 1.2;
+}
+
+.theme-keraton-heritage .kh-gal-placeholder.is-compact .kh-gal-placeholder-roman {
+  font-size: 10.5px;
+}
+
+.theme-keraton-heritage .kh-gal-placeholder.is-compact .kh-gal-placeholder-label {
+  font-size: 12px;
+}
+
+/* --- 01: GERBANG PENDOPO AGUNG PANORAMA --- */
+.theme-keraton-heritage .kh-gal-pendopo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.32s ease;
+}
+
+.theme-keraton-heritage .kh-gal-pendopo-card.is-clickable {
+  cursor: pointer;
+}
+
+.theme-keraton-heritage .kh-gal-pendopo-card.is-clickable:hover {
+  transform: translateY(-2px);
+}
+
+.theme-keraton-heritage .kh-gal-pendopo-card.is-clickable:hover .kh-gal-img {
+  transform: scale(1.045);
+}
+
+.theme-keraton-heritage .kh-gal-mustaka {
+  margin-bottom: -2px;
+  line-height: 0;
+}
+
+.theme-keraton-heritage .kh-gal-pendopo-frame {
+  position: relative;
+  width: 100%;
+  padding: 10px 10px 12px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #331b0e 0%, #221108 100%);
+  border: 1.5px solid rgba(217, 174, 86, 0.72);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 3px rgba(20, 9, 4, 0.8),
+    inset 0 0 0 4px rgba(217, 174, 86, 0.28);
+}
+
+.theme-keraton-heritage .kh-gal-bracket {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--kh-gold-bright);
+  border-style: solid;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.theme-keraton-heritage .kh-gal-bracket.tl {
+  top: 5px;
+  left: 5px;
+  border-width: 2px 0 0 2px;
+}
+
+.theme-keraton-heritage .kh-gal-bracket.tr {
+  top: 5px;
+  right: 5px;
+  border-width: 2px 2px 0 0;
+}
+
+.theme-keraton-heritage .kh-gal-bracket.bl {
+  bottom: 5px;
+  left: 5px;
+  border-width: 0 0 2px 2px;
+}
+
+.theme-keraton-heritage .kh-gal-bracket.br {
+  bottom: 5px;
+  right: 5px;
+  border-width: 0 2px 2px 0;
+}
+
+.theme-keraton-heritage .kh-gal-pendopo-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9.5;
+  overflow: hidden;
+  border-radius: 2px;
+  border: 1px solid rgba(217, 174, 86, 0.55);
+  background: #241209;
+}
+
+.theme-keraton-heritage .kh-gal-plaque {
+  margin-top: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 3px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2a150a 0%, #1b0d06 100%);
+  border: 1px solid rgba(217, 174, 86, 0.55);
+  max-width: 100%;
+}
+
+.theme-keraton-heritage .kh-gal-plaque-roman {
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--kh-gold-bright);
+  flex-shrink: 0;
+}
+
+.theme-keraton-heritage .kh-gal-plaque-text {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 15.5px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--kh-ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- 02 & 03: SEPASANG DAUN PINTU GEBYOK --- */
+.theme-keraton-heritage .kh-gal-gebyok-pair {
+  display: grid;
+  gap: 10px;
+}
+
+.theme-keraton-heritage .kh-gal-gebyok-pair.count-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.theme-keraton-heritage .kh-gal-gebyok-pair.count-1 {
+  grid-template-columns: minmax(0, 220px);
+  justify-content: center;
+}
+
+.theme-keraton-heritage .kh-gal-gebyok-door {
+  display: block;
+  width: 100%;
+  padding: 6px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #351c0f 0%, #211007 100%);
+  border: 1.5px solid rgba(217, 174, 86, 0.65);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.44);
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.32s ease, border-color 0.32s ease;
+}
+
+.theme-keraton-heritage .kh-gal-gebyok-door.is-clickable {
+  cursor: pointer;
+}
+
+.theme-keraton-heritage .kh-gal-gebyok-door.is-clickable:hover {
+  transform: translateY(-2px);
+  border-color: var(--kh-gold-bright);
+}
+
+.theme-keraton-heritage .kh-gal-gebyok-door.is-clickable:hover .kh-gal-img {
+  transform: scale(1.05);
+}
+
+.theme-keraton-heritage .kh-gal-gebyok-inner {
+  position: relative;
+  padding: 6px 6px 8px;
+  border: 1px solid rgba(217, 174, 86, 0.35);
+  background: #231209;
+}
+
+.theme-keraton-heritage .kh-gal-gebyok-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 3.9;
+  overflow: hidden;
+  border: 1px solid rgba(217, 174, 86, 0.48);
+  background: #2b160c;
+}
+
+.theme-keraton-heritage .kh-gal-gebyok-knob {
+  position: absolute;
+  top: 46%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f8e3ab 0%, #c6963c 65%, #7c5619 100%);
+  border: 1px solid #1a0c05;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  z-index: 3;
+}
+
+.theme-keraton-heritage .kh-gal-gebyok-door.is-left .kh-gal-gebyok-knob {
+  right: 2px;
+}
+
+.theme-keraton-heritage .kh-gal-gebyok-door.is-right .kh-gal-gebyok-knob {
+  left: 2px;
+}
+
+.theme-keraton-heritage .kh-gal-gebyok-foot {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.theme-keraton-heritage .kh-gal-gold-roman {
+  font-family: "Cinzel", serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--kh-gold-bright);
+  padding: 1px 6px;
+  border: 1px solid rgba(217, 174, 86, 0.45);
+  background: rgba(217, 174, 86, 0.1);
+  flex-shrink: 0;
+}
+
+.theme-keraton-heritage .kh-gal-gebyok-cap {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 13.5px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--kh-ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- 04, 05 & 06: TRIPTYCH KUBAH + GUNUNGAN WAYANG TENGAH --- */
+.theme-keraton-heritage .kh-gal-triptych {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-keraton-heritage .kh-gal-triptych.count-3 {
+  grid-template-columns: 0.88fr 1.24fr 0.88fr;
+}
+
+.theme-keraton-heritage .kh-gal-triptych.count-2 {
+  grid-template-columns: 0.92fr 1.16fr;
+  max-width: 350px;
+  margin: 0 auto;
+}
+
+.theme-keraton-heritage .kh-gal-triptych.count-1 {
+  grid-template-columns: minmax(0, 200px);
+  justify-content: center;
+}
+
+.theme-keraton-heritage .kh-gal-pillar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 6px 6px 8px;
+  border-radius: 54px 54px 6px 6px;
+  background: linear-gradient(180deg, #351c0f 0%, #201007 100%);
+  border: 1.5px solid rgba(217, 174, 86, 0.6);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.42);
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.32s ease, border-color 0.32s ease;
+}
+
+.theme-keraton-heritage .kh-gal-pillar-card.is-clickable {
+  cursor: pointer;
+}
+
+.theme-keraton-heritage .kh-gal-pillar-card.is-clickable:hover {
+  transform: translateY(-2px);
+  border-color: var(--kh-gold-bright);
+}
+
+.theme-keraton-heritage .kh-gal-pillar-card.is-clickable:hover .kh-gal-img {
+  transform: scale(1.06);
+}
+
+.theme-keraton-heritage .kh-gal-pillar-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4.2;
+  border-radius: 48px 48px 3px 3px;
+  overflow: hidden;
+  border: 1px solid rgba(217, 174, 86, 0.5);
+  background: #29150b;
+}
+
+.theme-keraton-heritage .kh-gal-pillar-cap {
+  margin-top: 6px;
+  width: 100%;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 12.5px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--kh-ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-keraton-heritage .kh-gal-pillar-cap em {
+  font-family: "Cinzel", serif;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--kh-gold-bright);
+}
+
+.theme-keraton-heritage .kh-gal-gunungan-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55));
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.theme-keraton-heritage .kh-gal-gunungan-card.is-clickable {
+  cursor: pointer;
+}
+
+.theme-keraton-heritage .kh-gal-gunungan-card.is-clickable:hover {
+  transform: translateY(-3px) scale(1.025);
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.65));
+}
+
+.theme-keraton-heritage .kh-gal-gunungan-svg {
+  width: 100%;
+  max-width: 174px;
+  height: auto;
+  display: block;
+}
+
+.theme-keraton-heritage .kh-gal-gunungan-cap {
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 13.5px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--kh-gold-bright);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-keraton-heritage .kh-gal-gunungan-cap em {
+  font-family: "Cinzel", serif;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* --- 07 & 08: MEDALI WAJIK KAWUNG + PIGURA PENUTUP UKIR --- */
+.theme-keraton-heritage .kh-gal-closing-pair {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+}
+
+.theme-keraton-heritage .kh-gal-closing-pair.count-2 {
+  grid-template-columns: 0.86fr 1.14fr;
+}
+
+.theme-keraton-heritage .kh-gal-closing-pair.count-1 {
+  grid-template-columns: minmax(0, 220px);
+  justify-content: center;
+}
+
+.theme-keraton-heritage .kh-gal-wajik-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.32s ease;
+}
+
+.theme-keraton-heritage .kh-gal-wajik-card.is-clickable {
+  cursor: pointer;
+}
+
+.theme-keraton-heritage .kh-gal-wajik-card.is-clickable:hover {
+  transform: translateY(-2px);
+}
+
+.theme-keraton-heritage .kh-gal-wajik-card.is-clickable:hover .kh-gal-img {
+  transform: scale(1.06);
+}
+
+.theme-keraton-heritage .kh-gal-wajik-frame {
+  width: 100%;
+  padding: 4px;
+  background: linear-gradient(145deg, #f4d999 0%, #b88934 55%, #7c5619 100%);
+  clip-path: polygon(50% 0%, 100% 24%, 100% 76%, 50% 100%, 0% 76%, 0% 24%);
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
+}
+
+.theme-keraton-heritage .kh-gal-wajik-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 3.7;
+  background: #28140a;
+  overflow: hidden;
+  clip-path: polygon(50% 0%, 100% 24%, 100% 76%, 50% 100%, 0% 76%, 0% 24%);
+}
+
+.theme-keraton-heritage .kh-gal-finale-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #351d10 0%, #201007 100%);
+  border: 1.5px solid rgba(217, 174, 86, 0.72);
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.48),
+    inset 0 0 0 3px rgba(22, 10, 4, 0.8),
+    inset 0 0 0 4px rgba(217, 174, 86, 0.3);
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transition: transform 0.32s ease, border-color 0.32s ease;
+}
+
+.theme-keraton-heritage .kh-gal-finale-card.is-clickable {
+  cursor: pointer;
+}
+
+.theme-keraton-heritage .kh-gal-finale-card.is-clickable:hover {
+  transform: translateY(-2px);
+  border-color: var(--kh-gold-bright);
+}
+
+.theme-keraton-heritage .kh-gal-finale-card.is-clickable:hover .kh-gal-img {
+  transform: scale(1.05);
+}
+
+.theme-keraton-heritage .kh-gal-finale-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3.6;
+  overflow: hidden;
+  border-radius: 2px;
+  border: 1px solid rgba(217, 174, 86, 0.5);
+  background: #28140a;
+}
+
+.theme-keraton-heritage .kh-gal-finale-plaque {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(217, 174, 86, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.theme-keraton-heritage .kh-gal-finale-cap {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 14.5px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--kh-ivory);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-keraton-heritage .kh-gal-finale-couple {
+  font-family: "Cinzel", serif;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--kh-gold);
+}
+
+/* --- KERATON HERITAGE GOLD LIGHTBOX --- */
+.theme-keraton-heritage .kh-gal-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(14, 6, 3, 0.92);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.theme-keraton-heritage .kh-gal-lightbox-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  border-radius: 10px;
+  padding: 14px;
+  background: linear-gradient(180deg, #2d170b 0%, #1d0e06 100%);
+  border: 1.5px solid rgba(217, 174, 86, 0.72);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.75);
+  text-align: left;
+}
+
+.theme-keraton-heritage .kh-gal-lightbox-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--kh-gold-bright);
+  background: #241209;
+  color: var(--kh-gold-bright);
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+}
+
+.theme-keraton-heritage .kh-gal-lightbox-stage {
+  border-radius: 4px;
+  overflow: hidden;
+  background: #140904;
+  border: 1px solid rgba(217, 174, 86, 0.55);
+  max-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-keraton-heritage .kh-gal-lightbox-img {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  display: block;
+}
+
+.theme-keraton-heritage .kh-gal-lightbox-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.theme-keraton-heritage .kh-gal-lightbox-num {
+  display: block;
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--kh-gold);
+}
+
+.theme-keraton-heritage .kh-gal-lightbox-caption {
+  margin: 2px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--kh-ivory);
+}
+
+.theme-keraton-heritage .kh-gal-lightbox-nav {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.theme-keraton-heritage .kh-gal-lightbox-nav button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(217, 174, 86, 0.65);
+  background: #241209;
+  color: var(--kh-gold-bright);
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.theme-keraton-heritage .kh-gal-lightbox-nav button:hover {
+  background: var(--kh-gold);
+  color: #1c0d05;
+}
+
+.theme-keraton-heritage.is-preview .kh-gal-triptych.count-3 {
+  gap: 6px;
+}

@@ -6,7 +6,7 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingAmethystBlossoms } from "@/themes/shared/FallingAmethystBlossoms";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import { SharedGallery } from "@/themes/shared/SharedGallery";
+import { RoyalAmethystGallery } from "./RoyalAmethystGallery";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
 import "./royal-amethyst.css";
 
@@ -224,22 +224,37 @@ export default function RoyalAmethystTheme({
   const showLoveStory = hasFeature("love_story", false);
   const showRundown = hasFeature("rundown", false);
   const showDresscode = hasFeature("dresscode", false);
-  const showTurutMengundang = hasFeature("turut_mengundang", false);
   const showAmplop = hasFeature("amplop", true);
   const showMusik = hasFeature("musik", true);
 
+  const orangBerbahagiaList = Array.isArray(data?.orang_berbahagia)
+    ? data.orang_berbahagia.filter((p) => (p?.nama || "").trim() || (p?.keterangan || "").trim())
+    : [];
+  const alamatKeluarga = (dj.alamat_keluarga || "").trim();
+  const sekeluarga = (dj.sekeluarga || "").trim();
+  const turutMengundangList = Array.isArray(data?.turut_mengundang)
+    ? data.turut_mengundang.map((s) => String(s || "").trim()).filter(Boolean)
+    : [];
+
   const namaPasangan = data?.nama_anak || "Ananda & Amira";
   const coupleParts = (() => {
-    if (namaPasangan.includes("&")) {
-      const [first, second] = namaPasangan.split("&").map((s) => s.trim());
-      return { first: first || "Ananda", second: second || "Amira" };
+    const explicitParts = namaPasangan
+      .trim()
+      .split(/\s*(?:&|\+|\/|,|\s-\s|\bdan\b|\band\b)\s*/i)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (explicitParts.length >= 2) {
+      return { first: explicitParts[0], second: explicitParts.slice(1).join(" & ") };
     }
-    const words = namaPasangan.trim().split(/\s+/);
+    const words = namaPasangan.trim().split(/\s+/).filter(Boolean);
     if (words.length >= 2) {
       return { first: words[0], second: words.slice(1).join(" ") };
     }
-    return { first: namaPasangan, second: "Amira" };
+    return { first: namaPasangan.trim() || "Ananda", second: "" };
   })();
+  const coupleDisplay = coupleParts.second
+    ? `${coupleParts.first} & ${coupleParts.second}`
+    : coupleParts.first;
 
   const firstInitial = (coupleParts.first.trim().charAt(0) || "A").toUpperCase();
   const secondInitial = (coupleParts.second.trim().charAt(0) || "M").toUpperCase();
@@ -318,8 +333,8 @@ export default function RoyalAmethystTheme({
         name: r.name,
       }));
     }
-    return DEFAULT_ACCOUNTS;
-  }, [rekeningData]);
+    return DEFAULT_ACCOUNTS.map((acc) => ({ ...acc, name: coupleDisplay }));
+  }, [rekeningData, coupleDisplay]);
 
   const [selectedAccId, setSelectedAccId] = useState(DEFAULT_ACCOUNTS[0].id);
   const [copied, setCopied] = useState(false);
@@ -379,16 +394,7 @@ export default function RoyalAmethystTheme({
   const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : "";
   const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : "";
 
-  const galleryTokens = {
-    ink: "#472559",
-    muted: "#765c82",
-    accent: "#5a2e72",
-    cardBg: "rgba(255, 253, 248, 0.92)",
-    cardBorder: "rgba(184, 147, 82, 0.45)",
-    photoBg: "linear-gradient(155deg, #ebe2f0 0%, #ded0e6 100%)",
-    headingFont: '"Cormorant Garamond", Georgia, serif',
-    scriptFont: '"Pinyon Script", "Cormorant Garamond", cursive',
-  };
+  const galleryMaxSlots = layoutId === "ringkas" ? Math.min(2, gridSpec.gallerySlotCount || 2) : 8;
 
   const showMainBody = activeSection === 2;
   const showClosingBody = activeSection === 3;
@@ -785,13 +791,15 @@ export default function RoyalAmethystTheme({
                       </a>
                     </div>
 
-                    {/* GALERI PREWEDDING / PERSONALISASI GRID */}
+                    {/* GALERI PREWEDDING BESPOKE ROYAL AMETHYST (8 FOTO) */}
                     {showGallery && !gridSpec.timelineBeforeGallery ? (
-                      <SharedGallery
-                        spec={gridSpec}
+                      <RoyalAmethystGallery
                         items={galleryItems}
+                        kicker={gridSpec.galleryKicker}
+                        title={gridSpec.galleryTitle}
+                        coupleDisplay={coupleDisplay}
+                        maxSlots={galleryMaxSlots}
                         previewMode={previewMode}
-                        tokens={galleryTokens}
                       />
                     ) : null}
 
@@ -834,12 +842,80 @@ export default function RoyalAmethystTheme({
                     ) : null}
 
                     {showGallery && gridSpec.timelineBeforeGallery ? (
-                      <SharedGallery
-                        spec={gridSpec}
+                      <RoyalAmethystGallery
                         items={galleryItems}
+                        kicker={gridSpec.galleryKicker}
+                        title={gridSpec.galleryTitle}
+                        coupleDisplay={coupleDisplay}
+                        maxSlots={galleryMaxSlots}
                         previewMode={previewMode}
-                        tokens={galleryTokens}
                       />
+                    ) : null}
+
+                    {/* KAMI YANG BERBAHAGIA (Section Keluarga & Doa) */}
+                    {orangBerbahagiaList.length > 0 || alamatKeluarga ? (
+                      <div className="ra-card" style={{ textAlign: "center" }}>
+                        <p className="ra-eyebrow" style={{ marginBottom: 10 }}>
+                          Kami yang Berbahagia
+                        </p>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                          {orangBerbahagiaList.map((p, idx) => (
+                            <div key={`host-${idx}`}>
+                              {p.nama ? (
+                                <div
+                                  style={{
+                                    fontFamily: '"Cormorant Garamond", Georgia, serif',
+                                    fontSize: 20,
+                                    fontWeight: 700,
+                                    color: "var(--ra-amethyst)",
+                                  }}
+                                >
+                                  {p.nama}
+                                </div>
+                              ) : null}
+                              {p.keterangan ? (
+                                <div
+                                  style={{
+                                    fontSize: 14.5,
+                                    color: "var(--ra-muted)",
+                                    marginTop: 2,
+                                    whiteSpace: "pre-line",
+                                  }}
+                                >
+                                  {p.keterangan}
+                                </div>
+                              ) : null}
+                            </div>
+                          ))}
+                        </div>
+                        {sekeluarga ? (
+                          <p
+                            style={{
+                              marginTop: 10,
+                              fontFamily: '"Cormorant Garamond", Georgia, serif',
+                              fontStyle: "italic",
+                              fontSize: 17,
+                              color: "var(--ra-amethyst)",
+                            }}
+                          >
+                            {sekeluarga}
+                          </p>
+                        ) : null}
+                        {alamatKeluarga ? (
+                          <p
+                            style={{
+                              marginTop: 10,
+                              paddingTop: 10,
+                              borderTop: "1px solid rgba(184, 147, 82, 0.25)",
+                              fontSize: 13.5,
+                              color: "var(--ra-muted)",
+                              whiteSpace: "pre-line",
+                            }}
+                          >
+                            {alamatKeluarga}
+                          </p>
+                        ) : null}
+                      </div>
                     ) : null}
 
                     <div style={{ marginTop: 24 }}>
@@ -869,15 +945,13 @@ export default function RoyalAmethystTheme({
                       </button>
                     </div>
 
-                    {showTurutMengundang &&
-                    Array.isArray(data?.turut_mengundang) &&
-                    data.turut_mengundang.length > 0 ? (
+                    {turutMengundangList.length > 0 ? (
                       <div className="ra-card" style={{ textAlign: "left" }}>
                         <p className="ra-eyebrow" style={{ textAlign: "center", marginBottom: 10 }}>
                           Turut Mengundang
                         </p>
                         <ol style={{ margin: 0, paddingLeft: 18, fontSize: 15.5, color: "var(--ra-ink)" }}>
-                          {data.turut_mengundang.map((item, idx) => (
+                          {turutMengundangList.map((item, idx) => (
                             <li key={idx} style={{ padding: "4px 0" }}>
                               {item}
                             </li>

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { IconPlus, IconTrash } from "@/components/icons";
+import { getCategoryEditorMeta } from "@/lib/editorCategoryMeta";
 import type { AdminUndangan } from "./types";
 import styles from "../admin.module.css";
 
@@ -11,6 +12,7 @@ type SectionKeluargaProps = {
 };
 
 export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
+  const catMeta = getCategoryEditorMeta(editing.kategori);
   return (
     <article className={styles.card}>
       <div className={styles.cardHeader}>
@@ -90,14 +92,14 @@ export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
                         arr[i] = { ...arr[i], nama: e.target.value };
                         onUpdate({ orang_berbahagia: arr });
                       }}
-                      placeholder="Bpk. KASTAM"
+                      placeholder={catMeta.hostNamePlaceholder}
                       className={`${styles.input} ${styles.inputStrong}`}
                     />
                   </div>
 
                   <div className={styles.field}>
                     <label htmlFor={`host-desc-${i}`} className={styles.fieldLabel}>
-                      Keterangan / Silsilah
+                      {catMeta.hostDescLabel}
                     </label>
                     <textarea
                       id={`host-desc-${i}`}
@@ -108,7 +110,7 @@ export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
                         arr[i] = { ...arr[i], keterangan: e.target.value };
                         onUpdate({ orang_berbahagia: arr });
                       }}
-                      placeholder="Bin Bpk. ... - Ibu ... (Asal daerah)"
+                      placeholder={catMeta.hostDescPlaceholder}
                       className={styles.textarea}
                       style={{ minHeight: 72 }}
                     />
@@ -133,7 +135,7 @@ export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
               rows={4}
               value={editing.alamat_keluarga || ""}
               onChange={(e) => onUpdate({ alamat_keluarga: e.target.value })}
-              placeholder="Desa Rambatan Kulon (Bangkir) Rt. 07 Rw. 01..."
+              placeholder={catMeta.alamatKeluargaPlaceholder}
               className={styles.textarea}
             />
             <p className={styles.fieldHint}>
@@ -143,14 +145,14 @@ export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
 
           <div className={styles.field}>
             <label htmlFor="field-ayat" className={styles.fieldLabel}>
-              Ayat / Kutipan Do&apos;a
+              {catMeta.ayatLabel}
             </label>
             <textarea
               id="field-ayat"
               rows={4}
               value={editing.ayat || ""}
               onChange={(e) => onUpdate({ ayat: e.target.value })}
-              placeholder="Tuliskan ayat Al-Qur'an, hadits, atau kutipan doa restu..."
+              placeholder={catMeta.ayatPlaceholder}
               className={`${styles.textarea} ${styles.textareaSerif}`}
             />
             <p className={styles.fieldHint}>

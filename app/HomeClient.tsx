@@ -300,6 +300,19 @@ export default function HomeClient({
     }
   };
 
+  const handleOrderCategoryChange = (nextCategory: CategoryId) => {
+    applyCategoryPreset(nextCategory);
+    const currentTheme = allThemes.find((t) => t.id === orderThemeId);
+    if (!currentTheme || currentTheme.category !== nextCategory) {
+      const categoryThemes = allThemes.filter((t) => t.category === nextCategory);
+      const preferredTheme =
+        categoryThemes.find((t) => t.hasLiveDemo) ?? categoryThemes[0];
+      if (preferredTheme) {
+        setOrderThemeId(preferredTheme.id);
+      }
+    }
+  };
+
   const handleToggleOrderFeature = (featureId: OptionalFeatureId) => {
     setOrderFeatures((prev) => {
       const next = prev.includes(featureId)
@@ -1390,7 +1403,7 @@ export default function HomeClient({
           setOrderStep(next);
         }}
         onChangeThemeId={handleOrderThemeChange}
-        onChangeCategory={applyCategoryPreset}
+        onChangeCategory={handleOrderCategoryChange}
         onToggleFeature={handleToggleOrderFeature}
         onChangeLayoutId={(lid) => {
           setOrderLayoutId(lid);

@@ -17,6 +17,8 @@ type PhotoFieldCardProps = {
   disabled: boolean;
   uploadLabel: string;
   uploadedImages: UploadedImageItem[];
+  deletingMediaId?: string | null;
+  onDeleteSavedImage?: (item: UploadedImageItem) => void;
   onChangeUrl: (nextUrl: string) => void;
   onSelectFile: (file: File) => void;
   caption?: string;
@@ -35,6 +37,8 @@ export function PhotoFieldCard({
   disabled,
   uploadLabel,
   uploadedImages,
+  deletingMediaId,
+  onDeleteSavedImage,
   onChangeUrl,
   onSelectFile,
   caption,
@@ -265,22 +269,44 @@ export function PhotoFieldCard({
 
         {uploadedImages.length > 0 ? (
           <div className={styles.savedGalleryBar}>
-            <span className={styles.fieldHint}>Foto tersimpan di database (klik untuk pakai):</span>
+            <span className={styles.fieldHint}>
+              Foto tersimpan di database ({uploadedImages.length}) — klik foto untuk pakai, klik ×
+              untuk hapus:
+            </span>
             <div className={styles.savedGalleryGrid}>
               {uploadedImages.map((img) => {
                 const imgUrl = `/api/media/${img.id}`;
                 const active = normalized.src === imgUrl;
+                const isDeletingThis = deletingMediaId === img.id;
+                const isBusy = Boolean(deletingMediaId);
                 return (
-                  <button
+                  <div
                     key={img.id}
-                    type="button"
-                    onClick={() => onChangeUrl(imgUrl)}
-                    title={img.filename}
-                    className={`${styles.savedThumbBtn} ${active ? styles.savedThumbActive : ""}`}
+                    className={`${styles.savedThumbItem} ${isDeletingThis ? styles.savedThumbDeleting : ""}`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={imgUrl} alt={img.filename} className={styles.savedThumbImg} />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => onChangeUrl(imgUrl)}
+                      disabled={isDeletingThis}
+                      title={`Pakai ${img.filename}`}
+                      className={`${styles.savedThumbBtn} ${active ? styles.savedThumbActive : ""}`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={imgUrl} alt={img.filename} className={styles.savedThumbImg} />
+                    </button>
+                    {onDeleteSavedImage ? (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteSavedImage(img)}
+                        disabled={isBusy}
+                        title={`Hapus "${img.filename}" dari database`}
+                        aria-label={`Hapus ${img.filename} dari database`}
+                        className={styles.savedThumbDeleteBtn}
+                      >
+                        {isDeletingThis ? "…" : "×"}
+                      </button>
+                    ) : null}
+                  </div>
                 );
               })}
             </div>
