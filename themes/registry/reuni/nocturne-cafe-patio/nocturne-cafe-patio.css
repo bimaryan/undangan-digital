@@ -1,0 +1,1636 @@
+/* ==========================================================================
+   NOCTURNE CAFE PATIO — Reuni & Kantor Evening Bistro & 3D Paper-Cut Theme
+   Palette:
+     - Deep Espresso Brown: #231A16, #1A1310, #312520
+     - Warm Amber Glow & Champagne Gold: #F0B862, #E5BE78, #FFDB93
+     - Antique Bronze: #A87C46, #C59A5F
+     - Sage Olive & Warm Taupe: #6E7A5B, #625A53, #4F4843
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.ncp-root {
+  --ncp-espresso: #231a16;
+  --ncp-espresso-deep: #18110e;
+  --ncp-espresso-card: #2b211c;
+  --ncp-espresso-soft: #3a2d26;
+  --ncp-amber: #f0b862;
+  --ncp-gold: #dfc28b;
+  --ncp-gold-bright: #f4dca6;
+  --ncp-bronze: #a87c46;
+  --ncp-olive: #6e7a5b;
+  --ncp-taupe: #625a53;
+  --ncp-cream: #f5ede0;
+  --ncp-cream-soft: rgba(245, 237, 224, 0.78);
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--ncp-cream);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #1c1512;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ncp-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED NOCTURNE CAFE FLAT-LAY BACKDROP (16:9 Desktop / 9:16 Portrait)
+   ========================================================================== */
+.ncp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #211915;
+  background-image: url("/images/nocturne-cafe-bg-wide.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.ncp-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(240, 184, 98, 0.05) 0%,
+    rgba(16, 11, 9, 0.44) 100%
+  );
+}
+
+.ncp-root.is-preview .ncp-backdrop {
+  position: absolute;
+}
+
+@media (max-width: 768px), (orientation: portrait) {
+  .ncp-backdrop {
+    background-image: url("/images/nocturne-cafe-bg-portrait.jpg");
+    background-position: center top;
+  }
+}
+
+/* ==========================================================================
+   AMBIENT DRIFTING PATIO FAIRY LIGHTS & SAGE OLIVE LEAVES (GPU-ONLY)
+   ========================================================================== */
+.ncp-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ncp-root.is-preview .ncp-particles {
+  position: absolute;
+}
+
+.ncp-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: ncpParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.ncp-particle.is-bulb {
+  filter: drop-shadow(0 0 6px rgba(242, 185, 98, 0.72));
+}
+
+@keyframes ncpParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(var(--ncp-sway, 18px), 52vh, 0) rotate(var(--ncp-rot, 16deg));
+  }
+  86% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(calc(var(--ncp-sway, 18px) * -0.5), 112vh, 0)
+      rotate(calc(var(--ncp-rot, 16deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   60FPS WARM AMBER PATIO VEIL FOR SECTION 2 <-> SECTION 3 TURN
+   ========================================================================== */
+.ncp-patio-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(24, 17, 14, 0) 0%,
+    rgba(35, 26, 22, 0.78) 44%,
+    rgba(240, 184, 98, 0.34) 56%,
+    rgba(24, 17, 14, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.ncp-patio-veil.is-sweeping {
+  animation: ncpVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes ncpVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.94;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: NOCTURNE CAFE PATIO 3D BISTRO FLAT-LAY DIORAMA COVER
+   ========================================================================== */
+.ncp-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px 36px;
+}
+
+.ncp-root.is-preview .ncp-cover-stage {
+  min-height: 100%;
+  padding: 18px 12px 24px;
+}
+
+.ncp-diorama {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* --- Top-Right Velvet-Matte Espresso Envelope + Gold Striped Bistro Awning Liner --- */
+.ncp-envelope-wrap {
+  position: absolute;
+  top: 6px;
+  right: -26px;
+  width: 218px;
+  height: 274px;
+  transform: rotate(7deg);
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 20px 30px rgba(8, 5, 4, 0.64));
+  transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.5s ease;
+  will-change: transform, opacity;
+}
+
+.ncp-diorama.is-opening .ncp-envelope-wrap {
+  transform: translate3d(44px, -28px, 0) rotate(13deg) scale(0.95);
+  opacity: 0.25;
+}
+
+.ncp-envelope-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.ncp-envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(155deg, #322520 0%, #221915 65%, #16100d 100%);
+  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+  overflow: hidden;
+}
+
+.ncp-envelope-liner {
+  position: absolute;
+  top: 10%;
+  left: 5%;
+  right: 5%;
+  bottom: -24%;
+  clip-path: polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%);
+  overflow: hidden;
+  background: #231a16;
+}
+
+.ncp-envelope-liner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  display: block;
+}
+
+.ncp-envelope-pocket {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52%;
+  background: linear-gradient(165deg, #2a1f1a 0%, #1d1512 65%, #140e0c 100%);
+  border-radius: 0 0 6px 6px;
+}
+
+.ncp-envelope-pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(223, 194, 139, 0.14) 0%, transparent 45%);
+  clip-path: polygon(0% 0%, 50% 56%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+.ncp-env-corner-badge {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 190, 120, 0.65);
+  background: radial-gradient(circle at 35% 30%, #e0b878 0%, #a87c46 65%, #6e4e28 100%);
+  box-shadow: 0 5px 12px rgba(8, 5, 4, 0.56);
+  display: grid;
+  place-items: center;
+  color: #1f1612;
+  font-size: 0.9rem;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+/* --- Center Deep Espresso Deckle-Edge Card with 3D Paper-Cut Bistro Window --- */
+.ncp-main-card {
+  position: relative;
+  z-index: 5;
+  width: min(346px, 88vw);
+  aspect-ratio: 620 / 838;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  filter: drop-shadow(0 28px 44px rgba(6, 4, 3, 0.68));
+  animation: ncpCardFloat 7.2s ease-in-out infinite;
+  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1);
+  will-change: transform;
+}
+
+@keyframes ncpCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.ncp-diorama.is-opening .ncp-main-card {
+  animation: none;
+  transform: translate3d(0, -10px, 0) scale(1.02);
+}
+
+.ncp-main-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* Subtle Living Warm Candlelight Breath Inside the 3D Bistro Window */
+.ncp-window-breath {
+  position: absolute;
+  top: 12%;
+  left: 16%;
+  right: 16%;
+  height: 54%;
+  z-index: 3;
+  border-radius: 48% 48% 6px 6px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    rgba(255, 206, 114, 0.24) 0%,
+    rgba(240, 168, 72, 0.08) 54%,
+    rgba(240, 168, 72, 0) 78%
+  );
+  animation: ncpCandleBreath 4.6s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes ncpCandleBreath {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Champagne Gold Event Typography Cleanly Below the 3D Paper-Cut Bistro Window */
+.ncp-main-card-copy {
+  position: relative;
+  z-index: 7;
+  width: 100%;
+  padding: 0 9% 21%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  gap: 2.5px;
+}
+
+.ncp-cover-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(0.86rem, 3.2vw, 1.04rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  color: var(--ncp-gold-bright);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.ncp-cover-cohort {
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ncp-amber);
+}
+
+.ncp-cover-datetime {
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ncp-cream);
+  line-height: 1.24;
+}
+
+.ncp-cover-venue {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(245, 237, 224, 0.86);
+  line-height: 1.22;
+}
+
+.ncp-cover-dress {
+  margin-top: 1px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.73rem;
+  color: var(--ncp-gold);
+}
+
+/* --- Split Frosted Vellum Bistro Sketch Sash + Unobstructed Bronze Coffee Seal --- */
+.ncp-card-sash-wrap {
+  position: absolute;
+  left: -3.5%;
+  right: -3.5%;
+  bottom: 2.2%;
+  height: 54px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ncp-vellum-half {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  width: 50.5%;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(222, 214, 206, 0.42) 0%,
+    rgba(196, 186, 178, 0.34) 100%
+  );
+  border-top: 1px solid rgba(244, 220, 166, 0.52);
+  border-bottom: 1px solid rgba(213, 174, 107, 0.56);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32);
+  transition: transform 0.56s cubic-bezier(0.28, 0.8, 0.26, 1), opacity 0.45s ease;
+  will-change: transform, opacity;
+}
+
+.ncp-vellum-half.is-left {
+  left: 0;
+  border-radius: 3px 0 0 3px;
+}
+
+.ncp-vellum-half.is-right {
+  right: 0;
+  border-radius: 0 3px 3px 0;
+}
+
+.ncp-diorama.is-opening .ncp-vellum-half.is-left {
+  transform: translate3d(-44%, 0, 0);
+  opacity: 0;
+}
+
+.ncp-diorama.is-opening .ncp-vellum-half.is-right {
+  transform: translate3d(44%, 0, 0);
+  opacity: 0;
+}
+
+.ncp-card-vellum-svg {
+  width: 200%;
+  height: 100%;
+  display: block;
+}
+
+.ncp-vellum-half.is-right .ncp-card-vellum-svg {
+  transform: translateX(-50%);
+}
+
+/* Interactive Antique Bronze Steaming Coffee Cup Wax Seal */
+.ncp-arch-seal-btn {
+  position: relative;
+  z-index: 14;
+  width: 66px;
+  height: 66px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  transition: transform 0.3s cubic-bezier(0.22, 0.84, 0.26, 1), filter 0.3s ease;
+  filter: drop-shadow(0 8px 16px rgba(6, 4, 3, 0.65));
+  will-change: transform;
+}
+
+.ncp-arch-seal-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1px dashed rgba(240, 184, 98, 0.82);
+  animation: ncpSealOrbit 18s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes ncpSealOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ncp-arch-seal-btn:hover {
+  transform: scale(1.07);
+}
+
+.ncp-arch-seal-btn.is-unsealing {
+  transform: scale(1.22) rotate(12deg);
+  opacity: 0;
+  transition: transform 0.42s ease, opacity 0.38s ease;
+}
+
+.ncp-arch-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* --- Cover Guest Greeting Pill, Open CTA Button & Centered Hint --- */
+.ncp-cover-cta-bar {
+  position: relative;
+  z-index: 8;
+  width: min(346px, 88vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ncp-guest-pill {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(35, 26, 22, 0.92);
+  border: 1px solid rgba(223, 194, 139, 0.52);
+  box-shadow: 0 12px 28px rgba(6, 4, 3, 0.52);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ncp-guest-kicker {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ncp-amber);
+}
+
+.ncp-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--ncp-cream);
+  line-height: 1.2;
+}
+
+.ncp-open-btn {
+  width: 100%;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 220, 166, 0.72);
+  background: linear-gradient(135deg, #c69650 0%, #9b6e34 58%, #775123 100%);
+  color: #19120e;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 14px 28px rgba(6, 4, 3, 0.54), inset 0 1px 0 rgba(255, 244, 214, 0.45);
+  transition: transform 0.24s ease, filter 0.24s ease;
+}
+
+.ncp-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+}
+
+.ncp-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.ncp-open-hint {
+  width: 100%;
+  text-align: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(35, 26, 22, 0.88);
+  border: 1px solid rgba(223, 194, 139, 0.36);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ncp-cream);
+  box-shadow: 0 8px 18px rgba(6, 4, 3, 0.38);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHELL (DARK ESPRESSO VELVET LUXURY SHEETS)
+   ========================================================================== */
+.ncp-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.ncp-sheet {
+  position: relative;
+  width: 100%;
+  padding: 36px 28px 32px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #2b211c 0%, #221915 55%, #1a1310 100%);
+  border: 1px solid rgba(223, 194, 139, 0.44);
+  box-shadow:
+    0 28px 60px rgba(6, 4, 3, 0.64),
+    inset 0 0 0 6px #231a16,
+    inset 0 0 0 7px rgba(223, 194, 139, 0.32);
+  overflow: hidden;
+  animation: ncpSheetEnter 0.56s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes ncpSheetEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ncp-sheet.is-turning-out-next {
+  animation: ncpTurnOutNext 0.26s ease forwards;
+}
+
+.ncp-sheet.is-turning-out-prev {
+  animation: ncpTurnOutPrev 0.26s ease forwards;
+}
+
+@keyframes ncpTurnOutNext {
+  to {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) scale(0.97);
+  }
+}
+
+@keyframes ncpTurnOutPrev {
+  to {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0) scale(0.97);
+  }
+}
+
+.ncp-section-head {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.ncp-kicker {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ncp-amber);
+  margin-bottom: 5px;
+}
+
+.ncp-section-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.16rem, 3vw, 1.48rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ncp-gold-bright);
+}
+
+.ncp-deco-divider {
+  width: 152px;
+  height: 20px;
+  margin: 8px auto 0;
+  display: block;
+}
+
+/* --- Hero Banner with 3D Bistro Arch Medallion --- */
+.ncp-hero-banner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(223, 194, 139, 0.24);
+}
+
+.ncp-hero-bistro-medallion {
+  width: 136px;
+  height: 150px;
+  margin: 0 auto 14px;
+  border-radius: 68px 68px 10px 10px;
+  overflow: hidden;
+  border: 2px solid rgba(223, 194, 139, 0.56);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 24px rgba(240, 184, 98, 0.2);
+}
+
+.ncp-hero-bistro-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ncp-hero-title {
+  margin: 2px 0 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.38rem, 4.2vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.22;
+  color: var(--ncp-gold-bright);
+}
+
+.ncp-hero-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ncp-amber);
+}
+
+.ncp-hero-story {
+  max-width: 540px;
+  margin: 14px auto 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  line-height: 1.64;
+  color: var(--ncp-cream-soft);
+}
+
+/* Countdown */
+.ncp-countdown-grid {
+  margin: 18px auto 0;
+  max-width: 390px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.ncp-countdown-box {
+  padding: 10px 6px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #342721 0%, #1d1512 100%);
+  border: 1px solid rgba(223, 194, 139, 0.42);
+  color: var(--ncp-cream);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ncp-countdown-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ncp-amber);
+  line-height: 1.1;
+}
+
+.ncp-countdown-lbl {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ncp-cream-soft);
+}
+
+/* --- Content Blocks --- */
+.ncp-block {
+  position: relative;
+  z-index: 2;
+  margin-top: 26px;
+  padding: 22px 20px;
+  border-radius: 12px;
+  background: rgba(24, 17, 14, 0.62);
+  border: 1px solid rgba(223, 194, 139, 0.28);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26);
+}
+
+/* Event Grid + Calendar */
+.ncp-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.ncp-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ncp-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: rgba(45, 34, 29, 0.85);
+  border: 1px solid rgba(223, 194, 139, 0.22);
+}
+
+.ncp-info-dot {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #c69650, #8a622e);
+  color: #18110e;
+  display: grid;
+  place-items: center;
+  font-size: 0.88rem;
+}
+
+.ncp-info-label {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ncp-amber);
+}
+
+.ncp-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ncp-cream);
+  line-height: 1.35;
+}
+
+.ncp-info-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.76rem;
+  color: var(--ncp-cream-soft);
+  line-height: 1.4;
+}
+
+.ncp-cal-card {
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #332620 0%, #1b1310 100%);
+  border: 1px solid rgba(223, 194, 139, 0.36);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ncp-cal-month {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--ncp-gold-bright);
+  margin-bottom: 10px;
+}
+
+.ncp-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.ncp-cal-dow {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--ncp-amber);
+  padding-bottom: 4px;
+}
+
+.ncp-cal-day {
+  font-size: 0.68rem;
+  line-height: 22px;
+  border-radius: 999px;
+  color: rgba(245, 237, 224, 0.78);
+}
+
+.ncp-cal-day.is-today {
+  background: linear-gradient(135deg, #f0b862, #b8843b);
+  color: #18110e;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(240, 184, 98, 0.34);
+}
+
+.ncp-action-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ncp-btn-primary,
+.ncp-btn-secondary {
+  flex: 1 1 180px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.ncp-btn-primary {
+  background: linear-gradient(135deg, #d8a95d 0%, #9f7236 100%);
+  color: #18110e;
+  border: 1px solid rgba(244, 220, 166, 0.65);
+}
+
+.ncp-btn-secondary {
+  background: rgba(45, 34, 29, 0.9);
+  color: var(--ncp-gold-bright);
+  border: 1px solid rgba(223, 194, 139, 0.38);
+}
+
+.ncp-btn-primary:hover,
+.ncp-btn-secondary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+}
+
+/* --- Rundown Acara (Evening Bistro Schedule) --- */
+.ncp-rundown-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 18px;
+}
+
+.ncp-rundown-list::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  bottom: 8px;
+  width: 1.5px;
+  background: linear-gradient(180deg, #f0b862, rgba(223, 194, 139, 0.2));
+}
+
+.ncp-rundown-item {
+  position: relative;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(45, 34, 29, 0.85);
+  border: 1px solid rgba(223, 194, 139, 0.24);
+}
+
+.ncp-rundown-item::before {
+  content: "";
+  position: absolute;
+  left: -17px;
+  top: 16px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #f0b862;
+  border: 2px solid #231a16;
+}
+
+.ncp-rundown-time {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(240, 184, 98, 0.16);
+  border: 1px solid rgba(240, 184, 98, 0.42);
+  color: var(--ncp-amber);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+}
+
+.ncp-rundown-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ncp-gold-bright);
+}
+
+.ncp-rundown-desc {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ncp-cream-soft);
+}
+
+/* --- Dresscode --- */
+.ncp-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ncp-swatch {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 2px solid #231a16;
+  box-shadow: 0 0 0 1.5px rgba(223, 194, 139, 0.64), 0 6px 14px rgba(0, 0, 0, 0.4);
+}
+
+.ncp-dress-note {
+  margin: 12px 0 0;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.06rem;
+  color: var(--ncp-gold-bright);
+}
+
+/* --- Gallery 16:10 Landscape-Nostalgia --- */
+.ncp-banner-card {
+  margin: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(223, 194, 139, 0.34);
+  background: rgba(42, 31, 26, 0.88);
+}
+
+.ncp-banner-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #1a1310;
+}
+
+.ncp-banner-media.is-clickable,
+.ncp-nostalgia-card.is-clickable {
+  cursor: pointer;
+}
+
+.ncp-banner-media img,
+.ncp-nostalgia-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.ncp-banner-media.is-clickable:hover img,
+.ncp-nostalgia-card.is-clickable:hover .ncp-nostalgia-media img {
+  transform: scale(1.04);
+}
+
+.ncp-banner-caption {
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ncp-gold-bright);
+}
+
+.ncp-nostalgia-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ncp-nostalgia-card {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(223, 194, 139, 0.3);
+  background: rgba(42, 31, 26, 0.88);
+  display: flex;
+  flex-direction: column;
+}
+
+.ncp-nostalgia-card.is-span2 {
+  grid-column: span 2;
+}
+
+.ncp-nostalgia-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #1a1310;
+}
+
+.ncp-nostalgia-caption {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.74rem;
+  color: var(--ncp-cream);
+}
+
+.ncp-nostalgia-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--ncp-amber);
+}
+
+.ncp-nostalgia-text {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ncp-photo-empty {
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  background: linear-gradient(155deg, #2e231e 0%, #1b1411 100%);
+  color: var(--ncp-cream-soft);
+  font-size: 0.76rem;
+}
+
+.ncp-photo-empty-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 184, 98, 0.45);
+  color: var(--ncp-amber);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Lightbox */
+.ncp-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(12, 8, 6, 0.93);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.ncp-lightbox-content {
+  max-width: min(880px, 92vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ncp-lightbox-content img {
+  max-width: 100%;
+  max-height: 74vh;
+  border-radius: 10px;
+  border: 1px solid rgba(223, 194, 139, 0.48);
+  object-fit: contain;
+}
+
+.ncp-lightbox-caption {
+  margin: 0;
+  color: var(--ncp-cream);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.ncp-lightbox-close,
+.ncp-lightbox-nav {
+  position: fixed;
+  border: 1px solid rgba(223, 194, 139, 0.5);
+  background: rgba(35, 26, 22, 0.9);
+  color: var(--ncp-cream);
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+}
+
+.ncp-lightbox-close {
+  top: 18px;
+  right: 18px;
+}
+
+.ncp-lightbox-nav.is-prev {
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ncp-lightbox-nav.is-next {
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* --- Info Hiburan --- */
+.ncp-hiburan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ncp-hiburan-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, rgba(110, 122, 91, 0.28), rgba(45, 34, 29, 0.9));
+  border: 1px solid rgba(223, 194, 139, 0.36);
+  color: var(--ncp-cream);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+/* --- Susunan Kepanitiaan --- */
+.ncp-committee-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ncp-committee-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(45, 34, 29, 0.85);
+  border: 1px solid rgba(223, 194, 139, 0.26);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
+}
+
+.ncp-committee-role {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ncp-amber);
+}
+
+.ncp-committee-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--ncp-cream);
+}
+
+/* --- Section 3: Turut Mengundang, Amplop, RSVP --- */
+.ncp-turut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--ncp-cream);
+}
+
+.ncp-account-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ncp-account-card {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #332620 0%, #1d1512 100%);
+  border: 1px solid rgba(223, 194, 139, 0.42);
+  color: var(--ncp-cream);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ncp-account-bank {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ncp-amber);
+}
+
+.ncp-account-no {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin: 2px 0;
+}
+
+.ncp-account-name {
+  font-size: 0.76rem;
+  color: var(--ncp-cream-soft);
+}
+
+.ncp-copy-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 184, 98, 0.6);
+  background: rgba(240, 184, 98, 0.14);
+  color: var(--ncp-gold-bright);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ncp-copy-btn.is-copied {
+  background: var(--ncp-amber);
+  color: #18110e;
+}
+
+/* RSVP Card & Clean Normal Proportions */
+.ncp-rsvp-section {
+  position: relative;
+  z-index: 2;
+  padding: 24px 20px;
+  border-radius: 12px;
+  background: rgba(24, 17, 14, 0.72);
+  border: 1px solid rgba(223, 194, 139, 0.34);
+}
+
+.ncp-rsvp-seal {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 8px;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+}
+
+.ncp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ncp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ncp-field-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ncp-gold);
+}
+
+.ncp-input,
+.ncp-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(223, 194, 139, 0.32);
+  background: #1a1310;
+  color: var(--ncp-cream);
+  font-family: inherit;
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ncp-input::placeholder,
+.ncp-textarea::placeholder {
+  color: rgba(245, 237, 224, 0.42);
+}
+
+.ncp-input:focus,
+.ncp-textarea:focus {
+  border-color: var(--ncp-amber);
+  box-shadow: 0 0 0 3px rgba(240, 184, 98, 0.18);
+}
+
+.ncp-attend-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ncp-attend-btn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(223, 194, 139, 0.3);
+  background: #2a201b;
+  color: var(--ncp-cream);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ncp-attend-btn.is-active {
+  background: linear-gradient(135deg, #d8a95d 0%, #9f7236 100%);
+  border-color: var(--ncp-gold-bright);
+  color: #18110e;
+}
+
+.ncp-submit-btn {
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 220, 166, 0.7);
+  background: linear-gradient(135deg, #d8a95d 0%, #9f7236 100%);
+  color: #18110e;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.42);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.ncp-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+}
+
+.ncp-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.ncp-rsvp-done {
+  padding: 20px 16px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #31251f 0%, #1b1411 100%);
+  border: 1px solid rgba(240, 184, 98, 0.48);
+  text-align: center;
+}
+
+.ncp-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  color: var(--ncp-gold-bright);
+}
+
+.ncp-rsvp-done p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--ncp-cream-soft);
+}
+
+/* --- Section Turn Buttons & Closing --- */
+.ncp-nav-row {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.ncp-nav-btn {
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 220, 166, 0.62);
+  background: linear-gradient(135deg, #d8a95d 0%, #9f7236 100%);
+  color: #18110e;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ncp-nav-btn.is-secondary {
+  background: rgba(45, 34, 29, 0.92);
+  color: var(--ncp-gold-bright);
+}
+
+.ncp-closing {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(223, 194, 139, 0.24);
+  text-align: center;
+}
+
+.ncp-closing-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--ncp-cream-soft);
+}
+
+.ncp-closing-host {
+  margin-top: 8px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ncp-gold-bright);
+}
+
+/* --- Sticky Bottom Navigation (NO Back-to-Cover Button) --- */
+.ncp-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  padding: 5px;
+  gap: 6px;
+  border-radius: 999px;
+  background: rgba(24, 17, 14, 0.94);
+  border: 1px solid rgba(223, 194, 139, 0.45);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.56);
+}
+
+.ncp-root.is-preview .ncp-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.ncp-nav-tab {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--ncp-cream-soft);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.ncp-nav-tab.is-active {
+  background: linear-gradient(135deg, #f0b862 0%, #b8843b 100%);
+  color: #18110e;
+}
+
+/* ==========================================================================
+   RESPONSIVE MOBILE TUNING
+   ========================================================================== */
+@media (max-width: 640px) {
+  .ncp-envelope-wrap {
+    width: 150px;
+    height: 190px;
+    right: -10px;
+    top: 2px;
+  }
+
+  .ncp-sheet {
+    padding: 28px 16px 26px;
+  }
+
+  .ncp-event-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ncp-committee-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ncp-block {
+    padding: 18px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ncp-particle,
+  .ncp-main-card,
+  .ncp-window-breath,
+  .ncp-arch-seal-btn::after {
+    animation: none !important;
+  }
+}

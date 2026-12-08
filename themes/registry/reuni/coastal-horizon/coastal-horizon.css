@@ -1,0 +1,1876 @@
+/* ==========================================================================
+   COASTAL HORIZON — Luxury Beach Reunion & Corporate Retreat Theme
+   Category: Reuni & Kantor (reuni)
+   Palette:
+     - Warm Sand & Taupe: #C6B29B / #B59E85 / #DDD1C1
+     - Crisp Ivory: #FAF8F3 / #FFFDF9 / #F2EDE4
+     - Deep Slate Navy: #2C3E50 / #1F2E3D / #4C6073
+     - Pale Sage: #8FA595 / #6E8775
+     - Champagne Gold: #C7A56B / #DFC28C / #A68449
+   All motion uses pure GPU transform & opacity for silky 60fps performance.
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.ch-root {
+  --ch-navy: #2c3e50;
+  --ch-navy-deep: #1e2d3b;
+  --ch-navy-soft: #52667a;
+  --ch-sand: #c6b29b;
+  --ch-taupe: #b39c83;
+  --ch-taupe-deep: #8d765e;
+  --ch-ivory: #faf8f3;
+  --ch-cream: #fffdf9;
+  --ch-sage: #8fa595;
+  --ch-sage-deep: #5e7866;
+  --ch-gold: #c7a56b;
+  --ch-gold-soft: #e0c592;
+  --ch-gold-deep: #9d7b41;
+
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  color: var(--ch-navy);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #d6c7b4;
+  overflow-x: hidden;
+  isolation: isolate;
+}
+
+.ch-root.is-preview {
+  min-height: 100%;
+  height: 100%;
+}
+
+/* ---------------- Studio Coastal Flat-Lay Backdrop ---------------- */
+.ch-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("/images/coastal-horizon-bg-portrait.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+
+.ch-root.is-preview .ch-backdrop {
+  position: absolute;
+}
+
+@media (min-width: 768px) {
+  .ch-backdrop {
+    background-image: url("/images/coastal-horizon-bg-wide.jpg");
+  }
+}
+
+.ch-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    rgba(255, 253, 249, 0.06) 0%,
+    rgba(44, 62, 80, 0.16) 100%
+  );
+  pointer-events: none;
+}
+
+/* ---------------- Subtle Drifting Coastal Particles ---------------- */
+.ch-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ch-root.is-preview .ch-particles {
+  position: absolute;
+}
+
+.ch-particle {
+  position: absolute;
+  top: -34px;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: chDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes chDrift {
+  0% {
+    transform: translate3d(0, -34px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate3d(var(--ch-sway, 18px), 52vh, 0)
+      rotate(calc(var(--ch-rot, 14deg) * 2.4));
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(calc(var(--ch-sway, 18px) * -0.5), 108vh, 0)
+      rotate(calc(var(--ch-rot, 14deg) * 4.5));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   SECTION 1 — COASTAL HORIZON EDITORIAL FLAT-LAY DIORAMA
+   ========================================================================== */
+.ch-cover-stage {
+  position: relative;
+  z-index: 5;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 14px 36px;
+  perspective: 1400px;
+}
+
+.ch-root.is-preview .ch-cover-stage {
+  min-height: 100%;
+  padding: 18px 10px 24px;
+}
+
+.ch-diorama {
+  position: relative;
+  width: min(560px, 100%);
+  padding: 66px 26px 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.ch-diorama.is-opening {
+  animation: chDioramaOpen 0.92s cubic-bezier(0.22, 0.84, 0.26, 1) forwards;
+}
+
+@keyframes chDioramaOpen {
+  0% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  58% {
+    transform: scale(1.035) translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.09) translateY(-14px);
+    opacity: 0;
+  }
+}
+
+/* --- Prop 1: Top-Left Matte Warm Taupe Envelope + Living Horizon Liner --- */
+.ch-envelope-wrap {
+  position: absolute;
+  top: -8px;
+  left: -14px;
+  width: 244px;
+  height: 312px;
+  z-index: 2;
+  transform: rotate(-7deg);
+  animation: chEnvFloat 6.8s ease-in-out infinite;
+  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.48s ease;
+  will-change: transform, opacity;
+}
+
+@keyframes chEnvFloat {
+  0%,
+  100% {
+    transform: rotate(-7deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(-5.8deg) translate3d(-2px, -5px, 0);
+  }
+}
+
+.ch-diorama.is-opening .ch-envelope-wrap {
+  animation: none;
+  transform: translate3d(-64px, -32px, 0) rotate(-14deg);
+  opacity: 0;
+}
+
+.ch-envelope-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 16px 28px rgba(46, 36, 25, 0.24));
+}
+
+/* Upper pointed open flap */
+.ch-envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(155deg, #cbb9a4 0%, #b7a189 100%);
+  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+  border-radius: 16px 16px 0 0;
+}
+
+/* White Horizon Liner tucked inside open flap */
+.ch-envelope-liner {
+  position: absolute;
+  top: 12%;
+  left: 5%;
+  right: 5%;
+  bottom: -24%;
+  clip-path: polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%);
+  overflow: hidden;
+  border-radius: 28px 28px 0 0;
+  background: #fdfcf9;
+}
+
+.ch-envelope-liner-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ch-liner-waves-a {
+  animation: chWaveGlideA 5.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ch-liner-waves-b {
+  animation: chWaveGlideB 6.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes chWaveGlideA {
+  0%,
+  100% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  50% {
+    transform: translate3d(5px, 0, 0);
+  }
+}
+
+@keyframes chWaveGlideB {
+  0%,
+  100% {
+    transform: translate3d(5px, 0, 0);
+  }
+  50% {
+    transform: translate3d(-5px, 0, 0);
+  }
+}
+
+/* Lower matte taupe pocket */
+.ch-envelope-pocket {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52%;
+  background: linear-gradient(165deg, #c7b49e 0%, #b29b82 65%, #a28b72 100%);
+  border-radius: 0 0 6px 6px;
+}
+
+.ch-envelope-pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 252, 245, 0.22) 0%, transparent 45%);
+  clip-path: polygon(0% 0%, 50% 56%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+/* --- Unobstructed Hero Compass Rose Wax Seal + Split Frosted Vellum Wave Sash (z-index: 12!) --- */
+.ch-card-sash-wrap {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: 11%;
+  height: 54px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ch-vellum-half {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 50%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 253, 249, 0.34) 0%,
+    rgba(255, 253, 249, 0.82) 32%,
+    rgba(248, 243, 234, 0.86) 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid rgba(199, 165, 107, 0.5);
+  box-shadow:
+    0 6px 16px rgba(44, 36, 24, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  overflow: hidden;
+  will-change: transform, opacity;
+  transition: transform 0.64s cubic-bezier(0.22, 0.86, 0.24, 1), opacity 0.52s ease;
+}
+
+.ch-vellum-half.is-left {
+  left: 0;
+  border-radius: 3px 0 0 3px;
+}
+
+.ch-vellum-half.is-right {
+  right: 0;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(
+    90deg,
+    rgba(248, 243, 234, 0.86) 0%,
+    rgba(255, 253, 249, 0.82) 68%,
+    rgba(255, 253, 249, 0.34) 100%
+  );
+}
+
+.ch-diorama.is-opening .ch-vellum-half.is-left {
+  transform: translate3d(-115%, 0, 0) rotate(-3deg);
+  opacity: 0;
+}
+
+.ch-diorama.is-opening .ch-vellum-half.is-right {
+  transform: translate3d(115%, 0, 0) rotate(3deg);
+  opacity: 0;
+}
+
+.ch-card-vellum-svg {
+  width: 210%;
+  height: 100%;
+  display: block;
+  animation: chWaveGlideA 7s ease-in-out infinite;
+}
+
+.ch-vellum-half.is-right .ch-card-vellum-svg {
+  margin-left: -105%;
+}
+
+/* Prominent Clickable Champagne Gold Compass Wax Seal sitting in front of the sash (NEVER hidden!) */
+.ch-compass-seal-btn {
+  position: relative;
+  z-index: 14;
+  pointer-events: auto;
+  width: 78px;
+  height: 78px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  will-change: transform, opacity;
+  animation: chCompassBreathe 4.2s ease-in-out infinite;
+  transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+@keyframes chCompassBreathe {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.045) rotate(4deg);
+  }
+}
+
+.ch-compass-seal-btn::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(199, 165, 107, 0.75);
+  animation: chCompassOrbit 18s linear infinite;
+  pointer-events: none;
+}
+
+.ch-compass-seal-btn::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(224, 197, 146, 0.42) 0%,
+    rgba(199, 165, 107, 0) 70%
+  );
+  animation: chSealHalo 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes chCompassOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes chSealHalo {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.95;
+  }
+}
+
+.ch-compass-seal-btn:hover {
+  animation-play-state: paused;
+  transform: scale(1.1) rotate(18deg);
+}
+
+.ch-compass-seal-btn:active {
+  transform: scale(0.95);
+}
+
+.ch-compass-seal-btn.is-unsealing {
+  animation: chCompassSpinOpen 0.56s cubic-bezier(0.22, 0.88, 0.3, 1.15) forwards;
+}
+
+@keyframes chCompassSpinOpen {
+  0% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  42% {
+    transform: scale(1.24) rotate(90deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.68) rotate(210deg);
+    opacity: 0;
+  }
+}
+
+.ch-compass-seal-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(48, 34, 18, 0.38));
+}
+
+/* Secondary mini wax seal peeking cleanly on the visible outer-left corner of the envelope */
+.ch-env-corner-badge {
+  position: absolute;
+  left: 16px;
+  bottom: 24px;
+  z-index: 6;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(199, 165, 107, 0.65);
+  background: radial-gradient(circle at 35% 30%, #e7cda0 0%, #c6a063 65%, #9f7c43 100%);
+  box-shadow: 0 5px 12px rgba(48, 34, 18, 0.3);
+  display: grid;
+  place-items: center;
+  color: #faf8f3;
+  font-size: 1rem;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+/* --- Center Main Deckle-Edge Cotton Card with Living Coastal Breeze & Sun Shimmer --- */
+.ch-main-card {
+  position: relative;
+  z-index: 5;
+  width: min(344px, 88vw);
+  aspect-ratio: 654 / 936;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 22px 34px rgba(42, 34, 24, 0.26));
+  animation: chCardFloat 7.2s ease-in-out infinite;
+  transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.26, 1);
+  will-change: transform;
+}
+
+@keyframes chCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.ch-diorama.is-opening .ch-main-card {
+  animation: none;
+}
+
+.ch-main-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Soft diagonal coastal golden-hour sunlight caustic sweep across embossed paper */
+.ch-sun-sheen {
+  position: absolute;
+  inset: 4% 5%;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.ch-sun-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 72%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 253, 245, 0) 0%,
+    rgba(255, 248, 228, 0.42) 48%,
+    rgba(224, 197, 146, 0.2) 60%,
+    rgba(255, 253, 245, 0) 100%
+  );
+  animation: chSunSweep 7.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes chSunSweep {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  48% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* Living Sea-Breeze Botanicals overlaid cleanly at top-right & bottom-left corners */
+.ch-cover-breeze-tr {
+  position: absolute;
+  top: -1%;
+  right: -2%;
+  width: 50%;
+  height: auto;
+  z-index: 6;
+  pointer-events: none;
+  transform-origin: 85% 80%;
+  animation: chBreezeTR 5.6s ease-in-out infinite;
+  will-change: transform;
+  filter: drop-shadow(0 6px 10px rgba(48, 38, 24, 0.14));
+}
+
+.ch-cover-breeze-bl {
+  position: absolute;
+  bottom: -1%;
+  left: -2%;
+  width: 52%;
+  height: auto;
+  z-index: 6;
+  pointer-events: none;
+  transform-origin: 20% 85%;
+  animation: chBreezeBL 6.4s ease-in-out infinite;
+  will-change: transform;
+  filter: drop-shadow(0 6px 10px rgba(48, 38, 24, 0.14));
+}
+
+@keyframes chBreezeTR {
+  0%,
+  100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  45% {
+    transform: rotate(-2.4deg) translate3d(-2px, 1.5px, 0);
+  }
+  75% {
+    transform: rotate(1.6deg) translate3d(1.5px, -1px, 0);
+  }
+}
+
+@keyframes chBreezeBL {
+  0%,
+  100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(2.6deg) translate3d(2px, -1.5px, 0);
+  }
+  80% {
+    transform: rotate(-1.4deg) translate3d(-1px, 1px, 0);
+  }
+}
+
+.ch-main-card-copy {
+  position: relative;
+  z-index: 7;
+  width: 72%;
+  text-align: center;
+  padding: 6px 4px 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.ch-cover-eyebrow {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ch-gold-deep);
+}
+
+.ch-cover-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.12rem, 3.8vw, 1.46rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: 0.08em;
+  color: var(--ch-navy);
+  text-transform: uppercase;
+  word-break: break-word;
+}
+
+.ch-cover-cohort {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(0.6rem, 2vw, 0.68rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ch-navy-soft);
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(199, 165, 107, 0.55);
+}
+
+.ch-cover-datetime {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.84rem, 2.7vw, 0.96rem);
+  font-weight: 600;
+  color: var(--ch-navy);
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.ch-cover-venue {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.82rem, 2.6vw, 0.92rem);
+  font-weight: 500;
+  color: var(--ch-navy-soft);
+  line-height: 1.28;
+}
+
+.ch-cover-dress {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(0.76rem, 2.4vw, 0.84rem);
+  color: var(--ch-navy-soft);
+  margin-top: 4px;
+}
+
+/* Primary Cover Action Bar below the Deckle Card */
+.ch-cover-cta-bar {
+  position: relative;
+  z-index: 12;
+  margin-top: 24px;
+  width: min(344px, 90vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+
+.ch-guest-pill {
+  width: 100%;
+  background: rgba(255, 253, 249, 0.94);
+  border: 1px solid rgba(199, 165, 107, 0.55);
+  border-radius: 8px;
+  padding: 9px 16px;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(44, 36, 26, 0.14);
+}
+
+.ch-guest-kicker {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ch-gold-deep);
+}
+
+.ch-guest-name {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ch-navy);
+  margin-top: 1px;
+}
+
+.ch-open-btn {
+  width: 100%;
+  border: 1.5px solid var(--ch-gold);
+  border-radius: 999px;
+  padding: 13px 24px;
+  background: linear-gradient(135deg, #32475c 0%, #243445 60%, #1c2937 100%);
+  color: #faf8f3;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 12px 26px rgba(30, 45, 59, 0.34);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.ch-open-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(30, 45, 59, 0.42);
+}
+
+.ch-open-btn:active {
+  transform: scale(0.98);
+}
+
+.ch-open-hint {
+  width: 100%;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ch-navy);
+  background: rgba(255, 253, 249, 0.86);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(199, 165, 107, 0.42);
+}
+
+@media (max-width: 560px) {
+  .ch-diorama {
+    padding: 54px 8px 26px;
+  }
+
+  .ch-envelope-wrap {
+    width: 184px;
+    height: 234px;
+    left: -12px;
+    top: -4px;
+  }
+
+  .ch-compass-seal-btn {
+    width: 66px;
+    height: 66px;
+  }
+
+  .ch-card-sash-wrap {
+    bottom: 10%;
+    height: 48px;
+  }
+}
+
+/* ==========================================================================
+   60FPS HORIZON WAVE VEIL (Opening & Section 2 <-> Section 3 Turn)
+   ========================================================================== */
+.ch-horizon-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    110deg,
+    rgba(250, 248, 243, 0) 0%,
+    rgba(199, 165, 107, 0.32) 38%,
+    rgba(143, 165, 149, 0.28) 58%,
+    rgba(44, 62, 80, 0) 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.ch-horizon-veil.is-sweeping {
+  animation: chVeilSweep 0.64s cubic-bezier(0.22, 0.82, 0.28, 1) forwards;
+}
+
+@keyframes chVeilSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   OPENED CONTENT SHELL (Section 2 & Section 3)
+   ========================================================================== */
+.ch-content-shell {
+  position: relative;
+  z-index: 6;
+  width: min(650px, 100%);
+  margin: 0 auto;
+  padding: 24px 14px 102px;
+  perspective: 1400px;
+}
+
+.ch-root.is-preview .ch-content-shell {
+  padding: 16px 10px 88px;
+}
+
+.ch-sheet {
+  position: relative;
+  background: linear-gradient(180deg, #fffdf9 0%, #faf8f3 100%);
+  border-radius: 10px;
+  border: 1px solid rgba(199, 165, 107, 0.55);
+  box-shadow:
+    0 24px 52px rgba(34, 30, 22, 0.22),
+    inset 0 0 0 6px rgba(255, 253, 249, 0.95),
+    inset 0 0 0 7px rgba(199, 165, 107, 0.35);
+  padding: 32px 22px 32px;
+  overflow: hidden;
+  transform-origin: center top;
+  will-change: transform, opacity;
+  animation: chSheetEnter 0.62s cubic-bezier(0.22, 0.85, 0.25, 1) both;
+}
+
+@keyframes chSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) rotateX(-7deg) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+.ch-sheet.is-turning-out-next {
+  animation: chTurnOutNext 0.28s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+}
+
+.ch-sheet.is-turning-out-prev {
+  animation: chTurnOutPrev 0.28s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+}
+
+@keyframes chTurnOutNext {
+  to {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) rotateY(-10deg) scale(0.97);
+  }
+}
+
+@keyframes chTurnOutPrev {
+  to {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0) rotateY(10deg) scale(0.97);
+  }
+}
+
+/* Corner botanicals on the opened ivory sheet */
+.ch-sheet-botanical-tr {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 132px;
+  height: auto;
+  pointer-events: none;
+  opacity: 0.88;
+}
+
+.ch-sheet-botanical-bl {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 126px;
+  height: auto;
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+/* Shared Section Headings */
+.ch-section-head {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.ch-kicker {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ch-gold-deep);
+  margin-bottom: 5px;
+}
+
+.ch-section-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.18rem, 4vw, 1.48rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ch-navy);
+  line-height: 1.24;
+}
+
+.ch-tide-divider {
+  display: block;
+  width: 164px;
+  height: 16px;
+  margin: 8px auto 0;
+}
+
+/* ---------------- Section 2 Hero Welcome Banner ---------------- */
+.ch-hero-banner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(199, 165, 107, 0.34);
+  margin-bottom: 24px;
+}
+
+.ch-hero-seal {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  margin: 0 auto 10px;
+  display: block;
+  filter: drop-shadow(0 5px 8px rgba(44, 34, 20, 0.22));
+}
+
+.ch-hero-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.38rem, 4.8vw, 1.88rem);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: var(--ch-navy);
+  line-height: 1.22;
+}
+
+.ch-hero-sub {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ch-sage-deep);
+  margin-top: 6px;
+}
+
+.ch-hero-story {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.06rem;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--ch-navy-soft);
+  max-width: 48ch;
+  margin: 14px auto 0;
+}
+
+.ch-countdown-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.ch-countdown-box {
+  background: linear-gradient(165deg, #fffdf9 0%, #f3eee4 100%);
+  border: 1px solid rgba(199, 165, 107, 0.45);
+  border-radius: 6px;
+  padding: 11px 6px;
+  text-align: center;
+}
+
+.ch-countdown-num {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.32rem;
+  font-weight: 600;
+  color: var(--ch-navy);
+  line-height: 1.05;
+}
+
+.ch-countdown-lbl {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ch-gold-deep);
+  margin-top: 3px;
+}
+
+/* ---------------- Standard Section Block ---------------- */
+.ch-block {
+  position: relative;
+  z-index: 2;
+  margin-top: 22px;
+  padding: 22px 18px;
+  border-radius: 8px;
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(199, 165, 107, 0.36);
+  box-shadow: 0 6px 18px rgba(44, 38, 28, 0.05);
+}
+
+.ch-event-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 540px) {
+  .ch-event-grid {
+    grid-template-columns: 1.12fr 0.88fr;
+    align-items: center;
+  }
+}
+
+.ch-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ch-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.ch-info-dot {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: rgba(143, 165, 149, 0.16);
+  border: 1px solid rgba(143, 165, 149, 0.42);
+  color: var(--ch-sage-deep);
+  display: grid;
+  place-items: center;
+  font-size: 0.88rem;
+}
+
+.ch-info-label {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ch-gold-deep);
+}
+
+.ch-info-val {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ch-navy);
+  line-height: 1.38;
+}
+
+.ch-info-sub {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ch-navy-soft);
+  margin-top: 2px;
+}
+
+/* Mini Calendar */
+.ch-cal-card {
+  background: linear-gradient(170deg, #fffdf9 0%, #f4efe6 100%);
+  border: 1px solid rgba(199, 165, 107, 0.42);
+  border-radius: 6px;
+  padding: 12px 10px;
+}
+
+.ch-cal-month {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ch-navy);
+  margin-bottom: 8px;
+}
+
+.ch-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.ch-cal-dow {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--ch-gold-deep);
+  padding-bottom: 3px;
+}
+
+.ch-cal-day {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ch-navy-soft);
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+
+.ch-cal-day.is-today {
+  background: var(--ch-navy);
+  color: #faf8f3;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgba(44, 62, 80, 0.34);
+}
+
+.ch-action-row {
+  margin-top: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.ch-btn-primary {
+  flex: 1 1 160px;
+  border: 1.25px solid var(--ch-gold);
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #32475c 0%, #223243 100%);
+  color: #faf8f3;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.ch-btn-primary:hover {
+  transform: translateY(-1px);
+}
+
+.ch-btn-secondary {
+  flex: 1 1 160px;
+  border: 1.25px solid rgba(143, 165, 149, 0.55);
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: rgba(143, 165, 149, 0.12);
+  color: var(--ch-navy);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.ch-btn-secondary:hover {
+  background: rgba(143, 165, 149, 0.22);
+  transform: translateY(-1px);
+}
+
+/* ---------------- Rundown / Coastal Itinerary (Mandatory for Reuni) ---------------- */
+.ch-rundown-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 16px;
+  border-left: 1.5px solid rgba(199, 165, 107, 0.5);
+}
+
+.ch-rundown-item {
+  position: relative;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #fffdf9 0%, #f6f2ea 100%);
+  border: 1px solid rgba(199, 165, 107, 0.3);
+}
+
+.ch-rundown-item::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 17px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--ch-gold);
+  border: 2px solid #fffdf9;
+  box-shadow: 0 0 0 1px var(--ch-gold);
+}
+
+.ch-rundown-time {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ch-gold-deep);
+  margin-bottom: 3px;
+}
+
+.ch-rundown-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ch-navy);
+  line-height: 1.25;
+}
+
+.ch-rundown-desc {
+  font-size: 0.8rem;
+  color: var(--ch-navy-soft);
+  margin-top: 3px;
+  line-height: 1.5;
+}
+
+/* ---------------- Dresscode Swatches ---------------- */
+.ch-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 10px;
+}
+
+.ch-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 2.5px solid #fffdf9;
+  box-shadow: 0 3px 10px rgba(44, 62, 80, 0.18);
+}
+
+.ch-dress-note {
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ch-navy-soft);
+  line-height: 1.5;
+}
+
+/* ---------------- 16:10 Landscape Nostalgia Gallery ---------------- */
+.ch-banner-card {
+  margin: 0;
+  background: #fffdf9;
+  border: 1px solid rgba(199, 165, 107, 0.42);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.ch-banner-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #f1ece2;
+  overflow: hidden;
+}
+
+.ch-banner-media.is-clickable,
+.ch-nostalgia-card.is-clickable {
+  cursor: pointer;
+}
+
+.ch-banner-media img,
+.ch-nostalgia-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.ch-nostalgia-card.is-clickable:hover img,
+.ch-banner-media.is-clickable:hover img {
+  transform: scale(1.03);
+}
+
+.ch-banner-caption {
+  padding: 10px 14px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ch-navy);
+}
+
+.ch-nostalgia-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.ch-nostalgia-card {
+  margin: 0;
+  background: #fffdf9;
+  border: 1px solid rgba(199, 165, 107, 0.38);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 5px 14px rgba(44, 38, 28, 0.06);
+}
+
+.ch-nostalgia-card.is-span2 {
+  grid-column: span 2;
+}
+
+.ch-nostalgia-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #f1ece2;
+  overflow: hidden;
+}
+
+.ch-nostalgia-caption {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-top: 1px solid rgba(199, 165, 107, 0.22);
+}
+
+.ch-nostalgia-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--ch-gold-deep);
+}
+
+.ch-nostalgia-text {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ch-navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ch-photo-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px;
+  text-align: center;
+  color: var(--ch-navy-soft);
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: repeating-linear-gradient(
+    -45deg,
+    #faf8f3,
+    #faf8f3 10px,
+    #f2ece1 10px,
+    #f2ece1 20px
+  );
+}
+
+.ch-photo-empty-badge {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ch-gold-deep);
+  background: rgba(255, 253, 249, 0.9);
+  border: 1px solid rgba(199, 165, 107, 0.45);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* Lightbox */
+.ch-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(24, 34, 44, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.ch-lightbox-content {
+  max-width: min(88vw, 760px);
+  max-height: 82vh;
+  text-align: center;
+}
+
+.ch-lightbox-content img {
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: 6px;
+  border: 2px solid #faf8f3;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.5);
+}
+
+.ch-lightbox-caption {
+  color: #faf8f3;
+  margin-top: 10px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1rem;
+}
+
+.ch-lightbox-close,
+.ch-lightbox-nav {
+  position: fixed;
+  border: 1px solid rgba(250, 248, 243, 0.42);
+  background: rgba(30, 45, 59, 0.82);
+  color: #faf8f3;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.ch-lightbox-close {
+  top: 18px;
+  right: 18px;
+}
+
+.ch-lightbox-nav.is-prev {
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ch-lightbox-nav.is-next {
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* ---------------- Info Hiburan (Mandatory for Reuni) ---------------- */
+.ch-hiburan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ch-hiburan-chip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ch-navy);
+  background: rgba(143, 165, 149, 0.15);
+  border: 1px solid rgba(143, 165, 149, 0.42);
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+
+/* ---------------- Susunan Kepanitiaan (Recommended for Reuni) ---------------- */
+.ch-committee-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 420px) {
+  .ch-committee-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ch-committee-card {
+  padding: 12px 13px;
+  border-radius: 6px;
+  background: linear-gradient(165deg, #fffdf9 0%, #f5f0e7 100%);
+  border: 1px solid rgba(199, 165, 107, 0.36);
+  text-align: left;
+}
+
+.ch-committee-role {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ch-gold-deep);
+}
+
+.ch-committee-name {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ch-navy);
+  margin-top: 2px;
+  line-height: 1.25;
+}
+
+/* ---------------- Section 3: Turut Mengundang, Amplop (Optional) & RSVP Arch ---------------- */
+.ch-turut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ch-navy);
+}
+
+.ch-account-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.ch-account-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #fffdf9 0%, #f4efe6 100%);
+  border: 1px solid rgba(199, 165, 107, 0.42);
+}
+
+.ch-account-bank {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ch-gold-deep);
+}
+
+.ch-account-no {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ch-navy);
+  letter-spacing: 0.05em;
+}
+
+.ch-account-name {
+  font-size: 0.74rem;
+  color: var(--ch-navy-soft);
+}
+
+.ch-copy-btn {
+  border: 1px solid var(--ch-gold);
+  background: rgba(199, 165, 107, 0.12);
+  color: var(--ch-navy);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ch-copy-btn.is-copied {
+  background: var(--ch-sage-deep);
+  border-color: var(--ch-sage-deep);
+  color: #faf8f3;
+}
+
+/* RSVP Form — Clean editorial proportions matching Mauve Couture */
+.ch-rsvp-section {
+  position: relative;
+  z-index: 2;
+}
+
+.ch-rsvp-seal {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+  display: block;
+  filter: drop-shadow(0 4px 7px rgba(44, 34, 20, 0.24));
+}
+
+.ch-form {
+  margin-top: 14px;
+  padding: 20px 18px;
+  border-radius: 12px;
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(199, 165, 107, 0.45);
+  box-shadow: 0 8px 20px rgba(44, 38, 28, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ch-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+}
+
+.ch-field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ch-navy-soft);
+}
+
+.ch-input,
+.ch-textarea {
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid rgba(199, 165, 107, 0.46);
+  background: #fffdf9;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--ch-navy);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ch-input:focus,
+.ch-textarea:focus {
+  border-color: var(--ch-navy);
+  box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.1);
+}
+
+.ch-textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+
+.ch-attend-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ch-attend-btn {
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(199, 165, 107, 0.46);
+  background: #fffdf9;
+  color: var(--ch-navy-soft);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ch-attend-btn.is-active {
+  background: linear-gradient(135deg, #32475c 0%, #223243 100%);
+  border-color: var(--ch-navy);
+  color: #faf8f3;
+}
+
+.ch-submit-btn {
+  margin-top: 4px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(199, 165, 107, 0.78);
+  background: linear-gradient(135deg, #32475c 0%, #223243 100%);
+  color: #faf8f3;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(30, 45, 59, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ch-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(30, 45, 59, 0.3);
+}
+
+.ch-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ch-rsvp-done {
+  margin-top: 14px;
+  text-align: center;
+  padding: 18px 16px;
+  border-radius: 12px;
+  background: rgba(143, 165, 149, 0.15);
+  border: 1px solid rgba(143, 165, 149, 0.45);
+  color: var(--ch-navy);
+}
+
+.ch-rsvp-done h4 {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.ch-nav-row {
+  position: relative;
+  z-index: 2;
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.ch-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(199, 165, 107, 0.78);
+  background: linear-gradient(135deg, #32475c 0%, #223243 100%);
+  color: #faf8f3;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(30, 45, 59, 0.22);
+  transition: transform 0.2s ease;
+}
+
+.ch-nav-btn:hover {
+  transform: translateY(-1px);
+}
+
+.ch-nav-btn.is-secondary {
+  background: rgba(255, 253, 249, 0.92);
+  border-color: rgba(199, 165, 107, 0.55);
+  color: var(--ch-navy);
+  box-shadow: 0 4px 12px rgba(44, 38, 28, 0.08);
+}
+
+.ch-closing {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  text-align: center;
+  padding-top: 18px;
+  border-top: 1px solid rgba(199, 165, 107, 0.34);
+}
+
+.ch-closing-text {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ch-navy-soft);
+  line-height: 1.55;
+}
+
+.ch-closing-host {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ch-navy);
+  margin-top: 8px;
+}
+
+/* ---------------- Sticky Bottom Navigation (NO Back-to-Cover button!) ---------------- */
+.ch-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.96);
+  border: 1px solid rgba(199, 165, 107, 0.55);
+  box-shadow: 0 12px 28px rgba(34, 30, 22, 0.24);
+}
+
+.ch-root.is-preview .ch-bottom-nav {
+  position: sticky;
+  bottom: 12px;
+  left: auto;
+  transform: none;
+  margin: 14px auto 0;
+  display: flex;
+  width: fit-content;
+}
+
+.ch-nav-tab {
+  border: none;
+  border-radius: 999px;
+  padding: 9px 18px;
+  background: transparent;
+  color: var(--ch-navy-soft);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease;
+}
+
+.ch-nav-tab.is-active {
+  background: var(--ch-navy);
+  color: #faf8f3;
+  box-shadow: 0 4px 12px rgba(30, 45, 59, 0.28);
+}

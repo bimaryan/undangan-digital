@@ -1,0 +1,1734 @@
+/* ==========================================================================
+   TWILIGHT SKYLINE & GOLD — Reuni & Kantor Cosmopolitan Rooftop Lounge Theme
+   Palette:
+     - Twilight Midnight Blue / Deep Indigo: #1B2B41, #111D2E, #283E5C
+     - Warm Amber Gold & Brushed Brass: #D1A254, #E8C27D, #9A7234
+     - Warm Ivory Deckle Cotton: #FAF6EE, #FFFDF8
+     - Gunmetal Slate & Deep Olive: #41474F, #3A4935
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.tsg-root {
+  --tsg-indigo: #1b2b41;
+  --tsg-indigo-deep: #111d2e;
+  --tsg-indigo-soft: #283e5c;
+  --tsg-slate: #41474f;
+  --tsg-olive: #3a4935;
+  --tsg-gold: #d1a254;
+  --tsg-gold-light: #e8c27d;
+  --tsg-gold-deep: #9a7234;
+  --tsg-ivory: #faf6ee;
+  --tsg-ivory-card: #fffdf8;
+  --tsg-ink: #1a283b;
+  --tsg-ink-soft: #4c596b;
+  --tsg-border: rgba(209, 162, 84, 0.34);
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--tsg-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #1c2430;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tsg-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED COSMOPOLITAN FLAT-LAY BACKDROP (16:9 Desktop / 9:16 Portrait)
+   ========================================================================== */
+.tsg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #202833;
+  background-image: url("/images/twilight-skyline-bg-wide.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.tsg-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(27, 43, 65, 0.08) 0%,
+    rgba(17, 29, 46, 0.38) 100%
+  );
+}
+
+.tsg-root.is-preview .tsg-backdrop {
+  position: absolute;
+}
+
+@media (max-width: 768px), (orientation: portrait) {
+  .tsg-backdrop {
+    background-image: url("/images/twilight-skyline-bg-portrait.jpg");
+    background-position: center top;
+  }
+}
+
+/* ==========================================================================
+   AMBIENT DRIFTING ROOFTOP FAIRY LIGHTS & TWILIGHT STARS (GPU-ONLY)
+   ========================================================================== */
+.tsg-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tsg-root.is-preview .tsg-particles {
+  position: absolute;
+}
+
+.tsg-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: tsgParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.tsg-particle.is-fairy {
+  filter: drop-shadow(0 0 6px rgba(240, 199, 116, 0.65));
+}
+
+@keyframes tsgParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(var(--tsg-sway, 18px), 52vh, 0) rotate(var(--tsg-rot, 16deg));
+  }
+  88% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(calc(var(--tsg-sway, 18px) * -0.5), 112vh, 0)
+      rotate(calc(var(--tsg-rot, 16deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   60FPS WARM AMBER TWILIGHT VEIL FOR SECTION 2 <-> SECTION 3 TURN
+   ========================================================================== */
+.tsg-twilight-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(17, 29, 46, 0) 0%,
+    rgba(27, 43, 65, 0.72) 44%,
+    rgba(209, 162, 84, 0.34) 56%,
+    rgba(17, 29, 46, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.tsg-twilight-veil.is-sweeping {
+  animation: tsgVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes tsgVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.94;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: COSMOPOLITAN ROOFTOP FLAT-LAY DIORAMA COVER
+   ========================================================================== */
+.tsg-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px 36px;
+}
+
+.tsg-root.is-preview .tsg-cover-stage {
+  min-height: 100%;
+  padding: 18px 12px 24px;
+}
+
+.tsg-diorama {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* --- Top-Left Matte Twilight Midnight Blue Envelope + Starry Skyline Liner --- */
+.tsg-envelope-wrap {
+  position: absolute;
+  top: 6px;
+  left: -26px;
+  width: 218px;
+  height: 274px;
+  transform: rotate(-6.5deg);
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 28px rgba(8, 14, 24, 0.56));
+  transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.5s ease;
+  will-change: transform, opacity;
+}
+
+.tsg-diorama.is-opening .tsg-envelope-wrap {
+  transform: translate3d(-44px, -28px, 0) rotate(-13deg) scale(0.95);
+  opacity: 0.25;
+}
+
+.tsg-envelope-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.tsg-envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(155deg, #283f5d 0%, #19293e 65%, #121f31 100%);
+  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+  overflow: hidden;
+}
+
+.tsg-envelope-liner {
+  position: absolute;
+  top: 10%;
+  left: 5%;
+  right: 5%;
+  bottom: -24%;
+  clip-path: polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%);
+  overflow: hidden;
+  background: #1b2b41;
+}
+
+.tsg-envelope-liner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  display: block;
+}
+
+.tsg-envelope-pocket {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52%;
+  background: linear-gradient(165deg, #21344e 0%, #162538 65%, #0f1b2b 100%);
+  border-radius: 0 0 6px 6px;
+}
+
+.tsg-envelope-pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(209, 162, 84, 0.16) 0%, transparent 45%);
+  clip-path: polygon(0% 0%, 50% 56%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+.tsg-env-corner-badge {
+  position: absolute;
+  left: 16px;
+  bottom: 24px;
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 194, 125, 0.72);
+  background: radial-gradient(circle at 35% 30%, #f1d8a3 0%, #c89a4d 65%, #90682a 100%);
+  box-shadow: 0 5px 12px rgba(8, 14, 24, 0.48);
+  display: grid;
+  place-items: center;
+  color: #162436;
+  font-size: 0.9rem;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+/* --- Center Deckle-Edge Ivory Card with Blind-Emboss City Skyline & Olive Fairy Lights --- */
+.tsg-main-card {
+  position: relative;
+  z-index: 5;
+  width: min(346px, 88vw);
+  aspect-ratio: 664 / 860;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  filter: drop-shadow(0 26px 40px rgba(7, 13, 24, 0.56));
+  animation: tsgCardFloat 7.2s ease-in-out infinite;
+  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1);
+  will-change: transform;
+}
+
+@keyframes tsgCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.tsg-diorama.is-opening .tsg-main-card {
+  animation: none;
+  transform: translate3d(0, -10px, 0) scale(1.02);
+}
+
+.tsg-main-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* Warm Golden Sunset Light Sweep Across Embossed Skyline */
+.tsg-sun-sheen {
+  position: absolute;
+  inset: 4% 5%;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.tsg-sun-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 72%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 248, 224, 0) 0%,
+    rgba(255, 241, 200, 0.42) 48%,
+    rgba(209, 162, 84, 0.22) 60%,
+    rgba(255, 248, 224, 0) 100%
+  );
+  animation: tsgSunSweep 7.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes tsgSunSweep {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  48% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* Gently Breathing Olive Branches & Twinkling Rooftop Fairy Lights (Pixel-Aligned) */
+.tsg-cover-breeze-tr {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: auto;
+  z-index: 6;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  transform-origin: 84% 18%;
+  animation: tsgBreezeTR 6.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.tsg-cover-breeze-bl {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 47.9%;
+  height: auto;
+  z-index: 6;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  transform-origin: 18% 84%;
+  animation: tsgBreezeBL 6.9s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes tsgBreezeTR {
+  0%,
+  100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(-1.8deg) translate3d(-1.2px, 1px, 0);
+  }
+}
+
+@keyframes tsgBreezeBL {
+  0%,
+  100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(1.7deg) translate3d(1.2px, -1px, 0);
+  }
+}
+
+/* Card Typography Positioned Cleanly Below Embossed City Skyline */
+.tsg-main-card-copy {
+  position: relative;
+  z-index: 7;
+  width: 100%;
+  height: 100%;
+  padding: 46% 13.5% 23%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 5px;
+}
+
+.tsg-cover-eyebrow {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-deep);
+}
+
+.tsg-cover-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.06rem, 3.8vw, 1.32rem);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: 0.05em;
+  color: var(--tsg-indigo);
+}
+
+.tsg-cover-cohort {
+  font-size: 0.57rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-deep);
+  margin-top: 2px;
+}
+
+.tsg-cover-datetime {
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--tsg-indigo);
+  line-height: 1.3;
+}
+
+.tsg-cover-venue {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--tsg-ink-soft);
+  line-height: 1.25;
+}
+
+.tsg-cover-dress {
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.78rem;
+  color: var(--tsg-indigo-soft);
+}
+
+/* --- Split Frosted Vellum Skyline Belly Band + Unobstructed Brass Wax Seal (z-index: 12) --- */
+.tsg-card-sash-wrap {
+  position: absolute;
+  left: -3.5%;
+  right: -3.5%;
+  bottom: 8.8%;
+  height: 58px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.tsg-vellum-half {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  width: 50.5%;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 253, 248, 0.82) 0%,
+    rgba(247, 241, 230, 0.72) 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid rgba(209, 162, 84, 0.62);
+  box-shadow: 0 5px 14px rgba(17, 29, 46, 0.16);
+  transition: transform 0.56s cubic-bezier(0.28, 0.8, 0.26, 1), opacity 0.45s ease;
+  will-change: transform, opacity;
+}
+
+.tsg-vellum-half.is-left {
+  left: 0;
+  border-radius: 3px 0 0 3px;
+}
+
+.tsg-vellum-half.is-right {
+  right: 0;
+  border-radius: 0 3px 3px 0;
+}
+
+.tsg-diorama.is-opening .tsg-vellum-half.is-left {
+  transform: translate3d(-44%, 0, 0);
+  opacity: 0;
+}
+
+.tsg-diorama.is-opening .tsg-vellum-half.is-right {
+  transform: translate3d(44%, 0, 0);
+  opacity: 0;
+}
+
+.tsg-card-vellum-svg {
+  width: 200%;
+  height: 100%;
+  display: block;
+}
+
+.tsg-vellum-half.is-right .tsg-card-vellum-svg {
+  transform: translateX(-50%);
+}
+
+/* Interactive Brushed Brass Skyscraper & Crescent Moon Wax Seal */
+.tsg-arch-seal-btn {
+  position: relative;
+  z-index: 14;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  transition: transform 0.3s cubic-bezier(0.22, 0.84, 0.26, 1), filter 0.3s ease;
+  filter: drop-shadow(0 8px 14px rgba(10, 18, 30, 0.48));
+  will-change: transform;
+}
+
+.tsg-arch-seal-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1px dashed rgba(232, 194, 125, 0.84);
+  animation: tsgSealOrbit 18s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes tsgSealOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tsg-arch-seal-btn:hover {
+  transform: scale(1.07);
+  filter: drop-shadow(0 12px 18px rgba(10, 18, 30, 0.58));
+}
+
+.tsg-arch-seal-btn.is-unsealing {
+  transform: scale(1.22) rotate(12deg);
+  opacity: 0;
+  transition: transform 0.42s ease, opacity 0.38s ease;
+}
+
+.tsg-arch-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* --- Cover Guest Greeting Pill, Open CTA Button & Centered Hint --- */
+.tsg-cover-cta-bar {
+  position: relative;
+  z-index: 8;
+  width: min(346px, 88vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.tsg-guest-pill {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(250, 246, 238, 0.94);
+  border: 1px solid rgba(209, 162, 84, 0.56);
+  box-shadow: 0 12px 26px rgba(8, 14, 24, 0.38);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tsg-guest-kicker {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-deep);
+}
+
+.tsg-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--tsg-indigo);
+  line-height: 1.2;
+}
+
+.tsg-open-btn {
+  width: 100%;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 194, 125, 0.72);
+  background: linear-gradient(135deg, #253b59 0%, #17263b 60%, #101b2c 100%);
+  color: #faf6ee;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 14px 28px rgba(8, 14, 24, 0.48), inset 0 1px 0 rgba(232, 194, 125, 0.3);
+  transition: transform 0.24s ease, box-shadow 0.24s ease, filter 0.24s ease;
+}
+
+.tsg-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 18px 34px rgba(8, 14, 24, 0.56);
+}
+
+.tsg-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.tsg-open-hint {
+  width: 100%;
+  text-align: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(250, 246, 238, 0.9);
+  border: 1px solid rgba(209, 162, 84, 0.44);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--tsg-indigo);
+  box-shadow: 0 8px 18px rgba(8, 14, 24, 0.26);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHELL (SECTION 2 & SECTION 3)
+   ========================================================================== */
+.tsg-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.tsg-sheet {
+  position: relative;
+  width: 100%;
+  padding: 36px 28px 32px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fffdf8 0%, #faf6ee 52%, #f4eee2 100%);
+  border: 1px solid rgba(209, 162, 84, 0.46);
+  box-shadow:
+    0 26px 56px rgba(8, 14, 24, 0.48),
+    inset 0 0 0 6px #faf6ee,
+    inset 0 0 0 7px rgba(209, 162, 84, 0.44);
+  overflow: hidden;
+  animation: tsgSheetEnter 0.56s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes tsgSheetEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.tsg-sheet.is-turning-out-next {
+  animation: tsgTurnOutNext 0.26s ease forwards;
+}
+
+.tsg-sheet.is-turning-out-prev {
+  animation: tsgTurnOutPrev 0.26s ease forwards;
+}
+
+@keyframes tsgTurnOutNext {
+  to {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) scale(0.97);
+  }
+}
+
+@keyframes tsgTurnOutPrev {
+  to {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0) scale(0.97);
+  }
+}
+
+.tsg-sheet-botanical-tr {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 138px;
+  height: auto;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.92;
+}
+
+.tsg-sheet-botanical-bl {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 132px;
+  height: auto;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.88;
+}
+
+.tsg-section-head {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.tsg-kicker {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-deep);
+  margin-bottom: 5px;
+}
+
+.tsg-section-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.16rem, 3vw, 1.48rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--tsg-indigo);
+}
+
+.tsg-deco-divider {
+  width: 148px;
+  height: 18px;
+  margin: 8px auto 0;
+  display: block;
+}
+
+/* --- Hero Banner --- */
+.tsg-hero-banner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(209, 162, 84, 0.3);
+}
+
+.tsg-hero-seal {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 10px;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(17, 29, 46, 0.28));
+}
+
+.tsg-hero-title {
+  margin: 2px 0 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.42rem, 4.2vw, 1.94rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.22;
+  color: var(--tsg-indigo);
+}
+
+.tsg-hero-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-deep);
+}
+
+.tsg-hero-story {
+  max-width: 540px;
+  margin: 14px auto 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.06rem;
+  line-height: 1.62;
+  color: var(--tsg-ink-soft);
+}
+
+/* Countdown */
+.tsg-countdown-grid {
+  margin: 18px auto 0;
+  max-width: 390px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.tsg-countdown-box {
+  padding: 10px 6px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #22354f 0%, #152236 100%);
+  border: 1px solid rgba(209, 162, 84, 0.52);
+  color: #faf6ee;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  box-shadow: 0 8px 18px rgba(17, 29, 46, 0.22);
+}
+
+.tsg-countdown-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--tsg-gold-light);
+  line-height: 1.1;
+}
+
+.tsg-countdown-lbl {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(250, 246, 238, 0.82);
+}
+
+/* --- Content Blocks --- */
+.tsg-block {
+  position: relative;
+  z-index: 2;
+  margin-top: 26px;
+  padding: 22px 20px;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.88);
+  border: 1px solid rgba(209, 162, 84, 0.34);
+  box-shadow: 0 8px 22px rgba(27, 43, 65, 0.06);
+}
+
+/* Event Grid + Calendar */
+.tsg-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.tsg-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tsg-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #faf6ee;
+  border: 1px solid rgba(209, 162, 84, 0.28);
+}
+
+.tsg-info-dot {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #253b59, #152336);
+  color: var(--tsg-gold-light);
+  display: grid;
+  place-items: center;
+  font-size: 0.88rem;
+}
+
+.tsg-info-label {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-deep);
+}
+
+.tsg-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--tsg-indigo);
+  line-height: 1.35;
+}
+
+.tsg-info-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.76rem;
+  color: var(--tsg-ink-soft);
+  line-height: 1.4;
+}
+
+.tsg-cal-card {
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #1f3149 0%, #121f31 100%);
+  border: 1px solid rgba(209, 162, 84, 0.45);
+  color: #faf6ee;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.tsg-cal-month {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--tsg-gold-light);
+  margin-bottom: 10px;
+}
+
+.tsg-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.tsg-cal-dow {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: rgba(232, 194, 125, 0.78);
+  padding-bottom: 4px;
+}
+
+.tsg-cal-day {
+  font-size: 0.68rem;
+  line-height: 22px;
+  border-radius: 999px;
+  color: rgba(250, 246, 238, 0.82);
+}
+
+.tsg-cal-day.is-today {
+  background: linear-gradient(135deg, #e8c27d, #b8893c);
+  color: #111d2e;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(232, 194, 125, 0.34);
+}
+
+.tsg-action-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tsg-btn-primary,
+.tsg-btn-secondary {
+  flex: 1 1 180px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.tsg-btn-primary {
+  background: linear-gradient(135deg, #253b59 0%, #152336 100%);
+  color: #faf6ee;
+  border: 1px solid rgba(209, 162, 84, 0.56);
+}
+
+.tsg-btn-secondary {
+  background: #faf6ee;
+  color: var(--tsg-indigo);
+  border: 1px solid rgba(27, 43, 65, 0.28);
+}
+
+.tsg-btn-primary:hover,
+.tsg-btn-secondary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+/* --- Rundown Acara (Rooftop Itinerary) --- */
+.tsg-rundown-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 18px;
+}
+
+.tsg-rundown-list::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  bottom: 8px;
+  width: 1.5px;
+  background: linear-gradient(180deg, #d1a254, rgba(209, 162, 84, 0.24));
+}
+
+.tsg-rundown-item {
+  position: relative;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #faf6ee;
+  border: 1px solid rgba(209, 162, 84, 0.3);
+}
+
+.tsg-rundown-item::before {
+  content: "";
+  position: absolute;
+  left: -17px;
+  top: 16px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #d1a254;
+  border: 2px solid #1b2b41;
+}
+
+.tsg-rundown-time {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #1b2b41;
+  color: var(--tsg-gold-light);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+}
+
+.tsg-rundown-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--tsg-indigo);
+}
+
+.tsg-rundown-desc {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--tsg-ink-soft);
+}
+
+/* --- Dresscode --- */
+.tsg-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tsg-swatch {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 2px solid #fffdf8;
+  box-shadow: 0 0 0 1.5px rgba(209, 162, 84, 0.56), 0 6px 12px rgba(17, 29, 46, 0.16);
+}
+
+.tsg-dress-note {
+  margin: 12px 0 0;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--tsg-indigo);
+}
+
+/* --- Gallery 16:10 Landscape-Nostalgia --- */
+.tsg-banner-card {
+  margin: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(209, 162, 84, 0.4);
+  background: #faf6ee;
+}
+
+.tsg-banner-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #19283c;
+}
+
+.tsg-banner-media.is-clickable,
+.tsg-nostalgia-card.is-clickable {
+  cursor: pointer;
+}
+
+.tsg-banner-media img,
+.tsg-nostalgia-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.tsg-banner-media.is-clickable:hover img,
+.tsg-nostalgia-card.is-clickable:hover .tsg-nostalgia-media img {
+  transform: scale(1.04);
+}
+
+.tsg-banner-caption {
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--tsg-indigo);
+}
+
+.tsg-nostalgia-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tsg-nostalgia-card {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(209, 162, 84, 0.36);
+  background: #faf6ee;
+  display: flex;
+  flex-direction: column;
+}
+
+.tsg-nostalgia-card.is-span2 {
+  grid-column: span 2;
+}
+
+.tsg-nostalgia-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #19283c;
+}
+
+.tsg-nostalgia-caption {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.74rem;
+  color: var(--tsg-indigo);
+}
+
+.tsg-nostalgia-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--tsg-gold-deep);
+}
+
+.tsg-nostalgia-text {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tsg-photo-empty {
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  background: linear-gradient(155deg, #21344f 0%, #132033 100%);
+  color: rgba(250, 246, 238, 0.88);
+  font-size: 0.76rem;
+}
+
+.tsg-photo-empty-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 194, 125, 0.45);
+  color: var(--tsg-gold-light);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Lightbox */
+.tsg-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(11, 19, 31, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.tsg-lightbox-content {
+  max-width: min(880px, 92vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.tsg-lightbox-content img {
+  max-width: 100%;
+  max-height: 74vh;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 194, 125, 0.45);
+  object-fit: contain;
+}
+
+.tsg-lightbox-caption {
+  margin: 0;
+  color: #faf6ee;
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.tsg-lightbox-close,
+.tsg-lightbox-nav {
+  position: fixed;
+  border: 1px solid rgba(232, 194, 125, 0.5);
+  background: rgba(20, 33, 52, 0.88);
+  color: #faf6ee;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+}
+
+.tsg-lightbox-close {
+  top: 18px;
+  right: 18px;
+}
+
+.tsg-lightbox-nav.is-prev {
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.tsg-lightbox-nav.is-next {
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* --- Info Hiburan --- */
+.tsg-hiburan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tsg-hiburan-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #21344e, #152336);
+  border: 1px solid rgba(209, 162, 84, 0.46);
+  color: #faf6ee;
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+/* --- Susunan Kepanitiaan --- */
+.tsg-committee-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tsg-committee-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #faf6ee;
+  border: 1px solid rgba(209, 162, 84, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
+}
+
+.tsg-committee-role {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-deep);
+}
+
+.tsg-committee-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--tsg-indigo);
+}
+
+/* --- Section 3: Turut Mengundang, Amplop, RSVP --- */
+.tsg-turut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--tsg-indigo);
+}
+
+.tsg-account-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tsg-account-card {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #21344e 0%, #142134 100%);
+  border: 1px solid rgba(209, 162, 84, 0.48);
+  color: #faf6ee;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tsg-account-bank {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-light);
+}
+
+.tsg-account-no {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin: 2px 0;
+}
+
+.tsg-account-name {
+  font-size: 0.76rem;
+  color: rgba(250, 246, 238, 0.8);
+}
+
+.tsg-copy-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 194, 125, 0.6);
+  background: rgba(232, 194, 125, 0.16);
+  color: var(--tsg-gold-light);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tsg-copy-btn.is-copied {
+  background: var(--tsg-gold);
+  color: #111d2e;
+}
+
+/* RSVP Card & Clean Proportions (Matching Mauve Couture) */
+.tsg-rsvp-section {
+  position: relative;
+  z-index: 2;
+  padding: 24px 20px;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.92);
+  border: 1px solid rgba(209, 162, 84, 0.4);
+}
+
+.tsg-rsvp-seal {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 8px;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 10px rgba(17, 29, 46, 0.28));
+}
+
+.tsg-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tsg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tsg-field-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tsg-indigo);
+}
+
+.tsg-input,
+.tsg-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(27, 43, 65, 0.22);
+  background: #ffffff;
+  color: var(--tsg-ink);
+  font-family: inherit;
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tsg-input:focus,
+.tsg-textarea:focus {
+  border-color: var(--tsg-gold);
+  box-shadow: 0 0 0 3px rgba(209, 162, 84, 0.18);
+}
+
+.tsg-attend-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tsg-attend-btn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(27, 43, 65, 0.24);
+  background: #faf6ee;
+  color: var(--tsg-indigo);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tsg-attend-btn.is-active {
+  background: linear-gradient(135deg, #253b59 0%, #152336 100%);
+  border-color: var(--tsg-gold);
+  color: #faf6ee;
+}
+
+.tsg-submit-btn {
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 194, 125, 0.68);
+  background: linear-gradient(135deg, #253b59 0%, #152336 100%);
+  color: #faf6ee;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(17, 29, 46, 0.28);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.tsg-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.tsg-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.tsg-rsvp-done {
+  padding: 18px 16px;
+  border-radius: 10px;
+  background: linear-gradient(155deg, #21344f 0%, #142235 100%);
+  border: 1px solid rgba(232, 194, 125, 0.5);
+  color: #faf6ee;
+  text-align: center;
+}
+
+.tsg-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  color: var(--tsg-gold-light);
+}
+
+.tsg-rsvp-done p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: rgba(250, 246, 238, 0.88);
+}
+
+/* --- Section Turn Buttons & Closing --- */
+.tsg-nav-row {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.tsg-nav-btn {
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(209, 162, 84, 0.56);
+  background: linear-gradient(135deg, #253b59 0%, #152336 100%);
+  color: #faf6ee;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tsg-nav-btn.is-secondary {
+  background: #faf6ee;
+  color: var(--tsg-indigo);
+}
+
+.tsg-closing {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(209, 162, 84, 0.3);
+  text-align: center;
+}
+
+.tsg-closing-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--tsg-ink-soft);
+}
+
+.tsg-closing-host {
+  margin-top: 8px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--tsg-indigo);
+}
+
+/* --- Sticky Bottom Navigation (NO Back-to-Cover Button) --- */
+.tsg-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  padding: 5px;
+  gap: 6px;
+  border-radius: 999px;
+  background: rgba(17, 29, 46, 0.94);
+  border: 1px solid rgba(232, 194, 125, 0.45);
+  box-shadow: 0 14px 32px rgba(8, 14, 24, 0.48);
+}
+
+.tsg-root.is-preview .tsg-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.tsg-nav-tab {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(250, 246, 238, 0.78);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tsg-nav-tab.is-active {
+  background: linear-gradient(135deg, #e8c27d 0%, #c19244 100%);
+  color: #111d2e;
+}
+
+/* ==========================================================================
+   RESPONSIVE MOBILE TUNING
+   ========================================================================== */
+@media (max-width: 640px) {
+  .tsg-envelope-wrap {
+    width: 152px;
+    height: 192px;
+    left: -10px;
+    top: 2px;
+  }
+
+  .tsg-sheet {
+    padding: 28px 16px 26px;
+  }
+
+  .tsg-sheet-botanical-tr {
+    width: 98px;
+  }
+
+  .tsg-sheet-botanical-bl {
+    width: 94px;
+  }
+
+  .tsg-event-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tsg-committee-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tsg-block {
+    padding: 18px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tsg-particle,
+  .tsg-main-card,
+  .tsg-sun-sheen::after,
+  .tsg-cover-breeze-tr,
+  .tsg-cover-breeze-bl,
+  .tsg-arch-seal-btn::after {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,1887 @@
+/* ==========================================================================
+   HIGHLAND PINE & MIST — Luxury Mountain Retreat Reunion & Corporate Theme
+   Category: Reuni & Kantor (reuni)
+   Palette:
+     - Deep Forest Green: #1D3C30 / #132A21 / #2B5242
+     - Warm Ivory: #FAF7F0 / #FFFDF9 / #F1ECE1
+     - Antique Bronze & Muted Gold: #B7935B / #CFAF78 / #8D6B37
+     - Charcoal Slate & Olive Taupe: #2E3338 / #7C7665 / #5B635E
+   Pure GPU transform/opacity + 60–120fps HTML5 Canvas Mountain Mist engine.
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.hpm-root {
+  --hpm-forest: #1d3c30;
+  --hpm-forest-deep: #132920;
+  --hpm-forest-soft: #435c51;
+  --hpm-ivory: #faf7f0;
+  --hpm-cream: #fffdf9;
+  --hpm-bronze: #b7935b;
+  --hpm-bronze-light: #d4b783;
+  --hpm-bronze-deep: #8a6936;
+  --hpm-slate: #2e3338;
+  --hpm-olive: #7c7665;
+  --hpm-sage: #6a8474;
+
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  color: var(--hpm-forest);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #2e3338;
+  overflow-x: hidden;
+  isolation: isolate;
+}
+
+.hpm-root.is-preview {
+  min-height: 100%;
+  height: 100%;
+}
+
+/* ---------------- Studio Dual-Surface Slate & Olive Linen Backdrop ---------------- */
+.hpm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("/images/highland-pine-bg-portrait.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+
+.hpm-root.is-preview .hpm-backdrop {
+  position: absolute;
+}
+
+@media (min-width: 768px) {
+  .hpm-backdrop {
+    background-image: url("/images/highland-pine-bg-wide.jpg");
+  }
+}
+
+.hpm-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(250, 247, 240, 0.04) 0%,
+    rgba(18, 28, 24, 0.28) 100%
+  );
+  pointer-events: none;
+}
+
+/* ---------------- Subtle Drifting Pine & Eucalyptus Particles ---------------- */
+.hpm-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hpm-root.is-preview .hpm-particles {
+  position: absolute;
+}
+
+.hpm-particle {
+  position: absolute;
+  top: -34px;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: hpmDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes hpmDrift {
+  0% {
+    transform: translate3d(0, -34px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate3d(var(--hpm-sway, 18px), 52vh, 0)
+      rotate(calc(var(--hpm-rot, 14deg) * 2.5));
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(calc(var(--hpm-sway, 18px) * -0.5), 108vh, 0)
+      rotate(calc(var(--hpm-rot, 14deg) * 4.6));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   SECTION 1 — HIGHLAND PINE & MIST FLAT-LAY DIORAMA
+   ========================================================================== */
+.hpm-cover-stage {
+  position: relative;
+  z-index: 5;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 14px 36px;
+  perspective: 1400px;
+}
+
+.hpm-root.is-preview .hpm-cover-stage {
+  min-height: 100%;
+  padding: 18px 10px 24px;
+}
+
+.hpm-diorama {
+  position: relative;
+  width: min(560px, 100%);
+  padding: 64px 26px 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.hpm-diorama.is-opening {
+  animation: hpmDioramaOpen 0.92s cubic-bezier(0.22, 0.84, 0.26, 1) forwards;
+}
+
+@keyframes hpmDioramaOpen {
+  0% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  58% {
+    transform: scale(1.035) translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.09) translateY(-14px);
+    opacity: 0;
+  }
+}
+
+/* --- Top-Right Open Matte Deep Forest Green Envelope + Misty Mountain Gold Liner --- */
+.hpm-envelope-wrap {
+  position: absolute;
+  top: -8px;
+  right: -12px;
+  width: 244px;
+  height: 312px;
+  z-index: 2;
+  transform: rotate(7deg);
+  animation: hpmEnvFloat 6.8s ease-in-out infinite;
+  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.48s ease;
+  will-change: transform, opacity;
+}
+
+@keyframes hpmEnvFloat {
+  0%,
+  100% {
+    transform: rotate(7deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(5.8deg) translate3d(2px, -5px, 0);
+  }
+}
+
+.hpm-diorama.is-opening .hpm-envelope-wrap {
+  animation: none;
+  transform: translate3d(64px, -32px, 0) rotate(14deg);
+  opacity: 0;
+}
+
+.hpm-envelope-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 18px 30px rgba(10, 18, 14, 0.42));
+}
+
+.hpm-envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(155deg, #274c3e 0%, #19342a 100%);
+  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+  border-radius: 16px 16px 0 0;
+}
+
+.hpm-envelope-liner {
+  position: absolute;
+  top: 12%;
+  left: 5%;
+  right: 5%;
+  bottom: -24%;
+  clip-path: polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%);
+  overflow: hidden;
+  border-radius: 28px 28px 0 0;
+  background: #c7a668;
+}
+
+.hpm-envelope-liner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+}
+
+.hpm-liner-mist-a {
+  animation: hpmMistGlideA 6.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hpm-liner-mist-b {
+  animation: hpmMistGlideB 7.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes hpmMistGlideA {
+  0%,
+  100% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  50% {
+    transform: translate3d(5px, 0, 0);
+  }
+}
+
+@keyframes hpmMistGlideB {
+  0%,
+  100% {
+    transform: translate3d(4px, 0, 0);
+  }
+  50% {
+    transform: translate3d(-4px, 0, 0);
+  }
+}
+
+.hpm-envelope-pocket {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52%;
+  background: linear-gradient(165deg, #224437 0%, #183228 65%, #12261e 100%);
+  border-radius: 0 0 6px 6px;
+}
+
+.hpm-envelope-pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(207, 175, 120, 0.14) 0%, transparent 45%);
+  clip-path: polygon(0% 0%, 50% 56%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+.hpm-env-corner-badge {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  z-index: 6;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid rgba(207, 175, 120, 0.7);
+  background: radial-gradient(circle at 35% 30%, #dec28c 0%, #b38c4e 65%, #7d5c2b 100%);
+  box-shadow: 0 5px 12px rgba(10, 18, 14, 0.44);
+  display: grid;
+  place-items: center;
+  color: #faf7f0;
+  font-size: 0.9rem;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+/* --- Center Deckle-Edge Cotton Card with Blind-Emboss Topographic Contours --- */
+.hpm-main-card {
+  position: relative;
+  z-index: 5;
+  width: min(344px, 88vw);
+  aspect-ratio: 654 / 914;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 24px 38px rgba(10, 16, 14, 0.42));
+  animation: hpmCardFloat 7.2s ease-in-out infinite;
+  transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.26, 1);
+  will-change: transform;
+}
+
+@keyframes hpmCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.hpm-diorama.is-opening .hpm-main-card {
+  animation: none;
+}
+
+.hpm-main-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Subtle diagonal highland sunlight sheen */
+.hpm-sun-sheen {
+  position: absolute;
+  inset: 4% 5%;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.hpm-sun-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 72%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 253, 245, 0) 0%,
+    rgba(255, 248, 228, 0.42) 48%,
+    rgba(207, 175, 120, 0.22) 60%,
+    rgba(255, 253, 245, 0) 100%
+  );
+  animation: hpmSunSweep 7.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes hpmSunSweep {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  48% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* Gently Mountain-Breeze Swaying Pine, Cedar & Eucalyptus Botanicals */
+.hpm-cover-breeze-tr {
+  position: absolute;
+  top: -1%;
+  right: -2%;
+  width: 54%;
+  height: auto;
+  z-index: 6;
+  pointer-events: none;
+  transform-origin: 85% 20%;
+  animation: hpmBreezeTR 5.8s ease-in-out infinite;
+  will-change: transform;
+  filter: drop-shadow(0 6px 10px rgba(20, 32, 24, 0.18));
+}
+
+.hpm-cover-breeze-bl {
+  position: absolute;
+  bottom: -1%;
+  left: -2%;
+  width: 56%;
+  height: auto;
+  z-index: 6;
+  pointer-events: none;
+  transform-origin: 20% 85%;
+  animation: hpmBreezeBL 6.5s ease-in-out infinite;
+  will-change: transform;
+  filter: drop-shadow(0 6px 10px rgba(20, 32, 24, 0.18));
+}
+
+@keyframes hpmBreezeTR {
+  0%,
+  100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  48% {
+    transform: rotate(-2.2deg) translate3d(-1.5px, 1.5px, 0);
+  }
+  78% {
+    transform: rotate(1.4deg) translate3d(1px, -1px, 0);
+  }
+}
+
+@keyframes hpmBreezeBL {
+  0%,
+  100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(2.3deg) translate3d(1.5px, -1.5px, 0);
+  }
+  80% {
+    transform: rotate(-1.3deg) translate3d(-1px, 1px, 0);
+  }
+}
+
+.hpm-main-card-copy {
+  position: relative;
+  z-index: 7;
+  width: 72%;
+  text-align: center;
+  padding: 6px 4px 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.hpm-cover-eyebrow {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--hpm-bronze-deep);
+}
+
+.hpm-cover-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.12rem, 3.8vw, 1.46rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: 0.08em;
+  color: var(--hpm-forest);
+  text-transform: uppercase;
+  word-break: break-word;
+}
+
+.hpm-cover-cohort {
+  font-size: clamp(0.6rem, 2vw, 0.68rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hpm-bronze-deep);
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(183, 147, 91, 0.55);
+}
+
+.hpm-cover-datetime {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.84rem, 2.7vw, 0.96rem);
+  font-weight: 600;
+  color: var(--hpm-forest);
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.hpm-cover-venue {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.82rem, 2.6vw, 0.92rem);
+  font-weight: 500;
+  color: var(--hpm-forest-soft);
+  line-height: 1.28;
+}
+
+.hpm-cover-dress {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(0.76rem, 2.4vw, 0.84rem);
+  color: var(--hpm-forest-soft);
+  margin-top: 3px;
+}
+
+/* --- Split Frosted Vellum Topographic Sash + Prominent Antique Bronze Pine Wax Seal (z-index: 12!) --- */
+.hpm-card-sash-wrap {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: 10.5%;
+  height: 54px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.hpm-vellum-half {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 50%;
+  background: linear-gradient(
+    90deg,
+    rgba(250, 247, 240, 0.34) 0%,
+    rgba(250, 247, 240, 0.84) 32%,
+    rgba(244, 239, 229, 0.88) 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid rgba(183, 147, 91, 0.52);
+  box-shadow:
+    0 6px 16px rgba(18, 28, 22, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  overflow: hidden;
+  will-change: transform, opacity;
+  transition: transform 0.64s cubic-bezier(0.22, 0.86, 0.24, 1), opacity 0.52s ease;
+}
+
+.hpm-vellum-half.is-left {
+  left: 0;
+  border-radius: 3px 0 0 3px;
+}
+
+.hpm-vellum-half.is-right {
+  right: 0;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(
+    90deg,
+    rgba(244, 239, 229, 0.88) 0%,
+    rgba(250, 247, 240, 0.84) 68%,
+    rgba(250, 247, 240, 0.34) 100%
+  );
+}
+
+.hpm-diorama.is-opening .hpm-vellum-half.is-left {
+  transform: translate3d(-115%, 0, 0) rotate(-3deg);
+  opacity: 0;
+}
+
+.hpm-diorama.is-opening .hpm-vellum-half.is-right {
+  transform: translate3d(115%, 0, 0) rotate(3deg);
+  opacity: 0;
+}
+
+.hpm-card-vellum-svg {
+  width: 210%;
+  height: 100%;
+  display: block;
+  animation: hpmMistGlideA 7.4s ease-in-out infinite;
+}
+
+.hpm-vellum-half.is-right .hpm-card-vellum-svg {
+  margin-left: -105%;
+}
+
+.hpm-pine-seal-btn {
+  position: relative;
+  z-index: 14;
+  pointer-events: auto;
+  width: 78px;
+  height: 78px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  will-change: transform, opacity;
+  animation: hpmSealBreathe 4.2s ease-in-out infinite;
+  transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+@keyframes hpmSealBreathe {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.045) rotate(-3deg);
+  }
+}
+
+.hpm-pine-seal-btn::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(183, 147, 91, 0.78);
+  animation: hpmSealOrbit 20s linear infinite;
+  pointer-events: none;
+}
+
+.hpm-pine-seal-btn::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(212, 183, 131, 0.42) 0%,
+    rgba(183, 147, 91, 0) 70%
+  );
+  animation: hpmSealHalo 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes hpmSealOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hpmSealHalo {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.95;
+  }
+}
+
+.hpm-pine-seal-btn:hover {
+  animation-play-state: paused;
+  transform: scale(1.1) rotate(-10deg);
+}
+
+.hpm-pine-seal-btn:active {
+  transform: scale(0.95);
+}
+
+.hpm-pine-seal-btn.is-unsealing {
+  animation: hpmSealUnlock 0.56s cubic-bezier(0.22, 0.88, 0.3, 1.15) forwards;
+}
+
+@keyframes hpmSealUnlock {
+  0% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  42% {
+    transform: scale(1.24) rotate(-28deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.68) rotate(56deg);
+    opacity: 0;
+  }
+}
+
+.hpm-pine-seal-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(14, 22, 18, 0.44));
+}
+
+/* Primary Cover Action Bar below the Deckle Card */
+.hpm-cover-cta-bar {
+  position: relative;
+  z-index: 12;
+  margin-top: 22px;
+  width: min(344px, 90vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+
+.hpm-guest-pill {
+  width: 100%;
+  background: rgba(250, 247, 240, 0.95);
+  border: 1px solid rgba(183, 147, 91, 0.65);
+  border-radius: 8px;
+  padding: 9px 16px;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(12, 18, 15, 0.32);
+}
+
+.hpm-guest-kicker {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--hpm-bronze-deep);
+}
+
+.hpm-guest-name {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--hpm-forest);
+  margin-top: 1px;
+}
+
+.hpm-open-btn {
+  width: 100%;
+  border: 1.5px solid var(--hpm-bronze);
+  border-radius: 999px;
+  padding: 13px 24px;
+  background: linear-gradient(135deg, #274d3e 0%, #1b382d 60%, #12261e 100%);
+  color: #faf7f0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 12px 28px rgba(10, 20, 16, 0.46);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.hpm-open-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(10, 20, 16, 0.56);
+}
+
+.hpm-open-btn:active {
+  transform: scale(0.98);
+}
+
+.hpm-open-hint {
+  width: 100%;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--hpm-forest);
+  background: rgba(250, 247, 240, 0.9);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(183, 147, 91, 0.45);
+}
+
+@media (max-width: 560px) {
+  .hpm-diorama {
+    padding: 52px 8px 26px;
+  }
+
+  .hpm-envelope-wrap {
+    width: 184px;
+    height: 234px;
+    right: -12px;
+    top: -4px;
+  }
+
+  .hpm-pine-seal-btn {
+    width: 66px;
+    height: 66px;
+  }
+
+  .hpm-card-sash-wrap {
+    bottom: 10%;
+    height: 48px;
+  }
+}
+
+/* ==========================================================================
+   60FPS HIGHLAND MIST VEIL (Section 2 <-> Section 3 Turn)
+   ========================================================================== */
+.hpm-mist-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    110deg,
+    rgba(250, 247, 240, 0) 0%,
+    rgba(183, 147, 91, 0.34) 38%,
+    rgba(29, 60, 48, 0.36) 58%,
+    rgba(46, 51, 56, 0) 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.hpm-mist-veil.is-sweeping {
+  animation: hpmVeilSweep 0.64s cubic-bezier(0.22, 0.82, 0.28, 1) forwards;
+}
+
+@keyframes hpmVeilSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   OPENED CONTENT SHELL (Section 2 & Section 3)
+   ========================================================================== */
+.hpm-content-shell {
+  position: relative;
+  z-index: 6;
+  width: min(650px, 100%);
+  margin: 0 auto;
+  padding: 24px 14px 102px;
+  perspective: 1400px;
+}
+
+/* Sandwiched between Back Alpine Sky (z: 54) and Front Pine Mountain Ridge (z: 62)
+   so the Warm Ivory invitation visibly rises OUT FROM BEHIND the misty mountains! */
+.hpm-content-shell.is-emerging {
+  z-index: 58;
+}
+
+.hpm-root.is-preview .hpm-content-shell {
+  padding: 16px 10px 88px;
+}
+
+.hpm-sheet {
+  position: relative;
+  background: linear-gradient(180deg, #fffdf9 0%, #faf7f0 100%);
+  border-radius: 10px;
+  border: 1px solid rgba(183, 147, 91, 0.62);
+  box-shadow:
+    0 24px 56px rgba(10, 16, 14, 0.42),
+    inset 0 0 0 6px rgba(255, 253, 249, 0.95),
+    inset 0 0 0 7px rgba(183, 147, 91, 0.38);
+  padding: 32px 22px 32px;
+  overflow: hidden;
+  transform-origin: center top;
+  will-change: transform, opacity;
+  animation: hpmSheetEnter 0.62s cubic-bezier(0.22, 0.85, 0.25, 1) both;
+}
+
+.hpm-sheet.is-emerging-from-mountains {
+  animation: hpmEmergeFromMountains 1.15s cubic-bezier(0.18, 0.88, 0.24, 1) both;
+}
+
+@keyframes hpmEmergeFromMountains {
+  0% {
+    opacity: 0.15;
+    transform: translate3d(0, 64vh, 0) scale(0.91);
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hpmSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) rotateX(-7deg) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+.hpm-sheet.is-turning-out-next {
+  animation: hpmTurnOutNext 0.28s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+}
+
+.hpm-sheet.is-turning-out-prev {
+  animation: hpmTurnOutPrev 0.28s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+}
+
+@keyframes hpmTurnOutNext {
+  to {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) rotateY(-10deg) scale(0.97);
+  }
+}
+
+@keyframes hpmTurnOutPrev {
+  to {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0) rotateY(10deg) scale(0.97);
+  }
+}
+
+.hpm-sheet-botanical-tr {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 138px;
+  height: auto;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.hpm-sheet-botanical-bl {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 132px;
+  height: auto;
+  pointer-events: none;
+  opacity: 0.82;
+}
+
+.hpm-section-head {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.hpm-kicker {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--hpm-bronze-deep);
+  margin-bottom: 5px;
+}
+
+.hpm-section-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.18rem, 4vw, 1.48rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--hpm-forest);
+  line-height: 1.24;
+}
+
+.hpm-topo-divider {
+  display: block;
+  width: 164px;
+  height: 16px;
+  margin: 8px auto 0;
+}
+
+/* ---------------- Section 2 Hero Welcome Banner ---------------- */
+.hpm-hero-banner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(183, 147, 91, 0.34);
+  margin-bottom: 24px;
+}
+
+.hpm-hero-seal {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  margin: 0 auto 10px;
+  display: block;
+  filter: drop-shadow(0 5px 8px rgba(18, 28, 22, 0.26));
+}
+
+.hpm-hero-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.38rem, 4.8vw, 1.88rem);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: var(--hpm-forest);
+  line-height: 1.22;
+}
+
+.hpm-hero-sub {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--hpm-bronze-deep);
+  margin-top: 6px;
+}
+
+.hpm-hero-story {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.06rem;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--hpm-forest-soft);
+  max-width: 48ch;
+  margin: 14px auto 0;
+}
+
+.hpm-countdown-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.hpm-countdown-box {
+  background: linear-gradient(165deg, #fffdf9 0%, #f1ece1 100%);
+  border: 1px solid rgba(183, 147, 91, 0.45);
+  border-radius: 6px;
+  padding: 11px 6px;
+  text-align: center;
+}
+
+.hpm-countdown-num {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.32rem;
+  font-weight: 600;
+  color: var(--hpm-forest);
+  line-height: 1.05;
+}
+
+.hpm-countdown-lbl {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hpm-bronze-deep);
+  margin-top: 3px;
+}
+
+/* ---------------- Section Blocks ---------------- */
+.hpm-block {
+  position: relative;
+  z-index: 2;
+  margin-top: 22px;
+  padding: 22px 18px;
+  border-radius: 8px;
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(183, 147, 91, 0.36);
+  box-shadow: 0 6px 18px rgba(18, 28, 22, 0.06);
+}
+
+.hpm-event-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 540px) {
+  .hpm-event-grid {
+    grid-template-columns: 1.12fr 0.88fr;
+    align-items: center;
+  }
+}
+
+.hpm-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hpm-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.hpm-info-dot {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: rgba(29, 60, 48, 0.1);
+  border: 1px solid rgba(29, 60, 48, 0.28);
+  color: var(--hpm-forest);
+  display: grid;
+  place-items: center;
+  font-size: 0.88rem;
+}
+
+.hpm-info-label {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hpm-bronze-deep);
+}
+
+.hpm-info-val {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--hpm-forest);
+  line-height: 1.38;
+}
+
+.hpm-info-sub {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--hpm-forest-soft);
+  margin-top: 2px;
+}
+
+.hpm-cal-card {
+  background: linear-gradient(170deg, #fffdf9 0%, #f1ece1 100%);
+  border: 1px solid rgba(183, 147, 91, 0.42);
+  border-radius: 6px;
+  padding: 12px 10px;
+}
+
+.hpm-cal-month {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--hpm-forest);
+  margin-bottom: 8px;
+}
+
+.hpm-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.hpm-cal-dow {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--hpm-bronze-deep);
+  padding-bottom: 3px;
+}
+
+.hpm-cal-day {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--hpm-forest-soft);
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+
+.hpm-cal-day.is-today {
+  background: var(--hpm-forest);
+  color: #faf7f0;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgba(29, 60, 48, 0.34);
+}
+
+.hpm-action-row {
+  margin-top: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.hpm-btn-primary {
+  flex: 1 1 160px;
+  border: 1.25px solid var(--hpm-bronze);
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #274d3e 0%, #19342a 100%);
+  color: #faf7f0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.hpm-btn-primary:hover {
+  transform: translateY(-1px);
+}
+
+.hpm-btn-secondary {
+  flex: 1 1 160px;
+  border: 1.25px solid rgba(124, 118, 101, 0.48);
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: rgba(124, 118, 101, 0.12);
+  color: var(--hpm-forest);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.hpm-btn-secondary:hover {
+  background: rgba(124, 118, 101, 0.22);
+  transform: translateY(-1px);
+}
+
+/* ---------------- Rundown / Mountain Itinerary (Mandatory) ---------------- */
+.hpm-rundown-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 16px;
+  border-left: 1.5px solid rgba(183, 147, 91, 0.52);
+}
+
+.hpm-rundown-item {
+  position: relative;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #fffdf9 0%, #f4efe4 100%);
+  border: 1px solid rgba(183, 147, 91, 0.3);
+}
+
+.hpm-rundown-item::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 17px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--hpm-bronze);
+  border: 2px solid #fffdf9;
+  box-shadow: 0 0 0 1px var(--hpm-bronze);
+}
+
+.hpm-rundown-time {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hpm-bronze-deep);
+  margin-bottom: 3px;
+}
+
+.hpm-rundown-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--hpm-forest);
+  line-height: 1.25;
+}
+
+.hpm-rundown-desc {
+  font-size: 0.8rem;
+  color: var(--hpm-forest-soft);
+  margin-top: 3px;
+  line-height: 1.5;
+}
+
+/* ---------------- Dresscode Swatches ---------------- */
+.hpm-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 10px;
+}
+
+.hpm-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 2.5px solid #fffdf9;
+  box-shadow: 0 3px 10px rgba(18, 28, 22, 0.22);
+}
+
+.hpm-dress-note {
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--hpm-forest-soft);
+  line-height: 1.5;
+}
+
+/* ---------------- 16:10 Landscape Nostalgia Gallery ---------------- */
+.hpm-banner-card {
+  margin: 0;
+  background: #fffdf9;
+  border: 1px solid rgba(183, 147, 91, 0.42);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.hpm-banner-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #efeae0;
+  overflow: hidden;
+}
+
+.hpm-banner-media.is-clickable,
+.hpm-nostalgia-card.is-clickable {
+  cursor: pointer;
+}
+
+.hpm-banner-media img,
+.hpm-nostalgia-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.hpm-nostalgia-card.is-clickable:hover img,
+.hpm-banner-media.is-clickable:hover img {
+  transform: scale(1.03);
+}
+
+.hpm-banner-caption {
+  padding: 10px 14px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--hpm-forest);
+}
+
+.hpm-nostalgia-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.hpm-nostalgia-card {
+  margin: 0;
+  background: #fffdf9;
+  border: 1px solid rgba(183, 147, 91, 0.38);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 5px 14px rgba(18, 28, 22, 0.06);
+}
+
+.hpm-nostalgia-card.is-span2 {
+  grid-column: span 2;
+}
+
+.hpm-nostalgia-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #efeae0;
+  overflow: hidden;
+}
+
+.hpm-nostalgia-caption {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-top: 1px solid rgba(183, 147, 91, 0.22);
+}
+
+.hpm-nostalgia-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--hpm-bronze-deep);
+}
+
+.hpm-nostalgia-text {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--hpm-forest);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hpm-photo-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px;
+  text-align: center;
+  color: var(--hpm-forest-soft);
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: repeating-linear-gradient(
+    -45deg,
+    #faf7f0,
+    #faf7f0 10px,
+    #efe9dc 10px,
+    #efe9dc 20px
+  );
+}
+
+.hpm-photo-empty-badge {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hpm-bronze-deep);
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(183, 147, 91, 0.45);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* Lightbox */
+.hpm-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(14, 24, 19, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.hpm-lightbox-content {
+  max-width: min(88vw, 760px);
+  max-height: 82vh;
+  text-align: center;
+}
+
+.hpm-lightbox-content img {
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: 6px;
+  border: 2px solid #faf7f0;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55);
+}
+
+.hpm-lightbox-caption {
+  color: #faf7f0;
+  margin-top: 10px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1rem;
+}
+
+.hpm-lightbox-close,
+.hpm-lightbox-nav {
+  position: fixed;
+  border: 1px solid rgba(250, 247, 240, 0.42);
+  background: rgba(29, 60, 48, 0.85);
+  color: #faf7f0;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.hpm-lightbox-close {
+  top: 18px;
+  right: 18px;
+}
+
+.hpm-lightbox-nav.is-prev {
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.hpm-lightbox-nav.is-next {
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* ---------------- Info Hiburan (Mandatory) & Susunan Kepanitiaan (Recommended) ---------------- */
+.hpm-hiburan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.hpm-hiburan-chip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--hpm-forest);
+  background: rgba(29, 60, 48, 0.08);
+  border: 1px solid rgba(29, 60, 48, 0.25);
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+
+.hpm-committee-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 420px) {
+  .hpm-committee-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hpm-committee-card {
+  padding: 12px 13px;
+  border-radius: 6px;
+  background: linear-gradient(165deg, #fffdf9 0%, #f3eee3 100%);
+  border: 1px solid rgba(183, 147, 91, 0.36);
+  text-align: left;
+}
+
+.hpm-committee-role {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hpm-bronze-deep);
+}
+
+.hpm-committee-name {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--hpm-forest);
+  margin-top: 2px;
+  line-height: 1.25;
+}
+
+/* ---------------- Section 3: Turut Mengundang, Amplop (Optional) & RSVP (Clean Proportions) ---------------- */
+.hpm-turut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--hpm-forest);
+}
+
+.hpm-account-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.hpm-account-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #fffdf9 0%, #f3eee3 100%);
+  border: 1px solid rgba(183, 147, 91, 0.42);
+}
+
+.hpm-account-bank {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--hpm-bronze-deep);
+}
+
+.hpm-account-no {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--hpm-forest);
+  letter-spacing: 0.05em;
+}
+
+.hpm-account-name {
+  font-size: 0.74rem;
+  color: var(--hpm-forest-soft);
+}
+
+.hpm-copy-btn {
+  border: 1px solid var(--hpm-bronze);
+  background: rgba(183, 147, 91, 0.14);
+  color: var(--hpm-forest);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hpm-copy-btn.is-copied {
+  background: var(--hpm-forest);
+  border-color: var(--hpm-forest);
+  color: #faf7f0;
+}
+
+.hpm-rsvp-section {
+  position: relative;
+  z-index: 2;
+}
+
+.hpm-rsvp-seal {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+  display: block;
+  filter: drop-shadow(0 4px 7px rgba(18, 28, 22, 0.28));
+}
+
+.hpm-form {
+  margin-top: 14px;
+  padding: 20px 18px;
+  border-radius: 12px;
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(183, 147, 91, 0.45);
+  box-shadow: 0 8px 20px rgba(18, 28, 22, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hpm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+}
+
+.hpm-field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hpm-forest-soft);
+}
+
+.hpm-input,
+.hpm-textarea {
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid rgba(183, 147, 91, 0.46);
+  background: #fffdf9;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--hpm-forest);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hpm-input:focus,
+.hpm-textarea:focus {
+  border-color: var(--hpm-forest);
+  box-shadow: 0 0 0 3px rgba(29, 60, 48, 0.12);
+}
+
+.hpm-textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+
+.hpm-attend-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hpm-attend-btn {
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(183, 147, 91, 0.46);
+  background: #fffdf9;
+  color: var(--hpm-forest-soft);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hpm-attend-btn.is-active {
+  background: linear-gradient(135deg, #274d3e 0%, #19342a 100%);
+  border-color: var(--hpm-forest);
+  color: #faf7f0;
+}
+
+.hpm-submit-btn {
+  margin-top: 4px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(183, 147, 91, 0.8);
+  background: linear-gradient(135deg, #274d3e 0%, #19342a 100%);
+  color: #faf7f0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(18, 38, 30, 0.26);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hpm-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(18, 38, 30, 0.34);
+}
+
+.hpm-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.hpm-rsvp-done {
+  margin-top: 14px;
+  text-align: center;
+  padding: 18px 16px;
+  border-radius: 12px;
+  background: rgba(29, 60, 48, 0.08);
+  border: 1px solid rgba(29, 60, 48, 0.28);
+  color: var(--hpm-forest);
+}
+
+.hpm-rsvp-done h4 {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.hpm-nav-row {
+  position: relative;
+  z-index: 2;
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.hpm-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(183, 147, 91, 0.8);
+  background: linear-gradient(135deg, #274d3e 0%, #19342a 100%);
+  color: #faf7f0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(18, 38, 30, 0.24);
+  transition: transform 0.2s ease;
+}
+
+.hpm-nav-btn:hover {
+  transform: translateY(-1px);
+}
+
+.hpm-nav-btn.is-secondary {
+  background: rgba(255, 253, 249, 0.92);
+  border-color: rgba(183, 147, 91, 0.55);
+  color: var(--hpm-forest);
+  box-shadow: 0 4px 12px rgba(18, 28, 22, 0.08);
+}
+
+.hpm-closing {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  text-align: center;
+  padding-top: 18px;
+  border-top: 1px solid rgba(183, 147, 91, 0.34);
+}
+
+.hpm-closing-text {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--hpm-forest-soft);
+  line-height: 1.55;
+}
+
+.hpm-closing-host {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--hpm-forest);
+  margin-top: 8px;
+}
+
+/* ---------------- Sticky Bottom Navigation (NO Back-to-Cover button!) ---------------- */
+.hpm-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(250, 247, 240, 0.96);
+  border: 1px solid rgba(183, 147, 91, 0.58);
+  box-shadow: 0 12px 28px rgba(10, 18, 14, 0.36);
+}
+
+.hpm-root.is-preview .hpm-bottom-nav {
+  position: sticky;
+  bottom: 12px;
+  left: auto;
+  transform: none;
+  margin: 14px auto 0;
+  display: flex;
+  width: fit-content;
+}
+
+.hpm-nav-tab {
+  border: none;
+  border-radius: 999px;
+  padding: 9px 18px;
+  background: transparent;
+  color: var(--hpm-forest-soft);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease;
+}
+
+.hpm-nav-tab.is-active {
+  background: var(--hpm-forest);
+  color: #faf7f0;
+  box-shadow: 0 4px 12px rgba(18, 38, 30, 0.32);
+}

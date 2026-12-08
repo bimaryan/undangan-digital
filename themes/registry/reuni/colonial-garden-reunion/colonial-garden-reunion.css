@@ -1,0 +1,1653 @@
+/* ==========================================================================
+   COLONIAL GARDEN REUNION — Heritage Villa Courtyard Reunion Theme
+   Palette:
+     - Warm Terracotta / Clay: #B66B4F, #9A5238, #7A3E2B
+     - Parchment Ivory: #F5EFE4, #FAF6EE, #EAE0CE
+     - Botanical Olive & Sage Green: #354631, #4D6247, #718666
+     - Antique Brass: #B08B4F, #C9A668, #8E6C36
+     - Bougainvillea Accent: #A94458
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.cgr-root {
+  --cgr-terracotta: #b66b4f;
+  --cgr-terracotta-deep: #8f4931;
+  --cgr-ivory: #f5efe4;
+  --cgr-card: #faf6ee;
+  --cgr-olive-deep: #354631;
+  --cgr-olive: #53684c;
+  --cgr-sage: #7a8e6f;
+  --cgr-brass: #b08b4f;
+  --cgr-brass-light: #d2b47c;
+  --cgr-bougainvillea: #a94458;
+  --cgr-ink: #2f3e2b;
+  --cgr-ink-soft: #5c6856;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--cgr-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #bc7d61;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cgr-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED RUSTIC TERRACOTTA TILES & PARCHMENT LINEN FLAT-LAY BACKDROP
+   ========================================================================== */
+.cgr-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #bc7d61;
+  background-image: url("/images/colonial-garden-bg-wide.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.cgr-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(255, 250, 240, 0.04) 0%,
+    rgba(68, 38, 22, 0.16) 100%
+  );
+}
+
+.cgr-root.is-preview .cgr-backdrop {
+  position: absolute;
+}
+
+@media (max-width: 768px), (orientation: portrait) {
+  .cgr-backdrop {
+    background-image: url("/images/colonial-garden-bg-portrait.jpg");
+    background-position: center top;
+  }
+}
+
+/* ==========================================================================
+   AMBIENT DRIFTING BOUGAINVILLEA PETALS, OLIVE LEAVES & BRASS GLINTS
+   ========================================================================== */
+.cgr-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cgr-root.is-preview .cgr-particles {
+  position: absolute;
+}
+
+.cgr-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: cgrParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes cgrParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.88;
+  }
+  50% {
+    transform: translate3d(var(--cgr-sway, 18px), 52vh, 0) rotate(var(--cgr-rot, 18deg));
+  }
+  86% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(calc(var(--cgr-sway, 18px) * -0.5), 112vh, 0)
+      rotate(calc(var(--cgr-rot, 18deg) * 1.9));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   60FPS WARM BRASS & PARCHMENT VEIL FOR SECTION 2 <-> SECTION 3 TURN
+   ========================================================================== */
+.cgr-courtyard-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(245, 239, 228, 0) 0%,
+    rgba(182, 107, 79, 0.42) 44%,
+    rgba(248, 240, 224, 0.8) 56%,
+    rgba(245, 239, 228, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.cgr-courtyard-veil.is-sweeping {
+  animation: cgrVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes cgrVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.94;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: COLONIAL GARDEN HERITAGE FLAT-LAY DIORAMA COVER
+   ========================================================================== */
+.cgr-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px 36px;
+}
+
+.cgr-root.is-preview .cgr-cover-stage {
+  min-height: 100%;
+  padding: 18px 12px 24px;
+}
+
+.cgr-diorama {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* --- Top-Right Matte Warm Terracotta Envelope + Pillars & Vintage Tegel Liner --- */
+.cgr-envelope-wrap {
+  position: absolute;
+  top: 4px;
+  right: -24px;
+  width: 218px;
+  height: 274px;
+  transform: rotate(5.2deg);
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 28px rgba(68, 34, 18, 0.36));
+  transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.5s ease;
+  will-change: transform, opacity;
+}
+
+.cgr-diorama.is-opening .cgr-envelope-wrap {
+  transform: translate3d(44px, -28px, 0) rotate(12deg) scale(0.95);
+  opacity: 0.25;
+}
+
+.cgr-envelope-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.cgr-envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(155deg, #c6795c 0%, #b06347 65%, #934c34 100%);
+  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+  overflow: hidden;
+}
+
+.cgr-envelope-liner {
+  position: absolute;
+  top: 9%;
+  left: 5%;
+  right: 5%;
+  bottom: -24%;
+  clip-path: polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%);
+  overflow: hidden;
+  background: #f4efe4;
+}
+
+.cgr-envelope-liner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+  display: block;
+}
+
+.cgr-envelope-pocket {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52%;
+  background: linear-gradient(165deg, #ba6e52 0%, #a4593e 65%, #89452e 100%);
+  border-radius: 0 0 6px 6px;
+}
+
+.cgr-envelope-pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 240, 224, 0.16) 0%, transparent 46%);
+  clip-path: polygon(0% 0%, 50% 56%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+.cgr-env-corner-badge {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 238, 214, 0.78);
+  background: radial-gradient(circle at 35% 30%, #e5ca8f 0%, #b48c4d 68%, #7d5b28 100%);
+  box-shadow: 0 5px 12px rgba(62, 32, 16, 0.36);
+  display: grid;
+  place-items: center;
+  color: #3f2b12;
+  font-size: 0.88rem;
+  opacity: 0.94;
+  pointer-events: none;
+}
+
+/* --- Center Parchment Ivory Deckle-Edge Card + 3D Colonial Villa Arch Diorama --- */
+.cgr-main-card {
+  position: relative;
+  z-index: 5;
+  width: min(344px, 88vw);
+  aspect-ratio: 630 / 904;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  filter: drop-shadow(0 24px 36px rgba(64, 34, 18, 0.34));
+  animation: cgrCardFloat 7.2s ease-in-out infinite;
+  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1);
+  will-change: transform;
+}
+
+@keyframes cgrCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.cgr-diorama.is-opening .cgr-main-card {
+  animation: none;
+  transform: translate3d(0, -10px, 0) scale(1.02);
+}
+
+.cgr-main-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* Warm Sunlit Courtyard Sweep Across Arch Diorama */
+.cgr-sun-sheen {
+  position: absolute;
+  top: 8%;
+  left: 16%;
+  right: 16%;
+  height: 60%;
+  border-radius: 999px 999px 0 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cgr-sun-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 68%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 250, 240, 0) 0%,
+    rgba(255, 246, 224, 0.38) 48%,
+    rgba(222, 188, 130, 0.18) 60%,
+    rgba(255, 250, 240, 0) 100%
+  );
+  animation: cgrSunSweep 7.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes cgrSunSweep {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.88;
+  }
+  48% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* Crisp Botanical Olive Typography Cleanly Below the 3D Arch Diorama */
+.cgr-main-card-copy {
+  position: relative;
+  z-index: 7;
+  width: 100%;
+  padding: 0 9% 19%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  gap: 2.5px;
+}
+
+.cgr-cover-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(0.84rem, 3.1vw, 1.02rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  color: var(--cgr-olive-deep);
+}
+
+.cgr-cover-cohort {
+  font-size: 0.51rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--cgr-olive);
+}
+
+.cgr-cover-datetime {
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--cgr-olive-deep);
+  line-height: 1.24;
+}
+
+.cgr-cover-venue {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cgr-ink-soft);
+  line-height: 1.22;
+}
+
+.cgr-cover-dress {
+  margin-top: 1px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.73rem;
+  color: var(--cgr-terracotta-deep);
+}
+
+/* --- Split Frosted Vellum Colonial Arch Sash + Antique Brass Classic Key Wax Seal --- */
+.cgr-card-sash-wrap {
+  position: absolute;
+  left: -3.5%;
+  right: -3.5%;
+  bottom: 1.8%;
+  height: 54px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cgr-vellum-half {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  width: 50.5%;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(252, 248, 240, 0.88) 0%,
+    rgba(241, 234, 220, 0.8) 100%
+  );
+  border-top: 1px solid rgba(255, 252, 246, 0.96);
+  border-bottom: 1px solid rgba(176, 139, 79, 0.64);
+  box-shadow: 0 5px 14px rgba(68, 38, 22, 0.16);
+  transition: transform 0.56s cubic-bezier(0.28, 0.8, 0.26, 1), opacity 0.45s ease;
+  will-change: transform, opacity;
+}
+
+.cgr-vellum-half.is-left {
+  left: 0;
+  border-radius: 3px 0 0 3px;
+}
+
+.cgr-vellum-half.is-right {
+  right: 0;
+  border-radius: 0 3px 3px 0;
+}
+
+.cgr-diorama.is-opening .cgr-vellum-half.is-left {
+  transform: translate3d(-44%, 0, 0);
+  opacity: 0;
+}
+
+.cgr-diorama.is-opening .cgr-vellum-half.is-right {
+  transform: translate3d(44%, 0, 0);
+  opacity: 0;
+}
+
+.cgr-card-vellum-svg {
+  width: 200%;
+  height: 100%;
+  display: block;
+}
+
+.cgr-vellum-half.is-right .cgr-card-vellum-svg {
+  transform: translateX(-50%);
+}
+
+/* Interactive Antique Brass Classic Key Wax Seal */
+.cgr-arch-seal-btn {
+  position: relative;
+  z-index: 14;
+  width: 66px;
+  height: 66px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  transition: transform 0.3s cubic-bezier(0.22, 0.84, 0.26, 1), filter 0.3s ease;
+  filter: drop-shadow(0 7px 14px rgba(62, 34, 18, 0.4));
+  will-change: transform;
+}
+
+.cgr-arch-seal-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1px dashed rgba(176, 139, 79, 0.82);
+  animation: cgrSealOrbit 18s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes cgrSealOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cgr-arch-seal-btn:hover {
+  transform: scale(1.07);
+}
+
+.cgr-arch-seal-btn.is-unsealing {
+  transform: scale(1.22) rotate(12deg);
+  opacity: 0;
+  transition: transform 0.42s ease, opacity 0.38s ease;
+}
+
+.cgr-arch-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* --- Cover Guest Greeting Pill, Open CTA Button & Centered Hint --- */
+.cgr-cover-cta-bar {
+  position: relative;
+  z-index: 8;
+  width: min(344px, 88vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.cgr-guest-pill {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(250, 246, 238, 0.95);
+  border: 1px solid rgba(176, 139, 79, 0.52);
+  box-shadow: 0 12px 24px rgba(68, 36, 20, 0.18);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cgr-guest-kicker {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cgr-terracotta-deep);
+}
+
+.cgr-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--cgr-olive-deep);
+  line-height: 1.2;
+}
+
+.cgr-open-btn {
+  width: 100%;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 200, 152, 0.85);
+  background: linear-gradient(135deg, #c17254 0%, #a5583d 56%, #88432c 100%);
+  color: #faf6ee;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 14px 26px rgba(82, 40, 22, 0.34), inset 0 1px 0 rgba(255, 244, 224, 0.36);
+  transition: transform 0.24s ease, filter 0.24s ease;
+}
+
+.cgr-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.cgr-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.cgr-open-hint {
+  width: 100%;
+  text-align: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(250, 246, 238, 0.92);
+  border: 1px solid rgba(176, 139, 79, 0.48);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--cgr-olive-deep);
+  box-shadow: 0 6px 16px rgba(68, 36, 20, 0.14);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHELL (PARCHMENT IVORY, TERRACOTTA, OLIVE & ANTIQUE BRASS)
+   ========================================================================== */
+.cgr-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.cgr-sheet {
+  position: relative;
+  width: 100%;
+  padding: 36px 28px 32px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fbf8f1 0%, #f5efe4 56%, #efe6d6 100%);
+  border: 1px solid rgba(176, 139, 79, 0.56);
+  box-shadow:
+    0 24px 52px rgba(68, 36, 20, 0.22),
+    inset 0 0 0 6px #f5efe4,
+    inset 0 0 0 7px rgba(176, 139, 79, 0.44);
+  overflow: hidden;
+  animation: cgrSheetEnter 0.56s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes cgrSheetEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cgr-sheet.is-turning-out-next {
+  animation: cgrTurnOutNext 0.26s ease forwards;
+}
+
+.cgr-sheet.is-turning-out-prev {
+  animation: cgrTurnOutPrev 0.26s ease forwards;
+}
+
+@keyframes cgrTurnOutNext {
+  to {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) scale(0.97);
+  }
+}
+
+@keyframes cgrTurnOutPrev {
+  to {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0) scale(0.97);
+  }
+}
+
+.cgr-section-head {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.cgr-kicker {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--cgr-terracotta-deep);
+  margin-bottom: 5px;
+}
+
+.cgr-section-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.16rem, 3vw, 1.48rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--cgr-olive-deep);
+}
+
+.cgr-deco-divider {
+  width: 164px;
+  height: 22px;
+  margin: 8px auto 0;
+  display: block;
+}
+
+/* --- Hero Banner with Arched Colonial Villa Window --- */
+.cgr-hero-banner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(176, 139, 79, 0.36);
+}
+
+.cgr-hero-arch-frame {
+  width: 146px;
+  height: 176px;
+  margin: 0 auto 14px;
+  padding: 6px;
+  border-radius: 999px 999px 8px 8px;
+  background: linear-gradient(145deg, #fbf8f1, #e8dcc6);
+  border: 1.5px solid #b08b4f;
+  box-shadow:
+    inset 0 0 0 4px #b66b4f,
+    0 12px 24px rgba(72, 38, 20, 0.2);
+  overflow: hidden;
+}
+
+.cgr-hero-arch-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 999px 999px 4px 4px;
+}
+
+.cgr-hero-title {
+  margin: 2px 0 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.36rem, 4.2vw, 1.88rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.22;
+  color: var(--cgr-olive-deep);
+}
+
+.cgr-hero-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cgr-olive);
+}
+
+.cgr-hero-story {
+  max-width: 540px;
+  margin: 14px auto 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  line-height: 1.64;
+  color: var(--cgr-ink-soft);
+}
+
+/* Countdown */
+.cgr-countdown-grid {
+  margin: 18px auto 0;
+  max-width: 390px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.cgr-countdown-box {
+  padding: 10px 6px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #b86c4f 0%, #8f4931 100%);
+  border: 1px solid rgba(226, 200, 152, 0.72);
+  color: #faf6ee;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  box-shadow: 0 8px 16px rgba(82, 40, 22, 0.2);
+}
+
+.cgr-countdown-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #faf6ee;
+  line-height: 1.1;
+}
+
+.cgr-countdown-lbl {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(250, 242, 228, 0.88);
+}
+
+/* --- Content Blocks --- */
+.cgr-block {
+  position: relative;
+  z-index: 2;
+  margin-top: 26px;
+  padding: 22px 20px;
+  border-radius: 12px;
+  background: rgba(251, 248, 241, 0.94);
+  border: 1px solid rgba(176, 139, 79, 0.42);
+  box-shadow: 0 8px 20px rgba(72, 38, 20, 0.07);
+}
+
+/* Event Grid + Calendar */
+.cgr-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.cgr-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cgr-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #f5efe4;
+  border: 1px solid rgba(176, 139, 79, 0.34);
+}
+
+.cgr-info-dot {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #5c7254, #3d5037);
+  color: #faf6ee;
+  display: grid;
+  place-items: center;
+  font-size: 0.88rem;
+}
+
+.cgr-info-label {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cgr-terracotta-deep);
+}
+
+.cgr-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--cgr-olive-deep);
+  line-height: 1.35;
+}
+
+.cgr-info-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.76rem;
+  color: var(--cgr-ink-soft);
+  line-height: 1.4;
+}
+
+.cgr-cal-card {
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #566b4e 0%, #384a33 100%);
+  border: 1px solid rgba(212, 182, 126, 0.62);
+  color: #faf6ee;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cgr-cal-month {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #f3e4c4;
+  margin-bottom: 10px;
+}
+
+.cgr-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.cgr-cal-dow {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: rgba(242, 232, 212, 0.82);
+  padding-bottom: 4px;
+}
+
+.cgr-cal-day {
+  font-size: 0.68rem;
+  line-height: 22px;
+  border-radius: 999px;
+  color: rgba(250, 246, 238, 0.86);
+}
+
+.cgr-cal-day.is-today {
+  background: linear-gradient(135deg, #c6795c, #a1543a);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(242, 224, 188, 0.52);
+}
+
+.cgr-action-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cgr-btn-primary,
+.cgr-btn-secondary {
+  flex: 1 1 180px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.cgr-btn-primary {
+  background: linear-gradient(135deg, #b86c4f 0%, #8f4931 100%);
+  color: #faf6ee;
+  border: 1px solid rgba(226, 200, 152, 0.72);
+}
+
+.cgr-btn-secondary {
+  background: #f5efe4;
+  color: var(--cgr-olive-deep);
+  border: 1px solid rgba(77, 98, 71, 0.36);
+}
+
+.cgr-btn-primary:hover,
+.cgr-btn-secondary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+/* --- Rundown Acara --- */
+.cgr-rundown-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 18px;
+}
+
+.cgr-rundown-list::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  bottom: 8px;
+  width: 1.5px;
+  background: linear-gradient(180deg, #b66b4f, rgba(176, 139, 79, 0.3));
+}
+
+.cgr-rundown-item {
+  position: relative;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f5efe4;
+  border: 1px solid rgba(176, 139, 79, 0.38);
+}
+
+.cgr-rundown-item::before {
+  content: "";
+  position: absolute;
+  left: -17px;
+  top: 16px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #d2b47c;
+  border: 2px solid #8f4931;
+}
+
+.cgr-rundown-time {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #485b42;
+  color: #faf6ee;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+}
+
+.cgr-rundown-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--cgr-olive-deep);
+}
+
+.cgr-rundown-desc {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--cgr-ink-soft);
+}
+
+/* --- Dresscode --- */
+.cgr-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cgr-swatch {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 2px solid #fbf8f1;
+  box-shadow: 0 0 0 1.5px rgba(176, 139, 79, 0.66), 0 6px 12px rgba(72, 38, 20, 0.16);
+}
+
+.cgr-dress-note {
+  margin: 12px 0 0;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.06rem;
+  color: var(--cgr-olive-deep);
+}
+
+/* --- Gallery 16:10 Landscape-Nostalgia --- */
+.cgr-banner-card {
+  margin: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(176, 139, 79, 0.48);
+  background: #f5efe4;
+}
+
+.cgr-banner-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #53684c;
+}
+
+.cgr-banner-media.is-clickable,
+.cgr-nostalgia-card.is-clickable {
+  cursor: pointer;
+}
+
+.cgr-banner-media img,
+.cgr-nostalgia-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.cgr-banner-media.is-clickable:hover img,
+.cgr-nostalgia-card.is-clickable:hover .cgr-nostalgia-media img {
+  transform: scale(1.04);
+}
+
+.cgr-banner-caption {
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cgr-olive-deep);
+}
+
+.cgr-nostalgia-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cgr-nostalgia-card {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(176, 139, 79, 0.44);
+  background: #f5efe4;
+  display: flex;
+  flex-direction: column;
+}
+
+.cgr-nostalgia-card.is-span2 {
+  grid-column: span 2;
+}
+
+.cgr-nostalgia-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #53684c;
+}
+
+.cgr-nostalgia-caption {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.74rem;
+  color: var(--cgr-olive-deep);
+}
+
+.cgr-nostalgia-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--cgr-terracotta-deep);
+}
+
+.cgr-nostalgia-text {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cgr-photo-empty {
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  background: linear-gradient(155deg, #5e7355 0%, #3d5037 100%);
+  color: rgba(250, 246, 238, 0.94);
+  font-size: 0.76rem;
+}
+
+.cgr-photo-empty-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 206, 158, 0.56);
+  color: #f3e4c4;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Lightbox */
+.cgr-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(38, 28, 20, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.cgr-lightbox-content {
+  max-width: min(880px, 92vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.cgr-lightbox-content img {
+  max-width: 100%;
+  max-height: 74vh;
+  border-radius: 10px;
+  border: 1px solid rgba(226, 200, 152, 0.56);
+  object-fit: contain;
+}
+
+.cgr-lightbox-caption {
+  margin: 0;
+  color: #faf6ee;
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.cgr-lightbox-close,
+.cgr-lightbox-nav {
+  position: fixed;
+  border: 1px solid rgba(226, 200, 152, 0.56);
+  background: rgba(88, 52, 34, 0.88);
+  color: #faf6ee;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+}
+
+.cgr-lightbox-close {
+  top: 18px;
+  right: 18px;
+}
+
+.cgr-lightbox-nav.is-prev {
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.cgr-lightbox-nav.is-next {
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* --- Info Hiburan --- */
+.cgr-hiburan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cgr-hiburan-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, rgba(182, 107, 79, 0.14), rgba(92, 114, 84, 0.14));
+  border: 1px solid rgba(176, 139, 79, 0.44);
+  color: var(--cgr-olive-deep);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+/* --- Susunan Kepanitiaan --- */
+.cgr-committee-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cgr-committee-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f5efe4;
+  border: 1px solid rgba(176, 139, 79, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
+}
+
+.cgr-committee-role {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cgr-terracotta-deep);
+}
+
+.cgr-committee-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--cgr-olive-deep);
+}
+
+/* --- Section 3: Turut Mengundang, Amplop, RSVP --- */
+.cgr-turut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--cgr-olive-deep);
+}
+
+.cgr-account-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cgr-account-card {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #b86c4f 0%, #8e4830 100%);
+  border: 1px solid rgba(226, 200, 152, 0.62);
+  color: #faf6ee;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cgr-account-bank {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f3e4c4;
+}
+
+.cgr-account-no {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin: 2px 0;
+}
+
+.cgr-account-name {
+  font-size: 0.76rem;
+  color: rgba(250, 246, 238, 0.85);
+}
+
+.cgr-copy-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 246, 238, 0.68);
+  background: rgba(250, 246, 238, 0.14);
+  color: #faf6ee;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cgr-copy-btn.is-copied {
+  background: #faf6ee;
+  color: #8f4931;
+}
+
+/* RSVP Card & Clean Proportions */
+.cgr-rsvp-section {
+  position: relative;
+  z-index: 2;
+  padding: 24px 20px;
+  border-radius: 12px;
+  background: rgba(251, 248, 241, 0.96);
+  border: 1px solid rgba(176, 139, 79, 0.48);
+}
+
+.cgr-rsvp-seal {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 8px;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 10px rgba(68, 36, 20, 0.28));
+}
+
+.cgr-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cgr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cgr-field-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cgr-olive-deep);
+}
+
+.cgr-input,
+.cgr-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(176, 139, 79, 0.36);
+  background: #ffffff;
+  color: var(--cgr-ink);
+  font-family: inherit;
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cgr-input:focus,
+.cgr-textarea:focus {
+  border-color: var(--cgr-terracotta);
+  box-shadow: 0 0 0 3px rgba(182, 107, 79, 0.18);
+}
+
+.cgr-attend-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cgr-attend-btn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(176, 139, 79, 0.38);
+  background: #f5efe4;
+  color: var(--cgr-olive-deep);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cgr-attend-btn.is-active {
+  background: linear-gradient(135deg, #566b4e 0%, #384a33 100%);
+  border-color: var(--cgr-olive-deep);
+  color: #faf6ee;
+}
+
+.cgr-submit-btn {
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 200, 152, 0.82);
+  background: linear-gradient(135deg, #b86c4f 0%, #8f4931 100%);
+  color: #faf6ee;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(82, 40, 22, 0.26);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.cgr-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.cgr-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.cgr-rsvp-done {
+  padding: 20px 16px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #f5efe4 0%, #ede3d1 100%);
+  border: 1px solid rgba(176, 139, 79, 0.56);
+  text-align: center;
+}
+
+.cgr-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  color: var(--cgr-olive-deep);
+}
+
+.cgr-rsvp-done p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--cgr-ink-soft);
+}
+
+/* --- Section Turn Buttons & Closing --- */
+.cgr-nav-row {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.cgr-nav-btn {
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 200, 152, 0.78);
+  background: linear-gradient(135deg, #b86c4f 0%, #8f4931 100%);
+  color: #faf6ee;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cgr-nav-btn.is-secondary {
+  background: #f5efe4;
+  color: var(--cgr-olive-deep);
+  border-color: rgba(77, 98, 71, 0.36);
+}
+
+.cgr-closing {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(176, 139, 79, 0.36);
+  text-align: center;
+}
+
+.cgr-closing-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--cgr-ink-soft);
+}
+
+.cgr-closing-host {
+  margin-top: 8px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--cgr-olive-deep);
+}
+
+/* --- Sticky Bottom Navigation (NO Back-to-Cover Button) --- */
+.cgr-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  padding: 5px;
+  gap: 6px;
+  border-radius: 999px;
+  background: rgba(56, 74, 51, 0.95);
+  border: 1px solid rgba(212, 182, 126, 0.56);
+  box-shadow: 0 14px 30px rgba(48, 30, 18, 0.34);
+}
+
+.cgr-root.is-preview .cgr-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.cgr-nav-tab {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(248, 240, 224, 0.84);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.cgr-nav-tab.is-active {
+  background: linear-gradient(135deg, #c6795c 0%, #9f5238 100%);
+  color: #faf6ee;
+}
+
+/* ==========================================================================
+   RESPONSIVE MOBILE TUNING
+   ========================================================================== */
+@media (max-width: 640px) {
+  .cgr-envelope-wrap {
+    width: 150px;
+    height: 190px;
+    right: -10px;
+    top: 2px;
+  }
+
+  .cgr-sheet {
+    padding: 28px 16px 26px;
+  }
+
+  .cgr-event-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cgr-committee-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cgr-block {
+    padding: 18px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cgr-particle,
+  .cgr-main-card,
+  .cgr-sun-sheen::after,
+  .cgr-arch-seal-btn::after {
+    animation: none !important;
+  }
+}

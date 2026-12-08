@@ -76,56 +76,6 @@ const THEME_VISUAL_PROFILES: Record<string, ThemeVisualProfile> = {
     ornament: "crescent",
     swatches: ["#ECF5F7", "#B8D2DC", "#3F6E82", "#1E3A4A"],
   },
-  "senja-emas": {
-    bgGradient: "linear-gradient(160deg, #FBF7EF 0%, #EFE5D3 100%)",
-    altBg: "#F4ECDC",
-    ink: "#2F261D",
-    muted: "#6E5A43",
-    accent: "#9A7440",
-    accentInk: "#FFFDF8",
-    cardBg: "rgba(255, 253, 248, 0.82)",
-    cardBorder: "rgba(154, 116, 64, 0.36)",
-    photoBg: "linear-gradient(155deg, #EDE0C8 0%, #DECBA9 100%)",
-    headingFont: '"Playfair Display", "Cormorant Garamond", Georgia, serif',
-    scriptFont: '"Pinyon Script", cursive',
-    frameStyle: "arch",
-    cardRadius: 16,
-    photoRadius: "96px 96px 12px 12px",
-    florals: false,
-    floraOpacity: 0,
-    petals: true,
-    petalFilter: "sepia(0.85) hue-rotate(6deg) saturate(1.4)",
-    petalOpacity: 0.52,
-    glowColor: "rgba(196, 152, 82, 0.28)",
-    ornament: "star",
-    swatches: ["#FBF7EF", "#DECBA9", "#9A7440", "#2F261D"],
-  },
-  "krem-botani": {
-    bgGradient: "linear-gradient(165deg, #F3F6F1 0%, #E5ECE2 100%)",
-    altBg: "#EAF0E7",
-    ink: "#24342C",
-    muted: "#587266",
-    accent: "#4B6D62",
-    accentInk: "#F3F6F1",
-    cardBg: "rgba(255, 255, 255, 0.84)",
-    cardBorder: "rgba(75, 109, 98, 0.28)",
-    photoBg: "linear-gradient(150deg, #D8E4D5 0%, #C2D4C0 100%)",
-    headingFont: '"Playfair Display", Georgia, serif',
-    scriptFont: '"Pinyon Script", cursive',
-    frameStyle: "circle",
-    cardRadius: 18,
-    photoRadius: "50%",
-    florals: true,
-    floraTop: "tr",
-    floraBottom: "bl",
-    floraOpacity: 0.54,
-    floraFilter: "hue-rotate(-70deg) saturate(0.75)",
-    petals: true,
-    petalFilter: "hue-rotate(-70deg) saturate(0.8)",
-    petalOpacity: 0.6,
-    ornament: "none",
-    swatches: ["#F3F6F1", "#C2D4C0", "#4B6D62", "#24342C"],
-  },
   "emas-malam": {
     bgGradient: "linear-gradient(160deg, #171A23 0%, #222634 100%)",
     altBg: "#1B1F2B",
@@ -149,28 +99,6 @@ const THEME_VISUAL_PROFILES: Record<string, ThemeVisualProfile> = {
     glowColor: "rgba(201, 168, 106, 0.16)",
     ornament: "diamond",
     swatches: ["#171A23", "#2A3042", "#C9A86A", "#F1E6C8"],
-  },
-  "editorial-klasik": {
-    bgGradient: "linear-gradient(180deg, #EFECE4 0%, #E7E2D6 100%)",
-    altBg: "#E6E1D5",
-    ink: "#1E2230",
-    muted: "#58574F",
-    accent: "#A44B5C",
-    accentInk: "#EFECE4",
-    cardBg: "rgba(255, 253, 248, 0.88)",
-    cardBorder: "rgba(30, 34, 48, 0.28)",
-    photoBg: "linear-gradient(155deg, #DED8CA 0%, #CFC8B8 100%)",
-    headingFont: '"Playfair Display", Georgia, serif',
-    scriptFont: '"Playfair Display", Georgia, serif',
-    frameStyle: "editorial",
-    cardRadius: 4,
-    photoRadius: "4px",
-    florals: false,
-    floraOpacity: 0,
-    petals: false,
-    petalOpacity: 0,
-    ornament: "masthead",
-    swatches: ["#EFECE4", "#D8D1C2", "#A44B5C", "#1E2230"],
   },
 };
 
@@ -218,6 +146,7 @@ const SAMPLE_COPY: Record<
     opening: string;
     rundown: Array<{ k: string; d: string }>;
     entertainment: string;
+    committee?: Array<{ role: string; name: string }>;
     footerText: string;
   }
 > = {
@@ -333,6 +262,12 @@ const SAMPLE_COPY: Record<
       { k: "11.00 · Nostalgia & Doorprize", d: "Video kenangan, foto angkatan, dan hiburan." },
     ],
     entertainment: "Live Band & Doorprize",
+    committee: [
+      { role: "Ketua Panitia", name: "Budi Santoso, S.T." },
+      { role: "Sekretaris", name: "Rina Kartika" },
+      { role: "Bendahara", name: "Dwi Prasetyo" },
+      { role: "Koordinator Acara", name: "Hendra Wijaya" },
+    ],
     footerText: "Mari pererat kembali tali silaturahmi dan kenangan indah kita.",
   },
 };
@@ -1211,6 +1146,76 @@ function CatalogThemeFullPreview({
               <div style={{ fontSize: 14, color: profile.muted }}>Hiburan :</div>
               <div style={{ fontSize: 22, fontStyle: "italic", color: profile.accent, marginTop: 4 }}>
                 ” {sample.entertainment} “
+              </div>
+            </div>
+          ) : null}
+
+          {/* SUSUNAN KEPANITIAAN */}
+          {active.has("susunan_kepanitiaan") ? (
+            <div style={cardStyle}>
+              <div
+                style={{
+                  fontSize: 12,
+                  fontWeight: 700,
+                  letterSpacing: "0.2em",
+                  textTransform: "uppercase",
+                  color: profile.accent,
+                  marginBottom: 12,
+                }}
+              >
+                Susunan Kepanitiaan
+              </div>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 10,
+                  textAlign: "left",
+                }}
+              >
+                {(
+                  sample.committee && sample.committee.length > 0
+                    ? sample.committee
+                    : [
+                        { role: "Ketua Panitia", name: "Budi Santoso, S.T." },
+                        { role: "Sekretaris", name: "Rina Kartika" },
+                        { role: "Bendahara", name: "Dwi Prasetyo" },
+                        { role: "Koordinator Acara", name: "Hendra Wijaya" },
+                      ]
+                ).map((member) => (
+                  <div
+                    key={member.role}
+                    style={{
+                      padding: "9px 10px",
+                      borderRadius: profile.cardRadius,
+                      border: `1px solid ${profile.cardBorder}`,
+                      background: theme.bg,
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: 10.5,
+                        fontWeight: 700,
+                        letterSpacing: "0.1em",
+                        textTransform: "uppercase",
+                        color: profile.accent,
+                      }}
+                    >
+                      {member.role}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 13.5,
+                        fontWeight: 600,
+                        color: profile.ink,
+                        marginTop: 2,
+                        lineHeight: 1.25,
+                      }}
+                    >
+                      {member.name}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           ) : null}

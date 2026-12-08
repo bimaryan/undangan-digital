@@ -32,6 +32,23 @@ export const ulangtahunCategory: CategoryMeta = {
       jam_acara: "Pkl. 16.00 – 20.00 WIB",
       sekeluarga: "Dengan penuh sukacita",
       footer_text: "Sampai jumpa di hari bahagia kami",
+      timeline: [
+        {
+          time: "15.00",
+          title: "Open Gate & Photo Booth",
+          desc: "Registrasi tamu & sesi foto seru bersama di photobooth.",
+        },
+        {
+          time: "16.00",
+          title: "Sambutan & Tiup Lilin",
+          desc: "Doa ulang tahun, potong kue spesial, dan harapan bersama.",
+        },
+        {
+          time: "17.00",
+          title: "Games, Makan & Goodie Bag",
+          desc: "Permainan seru, makan bersama, dan pembagian suvenir.",
+        },
+      ],
     },
   },
 };
