@@ -5,8 +5,10 @@ import { isSameOrigin } from "@/lib/session";
 
 function safeNextPath(value: unknown): string {
   const next = typeof value === "string" ? value : "";
-  if (next.startsWith("/") && !next.startsWith("//")) return next;
-  return "/admin";
+  if (next.startsWith("/") && !next.startsWith("//")) {
+    return next === "/admin" ? "/admin/dashboard" : next;
+  }
+  return "/admin/dashboard";
 }
 
 export async function POST(req: NextRequest) {

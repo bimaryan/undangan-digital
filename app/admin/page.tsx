@@ -22,7 +22,7 @@ export default async function AdminPage({
   await connection();
   const session = await getAdminSession();
   if (!session) {
-    redirect("/admin/login");
+    redirect("/admin/login?next=/admin/dashboard");
   }
 
   const { slug } = await searchParams;
