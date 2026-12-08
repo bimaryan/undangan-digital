@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getThemeBasePrice } from "@/lib/finance";
 import { createOrder } from "@/lib/orders";
 import { rateLimit } from "@/lib/rate-limit";
 import { isSameOrigin } from "@/lib/session";
@@ -55,7 +56,10 @@ export async function POST(req: NextRequest) {
       layout_id: layoutId,
     });
 
-    return NextResponse.json({ ok: true, order }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, order, paymentAmount: getThemeBasePrice(order.tema_id) },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("POST /api/orders error:", error);
     return NextResponse.json(

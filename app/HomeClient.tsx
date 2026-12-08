@@ -2,6 +2,7 @@
 
 import { FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   IconClock,
   IconExternalLink,
@@ -163,6 +164,7 @@ export default function HomeClient({
   hostSlug = null,
   customThemes = [],
 }: Props) {
+  const router = useRouter();
   const adminWhatsapp = siteSettings.whatsapp || "6287892603030";
   const adminEmail = siteSettings.email || "";
   const allThemes: CatalogEntry[] = useMemo(() => {
@@ -409,6 +411,7 @@ export default function HomeClient({
         featureCount: orderFeatures.length,
         nama_pemesan: customerName.trim(),
         waUrl,
+        nominal: Number(data.paymentAmount) || 0,
       });
       setNotice(`${chosenTheme.name} (${kodePesanan})`);
       setCustomerName("");
@@ -485,6 +488,11 @@ export default function HomeClient({
     href: string;
     icon: ReactNode;
   }>;
+
+  const handlePayOrder = () => {
+    if (!createdOrder) return;
+    router.push(`/checkout/${encodeURIComponent(createdOrder.kode_pesanan)}`);
+  };
 
   return (
     <div className={styles.page}>
@@ -1417,6 +1425,7 @@ export default function HomeClient({
         onChangeNotes={setOrderNotes}
         onClose={() => setOrderModalOpen(false)}
         onSubmit={handleSubmitOrder}
+        onPayOrder={handlePayOrder}
       />
     </div>
   );

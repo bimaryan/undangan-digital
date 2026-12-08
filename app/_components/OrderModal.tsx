@@ -27,6 +27,7 @@ export type CreatedOrderSummary = {
   featureCount: number;
   nama_pemesan: string;
   waUrl: string;
+  nominal: number;
 };
 
 export type OrderStep = 1 | 2 | 3;
@@ -60,7 +61,16 @@ type OrderModalProps = {
   onChangeNotes: (val: string) => void;
   onClose: () => void;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
+  onPayOrder: () => void;
 };
+
+function formatRupiah(amount: number): string {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(Number.isFinite(amount) ? amount : 0);
+}
 
 function LayoutMiniSketch({ variant }: { variant: GalleryVariant }) {
   if (variant === "none") {
@@ -227,6 +237,7 @@ export function OrderModal({
   onChangeNotes,
   onClose,
   onSubmit,
+  onPayOrder,
 }: OrderModalProps) {
   if (!open) return null;
 
@@ -336,6 +347,25 @@ export function OrderModal({
               <span className={styles.orderSuccessMeta}>
                 Pemesan: <strong>{createdOrder.nama_pemesan}</strong>
               </span>
+            </div>
+
+            <div className={styles.paymentBox}>
+              <div className={styles.paymentBoxRow}>
+                <span>Total Pembayaran</span>
+                <strong>{formatRupiah(createdOrder.nominal)}</strong>
+              </div>
+              <button
+                type="button"
+                onClick={onPayOrder}
+                className={styles.paymentPayBtn}
+              >
+                <span>Pilih Metode Pembayaran</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <p className={styles.paymentNote}>
+                Pembayaran diproses oleh Doku (mode sandbox). Tidak ada dana sungguhan yang
+                ditagih.
+              </p>
             </div>
 
             <a

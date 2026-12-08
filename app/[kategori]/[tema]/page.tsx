@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getCategoryById, getThemeByRoute } from "@/themes";
 import { ThemeCover } from "@/themes/ThemeCover";
@@ -13,7 +12,11 @@ export async function generateMetadata({
   params: Promise<{ kategori: string; tema: string }>;
 }): Promise<Metadata> {
   const { kategori, tema } = await params;
-  const custom = await getCustomThemeByRoute(kategori, tema).catch(() => null);
+  const custom = await withTimeout(
+    getCustomThemeByRoute(kategori, tema).catch(() => null),
+    4000,
+    null
+  );
   if (custom) {
     const category = getCategoryById(custom.category);
     return {
@@ -34,6 +37,66 @@ export async function generateMetadata({
   return { title: "Tema Tidak Ditemukan" };
 }
 
+function NotFoundPreview() {
+  return (
+    <main
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "40px 20px",
+        background: "#f7f4ec",
+        color: "#131b2e",
+        fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+        textAlign: "center",
+      }}
+    >
+      <div>
+        <h1 style={{ margin: 0, fontFamily: '"Playfair Display", Georgia, serif', fontSize: 30 }}>
+          Tema tidak ditemukan
+        </h1>
+        <p style={{ margin: "10px 0 20px", color: "#4e566a", fontSize: 14 }}>
+          Tautan ini mungkin sudah tidak berlaku atau salah ketik.
+        </p>
+        <Link
+          href="/"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            height: 44,
+            padding: "0 22px",
+            borderRadius: 999,
+            background: "#131b2e",
+            color: "#f7f4ec",
+            fontSize: 12,
+            fontWeight: 600,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            textDecoration: "none",
+          }}
+        >
+          ← Kembali ke beranda
+        </Link>
+      </div>
+    </main>
+  );
+}
+
+async function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((resolve) => {
+        timer = setTimeout(() => resolve(fallback), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function ThemePreviewLoader({
   params,
   searchParams,
@@ -43,13 +106,15 @@ async function ThemePreviewLoader({
 }) {
   const { kategori, tema } = await params;
   const { to } = await searchParams;
-  const [custom, manifest] = await Promise.all([
+  const custom = await withTimeout(
     getCustomThemeByRoute(kategori, tema).catch(() => null),
-    Promise.resolve(getThemeByRoute(kategori, tema)),
-  ]);
+    4000,
+    null
+  );
+  const manifest = getThemeByRoute(kategori, tema);
 
   if (!custom && !manifest) {
-    notFound();
+    return <NotFoundPreview />;
   }
 
   // 1. Tema buatan Studio ATAU tema bawaan yang sudah dikustomisasi di Studio
@@ -102,7 +167,7 @@ async function ThemePreviewLoader({
   }
 
   if (!theme) {
-    notFound();
+    return <NotFoundPreview />;
   }
 
   const category = getCategoryById(theme.category);

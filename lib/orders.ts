@@ -35,6 +35,9 @@ export type OrderRecord = {
   undangan_akses_token?: string | null;
   undangan_nama_anak?: string | null;
   undangan_status?: "active" | "archived" | null;
+  nominal?: number | null;
+  metode_bayar?: string | null;
+  status_bayar?: string | null;
 };
 
 const REQUIRED_TABLES = [
@@ -263,6 +266,36 @@ export async function getPendingOrdersCount(): Promise<number> {
     `SELECT COUNT(*)::text AS count FROM pesanan WHERE status = 'pending'`
   );
   return Number(res.rows[0]?.count || 0);
+}
+
+export async function getOrderByCode(kode: string): Promise<OrderRecord | null> {
+  await assertDbSchema();
+  const res = await pool.query<OrderRecord>(
+    `SELECT
+       id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+       judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id, status,
+       nominal, metode_bayar, status_bayar, undangan_id, confirmed_at, created_at
+     FROM pesanan
+     WHERE kode_pesanan = $1
+     LIMIT 1`,
+    [kode]
+  );
+  return res.rows[0] ?? null;
+}
+
+export async function markOrderPaid(
+  kode: string,
+  nominal: number,
+  metode: string
+): Promise<boolean> {
+  await assertDbSchema();
+  const res = await pool.query(
+    `UPDATE pesanan
+     SET status_bayar = 'paid', metode_bayar = $2, nominal = $3
+     WHERE kode_pesanan = $1`,
+    [kode, metode.slice(0, 60), Math.max(0, Math.round(nominal))]
+  );
+  return (res.rowCount ?? 0) > 0;
 }
 
 export async function updateOrderStatus(
