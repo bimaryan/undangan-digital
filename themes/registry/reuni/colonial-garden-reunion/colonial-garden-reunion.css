@@ -65,6 +65,52 @@
   position: absolute;
 }
 
+/* Falling colonial petals / leaves / brass particle drift layer
+   (dipakai FallingColonialPetals — variabel --cgr-sway/--cgr-rot di-set inline) */
+.cgr-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cgr-root.is-preview .cgr-particles {
+  position: absolute;
+}
+
+.cgr-particle {
+  position: absolute;
+  top: -34px;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: cgrParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes cgrParticleDrift {
+  0% {
+    transform: translate3d(0, -34px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate3d(var(--cgr-sway, 18px), 52vh, 0)
+      rotate(calc(var(--cgr-rot, 14deg) * 2.4));
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(calc(var(--cgr-sway, 18px) * -0.5), 108vh, 0)
+      rotate(calc(var(--cgr-rot, 14deg) * 4.5));
+    opacity: 0;
+  }
+}
+
 /* ============================================================================
    CINEMA-GRADE HD 3D HINGED PERSPECTIVE COLONIAL OLIVE-SAGE DOUBLE DOORS
    ============================================================================ */
