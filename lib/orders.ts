@@ -209,33 +209,42 @@ export async function createOrder(input: {
       ? input.tanggal_acara.trim()
       : null;
 
-  const kode = generateOrderCode();
-  const res = await pool.query<OrderRecord>(
-    `INSERT INTO pesanan (
-      kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
-      judul_acara, tanggal_acara, catatan, fitur, layout_id, status
-    )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, 'pending')
-    RETURNING
-      id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
-      judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id,
-      status, undangan_id, confirmed_at, created_at`,
-    [
-      kode,
-      kategori,
-      temaId,
-      namaTema.slice(0, 120),
-      input.nama_pemesan.trim().slice(0, 255),
-      input.whatsapp.trim().slice(0, 40),
-      input.judul_acara?.trim().slice(0, 255) || null,
-      cleanDate,
-      input.catatan?.trim().slice(0, 2000) || null,
-      JSON.stringify(fitur),
-      layoutId,
-    ]
-  );
-
-  return res.rows[0];
+  // Kode pesanan acak bisa saja bertabrakan dengan yang sudah ada saat dua
+  // pembuatan order berlangsung bersamaan — ulangi dengan kode baru khusus
+  // untuk pelanggaran unik 23505; error lain tetap dilempar apa adanya.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const kode = generateOrderCode();
+    try {
+      const res = await pool.query<OrderRecord>(
+        `INSERT INTO pesanan (
+          kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+          judul_acara, tanggal_acara, catatan, fitur, layout_id, status
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, 'pending')
+        RETURNING
+          id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+          judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id,
+          status, undangan_id, confirmed_at, created_at`,
+        [
+          kode,
+          kategori,
+          temaId,
+          namaTema.slice(0, 120),
+          input.nama_pemesan.trim().slice(0, 255),
+          input.whatsapp.trim().slice(0, 40),
+          input.judul_acara?.trim().slice(0, 255) || null,
+          cleanDate,
+          input.catatan?.trim().slice(0, 2000) || null,
+          JSON.stringify(fitur),
+          layoutId,
+        ]
+      );
+      return res.rows[0];
+    } catch (err) {
+      if ((err as { code?: string })?.code !== "23505" || attempt === 4) throw err;
+    }
+  }
+  throw new Error("Gagal membuat kode pesanan unik.");
 }
 
 export async function listOrders(): Promise<OrderRecord[]> {
@@ -266,6 +275,93 @@ export async function getPendingOrdersCount(): Promise<number> {
     `SELECT COUNT(*)::text AS count FROM pesanan WHERE status = 'pending'`
   );
   return Number(res.rows[0]?.count || 0);
+}
+
+/**
+ * Masa berlaku tautan pembayaran (checkout) sejak pesanan dibuat.
+ * Sengaja pendek seperti payment gateway (1 jam): lewat jendela ini QRIS
+ * tidak lagi ditampilkan agar tautan lama tidak disalahgunakan / di-spam
+ * tanpa batas; pelanggan menghubungi admin untuk diterbitkan ulang.
+ */
+export const ORDER_PAYMENT_WINDOW_MS = 60 * 60 * 1000; // 1 jam
+
+export function getOrderPaymentDeadline(createdAt: string | Date): Date | null {
+  const created = createdAt instanceof Date ? createdAt : new Date(createdAt);
+  if (Number.isNaN(created.getTime())) return null;
+  return new Date(created.getTime() + ORDER_PAYMENT_WINDOW_MS);
+}
+
+function whatsappDigitVariants(raw: string): string[] {
+  const digits = raw.replace(/[^0-9]/g, "");
+  if (!digits) return [];
+  const variants = new Set<string>([digits]);
+  if (digits.startsWith("62")) variants.add(`0${digits.slice(2)}`);
+  if (digits.startsWith("0")) variants.add(`62${digits.slice(1)}`);
+  if (digits.startsWith("8")) {
+    variants.add(`62${digits}`);
+    variants.add(`0${digits}`);
+  }
+  return [...variants].filter(Boolean);
+}
+
+/**
+ * Anti-spam transaksi: jumlah pesanan milik nomor WA yang sama yang masih
+ * pending & belum dibayar dalam jendela waktu tertentu. Dipakai route
+ * pembuatan order untuk membatasi berapa transaksi menggantung yang boleh
+ * dimiliki satu nomor sebelum wajib menyelesaikan pembayaran sebelumnya.
+ */
+export async function countUnpaidPendingOrdersByWhatsapp(
+  whatsappRaw: string,
+  withinHours = 24
+): Promise<number> {
+  const variants = whatsappDigitVariants(whatsappRaw);
+  if (variants.length === 0) return 0;
+  await assertDbSchema();
+  const res = await pool.query<{ count: string }>(
+    `SELECT COUNT(*)::text AS count
+     FROM pesanan
+     WHERE status = 'pending'
+       AND (metode_bayar IS NULL OR TRIM(metode_bayar) = '')
+       AND created_at >= NOW() - ($2 || ' hours')::interval
+       AND regexp_replace(whatsapp, '[^0-9]', '', 'g') = ANY($1::text[])`,
+    [variants, String(Math.max(1, Math.floor(withinHours)))]
+  );
+  return Number(res.rows[0]?.count || 0);
+}
+
+/**
+ * Advisory lock per nomor WhatsApp (race-condition guard untuk pembuatan order).
+ *
+ * Pemeriksaan "jumlah pending belum dibayar" + INSERT harus atomik terhadap
+ * request bersamaan dari nomor yang sama (klik ganda / dobel-submit / spam
+ * paralel): tanpa kunci, dua request bisa sama-sama membaca hitungan lama
+ * lalu sama-sama lolos dan membuat pesanan berlebih. Kunci session-level
+ * Postgres ini membuat alur per-nomor berjalan satu-per-satu; lock otomatis
+ * lepas bila koneksi putus, dan pemanggil wajib memanggil release di finally.
+ */
+export async function acquireWhatsappOrderLock(
+  normalizedWhatsapp: string
+): Promise<() => Promise<void>> {
+  const client = await pool.connect();
+  const lockKey = `wa-order:${normalizedWhatsapp}`;
+  try {
+    await client.query("SELECT pg_advisory_lock(hashtextextended($1, 0))", [lockKey]);
+  } catch (err) {
+    client.release();
+    throw err;
+  }
+  let released = false;
+  return async () => {
+    if (released) return;
+    released = true;
+    try {
+      await client.query("SELECT pg_advisory_unlock(hashtextextended($1, 0))", [lockKey]);
+    } catch {
+      // Koneksi putus di tengah jalan: lock otomatis lepas oleh server.
+    } finally {
+      client.release();
+    }
+  };
 }
 
 export async function getOrderByCode(kode: string): Promise<OrderRecord | null> {

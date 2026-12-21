@@ -359,12 +359,12 @@ export function OrderModal({
                 onClick={onPayOrder}
                 className={styles.paymentPayBtn}
               >
-                <span>Pilih Metode Pembayaran</span>
+                <span>Lanjut ke Pembayaran QRIS</span>
                 <span aria-hidden="true">→</span>
               </button>
               <p className={styles.paymentNote}>
-                Pembayaran diproses oleh Doku (mode sandbox). Tidak ada dana sungguhan yang
-                ditagih.
+                Scan QRIS di halaman berikutnya, bayar persis total di atas, lalu kirim bukti
+                pembayaran ke admin via WhatsApp.
               </p>
             </div>
 

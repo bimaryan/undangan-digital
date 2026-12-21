@@ -59,8 +59,8 @@ function PaymentCard({ kode }: { kode?: string }) {
         Terima kasih!
       </h1>
       <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: "#4e566a" }}>
-        Status pembayaran akan diperbarui otomatis setelah dikonfirmasi oleh Doku. Admin akan
-        menghubungi Anda lewat WhatsApp jika diperlukan.
+        Pembayaran Anda akan dikonfirmasi manual oleh admin setelah bukti pembayaran diterima.
+        Admin akan menghubungi Anda lewat WhatsApp jika diperlukan.
       </p>
       {kode ? (
         <p style={{ margin: "14px 0 0", fontSize: 13, color: "#4e566a" }}>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   IconClock,
@@ -15,10 +15,25 @@ import {
   IconYouTube,
 } from "@/components/icons";
 import type { SiteSettings } from "@/lib/siteSettings";
-import { toastError, toastSuccess } from "@/lib/swal";
+import { confirmDialog, toastError, toastSuccess } from "@/lib/swal";
 import AdminShell from "../_components/AdminShell";
 import shellStyles from "../_components/AdminShell.module.css";
 import styles from "./kontak.module.css";
+
+type QrisStatisMeta = {
+  exists: boolean;
+  filename: string | null;
+  content_type: string | null;
+  size: number | null;
+  updated_at: string | null;
+  has_payload: boolean;
+};
+
+function formatFileSize(bytes: number | null): string {
+  if (bytes === null) return "-";
+  if (bytes < 1024) return `${bytes} B`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}
 
 function formatWaPreview(raw: string): string {
   const digits = raw.replace(/[^0-9]/g, "");
@@ -48,6 +63,160 @@ export default function KontakClient({
   const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [notice, setNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  // Gambar QRIS pembayaran private (ditampilkan per pesanan di checkout).
+  const [qrisMeta, setQrisMeta] = useState<QrisStatisMeta | null>(null);
+  const [qrisBusy, setQrisBusy] = useState(false);
+  const [qrisPayloadInput, setQrisPayloadInput] = useState("");
+  const [qrisVersion, setQrisVersion] = useState(0);
+  const qrisFileRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/qris-statis");
+        const data = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        if (res.status === 401) {
+          router.replace("/admin/login?next=/admin/kontak");
+          router.refresh();
+          return;
+        }
+        if (res.ok && data.qris) setQrisMeta(data.qris as QrisStatisMeta);
+      } catch {
+        // Kartu QRIS tetap tampil dengan status belum termuat; admin bisa coba lagi via upload.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  const handleQrisUpload = async (file: File | undefined) => {
+    if (!file) return;
+    setQrisBusy(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/admin/qris-statis", { method: "POST", body: formData });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        router.replace("/admin/login?next=/admin/kontak");
+        router.refresh();
+        return;
+      }
+      if (!res.ok || !data.qris) {
+        void toastError("Gagal mengunggah QRIS", data.error || "Gagal menyimpan gambar QRIS statis.");
+        return;
+      }
+      setQrisMeta(data.qris as QrisStatisMeta);
+      setQrisVersion((v) => v + 1);
+      void toastSuccess("QRIS statis tersimpan", "Gambar tersimpan private dan hanya bisa dilihat admin di sini.");
+    } catch {
+      void toastError("Koneksi terputus", "Tidak dapat terhubung ke server. Coba lagi.");
+    } finally {
+      setQrisBusy(false);
+      if (qrisFileRef.current) qrisFileRef.current.value = "";
+    }
+  };
+
+  const handleQrisExtract = async () => {
+    setQrisBusy(true);
+    try {
+      const res = await fetch("/api/admin/qris-statis", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "extract" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        router.replace("/admin/login?next=/admin/kontak");
+        router.refresh();
+        return;
+      }
+      if (!res.ok || !data.qris) {
+        void toastError("Payload gagal diekstrak", data.error || "Gambar tidak terbaca sebagai QR yang valid.");
+        return;
+      }
+      setQrisMeta(data.qris as QrisStatisMeta);
+      void toastSuccess("Payload dinamis tersimpan", "Checkout sekarang memakai QR dinamis dengan nominal terkunci per pesanan.");
+    } catch {
+      void toastError("Koneksi terputus", "Tidak dapat terhubung ke server. Coba lagi.");
+    } finally {
+      setQrisBusy(false);
+    }
+  };
+
+  const handleQrisSavePayload = async () => {
+    const payload = qrisPayloadInput.trim();
+    setQrisBusy(true);
+    try {
+      const res = await fetch("/api/admin/qris-statis", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "set-payload", payload }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        router.replace("/admin/login?next=/admin/kontak");
+        router.refresh();
+        return;
+      }
+      if (!res.ok || !data.qris) {
+        void toastError("Payload ditolak", data.error || "Payload QRIS tidak valid.");
+        return;
+      }
+      setQrisMeta(data.qris as QrisStatisMeta);
+      setQrisPayloadInput("");
+      void toastSuccess(
+        "Payload tersimpan",
+        payload ? "Checkout memakai QR dinamis dengan nominal terkunci." : "Payload dihapus; checkout kembali ke gambar statis."
+      );
+    } catch {
+      void toastError("Koneksi terputus", "Tidak dapat terhubung ke server. Coba lagi.");
+    } finally {
+      setQrisBusy(false);
+    }
+  };
+
+  const handleQrisDelete = async () => {
+    const confirmed = await confirmDialog({
+      title: "Hapus QRIS statis?",
+      text: "Gambar QRIS pembayaran beserta payload dinamisnya akan dihapus permanen. Halaman checkout tidak lagi menampilkan QRIS sampai gambar baru diunggah.",
+      confirmText: "Ya, Hapus",
+      cancelText: "Batal",
+      danger: true,
+    });
+    if (!confirmed) return;
+    setQrisBusy(true);
+    try {
+      const res = await fetch("/api/admin/qris-statis", { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        router.replace("/admin/login?next=/admin/kontak");
+        router.refresh();
+        return;
+      }
+      if (!res.ok) {
+        void toastError("Gagal menghapus QRIS", data.error || "Gagal menghapus gambar QRIS statis.");
+        return;
+      }
+      setQrisMeta({
+        exists: false,
+        filename: null,
+        content_type: null,
+        size: null,
+        updated_at: null,
+        has_payload: false,
+      });
+      setQrisVersion((v) => v + 1);
+      void toastSuccess("QRIS statis dihapus", "Gambar QRIS cadangan sudah dihapus.");
+    } catch {
+      void toastError("Koneksi terputus", "Tidak dapat terhubung ke server. Coba lagi.");
+    } finally {
+      setQrisBusy(false);
+    }
+  };
 
   const isDirty = useMemo(() => JSON.stringify(form) !== savedSnapshot, [form, savedSnapshot]);
 
@@ -328,6 +497,164 @@ export default function KontakClient({
                   className={styles.input}
                 />
               </div>
+            </div>
+          </section>
+
+          {/* KARTU 03: QRIS STATIS PRIVATE */}
+          <section className={styles.card} aria-label="QRIS statis private">
+            <div className={styles.cardHeader}>
+              <span className={styles.sectionBadge}>03</span>
+              <div>
+                <h2 className={styles.cardTitle}>QRIS Pembayaran — Private</h2>
+                <p className={styles.cardDesc}>
+                  Bila payload merchant tersimpan, checkout membuat <strong>QR dinamis per
+                  pesanan</strong> dengan nominal terkunci langsung di dalam QR. Tanpa payload,
+                  checkout menampilkan gambar statis ini (pembeli mengetik nominal sendiri).
+                  Pelanggan tetap mengirim bukti bayar via WhatsApp untuk diverifikasi manual.
+                  Semua tersimpan <strong>private di database</strong> — hanya admin yang sudah
+                  login yang bisa mengelolanya, tidak pernah dipublikasikan sebagai URL publik.
+                  Maksimal 2 MB (JPG/PNG/WebP/dll).
+                </p>
+              </div>
+            </div>
+
+            {qrisMeta?.exists ? (
+              <div className={styles.qrisBody}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/api/admin/qris-statis?file=1&v=${qrisVersion}`}
+                  alt="Pratinjau QRIS statis private"
+                  className={styles.qrisPreview}
+                />
+                <div className={styles.qrisMetaText}>
+                  <strong>{qrisMeta.filename || "qris-statis"}</strong>
+                  <span>
+                    {qrisMeta.content_type || "-"} · {formatFileSize(qrisMeta.size)}
+                    {qrisMeta.updated_at ? ` · ${qrisMeta.updated_at}` : ""}
+                  </span>
+                  <span className={styles.qrisPrivateNote}>
+                    🔒 Private — route ini menolak pengunjung tanpa sesi admin (401).
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <p className={styles.fieldHint}>
+                Belum ada gambar QRIS yang disimpan. Unggah gambar QRIS merchant Anda agar
+                halaman checkout bisa menampilkan QRIS untuk pembayaran.
+              </p>
+            )}
+
+            <div className={styles.qrisPayloadBlock}>
+              <p className={styles.qrisPayloadStatus}>
+                Payload dinamis:{" "}
+                <strong>
+                  {qrisMeta?.has_payload
+                    ? "Tersimpan ✓ — checkout memakai QR dinamis (nominal terkunci)"
+                    : "Belum ada — checkout memakai gambar statis di atas"}
+                </strong>
+              </p>
+              {qrisMeta?.exists && !qrisMeta.has_payload ? (
+                <button
+                  type="button"
+                  className={styles.btnPrimary}
+                  disabled={qrisBusy}
+                  onClick={() => void handleQrisExtract()}
+                >
+                  Ambil Payload dari Gambar
+                </button>
+              ) : null}
+              <label htmlFor="qris-payload" className={styles.fieldLabel}>
+                <span>Payload QRIS manual (teks EMVCo)</span>
+              </label>
+              <textarea
+                id="qris-payload"
+                value={qrisPayloadInput}
+                onChange={(e) => setQrisPayloadInput(e.target.value)}
+                placeholder={
+                  qrisMeta?.has_payload
+                    ? "Payload sudah tersimpan. Tempel payload baru untuk mengganti…"
+                    : "Tempel teks payload QR merchant di sini bila ekstrak dari gambar gagal…"
+                }
+                className={styles.qrisTextarea}
+                disabled={qrisBusy || !qrisMeta?.exists}
+              />
+              <div className={styles.qrisActions}>
+                <button
+                  type="button"
+                  className={styles.btnPrimary}
+                  disabled={qrisBusy || !qrisMeta?.exists || !qrisPayloadInput.trim()}
+                  onClick={() => void handleQrisSavePayload()}
+                >
+                  Simpan Payload
+                </button>
+                {qrisMeta?.has_payload ? (
+                  <button
+                    type="button"
+                    className={styles.btnDangerOutline}
+                    disabled={qrisBusy}
+                    onClick={() => {
+                      setQrisPayloadInput("");
+                      void (async () => {
+                        setQrisBusy(true);
+                        try {
+                          const res = await fetch("/api/admin/qris-statis", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ action: "set-payload", payload: "" }),
+                          });
+                          const data = await res.json().catch(() => ({}));
+                          if (res.ok && data.qris) {
+                            setQrisMeta(data.qris as QrisStatisMeta);
+                            void toastSuccess("Payload dihapus", "Checkout kembali ke gambar statis.");
+                          } else {
+                            void toastError("Gagal menghapus payload", data.error || "Coba lagi.");
+                          }
+                        } catch {
+                          void toastError("Koneksi terputus", "Tidak dapat terhubung ke server. Coba lagi.");
+                        } finally {
+                          setQrisBusy(false);
+                        }
+                      })();
+                    }}
+                  >
+                    Hapus Payload
+                  </button>
+                ) : null}
+              </div>
+              <p className={styles.fieldHint}>
+                Payload hanya disimpan di database dan dipakai server untuk membuat QR per
+                pesanan — tidak pernah ditampilkan ke pelanggan.
+              </p>
+            </div>
+
+            <div className={styles.qrisActions}>
+              <input
+                ref={qrisFileRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp"
+                className={styles.qrisFileInput}
+                disabled={qrisBusy}
+                onChange={(e) => void handleQrisUpload(e.target.files?.[0])}
+                aria-label="Pilih gambar QRIS statis"
+              />
+              <button
+                type="button"
+                className={styles.btnPrimary}
+                disabled={qrisBusy}
+                onClick={() => qrisFileRef.current?.click()}
+              >
+                {qrisBusy ? "Memproses..." : qrisMeta?.exists ? "Ganti Gambar QRIS" : "Unggah QRIS Statis"}
+              </button>
+              {qrisMeta?.exists ? (
+                <button
+                  type="button"
+                  className={styles.btnDangerOutline}
+                  disabled={qrisBusy}
+                  onClick={() => void handleQrisDelete()}
+                >
+                  Hapus QRIS
+                </button>
+              ) : null}
             </div>
           </section>
 

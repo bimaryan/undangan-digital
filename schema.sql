@@ -242,6 +242,22 @@ CREATE TABLE IF NOT EXISTS site_settings (
   updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW()
 );
 
+-- 8. Gambar QRIS pembayaran PRIVATE (ditampilkan per pesanan di checkout).
+--    Singleton id = 1. Disimpan sebagai BYTEA dan hanya dibaca lewat route
+--    admin terautentikasi (/api/admin/qris-statis) — tidak pernah disajikan
+--    lewat /api/media/* yang publik. Lihat migrations/013_qris_statis_private.sql
+
+CREATE TABLE IF NOT EXISTS qris_statis (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  filename VARCHAR(255) NOT NULL,
+  content_type VARCHAR(100) NOT NULL,
+  size INTEGER NOT NULL CHECK (size > 0),
+  content BYTEA NOT NULL,
+  -- Payload EMVCo merchant (private, server-only) untuk QRIS dinamis per pesanan.
+  payload TEXT,
+  updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW()
+);
+
 -- Data Awal Contoh Undangan
 -- Token di bawah hanya contoh. Ganti lewat panel /admin setelah login.
 INSERT INTO undangan (

@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getThemeBasePrice } from "@/lib/finance";
-import { createOrder } from "@/lib/orders";
+import {
+  acquireWhatsappOrderLock,
+  countUnpaidPendingOrdersByWhatsapp,
+  createOrder,
+} from "@/lib/orders";
 import { rateLimit } from "@/lib/rate-limit";
 import { isSameOrigin } from "@/lib/session";
+import { normalizeWaNumber } from "@/lib/waBot";
 
 export async function POST(req: NextRequest) {
   try {
@@ -43,23 +48,56 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Nomor WhatsApp tidak valid." }, { status: 400 });
     }
 
-    const order = await createOrder({
-      tema_id: temaId || undefined,
-      nama_tema: namaTema || undefined,
-      kategori: kategori || undefined,
-      nama_pemesan: namaPemesan,
-      whatsapp,
-      judul_acara: judulAcara || undefined,
-      tanggal_acara: tanggalAcara || undefined,
-      catatan: catatan || undefined,
-      fitur,
-      layout_id: layoutId,
-    });
+    // Anti-spam transaksi per nomor WhatsApp (IP di atas mudah dirotasi).
+    // Seluruh pemeriksaan + pembuatan dijalankan di bawah advisory lock per
+    // nomor agar request paralel/klik ganda dari nomor yang sama terserialisasi
+    // dan tidak bisa sama-sama lolos (race condition check-then-insert).
+    const normalizedWa = normalizeWaNumber(whatsapp);
+    const releaseWaLock = await acquireWhatsappOrderLock(normalizedWa);
+    try {
+      // Maks 5 pembuatan pesanan per jam per nomor ternormalisasi …
+      if (!(await rateLimit(`public-order-wa:${normalizedWa}`, 5, 60 * 60 * 1000))) {
+        return NextResponse.json(
+          {
+            error:
+              "Terlalu banyak pesanan dari nomor WhatsApp ini. Mohon tunggu satu jam lalu coba lagi, atau hubungi admin.",
+          },
+          { status: 429 }
+        );
+      }
 
-    return NextResponse.json(
-      { ok: true, order, paymentAmount: getThemeBasePrice(order.tema_id) },
-      { status: 201 }
-    );
+      // … dan maks 3 pesanan pending yang belum dibayar dalam 24 jam terakhir.
+      const pendingUnpaid = await countUnpaidPendingOrdersByWhatsapp(whatsapp, 24).catch(() => 0);
+      if (pendingUnpaid >= 3) {
+        return NextResponse.json(
+          {
+            error:
+              "Nomor WhatsApp ini masih memiliki pesanan yang belum dibayar. Selesaikan pembayaran sebelumnya atau hubungi admin untuk bantuan.",
+          },
+          { status: 429 }
+        );
+      }
+
+      const order = await createOrder({
+        tema_id: temaId || undefined,
+        nama_tema: namaTema || undefined,
+        kategori: kategori || undefined,
+        nama_pemesan: namaPemesan,
+        whatsapp,
+        judul_acara: judulAcara || undefined,
+        tanggal_acara: tanggalAcara || undefined,
+        catatan: catatan || undefined,
+        fitur,
+        layout_id: layoutId,
+      });
+
+      return NextResponse.json(
+        { ok: true, order, paymentAmount: getThemeBasePrice(order.tema_id) },
+        { status: 201 }
+      );
+    } finally {
+      await releaseWaLock();
+    }
   } catch (error) {
     console.error("POST /api/orders error:", error);
     return NextResponse.json(
