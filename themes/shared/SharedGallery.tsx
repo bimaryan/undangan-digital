@@ -562,11 +562,17 @@ export function SharedGallery({
       <div style={{ marginTop: 28 }}>
         {headingEl}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-          {visibleItems.map((item, idx) => (
+          {visibleItems.map((item, idx) => {
+            const hasHeroSpan = visibleItems.length >= 5;
+            const remainingCount = hasHeroSpan ? visibleItems.length - 1 : visibleItems.length;
+            const isSpan2 =
+              (hasHeroSpan && idx === 0) ||
+              (idx === visibleItems.length - 1 && remainingCount % 2 === 1);
+            return (
             <div
               key={idx}
               style={{
-                gridColumn: idx === 0 && visibleItems.length >= 5 ? "span 2" : undefined,
+                gridColumn: isSpan2 ? "span 2" : undefined,
                 background: tokens.cardBg,
                 border: `1px solid ${tokens.cardBorder}`,
                 borderRadius: tokens.sharpCorners ? 4 : 14,
@@ -577,7 +583,7 @@ export function SharedGallery({
                 style={{
                   position: "relative",
                   width: "100%",
-                  height: idx === 0 && visibleItems.length >= 5 ? 148 : 98,
+                  height: isSpan2 ? 148 : 98,
                   background: tokens.photoBg,
                   display: "flex",
                   alignItems: "center",
@@ -624,7 +630,8 @@ export function SharedGallery({
                 {item.caption}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     );

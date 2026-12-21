@@ -20,7 +20,7 @@ import {
   getCategoryOrderPreset,
   getDefaultFeaturesForCategory,
   getRecommendedLayout,
-  REQUIRED_FEATURE_IDS,
+  getRequiredFeaturesForCategory,
   type FeatureId,
   type LayoutId,
 } from "@/lib/orderPresets";
@@ -430,9 +430,12 @@ export function SectionIdentitas({
         const currentLayout = (editing.layout_id ||
           getRecommendedLayout(activeCategory, currentFeatures)) as LayoutId;
         const recommendedLayout = getRecommendedLayout(activeCategory, currentFeatures);
+        const requiredFeatures = getRequiredFeaturesForCategory(activeCategory);
+        const requiredSet = new Set<FeatureId>(requiredFeatures);
         const configurableIds = [...preset.recommended, ...preset.optional];
 
         const toggleFeature = (fid: FeatureId) => {
+          if (requiredSet.has(fid)) return;
           const next = selectedSet.has(fid)
             ? currentFeatures.filter((id) => id !== fid)
             : [...currentFeatures, fid];
@@ -497,7 +500,7 @@ export function SectionIdentitas({
               <div className={styles.field}>
                 <span className={styles.fieldLabel}>Fitur Wajib (Selalu Aktif)</span>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
-                  {REQUIRED_FEATURE_IDS.map((fid) => (
+                  {requiredFeatures.map((fid) => (
                     <span
                       key={fid}
                       style={{

@@ -1,0 +1,2281 @@
+/* ==========================================================================
+   TWILIGHT SKYLINE & GOLD — Metropolitan Penthouse Rooftop Night Guide
+   Category: Reuni & Kantor (reuni)
+   Architecture:
+     - Section 1: Metropolitan Sky-Lounge Magazine Cover (Full-bleed Blue-Hour
+       Rooftop Terrace, Open-Sky Editorial Masthead at Top, Sleek Frosted
+       Midnight-Indigo Glass Terrace Card at Bottom + Split Skyline Vellum Sash)
+     - Section 2: Penthouse Night Guide (Twilight Citylight Masthead, Luminous
+       Rooftop Clock Bar, Rounded-Square Sky Badges, Midnight-Indigo Calendar,
+       Dusk-to-Citylight Hour Progression, Urban Chic Swatch Chips, Dark Sky-Lounge
+       Entertainment Panel, Metropolitan Host Cards)
+     - Section 3: Rooftop Guest List & RSVP
+   Palette:
+     - Midnight Twilight Indigo: #111E33 / #1B2B41 / #243855
+     - Amber Citylight Gold: #D1A254 / #ECC67A / #946E2F
+     - Warm Alabaster Ivory: #FAF6EE / #FFFDF9 / #F1EAE0
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.tsg-root {
+  --tsg-indigo: #1b2b41;
+  --tsg-indigo-deep: #0f1b2d;
+  --tsg-indigo-soft: #4c5d72;
+  --tsg-ivory: #faf6ee;
+  --tsg-cream: #fffdf9;
+  --tsg-gold: #d1a254;
+  --tsg-gold-light: #ecc67a;
+  --tsg-gold-deep: #946e2f;
+
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  color: var(--tsg-indigo);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #101b2d;
+  overflow-x: hidden;
+  isolation: isolate;
+}
+
+.tsg-root.is-preview {
+  min-height: 100%;
+  height: 100%;
+}
+
+/* ---------------- Cosmopolitan Gunmetal Slate & Indigo Silk Backdrop ---------------- */
+.tsg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("/images/twilight-skyline-bg-portrait.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+
+.tsg-root.is-preview .tsg-backdrop {
+  position: absolute;
+}
+
+@media (min-width: 768px) {
+  .tsg-backdrop {
+    background-image: url("/images/twilight-skyline-bg-wide.jpg");
+  }
+}
+
+.tsg-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(209, 162, 84, 0.06) 0%,
+    rgba(10, 18, 32, 0.44) 100%
+  );
+  pointer-events: none;
+}
+
+/* ---------------- Subtle Drifting Rooftop Fairy-Light Bokeh & Stars ---------------- */
+.tsg-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tsg-root.is-preview .tsg-particles {
+  position: absolute;
+}
+
+.tsg-particle {
+  position: absolute;
+  top: -34px;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: tsgDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes tsgDrift {
+  0% {
+    transform: translate3d(0, -34px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate3d(var(--tsg-sway, 18px), 52vh, 0)
+      rotate(calc(var(--tsg-rot, 14deg) * 2.4));
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(calc(var(--tsg-sway, 18px) * -0.5), 108vh, 0)
+      rotate(calc(var(--tsg-rot, 14deg) * 4.4));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   SECTION 1 — METROPOLITAN SKY-LOUNGE MAGAZINE COVER
+   Full-bleed blue-hour rooftop terrace + open-sky editorial masthead + frosted glass card
+   ========================================================================== */
+.tsg-cover-stage {
+  position: relative;
+  z-index: 5;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 14px 32px;
+  perspective: 1400px;
+}
+
+.tsg-root.is-preview .tsg-cover-stage {
+  min-height: 100%;
+  padding: 14px 10px 20px;
+}
+
+.tsg-magazine-frame {
+  position: relative;
+  width: min(452px, 100%);
+  min-height: min(700px, 85dvh);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #101b2d;
+  border: 1.5px solid rgba(228, 185, 106, 0.72);
+  box-shadow:
+    0 32px 64px rgba(6, 12, 24, 0.68),
+    inset 0 1px 0 rgba(255, 248, 228, 0.2);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 16px 16px;
+  will-change: transform, opacity;
+}
+
+.tsg-root.is-preview .tsg-magazine-frame {
+  min-height: 610px;
+}
+
+.tsg-magazine-frame.is-opening {
+  animation: tsgCoverOpen 0.72s cubic-bezier(0.22, 0.84, 0.26, 1) forwards;
+}
+
+@keyframes tsgCoverOpen {
+  0% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  58% {
+    transform: scale(1.03) translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.07) translateY(-14px);
+    opacity: 0;
+  }
+}
+
+.tsg-magazine-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 36%;
+  display: block;
+  animation: tsgSkylineBreathe 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes tsgSkylineBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+.tsg-sun-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tsg-sun-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 66%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 246, 224, 0) 0%,
+    rgba(236, 198, 122, 0.2) 48%,
+    rgba(255, 248, 232, 0.12) 60%,
+    rgba(255, 246, 224, 0) 100%
+  );
+  animation: tsgLightSweep 8.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes tsgLightSweep {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  48% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+}
+
+.tsg-magazine-top-scrim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40%;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 20, 36, 0.78) 0%,
+    rgba(15, 27, 45, 0.42) 64%,
+    rgba(15, 27, 45, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.tsg-magazine-bottom-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 54%;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 20, 36, 0) 0%,
+    rgba(11, 20, 36, 0.56) 54%,
+    rgba(11, 20, 36, 0.88) 100%
+  );
+  pointer-events: none;
+}
+
+.tsg-magazine-hairline {
+  position: absolute;
+  inset: 9px;
+  z-index: 3;
+  border-radius: 12px;
+  border: 0.9px solid rgba(228, 185, 106, 0.46);
+  pointer-events: none;
+}
+
+/* Upper Open-Sky Editorial Masthead */
+.tsg-sky-masthead {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 2px 4px 0;
+}
+
+.tsg-sky-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tsg-sky-pill {
+  background: rgba(15, 27, 45, 0.78);
+  border: 1px solid rgba(228, 185, 106, 0.62);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--tsg-gold-light);
+  text-transform: uppercase;
+}
+
+.tsg-sky-year {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: rgba(250, 246, 238, 0.86);
+}
+
+.tsg-sky-title-wrap {
+  text-align: left;
+  padding-right: 16px;
+}
+
+.tsg-sky-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-light);
+}
+
+.tsg-sky-rule {
+  width: 22px;
+  height: 1.2px;
+  background: var(--tsg-gold);
+}
+
+.tsg-sky-title {
+  margin: 6px 0 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.42rem, 5vw, 1.88rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  color: var(--tsg-ivory);
+  text-transform: uppercase;
+  text-shadow: 0 3px 16px rgba(6, 12, 24, 0.72);
+}
+
+.tsg-sky-cohort {
+  margin-top: 5px;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(250, 246, 238, 0.84);
+}
+
+/* Lower Frosted Midnight-Indigo Glass Penthouse Card */
+.tsg-glass-card {
+  position: relative;
+  z-index: 5;
+  margin-top: 132px;
+  width: 100%;
+  border-radius: 14px;
+  background: linear-gradient(
+    155deg,
+    rgba(19, 34, 56, 0.92) 0%,
+    rgba(12, 22, 38, 0.96) 100%
+  );
+  border: 1.25px solid rgba(228, 185, 106, 0.68);
+  box-shadow: 0 18px 36px rgba(5, 10, 20, 0.56);
+  padding: 15px 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.tsg-root.is-preview .tsg-glass-card {
+  margin-top: 96px;
+}
+
+.tsg-glass-top {
+  padding: 0 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.tsg-glass-guest {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(250, 246, 238, 0.07);
+  border: 1px solid rgba(228, 185, 106, 0.32);
+}
+
+.tsg-guest-kicker {
+  display: block;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-light);
+}
+
+.tsg-guest-name {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.34rem;
+  font-weight: 700;
+  color: var(--tsg-ivory);
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+.tsg-glass-meta {
+  margin-top: 3px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(250, 246, 238, 0.88);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tsg-glass-dot {
+  font-size: 0.54rem;
+  color: var(--tsg-gold-light);
+}
+
+.tsg-glass-dress {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--tsg-gold-light);
+}
+
+/* Split Frosted Vellum City-Skyline Sash + Warm Brass Skyscraper Wax Seal */
+.tsg-card-sash-wrap {
+  position: relative;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.tsg-vellum-half {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  width: 50%;
+  background: linear-gradient(
+    90deg,
+    rgba(250, 246, 238, 0.54) 0%,
+    rgba(250, 246, 238, 0.92) 34%,
+    rgba(244, 238, 226, 0.95) 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.95);
+  border-bottom: 1px solid rgba(209, 162, 84, 0.74);
+  overflow: hidden;
+  will-change: transform, opacity;
+  transition: transform 0.62s cubic-bezier(0.22, 0.86, 0.24, 1), opacity 0.48s ease;
+}
+
+.tsg-vellum-half.is-left {
+  left: 0;
+}
+
+.tsg-vellum-half.is-right {
+  right: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(244, 238, 226, 0.95) 0%,
+    rgba(250, 246, 238, 0.92) 66%,
+    rgba(250, 246, 238, 0.54) 100%
+  );
+}
+
+.tsg-magazine-frame.is-opening .tsg-vellum-half.is-left {
+  transform: translate3d(-115%, 0, 0);
+  opacity: 0;
+}
+
+.tsg-magazine-frame.is-opening .tsg-vellum-half.is-right {
+  transform: translate3d(115%, 0, 0);
+  opacity: 0;
+}
+
+.tsg-card-vellum-svg {
+  width: 210%;
+  height: 100%;
+  display: block;
+}
+
+.tsg-vellum-half.is-right .tsg-card-vellum-svg {
+  margin-left: -105%;
+}
+
+.tsg-arch-seal-btn {
+  position: relative;
+  z-index: 12;
+  pointer-events: auto;
+  width: 72px;
+  height: 72px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  will-change: transform, opacity;
+  animation: tsgSealBreathe 4.2s ease-in-out infinite;
+  transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+@keyframes tsgSealBreathe {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.045) rotate(3deg);
+  }
+}
+
+.tsg-arch-seal-btn::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(236, 198, 122, 0.84);
+  animation: tsgSealOrbit 20s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes tsgSealOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tsg-arch-seal-btn:hover {
+  animation-play-state: paused;
+  transform: scale(1.1) rotate(10deg);
+}
+
+.tsg-arch-seal-btn:active {
+  transform: scale(0.95);
+}
+
+.tsg-arch-seal-btn.is-unsealing {
+  animation: tsgSealUnlock 0.54s cubic-bezier(0.22, 0.88, 0.3, 1.15) forwards;
+}
+
+@keyframes tsgSealUnlock {
+  0% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  42% {
+    transform: scale(1.24) rotate(28deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.68) rotate(-54deg);
+    opacity: 0;
+  }
+}
+
+.tsg-arch-seal-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(5, 10, 22, 0.62));
+}
+
+.tsg-glass-bottom {
+  padding: 2px 16px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.tsg-open-btn {
+  width: 100%;
+  border: 1.5px solid var(--tsg-gold-light);
+  border-radius: 10px;
+  padding: 13px 22px;
+  background: linear-gradient(135deg, #ecc67a 0%, #c89849 58%, #a67a32 100%);
+  color: #0f1b2d;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 10px 24px rgba(5, 10, 22, 0.48);
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+.tsg-open-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.tsg-open-btn:active {
+  transform: scale(0.98);
+}
+
+.tsg-open-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.66rem;
+  line-height: 1.45;
+  color: rgba(250, 246, 238, 0.74);
+}
+
+/* ==========================================================================
+   HD 3D HINGED PERSPECTIVE PENTHOUSE ROOFTOP DOORS OVERLAY
+   Photorealistic beveled glass & brushed-brass French doors swinging in 3D
+   ========================================================================== */
+.tsg-door-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.34s ease-out;
+}
+
+.tsg-door-stage.is-fading {
+  opacity: 0;
+}
+
+/* Warm Twilight Amber & Citylight Bloom Spilling Through Parting Doors */
+.tsg-door-light-spill {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 50% 72% at 50% 48%,
+    rgba(255, 236, 192, 0.86) 0%,
+    rgba(232, 185, 106, 0.44) 44%,
+    rgba(16, 27, 45, 0) 80%
+  );
+  opacity: 0;
+  transform: scaleX(0.08);
+  will-change: transform, opacity;
+}
+
+.tsg-door-stage.is-opening .tsg-door-light-spill,
+.tsg-door-stage.is-fading .tsg-door-light-spill {
+  animation: tsgLightBloom 1.48s cubic-bezier(0.22, 0.84, 0.28, 1) forwards;
+}
+
+@keyframes tsgLightBloom {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.05) scaleY(0.9);
+  }
+  26% {
+    opacity: 0.94;
+    transform: scaleX(0.86) scaleY(1.04);
+  }
+  68% {
+    opacity: 0.54;
+    transform: scaleX(1.38) scaleY(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1.65) scaleY(1.1);
+  }
+}
+
+/* Luminous Amber Hairline Seam Glow Before & As Penthouse Doors Unlatch */
+.tsg-door-seam-glow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 6px;
+  transform: translateX(-50%);
+  z-index: 4;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 236, 192, 0.14) 0%,
+    rgba(255, 226, 162, 0.95) 48%,
+    rgba(255, 236, 192, 0.14) 100%
+  );
+  box-shadow: 0 0 28px 8px rgba(232, 185, 106, 0.68);
+  opacity: 0;
+}
+
+.tsg-door-stage.is-closing .tsg-door-seam-glow {
+  animation: tsgSeamFlash 0.44s ease-out forwards;
+}
+
+@keyframes tsgSeamFlash {
+  0% {
+    opacity: 0;
+  }
+  55% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.72;
+  }
+}
+
+.tsg-door-stage.is-opening .tsg-door-seam-glow,
+.tsg-door-stage.is-fading .tsg-door-seam-glow {
+  opacity: 0;
+  transition: opacity 0.26s ease-out;
+}
+
+/* True 3D Perspective Door Portal */
+.tsg-door-portal {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  perspective: 1700px;
+  perspective-origin: 50% 48%;
+  transform-style: preserve-3d;
+}
+
+.tsg-door-stage.is-closing .tsg-door-portal {
+  animation: tsgDoorApproach 0.44s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+@keyframes tsgDoorApproach {
+  0% {
+    opacity: 0;
+    transform: scale(0.93);
+  }
+  58% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.tsg-door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.1%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.tsg-door-leaf.is-left {
+  left: 0;
+  transform-origin: left center;
+}
+
+.tsg-door-leaf.is-right {
+  right: 0;
+  transform-origin: right center;
+}
+
+.tsg-door-stage.is-opening .tsg-door-leaf.is-left,
+.tsg-door-stage.is-fading .tsg-door-leaf.is-left {
+  animation: tsgSwingLeft 1.28s cubic-bezier(0.32, 0.04, 0.16, 1) forwards;
+}
+
+.tsg-door-stage.is-opening .tsg-door-leaf.is-right,
+.tsg-door-stage.is-fading .tsg-door-leaf.is-right {
+  animation: tsgSwingRight 1.28s cubic-bezier(0.32, 0.04, 0.16, 1) forwards;
+}
+
+@keyframes tsgSwingLeft {
+  0% {
+    transform: rotateY(0deg);
+  }
+  14% {
+    transform: rotateY(-5deg);
+  }
+  100% {
+    transform: rotateY(-108deg);
+  }
+}
+
+@keyframes tsgSwingRight {
+  0% {
+    transform: rotateY(0deg);
+  }
+  14% {
+    transform: rotateY(5deg);
+  }
+  100% {
+    transform: rotateY(108deg);
+  }
+}
+
+.tsg-door-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0f1b2d;
+  box-shadow: 0 0 42px rgba(5, 10, 22, 0.72);
+}
+
+/* Exact 50% / 50% Seamless HD Photo Split Across Left & Right French Door Leaves */
+.tsg-door-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  user-select: none;
+}
+
+.tsg-door-img.is-left {
+  transform: translateX(0);
+}
+
+.tsg-door-img.is-right {
+  transform: translateX(-50%);
+}
+
+/* Dynamic 3D Glass Reflection & Shadow Shift As Doors Pivot */
+.tsg-door-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.tsg-door-leaf.is-left .tsg-door-shade {
+  background: linear-gradient(
+    90deg,
+    rgba(10, 18, 34, 0.16) 0%,
+    rgba(10, 18, 34, 0.42) 68%,
+    rgba(255, 222, 152, 0.24) 100%
+  );
+}
+
+.tsg-door-leaf.is-right .tsg-door-shade {
+  background: linear-gradient(
+    270deg,
+    rgba(10, 18, 34, 0.16) 0%,
+    rgba(10, 18, 34, 0.42) 68%,
+    rgba(255, 222, 152, 0.24) 100%
+  );
+}
+
+.tsg-door-stage.is-opening .tsg-door-shade,
+.tsg-door-stage.is-fading .tsg-door-shade {
+  opacity: 1;
+}
+
+/* Brushed-Brass Physical Door Edge Rim Along Center Meeting Seam */
+.tsg-door-brass-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  background: linear-gradient(180deg, #8b662b 0%, #ecc67a 36%, #b88a3e 68%, #7b5822 100%);
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.45);
+}
+
+.tsg-door-brass-edge.is-left {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+}
+
+.tsg-door-brass-edge.is-right {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+}
+
+/* Floating Warm Rooftop Fairy-Light Bokeh Sparks */
+.tsg-door-sparks {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.tsg-door-spark {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fff8e3 0%, #ecc67a 46%, rgba(236, 198, 122, 0) 100%);
+  box-shadow: 0 0 10px 2px rgba(236, 198, 122, 0.65);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.tsg-door-stage.is-opening .tsg-door-spark,
+.tsg-door-stage.is-fading .tsg-door-spark {
+  animation: tsgSparkDrift 1.35s ease-out forwards;
+}
+
+@keyframes tsgSparkDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.4);
+  }
+  28% {
+    opacity: 0.95;
+    transform: translate3d(calc(var(--tsg-dx) * 0.35), calc(var(--tsg-dy) * 0.35), 0)
+      scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tsg-dx), var(--tsg-dy), 0) scale(0.55);
+  }
+}
+
+/* ==========================================================================
+   60FPS WARM AMBER TWILIGHT VEIL (Section 2 <-> Section 3 Turn)
+   ========================================================================== */
+.tsg-twilight-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    110deg,
+    rgba(250, 246, 238, 0) 0%,
+    rgba(209, 162, 84, 0.36) 38%,
+    rgba(27, 43, 65, 0.48) 58%,
+    rgba(16, 27, 45, 0) 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.tsg-twilight-veil.is-sweeping {
+  animation: tsgVeilSweep 0.64s cubic-bezier(0.22, 0.82, 0.28, 1) forwards;
+}
+
+@keyframes tsgVeilSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   OPENED CONTENT SHELL — METROPOLITAN PENTHOUSE NIGHT GUIDE (SECTION 2 & 3)
+   ========================================================================== */
+.tsg-content-shell {
+  position: relative;
+  z-index: 6;
+  width: min(670px, 100%);
+  margin: 0 auto;
+  padding: 22px 14px 104px;
+  perspective: 1400px;
+}
+
+.tsg-root.is-preview .tsg-content-shell {
+  padding: 14px 10px 88px;
+}
+
+.tsg-sheet {
+  position: relative;
+  background: linear-gradient(180deg, #faf6ee 0%, #f1ebe0 100%);
+  border-radius: 14px;
+  border: 1.5px solid rgba(209, 162, 84, 0.72);
+  box-shadow: 0 28px 62px rgba(6, 12, 24, 0.56);
+  overflow: hidden;
+  transform-origin: center top;
+  will-change: transform, opacity;
+  animation: tsgSheetEnter 0.62s cubic-bezier(0.22, 0.85, 0.25, 1) both;
+}
+
+@keyframes tsgSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) rotateX(-7deg) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+.tsg-sheet.is-turning-out-next {
+  animation: tsgTurnOutNext 0.28s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+}
+
+.tsg-sheet.is-turning-out-prev {
+  animation: tsgTurnOutPrev 0.28s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+}
+
+@keyframes tsgTurnOutNext {
+  to {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) rotateY(-10deg) scale(0.97);
+  }
+}
+
+@keyframes tsgTurnOutPrev {
+  to {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0) rotateY(10deg) scale(0.97);
+  }
+}
+
+/* ---------------- Section 2 Twilight Indigo & Citylight Masthead ---------------- */
+.tsg-masthead {
+  position: relative;
+  background: var(--tsg-indigo-deep);
+  color: var(--tsg-ivory);
+  padding: 20px 22px 28px;
+  text-align: center;
+  overflow: hidden;
+  border-bottom: 2px solid var(--tsg-gold);
+}
+
+.tsg-masthead-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.tsg-masthead-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  opacity: 0.34;
+}
+
+.tsg-masthead-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(13, 24, 42, 0.72) 0%,
+    rgba(15, 27, 45, 0.84) 56%,
+    rgba(15, 27, 45, 0.96) 100%
+  );
+}
+
+.tsg-masthead-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.tsg-masthead-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--tsg-gold-light);
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(228, 185, 106, 0.3);
+  margin-bottom: 10px;
+}
+
+.tsg-masthead-crest {
+  width: min(250px, 84%);
+  height: auto;
+  margin: 0 auto 4px;
+  display: block;
+}
+
+.tsg-hero-seal {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(4, 10, 22, 0.58));
+}
+
+.tsg-masthead-kicker {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-light);
+}
+
+.tsg-hero-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.36rem, 4.6vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--tsg-ivory);
+  line-height: 1.22;
+  margin: 6px 0 0;
+}
+
+.tsg-hero-sub {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-light);
+  margin-top: 6px;
+}
+
+.tsg-hero-story {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.06rem;
+  font-weight: 500;
+  line-height: 1.62;
+  color: rgba(250, 246, 238, 0.88);
+  max-width: 48ch;
+  margin: 14px auto 0;
+}
+
+/* ---------------- Metropolitan Skyline Countdown Bar ---------------- */
+.tsg-skyline-clock {
+  background: linear-gradient(180deg, #17273f 0%, #111e33 100%);
+  color: var(--tsg-ivory);
+  padding: 16px 20px 18px;
+  border-bottom: 1.5px solid rgba(209, 162, 84, 0.52);
+}
+
+.tsg-clock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.tsg-clock-label {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--tsg-gold-light);
+}
+
+.tsg-clock-date {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: rgba(250, 246, 238, 0.74);
+}
+
+.tsg-countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tsg-countdown-box {
+  background: rgba(11, 20, 34, 0.78);
+  border: 1px solid rgba(228, 185, 106, 0.48);
+  border-radius: 10px;
+  padding: 10px 4px;
+  text-align: center;
+}
+
+.tsg-countdown-num {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.34rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tsg-gold-light);
+  line-height: 1.05;
+}
+
+.tsg-countdown-lbl {
+  display: block;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(250, 246, 238, 0.76);
+  margin-top: 3px;
+}
+
+/* ---------------- Sheet Inner Body & Section Blocks ---------------- */
+.tsg-sheet-body {
+  padding: 22px 20px 28px;
+}
+
+.tsg-section-head {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.tsg-kicker {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-deep);
+  margin-bottom: 4px;
+}
+
+.tsg-kicker.is-dark {
+  color: var(--tsg-gold-light);
+}
+
+.tsg-section-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.14rem, 3.8vw, 1.44rem);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: var(--tsg-indigo);
+  line-height: 1.24;
+  margin: 0;
+}
+
+.tsg-section-title.is-dark {
+  color: var(--tsg-ivory);
+}
+
+.tsg-deco-divider {
+  display: block;
+  width: 164px;
+  height: 18px;
+  margin: 7px auto 0;
+}
+
+.tsg-block {
+  position: relative;
+  z-index: 2;
+  margin-top: 20px;
+  padding: 22px 18px;
+  border-radius: 12px;
+  background: rgba(255, 253, 249, 0.96);
+  border: 1px solid rgba(209, 162, 84, 0.48);
+  box-shadow: 0 8px 22px rgba(15, 27, 45, 0.07);
+}
+
+.tsg-block:first-child {
+  margin-top: 0;
+}
+
+/* ---------------- Waktu & Lokasi: Skyline Badges & Midnight Calendar ---------------- */
+.tsg-event-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 540px) {
+  .tsg-event-grid {
+    grid-template-columns: 1.12fr 0.88fr;
+    align-items: center;
+  }
+}
+
+.tsg-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tsg-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.tsg-sky-badge {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: linear-gradient(155deg, #253b5a 0%, #122036 100%);
+  border: 1px solid rgba(228, 185, 106, 0.65);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(15, 27, 45, 0.25);
+}
+
+.tsg-sky-icon {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.tsg-info-label {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-deep);
+}
+
+.tsg-info-val {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--tsg-indigo);
+  line-height: 1.38;
+}
+
+.tsg-info-sub {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--tsg-indigo-soft);
+  margin-top: 2px;
+}
+
+/* Twilight Indigo Rooftop Calendar */
+.tsg-cal-card {
+  border-radius: 10px;
+  background: linear-gradient(165deg, #1d304b 0%, #101c30 100%);
+  border: 1px solid rgba(228, 185, 106, 0.56);
+  padding: 12px 11px;
+  color: var(--tsg-ivory);
+}
+
+.tsg-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(228, 185, 106, 0.3);
+}
+
+.tsg-cal-month {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--tsg-ivory);
+}
+
+.tsg-cal-daytag {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--tsg-gold-light);
+}
+
+.tsg-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.tsg-cal-dow {
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: var(--tsg-gold-light);
+  padding-bottom: 3px;
+}
+
+.tsg-cal-day {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: rgba(250, 246, 238, 0.8);
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+
+.tsg-cal-day.is-today {
+  background: linear-gradient(135deg, #ecc67a 0%, #be8e40 100%);
+  color: #0f1b2d;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(236, 198, 122, 0.42);
+}
+
+.tsg-action-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.tsg-btn-primary {
+  flex: 1 1 160px;
+  border: 1.25px solid var(--tsg-gold);
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #243957 0%, #132136 100%);
+  color: var(--tsg-ivory);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.tsg-btn-primary:hover {
+  transform: translateY(-1px);
+}
+
+.tsg-btn-secondary {
+  flex: 1 1 160px;
+  border: 1.25px solid rgba(148, 110, 47, 0.52);
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: rgba(209, 162, 84, 0.12);
+  color: var(--tsg-indigo);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.tsg-btn-secondary:hover {
+  background: rgba(209, 162, 84, 0.22);
+  transform: translateY(-1px);
+}
+
+/* ---------------- Rundown: Dusk-to-Citylight Hour Progression ---------------- */
+.tsg-hours-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tsg-hours-list::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  bottom: 20px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--tsg-gold), rgba(27, 43, 65, 0.35), var(--tsg-gold));
+}
+
+.tsg-hour-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.tsg-hour-emblem {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: linear-gradient(155deg, #253b5a 0%, #122036 100%);
+  border: 1.25px solid var(--tsg-gold);
+  display: grid;
+  place-items: center;
+}
+
+.tsg-hour-svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.tsg-hour-card {
+  flex: 1 1 auto;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #fffdf9 0%, #f3ece2 100%);
+  border: 1px solid rgba(209, 162, 84, 0.42);
+  border-left: 3px solid var(--tsg-indigo);
+}
+
+.tsg-hour-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.tsg-hour-badge {
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--tsg-gold-light);
+  background: var(--tsg-indigo);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.tsg-hour-time {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--tsg-gold-deep);
+}
+
+.tsg-hour-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--tsg-indigo);
+  line-height: 1.24;
+}
+
+.tsg-hour-desc {
+  font-size: 0.8rem;
+  color: var(--tsg-indigo-soft);
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+
+/* ---------------- Dresscode: Urban Chic Swatch Chips ---------------- */
+.tsg-urban-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin: 6px 0 12px;
+}
+
+.tsg-urban-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px 6px 7px;
+  border-radius: 999px;
+  background: #132136;
+  border: 1px solid rgba(228, 185, 106, 0.55);
+  box-shadow: 0 4px 10px rgba(15, 27, 45, 0.14);
+}
+
+.tsg-urban-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 253, 249, 0.85);
+}
+
+.tsg-urban-name {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tsg-ivory);
+}
+
+.tsg-dress-note {
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--tsg-indigo-soft);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ---------------- 16:10 Landscape Nostalgia Gallery (Preserved for TwilightSkylineGallery.tsx) ---------------- */
+.tsg-banner-card {
+  margin: 0;
+  background: #fffdf9;
+  border: 1px solid rgba(209, 162, 84, 0.5);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.tsg-banner-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #eee7dc;
+  overflow: hidden;
+}
+
+.tsg-banner-media.is-clickable,
+.tsg-nostalgia-card.is-clickable {
+  cursor: pointer;
+}
+
+.tsg-banner-media img,
+.tsg-nostalgia-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.tsg-nostalgia-card.is-clickable:hover img,
+.tsg-banner-media.is-clickable:hover img {
+  transform: scale(1.03);
+}
+
+.tsg-banner-caption {
+  padding: 10px 14px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--tsg-indigo);
+  border-top: 1px solid rgba(209, 162, 84, 0.3);
+}
+
+.tsg-nostalgia-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.tsg-nostalgia-card {
+  margin: 0;
+  background: #fffdf9;
+  border: 1px solid rgba(209, 162, 84, 0.45);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 5px 14px rgba(15, 27, 45, 0.08);
+}
+
+.tsg-nostalgia-card.is-span2 {
+  grid-column: span 2;
+}
+
+.tsg-nostalgia-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #eee7dc;
+  overflow: hidden;
+}
+
+.tsg-nostalgia-caption {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-top: 1px solid rgba(209, 162, 84, 0.26);
+  background: #faf6ee;
+}
+
+.tsg-nostalgia-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--tsg-gold-light);
+  background: var(--tsg-indigo);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.tsg-nostalgia-text {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--tsg-indigo);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tsg-photo-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px;
+  text-align: center;
+  color: var(--tsg-indigo-soft);
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: repeating-linear-gradient(
+    -45deg,
+    #faf6ee,
+    #faf6ee 10px,
+    #efe8dc 10px,
+    #efe8dc 20px
+  );
+}
+
+.tsg-photo-empty-badge {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-deep);
+  background: rgba(255, 253, 249, 0.94);
+  border: 1px solid rgba(209, 162, 84, 0.52);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* Lightbox */
+.tsg-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(10, 18, 32, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.tsg-lightbox-content {
+  max-width: min(88vw, 760px);
+  max-height: 82vh;
+  text-align: center;
+}
+
+.tsg-lightbox-content img {
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: 8px;
+  border: 2px solid var(--tsg-gold);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.6);
+}
+
+.tsg-lightbox-caption {
+  color: #faf6ee;
+  margin-top: 10px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1rem;
+}
+
+.tsg-lightbox-close,
+.tsg-lightbox-nav {
+  position: fixed;
+  border: 1px solid rgba(236, 198, 122, 0.58);
+  background: rgba(15, 27, 45, 0.92);
+  color: #faf6ee;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.tsg-lightbox-close {
+  top: 18px;
+  right: 18px;
+}
+
+.tsg-lightbox-nav.is-prev {
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.tsg-lightbox-nav.is-next {
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* ---------------- Info Hiburan: Midnight Sky-Lounge Entertainment Panel ---------------- */
+.tsg-lounge-panel {
+  position: relative;
+  margin-top: 20px;
+  padding: 22px 18px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #1b2d47 0%, #0f1b2d 100%);
+  border: 1.25px solid rgba(228, 185, 106, 0.66);
+  box-shadow: 0 14px 30px rgba(8, 15, 28, 0.34);
+}
+
+.tsg-lounge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 460px) {
+  .tsg-lounge-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tsg-lounge-plaque {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(250, 246, 238, 0.07);
+  border: 1px solid rgba(228, 185, 106, 0.34);
+}
+
+.tsg-lounge-bullet {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.tsg-lounge-text {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--tsg-ivory);
+  line-height: 1.32;
+}
+
+/* ---------------- Susunan Kepanitiaan: Metropolitan Host Cards ---------------- */
+.tsg-committee-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 440px) {
+  .tsg-committee-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tsg-committee-card {
+  padding: 12px 13px;
+  border-radius: 9px;
+  background: linear-gradient(165deg, #fffdf9 0%, #f3ece2 100%);
+  border: 1px solid rgba(209, 162, 84, 0.45);
+  border-top: 2.5px solid var(--tsg-indigo);
+  text-align: left;
+}
+
+.tsg-committee-role {
+  display: inline-block;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tsg-gold-deep);
+}
+
+.tsg-committee-name {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--tsg-indigo);
+  margin-top: 2px;
+  line-height: 1.25;
+}
+
+/* ==========================================================================
+   SECTION 3 — METROPOLITAN ROOFTOP GUEST LIST & RSVP
+   ========================================================================== */
+.tsg-rsvp-header {
+  background: linear-gradient(165deg, #1b2d47 0%, #0f1b2d 100%);
+  color: var(--tsg-ivory);
+  padding: 20px 22px 24px;
+  text-align: center;
+  border-bottom: 2px solid var(--tsg-gold);
+}
+
+.tsg-rsvp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--tsg-gold-light);
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(228, 185, 106, 0.3);
+  margin-bottom: 10px;
+}
+
+.tsg-rsvp-crest {
+  width: min(250px, 86%);
+  height: auto;
+  margin: 0 auto 4px;
+  display: block;
+}
+
+.tsg-rsvp-seal {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+  display: block;
+  filter: drop-shadow(0 5px 10px rgba(4, 10, 22, 0.58));
+}
+
+.tsg-rsvp-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.12rem, 3.8vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--tsg-ivory);
+  margin: 0;
+}
+
+.tsg-rsvp-sub {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--tsg-gold-light);
+  margin: 4px 0 0;
+}
+
+.tsg-turut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--tsg-indigo);
+}
+
+.tsg-account-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.tsg-account-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: linear-gradient(160deg, #fffdf9 0%, #f3ece2 100%);
+  border: 1px solid rgba(209, 162, 84, 0.48);
+  border-left: 3px solid var(--tsg-indigo);
+}
+
+.tsg-account-bank {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--tsg-gold-deep);
+}
+
+.tsg-account-no {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--tsg-indigo);
+  letter-spacing: 0.05em;
+}
+
+.tsg-account-name {
+  font-size: 0.74rem;
+  color: var(--tsg-indigo-soft);
+}
+
+.tsg-copy-btn {
+  border: 1px solid var(--tsg-gold);
+  border-radius: 8px;
+  background: rgba(209, 162, 84, 0.14);
+  color: var(--tsg-indigo);
+  padding: 7px 14px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tsg-copy-btn.is-copied {
+  background: var(--tsg-indigo);
+  border-color: var(--tsg-indigo);
+  color: var(--tsg-gold-light);
+}
+
+.tsg-rsvp-section {
+  position: relative;
+  z-index: 2;
+}
+
+.tsg-form {
+  padding: 20px 18px;
+  border-radius: 12px;
+  background: rgba(255, 253, 249, 0.96);
+  border: 1px solid rgba(209, 162, 84, 0.52);
+  box-shadow: 0 8px 20px rgba(15, 27, 45, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.tsg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+}
+
+.tsg-field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tsg-indigo);
+}
+
+.tsg-input,
+.tsg-textarea {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid rgba(209, 162, 84, 0.52);
+  background: #fffdf9;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--tsg-indigo);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tsg-input:focus,
+.tsg-textarea:focus {
+  border-color: var(--tsg-indigo);
+  box-shadow: 0 0 0 3px rgba(27, 43, 65, 0.12);
+}
+
+.tsg-textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+
+.tsg-attend-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tsg-attend-btn {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(209, 162, 84, 0.52);
+  background: #fffdf9;
+  color: var(--tsg-indigo-soft);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tsg-attend-btn.is-active {
+  background: linear-gradient(135deg, #243957 0%, #122036 100%);
+  border-color: var(--tsg-indigo);
+  color: var(--tsg-gold-light);
+}
+
+.tsg-submit-btn {
+  margin-top: 4px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  border: 1.25px solid var(--tsg-gold-light);
+  background: linear-gradient(135deg, #243957 0%, #122036 100%);
+  color: var(--tsg-gold-light);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(15, 27, 45, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tsg-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(15, 27, 45, 0.4);
+}
+
+.tsg-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.tsg-rsvp-done {
+  text-align: center;
+  padding: 20px 16px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #1b2d47 0%, #0f1b2d 100%);
+  border: 1px solid var(--tsg-gold);
+  color: var(--tsg-ivory);
+}
+
+.tsg-rsvp-stamp {
+  display: inline-block;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--tsg-gold-light);
+  border: 1px solid rgba(236, 198, 122, 0.56);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-bottom: 8px;
+}
+
+.tsg-rsvp-done h4 {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.05rem;
+  margin: 0 0 6px;
+  color: var(--tsg-ivory);
+}
+
+.tsg-rsvp-done p {
+  font-size: 0.84rem;
+  color: rgba(250, 246, 238, 0.84);
+  margin: 0;
+  line-height: 1.55;
+}
+
+.tsg-nav-row {
+  position: relative;
+  z-index: 2;
+  margin-top: 22px;
+  display: flex;
+  justify-content: center;
+}
+
+.tsg-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 10px;
+  border: 1.25px solid var(--tsg-gold);
+  background: linear-gradient(135deg, #243957 0%, #122036 100%);
+  color: var(--tsg-gold-light);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(15, 27, 45, 0.28);
+  transition: transform 0.2s ease;
+}
+
+.tsg-nav-btn:hover {
+  transform: translateY(-1px);
+}
+
+.tsg-nav-btn.is-secondary {
+  background: rgba(255, 253, 249, 0.94);
+  border-color: rgba(209, 162, 84, 0.62);
+  color: var(--tsg-indigo);
+  box-shadow: 0 4px 12px rgba(15, 27, 45, 0.08);
+}
+
+.tsg-closing {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  text-align: center;
+  padding-top: 18px;
+  border-top: 1px solid rgba(209, 162, 84, 0.38);
+}
+
+.tsg-closing-text {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--tsg-indigo-soft);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.tsg-closing-host {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--tsg-indigo);
+  margin-top: 8px;
+}
+
+/* ---------------- Sticky Bottom Navigation — Twilight Indigo & Gold Bar (NO Back-to-Cover!) ---------------- */
+.tsg-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(15, 27, 45, 0.96);
+  border: 1.25px solid rgba(228, 185, 106, 0.68);
+  box-shadow: 0 14px 32px rgba(5, 10, 22, 0.56);
+}
+
+.tsg-root.is-preview .tsg-bottom-nav {
+  position: sticky;
+  bottom: 12px;
+  left: auto;
+  transform: none;
+  margin: 14px auto 0;
+  display: flex;
+  width: fit-content;
+}
+
+.tsg-nav-tab {
+  border: none;
+  border-radius: 999px;
+  padding: 9px 18px;
+  background: transparent;
+  color: rgba(250, 246, 238, 0.72);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease;
+}
+
+.tsg-nav-tab.is-active {
+  background: linear-gradient(135deg, #ecc67a 0%, #be8e40 100%);
+  color: #0f1b2d;
+  font-weight: 700;
+}

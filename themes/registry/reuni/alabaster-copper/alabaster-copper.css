@@ -1,0 +1,1651 @@
+/* ==========================================================================
+   ALABASTER & COPPER — Contemporary Curatorial Art Gallery Soirée Theme
+   Palette:
+     - Warm Alabaster & Stone Grey: #F6F3EE, #FAF8F4, #A29E99
+     - Rust Terracotta & Warm Ochre: #B45E3B, #8E4326, #C99A5B
+     - Brushed Copper: #B86E48, #D69772, #8E4E2E
+     - Matte Carbon & Natural Dried Palm: #262523, #57534E, #CBB087
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.aac-root {
+  --aac-alabaster: #f6f3ee;
+  --aac-card: #faf8f4;
+  --aac-stone: #9e9a95;
+  --aac-stone-deep: #6e6a65;
+  --aac-copper: #b86e48;
+  --aac-copper-deep: #8f4b2b;
+  --aac-copper-light: #dda07b;
+  --aac-rust: #a85432;
+  --aac-ochre: #c99a5b;
+  --aac-carbon: #262523;
+  --aac-carbon-soft: #595550;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--aac-carbon);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #b5b3af;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.aac-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED GALLERY STONE GREY TILES & WARM ALABASTER LINEN BACKDROP
+   ========================================================================== */
+.aac-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #b5b3af;
+  background-image: url("/images/alabaster-copper-bg-wide.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.aac-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(255, 252, 246, 0.04) 0%,
+    rgba(38, 34, 30, 0.14) 100%
+  );
+}
+
+.aac-root.is-preview .aac-backdrop {
+  position: absolute;
+}
+
+@media (max-width: 768px), (orientation: portrait) {
+  .aac-backdrop {
+    background-image: url("/images/alabaster-copper-bg-portrait.jpg");
+    background-position: center top;
+  }
+}
+
+/* ==========================================================================
+   AMBIENT DRIFTING BRUSHED-COPPER GLINTS, PORTAL ARCS & DRIED PALM SPECKS
+   ========================================================================== */
+.aac-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.aac-root.is-preview .aac-particles {
+  position: absolute;
+}
+
+.aac-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: aacParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes aacParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.88;
+  }
+  50% {
+    transform: translate3d(var(--aac-sway, 18px), 52vh, 0) rotate(var(--aac-rot, 16deg));
+  }
+  86% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(calc(var(--aac-sway, 18px) * -0.5), 112vh, 0)
+      rotate(calc(var(--aac-rot, 16deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   60FPS WARM ALABASTER & BRUSHED-COPPER VEIL FOR SECTION 2 <-> SECTION 3
+   ========================================================================== */
+.aac-gallery-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(246, 243, 238, 0) 0%,
+    rgba(184, 110, 72, 0.42) 44%,
+    rgba(248, 243, 236, 0.82) 56%,
+    rgba(246, 243, 238, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.aac-gallery-veil.is-sweeping {
+  animation: aacVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes aacVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.94;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: ALABASTER & COPPER CONTEMPORARY GALLERY FLAT-LAY COVER
+   ========================================================================== */
+.aac-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px 36px;
+}
+
+.aac-root.is-preview .aac-cover-stage {
+  min-height: 100%;
+  padding: 18px 12px 24px;
+}
+
+.aac-diorama {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* --- Top-Left Matte Stone-Grey Envelope + Brushed-Copper Perspective Liner --- */
+.aac-envelope-wrap {
+  position: absolute;
+  top: 4px;
+  left: -26px;
+  width: 218px;
+  height: 274px;
+  transform: rotate(-5.2deg);
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 28px rgba(38, 34, 30, 0.34));
+  transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.5s ease;
+  will-change: transform, opacity;
+}
+
+.aac-diorama.is-opening .aac-envelope-wrap {
+  transform: translate3d(-44px, -28px, 0) rotate(-12deg) scale(0.95);
+  opacity: 0.25;
+}
+
+.aac-envelope-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.aac-envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(155deg, #b3afa9 0%, #9c9893 65%, #88847f 100%);
+  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+  overflow: hidden;
+}
+
+.aac-envelope-liner {
+  position: absolute;
+  top: 9%;
+  left: 5%;
+  right: 5%;
+  bottom: -24%;
+  clip-path: polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%);
+  overflow: hidden;
+  background: #9c9893;
+}
+
+.aac-envelope-liner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 34%;
+  display: block;
+}
+
+.aac-envelope-pocket {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52%;
+  background: linear-gradient(165deg, #aba7a2 0%, #95918c 65%, #827e79 100%);
+  border-radius: 0 0 6px 6px;
+}
+
+.aac-envelope-pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 250, 245, 0.16) 0%, transparent 46%);
+  clip-path: polygon(0% 0%, 50% 56%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+.aac-env-corner-badge {
+  position: absolute;
+  left: 16px;
+  bottom: 24px;
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 224, 206, 0.8);
+  background: radial-gradient(circle at 35% 30%, #e7b18f 0%, #bd724c 68%, #854628 100%);
+  box-shadow: 0 5px 12px rgba(42, 26, 18, 0.34);
+  display: grid;
+  place-items: center;
+  color: #361c10;
+  font-size: 0.92rem;
+  opacity: 0.94;
+  pointer-events: none;
+}
+
+/* --- Center Warm Alabaster Deckle-Edge Card + 3D Sculptural Gallery Portal Arch --- */
+.aac-main-card {
+  position: relative;
+  z-index: 5;
+  width: min(344px, 88vw);
+  aspect-ratio: 630 / 904;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  filter: drop-shadow(0 24px 36px rgba(38, 34, 30, 0.32));
+  animation: aacCardFloat 7.2s ease-in-out infinite;
+  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1);
+  will-change: transform;
+}
+
+@keyframes aacCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.aac-diorama.is-opening .aac-main-card {
+  animation: none;
+  transform: translate3d(0, -10px, 0) scale(1.02);
+}
+
+.aac-main-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* Warm Gallery Spotlight Sweep Across 3D Sculptural Arch Portal */
+.aac-sun-sheen {
+  position: absolute;
+  top: 9%;
+  left: 14%;
+  right: 14%;
+  height: 56%;
+  border-radius: 999px 999px 0 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aac-sun-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 68%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 250, 242, 0) 0%,
+    rgba(255, 244, 224, 0.38) 48%,
+    rgba(220, 158, 118, 0.18) 60%,
+    rgba(255, 250, 242, 0) 100%
+  );
+  animation: aacSunSweep 7.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes aacSunSweep {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.88;
+  }
+  48% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* Brushed-Copper Title & Crisp Matte-Carbon Detail Copy Below Sculptural Arch */
+.aac-main-card-copy {
+  position: relative;
+  z-index: 7;
+  width: 100%;
+  padding: 0 9% 19.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  gap: 2.5px;
+}
+
+.aac-cover-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(0.84rem, 3.1vw, 1.02rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  color: var(--aac-copper-deep);
+}
+
+.aac-cover-cohort {
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--aac-carbon);
+}
+
+.aac-cover-datetime {
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--aac-carbon);
+  line-height: 1.24;
+}
+
+.aac-cover-venue {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--aac-carbon-soft);
+  line-height: 1.22;
+}
+
+.aac-cover-dress {
+  margin-top: 1px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.73rem;
+  color: var(--aac-copper-deep);
+}
+
+/* --- Split Frosted Vellum Contemporary Copper Curves Sash + Copper Monogram Wax Seal --- */
+.aac-card-sash-wrap {
+  position: absolute;
+  left: -3.5%;
+  right: -3.5%;
+  bottom: 1.8%;
+  height: 54px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.aac-vellum-half {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  width: 50.5%;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(252, 250, 246, 0.88) 0%,
+    rgba(242, 238, 232, 0.8) 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid rgba(184, 110, 72, 0.62);
+  box-shadow: 0 5px 14px rgba(42, 34, 28, 0.14);
+  transition: transform 0.56s cubic-bezier(0.28, 0.8, 0.26, 1), opacity 0.45s ease;
+  will-change: transform, opacity;
+}
+
+.aac-vellum-half.is-left {
+  left: 0;
+  border-radius: 3px 0 0 3px;
+}
+
+.aac-vellum-half.is-right {
+  right: 0;
+  border-radius: 0 3px 3px 0;
+}
+
+.aac-diorama.is-opening .aac-vellum-half.is-left {
+  transform: translate3d(-44%, 0, 0);
+  opacity: 0;
+}
+
+.aac-diorama.is-opening .aac-vellum-half.is-right {
+  transform: translate3d(44%, 0, 0);
+  opacity: 0;
+}
+
+.aac-card-vellum-svg {
+  width: 200%;
+  height: 100%;
+  display: block;
+}
+
+.aac-vellum-half.is-right .aac-card-vellum-svg {
+  transform: translateX(-50%);
+}
+
+/* Interactive Brushed-Copper Monogram Wax Seal */
+.aac-arch-seal-btn {
+  position: relative;
+  z-index: 14;
+  width: 66px;
+  height: 66px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  transition: transform 0.3s cubic-bezier(0.22, 0.84, 0.26, 1), filter 0.3s ease;
+  filter: drop-shadow(0 7px 14px rgba(48, 28, 18, 0.38));
+  will-change: transform;
+}
+
+.aac-arch-seal-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1px dashed rgba(184, 110, 72, 0.82);
+  animation: aacSealOrbit 18s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes aacSealOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.aac-arch-seal-btn:hover {
+  transform: scale(1.07);
+}
+
+.aac-arch-seal-btn.is-unsealing {
+  transform: scale(1.22) rotate(12deg);
+  opacity: 0;
+  transition: transform 0.42s ease, opacity 0.38s ease;
+}
+
+.aac-arch-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* --- Cover Guest Greeting Pill, Open CTA Button & Centered Hint --- */
+.aac-cover-cta-bar {
+  position: relative;
+  z-index: 8;
+  width: min(344px, 88vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.aac-guest-pill {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(250, 248, 244, 0.95);
+  border: 1px solid rgba(184, 110, 72, 0.5);
+  box-shadow: 0 12px 24px rgba(38, 34, 30, 0.16);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.aac-guest-kicker {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--aac-copper-deep);
+}
+
+.aac-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--aac-carbon);
+  line-height: 1.2;
+}
+
+.aac-open-btn {
+  width: 100%;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 184, 152, 0.82);
+  background: linear-gradient(135deg, #c2744d 0%, #a55834 56%, #884426 100%);
+  color: #faf8f4;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 14px 26px rgba(68, 34, 18, 0.32), inset 0 1px 0 rgba(255, 244, 232, 0.34);
+  transition: transform 0.24s ease, filter 0.24s ease;
+}
+
+.aac-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.aac-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.aac-open-hint {
+  width: 100%;
+  text-align: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(250, 248, 244, 0.92);
+  border: 1px solid rgba(162, 158, 153, 0.54);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--aac-carbon);
+  box-shadow: 0 6px 16px rgba(38, 34, 30, 0.12);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHELL (WARM ALABASTER, STONE GREY & BRUSHED COPPER)
+   ========================================================================== */
+.aac-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.aac-sheet {
+  position: relative;
+  width: 100%;
+  padding: 36px 28px 32px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fcfbf8 0%, #f6f3ee 56%, #f0ebe3 100%);
+  border: 1px solid rgba(184, 110, 72, 0.52);
+  box-shadow:
+    0 24px 52px rgba(38, 34, 30, 0.2),
+    inset 0 0 0 6px #f6f3ee,
+    inset 0 0 0 7px rgba(184, 110, 72, 0.42);
+  overflow: hidden;
+  animation: aacSheetEnter 0.56s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes aacSheetEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.aac-sheet.is-turning-out-next {
+  animation: aacTurnOutNext 0.26s ease forwards;
+}
+
+.aac-sheet.is-turning-out-prev {
+  animation: aacTurnOutPrev 0.26s ease forwards;
+}
+
+@keyframes aacTurnOutNext {
+  to {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) scale(0.97);
+  }
+}
+
+@keyframes aacTurnOutPrev {
+  to {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0) scale(0.97);
+  }
+}
+
+.aac-section-head {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.aac-kicker {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--aac-copper-deep);
+  margin-bottom: 5px;
+}
+
+.aac-section-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.16rem, 3vw, 1.48rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--aac-carbon);
+}
+
+.aac-deco-divider {
+  width: 164px;
+  height: 22px;
+  margin: 8px auto 0;
+  display: block;
+}
+
+/* --- Hero Banner with Sculptural 3D Gallery Portal Medallion --- */
+.aac-hero-banner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(184, 110, 72, 0.34);
+}
+
+.aac-hero-arch-frame {
+  width: 152px;
+  height: 166px;
+  margin: 0 auto 14px;
+  padding: 6px;
+  border-radius: 999px 999px 6px 6px;
+  background: linear-gradient(145deg, #fcfbf8, #eae4db);
+  border: 1.5px solid #b86e48;
+  box-shadow:
+    inset 0 0 0 4px #9e9a95,
+    0 12px 24px rgba(42, 34, 28, 0.18);
+  overflow: hidden;
+}
+
+.aac-hero-arch-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 999px 999px 3px 3px;
+}
+
+.aac-hero-title {
+  margin: 2px 0 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.36rem, 4.2vw, 1.88rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.22;
+  color: var(--aac-copper-deep);
+}
+
+.aac-hero-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--aac-carbon);
+}
+
+.aac-hero-story {
+  max-width: 540px;
+  margin: 14px auto 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  line-height: 1.64;
+  color: var(--aac-carbon-soft);
+}
+
+/* Countdown */
+.aac-countdown-grid {
+  margin: 18px auto 0;
+  max-width: 390px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.aac-countdown-box {
+  padding: 10px 6px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #b86e48 0%, #8e4b2b 100%);
+  border: 1px solid rgba(232, 190, 158, 0.72);
+  color: #faf8f4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  box-shadow: 0 8px 16px rgba(68, 34, 18, 0.2);
+}
+
+.aac-countdown-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #faf8f4;
+  line-height: 1.1;
+}
+
+.aac-countdown-lbl {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(250, 244, 236, 0.88);
+}
+
+/* --- Content Blocks --- */
+.aac-block {
+  position: relative;
+  z-index: 2;
+  margin-top: 26px;
+  padding: 22px 20px;
+  border-radius: 12px;
+  background: rgba(252, 251, 248, 0.94);
+  border: 1px solid rgba(184, 110, 72, 0.36);
+  box-shadow: 0 8px 20px rgba(38, 34, 30, 0.06);
+}
+
+/* Event Grid + Calendar */
+.aac-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.aac-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aac-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #f6f3ee;
+  border: 1px solid rgba(162, 158, 153, 0.38);
+}
+
+.aac-info-dot {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #3c3a37, #262523);
+  color: #faf8f4;
+  display: grid;
+  place-items: center;
+  font-size: 0.88rem;
+}
+
+.aac-info-label {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--aac-copper-deep);
+}
+
+.aac-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--aac-carbon);
+  line-height: 1.35;
+}
+
+.aac-info-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.76rem;
+  color: var(--aac-carbon-soft);
+  line-height: 1.4;
+}
+
+.aac-cal-card {
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #3b3936 0%, #262523 100%);
+  border: 1px solid rgba(214, 151, 114, 0.56);
+  color: #faf8f4;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.aac-cal-month {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #e6b492;
+  margin-bottom: 10px;
+}
+
+.aac-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.aac-cal-dow {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: rgba(238, 228, 218, 0.8);
+  padding-bottom: 4px;
+}
+
+.aac-cal-day {
+  font-size: 0.68rem;
+  line-height: 22px;
+  border-radius: 999px;
+  color: rgba(250, 248, 244, 0.86);
+}
+
+.aac-cal-day.is-today {
+  background: linear-gradient(135deg, #c6764f, #9c4f2d);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(232, 184, 152, 0.48);
+}
+
+.aac-action-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.aac-btn-primary,
+.aac-btn-secondary {
+  flex: 1 1 180px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.aac-btn-primary {
+  background: linear-gradient(135deg, #b86e48 0%, #8e4b2b 100%);
+  color: #faf8f4;
+  border: 1px solid rgba(232, 190, 158, 0.7);
+}
+
+.aac-btn-secondary {
+  background: #f6f3ee;
+  color: var(--aac-carbon);
+  border: 1px solid rgba(110, 106, 101, 0.36);
+}
+
+.aac-btn-primary:hover,
+.aac-btn-secondary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+/* --- Rundown Acara --- */
+.aac-rundown-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 18px;
+}
+
+.aac-rundown-list::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  bottom: 8px;
+  width: 1.5px;
+  background: linear-gradient(180deg, #b86e48, rgba(162, 158, 153, 0.34));
+}
+
+.aac-rundown-item {
+  position: relative;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f6f3ee;
+  border: 1px solid rgba(162, 158, 153, 0.38);
+}
+
+.aac-rundown-item::before {
+  content: "";
+  position: absolute;
+  left: -17px;
+  top: 16px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #d69772;
+  border: 2px solid #262523;
+}
+
+.aac-rundown-time {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #2f2d2a;
+  color: #faf8f4;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+}
+
+.aac-rundown-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--aac-carbon);
+}
+
+.aac-rundown-desc {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--aac-carbon-soft);
+}
+
+/* --- Dresscode --- */
+.aac-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.aac-swatch {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 2px solid #fcfbf8;
+  box-shadow: 0 0 0 1.5px rgba(184, 110, 72, 0.62), 0 6px 12px rgba(38, 34, 30, 0.16);
+}
+
+.aac-dress-note {
+  margin: 12px 0 0;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.06rem;
+  color: var(--aac-carbon);
+}
+
+/* --- Gallery 16:10 Landscape-Nostalgia --- */
+.aac-banner-card {
+  margin: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(184, 110, 72, 0.44);
+  background: #f6f3ee;
+}
+
+.aac-banner-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #3b3936;
+}
+
+.aac-banner-media.is-clickable,
+.aac-nostalgia-card.is-clickable {
+  cursor: pointer;
+}
+
+.aac-banner-media img,
+.aac-nostalgia-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.aac-banner-media.is-clickable:hover img,
+.aac-nostalgia-card.is-clickable:hover .aac-nostalgia-media img {
+  transform: scale(1.04);
+}
+
+.aac-banner-caption {
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--aac-carbon);
+}
+
+.aac-nostalgia-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.aac-nostalgia-card {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(162, 158, 153, 0.44);
+  background: #f6f3ee;
+  display: flex;
+  flex-direction: column;
+}
+
+.aac-nostalgia-card.is-span2 {
+  grid-column: span 2;
+}
+
+.aac-nostalgia-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #3b3936;
+}
+
+.aac-nostalgia-caption {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.74rem;
+  color: var(--aac-carbon);
+}
+
+.aac-nostalgia-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--aac-copper-deep);
+}
+
+.aac-nostalgia-text {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aac-photo-empty {
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  background: linear-gradient(155deg, #4b4844 0%, #2b2926 100%);
+  color: rgba(250, 248, 244, 0.94);
+  font-size: 0.76rem;
+}
+
+.aac-photo-empty-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(220, 160, 122, 0.56);
+  color: #e8b896;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Lightbox */
+.aac-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(28, 26, 24, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.aac-lightbox-content {
+  max-width: min(880px, 92vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.aac-lightbox-content img {
+  max-width: 100%;
+  max-height: 74vh;
+  border-radius: 10px;
+  border: 1px solid rgba(220, 160, 122, 0.56);
+  object-fit: contain;
+}
+
+.aac-lightbox-caption {
+  margin: 0;
+  color: #faf8f4;
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.aac-lightbox-close,
+.aac-lightbox-nav {
+  position: fixed;
+  border: 1px solid rgba(220, 160, 122, 0.56);
+  background: rgba(48, 44, 40, 0.88);
+  color: #faf8f4;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+}
+
+.aac-lightbox-close {
+  top: 18px;
+  right: 18px;
+}
+
+.aac-lightbox-nav.is-prev {
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.aac-lightbox-nav.is-next {
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* --- Info Hiburan --- */
+.aac-hiburan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.aac-hiburan-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, rgba(184, 110, 72, 0.14), rgba(162, 158, 153, 0.16));
+  border: 1px solid rgba(184, 110, 72, 0.42);
+  color: var(--aac-carbon);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+/* --- Susunan Kepanitiaan --- */
+.aac-committee-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.aac-committee-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f6f3ee;
+  border: 1px solid rgba(162, 158, 153, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
+}
+
+.aac-committee-role {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--aac-copper-deep);
+}
+
+.aac-committee-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--aac-carbon);
+}
+
+/* --- Section 3: Turut Mengundang, Amplop, RSVP --- */
+.aac-turut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--aac-carbon);
+}
+
+.aac-account-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.aac-account-card {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #b86e48 0%, #8e4b2b 100%);
+  border: 1px solid rgba(232, 190, 158, 0.62);
+  color: #faf8f4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.aac-account-bank {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f6dec9;
+}
+
+.aac-account-no {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin: 2px 0;
+}
+
+.aac-account-name {
+  font-size: 0.76rem;
+  color: rgba(250, 248, 244, 0.85);
+}
+
+.aac-copy-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 248, 244, 0.68);
+  background: rgba(250, 248, 244, 0.14);
+  color: #faf8f4;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.aac-copy-btn.is-copied {
+  background: #faf8f4;
+  color: #8f4b2b;
+}
+
+/* RSVP Card & Clean Proportions */
+.aac-rsvp-section {
+  position: relative;
+  z-index: 2;
+  padding: 24px 20px;
+  border-radius: 12px;
+  background: rgba(252, 251, 248, 0.96);
+  border: 1px solid rgba(184, 110, 72, 0.44);
+}
+
+.aac-rsvp-seal {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 8px;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 10px rgba(48, 28, 18, 0.28));
+}
+
+.aac-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.aac-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aac-field-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--aac-carbon);
+}
+
+.aac-input,
+.aac-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(162, 158, 153, 0.44);
+  background: #ffffff;
+  color: var(--aac-carbon);
+  font-family: inherit;
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.aac-input:focus,
+.aac-textarea:focus {
+  border-color: var(--aac-copper);
+  box-shadow: 0 0 0 3px rgba(184, 110, 72, 0.18);
+}
+
+.aac-attend-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.aac-attend-btn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(162, 158, 153, 0.44);
+  background: #f6f3ee;
+  color: var(--aac-carbon);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.aac-attend-btn.is-active {
+  background: linear-gradient(135deg, #3b3936 0%, #262523 100%);
+  border-color: var(--aac-carbon);
+  color: #faf8f4;
+}
+
+.aac-submit-btn {
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 190, 158, 0.82);
+  background: linear-gradient(135deg, #b86e48 0%, #8e4b2b 100%);
+  color: #faf8f4;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(68, 34, 18, 0.26);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.aac-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.aac-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.aac-rsvp-done {
+  padding: 20px 16px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #f6f3ee 0%, #ede7df 100%);
+  border: 1px solid rgba(184, 110, 72, 0.54);
+  text-align: center;
+}
+
+.aac-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  color: var(--aac-copper-deep);
+}
+
+.aac-rsvp-done p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--aac-carbon-soft);
+}
+
+/* --- Section Turn Buttons & Closing --- */
+.aac-nav-row {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.aac-nav-btn {
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 190, 158, 0.78);
+  background: linear-gradient(135deg, #b86e48 0%, #8e4b2b 100%);
+  color: #faf8f4;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aac-nav-btn.is-secondary {
+  background: #f6f3ee;
+  color: var(--aac-carbon);
+  border-color: rgba(110, 106, 101, 0.36);
+}
+
+.aac-closing {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(184, 110, 72, 0.34);
+  text-align: center;
+}
+
+.aac-closing-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--aac-carbon-soft);
+}
+
+.aac-closing-host {
+  margin-top: 8px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--aac-copper-deep);
+}
+
+/* --- Sticky Bottom Navigation (NO Back-to-Cover Button) --- */
+.aac-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  padding: 5px;
+  gap: 6px;
+  border-radius: 999px;
+  background: rgba(38, 37, 35, 0.95);
+  border: 1px solid rgba(214, 151, 114, 0.54);
+  box-shadow: 0 14px 30px rgba(32, 26, 22, 0.34);
+}
+
+.aac-root.is-preview .aac-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.aac-nav-tab {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(246, 240, 234, 0.82);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.aac-nav-tab.is-active {
+  background: linear-gradient(135deg, #c2744d 0%, #98502e 100%);
+  color: #faf8f4;
+}
+
+/* ==========================================================================
+   RESPONSIVE MOBILE TUNING
+   ========================================================================== */
+@media (max-width: 640px) {
+  .aac-envelope-wrap {
+    width: 150px;
+    height: 190px;
+    left: -10px;
+    top: 2px;
+  }
+
+  .aac-sheet {
+    padding: 28px 16px 26px;
+  }
+
+  .aac-event-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .aac-committee-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .aac-block {
+    padding: 18px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aac-particle,
+  .aac-main-card,
+  .aac-sun-sheen::after,
+  .aac-arch-seal-btn::after {
+    animation: none !important;
+  }
+}

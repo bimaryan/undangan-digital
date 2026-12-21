@@ -13,26 +13,47 @@ type SectionKeluargaProps = {
 
 export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
   const catMeta = getCategoryEditorMeta(editing.kategori);
+  const isReuni = editing.kategori === "reuni";
+  const hasCommitteeFeature =
+    !Array.isArray(editing.fitur) ||
+    editing.fitur.length === 0 ||
+    editing.fitur.includes("susunan_kepanitiaan");
+  const hasTurutFeature =
+    !Array.isArray(editing.fitur) ||
+    editing.fitur.length === 0 ||
+    editing.fitur.includes("turut_mengundang");
   return (
     <article className={styles.card}>
       <div className={styles.cardHeader}>
         <div className={styles.cardHeaderLeft}>
           <span className={styles.sectionBadge}>04</span>
           <div>
-            <h2 className={styles.cardTitle}>Keluarga, Do&apos;a &amp; Turut Mengundang</h2>
+            <h2 className={styles.cardTitle}>
+              {isReuni
+                ? "Kepanitiaan, Sambutan & Turut Mengundang"
+                : "Keluarga, Do'a & Turut Mengundang"}
+            </h2>
             <p className={styles.cardDesc}>
-              Daftar tuan rumah yang berbahagia, alamat kediaman, kutipan doa, serta kerabat yang turut mengundang.
+              {isReuni
+                ? "Daftar susunan kepanitiaan/penyelenggara acara, sekretariat, sambutan panitia, serta pihak yang turut mengundang."
+                : "Daftar tuan rumah yang berbahagia, alamat kediaman, kutipan doa, serta kerabat yang turut mengundang."}
             </p>
           </div>
         </div>
       </div>
 
-      {/* SUBGROUP A: KAMI YANG BERBAHAGIA */}
+      {/* SUBGROUP A: KAMI YANG BERBAHAGIA / SUSUNAN KEPANITIAAN */}
       <div className={styles.subGroup}>
         <div className={styles.subGroupHead}>
           <h3 className={styles.subGroupTitle}>
-            <span>A. Kami yang Berbahagia (Tuan Rumah)</span>
-            <span className={styles.subGroupBadge}>{editing.orang_berbahagia.length} Orang</span>
+            <span>
+              {isReuni ? "A. Susunan Kepanitiaan (Penyelenggara)" : "A. Kami yang Berbahagia (Tuan Rumah)"}
+            </span>
+            <span className={styles.subGroupBadge}>
+              {isReuni
+                ? `${editing.orang_berbahagia.length} Panitia · ${hasCommitteeFeature ? "Aktif" : "Nonaktif"}`
+                : `${editing.orang_berbahagia.length} Orang`}
+            </span>
           </h3>
           <button
             type="button"
@@ -44,7 +65,7 @@ export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
             className={`${styles.btnSecondary} ${styles.btnSmall}`}
           >
             <IconPlus />
-            <span>Tambah Tuan Rumah</span>
+            <span>{isReuni ? "Tambah Panitia" : "Tambah Tuan Rumah"}</span>
           </button>
         </div>
         <p className={styles.subGroupNote}>
@@ -167,7 +188,9 @@ export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
         <div className={styles.subGroupHead}>
           <h3 className={styles.subGroupTitle}>
             <span>C. Turut Mengundang</span>
-            <span className={styles.subGroupBadge}>{editing.turut_mengundang.length} Baris</span>
+            <span className={styles.subGroupBadge}>
+              {editing.turut_mengundang.length} Baris · {hasTurutFeature ? "Aktif" : "Nonaktif"}
+            </span>
           </h3>
           <button
             type="button"

@@ -1,0 +1,1714 @@
+/* ==========================================================================
+   NUSANTARA ROYAL HERITAGE — Javanese Keraton & Songket Khitanan Theme
+   Palette:
+     - Royal Emerald Jade: #184B41, #11362F, #235E51
+     - Warm Sogan & Carved Teak: #5C3B24, #7A5134, #3E2616
+     - Antique Gold: #B68D40, #C9A456, #8F6A29
+     - Parchment Ivory & Melati White: #F6F1E7, #FCF9F2, #FFFFFF
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.nrh-root {
+  --nrh-emerald: #184b41;
+  --nrh-emerald-deep: #0f332c;
+  --nrh-emerald-soft: #286457;
+  --nrh-sogan: #5c3b24;
+  --nrh-sogan-deep: #3e2616;
+  --nrh-gold: #b68d40;
+  --nrh-gold-deep: #8f6a29;
+  --nrh-gold-light: #dfbe78;
+  --nrh-ivory: #f6f1e7;
+  --nrh-card: #fcf9f2;
+  --nrh-melati: #ffffff;
+  --nrh-ink: #184b41;
+  --nrh-ink-soft: #4e564f;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--nrh-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #261910;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.nrh-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED CARVED JAVANESE TEAK & EMERALD-GOLD SONGKET BACKDROP
+   ========================================================================== */
+.nrh-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #261910;
+  background-image: url("/images/nusantara-royal-bg-wide.jpg?v=2");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.nrh-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    rgba(255, 250, 238, 0.03) 0%,
+    rgba(20, 14, 10, 0.22) 100%
+  );
+}
+
+.nrh-root.is-preview .nrh-backdrop {
+  position: absolute;
+}
+
+@media (max-width: 768px), (orientation: portrait) {
+  .nrh-backdrop {
+    background-image: url("/images/nusantara-royal-bg-portrait.jpg?v=2");
+    background-position: center top;
+  }
+}
+
+/* ==========================================================================
+   AMBIENT DRIFTING MELATI BLOSSOMS, EMERALD LEAVES & GOLD MOTES
+   ========================================================================== */
+.nrh-ambient-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.nrh-root.is-preview .nrh-ambient-layer {
+  position: absolute;
+}
+
+.nrh-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: nrhParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes nrhParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(var(--nrh-drift, 18px), 52vh, 0) rotate(24deg);
+  }
+  88% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(calc(var(--nrh-drift, 18px) * -0.55), 112vh, 0) rotate(48deg);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   60–120FPS PENDOPO DOORS CANVAS & SONGKET SECTION VEIL
+   ========================================================================== */
+.nrh-pendopo-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.nrh-songket-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(24, 75, 65, 0) 0%,
+    rgba(24, 75, 65, 0.56) 44%,
+    rgba(218, 184, 110, 0.72) 56%,
+    rgba(24, 75, 65, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.nrh-songket-veil.is-sweeping {
+  animation: nrhVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes nrhVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.94;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: NUSANTARA ROYAL HERITAGE FLAT-LAY DIORAMA COVER
+   ========================================================================== */
+.nrh-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px 36px;
+}
+
+.nrh-root.is-preview .nrh-cover-stage {
+  min-height: 100%;
+  padding: 18px 12px 24px;
+}
+
+.nrh-diorama {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* --- Top-Right Open Matte Royal Emerald Jade Envelope + Gold Gunungan Liner --- */
+.nrh-envelope-wrap {
+  position: absolute;
+  top: 4px;
+  right: -24px;
+  width: 218px;
+  height: 274px;
+  transform: rotate(5.2deg);
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 28px rgba(18, 12, 8, 0.45));
+  transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.5s ease;
+  will-change: transform, opacity;
+}
+
+.nrh-diorama.is-opening .nrh-envelope-wrap {
+  transform: translate3d(44px, -28px, 0) rotate(12deg) scale(0.95);
+  opacity: 0.25;
+}
+
+.nrh-envelope-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.nrh-envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(155deg, #256456 0%, #184b41 65%, #0f332c 100%);
+  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+  overflow: hidden;
+}
+
+.nrh-envelope-liner {
+  position: absolute;
+  top: 9%;
+  left: 5%;
+  right: 5%;
+  bottom: -24%;
+  clip-path: polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%);
+  overflow: hidden;
+  background: #184b41;
+}
+
+.nrh-envelope-liner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+  display: block;
+}
+
+.nrh-envelope-pocket {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52%;
+  background: linear-gradient(165deg, #20584c 0%, #16443b 65%, #0e2f28 100%);
+  border-radius: 0 0 6px 6px;
+}
+
+.nrh-envelope-pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(223, 190, 120, 0.16) 0%, transparent 46%);
+  clip-path: polygon(0% 0%, 50% 56%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+.nrh-env-corner-badge {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 224, 174, 0.8);
+  background: radial-gradient(circle at 35% 30%, #ebd292 0%, #b68d40 68%, #7d5c20 100%);
+  box-shadow: 0 5px 12px rgba(18, 12, 8, 0.45);
+  display: grid;
+  place-items: center;
+  color: #2b1d09;
+  font-size: 0.88rem;
+  opacity: 0.94;
+  pointer-events: none;
+}
+
+/* --- Center Blind-Embossed Kawung Deckle-Edge Card + 3D Pendopo Diorama --- */
+.nrh-main-card {
+  position: relative;
+  z-index: 5;
+  width: min(350px, 89vw);
+  aspect-ratio: 640 / 890;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  filter: drop-shadow(0 24px 36px rgba(18, 12, 8, 0.46));
+  animation: nrhCardFloat 7.2s ease-in-out infinite;
+  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1);
+  will-change: transform;
+}
+
+@keyframes nrhCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.nrh-diorama.is-opening .nrh-main-card {
+  animation: none;
+  transform: translate3d(0, -10px, 0) scale(1.02);
+}
+
+.nrh-main-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* Subtle warm pendopo sunlight sheen inside the arch window */
+.nrh-pendopo-sheen {
+  position: absolute;
+  top: 12%;
+  left: 17%;
+  width: 66%;
+  height: 48%;
+  border-radius: 50% 50% 6px 6px / 44% 44% 6px 6px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.nrh-pendopo-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    118deg,
+    transparent 35%,
+    rgba(255, 245, 215, 0.24) 48%,
+    rgba(232, 198, 124, 0.14) 55%,
+    transparent 68%
+  );
+  transform: translateX(-125%);
+  animation: nrhSheenSweep 7.6s ease-in-out infinite;
+}
+
+@keyframes nrhSheenSweep {
+  0%,
+  24% {
+    transform: translateX(-125%);
+  }
+  52%,
+  100% {
+    transform: translateX(135%);
+  }
+}
+
+/* Typography sits strictly inside the inner hairline frame below the 3D diorama */
+.nrh-main-card-copy {
+  position: relative;
+  z-index: 3;
+  width: 72%;
+  margin-bottom: 16%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5px;
+}
+
+.nrh-cover-kicker {
+  font-size: clamp(0.56rem, 1.55vw, 0.66rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--nrh-emerald);
+}
+
+.nrh-cover-title {
+  margin: 1px 0 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(0.95rem, 3.15vw, 1.18rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.04em;
+  color: #9e752c;
+  text-shadow: 0 1px 0 rgba(255, 252, 245, 0.85);
+}
+
+.nrh-cover-parents {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.7rem, 1.9vw, 0.8rem);
+  font-weight: 600;
+  color: var(--nrh-sogan);
+  line-height: 1.25;
+}
+
+.nrh-cover-datetime {
+  margin-top: 2px;
+  font-size: clamp(0.55rem, 1.55vw, 0.64rem);
+  font-weight: 600;
+  color: var(--nrh-emerald-deep);
+  letter-spacing: 0.02em;
+}
+
+.nrh-cover-venue {
+  font-size: clamp(0.54rem, 1.5vw, 0.62rem);
+  color: var(--nrh-ink-soft);
+  line-height: 1.3;
+}
+
+.nrh-cover-dress {
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(0.62rem, 1.65vw, 0.72rem);
+  color: var(--nrh-sogan);
+}
+
+/* --- Split Frosted Vellum Kawung Belly Band + Antique-Gold Gunungan Wax Seal --- */
+.nrh-card-sash-wrap {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: 2.5%;
+  height: 46px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nrh-vellum-half {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  width: 50%;
+  background: linear-gradient(
+    180deg,
+    rgba(252, 249, 242, 0.88) 0%,
+    rgba(246, 240, 228, 0.82) 100%
+  );
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border-top: 1px solid rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid rgba(182, 141, 64, 0.62);
+  box-shadow: 0 5px 12px rgba(24, 16, 10, 0.18);
+  overflow: hidden;
+  transition: transform 0.56s cubic-bezier(0.32, 0.78, 0.24, 1), opacity 0.45s ease;
+  will-change: transform, opacity;
+}
+
+.nrh-vellum-half.is-left {
+  left: 0;
+  border-radius: 3px 0 0 3px;
+}
+
+.nrh-vellum-half.is-right {
+  right: 0;
+  border-radius: 0 3px 3px 0;
+}
+
+.nrh-vellum-half.is-left .nrh-card-vellum-svg {
+  width: 200%;
+  height: 100%;
+  display: block;
+}
+
+.nrh-vellum-half.is-right .nrh-card-vellum-svg {
+  width: 200%;
+  height: 100%;
+  margin-left: -100%;
+  display: block;
+}
+
+.nrh-diorama.is-opening .nrh-vellum-half.is-left {
+  transform: translate3d(-44px, 0, 0);
+  opacity: 0;
+}
+
+.nrh-diorama.is-opening .nrh-vellum-half.is-right {
+  transform: translate3d(44px, 0, 0);
+  opacity: 0;
+}
+
+.nrh-arch-seal-btn {
+  position: relative;
+  z-index: 10;
+  width: 64px;
+  height: 64px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+.nrh-arch-seal-btn::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(212, 174, 96, 0.85);
+  animation: nrhSealPulse 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes nrhSealPulse {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.95;
+  }
+}
+
+.nrh-arch-seal-btn:hover {
+  transform: scale(1.08);
+}
+
+.nrh-arch-seal-btn.is-unsealing {
+  transform: scale(1.22) rotate(12deg);
+  opacity: 0;
+}
+
+.nrh-arch-seal-img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 7px 12px rgba(24, 16, 10, 0.46));
+}
+
+/* --- Cover Guest Pill & CTA --- */
+.nrh-cover-cta-bar {
+  position: relative;
+  z-index: 6;
+  width: min(356px, 90vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.5s ease, opacity 0.4s ease;
+}
+
+.nrh-diorama.is-opening .nrh-cover-cta-bar {
+  transform: translate3d(0, 16px, 0);
+  opacity: 0;
+}
+
+.nrh-guest-pill {
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 14px;
+  background: rgba(15, 51, 44, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(212, 174, 96, 0.52);
+  box-shadow: 0 14px 28px rgba(12, 10, 8, 0.42);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nrh-guest-kicker {
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--nrh-gold-light);
+}
+
+.nrh-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #fcf9f2;
+  line-height: 1.2;
+}
+
+.nrh-guest-note {
+  font-size: 0.66rem;
+  color: rgba(246, 241, 231, 0.72);
+}
+
+.nrh-open-btn {
+  width: 100%;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 218, 158, 0.82);
+  background: linear-gradient(135deg, #c9a456 0%, #b18638 52%, #8e6723 100%);
+  color: #1c1306;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow:
+    0 12px 24px rgba(18, 12, 8, 0.42),
+    inset 0 1px 0 rgba(255, 248, 226, 0.72);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+.nrh-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow: 0 16px 30px rgba(18, 12, 8, 0.5);
+}
+
+.nrh-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.nrh-open-hint {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(15, 44, 38, 0.74);
+  border: 1px solid rgba(212, 174, 96, 0.34);
+  font-size: 0.66rem;
+  color: rgba(252, 248, 238, 0.88);
+  text-align: center;
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHEET (Parchment Ivory with Blind-Emboss Kawung Frame)
+   ========================================================================== */
+.nrh-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.nrh-sheet {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 253, 247, 0.98) 0%, rgba(246, 241, 231, 0.96) 100%);
+  border-radius: 18px;
+  padding: 34px 26px 32px;
+  border: 1.5px solid rgba(182, 141, 64, 0.42);
+  box-shadow:
+    0 24px 60px rgba(14, 10, 6, 0.48),
+    inset 0 0 0 8px rgba(246, 241, 231, 0.82),
+    inset 0 0 0 9.5px rgba(182, 141, 64, 0.36);
+  animation: nrhSheetEnter 0.52s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  transition: transform 0.26s ease, opacity 0.26s ease;
+}
+
+/* Subtle blind-embossed batik kawung filigree corners */
+.nrh-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(182, 141, 64, 0.24);
+  pointer-events: none;
+}
+
+@keyframes nrhSheetEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.nrh-sheet.is-turning-out-next {
+  opacity: 0;
+  transform: translate3d(-24px, 0, 0);
+}
+
+.nrh-sheet.is-turning-out-prev {
+  opacity: 0;
+  transform: translate3d(24px, 0, 0);
+}
+
+/* --- Hero Header --- */
+.nrh-hero-banner {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(182, 141, 64, 0.26);
+}
+
+.nrh-hero-arch-frame {
+  width: 176px;
+  height: 186px;
+  border-radius: 96px 96px 12px 12px;
+  padding: 6px;
+  background: linear-gradient(155deg, #dfbe78 0%, #9b732e 55%, #5c3b24 100%);
+  box-shadow: 0 14px 28px rgba(34, 22, 12, 0.24);
+  margin-bottom: 16px;
+}
+
+.nrh-hero-arch-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 90px 90px 8px 8px;
+  display: block;
+  background: #f6f1e7;
+}
+
+.nrh-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--nrh-gold-deep);
+}
+
+.nrh-salam {
+  margin: 8px 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.24rem;
+  font-weight: 600;
+  color: var(--nrh-emerald);
+}
+
+.nrh-opening-copy {
+  margin: 0;
+  max-width: 500px;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--nrh-ink-soft);
+}
+
+.nrh-hero-title {
+  margin: 14px 0 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.48rem, 4.6vw, 2.05rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--nrh-gold-deep);
+}
+
+.nrh-hero-parents {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--nrh-sogan);
+}
+
+.nrh-deco-divider {
+  width: 168px;
+  height: 24px;
+  margin: 10px auto 0;
+  display: block;
+}
+
+/* --- Countdown Grid --- */
+.nrh-countdown-grid {
+  margin-top: 18px;
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.nrh-countdown-box {
+  padding: 12px 6px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #1d5448 0%, #133b33 100%);
+  border: 1px solid rgba(212, 174, 96, 0.56);
+  box-shadow: 0 8px 18px rgba(15, 42, 36, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.nrh-countdown-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: #f3dc9d;
+  line-height: 1.1;
+}
+
+.nrh-countdown-lbl {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(246, 241, 231, 0.82);
+}
+
+/* --- Content Blocks --- */
+.nrh-block {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(182, 141, 64, 0.22);
+}
+
+.nrh-section-head {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.nrh-section-title {
+  margin: 4px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.45rem, 4vw, 1.85rem);
+  font-weight: 700;
+  color: var(--nrh-emerald);
+}
+
+/* --- Event Grid & Mini Calendar --- */
+.nrh-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.nrh-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nrh-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid rgba(182, 141, 64, 0.28);
+}
+
+/* Keraton Royal Emerald Jade & Antique-Gold Carved Plaque Medallion */
+.nrh-info-dot {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px 4px 12px 4px;
+  background: linear-gradient(150deg, #225e51 0%, #143f36 65%, #0e2e27 100%);
+  border: 1.25px solid rgba(208, 170, 92, 0.78);
+  box-shadow:
+    0 6px 14px rgba(34, 22, 12, 0.24),
+    inset 0 0 0 2px rgba(15, 48, 41, 0.72),
+    inset 0 0 0 2.8px rgba(212, 174, 96, 0.36);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.nrh-info-svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.nrh-info-label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nrh-gold-deep);
+  margin-bottom: 2px;
+}
+
+.nrh-info-val {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--nrh-emerald-deep);
+  line-height: 1.45;
+}
+
+.nrh-cal-card {
+  padding: 14px;
+  border-radius: 14px;
+  background: linear-gradient(165deg, #1b4f44 0%, #11352e 100%);
+  border: 1px solid rgba(212, 174, 96, 0.5);
+  color: #f6f1e7;
+  box-shadow: 0 12px 24px rgba(15, 42, 36, 0.22);
+}
+
+.nrh-cal-month {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #e9ca82;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(212, 174, 96, 0.28);
+}
+
+.nrh-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.nrh-cal-dow {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: rgba(233, 202, 130, 0.78);
+  padding-bottom: 4px;
+}
+
+.nrh-cal-day {
+  font-size: 0.72rem;
+  line-height: 26px;
+  border-radius: 999px;
+  color: rgba(246, 241, 231, 0.86);
+}
+
+.nrh-cal-day.is-today {
+  background: linear-gradient(135deg, #d7b260 0%, #a57b2d 100%);
+  color: #1a1205;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(246, 241, 231, 0.35);
+}
+
+.nrh-action-row {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.nrh-btn-primary,
+.nrh-btn-secondary {
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nrh-btn-primary {
+  background: linear-gradient(135deg, #1f5a4d 0%, #123a32 100%);
+  color: #f8ecd0;
+  border: 1px solid rgba(212, 174, 96, 0.62);
+  box-shadow: 0 8px 18px rgba(15, 42, 36, 0.25);
+}
+
+.nrh-btn-secondary {
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--nrh-sogan);
+  border: 1px solid rgba(182, 141, 64, 0.56);
+}
+
+.nrh-btn-primary:hover,
+.nrh-btn-secondary:hover {
+  transform: translateY(-2px);
+}
+
+/* --- Hiburan Box --- */
+.nrh-hiburan-box {
+  text-align: center;
+  padding: 20px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(24, 75, 65, 0.07) 0%, rgba(182, 141, 64, 0.11) 100%);
+  border: 1px solid rgba(182, 141, 64, 0.34);
+}
+
+.nrh-hiburan-name {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: var(--nrh-sogan);
+}
+
+/* --- Gallery (Single, 2x2 & Editorial Bento) --- */
+.nrh-single-card {
+  margin: 0 auto;
+  max-width: 420px;
+  text-align: center;
+}
+
+.nrh-single-media {
+  aspect-ratio: 4 / 5;
+  border-radius: 160px 160px 16px 16px;
+  overflow: hidden;
+  border: 2px solid rgba(182, 141, 64, 0.48);
+  background: #ede5d4;
+  box-shadow: 0 14px 28px rgba(34, 22, 12, 0.16);
+}
+
+.nrh-single-media.is-clickable,
+.nrh-family-card.is-clickable {
+  cursor: pointer;
+}
+
+.nrh-single-media img,
+.nrh-family-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.nrh-single-media.is-clickable:hover img,
+.nrh-family-card.is-clickable:hover img {
+  transform: scale(1.04);
+}
+
+.nrh-single-caption {
+  margin-top: 10px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--nrh-sogan);
+}
+
+.nrh-family-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.nrh-family-card {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fffdf8;
+  border: 1px solid rgba(182, 141, 64, 0.32);
+  box-shadow: 0 8px 20px rgba(34, 22, 12, 0.08);
+}
+
+.nrh-family-card.is-span2 {
+  grid-column: span 2;
+}
+
+.nrh-family-media {
+  aspect-ratio: 4 / 3;
+  background: #ede5d4;
+  overflow: hidden;
+}
+
+.nrh-family-card.is-span2 .nrh-family-media {
+  aspect-ratio: 16 / 9;
+}
+
+.nrh-family-caption {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nrh-family-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--nrh-gold-deep);
+}
+
+.nrh-family-text {
+  font-size: 0.76rem;
+  color: var(--nrh-ink-soft);
+}
+
+.nrh-photo-empty {
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  color: var(--nrh-sogan);
+  background: linear-gradient(155deg, #f3ecdd 0%, #e7dcc7 100%);
+  font-size: 0.8rem;
+}
+
+.nrh-photo-empty-badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(24, 75, 65, 0.12);
+  color: var(--nrh-emerald);
+}
+
+/* --- Lightbox --- */
+.nrh-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(12, 24, 21, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.nrh-lightbox-content {
+  max-width: min(860px, 90vw);
+  max-height: 85vh;
+  text-align: center;
+}
+
+.nrh-lightbox-content img {
+  max-width: 100%;
+  max-height: 75vh;
+  border-radius: 12px;
+  border: 2px solid rgba(212, 174, 96, 0.55);
+}
+
+.nrh-lightbox-caption {
+  margin-top: 10px;
+  color: #f6f1e7;
+  font-size: 0.86rem;
+}
+
+.nrh-lightbox-close,
+.nrh-lightbox-nav {
+  position: fixed;
+  border: 1px solid rgba(212, 174, 96, 0.55);
+  background: rgba(18, 56, 48, 0.85);
+  color: #f6f1e7;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 1.25rem;
+  display: grid;
+  place-items: center;
+}
+
+.nrh-lightbox-close {
+  top: 18px;
+  right: 18px;
+}
+
+.nrh-lightbox-nav.is-prev {
+  left: 16px;
+}
+
+.nrh-lightbox-nav.is-next {
+  right: 16px;
+}
+
+/* --- Rundown & Dresscode --- */
+.nrh-rundown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nrh-rundown-item {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.9);
+  border-left: 3px solid var(--nrh-gold);
+  border-top: 1px solid rgba(182, 141, 64, 0.24);
+  border-right: 1px solid rgba(182, 141, 64, 0.24);
+  border-bottom: 1px solid rgba(182, 141, 64, 0.24);
+}
+
+.nrh-rundown-time {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(24, 75, 65, 0.1);
+  color: var(--nrh-emerald);
+  font-size: 0.68rem;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.nrh-rundown-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--nrh-emerald-deep);
+}
+
+.nrh-rundown-desc {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--nrh-ink-soft);
+}
+
+.nrh-swatches {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.nrh-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2px solid #fffdf8;
+  box-shadow: 0 4px 10px rgba(24, 16, 10, 0.22);
+}
+
+.nrh-dress-note {
+  margin: 0;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.06rem;
+  color: var(--nrh-sogan);
+}
+
+/* --- Hosts Closing & Family Section --- */
+.nrh-hosts-closing {
+  text-align: center;
+}
+
+.nrh-honor-copy {
+  margin: 0 auto;
+  max-width: 520px;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--nrh-ink-soft);
+}
+
+.nrh-hosts-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.nrh-host-card {
+  padding: 14px 12px;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.88);
+  border: 1px solid rgba(182, 141, 64, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nrh-host-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  color: var(--nrh-emerald);
+}
+
+.nrh-host-desc {
+  font-size: 0.74rem;
+  line-height: 1.48;
+  color: var(--nrh-ink-soft);
+  white-space: pre-line;
+}
+
+.nrh-sekeluarga {
+  margin-top: 12px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--nrh-gold-deep);
+}
+
+.nrh-family-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.nrh-family-cols.is-single {
+  grid-template-columns: 1fr;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.nrh-turut-card,
+.nrh-berbahagia-card {
+  padding: 18px;
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.92);
+  border: 1px solid rgba(182, 141, 64, 0.32);
+}
+
+.nrh-sub-heading {
+  margin: 0 0 12px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nrh-gold-deep);
+  text-align: center;
+}
+
+.nrh-turut-ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--nrh-emerald-deep);
+}
+
+.nrh-berbahagia-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.nrh-berbahagia-item strong {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  color: var(--nrh-emerald);
+}
+
+.nrh-berbahagia-item p {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.48;
+  color: var(--nrh-ink-soft);
+  white-space: pre-line;
+}
+
+.nrh-family-rule {
+  height: 1px;
+  margin: 14px auto;
+  width: 60%;
+  background: linear-gradient(90deg, transparent, rgba(182, 141, 64, 0.55), transparent);
+}
+
+.nrh-family-address {
+  margin: 0;
+  text-align: center;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--nrh-sogan);
+  white-space: pre-line;
+}
+
+.nrh-verse {
+  margin: 18px 0 0;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #1b4f44 0%, #11352e 100%);
+  border: 1px solid rgba(212, 174, 96, 0.5);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.04rem;
+  line-height: 1.65;
+  color: #f8f0df;
+  text-align: center;
+}
+
+/* --- Amplop Digital --- */
+.nrh-account-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.nrh-account-card {
+  padding: 15px 16px;
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.94);
+  border: 1px solid rgba(182, 141, 64, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nrh-account-bank {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--nrh-gold-deep);
+}
+
+.nrh-account-no {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--nrh-emerald-deep);
+  margin: 2px 0;
+}
+
+.nrh-account-name {
+  font-size: 0.74rem;
+  color: var(--nrh-ink-soft);
+}
+
+.nrh-copy-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(182, 141, 64, 0.62);
+  background: rgba(24, 75, 65, 0.08);
+  color: var(--nrh-emerald);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nrh-copy-btn.is-copied {
+  background: var(--nrh-emerald);
+  color: #f8ecd0;
+}
+
+/* --- RSVP Form --- */
+.nrh-rsvp-section {
+  position: relative;
+  margin-top: 28px;
+  padding: 28px 22px 24px;
+  border-radius: 16px;
+  background: rgba(255, 253, 248, 0.94);
+  border: 1px solid rgba(182, 141, 64, 0.38);
+}
+
+.nrh-rsvp-seal {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 8px;
+  filter: drop-shadow(0 5px 8px rgba(34, 22, 12, 0.26));
+}
+
+.nrh-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.nrh-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nrh-field-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--nrh-emerald);
+}
+
+.nrh-input,
+.nrh-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(182, 141, 64, 0.44);
+  background: #fdfbf6;
+  color: var(--nrh-emerald-deep);
+  font-family: inherit;
+  font-size: 0.86rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nrh-input:focus,
+.nrh-textarea:focus {
+  border-color: var(--nrh-emerald);
+  box-shadow: 0 0 0 3px rgba(24, 75, 65, 0.12);
+}
+
+.nrh-attend-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.nrh-attend-btn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(182, 141, 64, 0.42);
+  background: #fdfbf6;
+  color: var(--nrh-ink-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nrh-attend-btn.is-active {
+  background: linear-gradient(135deg, #1d5448 0%, #123830 100%);
+  color: #f6e7c2;
+  border-color: rgba(212, 174, 96, 0.72);
+}
+
+.nrh-submit-btn {
+  margin-top: 4px;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 206, 140, 0.8);
+  background: linear-gradient(135deg, #c7a050 0%, #a57b2d 100%);
+  color: #1c1306;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(92, 59, 36, 0.24);
+}
+
+.nrh-rsvp-done {
+  text-align: center;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(24, 75, 65, 0.08);
+  border: 1px solid rgba(24, 75, 65, 0.24);
+}
+
+.nrh-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.3rem;
+  color: var(--nrh-emerald);
+}
+
+.nrh-rsvp-done p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--nrh-ink-soft);
+}
+
+/* --- Section Nav & Closing --- */
+.nrh-nav-row {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.nrh-nav-btn {
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 174, 96, 0.65);
+  background: linear-gradient(135deg, #1d5448 0%, #123830 100%);
+  color: #f8ecd0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nrh-nav-btn.is-secondary {
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--nrh-sogan);
+}
+
+.nrh-closing {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(182, 141, 64, 0.26);
+  text-align: center;
+}
+
+.nrh-closing-text {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--nrh-ink-soft);
+}
+
+.nrh-closing-host {
+  margin-top: 5px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--nrh-emerald);
+}
+
+/* --- Sticky Bottom Navigation (NO Back-to-Cover button!) --- */
+.nrh-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(15, 48, 42, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 174, 96, 0.52);
+  box-shadow: 0 12px 28px rgba(10, 18, 15, 0.45);
+}
+
+.nrh-root.is-preview .nrh-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.nrh-nav-tab {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(246, 241, 231, 0.82);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.nrh-nav-tab.is-active {
+  background: linear-gradient(135deg, #cfa95a 0%, #a57b2d 100%);
+  color: #1c1306;
+}
+
+/* ==========================================================================
+   RESPONSIVE & REDUCED MOTION
+   ========================================================================== */
+@media (max-width: 640px) {
+  .nrh-envelope-wrap {
+    width: 158px;
+    height: 198px;
+    top: -6px;
+    right: -6px;
+  }
+
+  .nrh-sheet {
+    padding: 26px 16px 24px;
+  }
+
+  .nrh-event-grid,
+  .nrh-hosts-grid,
+  .nrh-family-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .nrh-family-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nrh-family-card.is-span2 {
+    grid-column: span 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nrh-particle,
+  .nrh-main-card,
+  .nrh-pendopo-sheen::after,
+  .nrh-arch-seal-btn::before {
+    animation: none !important;
+  }
+}

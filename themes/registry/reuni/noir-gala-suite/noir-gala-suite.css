@@ -1,0 +1,2208 @@
+/* ==========================================================================
+   NOIR GALA SUITE — 1920s Art Deco Grand Ballroom Playbill & Gala Programme
+   Category: Reuni & Kantor (reuni)
+   Architecture:
+     - Section 1: 1920s Art Deco Grand Ballroom Playbill (Obsidian Velvet &
+       Double Champagne-Gold Architectural Frame, Symmetrical Crystal Chandelier
+       Ballroom Portal, Split Art Deco Vellum Sash + Archway Wax Seal, Stepped
+       Gold-Foil Marquee Panel)
+     - Section 2: Black-Tie Gala Programme Booklet (Obsidian Chandelier Masthead,
+       Stepped-Diamond Countdown Marquee, Octagonal Deco Icons, Obsidian Gala
+       Calendar, Theatrical Evening Acts Rundown, Tuxedo & Velvet Swatches,
+       Dark Ballroom Stage Entertainment Marquee, Executive Host Plaques)
+     - Section 3: Black-Tie R.S.V.P. Registry & Guestbook
+   Palette:
+     - Obsidian Noir: #0C0E13 / #14171F / #1D212B
+     - Champagne Gold: #CFA968 / #E3C48A / #987439
+     - Warm Cotton Ivory: #FAF7F2 / #FFFDF9 / #F0EAE0
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.ngs-root {
+  --ngs-obsidian: #12151c;
+  --ngs-obsidian-deep: #0b0d12;
+  --ngs-charcoal: #222630;
+  --ngs-muted: #5a5d66;
+  --ngs-ivory: #faf7f2;
+  --ngs-cream: #fffdf9;
+  --ngs-gold: #cfa968;
+  --ngs-gold-light: #e5c88e;
+  --ngs-gold-deep: #967238;
+
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  color: var(--ngs-obsidian);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #0e1015;
+  overflow-x: hidden;
+  isolation: isolate;
+}
+
+.ngs-root.is-preview {
+  min-height: 100%;
+  height: 100%;
+}
+
+/* ---------------- Studio Nero Marquina Marble & Charcoal Silk Backdrop ---------------- */
+.ngs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("/images/noir-gala-bg-portrait.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+
+.ngs-root.is-preview .ngs-backdrop {
+  position: absolute;
+}
+
+@media (min-width: 768px) {
+  .ngs-backdrop {
+    background-image: url("/images/noir-gala-bg-wide.jpg");
+  }
+}
+
+.ngs-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(207, 169, 104, 0.05) 0%,
+    rgba(8, 10, 14, 0.44) 100%
+  );
+  pointer-events: none;
+}
+
+/* ---------------- Subtle Drifting Champagne Gold Sparkles & Calla Petals ---------------- */
+.ngs-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ngs-root.is-preview .ngs-particles {
+  position: absolute;
+}
+
+.ngs-particle {
+  position: absolute;
+  top: -34px;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: ngsDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes ngsDrift {
+  0% {
+    transform: translate3d(0, -34px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate3d(var(--ngs-sway, 16px), 52vh, 0)
+      rotate(calc(var(--ngs-rot, 14deg) * 2.4));
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(calc(var(--ngs-sway, 16px) * -0.5), 108vh, 0)
+      rotate(calc(var(--ngs-rot, 14deg) * 4.4));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   SECTION 1 — 1920s ART DECO GRAND BALLROOM PLAYBILL COVER
+   Matches the Noir Gala Suite catalog cover with stepped gold architectural frame
+   ========================================================================== */
+.ngs-cover-stage {
+  position: relative;
+  z-index: 5;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 14px 32px;
+  perspective: 1400px;
+}
+
+.ngs-root.is-preview .ngs-cover-stage {
+  min-height: 100%;
+  padding: 14px 10px 20px;
+}
+
+.ngs-playbill-frame {
+  position: relative;
+  width: min(452px, 100%);
+  padding: 9px;
+  background: linear-gradient(165deg, #161921 0%, #0a0c10 100%);
+  border: 1.5px solid rgba(207, 169, 104, 0.78);
+  box-shadow:
+    0 32px 64px rgba(3, 5, 8, 0.72),
+    inset 0 0 0 1px rgba(229, 200, 142, 0.22);
+  will-change: transform, opacity;
+}
+
+.ngs-playbill-frame.is-opening {
+  animation: ngsPlaybillOpen 0.72s cubic-bezier(0.22, 0.84, 0.26, 1) forwards;
+}
+
+@keyframes ngsPlaybillOpen {
+  0% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  58% {
+    transform: scale(1.03) translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.07) translateY(-14px);
+    opacity: 0;
+  }
+}
+
+.ngs-playbill-inner {
+  position: relative;
+  width: 100%;
+  border: 1px solid rgba(207, 169, 104, 0.62);
+  background: #0d1016;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ngs-playbill-topbar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #0b0d12;
+  border-bottom: 1px solid rgba(207, 169, 104, 0.45);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--ngs-gold-light);
+  text-transform: uppercase;
+}
+
+.ngs-playbill-brand {
+  font-family: "Cinzel", Georgia, serif;
+  color: var(--ngs-ivory);
+  letter-spacing: 0.24em;
+}
+
+/* Symmetrical Grand Ballroom Chandelier Window */
+.ngs-ballroom-window {
+  position: relative;
+  height: clamp(240px, 36dvh, 320px);
+  overflow: hidden;
+  background: #0b0d12;
+}
+
+.ngs-root.is-preview .ngs-ballroom-window {
+  height: 238px;
+}
+
+.ngs-ballroom-hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+  display: block;
+  animation: ngsBallroomBreathe 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes ngsBallroomBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+.ngs-sun-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ngs-sun-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 68%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 250, 238, 0) 0%,
+    rgba(229, 200, 142, 0.22) 48%,
+    rgba(255, 248, 226, 0.14) 60%,
+    rgba(255, 250, 238, 0) 100%
+  );
+  animation: ngsChandelierSweep 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes ngsChandelierSweep {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  48% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+}
+
+.ngs-ballroom-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46%;
+  z-index: 3;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 13, 18, 0) 0%,
+    rgba(11, 13, 18, 0.68) 65%,
+    #0e1117 100%
+  );
+  pointer-events: none;
+}
+
+/* Split Art Deco Frosted Vellum Belly Band + Champagne Gold Archway Wax Seal */
+.ngs-card-sash-wrap {
+  position: relative;
+  margin-top: -28px;
+  margin-bottom: -14px;
+  height: 64px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ngs-vellum-half {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  width: 50%;
+  background: linear-gradient(
+    90deg,
+    rgba(250, 247, 242, 0.56) 0%,
+    rgba(250, 247, 242, 0.92) 34%,
+    rgba(244, 238, 228, 0.95) 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid rgba(207, 169, 104, 0.74);
+  overflow: hidden;
+  will-change: transform, opacity;
+  transition: transform 0.62s cubic-bezier(0.22, 0.86, 0.24, 1), opacity 0.48s ease;
+}
+
+.ngs-vellum-half.is-left {
+  left: 0;
+}
+
+.ngs-vellum-half.is-right {
+  right: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(244, 238, 228, 0.95) 0%,
+    rgba(250, 247, 242, 0.92) 66%,
+    rgba(250, 247, 242, 0.56) 100%
+  );
+}
+
+.ngs-playbill-frame.is-opening .ngs-vellum-half.is-left {
+  transform: translate3d(-115%, 0, 0);
+  opacity: 0;
+}
+
+.ngs-playbill-frame.is-opening .ngs-vellum-half.is-right {
+  transform: translate3d(115%, 0, 0);
+  opacity: 0;
+}
+
+.ngs-card-vellum-svg {
+  width: 210%;
+  height: 100%;
+  display: block;
+}
+
+.ngs-vellum-half.is-right .ngs-card-vellum-svg {
+  margin-left: -105%;
+}
+
+.ngs-arch-seal-btn {
+  position: relative;
+  z-index: 12;
+  pointer-events: auto;
+  width: 74px;
+  height: 74px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  will-change: transform, opacity;
+  animation: ngsSealBreathe 4.2s ease-in-out infinite;
+  transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+@keyframes ngsSealBreathe {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.045) rotate(3deg);
+  }
+}
+
+.ngs-arch-seal-btn::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(229, 200, 142, 0.84);
+  animation: ngsSealOrbit 20s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes ngsSealOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ngs-arch-seal-btn:hover {
+  animation-play-state: paused;
+  transform: scale(1.1) rotate(10deg);
+}
+
+.ngs-arch-seal-btn:active {
+  transform: scale(0.95);
+}
+
+.ngs-arch-seal-btn.is-unsealing {
+  animation: ngsSealUnlock 0.54s cubic-bezier(0.22, 0.88, 0.3, 1.15) forwards;
+}
+
+@keyframes ngsSealUnlock {
+  0% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  42% {
+    transform: scale(1.24) rotate(28deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.68) rotate(-54deg);
+    opacity: 0;
+  }
+}
+
+.ngs-arch-seal-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(4, 6, 10, 0.65));
+}
+
+/* Lower Obsidian Velvet & Gold-Foil Theater Marquee Panel */
+.ngs-playbill-marquee {
+  position: relative;
+  background: linear-gradient(180deg, #12151d 0%, #0b0d12 100%);
+  border-top: 1.5px solid var(--ngs-gold);
+  padding: 22px 18px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ngs-playbill-crest {
+  width: min(210px, 78%);
+  height: auto;
+  display: block;
+}
+
+.ngs-playbill-kicker {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ngs-gold-light);
+}
+
+.ngs-playbill-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.26rem, 4.4vw, 1.62rem);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: 0.08em;
+  color: var(--ngs-ivory);
+  text-transform: uppercase;
+}
+
+.ngs-playbill-details {
+  width: 100%;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(207, 169, 104, 0.3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: rgba(250, 247, 242, 0.9);
+}
+
+.ngs-playbill-diamond {
+  font-size: 0.52rem;
+  color: var(--ngs-gold);
+}
+
+.ngs-playbill-dress {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--ngs-gold-light);
+}
+
+.ngs-guest-plaque {
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 14px;
+  background: rgba(250, 247, 242, 0.05);
+  border: 1px solid rgba(207, 169, 104, 0.45);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+}
+
+.ngs-guest-kicker {
+  display: block;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ngs-gold-light);
+}
+
+.ngs-guest-name {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.34rem;
+  font-weight: 700;
+  color: var(--ngs-ivory);
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+.ngs-open-btn {
+  width: 100%;
+  margin-top: 4px;
+  border: 1.5px solid var(--ngs-gold-light);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+  padding: 13px 22px;
+  background: linear-gradient(135deg, #e2c184 0%, #c49b56 54%, #9c7638 100%);
+  color: #0b0d12;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+.ngs-open-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.ngs-open-btn:active {
+  transform: scale(0.98);
+}
+
+.ngs-open-hint {
+  margin: 2px 0 0;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: rgba(250, 247, 242, 0.72);
+}
+
+/* ==========================================================================
+   HD 3D HINGED PERSPECTIVE GRAND BALLROOM DOORS OVERLAY
+   Photorealistic Art Deco double doors swinging open in true 3D perspective
+   ========================================================================== */
+.ngs-door-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 64;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.34s ease-out;
+}
+
+.ngs-door-stage.is-fading {
+  opacity: 0;
+}
+
+/* Warm Golden Ballroom Interior Light Spilling Through Parting Doors */
+.ngs-door-light-spill {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 48% 72% at 50% 46%,
+    rgba(255, 240, 200, 0.88) 0%,
+    rgba(229, 195, 132, 0.46) 42%,
+    rgba(18, 21, 28, 0) 78%
+  );
+  opacity: 0;
+  transform: scaleX(0.08);
+  will-change: transform, opacity;
+}
+
+.ngs-door-stage.is-opening .ngs-door-light-spill,
+.ngs-door-stage.is-fading .ngs-door-light-spill {
+  animation: ngsLightBloom 1.48s cubic-bezier(0.22, 0.84, 0.28, 1) forwards;
+}
+
+@keyframes ngsLightBloom {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.05) scaleY(0.9);
+  }
+  26% {
+    opacity: 0.96;
+    transform: scaleX(0.85) scaleY(1.04);
+  }
+  68% {
+    opacity: 0.56;
+    transform: scaleX(1.38) scaleY(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1.65) scaleY(1.1);
+  }
+}
+
+/* Luminous Champagne-Gold Hairline Seam Glow Before & As Doors Unlatch */
+.ngs-door-seam-glow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 6px;
+  transform: translateX(-50%);
+  z-index: 4;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 242, 204, 0.15) 0%,
+    rgba(255, 234, 178, 0.95) 48%,
+    rgba(255, 242, 204, 0.15) 100%
+  );
+  box-shadow: 0 0 28px 8px rgba(229, 196, 132, 0.72);
+  opacity: 0;
+}
+
+.ngs-door-stage.is-closing .ngs-door-seam-glow {
+  animation: ngsSeamFlash 0.44s ease-out forwards;
+}
+
+@keyframes ngsSeamFlash {
+  0% {
+    opacity: 0;
+  }
+  55% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.75;
+  }
+}
+
+.ngs-door-stage.is-opening .ngs-door-seam-glow,
+.ngs-door-stage.is-fading .ngs-door-seam-glow {
+  opacity: 0;
+  transition: opacity 0.26s ease-out;
+}
+
+/* True 3D Perspective Door Portal */
+.ngs-door-portal {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  perspective: 1700px;
+  perspective-origin: 50% 48%;
+  transform-style: preserve-3d;
+}
+
+.ngs-door-stage.is-closing .ngs-door-portal {
+  animation: ngsDoorApproach 0.44s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+@keyframes ngsDoorApproach {
+  0% {
+    opacity: 0;
+    transform: scale(0.93);
+  }
+  58% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ngs-door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.1%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.ngs-door-leaf.is-left {
+  left: 0;
+  transform-origin: left center;
+}
+
+.ngs-door-leaf.is-right {
+  right: 0;
+  transform-origin: right center;
+}
+
+.ngs-door-stage.is-opening .ngs-door-leaf.is-left,
+.ngs-door-stage.is-fading .ngs-door-leaf.is-left {
+  animation: ngsSwingLeft 1.28s cubic-bezier(0.32, 0.04, 0.16, 1) forwards;
+}
+
+.ngs-door-stage.is-opening .ngs-door-leaf.is-right,
+.ngs-door-stage.is-fading .ngs-door-leaf.is-right {
+  animation: ngsSwingRight 1.28s cubic-bezier(0.32, 0.04, 0.16, 1) forwards;
+}
+
+@keyframes ngsSwingLeft {
+  0% {
+    transform: rotateY(0deg);
+  }
+  14% {
+    transform: rotateY(-5deg);
+  }
+  100% {
+    transform: rotateY(-108deg);
+  }
+}
+
+@keyframes ngsSwingRight {
+  0% {
+    transform: rotateY(0deg);
+  }
+  14% {
+    transform: rotateY(5deg);
+  }
+  100% {
+    transform: rotateY(108deg);
+  }
+}
+
+.ngs-door-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0d12;
+  box-shadow: 0 0 42px rgba(0, 0, 0, 0.72);
+}
+
+/* Exact 50% / 50% Seamless HD Photo Split Across Left & Right Leaves */
+.ngs-door-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  user-select: none;
+}
+
+.ngs-door-img.is-left {
+  transform: translateX(0);
+}
+
+.ngs-door-img.is-right {
+  transform: translateX(-50%);
+}
+
+/* Dynamic 3D Lighting & Depth Shadow Shift As Heavy Doors Pivot */
+.ngs-door-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.ngs-door-leaf.is-left .ngs-door-shade {
+  background: linear-gradient(
+    90deg,
+    rgba(6, 8, 12, 0.18) 0%,
+    rgba(6, 8, 12, 0.45) 68%,
+    rgba(255, 224, 158, 0.24) 100%
+  );
+}
+
+.ngs-door-leaf.is-right .ngs-door-shade {
+  background: linear-gradient(
+    270deg,
+    rgba(6, 8, 12, 0.18) 0%,
+    rgba(6, 8, 12, 0.45) 68%,
+    rgba(255, 224, 158, 0.24) 100%
+  );
+}
+
+.ngs-door-stage.is-opening .ngs-door-shade,
+.ngs-door-stage.is-fading .ngs-door-shade {
+  opacity: 1;
+}
+
+/* Sculpted Brushed-Brass Physical Door Edge Rim Along Center Seam */
+.ngs-door-brass-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  background: linear-gradient(180deg, #8e6c34 0%, #e7c98f 34%, #b58c4a 66%, #7d5d2b 100%);
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.45);
+}
+
+.ngs-door-brass-edge.is-left {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+}
+
+.ngs-door-brass-edge.is-right {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+}
+
+/* Floating Chandelier Champagne-Gold Diamond Sparkles */
+.ngs-door-sparks {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.ngs-door-spark {
+  position: absolute;
+  display: block;
+  background: radial-gradient(circle, #fff8e3 0%, #e5c88e 50%, rgba(229, 200, 142, 0) 100%);
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.ngs-door-stage.is-opening .ngs-door-spark,
+.ngs-door-stage.is-fading .ngs-door-spark {
+  animation: ngsSparkDrift 1.35s ease-out forwards;
+}
+
+@keyframes ngsSparkDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.4) rotate(0deg);
+  }
+  28% {
+    opacity: 0.95;
+    transform: translate3d(calc(var(--ngs-dx) * 0.35), calc(var(--ngs-dy) * 0.35), 0)
+      scale(1.15) rotate(24deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ngs-dx), var(--ngs-dy), 0) scale(0.55) rotate(65deg);
+  }
+}
+
+/* ==========================================================================
+   60FPS CHAMPAGNE GOLD VEIL (Section 2 <-> Section 3 Turn)
+   ========================================================================== */
+.ngs-gala-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    110deg,
+    rgba(250, 247, 242, 0) 0%,
+    rgba(207, 169, 104, 0.36) 38%,
+    rgba(17, 20, 26, 0.48) 58%,
+    rgba(17, 20, 26, 0) 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.ngs-gala-veil.is-sweeping {
+  animation: ngsVeilSweep 0.64s cubic-bezier(0.22, 0.82, 0.28, 1) forwards;
+}
+
+@keyframes ngsVeilSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   OPENED CONTENT SHELL — BLACK-TIE GALA PROGRAMME BOOKLET (SECTION 2 & 3)
+   ========================================================================== */
+.ngs-content-shell {
+  position: relative;
+  z-index: 6;
+  width: min(670px, 100%);
+  margin: 0 auto;
+  padding: 22px 14px 104px;
+  perspective: 1400px;
+}
+
+.ngs-root.is-preview .ngs-content-shell {
+  padding: 14px 10px 88px;
+}
+
+.ngs-sheet {
+  position: relative;
+  background: linear-gradient(180deg, #faf7f2 0%, #f2ece1 100%);
+  border: 1.5px solid rgba(207, 169, 104, 0.78);
+  box-shadow: 0 28px 62px rgba(4, 6, 10, 0.64);
+  overflow: hidden;
+  transform-origin: center top;
+  will-change: transform, opacity;
+  animation: ngsSheetEnter 0.62s cubic-bezier(0.22, 0.85, 0.25, 1) both;
+}
+
+@keyframes ngsSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) rotateX(-7deg) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+.ngs-sheet.is-turning-out-next {
+  animation: ngsTurnOutNext 0.28s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+}
+
+.ngs-sheet.is-turning-out-prev {
+  animation: ngsTurnOutPrev 0.28s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+}
+
+@keyframes ngsTurnOutNext {
+  to {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) rotateY(-10deg) scale(0.97);
+  }
+}
+
+@keyframes ngsTurnOutPrev {
+  to {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0) rotateY(10deg) scale(0.97);
+  }
+}
+
+/* ---------------- Section 2 Obsidian Velvet & Chandelier Masthead ---------------- */
+.ngs-masthead {
+  position: relative;
+  background: var(--ngs-obsidian-deep);
+  color: var(--ngs-ivory);
+  padding: 20px 22px 28px;
+  text-align: center;
+  overflow: hidden;
+  border-bottom: 2px solid var(--ngs-gold);
+}
+
+.ngs-masthead-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ngs-masthead-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 26%;
+  opacity: 0.28;
+}
+
+.ngs-masthead-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 13, 18, 0.72) 0%,
+    rgba(11, 13, 18, 0.84) 55%,
+    rgba(11, 13, 18, 0.96) 100%
+  );
+}
+
+.ngs-masthead-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.ngs-masthead-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--ngs-gold-light);
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(207, 169, 104, 0.3);
+  margin-bottom: 12px;
+}
+
+.ngs-masthead-crest {
+  width: min(230px, 82%);
+  height: auto;
+  margin: 0 auto 4px;
+  display: block;
+}
+
+.ngs-hero-seal {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.62));
+}
+
+.ngs-masthead-kicker {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ngs-gold-light);
+}
+
+.ngs-hero-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.36rem, 4.6vw, 1.92rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ngs-ivory);
+  line-height: 1.22;
+  margin: 6px 0 0;
+}
+
+.ngs-hero-sub {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ngs-gold-light);
+  margin-top: 6px;
+}
+
+.ngs-hero-story {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.06rem;
+  font-weight: 500;
+  line-height: 1.62;
+  color: rgba(250, 247, 242, 0.88);
+  max-width: 48ch;
+  margin: 14px auto 0;
+}
+
+/* ---------------- Art Deco Stepped-Diamond Countdown Marquee ---------------- */
+.ngs-marquee-countdown {
+  background: linear-gradient(180deg, #161922 0%, #101218 100%);
+  color: var(--ngs-ivory);
+  padding: 16px 20px 18px;
+  border-bottom: 1.5px solid rgba(207, 169, 104, 0.54);
+}
+
+.ngs-marquee-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ngs-marquee-label {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--ngs-gold-light);
+}
+
+.ngs-marquee-date {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: rgba(250, 247, 242, 0.72);
+}
+
+.ngs-countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ngs-countdown-box {
+  background: rgba(11, 13, 18, 0.92);
+  border: 1px solid rgba(207, 169, 104, 0.54);
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+  padding: 10px 4px;
+  text-align: center;
+}
+
+.ngs-countdown-num {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.34rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ngs-gold-light);
+  line-height: 1.05;
+}
+
+.ngs-countdown-lbl {
+  display: block;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(250, 247, 242, 0.74);
+  margin-top: 3px;
+}
+
+/* ---------------- Sheet Inner Body & Section Blocks ---------------- */
+.ngs-sheet-body {
+  padding: 22px 20px 28px;
+}
+
+.ngs-section-head {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.ngs-kicker {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ngs-gold-deep);
+  margin-bottom: 4px;
+}
+
+.ngs-kicker.is-dark {
+  color: var(--ngs-gold-light);
+}
+
+.ngs-section-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.14rem, 3.8vw, 1.44rem);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: var(--ngs-obsidian);
+  line-height: 1.24;
+  margin: 0;
+}
+
+.ngs-section-title.is-dark {
+  color: var(--ngs-ivory);
+}
+
+.ngs-deco-divider {
+  display: block;
+  width: 164px;
+  height: 16px;
+  margin: 7px auto 0;
+}
+
+.ngs-block {
+  position: relative;
+  z-index: 2;
+  margin-top: 20px;
+  padding: 22px 18px;
+  background: rgba(255, 253, 249, 0.96);
+  border: 1px solid rgba(207, 169, 104, 0.56);
+  box-shadow:
+    0 8px 20px rgba(12, 14, 19, 0.07),
+    inset 0 0 0 4px rgba(255, 253, 249, 0.95),
+    inset 0 0 0 5px rgba(207, 169, 104, 0.24);
+}
+
+.ngs-block:first-child {
+  margin-top: 0;
+}
+
+/* ---------------- Waktu & Lokasi: Octagonal Deco Icons & Obsidian Calendar ---------------- */
+.ngs-event-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 540px) {
+  .ngs-event-grid {
+    grid-template-columns: 1.12fr 0.88fr;
+    align-items: center;
+  }
+}
+
+.ngs-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ngs-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ngs-deco-medallion {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(155deg, #212530 0%, #0e1016 100%);
+  clip-path: polygon(28% 0%, 72% 0%, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0% 72%, 0% 28%);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(11, 13, 18, 0.28);
+}
+
+.ngs-deco-icon {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.ngs-info-label {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ngs-gold-deep);
+}
+
+.ngs-info-val {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ngs-obsidian);
+  line-height: 1.38;
+}
+
+.ngs-info-sub {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ngs-muted);
+  margin-top: 2px;
+}
+
+/* Obsidian & Gold Art Deco Calendar */
+.ngs-cal-card {
+  background: linear-gradient(165deg, #181b24 0%, #0d0f15 100%);
+  border: 1px solid rgba(207, 169, 104, 0.62);
+  padding: 12px 11px;
+  color: var(--ngs-ivory);
+}
+
+.ngs-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(207, 169, 104, 0.34);
+}
+
+.ngs-cal-month {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ngs-ivory);
+}
+
+.ngs-cal-daytag {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ngs-gold-light);
+}
+
+.ngs-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.ngs-cal-dow {
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: var(--ngs-gold-light);
+  padding-bottom: 3px;
+}
+
+.ngs-cal-day {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: rgba(250, 247, 242, 0.78);
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+
+.ngs-cal-day.is-today {
+  background: linear-gradient(135deg, #e5c88e 0%, #b38a49 100%);
+  color: #0b0d12;
+  font-weight: 800;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+.ngs-action-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.ngs-btn-primary {
+  flex: 1 1 160px;
+  border: 1.25px solid var(--ngs-gold);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #212530 0%, #0e1016 100%);
+  color: var(--ngs-ivory);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.ngs-btn-primary:hover {
+  transform: translateY(-1px);
+}
+
+.ngs-btn-secondary {
+  flex: 1 1 160px;
+  border: 1.25px solid rgba(150, 114, 56, 0.56);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+  padding: 10px 16px;
+  background: rgba(207, 169, 104, 0.14);
+  color: var(--ngs-obsidian);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.ngs-btn-secondary:hover {
+  background: rgba(207, 169, 104, 0.24);
+  transform: translateY(-1px);
+}
+
+/* ---------------- Rundown: Theatrical Gala Playbill Acts ---------------- */
+.ngs-acts-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ngs-acts-list::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  bottom: 20px;
+  width: 1.5px;
+  background: linear-gradient(180deg, var(--ngs-gold), rgba(207, 169, 104, 0.35), var(--ngs-gold));
+}
+
+.ngs-act-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ngs-act-emblem {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(155deg, #212530 0%, #0d0f15 100%);
+  clip-path: polygon(28% 0%, 72% 0%, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0% 72%, 0% 28%);
+  display: grid;
+  place-items: center;
+}
+
+.ngs-act-svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.ngs-act-card {
+  flex: 1 1 auto;
+  padding: 12px 14px;
+  background: linear-gradient(160deg, #fffdf9 0%, #f3ede2 100%);
+  border: 1px solid rgba(207, 169, 104, 0.48);
+  border-left: 3px solid var(--ngs-obsidian);
+}
+
+.ngs-act-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.ngs-act-badge {
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--ngs-gold-light);
+  background: var(--ngs-obsidian);
+  padding: 2px 8px;
+}
+
+.ngs-act-time {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ngs-gold-deep);
+}
+
+.ngs-act-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ngs-obsidian);
+  line-height: 1.24;
+}
+
+.ngs-act-desc {
+  font-size: 0.8rem;
+  color: var(--ngs-muted);
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+
+/* ---------------- Dresscode: Tuxedo & Velvet Fabric Swatch Cards ---------------- */
+.ngs-velvet-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 12px;
+}
+
+.ngs-velvet-card {
+  width: 78px;
+  padding: 7px 6px 8px;
+  background: #14171f;
+  border: 1px solid rgba(207, 169, 104, 0.62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 5px 12px rgba(10, 12, 16, 0.18);
+}
+
+.ngs-velvet-chip {
+  width: 100%;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.ngs-velvet-stud {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--ngs-gold-light);
+}
+
+.ngs-velvet-name {
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ngs-ivory);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.ngs-dress-note {
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--ngs-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ---------------- 16:10 Landscape Nostalgia Gallery (Preserved for NoirGalaGallery.tsx) ---------------- */
+.ngs-banner-card {
+  margin: 0;
+  background: #fffdf9;
+  border: 1px solid rgba(207, 169, 104, 0.56);
+  overflow: hidden;
+}
+
+.ngs-banner-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #eee8dd;
+  overflow: hidden;
+}
+
+.ngs-banner-media.is-clickable,
+.ngs-nostalgia-card.is-clickable {
+  cursor: pointer;
+}
+
+.ngs-banner-media img,
+.ngs-nostalgia-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.ngs-nostalgia-card.is-clickable:hover img,
+.ngs-banner-media.is-clickable:hover img {
+  transform: scale(1.03);
+}
+
+.ngs-banner-caption {
+  padding: 10px 14px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ngs-obsidian);
+  border-top: 1px solid rgba(207, 169, 104, 0.34);
+}
+
+.ngs-nostalgia-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.ngs-nostalgia-card {
+  margin: 0;
+  background: #fffdf9;
+  border: 1px solid rgba(207, 169, 104, 0.48);
+  overflow: hidden;
+  box-shadow: 0 5px 14px rgba(10, 12, 16, 0.08);
+}
+
+.ngs-nostalgia-card.is-span2 {
+  grid-column: span 2;
+}
+
+.ngs-nostalgia-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #eee8dd;
+  overflow: hidden;
+}
+
+.ngs-nostalgia-caption {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-top: 1px solid rgba(207, 169, 104, 0.28);
+  background: #faf7f2;
+}
+
+.ngs-nostalgia-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--ngs-gold-light);
+  background: var(--ngs-obsidian);
+  padding: 1px 6px;
+}
+
+.ngs-nostalgia-text {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ngs-obsidian);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ngs-photo-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px;
+  text-align: center;
+  color: var(--ngs-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: repeating-linear-gradient(
+    -45deg,
+    #faf7f2,
+    #faf7f2 10px,
+    #efe9dc 10px,
+    #efe9dc 20px
+  );
+}
+
+.ngs-photo-empty-badge {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ngs-gold-deep);
+  background: rgba(255, 253, 249, 0.94);
+  border: 1px solid rgba(207, 169, 104, 0.56);
+  padding: 2px 8px;
+}
+
+/* Lightbox */
+.ngs-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(8, 10, 14, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.ngs-lightbox-content {
+  max-width: min(88vw, 760px);
+  max-height: 82vh;
+  text-align: center;
+}
+
+.ngs-lightbox-content img {
+  max-width: 100%;
+  max-height: 70vh;
+  border: 2px solid var(--ngs-gold);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.62);
+}
+
+.ngs-lightbox-caption {
+  color: #faf7f2;
+  margin-top: 10px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1rem;
+}
+
+.ngs-lightbox-close,
+.ngs-lightbox-nav {
+  position: fixed;
+  border: 1px solid rgba(229, 200, 142, 0.58);
+  background: rgba(18, 21, 28, 0.92);
+  color: #faf7f2;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.ngs-lightbox-close {
+  top: 18px;
+  right: 18px;
+}
+
+.ngs-lightbox-nav.is-prev {
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ngs-lightbox-nav.is-next {
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* ---------------- Info Hiburan: Dark Obsidian Grand Ballroom Stage Marquee ---------------- */
+.ngs-stage-marquee {
+  position: relative;
+  margin-top: 20px;
+  padding: 22px 18px;
+  background: linear-gradient(160deg, #171a23 0%, #0b0d12 100%);
+  border: 1.5px solid rgba(207, 169, 104, 0.72);
+  box-shadow:
+    0 14px 30px rgba(6, 8, 12, 0.34),
+    inset 0 0 0 4px rgba(11, 13, 18, 0.8),
+    inset 0 0 0 5px rgba(207, 169, 104, 0.28);
+}
+
+.ngs-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 460px) {
+  .ngs-stage-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ngs-stage-plaque {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(250, 247, 242, 0.06);
+  border: 1px solid rgba(207, 169, 104, 0.38);
+}
+
+.ngs-stage-bullet {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.ngs-stage-text {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ngs-ivory);
+  line-height: 1.32;
+}
+
+/* ---------------- Susunan Kepanitiaan: Executive Host Plaques ---------------- */
+.ngs-committee-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 440px) {
+  .ngs-committee-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ngs-committee-card {
+  padding: 12px 13px;
+  background: linear-gradient(165deg, #fffdf9 0%, #f3ede2 100%);
+  border: 1px solid rgba(207, 169, 104, 0.5);
+  border-top: 2.5px solid var(--ngs-obsidian);
+  text-align: left;
+}
+
+.ngs-committee-role {
+  display: inline-block;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ngs-gold-deep);
+}
+
+.ngs-committee-name {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ngs-obsidian);
+  margin-top: 2px;
+  line-height: 1.25;
+}
+
+/* ==========================================================================
+   SECTION 3 — BLACK-TIE R.S.V.P. REGISTRY & GUESTBOOK
+   ========================================================================== */
+.ngs-rsvp-header {
+  background: linear-gradient(165deg, #171a23 0%, #0b0d12 100%);
+  color: var(--ngs-ivory);
+  padding: 20px 22px 24px;
+  text-align: center;
+  border-bottom: 2px solid var(--ngs-gold);
+}
+
+.ngs-rsvp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--ngs-gold-light);
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(207, 169, 104, 0.3);
+  margin-bottom: 10px;
+}
+
+.ngs-rsvp-crest {
+  width: min(240px, 84%);
+  height: auto;
+  margin: 0 auto 4px;
+  display: block;
+}
+
+.ngs-rsvp-seal {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+  display: block;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.62));
+}
+
+.ngs-rsvp-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.12rem, 3.8vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ngs-ivory);
+  margin: 0;
+}
+
+.ngs-rsvp-sub {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ngs-gold-light);
+  margin: 4px 0 0;
+}
+
+.ngs-turut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ngs-obsidian);
+}
+
+.ngs-account-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.ngs-account-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: linear-gradient(160deg, #fffdf9 0%, #f3ede2 100%);
+  border: 1px solid rgba(207, 169, 104, 0.52);
+  border-left: 3px solid var(--ngs-obsidian);
+}
+
+.ngs-account-bank {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ngs-gold-deep);
+}
+
+.ngs-account-no {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ngs-obsidian);
+  letter-spacing: 0.05em;
+}
+
+.ngs-account-name {
+  font-size: 0.74rem;
+  color: var(--ngs-muted);
+}
+
+.ngs-copy-btn {
+  border: 1px solid var(--ngs-gold);
+  background: rgba(207, 169, 104, 0.16);
+  color: var(--ngs-obsidian);
+  padding: 7px 14px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ngs-copy-btn.is-copied {
+  background: var(--ngs-obsidian);
+  border-color: var(--ngs-obsidian);
+  color: var(--ngs-gold-light);
+}
+
+.ngs-rsvp-section {
+  position: relative;
+  z-index: 2;
+}
+
+.ngs-form {
+  padding: 20px 18px;
+  background: rgba(255, 253, 249, 0.96);
+  border: 1px solid rgba(207, 169, 104, 0.56);
+  box-shadow: 0 8px 20px rgba(10, 12, 16, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.ngs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+}
+
+.ngs-field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ngs-obsidian);
+}
+
+.ngs-input,
+.ngs-textarea {
+  width: 100%;
+  border-radius: 2px;
+  border: 1px solid rgba(207, 169, 104, 0.56);
+  background: #fffdf9;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--ngs-obsidian);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ngs-input:focus,
+.ngs-textarea:focus {
+  border-color: var(--ngs-obsidian);
+  box-shadow: 0 0 0 3px rgba(18, 21, 28, 0.12);
+}
+
+.ngs-textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+
+.ngs-attend-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ngs-attend-btn {
+  padding: 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(207, 169, 104, 0.54);
+  background: #fffdf9;
+  color: var(--ngs-muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ngs-attend-btn.is-active {
+  background: linear-gradient(135deg, #212530 0%, #0d0f15 100%);
+  border-color: var(--ngs-obsidian);
+  color: var(--ngs-gold-light);
+}
+
+.ngs-submit-btn {
+  margin-top: 4px;
+  padding: 12px 18px;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+  border: 1.25px solid var(--ngs-gold-light);
+  background: linear-gradient(135deg, #212530 0%, #0d0f15 100%);
+  color: var(--ngs-gold-light);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(10, 12, 16, 0.34);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ngs-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(10, 12, 16, 0.44);
+}
+
+.ngs-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ngs-rsvp-done {
+  text-align: center;
+  padding: 20px 16px;
+  background: linear-gradient(160deg, #171a23 0%, #0b0d12 100%);
+  border: 1px solid var(--ngs-gold);
+  color: var(--ngs-ivory);
+}
+
+.ngs-rsvp-stamp {
+  display: inline-block;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--ngs-gold-light);
+  border: 1px solid rgba(229, 200, 142, 0.56);
+  padding: 3px 10px;
+  margin-bottom: 8px;
+}
+
+.ngs-rsvp-done h4 {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.05rem;
+  margin: 0 0 6px;
+  color: var(--ngs-ivory);
+}
+
+.ngs-rsvp-done p {
+  font-size: 0.84rem;
+  color: rgba(250, 247, 242, 0.84);
+  margin: 0;
+  line-height: 1.55;
+}
+
+.ngs-nav-row {
+  position: relative;
+  z-index: 2;
+  margin-top: 22px;
+  display: flex;
+  justify-content: center;
+}
+
+.ngs-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+  border: 1.25px solid var(--ngs-gold);
+  background: linear-gradient(135deg, #212530 0%, #0d0f15 100%);
+  color: var(--ngs-gold-light);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(10, 12, 16, 0.3);
+  transition: transform 0.2s ease;
+}
+
+.ngs-nav-btn:hover {
+  transform: translateY(-1px);
+}
+
+.ngs-nav-btn.is-secondary {
+  background: rgba(255, 253, 249, 0.94);
+  border-color: rgba(207, 169, 104, 0.65);
+  color: var(--ngs-obsidian);
+  box-shadow: 0 4px 12px rgba(10, 12, 16, 0.08);
+}
+
+.ngs-closing {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  text-align: center;
+  padding-top: 18px;
+  border-top: 1px solid rgba(207, 169, 104, 0.42);
+}
+
+.ngs-closing-text {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ngs-muted);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.ngs-closing-host {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ngs-obsidian);
+  margin-top: 8px;
+}
+
+/* ---------------- Sticky Bottom Navigation — Obsidian & Gold Deco Bar (NO Back-to-Cover!) ---------------- */
+.ngs-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  background: rgba(11, 13, 18, 0.96);
+  border: 1.25px solid rgba(207, 169, 104, 0.72);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.62);
+}
+
+.ngs-root.is-preview .ngs-bottom-nav {
+  position: sticky;
+  bottom: 12px;
+  left: auto;
+  transform: none;
+  margin: 14px auto 0;
+  display: flex;
+  width: fit-content;
+}
+
+.ngs-nav-tab {
+  border: none;
+  padding: 9px 18px;
+  background: transparent;
+  color: rgba(250, 247, 242, 0.72);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease;
+}
+
+.ngs-nav-tab.is-active {
+  background: linear-gradient(135deg, #e2c184 0%, #b38a49 100%);
+  color: #0b0d12;
+  font-weight: 700;
+}

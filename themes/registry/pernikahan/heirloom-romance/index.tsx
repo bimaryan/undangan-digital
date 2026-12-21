@@ -602,6 +602,8 @@ export default function HeirloomRomanceTheme({
         >
           <div className="hr-curtain-panel hr-curtain-left" aria-hidden="true" />
           <div className="hr-curtain-panel hr-curtain-right" aria-hidden="true" />
+          <div className="hr-curtain-spotlight" aria-hidden="true" />
+          <div className="hr-curtain-valance" aria-hidden="true" />
 
           <div className="hr-curtain-center">
             <div className="hr-seal-badge" aria-hidden="true">

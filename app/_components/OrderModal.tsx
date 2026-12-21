@@ -10,7 +10,7 @@ import {
   getCategoryOrderPreset,
   getDefaultFeaturesForCategory,
   getRecommendedLayout,
-  REQUIRED_FEATURE_IDS,
+  getRequiredFeaturesForCategory,
   type FeatureId,
   type GalleryVariant,
   type LayoutId,
@@ -587,7 +587,7 @@ export function OrderModal({
                       <span className={styles.featureGroupBadge}>Terkunci</span>
                     </div>
                     <div className={styles.requiredChips}>
-                      {REQUIRED_FEATURE_IDS.map((fid) => (
+                      {getRequiredFeaturesForCategory(orderCategory).map((fid) => (
                         <span key={fid} className={styles.requiredChip}>
                           <span aria-hidden="true">✓</span>
                           <span>{FEATURE_CATALOG[fid].label}</span>

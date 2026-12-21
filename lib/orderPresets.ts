@@ -14,7 +14,8 @@ export type OptionalFeatureId =
   | "hiburan"
   | "rundown"
   | "dresscode"
-  | "love_story";
+  | "love_story"
+  | "susunan_kepanitiaan";
 
 export type FeatureId = RequiredFeatureId | OptionalFeatureId;
 
@@ -72,6 +73,7 @@ export type LayoutPresetMeta = {
 
 export type CategoryOrderPreset = {
   category: CategoryId;
+  extraRequired?: OptionalFeatureId[];
   recommended: OptionalFeatureId[];
   optional: OptionalFeatureId[];
   defaultLayout: LayoutId;
@@ -170,6 +172,11 @@ export const FEATURE_CATALOG: Record<FeatureId, FeatureMeta> = {
     label: "Kisah Cinta",
     shortDesc: "Linimasa perjalanan cinta kedua mempelai",
   },
+  susunan_kepanitiaan: {
+    id: "susunan_kepanitiaan",
+    label: "Susunan Kepanitiaan",
+    shortDesc: "Daftar ketua, koordinator, dan divisi panitia penyelenggara acara",
+  },
 };
 
 export const LAYOUT_PRESETS: Record<LayoutId, LayoutPresetMeta> = {
@@ -213,17 +220,11 @@ export const CATEGORY_PRESETS: Record<CategoryId, CategoryOrderPreset> = {
   },
   khitanan: {
     category: "khitanan",
-    recommended: [
-      "profil_utama",
-      "countdown",
-      "amplop",
-      "turut_mengundang",
-      "hiburan",
-      "musik",
-    ],
+    extraRequired: ["profil_utama", "countdown"],
+    recommended: ["turut_mengundang", "hiburan", "amplop", "musik"],
     optional: ["galeri", "rundown", "dresscode"],
     defaultLayout: "ringkas",
-    availableLayouts: ["ringkas", "galeri"],
+    availableLayouts: ["ringkas", "galeri", "editorial"],
   },
   aqiqah: {
     category: "aqiqah",
@@ -240,10 +241,10 @@ export const CATEGORY_PRESETS: Record<CategoryId, CategoryOrderPreset> = {
   },
   ulangtahun: {
     category: "ulangtahun",
-    recommended: ["profil_utama", "countdown", "galeri", "dresscode", "musik"],
-    optional: ["rundown", "amplop", "hiburan"],
+    recommended: ["profil_utama", "countdown", "rundown", "galeri", "dresscode", "musik"],
+    optional: ["amplop", "hiburan"],
     defaultLayout: "galeri",
-    availableLayouts: ["galeri", "ringkas", "editorial"],
+    availableLayouts: ["galeri", "editorial", "ringkas"],
   },
   syukuran: {
     category: "syukuran",
@@ -254,8 +255,9 @@ export const CATEGORY_PRESETS: Record<CategoryId, CategoryOrderPreset> = {
   },
   reuni: {
     category: "reuni",
-    recommended: ["profil_utama", "countdown", "rundown", "dresscode", "galeri"],
-    optional: ["musik", "amplop", "hiburan"],
+    extraRequired: ["rundown", "hiburan"],
+    recommended: ["profil_utama", "countdown", "dresscode", "galeri", "susunan_kepanitiaan"],
+    optional: ["musik", "amplop"],
     defaultLayout: "editorial",
     availableLayouts: ["editorial", "galeri", "ringkas"],
   },
@@ -271,9 +273,14 @@ export function getCategoryOrderPreset(category?: string | null): CategoryOrderP
   return CATEGORY_PRESETS.khitanan;
 }
 
+export function getRequiredFeaturesForCategory(category?: string | null): FeatureId[] {
+  const preset = getCategoryOrderPreset(category);
+  return [...REQUIRED_FEATURE_IDS, ...(preset.extraRequired || [])];
+}
+
 export function getDefaultFeaturesForCategory(category?: string | null): FeatureId[] {
   const preset = getCategoryOrderPreset(category);
-  return [...REQUIRED_FEATURE_IDS, ...preset.recommended];
+  return [...getRequiredFeaturesForCategory(category), ...preset.recommended];
 }
 
 export function getRecommendedLayout(
@@ -281,13 +288,13 @@ export function getRecommendedLayout(
   selectedFeatures: FeatureId[]
 ): LayoutId {
   const preset = getCategoryOrderPreset(category);
+  const requiredSet = new Set<FeatureId>(getRequiredFeaturesForCategory(category));
   const selected = new Set<FeatureId>(selectedFeatures);
   const hasGallery = selected.has("galeri");
   const hasRichSections =
-    selected.has("love_story") || (selected.has("rundown") && hasGallery);
-  const optionalCount = selectedFeatures.filter(
-    (id) => !REQUIRED_FEATURE_IDS.includes(id as RequiredFeatureId)
-  ).length;
+    selected.has("love_story") ||
+    (category !== "ulangtahun" && selected.has("rundown") && hasGallery);
+  const optionalCount = selectedFeatures.filter((id) => !requiredSet.has(id)).length;
 
   if (
     preset.availableLayouts.includes("editorial") &&
@@ -311,7 +318,7 @@ export function sanitizeFeatures(input: unknown, category: CategoryId): FeatureI
   if (!Array.isArray(input) || input.length === 0) {
     return getDefaultFeaturesForCategory(category);
   }
-  const unique = new Set<FeatureId>(REQUIRED_FEATURE_IDS);
+  const unique = new Set<FeatureId>(getRequiredFeaturesForCategory(category));
   for (const item of input) {
     if (typeof item === "string" && ALL_VALID_FEATURE_IDS.has(item)) {
       unique.add(item as FeatureId);
@@ -578,8 +585,8 @@ const CATEGORY_GRID_SPECS: Record<CategoryId, Record<LayoutId, CategoryGridSpec>
     galeri: {
       layoutId: "galeri",
       label: "Kolase Polaroid",
-      tagline: "Ceria ala scrapbook",
-      desc: "4 foto gaya Polaroid berbingkai putih dengan caption manis — cocok untuk Sweet 17 maupun ultah anak.",
+      tagline: "4 foto polaroid + rundown",
+      desc: "4 foto gaya Polaroid berbingkai putih + susunan sesi perayaan — cocok untuk ulang tahun anak maupun Sweet 17.",
       photoHint: "4 foto polaroid",
       galleryVariant: "polaroid",
       gallerySlotCount: 4,
@@ -598,7 +605,7 @@ const CATEGORY_GRID_SPECS: Record<CategoryId, Record<LayoutId, CategoryGridSpec>
       layoutId: "editorial",
       label: "Editorial Party",
       tagline: "6 foto polaroid + rundown",
-      desc: "6 foto kolase Polaroid lengkap dengan Dresscode & Rundown acara yang ditonjolkan di bagian atas.",
+      desc: "6 foto kolase Polaroid lebih lapang lengkap dengan Dresscode & Rundown sesi perayaan di bagian atas.",
       photoHint: "6 foto polaroid + rundown",
       galleryVariant: "polaroid",
       gallerySlotCount: 6,

@@ -846,13 +846,20 @@ export default function BiruLavenderTheme({
       {/* 3. SECTION KELUARGA, RSVP & AMPLOP */}
       {section === 3 && (
         <div className="section-animate">
-          {showTurutMengundang && (
-            <section id="keluarga">
-              <div className="flora family-flora">
-                <Flora variant="tl" />
-              </div>
-              <div className="wrap wide family-wrap">
-                <div className="cols">
+          <section id="keluarga">
+            <div className="flora family-flora">
+              <Flora variant="tl" />
+            </div>
+            <div className="wrap wide family-wrap">
+              <div
+                className="cols"
+                style={
+                  showTurutMengundang
+                    ? undefined
+                    : { gridTemplateColumns: "1fr", maxWidth: 520, margin: "0 auto" }
+                }
+              >
+                {showTurutMengundang && (
                   <div>
                     <h2 className="eyebrow family-title">Turut Mengundang</h2>
                     <ol className="card list">
@@ -863,27 +870,27 @@ export default function BiruLavenderTheme({
                       ))}
                     </ol>
                   </div>
-                  <div>
-                    <h2 className="eyebrow family-title">Kami yang Berbahagia</h2>
-                    {orangBerbahagiaList.map((p, idx) => (
-                      <div
-                        key={idx}
-                        className={idx === 0 ? "parent first-parent" : "parent next-parent"}
-                      >
-                        <b>{p.nama}</b>
-                        <p style={{ whiteSpace: "pre-line" }}>{p.keterangan}</p>
-                      </div>
-                    ))}
-                    <div className="rule" />
-                    <p className="family-address" style={{ whiteSpace: "pre-line" }}>
-                      {alamatKeluarga}
-                    </p>
-                  </div>
+                )}
+                <div>
+                  <h2 className="eyebrow family-title">Kami yang Berbahagia</h2>
+                  {orangBerbahagiaList.map((p, idx) => (
+                    <div
+                      key={idx}
+                      className={idx === 0 ? "parent first-parent" : "parent next-parent"}
+                    >
+                      <b>{p.nama}</b>
+                      <p style={{ whiteSpace: "pre-line" }}>{p.keterangan}</p>
+                    </div>
+                  ))}
+                  <div className="rule" />
+                  <p className="family-address" style={{ whiteSpace: "pre-line" }}>
+                    {alamatKeluarga}
+                  </p>
                 </div>
-                <p className="verse">” {ayat} ”</p>
               </div>
-            </section>
-          )}
+              <p className="verse">” {ayat} ”</p>
+            </div>
+          </section>
 
           <section id="rsvp" className="alt rsvp-section">
             <div className="wrap">

@@ -1,8 +1,20 @@
 import type { ThemeManifest } from "@/themes/types";
-import { senjaEmasManifest } from "./senja-emas/manifest";
-import { kremBotaniManifest } from "./krem-botani/manifest";
+import { crimsonSpiderManifest } from "./crimson-spider/manifest";
+import { manOfSteelJuniorManifest } from "./man-of-steel-junior/manifest";
+import { mauveCoutureManifest } from "./mauve-couture/manifest";
+import { terracottaCoutureManifest } from "./terracotta-couture/manifest";
+import { gentlemensHeritageManifest } from "./gentlemens-heritage/manifest";
+import { ceriaUpinIpinManifest } from "./ceria-upin-ipin/manifest";
+import { princessElsaManifest } from "./princess-elsa/manifest";
+import { mashasForestGateManifest } from "./mashas-forest-gate/manifest";
 
 export const ulangtahunThemes: ThemeManifest[] = [
-  senjaEmasManifest,
-  kremBotaniManifest,
+  crimsonSpiderManifest,
+  manOfSteelJuniorManifest,
+  mauveCoutureManifest,
+  terracottaCoutureManifest,
+  gentlemensHeritageManifest,
+  ceriaUpinIpinManifest,
+  princessElsaManifest,
+  mashasForestGateManifest,
 ];
