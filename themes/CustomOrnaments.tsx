@@ -11,6 +11,89 @@ export function OrnamentSvg({
   color?: string;
 }) {
   switch (variant) {
+    case "velvet-heart-seal":
+      return (
+        <svg viewBox="0 0 96 96" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <radialGradient id="vhsGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stopColor={color} />
+              <stop offset="100%" stopColor="#3B050B" />
+            </radialGradient>
+          </defs>
+          <circle cx="48" cy="48" r="44" fill="url(#vhsGrad)" stroke="#F7EFE3" strokeWidth="1.6" strokeOpacity="0.72" />
+          <circle cx="48" cy="48" r="38" fill="none" stroke="#F7EFE3" strokeWidth="0.9" strokeOpacity="0.32" />
+          <path
+            d="M48 69 C28 55 24 35 36 30 C42 27.5 46.5 32.5 48 36.5 C49.5 32.5 54 27.5 60 30 C72 35 68 55 48 69 Z"
+            fill="#F7EFE3"
+            opacity="0.94"
+          />
+          <path
+            d="M48 61 C35 51 32 39 40 35.5 C44 34 46.8 37.2 48 40 C49.2 37.2 52 34 56 35.5 C64 39 61 51 48 61 Z"
+            fill={color}
+          />
+        </svg>
+      );
+
+    case "royal-monogram":
+      return (
+        <svg viewBox="0 0 120 120" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          <circle cx="60" cy="60" r="48" fill="rgba(252,248,240,0.86)" stroke={color} strokeWidth="1.5" strokeOpacity="0.7" />
+          <circle cx="60" cy="60" r="42" fill="none" stroke={color} strokeWidth="0.9" strokeDasharray="3 3" strokeOpacity="0.55" />
+          {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
+            <g key={deg} transform={`rotate(${deg} 60 60)`}>
+              <ellipse cx="60" cy="11" rx="5.5" ry="2.2" fill={color} opacity="0.65" />
+            </g>
+          ))}
+          <text
+            x="60"
+            y="67"
+            textAnchor="middle"
+            fontFamily='"Pinyon Script", Georgia, serif'
+            fontSize="28"
+            fill="#4E2A61"
+          >
+            R &amp; N
+          </text>
+        </svg>
+      );
+
+    case "heart-locket":
+      return (
+        <svg viewBox="0 0 240 84" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          <path
+            d="M 8 2 Q 52 28 98 22 M 136 2 Q 130 20 134 26 M 142 2 Q 174 28 232 12"
+            fill="none"
+            stroke={color}
+            strokeWidth="2.2"
+            strokeDasharray="2 3.5"
+            strokeLinecap="round"
+            opacity="0.88"
+          />
+          <g transform="translate(96, 46) rotate(-8)">
+            <path
+              d="M0 22 C-25 6 -26 -16 -11 -17 C-3 -17 0 -9 0 -6 C0 -9 3 -17 11 -17 C26 -16 25 6 0 22 Z"
+              fill={color}
+              stroke="#F7EDE0"
+              strokeWidth="1.4"
+            />
+            <circle cx="0" cy="-1" r="9.5" fill="#F6EBDC" stroke={color} strokeWidth="0.9" opacity="0.95" />
+            <circle cx="0" cy="-3.2" r="3" fill={color} opacity="0.55" />
+            <path d="M-5.5 6 C-4.2 1.5 4.2 1.5 5.5 6" fill={color} opacity="0.55" />
+          </g>
+          <g transform="translate(138, 49) rotate(9)">
+            <path
+              d="M0 22 C-25 6 -26 -16 -11 -17 C-3 -17 0 -9 0 -6 C0 -9 3 -17 11 -17 C26 -16 25 6 0 22 Z"
+              fill={color}
+              stroke="#F7EDE0"
+              strokeWidth="1.4"
+            />
+            <circle cx="0" cy="-1" r="9.5" fill="#F6EBDC" stroke={color} strokeWidth="0.9" opacity="0.95" />
+            <circle cx="0" cy="-3.2" r="3" fill={color} opacity="0.55" />
+            <path d="M-5.5 6 C-4.2 1.5 4.2 1.5 5.5 6" fill={color} opacity="0.55" />
+          </g>
+        </svg>
+      );
+
     case "floral-divider":
       return (
         <svg viewBox="0 0 200 36" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">

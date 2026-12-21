@@ -1,9 +1,17 @@
-import { randomBytes } from "crypto";
+import { randomBytes, timingSafeEqual } from "crypto";
 import pool from "./db";
 import { getCategoryById, getThemeById, DEFAULT_THEME_ID } from "@/themes";
 import type { CategoryId } from "@/themes/types";
 import { getCustomThemeBySlug } from "./customThemes";
+import {
+  getRecommendedLayout,
+  sanitizeFeatures,
+  sanitizeLayoutId,
+  type FeatureId,
+  type LayoutId,
+} from "./orderPresets";
 import { isValidHostToken, normalizeHostToken } from "./session";
+import { normalizeWaNumber } from "./waBot";
 
 export type OrderStatus = "pending" | "confirmed" | "cancelled";
 
@@ -18,6 +26,8 @@ export type OrderRecord = {
   judul_acara: string | null;
   tanggal_acara: string | null;
   catatan: string | null;
+  fitur?: FeatureId[];
+  layout_id?: LayoutId;
   status: OrderStatus;
   undangan_id: number | null;
   confirmed_at: string | null;
@@ -26,6 +36,9 @@ export type OrderRecord = {
   undangan_akses_token?: string | null;
   undangan_nama_anak?: string | null;
   undangan_status?: "active" | "archived" | null;
+  nominal?: number | null;
+  metode_bayar?: string | null;
+  status_bayar?: string | null;
 };
 
 const REQUIRED_TABLES = [
@@ -119,6 +132,34 @@ function generateOrderCode(): string {
   return `INV-${yy}${mm}${dd}-${rand}`;
 }
 
+let orderPresetColsReady: Promise<void> | undefined;
+
+async function ensureOrderPresetColumns(): Promise<void> {
+  if (!orderPresetColsReady) {
+    orderPresetColsReady = pool
+      .query(`
+        ALTER TABLE pesanan
+          ADD COLUMN IF NOT EXISTS fitur JSONB NOT NULL DEFAULT '[]'::jsonb,
+          ADD COLUMN IF NOT EXISTS layout_id VARCHAR(40) NOT NULL DEFAULT 'ringkas';
+      `)
+      .then(() => undefined)
+      .catch((err) => {
+        orderPresetColsReady = undefined;
+        throw err;
+      });
+  }
+  return orderPresetColsReady;
+}
+
+const VALID_CATEGORIES = new Set<CategoryId>([
+  "pernikahan",
+  "khitanan",
+  "aqiqah",
+  "ulangtahun",
+  "syukuran",
+  "reuni",
+]);
+
 export async function createOrder(input: {
   tema_id?: string;
   nama_tema?: string;
@@ -128,70 +169,94 @@ export async function createOrder(input: {
   judul_acara?: string;
   tanggal_acara?: string;
   catatan?: string;
+  fitur?: unknown;
+  layout_id?: unknown;
 }): Promise<OrderRecord> {
   await assertDbSchema();
+  await ensureOrderPresetColumns();
 
-  const builtInTheme =
-    getThemeById(input.tema_id) || getThemeById(slugifyText(input.nama_tema || ""));
-  const customTheme = builtInTheme
+  const customTheme =
+    (await getCustomThemeBySlug(input.tema_id).catch(() => null)) ||
+    (await getCustomThemeBySlug(slugifyText(input.nama_tema || "")).catch(() => null));
+  const builtInTheme = customTheme
     ? null
-    : (await getCustomThemeBySlug(input.tema_id).catch(() => null)) ||
-      (await getCustomThemeBySlug(slugifyText(input.nama_tema || "")).catch(() => null));
+    : getThemeById(input.tema_id) || getThemeById(slugifyText(input.nama_tema || ""));
   const fallbackTheme = getThemeById(DEFAULT_THEME_ID)!;
 
-  const kategori: CategoryId = builtInTheme
-    ? builtInTheme.category
-    : customTheme
-      ? customTheme.category
+  const themeCategory: CategoryId = customTheme
+    ? customTheme.category
+    : builtInTheme
+      ? builtInTheme.category
       : fallbackTheme.category;
-  const temaId = builtInTheme
-    ? builtInTheme.id
-    : customTheme
-      ? customTheme.slug
+
+  const requestedCat = input.kategori?.trim().toLowerCase() as CategoryId | undefined;
+  const kategori: CategoryId =
+    requestedCat && VALID_CATEGORIES.has(requestedCat) ? requestedCat : themeCategory;
+
+  const fitur = sanitizeFeatures(input.fitur, kategori);
+  const recommendedLayout = getRecommendedLayout(kategori, fitur);
+  const layoutId = sanitizeLayoutId(input.layout_id, recommendedLayout);
+
+  const temaId = customTheme
+    ? customTheme.slug
+    : builtInTheme
+      ? builtInTheme.id
       : fallbackTheme.id;
   const namaTema =
     input.nama_tema?.trim() ||
-    (builtInTheme ? builtInTheme.name : customTheme ? customTheme.name : fallbackTheme.name);
+    (customTheme ? customTheme.name : builtInTheme ? builtInTheme.name : fallbackTheme.name);
   const cleanDate =
     input.tanggal_acara && /^\d{4}-\d{2}-\d{2}$/.test(input.tanggal_acara.trim())
       ? input.tanggal_acara.trim()
       : null;
 
-  const kode = generateOrderCode();
-  const res = await pool.query<OrderRecord>(
-    `INSERT INTO pesanan (
-      kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
-      judul_acara, tanggal_acara, catatan, status
-    )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending')
-    RETURNING
-      id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
-      judul_acara, tanggal_acara::text AS tanggal_acara, catatan, status,
-      undangan_id, confirmed_at, created_at`,
-    [
-      kode,
-      kategori,
-      temaId,
-      namaTema.slice(0, 120),
-      input.nama_pemesan.trim().slice(0, 255),
-      input.whatsapp.trim().slice(0, 40),
-      input.judul_acara?.trim().slice(0, 255) || null,
-      cleanDate,
-      input.catatan?.trim().slice(0, 2000) || null,
-    ]
-  );
-
-  return res.rows[0];
+  // Kode pesanan acak bisa saja bertabrakan dengan yang sudah ada saat dua
+  // pembuatan order berlangsung bersamaan — ulangi dengan kode baru khusus
+  // untuk pelanggaran unik 23505; error lain tetap dilempar apa adanya.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const kode = generateOrderCode();
+    try {
+      const res = await pool.query<OrderRecord>(
+        `INSERT INTO pesanan (
+          kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+          judul_acara, tanggal_acara, catatan, fitur, layout_id, status
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, 'pending')
+        RETURNING
+          id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+          judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id,
+          status, undangan_id, confirmed_at, created_at`,
+        [
+          kode,
+          kategori,
+          temaId,
+          namaTema.slice(0, 120),
+          input.nama_pemesan.trim().slice(0, 255),
+          input.whatsapp.trim().slice(0, 40),
+          input.judul_acara?.trim().slice(0, 255) || null,
+          cleanDate,
+          input.catatan?.trim().slice(0, 2000) || null,
+          JSON.stringify(fitur),
+          layoutId,
+        ]
+      );
+      return res.rows[0];
+    } catch (err) {
+      if ((err as { code?: string })?.code !== "23505" || attempt === 4) throw err;
+    }
+  }
+  throw new Error("Gagal membuat kode pesanan unik.");
 }
 
 export async function listOrders(): Promise<OrderRecord[]> {
   await assertDbSchema();
+  await ensureOrderPresetColumns();
   const res = await pool.query<OrderRecord>(
     `SELECT
        p.id, p.kode_pesanan, p.kategori, p.tema_id, p.nama_tema,
        p.nama_pemesan, p.whatsapp, p.judul_acara,
        p.tanggal_acara::text AS tanggal_acara,
-       p.catatan, p.status, p.undangan_id, p.confirmed_at, p.created_at,
+       p.catatan, p.fitur, p.layout_id, p.status, p.undangan_id, p.confirmed_at, p.created_at,
        u.slug AS undangan_slug,
        u.akses_token AS undangan_akses_token,
        u.nama_anak AS undangan_nama_anak,
@@ -211,6 +276,155 @@ export async function getPendingOrdersCount(): Promise<number> {
     `SELECT COUNT(*)::text AS count FROM pesanan WHERE status = 'pending'`
   );
   return Number(res.rows[0]?.count || 0);
+}
+
+/**
+ * Masa berlaku tautan pembayaran (checkout) sejak pesanan dibuat.
+ * Sengaja pendek seperti payment gateway (1 jam): lewat jendela ini QRIS
+ * tidak lagi ditampilkan agar tautan lama tidak disalahgunakan / di-spam
+ * tanpa batas; pelanggan menghubungi admin untuk diterbitkan ulang.
+ */
+export const ORDER_PAYMENT_WINDOW_MS = 60 * 60 * 1000; // 1 jam
+
+export function getOrderPaymentDeadline(createdAt: string | Date): Date | null {
+  const created = createdAt instanceof Date ? createdAt : new Date(createdAt);
+  if (Number.isNaN(created.getTime())) return null;
+  return new Date(created.getTime() + ORDER_PAYMENT_WINDOW_MS);
+}
+
+function whatsappDigitVariants(raw: string): string[] {
+  const digits = raw.replace(/[^0-9]/g, "");
+  if (!digits) return [];
+  const variants = new Set<string>([digits]);
+  if (digits.startsWith("62")) variants.add(`0${digits.slice(2)}`);
+  if (digits.startsWith("0")) variants.add(`62${digits.slice(1)}`);
+  if (digits.startsWith("8")) {
+    variants.add(`62${digits}`);
+    variants.add(`0${digits}`);
+  }
+  return [...variants].filter(Boolean);
+}
+
+/**
+ * Anti-spam transaksi: jumlah pesanan milik nomor WA yang sama yang masih
+ * pending & belum dibayar dalam jendela waktu tertentu. Dipakai route
+ * pembuatan order untuk membatasi berapa transaksi menggantung yang boleh
+ * dimiliki satu nomor sebelum wajib menyelesaikan pembayaran sebelumnya.
+ */
+export async function countUnpaidPendingOrdersByWhatsapp(
+  whatsappRaw: string,
+  withinHours = 24
+): Promise<number> {
+  const variants = whatsappDigitVariants(whatsappRaw);
+  if (variants.length === 0) return 0;
+  await assertDbSchema();
+  const res = await pool.query<{ count: string }>(
+    `SELECT COUNT(*)::text AS count
+     FROM pesanan
+     WHERE status = 'pending'
+       AND (metode_bayar IS NULL OR TRIM(metode_bayar) = '')
+       AND created_at >= NOW() - ($2 || ' hours')::interval
+       AND regexp_replace(whatsapp, '[^0-9]', '', 'g') = ANY($1::text[])`,
+    [variants, String(Math.max(1, Math.floor(withinHours)))]
+  );
+  return Number(res.rows[0]?.count || 0);
+}
+
+/**
+ * Advisory lock per nomor WhatsApp (race-condition guard untuk pembuatan order).
+ *
+ * Pemeriksaan "jumlah pending belum dibayar" + INSERT harus atomik terhadap
+ * request bersamaan dari nomor yang sama (klik ganda / dobel-submit / spam
+ * paralel): tanpa kunci, dua request bisa sama-sama membaca hitungan lama
+ * lalu sama-sama lolos dan membuat pesanan berlebih. Kunci session-level
+ * Postgres ini membuat alur per-nomor berjalan satu-per-satu; lock otomatis
+ * lepas bila koneksi putus, dan pemanggil wajib memanggil release di finally.
+ */
+export async function acquireWhatsappOrderLock(
+  normalizedWhatsapp: string
+): Promise<() => Promise<void>> {
+  const client = await pool.connect();
+  const lockKey = `wa-order:${normalizedWhatsapp}`;
+  try {
+    await client.query("SELECT pg_advisory_lock(hashtextextended($1, 0))", [lockKey]);
+  } catch (err) {
+    client.release();
+    throw err;
+  }
+  let released = false;
+  return async () => {
+    if (released) return;
+    released = true;
+    try {
+      await client.query("SELECT pg_advisory_unlock(hashtextextended($1, 0))", [lockKey]);
+    } catch {
+      // Koneksi putus di tengah jalan: lock otomatis lepas oleh server.
+    } finally {
+      client.release();
+    }
+  };
+}
+
+export async function getOrderByCode(kode: string): Promise<OrderRecord | null> {
+  await assertDbSchema();
+  const res = await pool.query<OrderRecord>(
+    `SELECT
+       id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+       judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id, status,
+       nominal, metode_bayar, status_bayar, undangan_id, confirmed_at, created_at
+     FROM pesanan
+     WHERE kode_pesanan = $1
+     LIMIT 1`,
+    [kode]
+  );
+  return res.rows[0] ?? null;
+}
+
+/**
+ * Lookup publik yang aman untuk halaman "Cek Pembayaran": wajib cocok
+ * KODE + nomor WhatsApp ternormalisasi sekaligus. Kode saja sengaja tidak
+ * cukup karena formatnya pendek dan mudah ditebak/di-enumerate. Perbandingan
+ * angka memakai timingSafeEqual; hasil null tidak membedakan kode salah
+ * vs WA tidak cocok.
+ */
+export async function findOrderByCodeAndWhatsapp(
+  kode: string,
+  whatsappRaw: string
+): Promise<OrderRecord | null> {
+  const cleanKode = kode.trim();
+  if (!cleanKode) return null;
+  const given = normalizeWaNumber(whatsappRaw);
+  const order = await getOrderByCode(cleanKode);
+  if (!order) {
+    // Samakan waktu eksekusi dengan jalur tidak-cocok memakai perbandingan
+    // dummy, agar respons tidak membocorkan kode mana yang benar-benar ada.
+    if (given) {
+      const b = Buffer.from(given);
+      timingSafeEqual(b, Buffer.alloc(b.length));
+    }
+    return null;
+  }
+  const expected = normalizeWaNumber(order.whatsapp);
+  if (!expected || !given) return null;
+  const a = Buffer.from(expected);
+  const b = Buffer.from(given);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  return order;
+}
+
+export async function markOrderPaid(
+  kode: string,
+  nominal: number,
+  metode: string
+): Promise<boolean> {
+  await assertDbSchema();
+  const res = await pool.query(
+    `UPDATE pesanan
+     SET status_bayar = 'paid', metode_bayar = $2, nominal = $3
+     WHERE kode_pesanan = $1`,
+    [kode, metode.slice(0, 60), Math.max(0, Math.round(nominal))]
+  );
+  return (res.rowCount ?? 0) > 0;
 }
 
 export async function updateOrderStatus(
@@ -268,6 +482,7 @@ export async function confirmOrderAndCreateInvitation(
   alreadyConfirmed: boolean;
 }> {
   await assertDbSchema();
+  await ensureOrderPresetColumns();
   const client = await pool.connect();
 
   try {
@@ -276,7 +491,7 @@ export async function confirmOrderAndCreateInvitation(
     const orderRes = await client.query<OrderRecord>(
       `SELECT
          id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
-         judul_acara, tanggal_acara::text AS tanggal_acara, catatan, status,
+         judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id, status,
          undangan_id, confirmed_at, created_at
        FROM pesanan
        WHERE id = $1
@@ -355,10 +570,18 @@ export async function confirmOrderAndCreateInvitation(
     const lokasi = sample.lokasi || "Lokasi acara akan segera dilengkapi oleh admin";
     const tanggalLabel = formatDateIndonesian(tanggal);
 
+    const resolvedFeatures = sanitizeFeatures(order.fitur, order.kategori);
+    const resolvedLayout = sanitizeLayoutId(
+      order.layout_id,
+      getRecommendedLayout(order.kategori, resolvedFeatures)
+    );
+
     const dataJson = {
       ...(sample.data_json || {}),
       kategori: order.kategori,
       tema_id: order.tema_id,
+      fitur: resolvedFeatures,
+      layout_id: resolvedLayout,
       tanggal_sampul: tanggalLabel,
       tanggal_acara: tanggalLabel,
     };

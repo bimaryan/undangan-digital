@@ -47,15 +47,18 @@ async function Loader({
 
   const themeSlug =
     data?.tema_id || (typeof data?.data_json?.tema_id === "string" ? data.data_json.tema_id : null);
-  const customTheme =
-    themeSlug && themeSlug !== "biru-lavender"
-      ? await getCustomThemeBySlug(themeSlug).catch(() => null)
-      : null;
+  const customTheme = themeSlug
+    ? await getCustomThemeBySlug(themeSlug).catch(() => null)
+    : null;
+  const shouldUseCustomDesign = Boolean(
+    customTheme &&
+      (customTheme.source === "custom" || customTheme.customized || !customTheme.has_live_demo)
+  );
 
   return (
     <ThemeRenderer
       data={data}
-      customDesign={customTheme?.design_json ?? null}
+      customDesign={shouldUseCustomDesign ? customTheme?.design_json ?? null : null}
       guest={formatGuestName(tamu, to)}
     />
   );

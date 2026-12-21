@@ -115,6 +115,8 @@ CREATE TABLE IF NOT EXISTS pesanan (
   nominal INTEGER,
   metode_bayar VARCHAR(60),
   status_bayar VARCHAR(20) NOT NULL DEFAULT 'paid',
+  fitur JSONB NOT NULL DEFAULT '[]'::jsonb,
+  layout_id VARCHAR(40) NOT NULL DEFAULT 'ringkas',
   undangan_id INTEGER REFERENCES undangan(id) ON DELETE SET NULL,
   confirmed_at TIMESTAMP WITHOUT TIME ZONE,
   created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
@@ -168,6 +170,10 @@ CREATE TABLE IF NOT EXISTS tema_kustom (
   ink VARCHAR(40) NOT NULL DEFAULT '#131b2e',
   accent VARCHAR(40) NOT NULL DEFAULT '#a44b5c',
   design_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  source VARCHAR(20) NOT NULL DEFAULT 'custom',
+  manifest_key VARCHAR(100),
+  has_live_demo BOOLEAN NOT NULL DEFAULT FALSE,
+  customized BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
 );
@@ -221,6 +227,36 @@ CREATE TABLE IF NOT EXISTS tema_kustom_revisi (
 
 CREATE INDEX IF NOT EXISTS tema_kustom_revisi_tema_idx
   ON tema_kustom_revisi (tema_id, created_at DESC, id DESC);
+
+-- 7. Pengaturan Kontak & Sosial Media Beranda (singleton id = 1)
+CREATE TABLE IF NOT EXISTS site_settings (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  whatsapp VARCHAR(40) NOT NULL DEFAULT '',
+  email VARCHAR(255) NOT NULL DEFAULT '',
+  jam_layanan VARCHAR(120) NOT NULL DEFAULT 'Setiap hari · 08.00 – 21.00 WIB',
+  lokasi VARCHAR(180) NOT NULL DEFAULT 'Indramayu — Indonesia',
+  instagram_url TEXT NOT NULL DEFAULT '',
+  tiktok_url TEXT NOT NULL DEFAULT '',
+  facebook_url TEXT NOT NULL DEFAULT '',
+  youtube_url TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW()
+);
+
+-- 8. Gambar QRIS pembayaran PRIVATE (ditampilkan per pesanan di checkout).
+--    Singleton id = 1. Disimpan sebagai BYTEA dan hanya dibaca lewat route
+--    admin terautentikasi (/api/admin/qris-statis) — tidak pernah disajikan
+--    lewat /api/media/* yang publik. Lihat migrations/013_qris_statis_private.sql
+
+CREATE TABLE IF NOT EXISTS qris_statis (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  filename VARCHAR(255) NOT NULL,
+  content_type VARCHAR(100) NOT NULL,
+  size INTEGER NOT NULL CHECK (size > 0),
+  content BYTEA NOT NULL,
+  -- Payload EMVCo merchant (private, server-only) untuk QRIS dinamis per pesanan.
+  payload TEXT,
+  updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW()
+);
 
 -- Data Awal Contoh Undangan
 -- Token di bawah hanya contoh. Ganti lewat panel /admin setelah login.

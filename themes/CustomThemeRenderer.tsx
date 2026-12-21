@@ -399,11 +399,8 @@ export default function CustomThemeRenderer({
       );
     }
 
-    return (
-      <form
-        onSubmit={(e) => void handleRsvpSubmit(e)}
-        style={{ display: "flex", flexDirection: "column", gap: 9 }}
-      >
+    const rsvpContent = (
+      <>
         <div
           style={{
             fontSize: 11,
@@ -418,7 +415,7 @@ export default function CustomThemeRenderer({
         </div>
         <input
           type="text"
-          required
+          required={!previewMode}
           value={rsvpNama}
           onChange={(e) => setRsvpNama(e.target.value)}
           placeholder="Nama Anda"
@@ -486,8 +483,9 @@ export default function CustomThemeRenderer({
           }}
         />
         <button
-          type="submit"
+          type={previewMode ? "button" : "submit"}
           disabled={rsvpSending}
+          onClick={previewMode ? () => setRsvpSent(true) : undefined}
           style={{
             height: 38,
             borderRadius: 999,
@@ -501,6 +499,23 @@ export default function CustomThemeRenderer({
         >
           {rsvpSending ? "Mengirim..." : "Kirim Konfirmasi"}
         </button>
+      </>
+    );
+
+    if (previewMode) {
+      return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+          {rsvpContent}
+        </div>
+      );
+    }
+
+    return (
+      <form
+        onSubmit={(e) => void handleRsvpSubmit(e)}
+        style={{ display: "flex", flexDirection: "column", gap: 9 }}
+      >
+        {rsvpContent}
       </form>
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps

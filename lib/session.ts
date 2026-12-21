@@ -35,7 +35,7 @@ export type SessionPayload = AdminSession | HostSession;
 
 function getSecret(): string {
   const secret = process.env.AUTH_SECRET;
-  if (!secret || secret.length < 16) {
+  if (!secret || secret.length < 32) {
     throw new Error(
       "AUTH_SECRET belum diatur atau terlalu pendek. Tambahkan AUTH_SECRET minimal 32 karakter di environment."
     );

@@ -18,6 +18,7 @@ import {
   IconXCircle,
 } from "@/components/icons";
 import { getCategoryById } from "@/lib/catalog";
+import { getCategoryLayoutLabel, getFeatureLabel } from "@/lib/orderPresets";
 import { confirmDialog, toastError, toastSuccess } from "@/lib/swal";
 import type { CategoryId } from "@/themes/types";
 import AdminLoading from "../_components/AdminLoading";
@@ -36,6 +37,8 @@ type OrderItem = {
   judul_acara: string | null;
   tanggal_acara: string | null;
   catatan: string | null;
+  fitur?: string[];
+  layout_id?: string | null;
   status: "pending" | "confirmed" | "cancelled";
   undangan_id: number | null;
   confirmed_at: string | null;
@@ -212,7 +215,9 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
       }
 
       setConfirmingOrder(null);
-      const okMsg = `Pesanan ${confirmingOrder.kode_pesanan} dikonfirmasi! Undangan /u/${data.undangan.slug} dan token tuan rumah berhasil dibuat.`;
+      const waMsg =
+        typeof data.wa?.message === "string" && data.wa?.queued ? ` ${data.wa.message}` : "";
+      const okMsg = `Pesanan ${confirmingOrder.kode_pesanan} dikonfirmasi! Undangan /u/${data.undangan.slug} dan token tuan rumah berhasil dibuat.${waMsg}`;
       setNotice({ type: "success", text: okMsg });
       void toastSuccess("Pesanan dikonfirmasi", okMsg);
       await loadOrders();
@@ -315,6 +320,26 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
       "_blank",
       "noopener,noreferrer",
     );
+  };
+
+  const resendTokenViaBot = async (order: OrderItem) => {
+    if (!order.undangan_slug || !order.undangan_akses_token) return;
+    try {
+      const res = await fetch(`/api/admin/orders/${order.id}/confirm`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resendToken: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Gagal mengirim token via bot.");
+      const msg = data.wa?.message || "Token dimasukkan ke antrean bot WhatsApp.";
+      setNotice({ type: "success", text: msg });
+      void toastSuccess("Token via bot", msg);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : "Gagal mengirim token via bot.";
+      setNotice({ type: "error", text: msg });
+      void toastError("Gagal mengirim token", msg);
+    }
   };
 
   return (
@@ -517,6 +542,13 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                           >
                             {order.nama_tema} · {cat.label}
                           </span>
+                          {order.layout_id ? (
+                            <span
+                              className={`${styles.badge} ${styles.badgeTheme}`}
+                            >
+                              Grid: {getCategoryLayoutLabel(order.kategori, order.layout_id)}
+                            </span>
+                          ) : null}
                           {order.status === "confirmed" &&
                           order.undangan_status === "archived" ? (
                             <span
@@ -575,6 +607,13 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                           </div>
                         </div>
                       </div>
+
+                      {Array.isArray(order.fitur) && order.fitur.length > 0 ? (
+                        <div className={styles.orderNotes}>
+                          <strong>Fitur Dipilih ({order.fitur.length}):</strong>{" "}
+                          {order.fitur.map((fid) => getFeatureLabel(fid)).join(" · ")}
+                        </div>
+                      ) : null}
 
                       {order.catatan ? (
                         <div className={styles.orderNotes}>
@@ -639,6 +678,14 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                             >
                               <IconWhatsApp size={15} />
                               <span>Kirim Link ke WA Pemesan</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void resendTokenViaBot(order)}
+                              className={styles.btnSecondary}
+                            >
+                              <IconWhatsApp size={15} />
+                              <span>Kirim Token via Bot</span>
                             </button>
                             <button
                               type="button"

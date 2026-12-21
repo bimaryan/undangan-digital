@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -8,13 +8,15 @@ import {
   IconEdit,
   IconExternalLink,
   IconPlus,
+  IconRefresh,
   IconSparkles,
   IconTrash,
 } from "@/components/icons";
 import AdminShell from "../_components/AdminShell";
 import shellStyles from "../_components/AdminShell.module.css";
 import styles from "./tema.module.css";
-import { getCategoryById, getCategoryUrlSlug } from "@/themes";
+import { getCategoryById, getCategoryUrlSlug, getThemeById } from "@/themes";
+import { ThemeCover } from "@/themes/ThemeCover";
 import {
   STARTER_TEMPLATES,
   type CustomThemeRecord,
@@ -40,11 +42,92 @@ export default function TemaGalleryClient({
   const [themes, setThemes] = useState<CustomThemeRecord[]>(initialThemes);
   const [templates, setTemplates] = useState<ThemeTemplateRecord[]>(initialTemplates);
   const [creatingKey, setCreatingKey] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [resettingId, setResettingId] = useState<number | null>(null);
+  const [sourceFilter, setSourceFilter] = useState<"all" | "custom" | "builtin">("all");
+
+  const customCount = useMemo(
+    () => themes.filter((t) => t.source !== "builtin").length,
+    [themes]
+  );
+  const builtinCount = useMemo(
+    () => themes.filter((t) => t.source === "builtin").length,
+    [themes]
+  );
+
+  const visibleThemes = useMemo(() => {
+    if (sourceFilter === "custom") return themes.filter((t) => t.source !== "builtin");
+    if (sourceFilter === "builtin") return themes.filter((t) => t.source === "builtin");
+    return themes;
+  }, [themes, sourceFilter]);
 
   const logout = async () => {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
     router.replace("/admin/login");
     router.refresh();
+  };
+
+  const handleSyncBuiltins = async () => {
+    setSyncing(true);
+    try {
+      const res = await fetch("/api/admin/themes/sync", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toastError("Sinkronisasi gagal", data.error || "Terjadi kesalahan.");
+        return;
+      }
+      if (Array.isArray(data.themes)) {
+        setThemes(data.themes as CustomThemeRecord[]);
+      }
+      if (Array.isArray(data.templates)) {
+        setTemplates(data.templates as ThemeTemplateRecord[]);
+      }
+      const syncedCount = Number(data.synced ?? 0);
+      const preservedCount = Number(data.preservedCustomized ?? 0);
+      toastSuccess(
+        "Tema bawaan tersinkronisasi!",
+        preservedCount > 0
+          ? `${syncedCount} tema diperbarui, ${preservedCount} tema hasil kustom Studio tetap aman.`
+          : `${syncedCount} tema bawaan dari folder themes/ tersimpan di database.`
+      );
+      router.refresh();
+    } catch {
+      toastError("Sinkronisasi gagal", "Koneksi ke server bermasalah.");
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleResetBuiltin = async (theme: CustomThemeRecord) => {
+    const ok = await confirmDialog({
+      title: `Kembalikan "${theme.name}" ke desain bawaan?`,
+      text: "Perubahan Studio pada tema bawaan ini akan direset ke manifest awal.",
+      confirmText: "Ya, Reset ke Bawaan",
+      danger: true,
+    });
+    if (!ok) return;
+
+    setResettingId(theme.id);
+    try {
+      const res = await fetch(`/api/admin/themes/${theme.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.theme) {
+        toastError("Gagal mereset tema", data.error || "Terjadi kesalahan.");
+        return;
+      }
+      const updated = data.theme as CustomThemeRecord;
+      setThemes((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+      toastSuccess("Tema dikembalikan ke bawaan", updated.name);
+      router.refresh();
+    } catch {
+      toastError("Gagal mereset tema", "Koneksi bermasalah.");
+    } finally {
+      setResettingId(null);
+    }
   };
 
   const createFromDbTemplate = async (tpl: ThemeTemplateRecord) => {
@@ -159,8 +242,9 @@ export default function TemaGalleryClient({
 
     try {
       const res = await fetch(`/api/admin/themes/${theme.id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        toastError("Gagal menghapus tema");
+        toastError("Gagal menghapus tema", data.error || "Terjadi kesalahan.");
         return;
       }
       setThemes((prev) => prev.filter((t) => t.id !== theme.id));
@@ -175,22 +259,34 @@ export default function TemaGalleryClient({
       <AdminShell
         eyebrow="Kreatif & Desain · Database PostgreSQL"
         title="Studio Tema Visual"
-        subtitle="Rancang tema undangan digital bergaya Canva dengan drag & drop, ornamen Adat Nusantara, widget interaktif, dan penyimpanan penuh di database."
+        subtitle="Rancang tema undangan digital bergaya Canva dengan drag & drop, ornamen Adat Nusantara, widget interaktif, dan sinkronisasi penuh ke database."
         status={
           <span className={`${shellStyles.pill} ${shellStyles.pillSuccess}`}>
-            {themes.length} tema · {templates.length} template di DB
+            {themes.length} tema ({customCount} studio · {builtinCount} bawaan)
           </span>
         }
         actions={
-          <button
-            type="button"
-            disabled={creatingKey !== null}
-            onClick={handleCreateDefault}
-            className={`${shellStyles.btn} ${shellStyles.btnPrimary}`}
-          >
-            <IconPlus size={14} />
-            <span>{creatingKey ? "Menyiapkan Studio..." : "Buat Tema Baru"}</span>
-          </button>
+          <>
+            <button
+              type="button"
+              disabled={syncing}
+              onClick={() => void handleSyncBuiltins()}
+              className={shellStyles.btn}
+              title="Sinkronkan daftar tema bawaan dari folder themes/ ke database tanpa menimpa hasil edit Studio"
+            >
+              <IconRefresh size={14} />
+              <span>{syncing ? "Menyinkronkan..." : "Sinkron Tema Bawaan"}</span>
+            </button>
+            <button
+              type="button"
+              disabled={creatingKey !== null}
+              onClick={handleCreateDefault}
+              className={`${shellStyles.btn} ${shellStyles.btnPrimary}`}
+            >
+              <IconPlus size={14} />
+              <span>{creatingKey ? "Menyiapkan Studio..." : "Buat Tema Baru"}</span>
+            </button>
+          </>
         }
         email={adminEmail}
         pendingOrdersCount={pendingOrdersCount}
@@ -313,36 +409,89 @@ export default function TemaGalleryClient({
             </div>
           </section>
 
-          {/* Saved Custom Themes in PostgreSQL */}
+          {/* Saved & Synced Themes in PostgreSQL */}
           <section className={styles.card}>
             <div className={styles.cardHead}>
               <div>
-                <h2 className={styles.cardTitle}>Tema Studio Tersimpan di Database</h2>
+                <h2 className={styles.cardTitle}>Tema Tersimpan di Database</h2>
                 <p className={styles.cardSub}>
-                  Tema berstatus <strong>Dipublikasikan</strong> otomatis tampil di Katalog Halaman
-                  Utama, Form Pesanan, dan pilihan tema Editor Undangan.
+                  Semua tema buatan Studio &amp; tema bawaan yang tersinkron dikelola di sini. Tema
+                  berstatus <strong>Dipublikasikan</strong> langsung tampil di Katalog Utama &amp;
+                  Editor tanpa duplikat.
                 </p>
+              </div>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                {(
+                  [
+                    { id: "all", label: `Semua (${themes.length})` },
+                    { id: "custom", label: `Studio (${customCount})` },
+                    { id: "builtin", label: `Bawaan (${builtinCount})` },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setSourceFilter(tab.id)}
+                    className={`${styles.actionBtn} ${
+                      sourceFilter === tab.id ? styles.actionBtnPrimary : ""
+                    }`}
+                    style={{ padding: "6px 11px", fontSize: 12 }}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {themes.length === 0 ? (
+            {visibleThemes.length === 0 ? (
               <div className={styles.emptyBox}>
                 <IconSparkles size={20} />
                 <p style={{ margin: "8px 0 0" }}>
-                  Belum ada tema tersimpan di database. Pilih salah satu template di atas untuk
-                  mulai mendesain tema pertama Anda di Studio!
+                  {sourceFilter === "custom"
+                    ? "Belum ada tema buatan Studio. Pilih salah satu template di atas untuk mulai mendesain!"
+                    : "Belum ada tema pada filter ini. Klik Sinkron Tema Bawaan atau buat tema baru di atas."}
                 </p>
               </div>
             ) : (
               <div className={styles.themeGrid}>
-                {themes.map((theme) => {
+                {visibleThemes.map((theme) => {
                   const cat = getCategoryById(theme.category);
                   const firstPage = theme.design_json?.pages?.[0];
                   const previewHref = `/${getCategoryUrlSlug(theme.category)}/${theme.slug}`;
+                  const isBuiltin = theme.source === "builtin";
+                  const builtinManifest = isBuiltin
+                    ? getThemeById(theme.manifest_key || theme.slug)
+                    : undefined;
 
                   return (
                     <article key={theme.id} className={styles.themeCard}>
                       <div className={styles.thumbStage}>
+                        <span
+                          style={{
+                            position: "absolute",
+                            top: 10,
+                            left: 10,
+                            zIndex: 5,
+                            fontSize: 10,
+                            fontWeight: 700,
+                            padding: "3px 8px",
+                            borderRadius: 999,
+                            background: isBuiltin
+                              ? theme.customized
+                                ? "rgba(124, 58, 237, 0.9)"
+                                : "rgba(15, 23, 42, 0.78)"
+                              : "rgba(37, 99, 235, 0.88)",
+                            color: "#ffffff",
+                            letterSpacing: "0.03em",
+                          }}
+                        >
+                          {isBuiltin
+                            ? theme.customized
+                              ? "Bawaan · Dikustom"
+                              : "Bawaan"
+                            : "Studio"}
+                        </span>
+
                         <span
                           className={`${styles.statusCorner} ${
                             theme.status === "published"
@@ -353,7 +502,11 @@ export default function TemaGalleryClient({
                           {theme.status === "published" ? "Dipublikasikan" : "Draft"}
                         </span>
 
-                        {firstPage ? (
+                        {isBuiltin && !theme.customized && builtinManifest ? (
+                          <div className={styles.miniCanvasFrame}>
+                            <ThemeCover theme={builtinManifest} />
+                          </div>
+                        ) : firstPage ? (
                           <div className={styles.miniCanvasFrame}>
                             <div
                               className={styles.miniCanvasInner}
@@ -424,14 +577,28 @@ export default function TemaGalleryClient({
                           >
                             <IconCopy size={12} />
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleDelete(theme)}
-                            className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
-                            title="Hapus tema"
-                          >
-                            <IconTrash size={12} />
-                          </button>
+                          {isBuiltin ? (
+                            theme.customized ? (
+                              <button
+                                type="button"
+                                disabled={resettingId === theme.id}
+                                onClick={() => void handleResetBuiltin(theme)}
+                                className={styles.actionBtn}
+                                title="Reset ke desain bawaan awal"
+                              >
+                                <IconRefresh size={12} />
+                              </button>
+                            ) : null
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => void handleDelete(theme)}
+                              className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
+                              title="Hapus tema"
+                            >
+                              <IconTrash size={12} />
+                            </button>
+                          )}
                         </div>
                       </div>
                     </article>

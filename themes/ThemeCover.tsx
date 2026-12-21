@@ -1,13 +1,38 @@
 import React, { type ComponentType } from "react";
 import type { ThemeManifest } from "./types";
 import BiruLavenderCover from "./registry/khitanan/biru-lavender/cover";
-import MidnightNavyCover from "./registry/pernikahan/midnight-navy/cover";
-import MawarGadingCover from "./registry/pernikahan/mawar-gading/cover";
+import CelestialPrinceGoldCover from "./registry/khitanan/celestial-prince-gold/cover";
+import NusantaraRoyalHeritageCover from "./registry/khitanan/nusantara-royal-heritage/cover";
+import SkywardBrassCover from "./registry/khitanan/skyward-brass/cover";
+import OliveGroveLanternCover from "./registry/khitanan/olive-grove-lantern/cover";
+import OttomanCourtyardCover from "./registry/khitanan/ottoman-courtyard/cover";
+import MarrakechMosaicCover from "./registry/khitanan/marrakech-mosaic/cover";
+import CelestialTideCover from "./registry/pernikahan/celestial-tide/cover";
+import ButtercupGardenCover from "./registry/pernikahan/buttercup-garden/cover";
+import VersaillesGoldCover from "./registry/pernikahan/versailles-gold/cover";
+import VelvetTulipCover from "./registry/pernikahan/velvet-tulip/cover";
+import KeratonHeritageCover from "./registry/pernikahan/keraton-heritage/cover";
+import VerdantMinimalistCover from "./registry/pernikahan/verdant-minimalist/cover";
+import RoyalAmethystCover from "./registry/pernikahan/royal-amethyst/cover";
+import HeirloomRomanceCover from "./registry/pernikahan/heirloom-romance/cover";
 import BiruTeduhCover from "./registry/aqiqah/biru-teduh/cover";
-import SenjaEmasCover from "./registry/ulangtahun/senja-emas/cover";
-import KremBotaniCover from "./registry/ulangtahun/krem-botani/cover";
+import CrimsonSpiderCover from "./registry/ulangtahun/crimson-spider/cover";
+import ManOfSteelJuniorCover from "./registry/ulangtahun/man-of-steel-junior/cover";
+import MauveCoutureCover from "./registry/ulangtahun/mauve-couture/cover";
+import TerracottaCoutureCover from "./registry/ulangtahun/terracotta-couture/cover";
+import GentlemensHeritageCover from "./registry/ulangtahun/gentlemens-heritage/cover";
+import CeriaUpinIpinCover from "./registry/ulangtahun/ceria-upin-ipin/cover";
+import PrincessElsaCover from "./registry/ulangtahun/princess-elsa/cover";
+import MashasForestGateCover from "./registry/ulangtahun/mashas-forest-gate/cover";
 import EmasMalamCover from "./registry/syukuran/emas-malam/cover";
-import EditorialKlasikCover from "./registry/reuni/editorial-klasik/cover";
+import CoastalHorizonCover from "./registry/reuni/coastal-horizon/cover";
+import HighlandPineMistCover from "./registry/reuni/highland-pine-mist/cover";
+import NoirGalaSuiteCover from "./registry/reuni/noir-gala-suite/cover";
+import TwilightSkylineGoldCover from "./registry/reuni/twilight-skyline-gold/cover";
+import NocturneCafePatioCover from "./registry/reuni/nocturne-cafe-patio/cover";
+import AtriumSilverSlateCover from "./registry/reuni/atrium-silver-slate/cover";
+import ColonialGardenReunionCover from "./registry/reuni/colonial-garden-reunion/cover";
+import AlabasterCopperCover from "./registry/reuni/alabaster-copper/cover";
 
 /**
  * Pemetaan cover mini untuk kartu katalog Home Page dan pratinjau konsep tema.
@@ -16,13 +41,38 @@ import EditorialKlasikCover from "./registry/reuni/editorial-klasik/cover";
  */
 const THEME_COVERS: Record<string, ComponentType> = {
   "biru-lavender": BiruLavenderCover,
-  "midnight-navy": MidnightNavyCover,
-  "mawar-gading": MawarGadingCover,
+  "celestial-prince-gold": CelestialPrinceGoldCover,
+  "nusantara-royal-heritage": NusantaraRoyalHeritageCover,
+  "skyward-brass": SkywardBrassCover,
+  "olive-grove-lantern": OliveGroveLanternCover,
+  "ottoman-courtyard": OttomanCourtyardCover,
+  "marrakech-mosaic": MarrakechMosaicCover,
+  "celestial-tide": CelestialTideCover,
+  "buttercup-garden": ButtercupGardenCover,
+  "versailles-gold": VersaillesGoldCover,
+  "velvet-tulip": VelvetTulipCover,
+  "keraton-heritage": KeratonHeritageCover,
+  "verdant-minimalist": VerdantMinimalistCover,
+  "royal-amethyst": RoyalAmethystCover,
+  "heirloom-romance": HeirloomRomanceCover,
   "biru-teduh": BiruTeduhCover,
-  "senja-emas": SenjaEmasCover,
-  "krem-botani": KremBotaniCover,
+  "crimson-spider": CrimsonSpiderCover,
+  "man-of-steel-junior": ManOfSteelJuniorCover,
+  "mauve-couture": MauveCoutureCover,
+  "terracotta-couture": TerracottaCoutureCover,
+  "gentlemens-heritage": GentlemensHeritageCover,
+  "ceria-upin-ipin": CeriaUpinIpinCover,
+  "princess-elsa": PrincessElsaCover,
+  "mashas-forest-gate": MashasForestGateCover,
   "emas-malam": EmasMalamCover,
-  "editorial-klasik": EditorialKlasikCover,
+  "coastal-horizon": CoastalHorizonCover,
+  "highland-pine-mist": HighlandPineMistCover,
+  "noir-gala-suite": NoirGalaSuiteCover,
+  "twilight-skyline-gold": TwilightSkylineGoldCover,
+  "nocturne-cafe-patio": NocturneCafePatioCover,
+  "atrium-silver-slate": AtriumSilverSlateCover,
+  "colonial-garden-reunion": ColonialGardenReunionCover,
+  "alabaster-copper": AlabasterCopperCover,
 };
 
 export function ThemeCover({ theme }: { theme: ThemeManifest }) {

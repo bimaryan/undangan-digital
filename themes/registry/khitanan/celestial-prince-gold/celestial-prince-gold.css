@@ -1,0 +1,1781 @@
+/* ==========================================================================
+   CELESTIAL PRINCE & GOLD — Royal Starlit Khitanan Theme
+   Palette:
+     - Royal Midnight Blue: #1B2E4B, #13223A, #274066
+     - Soft Sage & Botanical Olive: #7F9478, #586E53, #B7C7B1
+     - Champagne Gold: #C5A059, #DFC282, #9E7B38
+     - Cream Ivory & Dusty Rose: #F6F2E9, #FCF9F2, #C49593
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.cpg-root {
+  --cpg-navy: #1b2e4b;
+  --cpg-navy-deep: #112036;
+  --cpg-navy-soft: #314b70;
+  --cpg-sage: #7a8f73;
+  --cpg-sage-deep: #556b4f;
+  --cpg-gold: #c5a059;
+  --cpg-gold-deep: #9c7936;
+  --cpg-gold-light: #e4c88b;
+  --cpg-ivory: #f6f2e9;
+  --cpg-card: #fcf9f2;
+  --cpg-rose: #b88482;
+  --cpg-ink: #1b2e4b;
+  --cpg-ink-soft: #4e5d72;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--cpg-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #162842;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cpg-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED ROYAL MIDNIGHT BLUE VELVET & CREAM TRAVERTINE BACKDROP
+   ========================================================================== */
+.cpg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #162842;
+  background-image: url("/images/celestial-prince-bg-wide.jpg?v=2");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.cpg-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(255, 250, 238, 0.03) 0%,
+    rgba(12, 22, 40, 0.2) 100%
+  );
+}
+
+.cpg-root.is-preview .cpg-backdrop {
+  position: absolute;
+}
+
+@media (max-width: 768px), (orientation: portrait) {
+  .cpg-backdrop {
+    background-image: url("/images/celestial-prince-bg-portrait.jpg?v=2");
+    background-position: center top;
+  }
+}
+
+/* ==========================================================================
+   AMBIENT DRIFTING GOLD STARS, CRESCENTS & SAGE OLIVE LEAVES
+   ========================================================================== */
+.cpg-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cpg-root.is-preview .cpg-particles {
+  position: absolute;
+}
+
+.cpg-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: cpgParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes cpgParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(var(--cpg-sway, 18px), 52vh, 0) rotate(var(--cpg-rot, 16deg));
+  }
+  86% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(calc(var(--cpg-sway, 18px) * -0.5), 112vh, 0)
+      rotate(calc(var(--cpg-rot, 16deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   60FPS STARLIT NAVY & CHAMPAGNE-GOLD VEIL FOR SECTION 2 <-> SECTION 3
+   ========================================================================== */
+.cpg-celestial-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(27, 46, 75, 0) 0%,
+    rgba(27, 46, 75, 0.56) 44%,
+    rgba(228, 200, 139, 0.72) 56%,
+    rgba(27, 46, 75, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.cpg-celestial-veil.is-sweeping {
+  animation: cpgVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes cpgVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.94;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: CELESTIAL PRINCE & GOLD ROYAL FLAT-LAY DIORAMA COVER
+   ========================================================================== */
+.cpg-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px 36px;
+}
+
+.cpg-root.is-preview .cpg-cover-stage {
+  min-height: 100%;
+  padding: 18px 12px 24px;
+}
+
+.cpg-diorama {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* --- Top-Right Matte Royal Midnight Blue Envelope + Gold Constellation Liner --- */
+.cpg-envelope-wrap {
+  position: absolute;
+  top: 4px;
+  right: -24px;
+  width: 218px;
+  height: 274px;
+  transform: rotate(5.2deg);
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 28px rgba(10, 18, 34, 0.42));
+  transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.5s ease;
+  will-change: transform, opacity;
+}
+
+.cpg-diorama.is-opening .cpg-envelope-wrap {
+  transform: translate3d(44px, -28px, 0) rotate(12deg) scale(0.95);
+  opacity: 0.25;
+}
+
+.cpg-envelope-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.cpg-envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(155deg, #2b466e 0%, #1d3354 65%, #13233b 100%);
+  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+  overflow: hidden;
+}
+
+.cpg-envelope-liner {
+  position: absolute;
+  top: 9%;
+  left: 5%;
+  right: 5%;
+  bottom: -24%;
+  clip-path: polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%);
+  overflow: hidden;
+  background: #1b304f;
+}
+
+.cpg-envelope-liner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 36%;
+  display: block;
+}
+
+.cpg-envelope-pocket {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52%;
+  background: linear-gradient(165deg, #253f64 0%, #1a2e4c 65%, #122138 100%);
+  border-radius: 0 0 6px 6px;
+}
+
+.cpg-envelope-pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(228, 200, 139, 0.16) 0%, transparent 46%);
+  clip-path: polygon(0% 0%, 50% 56%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+.cpg-env-corner-badge {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 224, 174, 0.8);
+  background: radial-gradient(circle at 35% 30%, #f0d89e 0%, #c59f56 68%, #8f6b2c 100%);
+  box-shadow: 0 5px 12px rgba(10, 18, 34, 0.42);
+  display: grid;
+  place-items: center;
+  color: #2c200b;
+  font-size: 0.9rem;
+  opacity: 0.94;
+  pointer-events: none;
+}
+
+/* --- Center Cream Ivory Deckle-Edge Card + 3D Celestial Prince Diorama --- */
+.cpg-main-card {
+  position: relative;
+  z-index: 5;
+  width: min(344px, 88vw);
+  aspect-ratio: 630 / 904;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  filter: drop-shadow(0 24px 36px rgba(10, 18, 34, 0.42));
+  animation: cpgCardFloat 7.2s ease-in-out infinite;
+  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1);
+  will-change: transform;
+}
+
+@keyframes cpgCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.cpg-diorama.is-opening .cpg-main-card {
+  animation: none;
+  transform: translate3d(0, -10px, 0) scale(1.02);
+}
+
+.cpg-main-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* Golden Starlight Shimmer Sweep Across Celestial Arch Diorama */
+.cpg-star-sheen {
+  position: absolute;
+  top: 8%;
+  left: 18%;
+  right: 18%;
+  height: 48%;
+  border-radius: 999px 999px 0 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cpg-star-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 68%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 248, 224, 0) 0%,
+    rgba(255, 246, 212, 0.36) 48%,
+    rgba(218, 182, 108, 0.2) 60%,
+    rgba(255, 248, 224, 0) 100%
+  );
+  animation: cpgStarSweep 7.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes cpgStarSweep {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.88;
+  }
+  48% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* Royal Midnight Blue & Champagne-Gold Khitanan Typography Below Diorama */
+.cpg-main-card-copy {
+  position: relative;
+  z-index: 7;
+  width: 100%;
+  padding: 0 9% 19%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  gap: 2.5px;
+}
+
+.cpg-cover-kicker {
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cpg-navy);
+}
+
+.cpg-cover-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(0.88rem, 3.3vw, 1.08rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--cpg-gold-deep);
+}
+
+.cpg-cover-parents {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cpg-navy);
+  line-height: 1.22;
+}
+
+.cpg-cover-datetime {
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--cpg-navy-deep);
+  line-height: 1.22;
+}
+
+.cpg-cover-venue {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--cpg-ink-soft);
+  line-height: 1.2;
+}
+
+.cpg-cover-dress {
+  margin-top: 1px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.72rem;
+  color: var(--cpg-sage-deep);
+}
+
+/* --- Split Frosted Vellum Celestial Sash + Golden Crown Wax Seal --- */
+.cpg-card-sash-wrap {
+  position: absolute;
+  left: -3.5%;
+  right: -3.5%;
+  bottom: 1.8%;
+  height: 54px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cpg-vellum-half {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  width: 50.5%;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(252, 249, 242, 0.88) 0%,
+    rgba(243, 237, 224, 0.8) 100%
+  );
+  border-top: 1px solid rgba(255, 253, 248, 0.96);
+  border-bottom: 1px solid rgba(197, 160, 89, 0.64);
+  box-shadow: 0 5px 14px rgba(17, 32, 54, 0.16);
+  transition: transform 0.56s cubic-bezier(0.28, 0.8, 0.26, 1), opacity 0.45s ease;
+  will-change: transform, opacity;
+}
+
+.cpg-vellum-half.is-left {
+  left: 0;
+  border-radius: 3px 0 0 3px;
+}
+
+.cpg-vellum-half.is-right {
+  right: 0;
+  border-radius: 0 3px 3px 0;
+}
+
+.cpg-diorama.is-opening .cpg-vellum-half.is-left {
+  transform: translate3d(-44%, 0, 0);
+  opacity: 0;
+}
+
+.cpg-diorama.is-opening .cpg-vellum-half.is-right {
+  transform: translate3d(44%, 0, 0);
+  opacity: 0;
+}
+
+.cpg-card-vellum-svg {
+  width: 200%;
+  height: 100%;
+  display: block;
+}
+
+.cpg-vellum-half.is-right .cpg-card-vellum-svg {
+  transform: translateX(-50%);
+}
+
+/* Interactive Champagne-Gold Crown & Crescent Wax Seal */
+.cpg-arch-seal-btn {
+  position: relative;
+  z-index: 14;
+  width: 66px;
+  height: 66px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  transition: transform 0.3s cubic-bezier(0.22, 0.84, 0.26, 1), filter 0.3s ease;
+  filter: drop-shadow(0 7px 14px rgba(14, 24, 42, 0.42));
+  will-change: transform;
+}
+
+.cpg-arch-seal-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1px dashed rgba(197, 160, 89, 0.84);
+  animation: cpgSealOrbit 18s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes cpgSealOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cpg-arch-seal-btn:hover {
+  transform: scale(1.07);
+}
+
+.cpg-arch-seal-btn.is-unsealing {
+  transform: scale(1.22) rotate(12deg);
+  opacity: 0;
+  transition: transform 0.42s ease, opacity 0.38s ease;
+}
+
+.cpg-arch-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* --- Cover Guest Greeting Pill, Open CTA Button & Centered Hint --- */
+.cpg-cover-cta-bar {
+  position: relative;
+  z-index: 8;
+  width: min(344px, 88vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.cpg-guest-pill {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(252, 249, 242, 0.96);
+  border: 1px solid rgba(197, 160, 89, 0.56);
+  box-shadow: 0 12px 24px rgba(10, 18, 34, 0.24);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cpg-guest-kicker {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cpg-sage-deep);
+}
+
+.cpg-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--cpg-navy);
+  line-height: 1.2;
+}
+
+.cpg-guest-note {
+  font-size: 0.64rem;
+  color: var(--cpg-ink-soft);
+}
+
+.cpg-open-btn {
+  width: 100%;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 200, 139, 0.85);
+  background: linear-gradient(135deg, #274066 0%, #1b2e4b 58%, #122138 100%);
+  color: #f9f2e1;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 14px 26px rgba(10, 18, 34, 0.4), inset 0 1px 0 rgba(244, 224, 174, 0.36);
+  transition: transform 0.24s ease, filter 0.24s ease;
+}
+
+.cpg-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.cpg-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.cpg-open-hint {
+  width: 100%;
+  text-align: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(252, 249, 242, 0.94);
+  border: 1px solid rgba(197, 160, 89, 0.48);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--cpg-navy);
+  box-shadow: 0 6px 16px rgba(10, 18, 34, 0.18);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHELL (CREAM IVORY, ROYAL NAVY, SAGE & CHAMPAGNE GOLD)
+   ========================================================================== */
+.cpg-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.cpg-sheet {
+  position: relative;
+  width: 100%;
+  padding: 36px 28px 32px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fdfbf6 0%, #f6f2e9 56%, #efe9dc 100%);
+  border: 1px solid rgba(197, 160, 89, 0.56);
+  box-shadow:
+    0 24px 52px rgba(10, 18, 34, 0.26),
+    inset 0 0 0 6px #f6f2e9,
+    inset 0 0 0 7px rgba(197, 160, 89, 0.44);
+  overflow: hidden;
+  animation: cpgSheetEnter 0.56s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes cpgSheetEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cpg-sheet.is-turning-out-next {
+  animation: cpgTurnOutNext 0.26s ease forwards;
+}
+
+.cpg-sheet.is-turning-out-prev {
+  animation: cpgTurnOutPrev 0.26s ease forwards;
+}
+
+@keyframes cpgTurnOutNext {
+  to {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) scale(0.97);
+  }
+}
+
+@keyframes cpgTurnOutPrev {
+  to {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0) scale(0.97);
+  }
+}
+
+.cpg-section-head {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.cpg-kicker {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cpg-sage-deep);
+  margin-bottom: 5px;
+}
+
+.cpg-section-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.16rem, 3vw, 1.48rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--cpg-navy);
+}
+
+.cpg-deco-divider {
+  width: 164px;
+  height: 22px;
+  margin: 8px auto 0;
+  display: block;
+}
+
+/* --- Hero Banner with Arched Celestial Medallion / Child Portrait --- */
+.cpg-hero-banner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(197, 160, 89, 0.36);
+}
+
+.cpg-hero-arch-frame {
+  width: 154px;
+  height: 176px;
+  margin: 0 auto 14px;
+  padding: 6px;
+  border-radius: 999px 999px 8px 8px;
+  background: linear-gradient(145deg, #fdfbf6, #e8e0cf);
+  border: 1.5px solid #c5a059;
+  box-shadow:
+    inset 0 0 0 4px #1b2e4b,
+    0 12px 24px rgba(17, 32, 54, 0.24);
+  overflow: hidden;
+}
+
+.cpg-hero-arch-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 999px 999px 4px 4px;
+}
+
+.cpg-salam {
+  margin: 6px 0 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.16rem;
+  font-weight: 700;
+  color: var(--cpg-navy);
+}
+
+.cpg-opening-copy {
+  max-width: 520px;
+  margin: 4px auto 12px;
+  font-size: 0.84rem;
+  line-height: 1.62;
+  color: var(--cpg-ink-soft);
+}
+
+.cpg-hero-title {
+  margin: 4px 0 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.38rem, 4.4vw, 1.92rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  color: var(--cpg-gold-deep);
+}
+
+.cpg-hero-parents {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.06rem;
+  font-weight: 600;
+  color: var(--cpg-navy);
+}
+
+/* Countdown */
+.cpg-countdown-grid {
+  margin: 18px auto 0;
+  max-width: 390px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.cpg-countdown-box {
+  padding: 10px 6px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #243c60 0%, #14243d 100%);
+  border: 1px solid rgba(228, 200, 139, 0.72);
+  color: #faf4e4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  box-shadow: 0 8px 16px rgba(14, 24, 42, 0.24);
+}
+
+.cpg-countdown-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f2da9d;
+  line-height: 1.1;
+}
+
+.cpg-countdown-lbl {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(248, 242, 228, 0.88);
+}
+
+/* --- Content Blocks --- */
+.cpg-block {
+  position: relative;
+  z-index: 2;
+  margin-top: 26px;
+  padding: 22px 20px;
+  border-radius: 12px;
+  background: rgba(253, 251, 246, 0.94);
+  border: 1px solid rgba(197, 160, 89, 0.42);
+  box-shadow: 0 8px 20px rgba(17, 32, 54, 0.08);
+}
+
+/* Event Grid + Calendar */
+.cpg-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.cpg-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cpg-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #f6f2e9;
+  border: 1px solid rgba(197, 160, 89, 0.34);
+}
+
+/* Arched Royal Midnight Blue & Champagne-Gold Starlight Icon Medallion */
+.cpg-info-dot {
+  width: 42px;
+  height: 44px;
+  flex: 0 0 42px;
+  border-radius: 21px 21px 8px 8px;
+  background: linear-gradient(155deg, #274169 0%, #162842 68%, #0f1d32 100%);
+  border: 1.25px solid rgba(212, 176, 102, 0.72);
+  box-shadow:
+    0 6px 14px rgba(17, 32, 54, 0.24),
+    inset 0 0 0 2px rgba(17, 32, 54, 0.7),
+    inset 0 0 0 2.8px rgba(212, 176, 102, 0.34);
+  color: #f3dc9f;
+  display: grid;
+  place-items: center;
+}
+
+.cpg-info-svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.cpg-info-label {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cpg-gold-deep);
+}
+
+.cpg-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--cpg-navy);
+  line-height: 1.4;
+}
+
+.cpg-cal-card {
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #243c60 0%, #14243d 100%);
+  border: 1px solid rgba(228, 200, 139, 0.62);
+  color: #faf4e4;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cpg-cal-month {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #f2da9d;
+  margin-bottom: 10px;
+}
+
+.cpg-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.cpg-cal-dow {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: rgba(242, 218, 157, 0.82);
+  padding-bottom: 4px;
+}
+
+.cpg-cal-day {
+  font-size: 0.68rem;
+  line-height: 22px;
+  border-radius: 999px;
+  color: rgba(250, 244, 228, 0.86);
+}
+
+.cpg-cal-day.is-today {
+  background: linear-gradient(135deg, #d7b670, #ad873d);
+  color: #14243d;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(242, 218, 157, 0.45);
+}
+
+.cpg-action-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cpg-btn-primary,
+.cpg-btn-secondary {
+  flex: 1 1 180px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.cpg-btn-primary {
+  background: linear-gradient(135deg, #274066 0%, #152640 100%);
+  color: #faf4e4;
+  border: 1px solid rgba(228, 200, 139, 0.72);
+}
+
+.cpg-btn-secondary {
+  background: #f6f2e9;
+  color: var(--cpg-navy);
+  border: 1px solid rgba(122, 143, 115, 0.44);
+}
+
+.cpg-btn-primary:hover,
+.cpg-btn-secondary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+/* --- Info Hiburan --- */
+.cpg-hiburan-box {
+  text-align: center;
+  background: linear-gradient(155deg, rgba(122, 143, 115, 0.12), rgba(197, 160, 89, 0.1));
+}
+
+.cpg-hiburan-name {
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--cpg-navy);
+}
+
+/* --- Optional Gallery (1 Sorotan / Grid 2x2 / Editorial Bento) --- */
+.cpg-single-card {
+  margin: 0 auto;
+  max-width: 360px;
+  border-radius: 180px 180px 14px 14px;
+  overflow: hidden;
+  border: 1.5px solid rgba(197, 160, 89, 0.54);
+  background: #f6f2e9;
+}
+
+.cpg-single-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #1b2e4b;
+}
+
+.cpg-single-media.is-clickable,
+.cpg-family-card.is-clickable {
+  cursor: pointer;
+}
+
+.cpg-single-media img,
+.cpg-family-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.cpg-single-media.is-clickable:hover img,
+.cpg-family-card.is-clickable:hover .cpg-family-media img {
+  transform: scale(1.04);
+}
+
+.cpg-single-caption {
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--cpg-navy);
+}
+
+.cpg-family-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cpg-family-card {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(197, 160, 89, 0.46);
+  background: #f6f2e9;
+  display: flex;
+  flex-direction: column;
+}
+
+.cpg-family-card.is-span2 {
+  grid-column: span 2;
+}
+
+.cpg-family-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #1b2e4b;
+}
+
+.cpg-family-card.is-span2 .cpg-family-media {
+  aspect-ratio: 16 / 10;
+}
+
+.cpg-family-caption {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.74rem;
+  color: var(--cpg-navy);
+}
+
+.cpg-family-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--cpg-gold-deep);
+}
+
+.cpg-family-text {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cpg-photo-empty {
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  background: linear-gradient(155deg, #274066 0%, #13233b 100%);
+  color: rgba(250, 244, 228, 0.94);
+  font-size: 0.76rem;
+}
+
+.cpg-photo-empty-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 200, 139, 0.56);
+  color: #f2da9d;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Lightbox */
+.cpg-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(12, 22, 38, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.cpg-lightbox-content {
+  max-width: min(880px, 92vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.cpg-lightbox-content img {
+  max-width: 100%;
+  max-height: 74vh;
+  border-radius: 10px;
+  border: 1px solid rgba(228, 200, 139, 0.56);
+  object-fit: contain;
+}
+
+.cpg-lightbox-caption {
+  margin: 0;
+  color: #faf4e4;
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.cpg-lightbox-close,
+.cpg-lightbox-nav {
+  position: fixed;
+  border: 1px solid rgba(228, 200, 139, 0.56);
+  background: rgba(27, 46, 75, 0.88);
+  color: #faf4e4;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+}
+
+.cpg-lightbox-close {
+  top: 18px;
+  right: 18px;
+}
+
+.cpg-lightbox-nav.is-prev {
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.cpg-lightbox-nav.is-next {
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* --- Optional Rundown & Dresscode --- */
+.cpg-rundown-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 18px;
+}
+
+.cpg-rundown-list::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  bottom: 8px;
+  width: 1.5px;
+  background: linear-gradient(180deg, #c5a059, rgba(122, 143, 115, 0.34));
+}
+
+.cpg-rundown-item {
+  position: relative;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f6f2e9;
+  border: 1px solid rgba(197, 160, 89, 0.38);
+}
+
+.cpg-rundown-item::before {
+  content: "";
+  position: absolute;
+  left: -17px;
+  top: 16px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #e4c88b;
+  border: 2px solid #1b2e4b;
+}
+
+.cpg-rundown-time {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #1b2e4b;
+  color: #f2da9d;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+}
+
+.cpg-rundown-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--cpg-navy);
+}
+
+.cpg-rundown-desc {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--cpg-ink-soft);
+}
+
+.cpg-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cpg-swatch {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 2px solid #fdfbf6;
+  box-shadow: 0 0 0 1.5px rgba(197, 160, 89, 0.66), 0 6px 12px rgba(17, 32, 54, 0.16);
+}
+
+.cpg-dress-note {
+  margin: 12px 0 0;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.06rem;
+  color: var(--cpg-navy);
+}
+
+/* --- Section 2 Hosts Closing (Kami yang Berbahagia + Sekeluarga) --- */
+.cpg-hosts-closing {
+  text-align: center;
+}
+
+.cpg-honor-copy {
+  max-width: 520px;
+  margin: 0 auto;
+  font-size: 0.84rem;
+  line-height: 1.62;
+  color: var(--cpg-ink-soft);
+}
+
+.cpg-hosts-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.cpg-host-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f6f2e9;
+  border: 1px solid rgba(197, 160, 89, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cpg-host-name {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--cpg-navy);
+}
+
+.cpg-host-desc {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--cpg-ink-soft);
+  white-space: pre-line;
+}
+
+.cpg-sekeluarga {
+  margin-top: 12px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--cpg-gold-deep);
+}
+
+/* --- Section 3: Turut Mengundang, Kami yang Berbahagia, Ayat, Amplop & RSVP --- */
+.cpg-family-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.cpg-family-cols.is-single {
+  grid-template-columns: 1fr;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.cpg-turut-card,
+.cpg-berbahagia-card {
+  padding: 16px 15px;
+  border-radius: 10px;
+  background: #f6f2e9;
+  border: 1px solid rgba(197, 160, 89, 0.36);
+}
+
+.cpg-sub-heading {
+  margin: 0 0 10px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cpg-sage-deep);
+  text-align: center;
+}
+
+.cpg-turut-ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: var(--cpg-navy);
+}
+
+.cpg-berbahagia-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.cpg-berbahagia-item strong {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.86rem;
+  color: var(--cpg-navy);
+}
+
+.cpg-berbahagia-item p {
+  margin: 3px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--cpg-ink-soft);
+  white-space: pre-line;
+}
+
+.cpg-family-rule {
+  height: 1px;
+  margin: 12px auto;
+  width: 60%;
+  background: linear-gradient(90deg, transparent, rgba(197, 160, 89, 0.65), transparent);
+}
+
+.cpg-family-address {
+  margin: 0;
+  text-align: center;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--cpg-navy);
+  white-space: pre-line;
+}
+
+.cpg-verse {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: linear-gradient(155deg, rgba(27, 46, 75, 0.05), rgba(197, 160, 89, 0.1));
+  border-left: 3px solid var(--cpg-gold);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.04rem;
+  line-height: 1.62;
+  color: var(--cpg-navy);
+  text-align: center;
+}
+
+/* Amplop Digital */
+.cpg-account-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cpg-account-card {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #243c60 0%, #14243d 100%);
+  border: 1px solid rgba(228, 200, 139, 0.62);
+  color: #faf4e4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cpg-account-bank {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f2da9d;
+}
+
+.cpg-account-no {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin: 2px 0;
+}
+
+.cpg-account-name {
+  font-size: 0.76rem;
+  color: rgba(250, 244, 228, 0.85);
+}
+
+.cpg-copy-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 218, 157, 0.68);
+  background: rgba(242, 218, 157, 0.14);
+  color: #faf4e4;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cpg-copy-btn.is-copied {
+  background: #f2da9d;
+  color: #14243d;
+}
+
+/* RSVP Card */
+.cpg-rsvp-section {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  padding: 24px 20px;
+  border-radius: 12px;
+  background: rgba(253, 251, 246, 0.96);
+  border: 1px solid rgba(197, 160, 89, 0.48);
+}
+
+.cpg-rsvp-seal {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 8px;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 10px rgba(14, 24, 42, 0.3));
+}
+
+.cpg-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cpg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cpg-field-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cpg-navy);
+}
+
+.cpg-input,
+.cpg-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(197, 160, 89, 0.42);
+  background: #ffffff;
+  color: var(--cpg-navy);
+  font-family: inherit;
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cpg-input:focus,
+.cpg-textarea:focus {
+  border-color: var(--cpg-navy);
+  box-shadow: 0 0 0 3px rgba(27, 46, 75, 0.14);
+}
+
+.cpg-attend-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cpg-attend-btn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(197, 160, 89, 0.42);
+  background: #f6f2e9;
+  color: var(--cpg-navy);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cpg-attend-btn.is-active {
+  background: linear-gradient(135deg, #274066 0%, #152640 100%);
+  border-color: var(--cpg-navy);
+  color: #f2da9d;
+}
+
+.cpg-submit-btn {
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 200, 139, 0.82);
+  background: linear-gradient(135deg, #274066 0%, #152640 100%);
+  color: #f9f2e1;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(14, 24, 42, 0.28);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.cpg-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.cpg-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.cpg-rsvp-done {
+  padding: 20px 16px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #f6f2e9 0%, #ede6d6 100%);
+  border: 1px solid rgba(197, 160, 89, 0.56);
+  text-align: center;
+}
+
+.cpg-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  color: var(--cpg-navy);
+}
+
+.cpg-rsvp-done p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--cpg-ink-soft);
+}
+
+/* --- Section Turn Buttons & Closing --- */
+.cpg-nav-row {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.cpg-nav-btn {
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 200, 139, 0.78);
+  background: linear-gradient(135deg, #274066 0%, #152640 100%);
+  color: #f9f2e1;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cpg-nav-btn.is-secondary {
+  background: #f6f2e9;
+  color: var(--cpg-navy);
+  border-color: rgba(122, 143, 115, 0.44);
+}
+
+.cpg-closing {
+  position: relative;
+  z-index: 2;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(197, 160, 89, 0.36);
+  text-align: center;
+}
+
+.cpg-closing-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--cpg-ink-soft);
+}
+
+.cpg-closing-host {
+  margin-top: 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--cpg-navy);
+}
+
+/* --- Sticky Bottom Navigation (NO Back-to-Cover Button) --- */
+.cpg-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  padding: 5px;
+  gap: 6px;
+  border-radius: 999px;
+  background: rgba(19, 34, 58, 0.95);
+  border: 1px solid rgba(228, 200, 139, 0.56);
+  box-shadow: 0 14px 30px rgba(10, 18, 34, 0.38);
+}
+
+.cpg-root.is-preview .cpg-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.cpg-nav-tab {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(248, 240, 222, 0.82);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.cpg-nav-tab.is-active {
+  background: linear-gradient(135deg, #d7b670 0%, #b08b42 100%);
+  color: #13223a;
+}
+
+/* ==========================================================================
+   RESPONSIVE MOBILE TUNING
+   ========================================================================== */
+@media (max-width: 640px) {
+  .cpg-envelope-wrap {
+    width: 150px;
+    height: 190px;
+    right: -10px;
+    top: 2px;
+  }
+
+  .cpg-sheet {
+    padding: 28px 16px 26px;
+  }
+
+  .cpg-event-grid,
+  .cpg-family-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .cpg-block {
+    padding: 18px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cpg-particle,
+  .cpg-main-card,
+  .cpg-star-sheen::after,
+  .cpg-arch-seal-btn::after {
+    animation: none !important;
+  }
+}

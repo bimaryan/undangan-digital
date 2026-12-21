@@ -10,13 +10,22 @@ import React, {
 } from "react";
 import { useRouter } from "next/navigation";
 import { normalizeImageUrl, prepareImageForUpload } from "@/lib/imageUrl";
-import { toastError, toastInfo, toastSuccess } from "@/lib/swal";
+import { getCategoryEditorMeta } from "@/lib/editorCategoryMeta";
+import {
+  getRecommendedLayout,
+  sanitizeFeatures,
+  sanitizeLayoutId,
+} from "@/lib/orderPresets";
+import { confirmDialog, toastError, toastInfo, toastSuccess } from "@/lib/swal";
+import type { CategoryId } from "@/themes/types";
 import {
   type AdminUndangan,
   type FeedbackMessage,
+  type GalleryItem,
   type InvitationSummary,
   type Orang,
   type Rekening,
+  type TimelineItem,
   type UploadedImageItem,
 } from "../../_components/types";
 
@@ -32,9 +41,23 @@ type EditorContextValue = {
   loading: boolean;
   pesan: FeedbackMessage | null;
   statusNotice: FeedbackMessage | null;
-  uploading: "cover" | "acara" | "musik" | null;
+  uploading:
+    | "cover"
+    | "acara"
+    | "pria"
+    | "wanita"
+    | "musik"
+    | `gallery-${number}`
+    | null;
+  deletingMediaId: string | null;
   uploadedImages: UploadedImageItem[];
-  localPreviews: { foto_cover: string | null; foto_acara: string | null };
+  localPreviews: {
+    foto_cover: string | null;
+    foto_acara: string | null;
+    foto_mempelai_pria: string | null;
+    foto_mempelai_wanita: string | null;
+  };
+  galleryPreviews: Record<number, string | null>;
   slugUnlocked: boolean;
   setSlugUnlocked: (value: boolean) => void;
   copiedHostLink: boolean;
@@ -54,8 +77,10 @@ type EditorContextValue = {
   logout: () => Promise<void>;
   uploadImageFile: (
     file: File,
-    field: "foto_cover" | "foto_acara"
+    field: "foto_cover" | "foto_acara" | "foto_mempelai_pria" | "foto_mempelai_wanita"
   ) => Promise<void>;
+  uploadGalleryImage: (file: File, index: number) => Promise<void>;
+  deleteUploadedImage: (item: UploadedImageItem) => Promise<void>;
   uploadMusik: (event: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
   generateToken: () => void;
   copyHostLink: () => void;
@@ -99,11 +124,22 @@ export function EditorProvider({
   const [localPreviews, setLocalPreviews] = useState<{
     foto_cover: string | null;
     foto_acara: string | null;
-  }>({ foto_cover: null, foto_acara: null });
+    foto_mempelai_pria: string | null;
+    foto_mempelai_wanita: string | null;
+  }>({
+    foto_cover: null,
+    foto_acara: null,
+    foto_mempelai_pria: null,
+    foto_mempelai_wanita: null,
+  });
+  const [galleryPreviews, setGalleryPreviews] = useState<Record<number, string | null>>({});
   const [loading, setLoading] = useState(false);
   const [pesan, setPesan] = useState<FeedbackMessage | null>(null);
   const [statusNotice, setStatusNotice] = useState<FeedbackMessage | null>(null);
-  const [uploading, setUploading] = useState<"cover" | "acara" | "musik" | null>(null);
+  const [uploading, setUploading] = useState<
+    "cover" | "acara" | "pria" | "wanita" | "musik" | `gallery-${number}` | null
+  >(null);
+  const [deletingMediaId, setDeletingMediaId] = useState<string | null>(null);
   const [copiedHostLink, setCopiedHostLink] = useState(false);
 
   const isDirty = useMemo(() => {
@@ -191,40 +227,88 @@ export function EditorProvider({
           return fallback;
         };
         const loadedOrangBerbahagia = parseJson<Orang[]>(u.orang_berbahagia, []);
+        const resolvedKategori = (u.kategori || dj.kategori || "khitanan") as CategoryId;
+        const resolvedFitur = sanitizeFeatures(dj.fitur, resolvedKategori);
+        const resolvedLayoutId = sanitizeLayoutId(
+          dj.layout_id,
+          getRecommendedLayout(resolvedKategori, resolvedFitur)
+        );
+        const rawGallery = Array.isArray(dj.gallery) ? (dj.gallery as GalleryItem[]) : [];
+        const resolvedGallery: GalleryItem[] = Array.from({ length: 8 }, (_, idx) => ({
+          url: typeof rawGallery[idx]?.url === "string" ? rawGallery[idx].url : "",
+          caption: typeof rawGallery[idx]?.caption === "string" ? rawGallery[idx].caption : "",
+        }));
+        const resolvedTimeline: TimelineItem[] = Array.isArray(dj.timeline)
+          ? (dj.timeline as TimelineItem[]).map((item) => ({
+              time: typeof item?.time === "string" ? item.time : "",
+              title: typeof item?.title === "string" ? item.title : "",
+              desc: typeof item?.desc === "string" ? item.desc : "",
+            }))
+          : [];
+        const catMeta = getCategoryEditorMeta(resolvedKategori);
+        const isKhitanan = resolvedKategori === "khitanan";
         const normalized: AdminUndangan = {
           ...u,
           status: u.status === "archived" ? "archived" : "active",
           archived_at: u.archived_at || null,
-          kategori: u.kategori || dj.kategori || "khitanan",
+          kategori: resolvedKategori,
           tema_id: u.tema_id || dj.tema_id || "biru-lavender",
-          judul_sampul: dj.judul_sampul || "UNDANGAN",
-          tanggal_sampul: dj.tanggal_sampul || "Rabu, 18 November 2026",
-          label_acara: dj.label_acara || "Khitanan :",
-          tempat_singkat: dj.tempat_singkat || "Rambatan Kulon, November 2026",
-          hari_acara: dj.hari_acara || "Rabu malam Kamis",
-          tanggal_acara: dj.tanggal_acara || "18 – 19 November 2026",
+          fitur: resolvedFitur,
+          layout_id: resolvedLayoutId,
+          gallery: resolvedGallery,
+          foto_mempelai_pria:
+            typeof dj.foto_mempelai_pria === "string" ? dj.foto_mempelai_pria : "",
+          foto_mempelai_wanita:
+            typeof dj.foto_mempelai_wanita === "string" ? dj.foto_mempelai_wanita : "",
+          akad_jam: typeof dj.akad_jam === "string" ? dj.akad_jam : "",
+          akad_lokasi: typeof dj.akad_lokasi === "string" ? dj.akad_lokasi : "",
+          resepsi_jam: typeof dj.resepsi_jam === "string" ? dj.resepsi_jam : "",
+          resepsi_lokasi: typeof dj.resepsi_lokasi === "string" ? dj.resepsi_lokasi : "",
+          timeline: resolvedTimeline,
+          dresscode_note: typeof dj.dresscode_note === "string" ? dj.dresscode_note : "",
+          dresscode_colors: Array.isArray(dj.dresscode_colors)
+            ? dj.dresscode_colors.filter((c: unknown): c is string => typeof c === "string")
+            : [],
+          judul_sampul: dj.judul_sampul || catMeta.judulSampulDefault,
+          tanggal_sampul:
+            dj.tanggal_sampul || (isKhitanan ? "Rabu, 18 November 2026" : ""),
+          label_acara: dj.label_acara || catMeta.labelAcaraDefault,
+          tempat_singkat:
+            dj.tempat_singkat || (isKhitanan ? "Rambatan Kulon, November 2026" : ""),
+          hari_acara: dj.hari_acara || (isKhitanan ? "Rabu malam Kamis" : ""),
+          tanggal_acara:
+            dj.tanggal_acara || (isKhitanan ? "18 – 19 November 2026" : ""),
           jam_acara:
             dj.jam_acara ||
-            (u.jam ? `Pkl. ${String(u.jam).slice(0, 5)} Wib s/d Selesai` : "Pkl. 08.00 Wib s/d Selesai"),
-          sekeluarga: dj.sekeluarga || "Sekeluarga",
+            (u.jam
+              ? `Pkl. ${String(u.jam).slice(0, 5)} WIB s/d Selesai`
+              : isKhitanan
+                ? "Pkl. 08.00 Wib s/d Selesai"
+                : ""),
+          sekeluarga: dj.sekeluarga || catMeta.sekeluargaDefault,
           alamat_keluarga:
             dj.alamat_keluarga ||
-            "Desa Rambatan Kulon (Bangkir) Rt. 07 Rw. 01\nblok Kangkung Kec. Lohbener\nKab. Indramayu",
-          footer_text: dj.footer_text || "Terima kasih atas do'a restu Bapak/Ibu/Saudara/i",
+            (isKhitanan
+              ? "Desa Rambatan Kulon (Bangkir) Rt. 07 Rw. 01\nblok Kangkung Kec. Lohbener\nKab. Indramayu"
+              : ""),
+          footer_text: dj.footer_text || catMeta.footerDefault,
           turut_mengundang: parseJson<string[]>(u.turut_mengundang, []),
           orang_berbahagia:
             loadedOrangBerbahagia.length > 0
               ? loadedOrangBerbahagia
-              : [
-                  {
-                    nama: "Bpk. KASTAM",
-                    keterangan: "Bin Bpk. Rekiwan, Alm. - Ibu Minah, Almh.\n(Telukagung)",
-                  },
-                  {
-                    nama: "Ibu SARINIH",
-                    keterangan: "Binti Bpk. Kartam, Alm. - Ibu Sari, Almh.\n(Rambatan Kulon-Bangkir)",
-                  },
-                ],
+              : isKhitanan
+                ? [
+                    {
+                      nama: "Bpk. KASTAM",
+                      keterangan: "Bin Bpk. Rekiwan, Alm. - Ibu Minah, Almh.\n(Telukagung)",
+                    },
+                    {
+                      nama: "Ibu SARINIH",
+                      keterangan:
+                        "Binti Bpk. Kartam, Alm. - Ibu Sari, Almh.\n(Rambatan Kulon-Bangkir)",
+                    },
+                  ]
+                : [],
           rekening: parseJson<Rekening[]>(u.rekening, []),
           musik_url: dj.musik_url || "",
           musik_judul: dj.musik_judul || "",
@@ -267,6 +351,12 @@ export function EditorProvider({
       ...editing,
       foto_cover: normalizeImageUrl(editing.foto_cover).src || "",
       foto_acara: normalizeImageUrl(editing.foto_acara).src || "",
+      foto_mempelai_pria: normalizeImageUrl(editing.foto_mempelai_pria || "").src || "",
+      foto_mempelai_wanita: normalizeImageUrl(editing.foto_mempelai_wanita || "").src || "",
+      gallery: (editing.gallery || []).map((item) => ({
+        url: normalizeImageUrl(item.url || "").src || "",
+        caption: (item.caption || "").trim(),
+      })),
     };
     try {
       const res = await fetch(`/api/admin/u/${encodeURIComponent(slug)}`, {
@@ -426,20 +516,34 @@ export function EditorProvider({
   }, [router]);
 
   const uploadImageFile = useCallback(
-    async (rawFile: File, field: "foto_cover" | "foto_acara") => {
+    async (
+      rawFile: File,
+      field: "foto_cover" | "foto_acara" | "foto_mempelai_pria" | "foto_mempelai_wanita"
+    ) => {
       if (!editing) return;
       const previewBlobUrl = URL.createObjectURL(rawFile);
       setLocalPreviews((prev) => {
         if (prev[field]) URL.revokeObjectURL(prev[field]!);
         return { ...prev, [field]: previewBlobUrl };
       });
-      setUploading(field === "foto_cover" ? "cover" : "acara");
+      setUploading(
+        field === "foto_cover"
+          ? "cover"
+          : field === "foto_acara"
+            ? "acara"
+            : field === "foto_mempelai_pria"
+              ? "pria"
+              : "wanita"
+      );
       try {
         const { file: readyFile, optimized } = await prepareImageForUpload(rawFile);
         const formData = new FormData();
         formData.append("file", readyFile);
         formData.append("slug", slug);
-        formData.append("field", field);
+        formData.append(
+          "field",
+          field === "foto_cover" || field === "foto_acara" ? field : "gallery"
+        );
         const res = await fetch("/api/upload", { method: "POST", body: formData });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.url) {
@@ -454,7 +558,7 @@ export function EditorProvider({
                   size: data.size || readyFile.size,
                 },
                 ...prev.filter((item) => item.id !== data.id),
-              ].slice(0, 8)
+              ].slice(0, 24)
             );
           }
           const imgMsg = optimized
@@ -483,6 +587,165 @@ export function EditorProvider({
       }
     },
     [editing, slug, updateEditing]
+  );
+
+  const uploadGalleryImage = useCallback(
+    async (rawFile: File, index: number) => {
+      if (!editing) return;
+      const previewBlobUrl = URL.createObjectURL(rawFile);
+      setGalleryPreviews((prev) => {
+        if (prev[index]) URL.revokeObjectURL(prev[index]!);
+        return { ...prev, [index]: previewBlobUrl };
+      });
+      setUploading(`gallery-${index}`);
+      try {
+        const { file: readyFile, optimized } = await prepareImageForUpload(rawFile);
+        const formData = new FormData();
+        formData.append("file", readyFile);
+        formData.append("slug", slug);
+        formData.append("field", "gallery");
+        const res = await fetch("/api/upload", { method: "POST", body: formData });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.url) {
+          setEditing((prev) => {
+            if (!prev) return prev;
+            const current = Array.from({ length: 8 }, (_, i) => ({
+              url: prev.gallery?.[i]?.url || "",
+              caption: prev.gallery?.[i]?.caption || "",
+            }));
+            current[index] = { ...current[index], url: data.url };
+            return { ...prev, gallery: current };
+          });
+          if (data.id) {
+            setUploadedImages((prev) =>
+              [
+                {
+                  id: data.id,
+                  filename: data.filename || readyFile.name,
+                  content_type: data.mime || readyFile.type || "image/jpeg",
+                  size: data.size || readyFile.size,
+                },
+                ...prev.filter((item) => item.id !== data.id),
+              ].slice(0, 24)
+            );
+          }
+          const imgMsg = optimized
+            ? `Foto Galeri #${index + 1} dioptimalkan dan berhasil diunggah. Klik Simpan Perubahan agar tampil.`
+            : `Foto Galeri #${index + 1} berhasil diunggah. Klik Simpan Perubahan agar tampil.`;
+          setPesan({ text: imgMsg, tipe: "success" });
+          void toastSuccess("Foto galeri diunggah", imgMsg);
+        } else {
+          const errText = data.error || "Gagal mengunggah foto galeri.";
+          setPesan({ text: errText, tipe: "error" });
+          void toastError("Gagal mengunggah foto", errText);
+        }
+      } catch (error) {
+        const errText = `Terjadi kesalahan saat mengunggah foto galeri: ${String(error)}`;
+        setPesan({ text: errText, tipe: "error" });
+        void toastError("Gagal mengunggah foto", String(error));
+      } finally {
+        setUploading(null);
+        setGalleryPreviews((prev) => {
+          if (prev[index] === previewBlobUrl) {
+            URL.revokeObjectURL(previewBlobUrl);
+            return { ...prev, [index]: null };
+          }
+          return prev;
+        });
+      }
+    },
+    [editing, slug]
+  );
+
+  const deleteUploadedImage = useCallback(
+    async (item: UploadedImageItem) => {
+      if (!editing || deletingMediaId) return;
+      const targetUrl = `/api/media/${item.id}`;
+      const usedIn: string[] = [];
+      if (normalizeImageUrl(editing.foto_cover || "").src === targetUrl) usedIn.push("Foto Cover");
+      if (normalizeImageUrl(editing.foto_acara || "").src === targetUrl) usedIn.push("Foto Profil Acara");
+      if (normalizeImageUrl(editing.foto_mempelai_pria || "").src === targetUrl)
+        usedIn.push("Foto Mempelai Pria");
+      if (normalizeImageUrl(editing.foto_mempelai_wanita || "").src === targetUrl)
+        usedIn.push("Foto Mempelai Wanita");
+      (editing.gallery || []).forEach((g, idx) => {
+        if (normalizeImageUrl(g.url || "").src === targetUrl) {
+          usedIn.push(`Foto Galeri #${idx + 1}`);
+        }
+      });
+
+      const confirmed = await confirmDialog({
+        title: "Hapus foto dari database?",
+        text:
+          usedIn.length > 0
+            ? `Foto "${item.filename}" sedang dipakai di ${usedIn.join(", ")}. Jika dihapus, foto akan dihapus permanen dari database dan dikosongkan dari slot tersebut.`
+            : `Foto "${item.filename}" akan dihapus permanen dari database agar tidak menumpuk.`,
+        confirmText: "Ya, Hapus Foto",
+        cancelText: "Batal",
+        danger: true,
+      });
+      if (!confirmed) return;
+
+      const stripUrl = (inv: AdminUndangan): AdminUndangan => ({
+        ...inv,
+        foto_cover: normalizeImageUrl(inv.foto_cover || "").src === targetUrl ? "" : inv.foto_cover,
+        foto_acara: normalizeImageUrl(inv.foto_acara || "").src === targetUrl ? "" : inv.foto_acara,
+        foto_mempelai_pria:
+          normalizeImageUrl(inv.foto_mempelai_pria || "").src === targetUrl
+            ? ""
+            : inv.foto_mempelai_pria,
+        foto_mempelai_wanita:
+          normalizeImageUrl(inv.foto_mempelai_wanita || "").src === targetUrl
+            ? ""
+            : inv.foto_mempelai_wanita,
+        gallery: (inv.gallery || []).map((g) =>
+          normalizeImageUrl(g.url || "").src === targetUrl ? { ...g, url: "" } : g
+        ),
+      });
+
+      setDeletingMediaId(item.id);
+      try {
+        const res = await fetch(
+          `/api/media/${encodeURIComponent(item.id)}?slug=${encodeURIComponent(slug)}`,
+          { method: "DELETE" }
+        );
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const errText = data.error || "Gagal menghapus foto dari database.";
+          setPesan({ text: errText, tipe: "error" });
+          void toastError("Gagal menghapus foto", errText);
+          return;
+        }
+
+        if (Array.isArray(data.uploadedImages)) {
+          setUploadedImages(data.uploadedImages);
+        } else {
+          setUploadedImages((prev) => prev.filter((img) => img.id !== item.id));
+        }
+
+        setEditing((prev) => (prev ? stripUrl(prev) : prev));
+        setSavedSnapshot((prev) => {
+          if (!prev) return prev;
+          try {
+            const parsed = JSON.parse(prev) as AdminUndangan;
+            return JSON.stringify(stripUrl(parsed));
+          } catch {
+            return prev;
+          }
+        });
+
+        const okMsg = `Foto "${item.filename}" berhasil dihapus dari database.`;
+        setPesan({ text: okMsg, tipe: "success" });
+        void toastSuccess("Foto dihapus", okMsg);
+      } catch (error) {
+        const errText = `Terjadi kesalahan saat menghapus foto: ${String(error)}`;
+        setPesan({ text: errText, tipe: "error" });
+        void toastError("Gagal menghapus foto", String(error));
+      } finally {
+        setDeletingMediaId(null);
+      }
+    },
+    [deletingMediaId, editing, slug]
   );
 
   const uploadMusik = useCallback(
@@ -574,8 +837,10 @@ export function EditorProvider({
     pesan,
     statusNotice,
     uploading,
+    deletingMediaId,
     uploadedImages,
     localPreviews,
+    galleryPreviews,
     slugUnlocked,
     setSlugUnlocked,
     copiedHostLink,
@@ -594,6 +859,8 @@ export function EditorProvider({
     deleteInvitation,
     logout,
     uploadImageFile,
+    uploadGalleryImage,
+    deleteUploadedImage,
     uploadMusik,
     generateToken,
     copyHostLink,

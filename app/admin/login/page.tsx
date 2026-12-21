@@ -10,7 +10,7 @@ import styles from "./login.module.css";
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") || "/admin";
+  const next = searchParams.get("next") || "/admin/dashboard";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,7 +42,7 @@ function LoginForm() {
         return;
       }
 
-      router.replace(data.redirect || "/admin");
+      router.replace(data.redirect || "/admin/dashboard");
       router.refresh();
     } catch {
       setError("Tidak dapat terhubung ke server. Coba lagi.");

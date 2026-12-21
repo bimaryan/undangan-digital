@@ -55,8 +55,14 @@ export default function UndanganListClient({ adminEmail }: { adminEmail?: string
   const [busySlug, setBusySlug] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
+    setLoading(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
     try {
-      const res = await fetch("/api/admin/undangan");
+      const res = await fetch("/api/admin/undangan", {
+        signal: controller.signal,
+        cache: "no-store",
+      });
       if (res.status === 401) {
         router.replace("/admin/login?next=/admin/undangan");
         return;
@@ -70,42 +76,25 @@ export default function UndanganListClient({ adminEmail }: { adminEmail?: string
       if (typeof data.pendingOrdersCount === "number") {
         setPendingOrdersCount(data.pendingOrdersCount);
       }
-    } catch {
-      void toastError("Tidak dapat terhubung ke server");
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        void toastError(
+          "Server tidak merespons",
+          "Basis data terlalu lama menjawab. Periksa koneksi PostgreSQL lalu coba lagi."
+        );
+      } else {
+        void toastError("Tidak dapat terhubung ke server");
+      }
     } finally {
+      clearTimeout(timer);
       setLoading(false);
     }
   }, [router]);
 
   useEffect(() => {
-    let mounted = true;
-    fetch("/api/admin/undangan")
-      .then(async (res) => {
-        if (!mounted) return;
-        if (res.status === 401) {
-          router.replace("/admin/login?next=/admin/undangan");
-          return;
-        }
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          void toastError("Gagal memuat daftar undangan", data.error);
-          return;
-        }
-        setInvitations(Array.isArray(data.undangan) ? data.undangan : []);
-        if (typeof data.pendingOrdersCount === "number") {
-          setPendingOrdersCount(data.pendingOrdersCount);
-        }
-      })
-      .catch(() => {
-        if (mounted) void toastError("Tidak dapat terhubung ke server");
-      })
-      .finally(() => {
-        if (mounted) setLoading(false);
-      });
-    return () => {
-      mounted = false;
-    };
-  }, [router]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- memuat data dari API saat halaman dibuka
+    void loadData();
+  }, [loadData]);
 
   const logout = async () => {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);

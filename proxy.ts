@@ -67,9 +67,7 @@ export function proxy(request: NextRequest) {
   }
 
   const loginUrl = new URL("/admin/login", request.url);
-  if (pathname !== "/admin") {
-    loginUrl.searchParams.set("next", pathname);
-  }
+  loginUrl.searchParams.set("next", pathname === "/admin" ? "/admin/dashboard" : pathname);
   return NextResponse.redirect(loginUrl);
 }
 

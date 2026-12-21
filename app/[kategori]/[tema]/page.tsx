@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getCategoryById, getThemeByRoute } from "@/themes";
 import { ThemeCover } from "@/themes/ThemeCover";
@@ -13,6 +12,19 @@ export async function generateMetadata({
   params: Promise<{ kategori: string; tema: string }>;
 }): Promise<Metadata> {
   const { kategori, tema } = await params;
+  const custom = await withTimeout(
+    getCustomThemeByRoute(kategori, tema).catch(() => null),
+    4000,
+    null
+  );
+  if (custom) {
+    const category = getCategoryById(custom.category);
+    return {
+      title: `Pratinjau ${custom.name} — ${category.label}`,
+      description: custom.summary || `Tema ${custom.name}`,
+    };
+  }
+
   const theme = getThemeByRoute(kategori, tema);
   if (theme) {
     const category = getCategoryById(theme.category);
@@ -22,16 +34,67 @@ export async function generateMetadata({
     };
   }
 
-  const custom = await getCustomThemeByRoute(kategori, tema).catch(() => null);
-  if (custom) {
-    const category = getCategoryById(custom.category);
-    return {
-      title: `Pratinjau ${custom.name} — ${category.label}`,
-      description: custom.summary || `Tema kustom ${custom.name}`,
-    };
-  }
-
   return { title: "Tema Tidak Ditemukan" };
+}
+
+function NotFoundPreview() {
+  return (
+    <main
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "40px 20px",
+        background: "#f7f4ec",
+        color: "#131b2e",
+        fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+        textAlign: "center",
+      }}
+    >
+      <div>
+        <h1 style={{ margin: 0, fontFamily: '"Playfair Display", Georgia, serif', fontSize: 30 }}>
+          Tema tidak ditemukan
+        </h1>
+        <p style={{ margin: "10px 0 20px", color: "#4e566a", fontSize: 14 }}>
+          Tautan ini mungkin sudah tidak berlaku atau salah ketik.
+        </p>
+        <Link
+          href="/"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            height: 44,
+            padding: "0 22px",
+            borderRadius: 999,
+            background: "#131b2e",
+            color: "#f7f4ec",
+            fontSize: 12,
+            fontWeight: 600,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            textDecoration: "none",
+          }}
+        >
+          ← Kembali ke beranda
+        </Link>
+      </div>
+    </main>
+  );
+}
+
+async function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((resolve) => {
+        timer = setTimeout(() => resolve(fallback), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 async function ThemePreviewLoader({
@@ -43,13 +106,19 @@ async function ThemePreviewLoader({
 }) {
   const { kategori, tema } = await params;
   const { to } = await searchParams;
-  const theme = getThemeByRoute(kategori, tema);
+  const custom = await withTimeout(
+    getCustomThemeByRoute(kategori, tema).catch(() => null),
+    4000,
+    null
+  );
+  const manifest = getThemeByRoute(kategori, tema);
 
-  if (!theme) {
-    const custom = await getCustomThemeByRoute(kategori, tema).catch(() => null);
-    if (!custom) {
-      notFound();
-    }
+  if (!custom && !manifest) {
+    return <NotFoundPreview />;
+  }
+
+  // 1. Tema buatan Studio ATAU tema bawaan yang sudah dikustomisasi di Studio
+  if (custom && (custom.source === "custom" || custom.customized)) {
     const category = getCategoryById(custom.category);
     const demoData = {
       ...category.sampleData,
@@ -64,6 +133,41 @@ async function ThemePreviewLoader({
         guest={to || "Bpk. & Ibu Tamu Undangan"}
       />
     );
+  }
+
+  const theme = manifest
+    ? {
+        ...manifest,
+        name: custom?.name || manifest.name,
+        tags: custom?.tags || manifest.tags,
+        priceLabel: custom?.price_label || manifest.priceLabel,
+        summary: custom?.summary || manifest.summary,
+        bg: custom?.bg || manifest.bg,
+        ink: custom?.ink || manifest.ink,
+        accent: custom?.accent || manifest.accent,
+        hasLiveDemo: custom ? custom.has_live_demo || manifest.hasLiveDemo : manifest.hasLiveDemo,
+      }
+    : null;
+
+  if (!theme && custom) {
+    const category = getCategoryById(custom.category);
+    const demoData = {
+      ...category.sampleData,
+      kategori: custom.category,
+      tema_id: custom.slug,
+    };
+    return (
+      <ThemeRenderer
+        themeId={custom.slug}
+        customDesign={custom.design_json}
+        data={demoData}
+        guest={to || "Bpk. & Ibu Tamu Undangan"}
+      />
+    );
+  }
+
+  if (!theme) {
+    return <NotFoundPreview />;
   }
 
   const category = getCategoryById(theme.category);
@@ -88,7 +192,7 @@ async function ThemePreviewLoader({
 
   // Untuk tema katalog yang desain interaktifnya sedang disiapkan, tampilkan
   // halaman pratinjau konsep tema yang selaras dengan palet warna tema tersebut.
-  const adminWa = (process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || "628976632321").replace(/[^0-9]/g, "");
+  const adminWa = (process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || "6287892603030").replace(/[^0-9]/g, "");
   const orderMsg = `Halo Admin InovaInvite, saya ingin memesan tema *${theme.name}* (${category.label}).`;
   const waHref = `https://api.whatsapp.com/send?phone=${adminWa}&text=${encodeURIComponent(orderMsg)}`;
 

@@ -1,4 +1,8 @@
-import { getUploadedMedia } from "@/lib/media";
+import { NextRequest, NextResponse } from "next/server";
+import { getAdminSession } from "@/lib/auth";
+import { deleteUploadedMedia, getUploadedMedia } from "@/lib/media";
+import { isSameOrigin } from "@/lib/session";
+import { getUndanganBySlug } from "@/lib/undangan";
 
 export async function GET(
   request: Request,
@@ -55,5 +59,58 @@ export async function GET(
   } catch (error) {
     console.error("Media GET error:", error);
     return Response.json({ error: "Gagal memuat media" }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    if (!isSameOrigin(request)) {
+      return NextResponse.json({ error: "Permintaan ditolak." }, { status: 403 });
+    }
+
+    const admin = await getAdminSession();
+    if (!admin) {
+      return NextResponse.json(
+        { error: "Sesi admin tidak valid. Silakan login ulang lalu coba lagi." },
+        { status: 401 }
+      );
+    }
+
+    const { id } = await params;
+    if (!/^[a-f0-9-]{36}$/i.test(id)) {
+      return NextResponse.json({ error: "Media tidak ditemukan." }, { status: 404 });
+    }
+
+    const slug = request.nextUrl.searchParams.get("slug")?.trim() || "";
+    let expectedUndanganId: number | undefined;
+    if (slug) {
+      const invitation = await getUndanganBySlug(slug);
+      if (!invitation) {
+        return NextResponse.json({ error: "Undangan tidak ditemukan." }, { status: 404 });
+      }
+      expectedUndanganId = Number(invitation.id);
+    }
+
+    const result = await deleteUploadedMedia(id, expectedUndanganId);
+    if (!result) {
+      return NextResponse.json({ error: "Media tidak ditemukan." }, { status: 404 });
+    }
+
+    return NextResponse.json({
+      ok: true,
+      id: result.deleted.id,
+      url: `/api/media/${result.deleted.id}`,
+      filename: result.deleted.filename,
+      uploadedImages: result.uploadedImages,
+    });
+  } catch (error) {
+    console.error("Media DELETE error:", error);
+    return NextResponse.json(
+      { error: "Gagal menghapus media dari database." },
+      { status: 500 }
+    );
   }
 }

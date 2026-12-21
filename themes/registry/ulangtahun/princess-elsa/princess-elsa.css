@@ -1,0 +1,2090 @@
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.theme-princess-elsa {
+  --pe-ice: #cfe6f5;
+  --pe-ice-mid: #a7cde8;
+  --pe-ice-deep: #7faed2;
+  --pe-snow: #fafdfe;
+  --pe-pearl: #ffffff;
+  --pe-silver: #9eb3c8;
+  --pe-silver-hi: #dce6f0;
+  --pe-silver-dark: #6f87a1;
+  --pe-lavender: #d7d2ee;
+  --pe-lavender-soft: #eeeaf9;
+  --pe-slate: #2c3f56;
+  --pe-slate-mid: #4b617a;
+  --pe-slate-soft: #6f849c;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--pe-slate);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #ddebf5;
+  overflow-x: hidden;
+  isolation: isolate;
+}
+
+.theme-princess-elsa.is-preview {
+  min-height: 700px;
+}
+
+/* ===== FIXED DUAL-RESPONSIVE GLACIER ICE SILK, QUARTZ & PEARLS BACKDROP ===== */
+.theme-princess-elsa::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("/images/princess-elsa-bg-portrait.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  z-index: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .theme-princess-elsa::before {
+    background-image: url("/images/princess-elsa-bg-wide.jpg");
+    background-position: center center;
+  }
+}
+
+.theme-princess-elsa.is-preview::before {
+  position: absolute;
+  background-image: url("/images/princess-elsa-bg-portrait.jpg");
+  background-position: center center;
+}
+
+/* Cool luminous winter daylight vignette */
+.theme-princess-elsa::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(62, 92, 126, 0.14) 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.theme-princess-elsa.is-preview::after {
+  position: absolute;
+}
+
+/* ===== FLOATING SILVER SNOWFLAKES, CRYSTALS & WHITE PEARLS ===== */
+.pe-falling-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pe-falling-layer.is-contained {
+  position: absolute;
+}
+
+.pe-particle {
+  position: absolute;
+  top: -32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation-name: peWinterDrift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.pe-particle.is-pearl {
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #edf5fc 55%, #b8cce0 100%);
+  box-shadow: 0 2px 6px rgba(75, 97, 122, 0.22);
+}
+
+.pe-particle.is-lavender {
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #dcd7f4 55%, #a79fd4 100%);
+  box-shadow: 0 2px 6px rgba(120, 112, 168, 0.25);
+}
+
+@keyframes peWinterDrift {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(var(--pe-rot, 0deg));
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.88;
+  }
+  50% {
+    transform: translate3d(var(--pe-sway, 24px), 52vh, 0)
+      rotate(calc(var(--pe-rot, 0deg) + 28deg));
+  }
+  88% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(calc(var(--pe-sway, 24px) * -0.5), 108vh, 0)
+      rotate(calc(var(--pe-rot, 0deg) - 20deg));
+    opacity: 0;
+  }
+}
+
+/* ===== SECTION 1: 1:1 FROSTED WINTER COUTURE DIORAMA COVER ===== */
+.pe-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 12px 28px;
+  overflow-y: auto;
+  perspective: 1450px;
+  transition: opacity 0.34s ease 0.82s;
+}
+
+.theme-princess-elsa.is-preview .pe-cover {
+  position: relative;
+  min-height: 700px;
+  padding: 14px 8px 22px;
+}
+
+.pe-cover.is-unsealing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pe-diorama-stage {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 504px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 58px 20px 72px;
+  transform-style: preserve-3d;
+}
+
+.theme-princess-elsa.is-preview .pe-diorama-stage {
+  max-width: 378px;
+  padding: 44px 10px 56px;
+}
+
+/* 1. TOP-LEFT OPEN MATTE GLACIER ICE BLUE ENVELOPE WITH CONSTELLATION LINER */
+.pe-dio-envelope {
+  position: absolute;
+  top: 4px;
+  left: -4px;
+  width: 242px;
+  height: 274px;
+  z-index: 2;
+  transform: rotate(-16deg);
+  pointer-events: none;
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.16s, opacity 0.54s ease 0.28s;
+}
+
+.theme-princess-elsa.is-preview .pe-dio-envelope {
+  width: 184px;
+  height: 208px;
+  top: 2px;
+  left: -4px;
+}
+
+.pe-cover.is-unsealing .pe-dio-envelope {
+  transform: translate(-68px, -38px) rotate(-28deg);
+  opacity: 0;
+}
+
+.pe-dio-env-flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 50%;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  background: linear-gradient(180deg, #d7ebf8 0%, #b5d8ee 100%);
+  filter: drop-shadow(0 8px 16px rgba(58, 88, 122, 0.24));
+}
+
+.pe-dio-env-liner {
+  position: absolute;
+  inset: 10px 14px 0 14px;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  overflow: hidden;
+}
+
+.pe-dio-env-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 49%;
+  bottom: 0;
+  background: linear-gradient(160deg, #d4e9f7 0%, #b4d7ed 62%, #9dc7e4 100%);
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 16px 32px rgba(58, 88, 122, 0.26);
+  overflow: hidden;
+}
+
+.pe-dio-env-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #dcf0fb 0%, #b2d6ec 100%);
+  clip-path: polygon(0 100%, 50% 18%, 100% 100%);
+}
+
+/* CLICKABLE METALLIC SILVER & PEARL SNOWFLAKE WAX SEAL */
+.pe-dio-wax-wrap {
+  position: absolute;
+  top: 152px;
+  left: 78px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-princess-elsa.is-preview .pe-dio-wax-wrap {
+  top: 112px;
+  left: 56px;
+}
+
+.pe-dio-wax-btn {
+  position: relative;
+  z-index: 4;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  animation: peSealShimmer 2.8s ease-in-out infinite;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
+}
+
+.theme-princess-elsa.is-preview .pe-dio-wax-btn {
+  width: 54px;
+  height: 54px;
+}
+
+.pe-dio-wax-btn:hover {
+  transform: scale(1.09);
+}
+
+.pe-cover.is-unsealing .pe-dio-wax-btn {
+  animation: none;
+  transform: scale(1.32) translateY(-20px) rotate(22deg);
+  opacity: 0;
+}
+
+.pe-wax-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 8px 16px rgba(62, 92, 126, 0.36));
+}
+
+@keyframes peSealShimmer {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* Platinum & Frosty Lavender Aurora Halo + Snowflake Burst */
+.pe-seal-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.7);
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 0 32px rgba(181, 216, 238, 0.92),
+    inset 0 0 18px rgba(215, 210, 238, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pe-cover.is-unsealing .pe-seal-halo {
+  animation: peHaloBurst 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes peHaloBurst {
+  0% {
+    opacity: 0.96;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3.5);
+  }
+}
+
+.pe-unseal-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.pe-burst-flake {
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  opacity: 0;
+  filter: drop-shadow(0 4px 10px rgba(95, 134, 174, 0.45));
+  animation: peBurstFlakeFly 0.96s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.pe-burst-spark {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #d7d2ee 56%, #9bc8e6 100%);
+  box-shadow: 0 0 10px rgba(207, 230, 245, 0.9);
+  opacity: 0;
+  animation: peBurstSparkFly 0.84s cubic-bezier(0.18, 0.9, 0.32, 1) forwards;
+}
+
+@keyframes peBurstFlakeFly {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.35) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tx), var(--ty), 0) scale(var(--sc, 1)) rotate(var(--rot, 60deg));
+  }
+}
+
+@keyframes peBurstSparkFly {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tx), var(--ty), 0) scale(1.15);
+  }
+}
+
+/* 2. CENTER SCALLOPED CRYSTAL-ARCH DIE-CUT SNOW WHITE CARD + FROSTED VELLUM OVERLAY */
+.pe-dio-card-wrap {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 350px;
+  margin-left: 24px;
+  filter: drop-shadow(0 22px 40px rgba(62, 92, 126, 0.28));
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.86s cubic-bezier(0.32, 0.08, 0.24, 1) 0.28s,
+    opacity 0.42s ease 0.72s;
+}
+
+.theme-princess-elsa.is-preview .pe-dio-card-wrap {
+  max-width: 282px;
+  margin-left: 16px;
+}
+
+.pe-cover.is-unsealing .pe-dio-card-wrap {
+  transform: perspective(1450px) rotateY(-102deg) translateZ(18px);
+  opacity: 0;
+}
+
+/* Symmetrical Crystal Arch Die-Cut Cotton Card with Blind-Emboss Snowflake Relief */
+.pe-crystal-arch-card {
+  position: relative;
+  width: 100%;
+  border-radius: 180px 180px 16px 16px;
+  background-color: var(--pe-snow);
+  background-image:
+    linear-gradient(180deg, rgba(250, 253, 254, 0.76) 0%, rgba(242, 248, 253, 0.78) 100%),
+    url("/images/princess-elsa-emboss-tile.jpg");
+  background-size: auto, 260px 260px;
+  background-repeat: repeat;
+  border: 2px solid #ffffff;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(158, 179, 200, 0.48),
+    inset 0 0 0 6px rgba(255, 255, 255, 0.78),
+    inset 0 0 0 7px rgba(207, 230, 245, 0.72);
+  padding: 20px 18px 24px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.pe-cover-fold-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.75) 48%,
+    rgba(215, 210, 238, 0.42) 58%,
+    transparent 82%
+  );
+  transform: translateX(-85%);
+}
+
+.pe-cover.is-unsealing .pe-cover-fold-sheen {
+  animation: peCoverSheenSweep 0.8s ease 0.22s forwards;
+}
+
+@keyframes peCoverSheenSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-85%);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(95%);
+  }
+}
+
+/* Beaded Silver-White Ice Embroidery Corners */
+.pe-ice-corner {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pe-ice-corner.is-bl {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.pe-ice-corner.is-br {
+  bottom: 0;
+  right: 0;
+  transform: scale(-1, -1);
+}
+
+.pe-crown-monogram {
+  position: relative;
+  z-index: 4;
+  width: 144px;
+  height: auto;
+  margin: 0 auto 4px;
+  display: block;
+}
+
+.theme-princess-elsa.is-preview .pe-crown-monogram {
+  width: 118px;
+}
+
+/* Arched Elsa Hero Portrait Medallion */
+.pe-elsa-portrait-wrap {
+  position: relative;
+  z-index: 4;
+  width: 78%;
+  max-width: 214px;
+  aspect-ratio: 1 / 1.04;
+  margin: 2px auto 8px;
+  border-radius: 120px 120px 16px 16px;
+  padding: 4px;
+  background: linear-gradient(145deg, #ffffff 0%, #c8d9ea 48%, #d7d2ee 100%);
+  box-shadow: 0 10px 24px rgba(62, 92, 126, 0.22);
+  overflow: hidden;
+}
+
+.theme-princess-elsa.is-preview .pe-elsa-portrait-wrap {
+  max-width: 168px;
+}
+
+.pe-elsa-portrait-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 116px 116px 12px 12px;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.pe-cover-kicker {
+  position: relative;
+  z-index: 4;
+  font-family: "Cinzel", serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--pe-slate-soft);
+}
+
+/* Metallic Silver & Platinum Foil Title */
+.pe-cover-name {
+  position: relative;
+  z-index: 4;
+  margin: 4px 0 0;
+  font-family: "Cinzel", serif;
+  font-size: clamp(26px, 7.2vw, 35px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.08;
+  background: linear-gradient(180deg, #567394 0%, #8aa5c2 46%, #456080 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9));
+}
+
+.theme-princess-elsa.is-preview .pe-cover-name {
+  font-size: 24px;
+}
+
+.pe-cover-sub {
+  position: relative;
+  z-index: 4;
+  margin: 3px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--pe-slate-mid);
+  line-height: 1.15;
+}
+
+.pe-cover-meta {
+  position: relative;
+  z-index: 4;
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pe-slate);
+  line-height: 1.48;
+}
+
+/* ===== INTERACTIVE FROSTED VELLUM OVERLAY (PARTING SNOW MIST CURTAIN + ORGANZA RIBBON) ===== */
+.pe-vellum-wrap {
+  position: relative;
+  z-index: 7;
+  margin: 12px -18px -24px;
+  padding: 16px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pe-vellum-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+  background: linear-gradient(
+    180deg,
+    rgba(244, 250, 255, 0.72) 0%,
+    rgba(218, 236, 250, 0.68) 55%,
+    rgba(227, 223, 245, 0.66) 100%
+  );
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border-top: 1px solid rgba(255, 255, 255, 0.92);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.56s ease;
+}
+
+.pe-vellum-half.is-left {
+  left: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.68);
+}
+
+.pe-vellum-half.is-right {
+  right: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.68);
+}
+
+.pe-cover.is-unsealing .pe-vellum-half.is-left {
+  transform: translateX(-104%) skewX(-6deg);
+  opacity: 0;
+}
+
+.pe-cover.is-unsealing .pe-vellum-half.is-right {
+  transform: translateX(104%) skewX(6deg);
+  opacity: 0;
+}
+
+/* Shimmering Ice-Blue & Silver Organza Ribbon Band across the Frosted Vellum */
+.pe-organza-band {
+  position: absolute;
+  top: 50%;
+  height: 20px;
+  width: 52%;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(191, 222, 244, 0.78) 50%,
+    rgba(215, 210, 238, 0.76) 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.95);
+  border-bottom: 1px solid rgba(158, 179, 200, 0.65);
+  box-shadow: 0 3px 10px rgba(75, 108, 144, 0.16);
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.52s ease;
+}
+
+.pe-organza-band.is-left {
+  left: 0;
+}
+
+.pe-organza-band.is-right {
+  right: 0;
+}
+
+.pe-cover.is-unsealing .pe-organza-band.is-left {
+  transform: translate(-80%, -50%) scaleX(0.3);
+  opacity: 0;
+}
+
+.pe-cover.is-unsealing .pe-organza-band.is-right {
+  transform: translate(80%, -50%) scaleX(0.3);
+  opacity: 0;
+}
+
+.pe-open-btn {
+  position: relative;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1.5px solid #ffffff;
+  background: linear-gradient(135deg, #8fb8db 0%, #6d9ac4 52%, #878cc4 100%);
+  color: #ffffff;
+  font-family: "Cinzel", serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 8px 20px rgba(72, 106, 144, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+.pe-open-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 24px rgba(72, 106, 144, 0.42);
+}
+
+/* 3. BOTTOM-LEFT FROSTED PEARL GUEST TAG */
+.pe-dio-guest-tag {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  z-index: 7;
+  width: 186px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(250, 253, 254, 0.94);
+  border: 1.5px solid rgba(158, 179, 200, 0.56);
+  box-shadow:
+    0 12px 26px rgba(62, 92, 126, 0.22),
+    inset 0 0 0 2.5px rgba(255, 255, 255, 0.85);
+  transform: rotate(-6deg);
+  text-align: center;
+  backdrop-filter: blur(8px);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.16s, opacity 0.52s ease 0.22s;
+}
+
+.theme-princess-elsa.is-preview .pe-dio-guest-tag {
+  width: 152px;
+  padding: 8px 10px;
+  bottom: 4px;
+  left: 4px;
+}
+
+.pe-cover.is-unsealing .pe-dio-guest-tag {
+  transform: translate(-52px, 42px) rotate(-18deg);
+  opacity: 0;
+}
+
+.pe-dio-guest-label {
+  font-family: "Cinzel", serif;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pe-slate-soft);
+}
+
+.pe-dio-guest-name {
+  margin-top: 3px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--pe-slate);
+  line-height: 1.2;
+}
+
+/* 4. BOTTOM-RIGHT "ARENDELLE ROYAL PASS" ORGANZA LANYARD + CRYSTAL PENDANT */
+.pe-dio-royal-pass {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  z-index: 8;
+  width: 120px;
+  transform: rotate(13deg);
+  pointer-events: none;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.18s, opacity 0.52s ease 0.24s;
+}
+
+.theme-princess-elsa.is-preview .pe-dio-royal-pass {
+  width: 96px;
+  bottom: 0;
+  right: 2px;
+}
+
+.pe-cover.is-unsealing .pe-dio-royal-pass {
+  transform: translate(54px, 44px) rotate(26deg);
+  opacity: 0;
+}
+
+/* Shimmering White-Ice Organza Ribbon Strap */
+.pe-pass-ribbon {
+  width: 16px;
+  height: 34px;
+  margin: 0 auto -3px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(90deg, #ffffff 0%, #c8e3f6 48%, #e2ddf5 100%);
+  border: 1px solid rgba(158, 179, 200, 0.62);
+  box-shadow: 0 4px 8px rgba(62, 92, 126, 0.18);
+}
+
+.pe-pass-clasp {
+  width: 14px;
+  height: 8px;
+  margin: 0 auto -2px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #f3f7fb, #9eb3c8);
+  position: relative;
+  z-index: 2;
+}
+
+/* Ice-Shield Die-Cut Royal Pass Badge */
+.pe-pass-shield {
+  position: relative;
+  padding: 10px 7px 14px;
+  border-radius: 14px 14px 44px 44px;
+  background: linear-gradient(160deg, #ffffff 0%, #dbeefa 56%, #e7e3f7 100%);
+  border: 2px solid #ffffff;
+  box-shadow:
+    0 12px 24px rgba(62, 92, 126, 0.28),
+    inset 0 0 0 1px rgba(158, 179, 200, 0.52);
+  text-align: center;
+}
+
+.pe-pass-flake {
+  font-size: 16px;
+  color: #7ea8ce;
+  line-height: 1;
+}
+
+.pe-pass-title {
+  margin-top: 3px;
+  font-family: "Cinzel", serif;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--pe-slate);
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.pe-pass-sub {
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 10px;
+  font-weight: 700;
+  color: #6c8eb3;
+}
+
+/* Dangling Translucent Acrylic Crystal Teardrop Pendant */
+.pe-crystal-pendant {
+  width: 13px;
+  height: 19px;
+  margin: -5px auto 0;
+  clip-path: polygon(50% 0%, 100% 58%, 50% 100%, 0% 58%);
+  background: linear-gradient(145deg, #ffffff 0%, #cfe6f5 48%, #d7d2ee 100%);
+  filter: drop-shadow(0 4px 6px rgba(62, 92, 126, 0.32));
+}
+
+/* ===== MAIN STAGE (SECTION 2 & SECTION 3) + 3D PAGE-TURN ===== */
+.pe-stage {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 32px 14px 56px;
+  perspective: 1450px;
+}
+
+.theme-princess-elsa.is-preview .pe-stage {
+  min-height: 700px;
+  padding: 18px 10px 30px;
+}
+
+/* Glacier Ice Mist & Frosty Lavender Sweep Veil during Section Switch */
+.pe-page-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pe-page-veil.is-contained {
+  position: absolute;
+}
+
+.pe-veil-mist {
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  width: 58%;
+  background: linear-gradient(
+    102deg,
+    transparent 0%,
+    rgba(207, 230, 245, 0.46) 26%,
+    rgba(255, 255, 255, 0.82) 48%,
+    rgba(215, 210, 238, 0.5) 68%,
+    transparent 100%
+  );
+  filter: blur(8px);
+}
+
+.pe-page-veil.is-next .pe-veil-mist {
+  animation: peVeilSweepNext 0.92s cubic-bezier(0.36, 0.08, 0.26, 1) forwards;
+}
+
+.pe-page-veil.is-prev .pe-veil-mist {
+  animation: peVeilSweepPrev 0.92s cubic-bezier(0.36, 0.08, 0.26, 1) forwards;
+}
+
+.pe-veil-flake {
+  position: absolute;
+  opacity: 0;
+  filter: drop-shadow(0 4px 10px rgba(95, 134, 174, 0.42));
+}
+
+.pe-veil-flake.is-1 {
+  top: 24%;
+  width: 40px;
+  height: 40px;
+}
+.pe-veil-flake.is-2 {
+  top: 48%;
+  width: 32px;
+  height: 32px;
+}
+.pe-veil-flake.is-3 {
+  top: 66%;
+  width: 36px;
+  height: 36px;
+}
+
+.pe-page-veil.is-next .pe-veil-flake.is-1 {
+  animation: peVeilFlakeNext 0.88s cubic-bezier(0.24, 0.8, 0.32, 1) 0.04s forwards;
+}
+.pe-page-veil.is-next .pe-veil-flake.is-2 {
+  animation: peVeilFlakeNext 0.92s cubic-bezier(0.24, 0.8, 0.32, 1) 0.12s forwards;
+}
+.pe-page-veil.is-next .pe-veil-flake.is-3 {
+  animation: peVeilFlakeNext 0.86s cubic-bezier(0.24, 0.8, 0.32, 1) 0.18s forwards;
+}
+
+.pe-page-veil.is-prev .pe-veil-flake.is-1 {
+  animation: peVeilFlakePrev 0.88s cubic-bezier(0.24, 0.8, 0.32, 1) 0.04s forwards;
+}
+.pe-page-veil.is-prev .pe-veil-flake.is-2 {
+  animation: peVeilFlakePrev 0.92s cubic-bezier(0.24, 0.8, 0.32, 1) 0.12s forwards;
+}
+.pe-page-veil.is-prev .pe-veil-flake.is-3 {
+  animation: peVeilFlakePrev 0.86s cubic-bezier(0.24, 0.8, 0.32, 1) 0.18s forwards;
+}
+
+@keyframes peVeilSweepNext {
+  0% {
+    transform: translateX(-110%) skewX(-12deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(225%) skewX(-12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes peVeilSweepPrev {
+  0% {
+    transform: translateX(225%) skewX(12deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-110%) skewX(12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes peVeilFlakeNext {
+  0% {
+    left: -10%;
+    opacity: 0;
+    transform: translateY(28px) scale(0.7) rotate(-30deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  52% {
+    transform: translateY(-22px) scale(1.12) rotate(45deg);
+  }
+  84% {
+    opacity: 0.92;
+  }
+  100% {
+    left: 108%;
+    opacity: 0;
+    transform: translateY(-48px) scale(0.84) rotate(120deg);
+  }
+}
+
+@keyframes peVeilFlakePrev {
+  0% {
+    left: 108%;
+    opacity: 0;
+    transform: translateY(24px) scale(0.7) rotate(30deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  52% {
+    transform: translateY(-20px) scale(1.12) rotate(-45deg);
+  }
+  84% {
+    opacity: 0.92;
+  }
+  100% {
+    left: -10%;
+    opacity: 0;
+    transform: translateY(-42px) scale(0.84) rotate(-120deg);
+  }
+}
+
+/* Main Frosted Snow White Cotton Card (Section 2 & Section 3) */
+.pe-main-card-outer {
+  position: relative;
+  width: 100%;
+  max-width: 506px;
+  padding: 9px;
+  border-radius: 36px 36px 14px 14px;
+  background: linear-gradient(145deg, #ffffff 0%, #dcecf8 55%, #e5e1f5 100%);
+  box-shadow: 0 26px 60px rgba(62, 92, 126, 0.24);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.pe-main-card-outer.is-turn-cover-enter {
+  animation: peCoverBloomIn 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pe-main-card-outer.is-turn-leaving.is-dir-next {
+  animation: pePageTurnOutNext 0.42s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+}
+
+.pe-main-card-outer.is-turn-leaving.is-dir-prev {
+  animation: pePageTurnOutPrev 0.42s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+}
+
+.pe-main-card-outer.is-turn-entering.is-dir-next {
+  animation: pePageTurnInNext 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pe-main-card-outer.is-turn-entering.is-dir-prev {
+  animation: pePageTurnInPrev 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes peCoverBloomIn {
+  0% {
+    opacity: 0;
+    transform: translateY(34px) scale(0.91) rotateX(9deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0deg);
+  }
+}
+
+@keyframes pePageTurnOutNext {
+  0% {
+    opacity: 1;
+    transform: translateX(0) rotateY(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-28px) rotateY(-22deg) scale(0.94);
+  }
+}
+
+@keyframes pePageTurnOutPrev {
+  0% {
+    opacity: 1;
+    transform: translateX(0) rotateY(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(28px) rotateY(22deg) scale(0.94);
+  }
+}
+
+@keyframes pePageTurnInNext {
+  0% {
+    opacity: 0;
+    transform: translateX(30px) rotateY(20deg) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes pePageTurnInPrev {
+  0% {
+    opacity: 0;
+    transform: translateX(-30px) rotateY(-20deg) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotateY(0deg) scale(1);
+  }
+}
+
+.pe-main-card {
+  position: relative;
+  width: 100%;
+  border-radius: 30px 30px 10px 10px;
+  background-color: var(--pe-snow);
+  background-image:
+    linear-gradient(180deg, rgba(250, 253, 254, 0.78) 0%, rgba(244, 249, 254, 0.76) 100%),
+    url("/images/princess-elsa-emboss-tile.jpg");
+  background-size: auto, 300px 300px;
+  background-repeat: repeat;
+  border: 1px solid rgba(158, 179, 200, 0.48);
+  box-shadow: inset 0 0 0 5px rgba(255, 255, 255, 0.74), inset 0 0 0 6px rgba(190, 214, 236, 0.42);
+  overflow: hidden;
+  padding: 40px 26px 44px;
+}
+
+.theme-princess-elsa.is-preview .pe-main-card {
+  padding: 28px 15px 32px;
+}
+
+.pe-card-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.68) 49%,
+    rgba(215, 210, 238, 0.34) 58%,
+    transparent 78%
+  );
+  transform: translateX(-110%);
+}
+
+.pe-main-card-outer.is-turn-cover-enter .pe-card-sheen,
+.pe-main-card-outer.is-turn-entering .pe-card-sheen {
+  animation: peCardArrivalSheen 0.85s ease 0.12s forwards;
+}
+
+@keyframes peCardArrivalSheen {
+  0% {
+    opacity: 0;
+    transform: translateX(-110%);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(120%);
+  }
+}
+
+.pe-ice-corner.is-tl {
+  top: 0;
+  left: 0;
+}
+
+.pe-ice-corner.is-tr {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.pe-body {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.pe-body.is-cascade > * {
+  animation: peCascadeRise 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.pe-body.is-cascade > *:nth-child(1) {
+  animation-delay: 0.06s;
+}
+.pe-body.is-cascade > *:nth-child(2) {
+  animation-delay: 0.14s;
+}
+.pe-body.is-cascade > *:nth-child(3) {
+  animation-delay: 0.22s;
+}
+.pe-body.is-cascade > *:nth-child(4) {
+  animation-delay: 0.3s;
+}
+.pe-body.is-cascade > *:nth-child(5) {
+  animation-delay: 0.38s;
+}
+.pe-body.is-cascade > *:nth-child(6) {
+  animation-delay: 0.45s;
+}
+.pe-body.is-cascade > *:nth-child(7) {
+  animation-delay: 0.52s;
+}
+
+@keyframes peCascadeRise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Shared Section Headings & Platinum Snowflake Rules */
+.pe-section-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.pe-kicker {
+  font-family: "Cinzel", serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--pe-silver-dark);
+}
+
+.pe-section-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 27px;
+  font-weight: 700;
+  color: var(--pe-slate);
+  line-height: 1.15;
+}
+
+.theme-princess-elsa.is-preview .pe-section-title {
+  font-size: 22px;
+}
+
+.pe-silver-rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 3px;
+}
+
+.pe-silver-rule-line {
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(158, 179, 200, 0.85), transparent);
+}
+
+.pe-silver-flake {
+  font-size: 13px;
+  color: #84a6c8;
+}
+
+/* ===== PROFIL UTAMA ===== */
+.pe-profile-section {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pe-profile-photo-wrap {
+  width: 144px;
+  height: 178px;
+  border-radius: 82px 82px 14px 14px;
+  padding: 5px;
+  background: linear-gradient(145deg, #ffffff 0%, #b5d8ee 52%, #d7d2ee 100%);
+  box-shadow: 0 14px 30px rgba(62, 92, 126, 0.22);
+  margin: 8px 0 14px;
+}
+
+.pe-profile-photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 78px 78px 10px 10px;
+  object-fit: cover;
+  display: block;
+}
+
+.pe-celebrant-name {
+  margin: 6px 0 0;
+  font-family: "Cinzel", serif;
+  font-size: clamp(28px, 7.2vw, 38px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #4b698a 0%, #83a2c2 50%, #3d5673 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: 1.1;
+}
+
+.pe-event-script {
+  margin: 3px 0 8px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--pe-slate-mid);
+}
+
+.pe-parent-line {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--pe-slate-soft);
+  line-height: 1.5;
+}
+
+.pe-parent-line strong {
+  display: block;
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--pe-slate);
+}
+
+.pe-greeting-quote {
+  margin: 14px auto 0;
+  max-width: 92%;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.85) 0%, rgba(235, 245, 253, 0.72) 100%);
+  border: 1px solid rgba(158, 179, 200, 0.44);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 16.5px;
+  line-height: 1.58;
+  color: var(--pe-slate-mid);
+}
+
+/* ===== COUNTDOWN & MONTHLY CALENDAR ===== */
+.pe-countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pe-count-box {
+  padding: 12px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(167, 205, 232, 0.65);
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(62, 92, 126, 0.08);
+}
+
+.pe-count-val {
+  display: block;
+  font-family: "Cinzel", serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #4f79a3;
+  line-height: 1.1;
+}
+
+.pe-count-lbl {
+  display: block;
+  margin-top: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pe-slate-soft);
+}
+
+.pe-event-card {
+  margin-top: 16px;
+  padding: 20px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(167, 205, 232, 0.62);
+  box-shadow: 0 10px 26px rgba(62, 92, 126, 0.08);
+  text-align: center;
+}
+
+.pe-cal-head {
+  font-family: "Cinzel", serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #547da6;
+  margin-bottom: 10px;
+}
+
+.pe-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  margin-bottom: 16px;
+}
+
+.pe-cal-dow {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--pe-slate-soft);
+  padding: 4px 0;
+  text-transform: uppercase;
+}
+
+.pe-cal-day {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pe-slate-mid);
+  width: 28px;
+  height: 28px;
+  margin: 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.pe-cal-day.is-active {
+  background: linear-gradient(135deg, #8fb8db 0%, #6d9ac4 60%, #8f94cb 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--pe-ice-mid);
+}
+
+.pe-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(158, 179, 200, 0.55);
+}
+
+.pe-detail-row {
+  font-size: 13px;
+  color: var(--pe-slate-mid);
+  line-height: 1.5;
+}
+
+.pe-detail-row strong {
+  color: var(--pe-slate);
+  font-weight: 700;
+}
+
+.pe-maps-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 14px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 174, 210, 0.72);
+  background: rgba(207, 230, 245, 0.45);
+  color: var(--pe-slate);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.pe-maps-btn:hover {
+  background: rgba(181, 216, 238, 0.7);
+  transform: translateY(-1px);
+}
+
+/* ===== RUNDOWN SESI ACARA ===== */
+.pe-rundown-list {
+  position: relative;
+  margin-top: 14px;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pe-rundown-list::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 10px;
+  bottom: 10px;
+  width: 1.5px;
+  background: linear-gradient(180deg, var(--pe-ice-mid), var(--pe-lavender), var(--pe-ice-mid));
+}
+
+.pe-rundown-item {
+  position: relative;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(167, 205, 232, 0.56);
+  box-shadow: 0 6px 16px rgba(62, 92, 126, 0.06);
+}
+
+.pe-rundown-item::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 17px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #ffffff 0%, #dcebf7 58%, #95b5d4 100%);
+  border: 1.5px solid #7faed2;
+}
+
+.pe-rundown-time {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(207, 230, 245, 0.75), rgba(215, 210, 238, 0.65));
+  color: var(--pe-slate);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 5px;
+}
+
+.pe-rundown-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--pe-slate);
+}
+
+.pe-rundown-desc {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--pe-slate-mid);
+  line-height: 1.5;
+}
+
+/* ===== DRESSCODE PALETTE ===== */
+.pe-dresscode-box {
+  margin-top: 12px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(167, 205, 232, 0.56);
+  text-align: center;
+}
+
+.pe-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.pe-swatch-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px rgba(158, 179, 200, 0.72), 0 4px 10px rgba(62, 92, 126, 0.16);
+}
+
+.pe-dresscode-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--pe-slate-mid);
+  line-height: 1.55;
+}
+
+/* ===== HIBURAN ===== */
+.pe-hiburan-box {
+  margin-top: 12px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(226, 238, 250, 0.72) 100%);
+  border: 1px solid rgba(167, 205, 232, 0.56);
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--pe-slate);
+  line-height: 1.5;
+}
+
+/* ===== FLEXIBLE GALLERY (POLAROID 4 / EDITORIAL 6 / RINGKAS 1) ===== */
+.pe-gallery-wrap {
+  width: 100%;
+}
+
+.pe-polaroid-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 14px;
+}
+
+.pe-polaroid-card {
+  position: relative;
+  margin: 0;
+  padding: 8px 8px 13px;
+  background: #ffffff;
+  border-radius: 6px;
+  border: 1px solid rgba(167, 205, 232, 0.52);
+  box-shadow: 0 10px 24px rgba(62, 92, 126, 0.14);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pe-polaroid-card.is-clickable {
+  cursor: pointer;
+}
+
+.pe-polaroid-card.is-clickable:hover {
+  transform: rotate(0deg) translateY(-3px) !important;
+  box-shadow: 0 16px 32px rgba(72, 106, 144, 0.22);
+}
+
+.pe-polaroid-tape {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 44px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0.85;
+}
+
+.pe-polaroid-tape.is-ice {
+  background: linear-gradient(90deg, rgba(207, 230, 245, 0.95), rgba(155, 200, 230, 0.9));
+}
+
+.pe-polaroid-tape.is-lavender {
+  background: linear-gradient(90deg, rgba(215, 210, 238, 0.95), rgba(185, 178, 223, 0.9));
+}
+
+.pe-polaroid-media {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #eaf3fa;
+}
+
+.pe-polaroid-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pe-polaroid-caption {
+  margin-top: 8px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pe-slate);
+  line-height: 1.25;
+}
+
+.pe-highlight-frame {
+  margin-top: 16px;
+  padding: 10px 10px 15px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(167, 205, 232, 0.62);
+  box-shadow: 0 14px 32px rgba(62, 92, 126, 0.14);
+}
+
+.pe-highlight-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #eaf3fa;
+}
+
+.pe-highlight-photo.is-clickable {
+  cursor: pointer;
+}
+
+.pe-highlight-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pe-highlight-caption {
+  margin-top: 9px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pe-slate);
+}
+
+.pe-photo-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px;
+  text-align: center;
+  background: linear-gradient(145deg, #f3f9fd 0%, #eae6f7 100%);
+  color: var(--pe-slate-mid);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.pe-photo-empty-icon {
+  font-size: 20px;
+  color: #7faed2;
+}
+
+.pe-photo-empty small {
+  font-size: 10px;
+  color: var(--pe-slate-soft);
+}
+
+/* Lightbox */
+.pe-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(24, 36, 52, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  backdrop-filter: blur(6px);
+}
+
+.pe-lightbox-content {
+  max-width: min(92vw, 720px);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.pe-lightbox-content img {
+  max-width: 100%;
+  max-height: 76vh;
+  border-radius: 8px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.pe-lightbox-caption {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 17px;
+  color: #ffffff;
+  text-align: center;
+}
+
+.pe-lightbox-close,
+.pe-lightbox-nav {
+  position: absolute;
+  border: 1px solid rgba(207, 230, 245, 0.6);
+  background: rgba(44, 63, 86, 0.78);
+  color: #ffffff;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pe-lightbox-close {
+  top: 18px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+}
+
+.pe-lightbox-nav {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  font-size: 24px;
+}
+
+.pe-lightbox-nav.is-prev {
+  left: 16px;
+}
+
+.pe-lightbox-nav.is-next {
+  right: 16px;
+}
+
+/* ===== SECTION 3: TURUT MENGUNDANG, AMPLOP DIGITAL & RSVP ===== */
+.pe-turut-box {
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(167, 205, 232, 0.56);
+  text-align: center;
+}
+
+.pe-turut-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pe-turut-list li {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--pe-slate);
+}
+
+.pe-gift-box {
+  margin-top: 12px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(167, 205, 232, 0.56);
+  text-align: center;
+}
+
+.pe-bank-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pe-bank-tab {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(158, 179, 200, 0.62);
+  background: #ffffff;
+  color: var(--pe-slate-mid);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pe-bank-tab.is-active {
+  background: linear-gradient(135deg, #8fb8db 0%, #7d8ec2 100%);
+  border-color: #7faed2;
+  color: #ffffff;
+}
+
+.pe-bank-number {
+  font-family: "Cinzel", serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--pe-slate);
+}
+
+.pe-bank-holder {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--pe-slate-soft);
+}
+
+.pe-copy-btn {
+  margin-top: 12px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 174, 210, 0.72);
+  background: rgba(207, 230, 245, 0.45);
+  color: var(--pe-slate);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pe-rsvp-form {
+  margin-top: 14px;
+  padding: 20px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(167, 205, 232, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pe-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+}
+
+.pe-field label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pe-slate-mid);
+}
+
+.pe-input,
+.pe-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(158, 179, 200, 0.65);
+  background: #ffffff;
+  color: var(--pe-slate);
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pe-input:focus,
+.pe-textarea:focus {
+  border-color: #7faed2;
+  box-shadow: 0 0 0 3px rgba(167, 205, 232, 0.28);
+}
+
+.pe-textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+
+.pe-attend-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pe-attend-btn {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(158, 179, 200, 0.65);
+  background: #ffffff;
+  color: var(--pe-slate-mid);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pe-attend-btn.is-active {
+  background: linear-gradient(135deg, #8fb8db 0%, #6d9ac4 55%, #878cc4 100%);
+  border-color: #7faed2;
+  color: #ffffff;
+}
+
+.pe-submit-btn {
+  margin-top: 4px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #ffffff;
+  background: linear-gradient(135deg, #8fb8db 0%, #6d9ac4 55%, #878cc4 100%);
+  color: #ffffff;
+  font-family: "Cinzel", serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(72, 106, 144, 0.3);
+}
+
+.pe-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.pe-rsvp-msg {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(207, 230, 245, 0.55);
+  color: var(--pe-slate);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.pe-nav-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.pe-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1.5px solid #ffffff;
+  background: linear-gradient(135deg, #8fb8db 0%, #6d9ac4 55%, #878cc4 100%);
+  color: #ffffff;
+  font-family: "Cinzel", serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(72, 106, 144, 0.28);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.pe-nav-btn.is-secondary {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(158, 179, 200, 0.68);
+  color: var(--pe-slate);
+  box-shadow: 0 4px 14px rgba(62, 92, 126, 0.1);
+}
+
+.pe-nav-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.pe-footer {
+  margin-top: 10px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(167, 205, 232, 0.52);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.pe-footer-seal {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.pe-footer-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--pe-slate-mid);
+  max-width: 88%;
+  line-height: 1.5;
+}
+
+/* ===== 60-120FPS HTML5 CANVAS 3D ICE SHATTER OVERLAY ===== */
+.pe-shatter-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 115;
+  pointer-events: none;
+  display: block;
+}
+
+.pe-shatter-canvas.is-contained {
+  position: absolute;
+}

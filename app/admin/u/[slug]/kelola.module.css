@@ -580,10 +580,10 @@
 .btnSecondary {
   height: 40px;
   padding: 0 18px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--navy);
   border-radius: 999px;
-  background: var(--cream-soft);
-  color: var(--navy);
+  background: var(--navy);
+  color: var(--cream);
   font-family: Inter, sans-serif;
   font-size: 11.5px;
   font-weight: 600;
@@ -600,8 +600,8 @@
 }
 
 .btnSecondary:hover:not(:disabled) {
-  border-color: var(--navy);
-  background: #ffffff;
+  border-color: var(--navy-hover);
+  background: var(--navy-hover);
 }
 
 .btnSecondary:disabled {
@@ -1496,10 +1496,10 @@
 .btnActionPill {
   height: 36px;
   padding: 0 13px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--navy);
   border-radius: 999px;
-  background: #ffffff;
-  color: var(--navy);
+  background: var(--navy);
+  color: var(--cream);
   font-family: Inter, sans-serif;
   font-size: 12px;
   font-weight: 600;
@@ -1512,8 +1512,8 @@
 }
 
 .btnActionPill:hover {
-  border-color: var(--navy);
-  background: var(--cream-soft);
+  border-color: var(--navy-hover);
+  background: var(--navy-hover);
 }
 
 .btnActionCopied {

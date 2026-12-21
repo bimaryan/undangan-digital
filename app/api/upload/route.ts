@@ -212,7 +212,8 @@ export async function POST(req: NextRequest) {
     }
 
     const validField =
-      (fileType.category === "image" && (field === "foto_cover" || field === "foto_acara")) ||
+      (fileType.category === "image" &&
+        (field === "foto_cover" || field === "foto_acara" || field === "gallery")) ||
       (fileType.category === "audio" && field === "musik");
     if (!validField) {
       return NextResponse.json({ error: "Tujuan file upload tidak valid." }, { status: 400 });
@@ -239,7 +240,9 @@ export async function POST(req: NextRequest) {
     });
 
     const url = `/api/media/${id}`;
-    await attachUploadedMedia(invitation.id, field as "foto_cover" | "foto_acara" | "musik", url);
+    if (field === "foto_cover" || field === "foto_acara" || field === "musik") {
+      await attachUploadedMedia(invitation.id, field, url);
+    }
 
     return NextResponse.json({
       id,

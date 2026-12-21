@@ -1,0 +1,1962 @@
+/* ==========================================================================
+   MASHA'S FOREST GATE — Birthday Interactive Gatefold Theme
+   Palette:
+     - Magenta / Berry Pink: #C92A76 / #D63B85 / #9E1C5A
+     - Warm Wood Brown & Chestnut: #8C5A34 / #6A4123 / #4A2E1B
+     - Ivory / Warm Cream: #FAF3E6 / #FFFDF8 / #F3E7D2
+     - Antique Gold & Sunny Yellow: #E5B53B / #F6C844 / #B98727
+     - Forest Moss Green: #4D734E / #3B5C3C
+   All animations use pure GPU transform & opacity (zero backdrop-filter lag).
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap");
+
+.mfg-root {
+  --mfg-magenta: #c92a76;
+  --mfg-magenta-bright: #df428d;
+  --mfg-magenta-deep: #961a55;
+  --mfg-wood: #8c5a34;
+  --mfg-wood-dark: #633d20;
+  --mfg-ink: #4a2e1b;
+  --mfg-ink-soft: #6f4e37;
+  --mfg-ivory: #faf3e6;
+  --mfg-cream: #fffdf8;
+  --mfg-gold: #c9962b;
+  --mfg-gold-bright: #f2c444;
+  --mfg-moss: #4d734e;
+  --mfg-moss-deep: #355436;
+
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  color: var(--mfg-ink);
+  font-family: "Nunito", system-ui, -apple-system, sans-serif;
+  background-color: #ebe0ce;
+  overflow-x: hidden;
+  isolation: isolate;
+}
+
+.mfg-root.is-preview {
+  min-height: 100%;
+  height: 100%;
+}
+
+/* ---------------- Woodland Flat-Lay Studio Backdrop ---------------- */
+.mfg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("/images/mashas-forest-gate-bg-portrait.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+
+.mfg-root.is-preview .mfg-backdrop {
+  position: absolute;
+}
+
+@media (min-width: 768px) {
+  .mfg-backdrop {
+    background-image: url("/images/mashas-forest-gate-bg-wide.jpg");
+  }
+}
+
+.mfg-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(255, 250, 240, 0.1) 0%,
+    rgba(74, 46, 27, 0.22) 100%
+  );
+  pointer-events: none;
+}
+
+/* ---------------- Falling Woodland Particles (60fps GPU) ---------------- */
+.mfg-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mfg-root.is-preview .mfg-particles {
+  position: absolute;
+}
+
+.mfg-particle {
+  position: absolute;
+  top: -36px;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: mfgFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes mfgFall {
+  0% {
+    transform: translate3d(0, -40px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(var(--mfg-sway, 18px), 52vh, 0)
+      rotate(calc(var(--mfg-rot, 15deg) * 3));
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(calc(var(--mfg-sway, 18px) * -0.6), 108vh, 0)
+      rotate(calc(var(--mfg-rot, 15deg) * 6));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   SECTION 1 — INTERACTIVE FOREST GATEFOLD DIORAMA
+   ========================================================================== */
+.mfg-cover-stage {
+  position: relative;
+  z-index: 5;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 14px 34px;
+  perspective: 1400px;
+}
+
+.mfg-root.is-preview .mfg-cover-stage {
+  min-height: 100%;
+  padding: 18px 10px 24px;
+}
+
+.mfg-diorama {
+  position: relative;
+  width: min(560px, 100%);
+  padding: 58px 28px 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 0.85, 0.25, 1), opacity 0.6s ease;
+  will-change: transform, opacity;
+}
+
+.mfg-diorama.is-opening {
+  animation: mfgDioramaZoomOpen 0.96s cubic-bezier(0.22, 0.82, 0.26, 1) forwards;
+}
+
+@keyframes mfgDioramaZoomOpen {
+  0% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  58% {
+    transform: scale(1.03) translateY(-4px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.1) translateY(-12px);
+    opacity: 0;
+  }
+}
+
+/* --- Prop 1: Top-Left "activities" Arch Card --- */
+.mfg-arch-activities {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  width: 176px;
+  height: 220px;
+  background: linear-gradient(165deg, #fffdf8 0%, #f5ebd7 100%);
+  border-radius: 92px 92px 6px 6px;
+  box-shadow:
+    0 12px 26px rgba(58, 34, 16, 0.24),
+    0 2px 5px rgba(58, 34, 16, 0.14);
+  padding: 10px;
+  z-index: 2;
+  transform: rotate(-3.5deg);
+  transition: transform 0.55s cubic-bezier(0.22, 0.85, 0.28, 1), opacity 0.45s ease;
+}
+
+.mfg-diorama.is-opening .mfg-arch-activities {
+  transform: translate3d(-44px, -24px, 0) rotate(-11deg);
+  opacity: 0;
+}
+
+.mfg-arch-activities-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 82px 82px 3px 3px;
+  border: 1.5px solid #c5a15b;
+  outline: 1px solid rgba(197, 161, 91, 0.45);
+  outline-offset: -5px;
+  padding: 26px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.mfg-arch-activities-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #9e225d;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+.mfg-arch-activities-list {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.63rem;
+  font-weight: 700;
+  color: #7c593e;
+  letter-spacing: 0.02em;
+}
+
+/* --- Prop 2: Top-Right Open Magenta Envelope with Botanical Liner --- */
+.mfg-envelope-wrap {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  width: 245px;
+  height: 280px;
+  z-index: 2;
+  transform: rotate(30deg);
+  transform-origin: center center;
+  pointer-events: none;
+  transition: transform 0.58s cubic-bezier(0.22, 0.85, 0.28, 1), opacity 0.45s ease;
+}
+
+.mfg-diorama.is-opening .mfg-envelope-wrap {
+  transform: translate3d(52px, -36px, 0) rotate(39deg);
+  opacity: 0;
+}
+
+.mfg-envelope-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(145deg, #d83683 0%, #b71e67 60%, #981654 100%);
+  border-radius: 14px 14px 8px 8px;
+  clip-path: polygon(50% 0%, 100% 34%, 100% 100%, 0% 100%, 0% 34%);
+  box-shadow: 0 14px 28px rgba(72, 16, 44, 0.28);
+  padding: 12px 12px 0;
+}
+
+.mfg-envelope-liner {
+  width: 100%;
+  height: 62%;
+  clip-path: polygon(50% 4%, 96% 52%, 82% 100%, 18% 100%, 4% 52%);
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fffdf7;
+}
+
+.mfg-envelope-liner-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* --- Prop 3: Mid-Right "R.S.V.P. & Details" Arch Card + Bear Paw Wax Seal --- */
+.mfg-arch-rsvp {
+  position: absolute;
+  right: -6px;
+  top: 40%;
+  width: 146px;
+  min-height: 196px;
+  background: linear-gradient(165deg, #fffdf8 0%, #f3e6cf 100%);
+  border-radius: 74px 74px 6px 6px;
+  box-shadow:
+    0 12px 26px rgba(58, 34, 16, 0.26),
+    0 2px 6px rgba(58, 34, 16, 0.14);
+  padding: 8px;
+  z-index: 6;
+  transform: rotate(7deg);
+  transition: transform 0.56s cubic-bezier(0.22, 0.85, 0.28, 1), opacity 0.45s ease;
+}
+
+.mfg-diorama.is-opening .mfg-arch-rsvp {
+  transform: translate3d(56px, 20px, 0) rotate(16deg);
+  opacity: 0;
+}
+
+.mfg-arch-rsvp-inner {
+  width: 100%;
+  min-height: 180px;
+  border-radius: 66px 66px 3px 3px;
+  border: 1.5px solid #c5a15b;
+  padding: 18px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 7px;
+}
+
+.mfg-arch-rsvp-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #8c6327;
+}
+
+.mfg-paw-seal-btn {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.mfg-paw-seal-btn:hover {
+  transform: scale(1.08) rotate(-5deg);
+}
+
+.mfg-paw-seal-btn:active {
+  transform: scale(0.95);
+}
+
+.mfg-paw-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 8px rgba(48, 24, 10, 0.32));
+}
+
+.mfg-arch-rsvp-guest {
+  font-size: 0.62rem;
+  line-height: 1.25;
+  color: #6f4e37;
+  font-weight: 700;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mfg-arch-rsvp-guest strong {
+  display: block;
+  color: #4a2e1b;
+  font-size: 0.68rem;
+  margin-top: 1px;
+}
+
+/* --- Prop 4: Bottom-Left VIP PASS Lanyard Badge --- */
+.mfg-vip-wrap {
+  position: absolute;
+  left: -8px;
+  bottom: 58px;
+  z-index: 6;
+  transform: rotate(-14deg);
+  transition: transform 0.56s cubic-bezier(0.22, 0.85, 0.28, 1), opacity 0.45s ease;
+}
+
+.mfg-diorama.is-opening .mfg-vip-wrap {
+  transform: translate3d(-58px, 26px, 0) rotate(-25deg);
+  opacity: 0;
+}
+
+.mfg-vip-lanyard {
+  position: absolute;
+  top: -122px;
+  left: 34px;
+  width: 22px;
+  height: 126px;
+  background: linear-gradient(
+    90deg,
+    #f6c844 0%,
+    #f6c844 50%,
+    #c92a76 50%,
+    #c92a76 100%
+  );
+  transform: rotate(-6deg);
+  box-shadow: 2px 6px 12px rgba(48, 24, 10, 0.24);
+  border-radius: 3px;
+}
+
+.mfg-vip-clip {
+  position: relative;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  margin: 0 auto -6px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #f3f4f6 0%, #9ca3af 60%, #e5e7eb 100%);
+  border: 1px solid #6b7280;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.24);
+}
+
+.mfg-vip-card {
+  position: relative;
+  width: 108px;
+  border-radius: 9px;
+  background: linear-gradient(160deg, #f9d55c 0%, #eab936 100%);
+  box-shadow:
+    0 12px 24px rgba(58, 34, 16, 0.3),
+    0 2px 6px rgba(58, 34, 16, 0.16);
+  overflow: hidden;
+  border: 1.5px solid rgba(190, 128, 22, 0.5);
+  text-align: center;
+}
+
+.mfg-vip-top-band {
+  position: relative;
+  height: 30px;
+  background: radial-gradient(circle at 20% 30%, rgba(201, 42, 118, 0.26), transparent 55%),
+    radial-gradient(circle at 82% 72%, rgba(77, 115, 78, 0.24), transparent 52%),
+    linear-gradient(145deg, #f7cf54 0%, #e5b231 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mfg-vip-mini-bow {
+  width: 44px;
+  height: 26px;
+  filter: drop-shadow(0 3px 4px rgba(72, 12, 42, 0.35));
+}
+
+.mfg-vip-folk-strip {
+  display: block;
+  width: 100%;
+  height: 8px;
+}
+
+.mfg-vip-center {
+  background: #fffdf8;
+  padding: 10px 6px;
+}
+
+.mfg-vip-title {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 1.38rem;
+  font-weight: 700;
+  line-height: 0.92;
+  color: var(--mfg-magenta);
+  letter-spacing: 0.03em;
+}
+
+.mfg-vip-sub {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.02;
+  color: var(--mfg-magenta-deep);
+  letter-spacing: 0.06em;
+}
+
+.mfg-vip-foot {
+  padding: 5px 6px 6px;
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b3b14;
+  background: linear-gradient(145deg, #f6ca4b 0%, #e1ae2d 100%);
+}
+
+/* ==========================================================================
+   CENTER INTERACTIVE GATEFOLD CARD (Deckle Flap + Keyhole Bow + Wooden Gate)
+   ========================================================================== */
+.mfg-gatefold-card {
+  position: relative;
+  z-index: 4;
+  width: min(360px, 90vw);
+  border-radius: 5px;
+  box-shadow:
+    0 24px 48px rgba(48, 25, 11, 0.34),
+    0 6px 16px rgba(48, 25, 11, 0.2);
+  transform-style: preserve-3d;
+  background: #faf3e6;
+}
+
+/* --- Upper Deckle-Edge Ivory Cotton Flap --- */
+.mfg-top-flap {
+  position: relative;
+  z-index: 7;
+  width: 100%;
+  background:
+    radial-gradient(circle at 50% 0%, #ffffff 0%, #fbf5ea 62%, #f1e6d2 100%);
+  padding: 16px 20px 34px;
+  text-align: center;
+  /* Organic deckle-edge scalloped bottom flap like the reference photo */
+  clip-path: polygon(
+    0% 0%,
+    100% 0%,
+    100% 72%,
+    95% 75%,
+    89% 79%,
+    82% 83%,
+    73% 88%,
+    63% 93%,
+    50% 99%,
+    37% 93%,
+    27% 88%,
+    18% 83%,
+    11% 79%,
+    5% 75%,
+    0% 72%
+  );
+  transform-origin: top center;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 8px 10px rgba(62, 34, 14, 0.22));
+  transition: transform 0.62s cubic-bezier(0.24, 0.84, 0.28, 1), opacity 0.45s ease;
+}
+
+.mfg-gatefold-card.is-opening .mfg-top-flap {
+  transform: rotateX(116deg) translateY(-10px);
+  opacity: 0.15;
+}
+
+.mfg-top-floral {
+  display: block;
+  width: 98px;
+  height: auto;
+  margin: 0 auto 4px;
+  object-fit: contain;
+}
+
+.mfg-invited-label {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #b78d39;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.mfg-celebrant-possessive {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(1.95rem, 7vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: 0.03em;
+  color: #c92a76;
+  text-shadow:
+    0 1px 0 #e7b844,
+    0 -1px 0 #e7b844,
+    1px 0 0 #e7b844,
+    -1px 0 0 #e7b844,
+    0 3px 6px rgba(132, 30, 78, 0.2);
+  word-break: break-word;
+}
+
+/* --- Keyhole Magenta Ribbon Bow Clasp (Unlocks the Gate!) --- */
+.mfg-bow-anchor {
+  position: relative;
+  z-index: 10;
+  margin-top: -38px;
+  margin-bottom: -44px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+.mfg-bow-clasp-btn {
+  position: relative;
+  pointer-events: auto;
+  width: 118px;
+  height: 92px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  animation: mfgBowBreathe 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.mfg-bow-clasp-btn:hover {
+  animation-play-state: paused;
+  transform: scale(1.09) translateY(-2px);
+}
+
+.mfg-bow-clasp-btn:active {
+  transform: scale(0.95);
+}
+
+@keyframes mfgBowBreathe {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.045) rotate(-1.2deg);
+  }
+}
+
+.mfg-bow-clasp-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(74, 24, 48, 0.34));
+}
+
+.mfg-bow-clasp-btn.is-unlocking {
+  animation: mfgBowUnlock 0.56s cubic-bezier(0.22, 0.88, 0.3, 1.15) forwards;
+}
+
+@keyframes mfgBowUnlock {
+  0% {
+    transform: scale(1) rotate(0deg) translateY(0);
+    opacity: 1;
+  }
+  38% {
+    transform: scale(1.18) rotate(-14deg) translateY(-10px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.7) rotate(22deg) translateY(-48px);
+    opacity: 0;
+  }
+}
+
+/* Pure-GPU Unlock Burst Sparkles & Petals */
+.mfg-unlock-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.mfg-burst-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--s, 9px);
+  height: var(--s, 9px);
+  border-radius: 999px;
+  background: var(--c, #f6c844);
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0;
+  animation: mfgBurstFly 0.72s cubic-bezier(0.16, 0.86, 0.28, 1) forwards;
+  animation-delay: var(--d, 0s);
+  will-change: transform, opacity;
+}
+
+@keyframes mfgBurstFly {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px)))
+      scale(1.1) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+/* --- Lower Carved Wooden Forest Gate Body --- */
+.mfg-lower-frame {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  aspect-ratio: 816 / 718;
+  margin-top: -12px;
+  background-color: #8c5a34;
+  overflow: hidden;
+  border-radius: 0 0 5px 5px;
+  perspective: 1100px;
+}
+
+.mfg-wood-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Warm sunlit forest glow that blooms behind the swinging doors during opening */
+.mfg-gate-sunbeam {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(
+    circle at 50% 58%,
+    rgba(255, 244, 206, 0.94) 0%,
+    rgba(246, 200, 68, 0.45) 45%,
+    rgba(201, 42, 118, 0.14) 85%
+  );
+  opacity: 0;
+  transform: scale(0.7);
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: opacity 0.45s ease, transform 0.62s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+.mfg-gatefold-card.is-opening .mfg-gate-sunbeam {
+  opacity: 1;
+  transform: scale(1.18);
+}
+
+/* 3D Swinging Double Wooden Gate Doors Overlay (activates smoothly during open!) */
+.mfg-swing-gates {
+  position: absolute;
+  left: 26%;
+  right: 26%;
+  bottom: 0;
+  height: 36%;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transform-style: preserve-3d;
+  transition: opacity 0.14s ease;
+}
+
+.mfg-gatefold-card.is-opening .mfg-swing-gates {
+  opacity: 1;
+}
+
+.mfg-swing-door {
+  position: relative;
+  height: 100%;
+  background-image: url("/images/mashas-forest-gate-wood-grain.jpg");
+  background-size: cover;
+  border: 2px solid #5d391c;
+  box-shadow: inset 0 0 12px rgba(42, 22, 8, 0.42);
+  will-change: transform;
+  transition: transform 0.66s cubic-bezier(0.24, 0.85, 0.25, 1);
+}
+
+.mfg-swing-door.is-left {
+  border-radius: 26px 4px 0 0;
+  transform-origin: left center;
+}
+
+.mfg-swing-door.is-right {
+  border-radius: 4px 26px 0 0;
+  transform-origin: right center;
+}
+
+.mfg-swing-door::after {
+  content: "";
+  position: absolute;
+  top: 52%;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #ffe694 0%, #c68d28 70%, #7c5112 100%);
+  box-shadow: 0 2px 4px rgba(34, 16, 4, 0.45);
+}
+
+.mfg-swing-door.is-left::after {
+  right: 9px;
+}
+
+.mfg-swing-door.is-right::after {
+  left: 9px;
+}
+
+.mfg-gatefold-card.is-opening .mfg-swing-door.is-left {
+  transform: rotateY(-108deg);
+}
+
+.mfg-gatefold-card.is-opening .mfg-swing-door.is-right {
+  transform: rotateY(108deg);
+}
+
+/* Live Dynamic Event Typography inside the Upper Cream Recessed Window */
+.mfg-recess-copy {
+  position: absolute;
+  top: 15%;
+  left: 16%;
+  right: 16%;
+  bottom: 39%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px 4px;
+  transition: opacity 0.35s ease, transform 0.45s ease;
+}
+
+.mfg-gatefold-card.is-opening .mfg-recess-copy {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.mfg-age-headline {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: clamp(1.12rem, 4.1vw, 1.48rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.mfg-age-num {
+  color: #c28e2b;
+}
+
+.mfg-age-bday {
+  color: #c92a76;
+}
+
+.mfg-age-sub {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(0.76rem, 2.7vw, 0.98rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #7c4f2b;
+  margin-top: 2px;
+}
+
+.mfg-recess-datetime {
+  margin-top: 7px;
+  font-size: clamp(0.62rem, 2.1vw, 0.72rem);
+  font-weight: 800;
+  color: #4a2e1b;
+  line-height: 1.3;
+}
+
+.mfg-recess-venue {
+  margin-top: 2px;
+  font-size: clamp(0.6rem, 2vw, 0.7rem);
+  font-weight: 600;
+  color: #6b472b;
+  line-height: 1.25;
+  max-width: 96%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Primary Cover Action Bar below the Gatefold Card */
+.mfg-cover-cta-bar {
+  position: relative;
+  z-index: 8;
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(360px, 92vw);
+}
+
+.mfg-guest-pill {
+  background: rgba(255, 253, 248, 0.94);
+  border: 1.5px solid rgba(197, 152, 62, 0.65);
+  border-radius: 14px;
+  padding: 8px 18px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(58, 34, 16, 0.18);
+  width: 100%;
+}
+
+.mfg-guest-kicker {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #9e6b2d;
+}
+
+.mfg-guest-name {
+  display: block;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #4a2e1b;
+  margin-top: 1px;
+}
+
+.mfg-open-btn {
+  width: 100%;
+  border: 2px solid #f4cc5b;
+  border-radius: 999px;
+  padding: 13px 26px;
+  background: linear-gradient(135deg, #df3f8b 0%, #c92a76 55%, #9f1b5b 100%);
+  color: #fffdf8;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-shadow:
+    0 12px 26px rgba(154, 24, 88, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.mfg-open-btn:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow:
+    0 16px 32px rgba(154, 24, 88, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.mfg-open-btn:active {
+  transform: scale(0.98);
+}
+
+.mfg-open-hint {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #5b3a22;
+  background: rgba(255, 252, 244, 0.85);
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(140, 90, 52, 0.25);
+}
+
+/* Mobile Diorama Scaling so side props stay balanced without overflow */
+@media (max-width: 560px) {
+  .mfg-diorama {
+    padding: 46px 8px 18px;
+  }
+
+  .mfg-arch-activities {
+    width: 122px;
+    height: 158px;
+    top: 4px;
+    left: 2px;
+    padding: 6px;
+  }
+
+  .mfg-arch-activities-inner {
+    padding: 16px 8px 8px;
+  }
+
+  .mfg-arch-activities-title {
+    font-size: 0.82rem;
+  }
+
+  .mfg-arch-activities-list {
+    font-size: 0.54rem;
+  }
+
+  .mfg-envelope-wrap {
+    width: 170px;
+    height: 196px;
+    right: -6px;
+    top: 2px;
+  }
+
+  .mfg-arch-rsvp {
+    width: 102px;
+    min-height: 138px;
+    right: -6px;
+    top: 43%;
+    padding: 5px;
+  }
+
+  .mfg-arch-rsvp-inner {
+    min-height: 126px;
+    padding: 12px 6px 8px;
+    gap: 4px;
+  }
+
+  .mfg-arch-rsvp-title {
+    font-size: 0.64rem;
+  }
+
+  .mfg-paw-seal-btn {
+    width: 48px;
+    height: 48px;
+  }
+
+  .mfg-arch-rsvp-guest {
+    display: none;
+  }
+
+  .mfg-vip-wrap {
+    left: -10px;
+    bottom: 72px;
+    transform: rotate(-13deg) scale(0.76);
+    transform-origin: bottom left;
+  }
+}
+
+/* ==========================================================================
+   3D PAGE-TURN TRANSITION VEIL (Section 2 <-> Section 3, 60fps pure GPU)
+   ========================================================================== */
+.mfg-page-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    rgba(140, 90, 52, 0) 0%,
+    rgba(246, 200, 68, 0.34) 38%,
+    rgba(201, 42, 118, 0.34) 55%,
+    rgba(250, 243, 230, 0) 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.mfg-page-veil.is-sweeping {
+  animation: mfgVeilSweep 0.62s cubic-bezier(0.22, 0.82, 0.28, 1) forwards;
+}
+
+@keyframes mfgVeilSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   MAIN CONTENT SHELL (Section 2 & Section 3)
+   ========================================================================== */
+.mfg-content-shell {
+  position: relative;
+  z-index: 6;
+  width: min(640px, 100%);
+  margin: 0 auto;
+  padding: 24px 14px 104px;
+  perspective: 1400px;
+}
+
+.mfg-root.is-preview .mfg-content-shell {
+  padding: 16px 10px 88px;
+}
+
+.mfg-sheet {
+  position: relative;
+  background: linear-gradient(180deg, #fffdf8 0%, #faf3e6 100%);
+  border-radius: 26px;
+  border: 2px solid rgba(140, 90, 52, 0.32);
+  box-shadow:
+    0 24px 52px rgba(54, 30, 14, 0.26),
+    inset 0 0 0 6px rgba(255, 253, 248, 0.92),
+    inset 0 0 0 7.5px rgba(201, 150, 43, 0.42);
+  padding: 26px 20px 30px;
+  transform-origin: center top;
+  will-change: transform, opacity;
+  animation: mfgSheetEnter 0.62s cubic-bezier(0.22, 0.85, 0.25, 1) both;
+}
+
+@keyframes mfgSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) rotateX(-8deg) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+.mfg-sheet.is-turning-out-next {
+  animation: mfgTurnOutNext 0.3s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+}
+
+.mfg-sheet.is-turning-out-prev {
+  animation: mfgTurnOutPrev 0.3s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+}
+
+@keyframes mfgTurnOutNext {
+  to {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0) rotateY(-12deg) scale(0.97);
+  }
+}
+
+@keyframes mfgTurnOutPrev {
+  to {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0) rotateY(12deg) scale(0.97);
+  }
+}
+
+/* Shared Section Headers & Rules */
+.mfg-section-head {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.mfg-kicker {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mfg-gold);
+  background: rgba(246, 200, 68, 0.16);
+  border: 1px solid rgba(201, 150, 43, 0.35);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 7px;
+}
+
+.mfg-section-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(1.32rem, 4.4vw, 1.65rem);
+  font-weight: 700;
+  color: var(--mfg-ink);
+  line-height: 1.2;
+}
+
+.mfg-wood-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.mfg-wood-rule-line {
+  width: 54px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #c9962b, transparent);
+}
+
+.mfg-wood-rule-flower {
+  font-size: 0.9rem;
+  color: var(--mfg-magenta);
+}
+
+/* ---------------- Section 2 Hero Woodland Banner ---------------- */
+.mfg-hero-banner {
+  text-align: center;
+  padding-bottom: 20px;
+  border-bottom: 1.5px dashed rgba(140, 90, 52, 0.26);
+  margin-bottom: 22px;
+}
+
+.mfg-hero-top-floral {
+  width: 110px;
+  height: auto;
+  margin: 0 auto 6px;
+  display: block;
+}
+
+.mfg-hero-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(1.75rem, 6vw, 2.35rem);
+  font-weight: 800;
+  color: var(--mfg-magenta);
+  line-height: 1.08;
+  text-shadow: 0 2px 0 rgba(235, 185, 62, 0.35);
+}
+
+.mfg-hero-sub {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--mfg-wood-dark);
+  letter-spacing: 0.06em;
+  margin-top: 4px;
+}
+
+.mfg-hero-diorama-stage {
+  position: relative;
+  margin: 16px auto 14px;
+  width: min(370px, 100%);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffaf0 0%, #f1e3c8 100%);
+  border: 2px solid rgba(140, 90, 52, 0.34);
+  padding: 12px 10px 0;
+  overflow: hidden;
+  box-shadow: inset 0 4px 14px rgba(140, 90, 52, 0.14);
+}
+
+.mfg-hero-characters-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.mfg-hero-story {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--mfg-ink-soft);
+  max-width: 48ch;
+  margin: 0 auto;
+}
+
+/* Countdown Row */
+.mfg-countdown-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.mfg-countdown-box {
+  background: linear-gradient(160deg, #fffdf8 0%, #f6ead4 100%);
+  border: 1.5px solid rgba(140, 90, 52, 0.28);
+  border-radius: 14px;
+  padding: 10px 6px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(74, 46, 27, 0.08);
+}
+
+.mfg-countdown-num {
+  display: block;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--mfg-magenta);
+  line-height: 1.05;
+}
+
+.mfg-countdown-lbl {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--mfg-wood-dark);
+  margin-top: 2px;
+}
+
+/* ---------------- Event Details & Calendar Card ---------------- */
+.mfg-block {
+  margin-top: 22px;
+  padding: 20px 18px;
+  border-radius: 20px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1.5px solid rgba(140, 90, 52, 0.24);
+  box-shadow: 0 8px 20px rgba(74, 46, 27, 0.07);
+}
+
+.mfg-event-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 540px) {
+  .mfg-event-grid {
+    grid-template-columns: 1.12fr 0.88fr;
+    align-items: center;
+  }
+}
+
+.mfg-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.mfg-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.mfg-info-icon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #fbe4ef 0%, #f6d1e3 100%);
+  border: 1px solid rgba(201, 42, 118, 0.25);
+  color: var(--mfg-magenta);
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+}
+
+.mfg-info-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--mfg-gold);
+}
+
+.mfg-info-val {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--mfg-ink);
+  line-height: 1.38;
+}
+
+.mfg-info-sub {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--mfg-ink-soft);
+  margin-top: 2px;
+}
+
+/* Mini Woodland Calendar */
+.mfg-cal-card {
+  background: linear-gradient(170deg, #fffdf8 0%, #f6ecda 100%);
+  border: 1.5px solid rgba(197, 152, 62, 0.45);
+  border-radius: 16px;
+  padding: 12px 10px;
+}
+
+.mfg-cal-month {
+  text-align: center;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--mfg-magenta);
+  margin-bottom: 8px;
+}
+
+.mfg-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.mfg-cal-dow {
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--mfg-wood);
+  padding-bottom: 3px;
+}
+
+.mfg-cal-day {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--mfg-ink-soft);
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+
+.mfg-cal-day.is-today {
+  background: linear-gradient(135deg, #df428d 0%, #c92a76 100%);
+  color: #fffdf8;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(201, 42, 118, 0.38);
+}
+
+.mfg-action-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mfg-btn-primary {
+  flex: 1 1 160px;
+  border: 1.5px solid #f0c248;
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #df3f8b 0%, #c92a76 100%);
+  color: #fffdf8;
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(176, 26, 98, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.mfg-btn-primary:hover {
+  transform: translateY(-1px);
+}
+
+.mfg-btn-secondary {
+  flex: 1 1 160px;
+  border: 1.5px solid rgba(77, 115, 78, 0.45);
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: rgba(77, 115, 78, 0.1);
+  color: var(--mfg-moss-deep);
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.mfg-btn-secondary:hover {
+  background: rgba(77, 115, 78, 0.18);
+  transform: translateY(-1px);
+}
+
+/* ---------------- Rundown Timeline ---------------- */
+.mfg-rundown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mfg-rundown-item {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 15px;
+  background: linear-gradient(155deg, #fffdf8 0%, #f8efe0 100%);
+  border: 1px solid rgba(140, 90, 52, 0.2);
+}
+
+.mfg-rundown-time {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fffdf8;
+  background: linear-gradient(135deg, #8c5a34 0%, #633d20 100%);
+  border-radius: 10px;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.mfg-rundown-title {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--mfg-ink);
+  line-height: 1.3;
+}
+
+.mfg-rundown-desc {
+  font-size: 0.78rem;
+  color: var(--mfg-ink-soft);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+/* ---------------- Flexible Photo Gallery ---------------- */
+.mfg-gallery-wrap {
+  margin-top: 22px;
+}
+
+.mfg-highlight-frame {
+  background: #fffdf8;
+  border: 2px solid rgba(140, 90, 52, 0.3);
+  border-radius: 18px;
+  padding: 10px 10px 14px;
+  box-shadow: 0 10px 24px rgba(74, 46, 27, 0.12);
+}
+
+.mfg-highlight-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f5ead6;
+}
+
+.mfg-highlight-photo.is-clickable,
+.mfg-polaroid-card.is-clickable {
+  cursor: pointer;
+}
+
+.mfg-highlight-photo img,
+.mfg-polaroid-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mfg-highlight-caption {
+  margin-top: 10px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--mfg-ink);
+}
+
+.mfg-polaroid-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  padding: 6px 4px;
+}
+
+.mfg-polaroid-grid.is-editorial {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (min-width: 520px) {
+  .mfg-polaroid-grid.is-editorial {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.mfg-polaroid-card {
+  position: relative;
+  margin: 0;
+  background: #fffdf8;
+  padding: 8px 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(140, 90, 52, 0.24);
+  box-shadow: 0 8px 18px rgba(74, 46, 27, 0.14);
+  transition: transform 0.24s ease;
+}
+
+.mfg-polaroid-card:hover {
+  transform: rotate(0deg) scale(1.03) !important;
+  z-index: 3;
+}
+
+.mfg-polaroid-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 44px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0.82;
+}
+
+.mfg-polaroid-tape.is-magenta {
+  background: linear-gradient(90deg, #df428d, #c92a76);
+}
+
+.mfg-polaroid-tape.is-moss {
+  background: linear-gradient(90deg, #658e66, #4d734e);
+}
+
+.mfg-polaroid-tape.is-gold {
+  background: linear-gradient(90deg, #f3c84e, #d7a12f);
+}
+
+.mfg-polaroid-media {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #f5ead6;
+}
+
+.mfg-polaroid-caption {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--mfg-ink);
+  line-height: 1.25;
+}
+
+.mfg-photo-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px;
+  text-align: center;
+  color: var(--mfg-wood);
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: repeating-linear-gradient(
+    -45deg,
+    #faf3e6,
+    #faf3e6 10px,
+    #f3e6d0 10px,
+    #f3e6d0 20px
+  );
+}
+
+.mfg-photo-empty-icon {
+  font-size: 1.45rem;
+  color: var(--mfg-magenta);
+}
+
+/* Lightbox */
+.mfg-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(34, 18, 8, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.mfg-lightbox-content {
+  max-width: min(86vw, 720px);
+  max-height: 82vh;
+  text-align: center;
+}
+
+.mfg-lightbox-content img {
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: 12px;
+  border: 3px solid #fffdf8;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+}
+
+.mfg-lightbox-caption {
+  color: #fffdf8;
+  margin-top: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.mfg-lightbox-close,
+.mfg-lightbox-nav {
+  position: fixed;
+  border: 1.5px solid rgba(255, 253, 248, 0.45);
+  background: rgba(74, 46, 27, 0.8);
+  color: #fffdf8;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  font-size: 1.25rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.mfg-lightbox-close {
+  top: 18px;
+  right: 18px;
+}
+
+.mfg-lightbox-nav.is-prev {
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.mfg-lightbox-nav.is-next {
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* ---------------- Dress Code & Entertainment ---------------- */
+.mfg-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 8px;
+}
+
+.mfg-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2.5px solid #fffdf8;
+  box-shadow: 0 3px 10px rgba(74, 46, 27, 0.22);
+}
+
+.mfg-dress-note {
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--mfg-ink-soft);
+  line-height: 1.5;
+}
+
+.mfg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mfg-chip {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--mfg-moss-deep);
+  background: rgba(77, 115, 78, 0.12);
+  border: 1px solid rgba(77, 115, 78, 0.32);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+/* ---------------- Section 3: Turut Mengundang, Amplop & RSVP ---------------- */
+.mfg-turut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--mfg-ink);
+}
+
+.mfg-account-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.mfg-account-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #fffdf8 0%, #f6ead4 100%);
+  border: 1px solid rgba(140, 90, 52, 0.25);
+}
+
+.mfg-account-bank {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--mfg-magenta);
+}
+
+.mfg-account-no {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--mfg-ink);
+  letter-spacing: 0.04em;
+}
+
+.mfg-account-name {
+  font-size: 0.74rem;
+  color: var(--mfg-ink-soft);
+}
+
+.mfg-copy-btn {
+  border: 1.5px solid rgba(201, 42, 118, 0.35);
+  background: rgba(201, 42, 118, 0.08);
+  color: var(--mfg-magenta-deep);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mfg-copy-btn.is-copied {
+  background: var(--mfg-moss);
+  border-color: var(--mfg-moss);
+  color: #fffdf8;
+}
+
+/* RSVP Arch Form Card */
+.mfg-rsvp-arch-card {
+  position: relative;
+  margin-top: 22px;
+  padding: 24px 18px 22px;
+  border-radius: 120px 120px 20px 20px;
+  background: linear-gradient(175deg, #fffdf8 0%, #f6ebda 100%);
+  border: 2px solid rgba(197, 152, 62, 0.55);
+  box-shadow: 0 12px 26px rgba(74, 46, 27, 0.12);
+}
+
+.mfg-rsvp-seal-top {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 8px;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 7px rgba(54, 28, 12, 0.28));
+}
+
+.mfg-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mfg-field-label {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--mfg-wood-dark);
+  margin-bottom: 4px;
+}
+
+.mfg-input,
+.mfg-textarea {
+  width: 100%;
+  border-radius: 12px;
+  border: 1.5px solid rgba(140, 90, 52, 0.3);
+  background: #fffdf8;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  color: var(--mfg-ink);
+  outline: none;
+}
+
+.mfg-input:focus,
+.mfg-textarea:focus {
+  border-color: var(--mfg-magenta);
+  box-shadow: 0 0 0 3px rgba(201, 42, 118, 0.14);
+}
+
+.mfg-form .mfg-btn-primary {
+  flex: none;
+  width: 100%;
+  margin-top: 4px;
+  padding: 11px 18px;
+}
+
+.mfg-status-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.mfg-status-pill {
+  border: 1.5px solid rgba(140, 90, 52, 0.3);
+  border-radius: 12px;
+  padding: 9px 6px;
+  background: #fffdf8;
+  color: var(--mfg-ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mfg-status-pill.is-active {
+  background: linear-gradient(135deg, #df3f8b 0%, #c92a76 100%);
+  border-color: #c92a76;
+  color: #fffdf8;
+}
+
+.mfg-rsvp-done {
+  text-align: center;
+  padding: 16px 12px;
+  border-radius: 16px;
+  background: rgba(77, 115, 78, 0.12);
+  border: 1.5px solid rgba(77, 115, 78, 0.36);
+  color: var(--mfg-moss-deep);
+}
+
+.mfg-rsvp-done h4 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+
+.mfg-closing {
+  margin-top: 24px;
+  text-align: center;
+  padding-top: 18px;
+  border-top: 1.5px dashed rgba(140, 90, 52, 0.28);
+}
+
+.mfg-closing-text {
+  font-size: 0.84rem;
+  color: var(--mfg-ink-soft);
+  line-height: 1.6;
+}
+
+.mfg-closing-host {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--mfg-magenta);
+  margin-top: 6px;
+}
+
+/* ---------------- Sticky Bottom Navigation (NO Back-to-Cover button!) ---------------- */
+.mfg-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.96);
+  border: 1.5px solid rgba(140, 90, 52, 0.35);
+  box-shadow: 0 12px 28px rgba(48, 25, 11, 0.28);
+}
+
+.mfg-root.is-preview .mfg-bottom-nav {
+  position: sticky;
+  bottom: 12px;
+  left: auto;
+  transform: none;
+  margin: 14px auto 0;
+  display: flex;
+  width: fit-content;
+}
+
+.mfg-nav-tab {
+  border: none;
+  border-radius: 999px;
+  padding: 9px 18px;
+  background: transparent;
+  color: var(--mfg-wood-dark);
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease;
+}
+
+.mfg-nav-tab.is-active {
+  background: linear-gradient(135deg, #df3f8b 0%, #c92a76 100%);
+  color: #fffdf8;
+  box-shadow: 0 4px 12px rgba(201, 42, 118, 0.32);
+}

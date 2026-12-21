@@ -1,8 +1,30 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { IconCheck, IconCopy, IconExternalLink, IconLock, IconSparkles } from "@/components/icons";
+import {
+  IconCheck,
+  IconCopy,
+  IconExternalLink,
+  IconLock,
+  IconRefresh,
+  IconSparkles,
+} from "@/components/icons";
 import { getCategoryById, THEMES, type CategoryId } from "@/lib/catalog";
+import {
+  getCategoryEditorMeta,
+  isDefaultOrEmptyCategoryText,
+} from "@/lib/editorCategoryMeta";
+import {
+  FEATURE_CATALOG,
+  getCategoryGridSpec,
+  getCategoryOrderPreset,
+  getDefaultFeaturesForCategory,
+  getRecommendedLayout,
+  getRequiredFeaturesForCategory,
+  type FeatureId,
+  type LayoutId,
+} from "@/lib/orderPresets";
+import { toastInfo } from "@/lib/swal";
 import type { AdminUndangan } from "./types";
 import styles from "../admin.module.css";
 
@@ -12,6 +34,9 @@ type CustomThemeOption = {
   name: string;
   category: CategoryId;
   status: "draft" | "published";
+  source?: "builtin" | "custom";
+  has_live_demo?: boolean;
+  customized?: boolean;
 };
 
 type SectionIdentitasProps = {
@@ -37,7 +62,7 @@ export function SectionIdentitas({
   onGenerateToken,
   onCopyHostLink,
 }: SectionIdentitasProps) {
-  const [customThemes, setCustomThemes] = useState<CustomThemeOption[]>([]);
+  const [dbThemes, setDbThemes] = useState<CustomThemeOption[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -45,15 +70,73 @@ export function SectionIdentitas({
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data || !Array.isArray(data.themes)) return;
-        setCustomThemes(
-          data.themes.filter((t: CustomThemeOption) => t.status === "published")
-        );
+        setDbThemes(data.themes as CustomThemeOption[]);
       })
       .catch(() => {});
     return () => {
       active = false;
     };
   }, []);
+
+  const publishedDbThemes = dbThemes.filter((t) => t.status === "published");
+  const studioCustomThemes = publishedDbThemes.filter((t) => t.source !== "builtin");
+  const dbBuiltinThemes = publishedDbThemes.filter((t) => t.source === "builtin");
+  const seenSlugs = new Set(dbThemes.map((t) => t.slug.toLowerCase()));
+  const fallbackBuiltins =
+    dbThemes.length === 0
+      ? THEMES
+      : THEMES.filter((t) => !seenSlugs.has(t.id.toLowerCase()));
+
+  const activeCategory = (editing.kategori || "khitanan") as CategoryId;
+  const catMeta = getCategoryEditorMeta(activeCategory);
+
+  const handleThemeChange = (nextThemeId: string) => {
+    const chosenBuiltIn = THEMES.find((t) => t.id === nextThemeId);
+    const chosenCustom = publishedDbThemes.find((t) => t.slug === nextThemeId);
+    const nextCategory = (
+      chosenBuiltIn
+        ? chosenBuiltIn.category
+        : chosenCustom
+          ? chosenCustom.category
+          : activeCategory
+    ) as CategoryId;
+
+    const patch: Partial<AdminUndangan> = {
+      tema_id: nextThemeId,
+      kategori: nextCategory,
+    };
+
+    if (nextCategory !== activeCategory) {
+      const nextFeatures = getDefaultFeaturesForCategory(nextCategory);
+      const nextLayout = getRecommendedLayout(nextCategory, nextFeatures);
+      const nextMeta = getCategoryEditorMeta(nextCategory);
+      const nextGridSpec = getCategoryGridSpec(nextCategory, nextLayout);
+
+      patch.fitur = nextFeatures;
+      patch.layout_id = nextLayout;
+
+      if (isDefaultOrEmptyCategoryText("judul_sampul", editing.judul_sampul)) {
+        patch.judul_sampul = nextMeta.judulSampulDefault;
+      }
+      if (isDefaultOrEmptyCategoryText("label_acara", editing.label_acara)) {
+        patch.label_acara = nextMeta.labelAcaraDefault;
+      }
+      if (isDefaultOrEmptyCategoryText("sekeluarga", editing.sekeluarga)) {
+        patch.sekeluarga = nextMeta.sekeluargaDefault;
+      }
+      if (isDefaultOrEmptyCategoryText("footer_text", editing.footer_text)) {
+        patch.footer_text = nextMeta.footerDefault;
+      }
+
+      const nextCatLabel = getCategoryById(nextCategory).label;
+      void toastInfo(
+        `Kategori berpindah ke ${nextCatLabel}`,
+        `Fitur aktif & grid otomatis disinkronkan ke preset ${nextGridSpec.label} (${nextGridSpec.photoHint}).`
+      );
+    }
+
+    onUpdate(patch);
+  };
 
   return (
     <article className={styles.card}>
@@ -192,19 +275,17 @@ export function SectionIdentitas({
         <div className={styles.grid2}>
           <div className={`${styles.field} ${styles.colSpan2}`}>
             <label htmlFor="field-nama-anak" className={styles.fieldLabel}>
-              Nama Lengkap Anak / Mempelai
+              {catMeta.mainNameLabel}
             </label>
             <input
               id="field-nama-anak"
               type="text"
               value={editing.nama_anak}
               onChange={(e) => onUpdate({ nama_anak: e.target.value })}
-              placeholder="Contoh: Zayyan Arkana Alfarizqi"
+              placeholder={catMeta.mainNamePlaceholder}
               className={`${styles.input} ${styles.inputStrong}`}
             />
-            <p className={styles.fieldHint}>
-              Tampil paling menonjol dengan huruf kaligrafi di sampul depan dan bagian utama acara.
-            </p>
+            <p className={styles.fieldHint}>{catMeta.mainNameHint}</p>
           </div>
 
           <div className={styles.field}>
@@ -214,24 +295,12 @@ export function SectionIdentitas({
             <select
               id="field-tema"
               value={editing.tema_id || "biru-lavender"}
-              onChange={(e) => {
-                const val = e.target.value;
-                const chosenBuiltIn = THEMES.find((t) => t.id === val);
-                const chosenCustom = customThemes.find((t) => t.slug === val);
-                onUpdate({
-                  tema_id: val,
-                  kategori: chosenBuiltIn
-                    ? chosenBuiltIn.category
-                    : chosenCustom
-                    ? chosenCustom.category
-                    : editing.kategori || "khitanan",
-                });
-              }}
+              onChange={(e) => handleThemeChange(e.target.value)}
               className={styles.select}
             >
-              {customThemes.length > 0 ? (
+              {studioCustomThemes.length > 0 ? (
                 <optgroup label="Tema Buatan Studio (Custom)">
-                  {customThemes.map((ct) => {
+                  {studioCustomThemes.map((ct) => {
                     const cat = getCategoryById(ct.category);
                     return (
                       <option key={`custom-${ct.id}`} value={ct.slug}>
@@ -242,7 +311,21 @@ export function SectionIdentitas({
                 </optgroup>
               ) : null}
               <optgroup label="Tema Bawaan Katalog">
-                {THEMES.map((theme) => {
+                {dbBuiltinThemes.map((bt) => {
+                  const cat = getCategoryById(bt.category);
+                  const statusText = bt.customized
+                    ? " (Dikustom Studio)"
+                    : bt.has_live_demo
+                      ? " (Aktif)"
+                      : " (Siap Studio)";
+                  return (
+                    <option key={`builtin-${bt.id}`} value={bt.slug}>
+                      {bt.name} — {cat.label}
+                      {statusText}
+                    </option>
+                  );
+                })}
+                {fallbackBuiltins.map((theme) => {
                   const cat = getCategoryById(theme.category);
                   return (
                     <option key={theme.id} value={theme.id}>
@@ -254,7 +337,7 @@ export function SectionIdentitas({
               </optgroup>
             </select>
             <p className={styles.fieldHint}>
-              Menentukan tampilan tema saat tamu membuka tautan undangan.
+              Berpindah ke tema kategori lain otomatis menyinkronkan fitur aktif, preset grid, dan teks default kategori.
             </p>
           </div>
 
@@ -267,7 +350,7 @@ export function SectionIdentitas({
               type="text"
               value={editing.label_acara || ""}
               onChange={(e) => onUpdate({ label_acara: e.target.value })}
-              placeholder="Khitanan :"
+              placeholder={catMeta.labelAcaraPlaceholder}
               className={styles.input}
             />
             <p className={styles.fieldHint}>Muncul tepat di atas nama utama.</p>
@@ -282,7 +365,7 @@ export function SectionIdentitas({
               type="text"
               value={editing.judul_sampul || ""}
               onChange={(e) => onUpdate({ judul_sampul: e.target.value })}
-              placeholder="UNDANGAN"
+              placeholder={catMeta.judulSampulPlaceholder}
               className={styles.input}
             />
             <p className={styles.fieldHint}>Teks kecil paling atas di sampul depan.</p>
@@ -297,7 +380,7 @@ export function SectionIdentitas({
               type="text"
               value={editing.tanggal_sampul || ""}
               onChange={(e) => onUpdate({ tanggal_sampul: e.target.value })}
-              placeholder="Rabu, 18 November 2026"
+              placeholder={catMeta.tanggalSampulPlaceholder}
               className={styles.input}
             />
             <p className={styles.fieldHint}>Khusus teks tanggal ringkas pada halaman sampul.</p>
@@ -305,17 +388,17 @@ export function SectionIdentitas({
 
           <div className={styles.field}>
             <label htmlFor="field-nama-ortu" className={styles.fieldLabel}>
-              Nama Orang Tua
+              {catMeta.parentLabel}
             </label>
             <input
               id="field-nama-ortu"
               type="text"
               value={editing.nama_orang_tua}
               onChange={(e) => onUpdate({ nama_orang_tua: e.target.value })}
-              placeholder="Bpk. Kastam - Ibu Sarinih"
+              placeholder={catMeta.parentPlaceholder}
               className={styles.input}
             />
-            <p className={styles.fieldHint}>Tampil di bagian penutup salam undangan.</p>
+            <p className={styles.fieldHint}>{catMeta.parentHint}</p>
           </div>
 
           <div className={styles.field}>
@@ -327,13 +410,169 @@ export function SectionIdentitas({
               type="text"
               value={editing.sekeluarga || ""}
               onChange={(e) => onUpdate({ sekeluarga: e.target.value })}
-              placeholder="Sekeluarga"
+              placeholder={catMeta.sekeluargaPlaceholder}
               className={styles.input}
             />
-            <p className={styles.fieldHint}>Muncul tepat di bawah nama orang tua.</p>
+            <p className={styles.fieldHint}>Muncul tepat di bawah nama orang tua / penyelenggara.</p>
           </div>
         </div>
       </div>
+
+      {/* SUBGROUP C: FITUR AKTIF & TAMPILAN GRID */}
+      {(() => {
+        const preset = getCategoryOrderPreset(activeCategory);
+        const currentFeatures = (
+          Array.isArray(editing.fitur) && editing.fitur.length > 0
+            ? editing.fitur
+            : getDefaultFeaturesForCategory(activeCategory)
+        ) as FeatureId[];
+        const selectedSet = new Set<FeatureId>(currentFeatures);
+        const currentLayout = (editing.layout_id ||
+          getRecommendedLayout(activeCategory, currentFeatures)) as LayoutId;
+        const recommendedLayout = getRecommendedLayout(activeCategory, currentFeatures);
+        const requiredFeatures = getRequiredFeaturesForCategory(activeCategory);
+        const requiredSet = new Set<FeatureId>(requiredFeatures);
+        const configurableIds = [...preset.recommended, ...preset.optional];
+
+        const toggleFeature = (fid: FeatureId) => {
+          if (requiredSet.has(fid)) return;
+          const next = selectedSet.has(fid)
+            ? currentFeatures.filter((id) => id !== fid)
+            : [...currentFeatures, fid];
+          onUpdate({ fitur: next });
+        };
+
+        const resetToPreset = () => {
+          const defaults = getDefaultFeaturesForCategory(activeCategory);
+          onUpdate({
+            fitur: defaults,
+            layout_id: getRecommendedLayout(activeCategory, defaults),
+          });
+        };
+
+        return (
+          <div className={`${styles.subGroup} ${styles.subGroupDivider}`}>
+            <div className={styles.subGroupHead}>
+              <h3 className={styles.subGroupTitle}>
+                <span>Fitur Aktif &amp; Tampilan Grid</span>
+                <span className={styles.subGroupBadge}>{currentFeatures.length} fitur aktif</span>
+              </h3>
+              <button
+                type="button"
+                onClick={resetToPreset}
+                className={`${styles.btnSecondary} ${styles.btnSmall}`}
+              >
+                <IconRefresh size={13} />
+                <span>Reset ke Rekomendasi</span>
+              </button>
+            </div>
+            <p className={styles.subGroupNote}>
+              Otomatis disalin dari pilihan pembeli saat memesan. Admin tetap bebas menambah,
+              mematikan fitur, atau mengganti preset tampilan grid kapan saja.
+            </p>
+
+            <div className={styles.grid2}>
+              <div className={styles.field}>
+                <label htmlFor="field-layout-id" className={styles.fieldLabel}>
+                  Preset Tampilan Grid
+                </label>
+                <select
+                  id="field-layout-id"
+                  value={currentLayout}
+                  onChange={(e) => onUpdate({ layout_id: e.target.value })}
+                  className={styles.select}
+                >
+                  {preset.availableLayouts.map((lid) => {
+                    const spec = getCategoryGridSpec(activeCategory, lid);
+                    return (
+                      <option key={lid} value={lid}>
+                        {spec.label} ({spec.photoHint})
+                        {lid === recommendedLayout ? " — Rekomendasi" : ""}
+                      </option>
+                    );
+                  })}
+                </select>
+                <p className={styles.fieldHint}>
+                  {getCategoryGridSpec(activeCategory, currentLayout).desc}
+                </p>
+              </div>
+
+              <div className={styles.field}>
+                <span className={styles.fieldLabel}>Fitur Wajib (Selalu Aktif)</span>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
+                  {requiredFeatures.map((fid) => (
+                    <span
+                      key={fid}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 5,
+                        padding: "5px 10px",
+                        borderRadius: 999,
+                        background: "#eef7f2",
+                        border: "1px solid #c5e2d3",
+                        color: "#246348",
+                        fontSize: 11.5,
+                        fontWeight: 600,
+                      }}
+                    >
+                      ✓ {FEATURE_CATALOG[fid].label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))",
+                gap: 10,
+                marginTop: 4,
+              }}
+            >
+              {configurableIds.map((fid) => {
+                const meta = FEATURE_CATALOG[fid];
+                const isOn = selectedSet.has(fid);
+                return (
+                  <label
+                    key={fid}
+                    style={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: 9,
+                      padding: "10px 12px",
+                      borderRadius: 12,
+                      border: isOn ? "1px solid #131b2e" : "1px solid #e3ddd0",
+                      background: isOn ? "#faf8f2" : "#ffffff",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isOn}
+                      onChange={() => toggleFeature(fid)}
+                      style={{
+                        width: 15,
+                        height: 15,
+                        marginTop: 2,
+                        accentColor: "#131b2e",
+                        cursor: "pointer",
+                      }}
+                    />
+                    <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                      <strong style={{ fontSize: 12.5, color: "#131b2e" }}>{meta.label}</strong>
+                      <small style={{ fontSize: 11, color: "#767e92", lineHeight: 1.35 }}>
+                        {meta.shortDesc}
+                      </small>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
     </article>
   );
 }

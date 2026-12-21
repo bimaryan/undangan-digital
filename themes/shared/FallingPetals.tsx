@@ -11,11 +11,17 @@ const DEFAULT_PETAL_SOURCES = [
 type FallingPetalsProps = {
   sources?: string[];
   count?: number;
+  contained?: boolean;
+  filter?: string;
+  opacityScale?: number;
 };
 
 export function FallingPetals({
   sources = DEFAULT_PETAL_SOURCES,
   count = 16,
+  contained = false,
+  filter,
+  opacityScale = 1,
 }: FallingPetalsProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -29,16 +35,35 @@ export function FallingPetals({
       return;
     }
 
+    const measure = () => {
+      if (contained && canvas.parentElement) {
+        return {
+          w: Math.max(200, canvas.parentElement.clientWidth || 390),
+          h: Math.max(300, canvas.parentElement.clientHeight || 700),
+        };
+      }
+      return { w: window.innerWidth, h: window.innerHeight };
+    };
+
     let animId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    const initial = measure();
+    let width = (canvas.width = initial.w);
+    let height = (canvas.height = initial.h);
 
     const handleResize = () => {
       if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      const next = measure();
+      width = canvas.width = next.w;
+      height = canvas.height = next.h;
     };
-    window.addEventListener("resize", handleResize);
+
+    let ro: ResizeObserver | null = null;
+    if (contained && canvas.parentElement && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(handleResize);
+      ro.observe(canvas.parentElement);
+    } else {
+      window.addEventListener("resize", handleResize);
+    }
 
     const images: HTMLImageElement[] = sources.map((src) => {
       const img = new Image();
@@ -65,15 +90,15 @@ export function FallingPetals({
       petals.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        size: 18 + Math.random() * 12,
-        speedY: 0.8 + Math.random() * 1.2,
+        size: (contained ? 14 : 18) + Math.random() * (contained ? 10 : 12),
+        speedY: 0.75 + Math.random() * 1.15,
         speedX: -0.2 + Math.random() * 0.4,
         angle: Math.random() * Math.PI * 2,
         angleSpeed: (Math.random() - 0.5) * 0.02,
         swaySpeed: 0.012 + Math.random() * 0.015,
-        swayDist: 0.6 + Math.random() * 0.9,
+        swayDist: 0.55 + Math.random() * 0.85,
         imgIndex: i % Math.max(1, images.length),
-        opacity: 0.65 + Math.random() * 0.25,
+        opacity: (0.65 + Math.random() * 0.25) * opacityScale,
       });
     }
 
@@ -100,7 +125,7 @@ export function FallingPetals({
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(p.angle);
-          ctx.globalAlpha = p.opacity;
+          ctx.globalAlpha = Math.max(0.15, Math.min(1, p.opacity));
           ctx.drawImage(img, -p.size / 2, -p.size / 2, p.size, p.size);
           ctx.restore();
         }
@@ -113,22 +138,27 @@ export function FallingPetals({
 
     return () => {
       cancelAnimationFrame(animId);
-      window.removeEventListener("resize", handleResize);
+      if (ro) {
+        ro.disconnect();
+      } else {
+        window.removeEventListener("resize", handleResize);
+      }
     };
-  }, [sources, count]);
+  }, [sources, count, contained, opacityScale]);
 
   return (
     <canvas
       ref={canvasRef}
-      className="falling-petals-canvas"
+      className={contained ? undefined : "falling-petals-canvas"}
       style={{
-        position: "fixed",
+        position: contained ? "absolute" : "fixed",
         top: 0,
         left: 0,
-        width: "100vw",
-        height: "100vh",
+        width: contained ? "100%" : "100vw",
+        height: contained ? "100%" : "100vh",
         pointerEvents: "none",
         zIndex: 10,
+        filter,
       }}
       aria-hidden="true"
     />

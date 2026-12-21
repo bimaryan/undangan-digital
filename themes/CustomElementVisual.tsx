@@ -143,6 +143,7 @@ export function CustomElementVisual({
           lineHeight: element.lineHeight || 1.35,
           letterSpacing: element.letterSpacing ? `${element.letterSpacing}px` : undefined,
           color: element.color || "#131b2e",
+          textShadow: element.textShadow || undefined,
           background: element.fill || "transparent",
           borderRadius: element.borderRadius || 0,
           padding: element.padding ?? 4,
@@ -284,7 +285,7 @@ export function CustomElementVisual({
           background: element.fill || "#ffffff",
           border:
             element.borderWidth && element.borderWidth > 0
-              ? `${element.borderWidth}px solid ${element.borderColor || "#d4cdbd"}`
+              ? `${element.borderWidth}px ${element.borderStyle || "solid"} ${element.borderColor || "#d4cdbd"}`
               : undefined,
           borderRadius: radius,
           boxShadow: getShadowCss(element.shadow),
@@ -370,7 +371,14 @@ export function CustomElementVisual({
             src={src}
             alt={element.name}
             draggable={false}
-            style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+              display: "block",
+              mixBlendMode: element.blendMode || "normal",
+              filter: element.imageFilter || undefined,
+            }}
           />
         ) : (
           <div style={{ fontSize: 11, fontWeight: 600, color: "#9ca3af", textAlign: "center" }}>
@@ -1081,6 +1089,121 @@ export function CustomElementVisual({
             ) : null}
           </div>
         ))}
+      </div>
+    );
+  }
+
+  // 15. MINI CALENDAR (LIVE EVENT MONTH GRID)
+  if (element.type === "mini-calendar") {
+    const bg = element.widgetBg || "rgba(255,255,255,0.88)";
+    const ink = element.widgetInk || "#131b2e";
+    const accent = element.widgetAccent || "#a44b5c";
+
+    const rawDate =
+      typeof data?.tanggal === "string"
+        ? data.tanggal
+        : data?.tanggal instanceof Date
+          ? data.tanggal.toISOString().slice(0, 10)
+          : "2026-12-12";
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(rawDate);
+    const year = m ? Number(m[1]) : 2026;
+    const monthIdx = m ? Math.max(0, Math.min(11, Number(m[2]) - 1)) : 11;
+    const highlightDay = m ? Number(m[3]) : 12;
+
+    const monthNames = [
+      "JANUARI",
+      "FEBRUARI",
+      "MARET",
+      "APRIL",
+      "MEI",
+      "JUNI",
+      "JULI",
+      "AGUSTUS",
+      "SEPTEMBER",
+      "OKTOBER",
+      "NOVEMBER",
+      "DESEMBER",
+    ];
+    const firstDow = (new Date(year, monthIdx, 1).getDay() + 6) % 7; // Monday = 0
+    const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+    const cells: Array<number | null> = [];
+    for (let i = 0; i < firstDow; i += 1) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d += 1) cells.push(d);
+
+    return (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          borderRadius: element.borderRadius ?? 14,
+          background: bg,
+          border: `1px solid ${accent}38`,
+          padding: "10px 12px",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          gap: 6,
+          color: ink,
+          boxShadow: "0 6px 18px rgba(19,27,46,0.06)",
+        }}
+      >
+        <div
+          style={{
+            fontSize: 10.5,
+            fontWeight: 700,
+            letterSpacing: "0.18em",
+            textAlign: "center",
+            color: accent,
+          }}
+        >
+          {element.text || `${monthNames[monthIdx]} ${year}`}
+        </div>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(7, 1fr)",
+            gap: 2,
+            textAlign: "center",
+            fontSize: 8.5,
+            fontWeight: 700,
+            opacity: 0.65,
+          }}
+        >
+          {["SN", "SL", "RB", "KM", "JM", "SB", "MG"].map((dow) => (
+            <span key={dow}>{dow}</span>
+          ))}
+        </div>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(7, 1fr)",
+            gap: 2,
+            textAlign: "center",
+            fontSize: 10,
+          }}
+        >
+          {cells.map((dayNum, idx) => {
+            const isEvent = dayNum === highlightDay;
+            return (
+              <span
+                key={idx}
+                style={{
+                  height: 20,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: 999,
+                  background: isEvent ? accent : "transparent",
+                  color: isEvent ? "#ffffff" : ink,
+                  fontWeight: isEvent ? 700 : 500,
+                  opacity: dayNum ? 1 : 0,
+                }}
+              >
+                {dayNum ?? ""}
+              </span>
+            );
+          })}
+        </div>
       </div>
     );
   }

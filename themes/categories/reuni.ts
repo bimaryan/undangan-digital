@@ -19,7 +19,10 @@ export const reuniCategory: CategoryMeta = {
     hiburan: "Nostalgia Band & Doorprize",
     ayat: "Merajut kembali kenangan, mempererat silaturahmi lintas masa dalam suasana hangat dan penuh keakraban.",
     orang_berbahagia: [
-      { nama: "Panitia Reuni Angkatan 2001", keterangan: "Penyelenggara Acara" },
+      { nama: "Budi Santoso, S.T.", keterangan: "Ketua Panitia" },
+      { nama: "Rina Kartika", keterangan: "Sekretaris" },
+      { nama: "Dwi Prasetyo", keterangan: "Bendahara" },
+      { nama: "Hendra Wijaya", keterangan: "Koordinator Acara & Dokumentasi" },
     ],
     data_json: {
       judul_sampul: "UNDANGAN REUNI",

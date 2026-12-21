@@ -230,6 +230,93 @@ export async function updateUndanganLengkap(id: number, body: Record<string, unk
     ...previousDataJson,
     kategori: body.kategori || previousDataJson.kategori || "khitanan",
     tema_id: body.tema_id || previousDataJson.tema_id || "biru-lavender",
+    fitur: Array.isArray(body.fitur)
+      ? body.fitur
+      : Array.isArray(previousDataJson.fitur)
+        ? previousDataJson.fitur
+        : undefined,
+    layout_id:
+      typeof body.layout_id === "string" && body.layout_id.trim()
+        ? body.layout_id.trim()
+        : typeof previousDataJson.layout_id === "string"
+          ? previousDataJson.layout_id
+          : undefined,
+    gallery: Array.isArray(body.gallery)
+      ? body.gallery.slice(0, 8).map((item: unknown) => {
+          const obj = item && typeof item === "object" ? (item as Record<string, unknown>) : {};
+          return {
+            url: typeof obj.url === "string" ? obj.url.trim() : "",
+            caption: typeof obj.caption === "string" ? obj.caption.trim().slice(0, 120) : "",
+          };
+        })
+      : Array.isArray(previousDataJson.gallery)
+        ? previousDataJson.gallery
+        : undefined,
+    foto_mempelai_pria:
+      typeof body.foto_mempelai_pria === "string"
+        ? body.foto_mempelai_pria.trim()
+        : typeof previousDataJson.foto_mempelai_pria === "string"
+          ? previousDataJson.foto_mempelai_pria
+          : undefined,
+    foto_mempelai_wanita:
+      typeof body.foto_mempelai_wanita === "string"
+        ? body.foto_mempelai_wanita.trim()
+        : typeof previousDataJson.foto_mempelai_wanita === "string"
+          ? previousDataJson.foto_mempelai_wanita
+          : undefined,
+    akad_jam:
+      typeof body.akad_jam === "string"
+        ? body.akad_jam.trim()
+        : typeof previousDataJson.akad_jam === "string"
+          ? previousDataJson.akad_jam
+          : undefined,
+    akad_lokasi:
+      typeof body.akad_lokasi === "string"
+        ? body.akad_lokasi.trim()
+        : typeof previousDataJson.akad_lokasi === "string"
+          ? previousDataJson.akad_lokasi
+          : undefined,
+    resepsi_jam:
+      typeof body.resepsi_jam === "string"
+        ? body.resepsi_jam.trim()
+        : typeof previousDataJson.resepsi_jam === "string"
+          ? previousDataJson.resepsi_jam
+          : undefined,
+    resepsi_lokasi:
+      typeof body.resepsi_lokasi === "string"
+        ? body.resepsi_lokasi.trim()
+        : typeof previousDataJson.resepsi_lokasi === "string"
+          ? previousDataJson.resepsi_lokasi
+          : undefined,
+    timeline: Array.isArray(body.timeline)
+      ? body.timeline
+          .slice(0, 10)
+          .map((item: unknown) => {
+            const obj = item && typeof item === "object" ? (item as Record<string, unknown>) : {};
+            return {
+              time: typeof obj.time === "string" ? obj.time.trim().slice(0, 40) : "",
+              title: typeof obj.title === "string" ? obj.title.trim().slice(0, 100) : "",
+              desc: typeof obj.desc === "string" ? obj.desc.trim().slice(0, 260) : "",
+            };
+          })
+          .filter((entry: { time: string; title: string; desc: string }) => entry.time || entry.title || entry.desc)
+      : Array.isArray(previousDataJson.timeline)
+        ? previousDataJson.timeline
+        : undefined,
+    dresscode_note:
+      typeof body.dresscode_note === "string"
+        ? body.dresscode_note.trim().slice(0, 240)
+        : typeof previousDataJson.dresscode_note === "string"
+          ? previousDataJson.dresscode_note
+          : undefined,
+    dresscode_colors: Array.isArray(body.dresscode_colors)
+      ? body.dresscode_colors
+          .filter((c: unknown): c is string => typeof c === "string" && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(c.trim()))
+          .map((c: string) => c.trim().toLowerCase())
+          .slice(0, 6)
+      : Array.isArray(previousDataJson.dresscode_colors)
+        ? previousDataJson.dresscode_colors
+        : undefined,
     judul_sampul: body.judul_sampul || "UNDANGAN",
     tanggal_sampul: body.tanggal_sampul || "Rabu, 18 November 2026",
     label_acara: body.label_acara || "Khitanan :",

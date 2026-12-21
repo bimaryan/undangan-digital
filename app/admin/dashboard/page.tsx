@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { getAdminSession } from "@/lib/auth";
 import { getAllUndangan } from "@/lib/undangan";
 import { getPendingOrdersCount, listOrders, type OrderRecord } from "@/lib/orders";
+import { getFinanceSnapshot } from "@/lib/finance";
 import DashboardClient from "./DashboardClient";
 
 export const metadata: Metadata = {
@@ -83,6 +84,53 @@ export default async function AdminDashboardPage() {
     created_at: o.created_at,
   }));
 
+  const orderConfirmed = orders.filter((o) => o.status === "confirmed").length;
+  const orderCancelled = orders.filter((o) => o.status === "cancelled").length;
+
+  const topUndangan = [...undangan]
+    .sort((a, b) => (Number(b.total_tamu) || 0) - (Number(a.total_tamu) || 0))
+    .slice(0, 3)
+    .map((u) => ({
+      id: u.id,
+      slug: u.slug,
+      nama_anak: u.nama_anak,
+      total_tamu: Number(u.total_tamu) || 0,
+      total_rsvp: Number(u.total_rsvp) || 0,
+    }));
+
+  let financeChart: Array<{ month: string; income: number; expense: number }> = [];
+  let financeSummary: { income: number; expense: number; net: number } | null = null;
+
+  try {
+    const snapshot = await getFinanceSnapshot();
+    const byMonth = new Map<string, { income: number; expense: number }>();
+
+    for (const entry of snapshot.entries) {
+      const month = entry.tanggal.slice(0, 7);
+      const bucket = byMonth.get(month) ?? { income: 0, expense: 0 };
+      if (entry.tipe === "income") bucket.income += entry.nominal;
+      else bucket.expense += entry.nominal;
+      byMonth.set(month, bucket);
+    }
+
+    financeChart = [...byMonth.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .slice(-6)
+      .map(([month, value]) => ({ month, ...value }));
+
+    const income = snapshot.entries
+      .filter((entry) => entry.tipe === "income")
+      .reduce((sum, entry) => sum + entry.nominal, 0);
+    const expense = snapshot.entries
+      .filter((entry) => entry.tipe === "expense")
+      .reduce((sum, entry) => sum + entry.nominal, 0);
+
+    financeSummary = { income, expense, net: income - expense };
+  } catch {
+    financeChart = [];
+    financeSummary = null;
+  }
+
   return (
     <DashboardClient
       adminEmail={session.sub}
@@ -93,9 +141,15 @@ export default async function AdminDashboardPage() {
         totalTamu,
         totalRsvp,
         pendingOrders,
+        totalOrders: orders.length,
+        orderConfirmed,
+        orderCancelled,
       }}
       recentUndangan={recentUndangan}
       recentOrders={recentOrders}
+      topUndangan={topUndangan}
+      financeChart={financeChart}
+      financeSummary={financeSummary}
     />
   );
 }

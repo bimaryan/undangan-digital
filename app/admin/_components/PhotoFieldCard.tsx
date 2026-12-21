@@ -10,15 +10,20 @@ type PhotoFieldCardProps = {
   title: string;
   badge: string;
   hint: string;
-  shape: "arch" | "circle";
+  shape: "arch" | "circle" | "rect" | "wide";
   value: string;
   localPreview: string | null;
   uploading: boolean;
   disabled: boolean;
   uploadLabel: string;
   uploadedImages: UploadedImageItem[];
+  deletingMediaId?: string | null;
+  onDeleteSavedImage?: (item: UploadedImageItem) => void;
   onChangeUrl: (nextUrl: string) => void;
   onSelectFile: (file: File) => void;
+  caption?: string;
+  captionPlaceholder?: string;
+  onChangeCaption?: (nextCaption: string) => void;
 };
 
 export function PhotoFieldCard({
@@ -32,8 +37,13 @@ export function PhotoFieldCard({
   disabled,
   uploadLabel,
   uploadedImages,
+  deletingMediaId,
+  onDeleteSavedImage,
   onChangeUrl,
   onSelectFile,
+  caption,
+  captionPlaceholder,
+  onChangeCaption,
 }: PhotoFieldCardProps) {
   const [dragging, setDragging] = useState(false);
   const [loadState, setLoadState] = useState<{
@@ -78,8 +88,22 @@ export function PhotoFieldCard({
     }
   };
 
-  const frameEmptyClass = shape === "arch" ? styles.coverArchEmpty : styles.circlePreviewEmpty;
-  const frameImgClass = shape === "arch" ? styles.coverArchImg : styles.circlePreviewImg;
+  const frameEmptyClass =
+    shape === "arch"
+      ? styles.coverArchEmpty
+      : shape === "circle"
+        ? styles.circlePreviewEmpty
+        : shape === "wide"
+          ? styles.widePreviewEmpty
+          : styles.rectPreviewEmpty;
+  const frameImgClass =
+    shape === "arch"
+      ? styles.coverArchImg
+      : shape === "circle"
+        ? styles.circlePreviewImg
+        : shape === "wide"
+          ? styles.widePreviewImg
+          : styles.rectPreviewImg;
 
   return (
     <div className={styles.mediaCard}>
@@ -212,6 +236,17 @@ export function PhotoFieldCard({
           className={`${styles.input} ${styles.inputMono}`}
         />
 
+        {onChangeCaption ? (
+          <input
+            type="text"
+            value={caption || ""}
+            onChange={(e) => onChangeCaption(e.target.value)}
+            placeholder={captionPlaceholder || "Keterangan singkat foto (opsional)"}
+            aria-label={`Keterangan ${title}`}
+            className={styles.input}
+          />
+        ) : null}
+
         <div className={styles.mediaMetaRow}>
           <span>
             {normalized.sourceLabel
@@ -234,22 +269,44 @@ export function PhotoFieldCard({
 
         {uploadedImages.length > 0 ? (
           <div className={styles.savedGalleryBar}>
-            <span className={styles.fieldHint}>Foto tersimpan di database (klik untuk pakai):</span>
+            <span className={styles.fieldHint}>
+              Foto tersimpan di database ({uploadedImages.length}) — klik foto untuk pakai, klik ×
+              untuk hapus:
+            </span>
             <div className={styles.savedGalleryGrid}>
               {uploadedImages.map((img) => {
                 const imgUrl = `/api/media/${img.id}`;
                 const active = normalized.src === imgUrl;
+                const isDeletingThis = deletingMediaId === img.id;
+                const isBusy = Boolean(deletingMediaId);
                 return (
-                  <button
+                  <div
                     key={img.id}
-                    type="button"
-                    onClick={() => onChangeUrl(imgUrl)}
-                    title={img.filename}
-                    className={`${styles.savedThumbBtn} ${active ? styles.savedThumbActive : ""}`}
+                    className={`${styles.savedThumbItem} ${isDeletingThis ? styles.savedThumbDeleting : ""}`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={imgUrl} alt={img.filename} className={styles.savedThumbImg} />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => onChangeUrl(imgUrl)}
+                      disabled={isDeletingThis}
+                      title={`Pakai ${img.filename}`}
+                      className={`${styles.savedThumbBtn} ${active ? styles.savedThumbActive : ""}`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={imgUrl} alt={img.filename} className={styles.savedThumbImg} />
+                    </button>
+                    {onDeleteSavedImage ? (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteSavedImage(img)}
+                        disabled={isBusy}
+                        title={`Hapus "${img.filename}" dari database`}
+                        aria-label={`Hapus ${img.filename} dari database`}
+                        className={styles.savedThumbDeleteBtn}
+                      >
+                        {isDeletingThis ? "…" : "×"}
+                      </button>
+                    ) : null}
+                  </div>
                 );
               })}
             </div>

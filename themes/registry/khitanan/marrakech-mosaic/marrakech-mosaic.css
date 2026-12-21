@@ -1,0 +1,1898 @@
+/* ==========================================================================
+   MARRAKECH MOSAIC — Vibrant Riad & Zellige Khitanan Theme
+   Layout & Info Placement Model: Celestial Prince & Gold Centered-Card & Sash
+   Palette:
+     - Vibrant Turquoise Teal: #188C9A, #126975, #25A4B2
+     - Warm Tangerine & Apricot: #DF7A3B, #C86026, #F0A16A
+     - Saffron Yellow & Mint Sage: #E6B640, #5D9A7C
+     - Polished Gold & Sandy Ivory: #C59638, #B08127, #F8F3E8, #FCF9F2
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.mrm-root {
+  --mrm-teal: #15727e;
+  --mrm-teal-deep: #0e4e58;
+  --mrm-teal-bright: #1e96a5;
+  --mrm-tangerine: #d97032;
+  --mrm-tangerine-soft: #eb9359;
+  --mrm-saffron: #e6b640;
+  --mrm-mint: #538e70;
+  --mrm-gold: #c59638;
+  --mrm-gold-deep: #a47620;
+  --mrm-gold-light: #f1d484;
+  --mrm-ivory: #f8f3e8;
+  --mrm-card: #fcf9f2;
+  --mrm-ink: #124d57;
+  --mrm-ink-soft: #4c6469;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--mrm-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #167684;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mrm-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED SANDY IVORY TADELAKT, ZELLIGE BORDER & MOROCCAN RUG BACKDROP
+   ========================================================================== */
+.mrm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #167684;
+  background-image: url("/images/marrakech-mosaic-bg-wide.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.mrm-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(255, 251, 240, 0.02) 0%,
+    rgba(12, 54, 62, 0.18) 100%
+  );
+}
+
+.mrm-root.is-preview .mrm-backdrop {
+  position: absolute;
+}
+
+@media (max-width: 768px), (orientation: portrait) {
+  .mrm-backdrop {
+    background-image: url("/images/marrakech-mosaic-bg-portrait.jpg");
+    background-position: center top;
+  }
+}
+
+/* ==========================================================================
+   AMBIENT DRIFTING COLORFUL ZELLIGE STARS & SAFFRON MOTES
+   ========================================================================== */
+.mrm-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mrm-root.is-preview .mrm-particles {
+  position: absolute;
+}
+
+.mrm-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: mrmParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes mrmParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(var(--mrm-sway, 18px), 52vh, 0) rotate(var(--mrm-rot, 16deg));
+  }
+  86% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(calc(var(--mrm-sway, 18px) * -0.5), 112vh, 0)
+      rotate(calc(var(--mrm-rot, 16deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   60–120FPS TRUE 3D HINGED MOROCCAN RIAD PALACE GATE & VOLUMETRIC LIGHT
+   ========================================================================== */
+.mrm-gate-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.mrm-gate-portal {
+  position: absolute;
+  inset: 0;
+  perspective: 1450px;
+  perspective-origin: 50% 48%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.mrm-gate-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.2%;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  will-change: transform;
+}
+
+.mrm-gate-leaf.is-left {
+  left: 0;
+  transform-origin: left center;
+}
+
+.mrm-gate-leaf.is-right {
+  right: 0;
+  transform-origin: right center;
+}
+
+.mrm-gate-face {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-color: #136874;
+  box-shadow: 0 0 42px rgba(6, 28, 34, 0.58);
+}
+
+.mrm-gate-face.is-left {
+  background-image: url("/images/marrakech-riad-door-left.jpg");
+  background-position: right 53%;
+  box-shadow: inset -4px 0 12px rgba(8, 28, 34, 0.52), 14px 0 38px rgba(8, 24, 30, 0.45);
+}
+
+.mrm-gate-face.is-right {
+  background-image: url("/images/marrakech-riad-door-right.jpg");
+  background-position: left 53%;
+  box-shadow: inset 4px 0 12px rgba(8, 28, 34, 0.52), -14px 0 38px rgba(8, 24, 30, 0.45);
+}
+
+/* Dynamic directional shadow across swinging door face */
+.mrm-gate-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(6, 26, 32, 0.72) 0%,
+    rgba(8, 34, 42, 0.45) 55%,
+    rgba(255, 224, 152, 0.14) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.mrm-gate-leaf.is-right .mrm-gate-shade {
+  background: linear-gradient(
+    270deg,
+    rgba(6, 26, 32, 0.72) 0%,
+    rgba(8, 34, 42, 0.45) 55%,
+    rgba(255, 224, 152, 0.14) 100%
+  );
+}
+
+/* Visible 3D solid carved cedarwood & hammered brass thickness slab on the swinging inner edge! */
+.mrm-gate-thickness {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  background: linear-gradient(
+    180deg,
+    #7f5c36 0%,
+    #b88c42 18%,
+    #5f4324 50%,
+    #c69a4a 82%,
+    #6b4b2a 100%
+  );
+  box-shadow: inset 0 0 8px rgba(20, 12, 6, 0.65);
+}
+
+.mrm-gate-thickness.is-left {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+}
+
+.mrm-gate-thickness.is-right {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+
+/* Vertical golden sunlight flare cracking through the center astragal as doors unlatch */
+.mrm-gate-seam-glow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 14px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 244, 198, 0) 0%,
+    rgba(255, 248, 220, 0.96) 50%,
+    rgba(255, 244, 198, 0) 100%
+  );
+  filter: blur(3px);
+  opacity: 0;
+  z-index: 4;
+  will-change: opacity;
+}
+
+/* Sculpted sandy-ivory outer stone doorjamb frame grounding the hinged doors */
+.mrm-gate-jamb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(12px, 2vw, 24px);
+  z-index: 6;
+  background: linear-gradient(
+    90deg,
+    #d6cbb6 0%,
+    #ebe3d3 52%,
+    #9f927a 100%
+  );
+  box-shadow: 0 0 24px rgba(10, 32, 38, 0.65);
+}
+
+.mrm-gate-jamb.is-left {
+  left: 0;
+}
+
+.mrm-gate-jamb.is-right {
+  right: 0;
+  background: linear-gradient(
+    270deg,
+    #d6cbb6 0%,
+    #ebe3d3 52%,
+    #9f927a 100%
+  );
+}
+
+.mrm-gate-light-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.mrm-zellige-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(21, 114, 126, 0) 0%,
+    rgba(21, 114, 126, 0.54) 44%,
+    rgba(241, 212, 132, 0.74) 56%,
+    rgba(21, 114, 126, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.mrm-zellige-veil.is-sweeping {
+  animation: mrmVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes mrmVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.94;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: MARRAKECH MOSAIC ROYAL FLAT-LAY DIORAMA COVER
+   (Exact Celestial Prince & Gold Layout & Information Placement Model)
+   ========================================================================== */
+.mrm-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px 36px;
+}
+
+.mrm-root.is-preview .mrm-cover-stage {
+  min-height: 100%;
+  padding: 18px 12px 24px;
+}
+
+.mrm-diorama {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* --- Top-Right Matte Vibrant Turquoise Teal Envelope + Colorful Zellige Mosaic Liner --- */
+.mrm-envelope-wrap {
+  position: absolute;
+  top: 4px;
+  right: -24px;
+  width: 218px;
+  height: 274px;
+  transform: rotate(5.2deg);
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 28px rgba(12, 54, 62, 0.38));
+  transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.5s ease;
+  will-change: transform, opacity;
+}
+
+.mrm-diorama.is-opening .mrm-envelope-wrap {
+  transform: translate3d(44px, -28px, 0) rotate(12deg) scale(0.95);
+  opacity: 0.25;
+}
+
+.mrm-envelope-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.mrm-envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(155deg, #29a0ae 0%, #198290 65%, #116470 100%);
+  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+  overflow: hidden;
+}
+
+.mrm-envelope-liner {
+  position: absolute;
+  top: 9%;
+  left: 5%;
+  right: 5%;
+  bottom: -24%;
+  clip-path: polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%);
+  overflow: hidden;
+  background: #f5efe3;
+}
+
+.mrm-envelope-liner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 36%;
+  display: block;
+}
+
+.mrm-envelope-pocket {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52%;
+  background: linear-gradient(165deg, #2497a5 0%, #177b89 65%, #105e6a 100%);
+  border-radius: 0 0 6px 6px;
+}
+
+.mrm-envelope-pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(244, 211, 126, 0.18) 0%, transparent 46%);
+  clip-path: polygon(0% 0%, 50% 56%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+.mrm-env-corner-badge {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 228, 168, 0.85);
+  background: radial-gradient(circle at 35% 30%, #f6dc95 0%, #d49e3c 68%, #9b6e1e 100%);
+  box-shadow: 0 5px 12px rgba(12, 54, 62, 0.4);
+  display: grid;
+  place-items: center;
+  color: #2b1d07;
+  font-size: 0.9rem;
+  opacity: 0.96;
+  pointer-events: none;
+}
+
+/* --- Center Sandy Ivory Deckle-Edge Card + 3D Riad Courtyard Diorama --- */
+.mrm-main-card {
+  position: relative;
+  z-index: 5;
+  width: min(352px, 88vw);
+  aspect-ratio: 800 / 1130;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  animation: mrmCardFloat 7.2s ease-in-out infinite;
+  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1);
+  will-change: transform;
+}
+
+@keyframes mrmCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.mrm-diorama.is-opening .mrm-main-card {
+  animation: none;
+  transform: translate3d(0, -10px, 0) scale(1.02);
+}
+
+.mrm-main-card-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 24px 36px rgba(12, 54, 62, 0.36));
+}
+
+.mrm-curved-kicker-svg {
+  position: absolute;
+  top: 5.2%;
+  left: 14%;
+  width: 72%;
+  height: auto;
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Warm Stained-Glass Lantern Sunlight Shimmer Sweep Across Riad Arch Diorama */
+.mrm-lantern-sheen {
+  position: absolute;
+  top: 14%;
+  left: 18%;
+  right: 18%;
+  height: 50%;
+  border-radius: 999px 999px 0 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mrm-lantern-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 68%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 248, 224, 0) 0%,
+    rgba(255, 244, 206, 0.34) 48%,
+    rgba(235, 178, 86, 0.18) 60%,
+    rgba(255, 248, 224, 0) 100%
+  );
+  animation: mrmLanternSweep 7.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes mrmLanternSweep {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.88;
+  }
+  48% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* Turquoise & Polished Gold Khitanan Typography Below Diorama & Above Vellum Sash */
+.mrm-main-card-copy {
+  position: absolute;
+  top: 66.8%;
+  bottom: 14.5%;
+  left: 10%;
+  right: 10%;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.mrm-cover-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(0.84rem, 3.1vw, 1.04rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.04em;
+  color: var(--mrm-gold-deep);
+}
+
+.mrm-cover-parents {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--mrm-teal-deep);
+  line-height: 1.2;
+}
+
+.mrm-cover-datetime {
+  margin-top: 1px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--mrm-ink);
+  line-height: 1.2;
+}
+
+.mrm-cover-venue {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--mrm-ink-soft);
+  line-height: 1.18;
+}
+
+.mrm-cover-dress {
+  margin-top: 1px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.7rem;
+  color: var(--mrm-tangerine);
+}
+
+/* --- Split Frosted Vellum Barakallahu Fiikum Sash + Polished Gold Moroccan Lantern Wax Seal --- */
+.mrm-card-sash-wrap {
+  position: absolute;
+  left: -3.5%;
+  right: -3.5%;
+  bottom: 1.8%;
+  height: 54px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.mrm-vellum-half {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  width: 50.5%;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(253, 250, 243, 0.9) 0%,
+    rgba(246, 239, 224, 0.82) 100%
+  );
+  border-top: 1px solid rgba(255, 254, 249, 0.96);
+  border-bottom: 1px solid rgba(197, 150, 56, 0.66);
+  box-shadow: 0 5px 14px rgba(14, 78, 88, 0.16);
+  transition: transform 0.56s cubic-bezier(0.28, 0.8, 0.26, 1), opacity 0.45s ease;
+  will-change: transform, opacity;
+}
+
+.mrm-vellum-half.is-left {
+  left: 0;
+  border-radius: 3px 0 0 3px;
+}
+
+.mrm-vellum-half.is-right {
+  right: 0;
+  border-radius: 0 3px 3px 0;
+}
+
+.mrm-diorama.is-opening .mrm-vellum-half.is-left {
+  transform: translate3d(-44%, 0, 0);
+  opacity: 0;
+}
+
+.mrm-diorama.is-opening .mrm-vellum-half.is-right {
+  transform: translate3d(44%, 0, 0);
+  opacity: 0;
+}
+
+.mrm-card-vellum-svg {
+  width: 200%;
+  height: 100%;
+  display: block;
+}
+
+.mrm-vellum-half.is-right .mrm-card-vellum-svg {
+  transform: translateX(-50%);
+}
+
+/* Interactive Polished Gold Moroccan Lantern & 8-Point Star Wax Seal */
+.mrm-arch-seal-btn {
+  position: relative;
+  z-index: 14;
+  width: 66px;
+  height: 66px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  transition: transform 0.3s cubic-bezier(0.22, 0.84, 0.26, 1), filter 0.3s ease;
+  filter: drop-shadow(0 7px 14px rgba(14, 62, 70, 0.42));
+  will-change: transform;
+}
+
+.mrm-arch-seal-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1px dashed rgba(223, 122, 59, 0.86);
+  animation: mrmSealOrbit 18s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes mrmSealOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mrm-arch-seal-btn:hover {
+  transform: scale(1.07);
+}
+
+.mrm-arch-seal-btn.is-unsealing {
+  transform: scale(1.22) rotate(12deg);
+  opacity: 0;
+  transition: transform 0.42s ease, opacity 0.38s ease;
+}
+
+.mrm-arch-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* --- Cover Guest Greeting Pill, Open CTA Button & Centered Hint (Celestial Prince & Gold Model) --- */
+.mrm-cover-cta-bar {
+  position: relative;
+  z-index: 8;
+  width: min(352px, 88vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.mrm-guest-pill {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(252, 249, 242, 0.96);
+  border: 1px solid rgba(197, 150, 56, 0.58);
+  box-shadow: 0 12px 24px rgba(12, 54, 62, 0.24);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mrm-guest-kicker {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mrm-tangerine);
+}
+
+.mrm-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--mrm-teal-deep);
+  line-height: 1.2;
+}
+
+.mrm-guest-note {
+  font-size: 0.64rem;
+  color: var(--mrm-ink-soft);
+}
+
+.mrm-open-btn {
+  width: 100%;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 211, 126, 0.88);
+  background: linear-gradient(135deg, #2197a5 0%, #157482 58%, #0f5662 100%);
+  color: #fff8e6;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 14px 26px rgba(12, 54, 62, 0.38), inset 0 1px 0 rgba(250, 228, 168, 0.42);
+  transition: transform 0.24s ease, filter 0.24s ease;
+}
+
+.mrm-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+}
+
+.mrm-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.mrm-open-hint {
+  width: 100%;
+  text-align: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(252, 249, 242, 0.94);
+  border: 1px solid rgba(197, 150, 56, 0.48);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--mrm-teal-deep);
+  box-shadow: 0 6px 16px rgba(12, 54, 62, 0.18);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHEET (Sandy Ivory Riad & Zellige Folio)
+   ========================================================================== */
+.mrm-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.mrm-sheet {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 253, 248, 0.98) 0%, rgba(248, 243, 232, 0.96) 100%);
+  border-radius: 18px;
+  padding: 34px 26px 32px;
+  border: 1.5px solid rgba(197, 150, 56, 0.5);
+  box-shadow:
+    0 24px 60px rgba(12, 54, 62, 0.34),
+    inset 0 0 0 8px rgba(248, 243, 232, 0.9),
+    inset 0 0 0 9.5px rgba(24, 140, 154, 0.34);
+  animation: mrmSheetEnter 0.52s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  transition: transform 0.26s ease, opacity 0.26s ease;
+}
+
+.mrm-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border-radius: 10px;
+  border: 1px dashed rgba(223, 122, 59, 0.3);
+  pointer-events: none;
+}
+
+@keyframes mrmSheetEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.mrm-sheet.is-turning-out-next {
+  opacity: 0;
+  transform: translate3d(-24px, 0, 0);
+}
+
+.mrm-sheet.is-turning-out-prev {
+  opacity: 0;
+  transform: translate3d(24px, 0, 0);
+}
+
+/* --- Hero Header --- */
+.mrm-hero-banner {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(197, 150, 56, 0.28);
+}
+
+.mrm-hero-arch-frame {
+  width: 180px;
+  height: 190px;
+  border-radius: 90px 90px 14px 14px;
+  padding: 6px;
+  background: linear-gradient(155deg, #f1d484 0%, #df7a3b 45%, #188c9a 100%);
+  box-shadow: 0 14px 28px rgba(14, 78, 88, 0.26);
+  margin-bottom: 16px;
+}
+
+.mrm-hero-arch-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 84px 84px 10px 10px;
+  display: block;
+  background: #f8f3e8;
+}
+
+.mrm-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--mrm-tangerine);
+}
+
+.mrm-arabic-blessing {
+  margin: 8px 0 0;
+  font-family: "Amiri", "Scheherazade New", Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--mrm-teal-deep);
+  line-height: 1.4;
+}
+
+.mrm-salam {
+  margin: 6px 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.24rem;
+  font-weight: 600;
+  color: var(--mrm-teal);
+}
+
+.mrm-opening-copy {
+  margin: 0;
+  max-width: 500px;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--mrm-ink-soft);
+}
+
+.mrm-hero-title {
+  margin: 14px 0 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.44rem, 4.5vw, 2.02rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--mrm-gold-deep);
+}
+
+.mrm-hero-parents {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--mrm-teal-deep);
+}
+
+.mrm-deco-divider {
+  width: 176px;
+  height: 24px;
+  margin: 10px auto 0;
+  display: block;
+}
+
+/* --- Countdown Grid --- */
+.mrm-countdown-grid {
+  margin-top: 18px;
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.mrm-countdown-box {
+  padding: 12px 6px;
+  border-radius: 14px 14px 10px 10px;
+  background: linear-gradient(160deg, #1d8f9d 0%, #115b66 100%);
+  border: 1px solid rgba(244, 211, 126, 0.58);
+  box-shadow: 0 8px 18px rgba(14, 78, 88, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.mrm-countdown-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: #fce5a4;
+  line-height: 1.1;
+}
+
+.mrm-countdown-lbl {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(248, 243, 232, 0.88);
+}
+
+/* --- Content Blocks --- */
+.mrm-block {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(197, 150, 56, 0.24);
+}
+
+.mrm-section-head {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.mrm-section-title {
+  margin: 4px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.45rem, 4vw, 1.85rem);
+  font-weight: 700;
+  color: var(--mrm-teal-deep);
+}
+
+/* --- Event Grid & Mini Calendar --- */
+.mrm-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.mrm-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mrm-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.95);
+  border: 1px solid rgba(24, 140, 154, 0.26);
+}
+
+/* Bespoke Moorish Scalloped Turquoise Teal & Gold Medallion for Event Icons */
+.mrm-info-dot {
+  width: 44px;
+  height: 46px;
+  border-radius: 22px 22px 10px 10px;
+  background: linear-gradient(160deg, #2197a5 0%, #146f7c 62%, #0d4f59 100%);
+  border: 1.5px solid rgba(235, 194, 96, 0.92);
+  box-shadow:
+    0 6px 14px rgba(14, 78, 88, 0.26),
+    inset 0 0 0 2px rgba(13, 79, 89, 0.72),
+    inset 0 0 0 3px rgba(240, 156, 92, 0.42);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.mrm-info-svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.mrm-info-label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mrm-tangerine);
+  margin-bottom: 2px;
+}
+
+.mrm-info-val {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--mrm-teal-deep);
+  line-height: 1.45;
+}
+
+.mrm-cal-card {
+  padding: 14px;
+  border-radius: 14px;
+  background: linear-gradient(165deg, #1c8b99 0%, #105863 100%);
+  border: 1px solid rgba(244, 211, 126, 0.54);
+  color: #f8f3e8;
+  box-shadow: 0 12px 24px rgba(14, 78, 88, 0.22);
+}
+
+.mrm-cal-month {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #fae19e;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(140, 220, 181, 0.3);
+}
+
+.mrm-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.mrm-cal-dow {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: rgba(158, 232, 200, 0.9);
+  padding-bottom: 4px;
+}
+
+.mrm-cal-day {
+  font-size: 0.72rem;
+  line-height: 26px;
+  border-radius: 999px;
+  color: rgba(248, 243, 232, 0.9);
+}
+
+.mrm-cal-day.is-today {
+  background: linear-gradient(135deg, #ea8544 0%, #cc5f24 100%);
+  color: #fffaf4;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(244, 211, 126, 0.8);
+}
+
+.mrm-action-row {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mrm-btn-primary,
+.mrm-btn-secondary {
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mrm-btn-primary {
+  background: linear-gradient(135deg, #2093a1 0%, #12616d 100%);
+  color: #fff8e6;
+  border: 1px solid rgba(244, 211, 126, 0.66);
+  box-shadow: 0 8px 18px rgba(14, 78, 88, 0.24);
+}
+
+.mrm-btn-secondary {
+  background: rgba(255, 253, 248, 0.95);
+  color: var(--mrm-teal-deep);
+  border: 1px solid rgba(197, 150, 56, 0.56);
+}
+
+.mrm-btn-primary:hover,
+.mrm-btn-secondary:hover {
+  transform: translateY(-2px);
+}
+
+/* --- Hiburan Box --- */
+.mrm-hiburan-box {
+  text-align: center;
+  padding: 20px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(24, 140, 154, 0.1) 0%, rgba(223, 122, 59, 0.1) 100%);
+  border: 1px solid rgba(197, 150, 56, 0.34);
+}
+
+.mrm-hiburan-name {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: var(--mrm-teal-deep);
+}
+
+/* --- Gallery --- */
+.mrm-single-card {
+  margin: 0 auto;
+  max-width: 420px;
+  text-align: center;
+}
+
+.mrm-single-media {
+  aspect-ratio: 4 / 5;
+  border-radius: 160px 160px 16px 16px;
+  overflow: hidden;
+  border: 2px solid rgba(197, 150, 56, 0.52);
+  background: #eae2d1;
+  box-shadow: 0 14px 28px rgba(14, 78, 88, 0.18);
+}
+
+.mrm-single-media.is-clickable,
+.mrm-family-card.is-clickable {
+  cursor: pointer;
+}
+
+.mrm-single-media img,
+.mrm-family-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.mrm-single-media.is-clickable:hover img,
+.mrm-family-card.is-clickable:hover img {
+  transform: scale(1.04);
+}
+
+.mrm-single-caption {
+  margin-top: 10px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--mrm-teal);
+}
+
+.mrm-family-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.mrm-family-card {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fffdf8;
+  border: 1px solid rgba(197, 150, 56, 0.36);
+  box-shadow: 0 8px 20px rgba(14, 78, 88, 0.08);
+}
+
+.mrm-family-card.is-span2 {
+  grid-column: span 2;
+}
+
+.mrm-family-media {
+  aspect-ratio: 4 / 3;
+  background: #eae2d1;
+  overflow: hidden;
+}
+
+.mrm-family-card.is-span2 .mrm-family-media {
+  aspect-ratio: 16 / 9;
+}
+
+.mrm-family-caption {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mrm-family-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--mrm-tangerine);
+}
+
+.mrm-family-text {
+  font-size: 0.76rem;
+  color: var(--mrm-ink-soft);
+}
+
+.mrm-photo-empty {
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  color: var(--mrm-teal-deep);
+  background: linear-gradient(155deg, #f5efe2 0%, #e7decb 100%);
+  font-size: 0.8rem;
+}
+
+.mrm-photo-empty-badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(24, 140, 154, 0.15);
+  color: var(--mrm-teal-deep);
+}
+
+/* --- Lightbox --- */
+.mrm-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(10, 44, 50, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.mrm-lightbox-content {
+  max-width: min(860px, 90vw);
+  max-height: 85vh;
+  text-align: center;
+}
+
+.mrm-lightbox-content img {
+  max-width: 100%;
+  max-height: 75vh;
+  border-radius: 12px;
+  border: 2px solid rgba(244, 211, 126, 0.58);
+}
+
+.mrm-lightbox-caption {
+  margin-top: 10px;
+  color: #f8f3e8;
+  font-size: 0.86rem;
+}
+
+.mrm-lightbox-close,
+.mrm-lightbox-nav {
+  position: fixed;
+  border: 1px solid rgba(244, 211, 126, 0.58);
+  background: rgba(18, 92, 102, 0.88);
+  color: #f8f3e8;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 1.25rem;
+  display: grid;
+  place-items: center;
+}
+
+.mrm-lightbox-close {
+  top: 18px;
+  right: 18px;
+}
+
+.mrm-lightbox-nav.is-prev {
+  left: 16px;
+}
+
+.mrm-lightbox-nav.is-next {
+  right: 16px;
+}
+
+/* --- Rundown & Dresscode --- */
+.mrm-rundown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mrm-rundown-item {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.94);
+  border-left: 3px solid var(--mrm-tangerine);
+  border-top: 1px solid rgba(197, 150, 56, 0.24);
+  border-right: 1px solid rgba(197, 150, 56, 0.24);
+  border-bottom: 1px solid rgba(197, 150, 56, 0.24);
+}
+
+.mrm-rundown-time {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(24, 140, 154, 0.14);
+  color: var(--mrm-teal-deep);
+  font-size: 0.68rem;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.mrm-rundown-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--mrm-teal-deep);
+}
+
+.mrm-rundown-desc {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--mrm-ink-soft);
+}
+
+.mrm-swatches {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.mrm-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2px solid #fffdf8;
+  box-shadow: 0 4px 10px rgba(14, 78, 88, 0.22);
+}
+
+.mrm-dress-note {
+  margin: 0;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.06rem;
+  color: var(--mrm-tangerine);
+}
+
+/* --- Hosts Closing & Family Section --- */
+.mrm-hosts-closing {
+  text-align: center;
+}
+
+.mrm-honor-copy {
+  margin: 0 auto;
+  max-width: 520px;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--mrm-ink-soft);
+}
+
+.mrm-hosts-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.mrm-host-card {
+  padding: 14px 12px;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.94);
+  border: 1px solid rgba(197, 150, 56, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mrm-host-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  color: var(--mrm-teal-deep);
+}
+
+.mrm-host-desc {
+  font-size: 0.74rem;
+  line-height: 1.48;
+  color: var(--mrm-ink-soft);
+  white-space: pre-line;
+}
+
+.mrm-sekeluarga {
+  margin-top: 12px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mrm-gold-deep);
+}
+
+.mrm-family-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.mrm-family-cols.is-single {
+  grid-template-columns: 1fr;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.mrm-turut-card,
+.mrm-berbahagia-card {
+  padding: 18px;
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.94);
+  border: 1px solid rgba(197, 150, 56, 0.34);
+}
+
+.mrm-sub-heading {
+  margin: 0 0 12px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mrm-tangerine);
+  text-align: center;
+}
+
+.mrm-turut-ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--mrm-teal-deep);
+}
+
+.mrm-berbahagia-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.mrm-berbahagia-item strong {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  color: var(--mrm-teal-deep);
+}
+
+.mrm-berbahagia-item p {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.48;
+  color: var(--mrm-ink-soft);
+  white-space: pre-line;
+}
+
+.mrm-family-rule {
+  height: 1px;
+  margin: 14px auto;
+  width: 60%;
+  background: linear-gradient(90deg, transparent, rgba(197, 150, 56, 0.58), transparent);
+}
+
+.mrm-family-address {
+  margin: 0;
+  text-align: center;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--mrm-teal);
+  white-space: pre-line;
+}
+
+.mrm-verse {
+  margin: 18px 0 0;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #1b8a98 0%, #105863 100%);
+  border: 1px solid rgba(244, 211, 126, 0.56);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.04rem;
+  line-height: 1.65;
+  color: #faf5e8;
+  text-align: center;
+}
+
+/* --- Amplop Digital --- */
+.mrm-account-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.mrm-account-card {
+  padding: 15px 16px;
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.95);
+  border: 1px solid rgba(197, 150, 56, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mrm-account-bank {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mrm-tangerine);
+}
+
+.mrm-account-no {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--mrm-teal-deep);
+  margin: 2px 0;
+}
+
+.mrm-account-name {
+  font-size: 0.74rem;
+  color: var(--mrm-ink-soft);
+}
+
+.mrm-copy-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 150, 56, 0.62);
+  background: rgba(24, 140, 154, 0.12);
+  color: var(--mrm-teal-deep);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.mrm-copy-btn.is-copied {
+  background: var(--mrm-teal-deep);
+  color: #fff8e6;
+}
+
+/* --- RSVP Form --- */
+.mrm-rsvp-section {
+  position: relative;
+  margin-top: 28px;
+  padding: 28px 22px 24px;
+  border-radius: 16px;
+  background: rgba(255, 253, 248, 0.95);
+  border: 1px solid rgba(197, 150, 56, 0.4);
+}
+
+.mrm-rsvp-seal {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 8px;
+  filter: drop-shadow(0 5px 8px rgba(14, 62, 70, 0.28));
+}
+
+.mrm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.mrm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mrm-field-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mrm-teal-deep);
+}
+
+.mrm-input,
+.mrm-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(197, 150, 56, 0.44);
+  background: #fdfbf6;
+  color: var(--mrm-teal-deep);
+  font-family: inherit;
+  font-size: 0.86rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mrm-input:focus,
+.mrm-textarea:focus {
+  border-color: var(--mrm-teal-bright);
+  box-shadow: 0 0 0 3px rgba(24, 140, 154, 0.16);
+}
+
+.mrm-attend-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mrm-attend-btn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(197, 150, 56, 0.44);
+  background: #fdfbf6;
+  color: var(--mrm-ink-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mrm-attend-btn.is-active {
+  background: linear-gradient(135deg, #2093a1 0%, #12616d 100%);
+  color: #fcebc2;
+  border-color: rgba(244, 211, 126, 0.74);
+}
+
+.mrm-submit-btn {
+  margin-top: 4px;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 224, 156, 0.86);
+  background: linear-gradient(135deg, #e58a48 0%, #c86026 100%);
+  color: #fffaf4;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(14, 78, 88, 0.24);
+}
+
+.mrm-rsvp-done {
+  text-align: center;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(24, 140, 154, 0.1);
+  border: 1px solid rgba(24, 140, 154, 0.28);
+}
+
+.mrm-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.3rem;
+  color: var(--mrm-teal-deep);
+}
+
+.mrm-rsvp-done p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--mrm-ink-soft);
+}
+
+/* --- Section Nav & Closing --- */
+.mrm-nav-row {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.mrm-nav-btn {
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 211, 126, 0.68);
+  background: linear-gradient(135deg, #2093a1 0%, #12616d 100%);
+  color: #fff8e6;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mrm-nav-btn.is-secondary {
+  background: rgba(255, 253, 248, 0.95);
+  color: var(--mrm-teal-deep);
+}
+
+.mrm-closing {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(197, 150, 56, 0.28);
+  text-align: center;
+}
+
+.mrm-closing-text {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--mrm-ink-soft);
+}
+
+.mrm-closing-host {
+  margin-top: 5px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--mrm-teal-deep);
+}
+
+/* --- Sticky Bottom Navigation (NO Back-to-Cover button!) --- */
+.mrm-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(14, 78, 88, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(244, 211, 126, 0.56);
+  box-shadow: 0 12px 28px rgba(10, 44, 50, 0.44);
+}
+
+.mrm-root.is-preview .mrm-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.mrm-nav-tab {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(248, 243, 232, 0.86);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.mrm-nav-tab.is-active {
+  background: linear-gradient(135deg, #ea8d4a 0%, #c86026 100%);
+  color: #fffaf4;
+}
+
+/* ==========================================================================
+   RESPONSIVE & PREVIEW COMPACT ADJUSTMENTS
+   ========================================================================== */
+@media (max-width: 640px) {
+  .mrm-envelope-wrap {
+    right: -8px;
+    width: 178px;
+    height: 224px;
+  }
+
+  .mrm-sheet {
+    padding: 26px 16px 24px;
+  }
+
+  .mrm-event-grid,
+  .mrm-hosts-grid,
+  .mrm-family-cols,
+  .mrm-family-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mrm-family-card.is-span2 {
+    grid-column: span 1;
+  }
+}
+
+.mrm-root.is-preview .mrm-envelope-wrap {
+  right: 4px;
+  width: 172px;
+  height: 216px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mrm-particle,
+  .mrm-main-card,
+  .mrm-lantern-sheen::after,
+  .mrm-arch-seal-btn::after {
+    animation: none !important;
+  }
+}

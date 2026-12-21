@@ -20,6 +20,13 @@ const config: PoolConfig = connectionString
       ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : undefined,
     };
 
-const pool = new Pool(config);
+const pool = new Pool({
+  ...config,
+  max: 10,
+  connectionTimeoutMillis: 10_000,
+  idleTimeoutMillis: 30_000,
+  statement_timeout: 20_000,
+  query_timeout: 20_000,
+});
 
 export default pool;

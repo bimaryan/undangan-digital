@@ -2,6 +2,7 @@
 
 import React from "react";
 import { IconPlus, IconTrash } from "@/components/icons";
+import { getCategoryEditorMeta } from "@/lib/editorCategoryMeta";
 import type { AdminUndangan } from "./types";
 import styles from "../admin.module.css";
 
@@ -11,6 +12,7 @@ type SectionAmplopProps = {
 };
 
 export function SectionAmplop({ editing, onUpdate }: SectionAmplopProps) {
+  const catMeta = getCategoryEditorMeta(editing.kategori);
   return (
     <article className={styles.card}>
       <div className={styles.cardHeader}>
@@ -155,7 +157,7 @@ export function SectionAmplop({ editing, onUpdate }: SectionAmplopProps) {
             type="text"
             value={editing.footer_text || ""}
             onChange={(e) => onUpdate({ footer_text: e.target.value })}
-            placeholder="Terima kasih atas do'a restu Bapak/Ibu/Saudara/i"
+            placeholder={catMeta.footerDefault}
             className={styles.input}
           />
           <p className={styles.fieldHint}>
