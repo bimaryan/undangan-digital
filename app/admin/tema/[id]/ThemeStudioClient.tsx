@@ -366,6 +366,26 @@ export default function ThemeStudioClient({
     setEditingTextId(null);
   };
 
+  const insertAssetElement = (media: ThemeMediaRecord) => {
+    const w = 140;
+    const h = 140;
+    addElement({
+      type: "asset",
+      name: media.filename.slice(0, 24),
+      x: Math.round((CANVAS_WIDTH - w) / 2),
+      y: 120,
+      w,
+      h,
+      rotation: 0,
+      opacity: 1,
+      entranceAnim: "fade-in",
+      animDuration: 800,
+      loopAnim: "sway",
+      loopSpeed: "slow",
+      imageUrl: media.url,
+    });
+  };
+
   const duplicateSelected = useCallback(() => {
     if (!selectedElement) return;
     const copy: CanvasElement = {
@@ -864,7 +884,7 @@ export default function ThemeStudioClient({
 
   const handleUploadCustomImage = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    asBackground = false
+    mode: "photo" | "background" | "asset" = "photo"
   ) => {
     const rawFile = e.target.files?.[0];
     e.target.value = "";
@@ -872,7 +892,11 @@ export default function ThemeStudioClient({
 
     setUploadingMedia(true);
     try {
-      const { file } = await prepareImageForUpload(rawFile);
+      const isSvg =
+        rawFile.type === "image/svg+xml" || rawFile.name.toLowerCase().endsWith(".svg");
+      const { file } = isSvg
+        ? { file: rawFile }
+        : await prepareImageForUpload(rawFile);
       if (file.size > 10 * 1024 * 1024) {
         toastError("File terlalu besar", "Ukuran gambar maksimal 10 MB.");
         return;
@@ -880,7 +904,7 @@ export default function ThemeStudioClient({
 
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("temaId", String(themeId));
+      if (mode !== "asset") formData.append("temaId", String(themeId));
 
       const res = await fetch("/api/admin/themes/media", {
         method: "POST",
@@ -895,9 +919,11 @@ export default function ThemeStudioClient({
       const uploaded = data.media as ThemeMediaRecord;
       setMediaList((prev) => [uploaded, ...prev]);
 
-      if (asBackground) {
+      if (mode === "background") {
         updateActivePage((p) => ({ ...p, backgroundImage: uploaded.url }));
         toastSuccess("Gambar latar tersimpan di database");
+      } else if (mode === "asset") {
+        toastSuccess("Aset elemen tersimpan & bisa dipakai di semua tema");
       } else {
         addElement({
           type: "photo",
@@ -1609,6 +1635,80 @@ export default function ThemeStudioClient({
                       </button>
                     ))}
                   </div>
+
+                  <h2 className={styles.drawerTitle} style={{ marginTop: 10 }}>
+                    Aset Elemen Kustom
+                  </h2>
+                  <p className={styles.drawerHint}>
+                    Unggah SVG, PNG transparan, WebP, GIF, atau JPG. Tersimpan di database dan
+                    bisa dipakai ulang di tema mana pun.
+                  </p>
+                  <label
+                    className={styles.toolBtnFull}
+                    style={{ cursor: uploadingMedia ? "wait" : "pointer" }}
+                  >
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
+                      <IconUpload size={13} />{" "}
+                      {uploadingMedia ? "Mengunggah Aset..." : "Unggah Aset Elemen"}
+                    </span>
+                    <span style={{ fontSize: 11, color: "#64748b" }}>Maksimal 10 MB per aset</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/webp,image/gif,image/jpeg,image/avif,image/bmp,image/svg+xml,.svg"
+                      disabled={uploadingMedia}
+                      onChange={(e) => void handleUploadCustomImage(e, "asset")}
+                      style={{ display: "none" }}
+                    />
+                  </label>
+
+                  <h2 className={styles.drawerTitle} style={{ marginTop: 10 }}>
+                    Pustaka Aset Elemen ({mediaList.length})
+                  </h2>
+                  {mediaList.length === 0 ? (
+                    <p className={styles.drawerHint}>
+                      Belum ada aset. Unggah aset pertamamu di atas, lalu klik &quot;＋ Aset&quot;
+                      untuk memasukkannya ke kanvas.
+                    </p>
+                  ) : (
+                    <div className={styles.toolGrid2}>
+                      {mediaList.map((m) => (
+                        <div
+                          key={m.id}
+                          style={{
+                            border: "1px solid #e2e8f0",
+                            borderRadius: 10,
+                            overflow: "hidden",
+                            background: "#ffffff",
+                            display: "flex",
+                            flexDirection: "column",
+                          }}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={m.url}
+                            alt={m.filename}
+                            style={{
+                              width: "100%",
+                              height: 76,
+                              objectFit: "contain",
+                              padding: 4,
+                              display: "block",
+                              background: "#f8fafc",
+                            }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => insertAssetElement(m)}
+                            className={styles.insBtn}
+                            style={{ margin: 5, fontSize: 10 }}
+                            title="Masukkan aset ke kanvas"
+                          >
+                            ＋ Aset
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </>
               ) : null}
 
@@ -1689,7 +1789,7 @@ export default function ThemeStudioClient({
                       type="file"
                       accept="image/*"
                       disabled={uploadingMedia}
-                      onChange={(e) => void handleUploadCustomImage(e, false)}
+                      onChange={(e) => void handleUploadCustomImage(e, "photo")}
                       style={{ display: "none" }}
                     />
                   </label>
@@ -2367,7 +2467,7 @@ export default function ThemeStudioClient({
                       type="file"
                       accept="image/*"
                       disabled={uploadingMedia}
-                      onChange={(e) => void handleUploadCustomImage(e, true)}
+                      onChange={(e) => void handleUploadCustomImage(e, "background")}
                       style={{ display: "none" }}
                     />
                   </label>
