@@ -33,6 +33,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Email dan password wajib diisi." }, { status: 400 });
   }
 
+  // Batas tambahan per akun: brute-force dari banyak IP terhadap satu email
+  // tetap mentok di sini walau limit per-IP di atas sudah lewat bergiliran.
+  if (!(await rateLimit(`login-email:${email.toLowerCase()}`, 10, 15 * 60_000))) {
+    return NextResponse.json(
+      { error: "Terlalu banyak percobaan login untuk akun ini. Coba lagi dalam 15 menit." },
+      { status: 429 }
+    );
+  }
+
   const result = await authenticateAdmin(email, password);
 
   if (!result.ok) {

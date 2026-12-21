@@ -522,6 +522,9 @@ export default function HomeClient({
             <a href="#bantuan" className={styles.navLink}>
               Bantuan
             </a>
+            <Link href="/cek-pembayaran" prefetch={false} className={styles.navLink}>
+              Cek Pembayaran
+            </Link>
           </nav>
 
           <div className={styles.headerActions}>
@@ -639,6 +642,14 @@ export default function HomeClient({
             >
               Bantuan
             </a>
+            <Link
+              href="/cek-pembayaran"
+              prefetch={false}
+              onClick={() => setMobileMenuOpen(false)}
+              className={styles.mobileDrawerLink}
+            >
+              Cek Pembayaran
+            </Link>
             {isAdmin ? (
               <Link href="/admin/dashboard" prefetch={false} className={styles.mobileDrawerLink}>
                 Dashboard

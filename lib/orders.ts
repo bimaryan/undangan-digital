@@ -1,4 +1,4 @@
-import { randomBytes } from "crypto";
+import { randomBytes, timingSafeEqual } from "crypto";
 import pool from "./db";
 import { getCategoryById, getThemeById, DEFAULT_THEME_ID } from "@/themes";
 import type { CategoryId } from "@/themes/types";
@@ -11,6 +11,7 @@ import {
   type LayoutId,
 } from "./orderPresets";
 import { isValidHostToken, normalizeHostToken } from "./session";
+import { normalizeWaNumber } from "./waBot";
 
 export type OrderStatus = "pending" | "confirmed" | "cancelled";
 
@@ -377,6 +378,38 @@ export async function getOrderByCode(kode: string): Promise<OrderRecord | null> 
     [kode]
   );
   return res.rows[0] ?? null;
+}
+
+/**
+ * Lookup publik yang aman untuk halaman "Cek Pembayaran": wajib cocok
+ * KODE + nomor WhatsApp ternormalisasi sekaligus. Kode saja sengaja tidak
+ * cukup karena formatnya pendek dan mudah ditebak/di-enumerate. Perbandingan
+ * angka memakai timingSafeEqual; hasil null tidak membedakan kode salah
+ * vs WA tidak cocok.
+ */
+export async function findOrderByCodeAndWhatsapp(
+  kode: string,
+  whatsappRaw: string
+): Promise<OrderRecord | null> {
+  const cleanKode = kode.trim();
+  if (!cleanKode) return null;
+  const given = normalizeWaNumber(whatsappRaw);
+  const order = await getOrderByCode(cleanKode);
+  if (!order) {
+    // Samakan waktu eksekusi dengan jalur tidak-cocok memakai perbandingan
+    // dummy, agar respons tidak membocorkan kode mana yang benar-benar ada.
+    if (given) {
+      const b = Buffer.from(given);
+      timingSafeEqual(b, Buffer.alloc(b.length));
+    }
+    return null;
+  }
+  const expected = normalizeWaNumber(order.whatsapp);
+  if (!expected || !given) return null;
+  const a = Buffer.from(expected);
+  const b = Buffer.from(given);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  return order;
 }
 
 export async function markOrderPaid(

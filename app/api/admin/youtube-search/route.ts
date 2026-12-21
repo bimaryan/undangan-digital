@@ -335,7 +335,7 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const query = (searchParams.get("q") || "").trim();
+    const query = (searchParams.get("q") || "").trim().slice(0, 200);
     if (!query) {
       return NextResponse.json({ error: "Kata kunci pencarian wajib diisi." }, { status: 400 });
     }
