@@ -1,202 +1,248 @@
 import React from "react";
-import { VellumCopperCurvesBandSvg } from "./AlabasterOrnamentsSvg";
 
-export default function AlabasterCopperCover() {
+/**
+ * Katalog Card Sampul — Alabaster & Copper
+ * Format: Contemporary Art Museum Exhibition Catalogue & Curatorial Monograph
+ *
+ * - Siluet fisik khas katalog pameran museum kontemporer: papan Warm Alabaster matte
+ *   dengan spine vertikal Rust Terracotta & Brushed Copper di sisi kiri, bingkai karya
+ *   portal lengkung 3 lapis (Stone Grey, Rust Terracotta, Warm Ochre + patung pedestal
+ *   & palem kering), serta plakat wall-label Matte Carbon bersegel monogram tembaga.
+ * - Pojok kanan atas dibiarkan bersih untuk lencana katalog "DEMO AKTIF".
+ */
+export default function AlabasterCopperCover({ className }: { className?: string }) {
   return (
     <div
+      className={className}
       style={{
         position: "relative",
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        background: "#B5B3AF",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "16px 10px",
+        background: "linear-gradient(155deg, #272523 0%, #1C1A18 100%)",
+        padding: "8px",
+        boxSizing: "border-box",
+        fontFamily: 'Georgia, "Times New Roman", serif',
+        userSelect: "none",
       }}
     >
-      {/* Stone Grey Gallery Tiles, Warm Alabaster Linen & Art Studio Props Backdrop */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/alabaster-copper-bg-portrait.jpg"
-        alt=""
+      {/* Subtle architectural gallery wall shadow & brushed-copper corner hairline */}
+      <div
         aria-hidden="true"
         style={{
           position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
+          inset: "4px",
+          border: "1px solid rgba(202, 134, 94, 0.24)",
+          borderRadius: "8px",
+          pointerEvents: "none",
         }}
       />
 
-      {/* Top-Left Open Matte Stone-Grey Envelope with Brushed-Copper Perspective Liner */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: 10,
-          left: 2,
-          width: 104,
-          height: 134,
-          transform: "rotate(-5.2deg)",
-          zIndex: 1,
-          filter: "drop-shadow(0 8px 14px rgba(38,34,30,0.32))",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "50%",
-            background: "linear-gradient(155deg, #B2AEA9, #94908B)",
-            clipPath: "polygon(0% 100%, 50% 0%, 100% 100%)",
-          }}
-        >
-          <div
-            style={{
-              position: "absolute",
-              top: "9%",
-              left: "5%",
-              right: "5%",
-              bottom: "-24%",
-              clipPath: "polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%)",
-              overflow: "hidden",
-              background: "#9C9893",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/alabaster-copper-envelope-liner.jpg"
-              alt=""
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: "center 34%",
-                display: "block",
-              }}
-            />
-          </div>
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: "52%",
-            background: "linear-gradient(165deg, #A9A5A0, #8A8681)",
-            borderRadius: "0 0 4px 4px",
-          }}
-        />
-      </div>
-
-      {/* Center Warm Alabaster Deckle-Edge Card + 3D Sculptural Gallery Portal Arch & Copper Seal */}
+      {/* Exhibition Monograph Book Body */}
       <div
         style={{
           position: "relative",
-          zIndex: 4,
-          width: "59%",
-          maxWidth: 144,
-          aspectRatio: "630 / 904",
+          width: "100%",
+          height: "100%",
+          borderRadius: "6px",
+          overflow: "hidden",
           display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "flex-end",
-          filter: "drop-shadow(0 12px 20px rgba(38,34,30,0.3))",
+          background: "#F7F3EC",
+          boxShadow: "0 12px 28px rgba(0, 0, 0, 0.48)",
+          border: "1px solid rgba(196, 125, 86, 0.42)",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/alabaster-copper-card-frame.png"
-          alt="Alabaster & Copper"
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "contain",
-            display: "block",
-          }}
-        />
-        <div
-          style={{
-            position: "relative",
-            zIndex: 2,
-            width: "84%",
-            paddingBottom: 24,
-            textAlign: "center",
-          }}
-        >
-          <div
-            style={{
-              fontFamily: '"Cinzel", Georgia, serif',
-              fontSize: 7.2,
-              fontWeight: 600,
-              lineHeight: 1.2,
-              letterSpacing: "0.05em",
-              color: "#A85E3B",
-            }}
-          >
-            ALABASTER &amp; COPPER
-          </div>
-          <div
-            style={{
-              marginTop: 2.5,
-              fontSize: 4.2,
-              fontWeight: 700,
-              letterSpacing: "0.12em",
-              color: "#2B2927",
-            }}
-          >
-            ART GALLERY SOIRÉE
-          </div>
-        </div>
-
-        {/* Unobstructed Frosted Vellum Contemporary Copper Curves Sash + Copper Monogram Wax Seal */}
+        {/* Left Vertical Curatorial Spine Strip (Rust Terracotta & Brushed Copper) */}
         <div
           aria-hidden="true"
           style={{
-            position: "absolute",
-            left: "-4%",
-            right: "-4%",
-            bottom: "2%",
-            height: 24,
-            zIndex: 6,
+            width: "18px",
+            flexShrink: 0,
+            background: "linear-gradient(180deg, #B45E3B 0%, #8E4427 56%, #C48A5A 100%)",
+            borderRight: "1px solid rgba(255, 245, 232, 0.35)",
             display: "flex",
+            flexDirection: "column",
             alignItems: "center",
-            justifyContent: "center",
+            justifyContent: "space-between",
+            padding: "8px 0",
           }}
         >
-          <div
+          <span
             style={{
-              position: "absolute",
-              inset: "3px 0",
-              background: "rgba(250,247,242,0.85)",
-              borderTop: "0.8px solid rgba(255,255,255,0.95)",
-              borderBottom: "0.8px solid rgba(184,110,72,0.62)",
-              overflow: "hidden",
-            }}
-          >
-            <VellumCopperCurvesBandSvg />
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/alabaster-copper-wax-seal.png"
-            alt=""
-            style={{
-              position: "relative",
-              zIndex: 2,
-              width: 32,
-              height: 32,
-              objectFit: "contain",
-              filter: "drop-shadow(0 4px 6px rgba(48,28,18,0.36))",
+              width: "5px",
+              height: "5px",
+              borderRadius: "50%",
+              background: "#F7E5D0",
+              opacity: 0.9,
             }}
           />
+          <span
+            style={{
+              writingMode: "vertical-rl",
+              transform: "rotate(180deg)",
+              fontSize: "0.42rem",
+              fontWeight: 700,
+              letterSpacing: "0.24em",
+              textTransform: "uppercase",
+              color: "#FFF4E6",
+              fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+            }}
+          >
+            EXHIBITION · NO. 08
+          </span>
+          <span
+            style={{
+              width: "1px",
+              height: "14px",
+              background: "rgba(255, 244, 230, 0.55)",
+            }}
+          />
+        </div>
+
+        {/* Main Warm Alabaster Exhibition Catalogue Face */}
+        <div
+          style={{
+            flex: 1,
+            minWidth: 0,
+            display: "flex",
+            flexDirection: "column",
+            padding: "7px 8px 8px",
+            boxSizing: "border-box",
+            background: "linear-gradient(180deg, #FAF7F2 0%, #F1EBE2 100%)",
+          }}
+        >
+          {/* Top-Left Curatorial Index Label (Top-Right kept clear for DEMO AKTIF) */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "flex-start",
+              paddingBottom: "5px",
+            }}
+          >
+            <span
+              style={{
+                fontSize: "0.45rem",
+                fontWeight: 700,
+                letterSpacing: "0.2em",
+                textTransform: "uppercase",
+                color: "#8E4B2E",
+                fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+                borderBottom: "1px solid rgba(180, 94, 59, 0.35)",
+                paddingBottom: "2px",
+              }}
+            >
+              MUSEUM SOIRÉE
+            </span>
+          </div>
+
+          {/* Framed Sculptural Gallery Portal Artwork */}
+          <div
+            style={{
+              position: "relative",
+              flex: "1 1 auto",
+              minHeight: 0,
+              padding: "4px",
+              background: "#FFFFFF",
+              border: "1px solid rgba(162, 158, 153, 0.5)",
+              boxShadow: "0 4px 14px rgba(34, 30, 26, 0.12)",
+            }}
+          >
+            <div
+              style={{
+                position: "relative",
+                width: "100%",
+                height: "100%",
+                overflow: "hidden",
+                background: "#EAE5DC",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/alabaster-copper-medallion.jpg"
+                alt="Portal Lengkung Galeri 3D Alabaster & Copper"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "50% 44%",
+                  display: "block",
+                }}
+              />
+              {/* Subtle warm track-light glaze */}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  background:
+                    "linear-gradient(180deg, rgba(255,248,236,0.06) 0%, rgba(34,30,26,0.12) 100%)",
+                  pointerEvents: "none",
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Matte Carbon & Brushed-Copper Museum Wall-Label Placard */}
+          <div
+            style={{
+              position: "relative",
+              marginTop: "7px",
+              padding: "7px 8px 6px",
+              background: "#23211F",
+              borderTop: "2px solid #C47D56",
+              color: "#FAF6F0",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "6px",
+            }}
+          >
+            <div style={{ minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: "0.7rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  color: "#F2CCB1",
+                  lineHeight: 1.15,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                Alabaster &amp; Copper
+              </div>
+              <div
+                style={{
+                  marginTop: "2px",
+                  fontSize: "0.43rem",
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  color: "rgba(246, 242, 235, 0.72)",
+                  fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+                  fontWeight: 600,
+                }}
+              >
+                GALLERY CATALOGUE
+              </div>
+            </div>
+
+            {/* Brushed-Copper Monogram Wax Seal */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/alabaster-copper-wax-seal.png"
+              alt="Segel Monogram Tembaga"
+              style={{
+                width: "26px",
+                height: "26px",
+                objectFit: "contain",
+                flexShrink: 0,
+                filter: "drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45))",
+              }}
+            />
+          </div>
         </div>
       </div>
     </div>
