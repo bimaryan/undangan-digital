@@ -1,202 +1,248 @@
 import React from "react";
-import { VellumColonialArchBandSvg } from "./ColonialOrnamentsSvg";
 
-export default function ColonialGardenReunionCover() {
+/**
+ * Katalog Card Sampul — Colonial Garden Reunion
+ * Format: Heritage Villa Botanical Almanac & Vintage Tegel-Tile Gazette
+ *
+ * - Bingkai luar bermotif ubin tegel klasik (terakota hangat, zaitun botani, krem gading,
+ *   dan kuningan antik) — siluet fisik yang sepenuhnya berbeda dari 6 tema sebelumnya.
+ * - Jendela lengkung kolonial (Keyed Veranda Arch) menampilkan foto HD beranda vila kolonial
+ *   bermandikan cahaya pagi, pilar putih, jendela krepyak zaitun, lantai tegel, & bougenville.
+ * - Plakat bawah Parchment Ivory dengan segel lilin kunci kuningan antik & tipografi serif zaitun.
+ * - Pojok kanan atas dijaga tetap bersih untuk lencana katalog "DEMO AKTIF".
+ */
+export default function ColonialGardenReunionCover({ className }: { className?: string }) {
   return (
     <div
+      className={className}
       style={{
         position: "relative",
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        background: "#BC7D61",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "16px 10px",
+        background: "linear-gradient(155deg, #A34E36 0%, #863D28 52%, #5A3828 100%)",
+        padding: "8px",
+        boxSizing: "border-box",
+        fontFamily: 'Georgia, "Times New Roman", serif',
+        userSelect: "none",
       }}
     >
-      {/* Rustic Terracotta Clay Tiles, Parchment Linen & Heritage Props Backdrop */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/colonial-garden-bg-portrait.jpg"
-        alt=""
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-        }}
-      />
-
-      {/* Top-Right Open Matte Warm Terracotta Envelope with Colonial Pillars & Tegel Liner */}
+      {/* Subtle vintage colonial tegel geometric tile pattern on outer terracotta border */}
       <div
         aria-hidden="true"
         style={{
           position: "absolute",
-          top: 10,
-          right: 2,
-          width: 106,
-          height: 134,
-          transform: "rotate(5deg)",
-          zIndex: 1,
-          filter: "drop-shadow(0 8px 14px rgba(64,34,20,0.34))",
+          inset: 0,
+          backgroundImage:
+            "repeating-linear-gradient(45deg, rgba(247, 238, 222, 0.14) 0 1px, transparent 1px 12px), repeating-linear-gradient(-45deg, rgba(232, 198, 132, 0.16) 0 1px, transparent 1px 12px)",
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* Inner Parchment Ivory Almanac Sheet */}
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          height: "100%",
+          borderRadius: "6px",
+          background: "linear-gradient(180deg, #FBF6EC 0%, #F4ECDD 100%)",
+          border: "1px solid rgba(182, 141, 74, 0.62)",
+          boxShadow:
+            "0 10px 26px rgba(42, 20, 12, 0.34), inset 0 0 0 3px rgba(63, 85, 59, 0.12)",
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+          padding: "7px 7px 8px",
+          boxSizing: "border-box",
         }}
       >
+        {/* Top-Left Heritage Tag (Top-right intentionally kept clear for DEMO AKTIF pill) */}
         <div
           style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "50%",
-            background: "linear-gradient(155deg, #C4785B, #9A5238)",
-            clipPath: "polygon(0% 100%, 50% 0%, 100% 100%)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-start",
+            padding: "1px 4px 5px",
+            position: "relative",
+            zIndex: 2,
+          }}
+        >
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "4px",
+              padding: "2px 7px",
+              borderRadius: "999px",
+              background: "rgba(63, 85, 59, 0.1)",
+              border: "1px solid rgba(63, 85, 59, 0.28)",
+              fontSize: "0.48rem",
+              letterSpacing: "0.18em",
+              textTransform: "uppercase",
+              color: "#3F553B",
+              fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+              fontWeight: 700,
+            }}
+          >
+            <span
+              style={{
+                width: "4px",
+                height: "4px",
+                borderRadius: "50%",
+                background: "#B0573C",
+                display: "inline-block",
+              }}
+            />
+            HERITAGE COURTYARD
+          </span>
+        </div>
+
+        {/* Arched Colonial Villa Veranda Editorial Photograph */}
+        <div
+          style={{
+            position: "relative",
+            flex: "1 1 auto",
+            minHeight: 0,
+            borderRadius: "999px 999px 8px 8px",
+            overflow: "hidden",
+            border: "1.5px solid rgba(182, 141, 74, 0.72)",
+            boxShadow:
+              "0 6px 16px rgba(58, 34, 22, 0.18), inset 0 0 0 2px rgba(251, 246, 236, 0.45)",
+            background: "#D8C8B4",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/colonial-garden-editorial-cover.jpg"
+            alt="Beranda Villa Kolonial, Lantai Tegel & Bunga Bougenville"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "52% 48%",
+              display: "block",
+            }}
+          />
+
+          {/* Warm sunlit bottom vignette for crisp seal contrast */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              background:
+                "linear-gradient(180deg, rgba(44, 28, 18, 0.04) 0%, rgba(44, 28, 18, 0.02) 60%, rgba(54, 30, 18, 0.34) 100%)",
+              pointerEvents: "none",
+            }}
+          />
+
+          {/* Delicate antique-brass inner arch filigree line */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: "4px",
+              borderRadius: "999px 999px 5px 5px",
+              border: "1px solid rgba(244, 224, 182, 0.56)",
+              pointerEvents: "none",
+            }}
+          />
+        </div>
+
+        {/* Antique Brass Key Wax Seal Straddling the Arch Base */}
+        <div
+          style={{
+            position: "relative",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            marginTop: "-17px",
+            marginBottom: "2px",
+            zIndex: 4,
           }}
         >
           <div
             style={{
-              position: "absolute",
-              top: "9%",
-              left: "5%",
-              right: "5%",
-              bottom: "-24%",
-              clipPath: "polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%)",
-              overflow: "hidden",
-              background: "#F4EFE4",
+              width: "34px",
+              height: "34px",
+              borderRadius: "50%",
+              background: "radial-gradient(circle, #FBF6EC 58%, rgba(251, 246, 236, 0) 76%)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              filter: "drop-shadow(0 3px 6px rgba(58, 30, 16, 0.34))",
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/colonial-garden-envelope-liner.jpg"
-              alt=""
+              src="/images/colonial-garden-wax-seal.png"
+              alt="Segel Lilin Kunci Antik Kuningan"
               style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: "center 38%",
+                width: "32px",
+                height: "32px",
+                objectFit: "contain",
                 display: "block",
               }}
             />
           </div>
         </div>
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: "52%",
-            background: "linear-gradient(165deg, #B86B4E, #8E4A32)",
-            borderRadius: "0 0 4px 4px",
-          }}
-        />
-      </div>
 
-      {/* Center Parchment Ivory Deckle-Edge Card + 3D Paper-Cut Colonial Courtyard Arch & Key Seal */}
-      <div
-        style={{
-          position: "relative",
-          zIndex: 4,
-          width: "59%",
-          maxWidth: 144,
-          aspectRatio: "630 / 904",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "flex-end",
-          filter: "drop-shadow(0 12px 20px rgba(62,34,20,0.32))",
-        }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/colonial-garden-card-frame.png"
-          alt="Colonial Garden Reunion"
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "contain",
-            display: "block",
-          }}
-        />
+        {/* Parchment Ivory Almanac Gazette Footer */}
         <div
           style={{
+            textAlign: "center",
+            padding: "1px 4px 2px",
             position: "relative",
             zIndex: 2,
-            width: "84%",
-            paddingBottom: 24,
-            textAlign: "center",
           }}
         >
           <div
             style={{
-              fontFamily: '"Cinzel", Georgia, serif',
-              fontSize: 7.2,
-              fontWeight: 600,
-              lineHeight: 1.2,
-              letterSpacing: "0.05em",
-              color: "#354631",
-            }}
-          >
-            COLONIAL GARDEN
-          </div>
-          <div
-            style={{
-              marginTop: 2.5,
-              fontSize: 4.2,
+              fontSize: "0.78rem",
               fontWeight: 700,
-              letterSpacing: "0.12em",
-              color: "#556A4E",
+              letterSpacing: "0.06em",
+              color: "#334730",
+              lineHeight: 1.15,
+              textTransform: "uppercase",
             }}
           >
-            HERITAGE COURTYARD LUNCHEON
+            Colonial Garden
           </div>
-        </div>
-
-        {/* Unobstructed Frosted Vellum Colonial Arch Sash + Antique Brass Classic Key Wax Seal */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            left: "-4%",
-            right: "-4%",
-            bottom: "2%",
-            height: 24,
-            zIndex: 6,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
           <div
             style={{
-              position: "absolute",
-              inset: "3px 0",
-              background: "rgba(249,245,237,0.84)",
-              borderTop: "0.8px solid rgba(255,255,255,0.95)",
-              borderBottom: "0.8px solid rgba(176,139,79,0.62)",
-              overflow: "hidden",
+              marginTop: "2px",
+              fontSize: "0.49rem",
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              color: "#A44E36",
+              fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+              fontWeight: 700,
             }}
           >
-            <VellumColonialArchBandSvg />
+            VILLA REUNION · TEGEL ALMANAC
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/colonial-garden-wax-seal.png"
-            alt=""
+          <div
             style={{
-              position: "relative",
-              zIndex: 2,
-              width: 32,
-              height: 32,
-              objectFit: "contain",
-              filter: "drop-shadow(0 4px 6px rgba(62,34,20,0.38))",
+              marginTop: "5px",
+              paddingTop: "4px",
+              borderTop: "1px solid rgba(182, 141, 74, 0.34)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "6px",
+              fontSize: "0.44rem",
+              letterSpacing: "0.14em",
+              textTransform: "uppercase",
+              color: "#6C5B4B",
+              fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+              fontWeight: 600,
             }}
-          />
+          >
+            <span>TERRACOTTA CLAY</span>
+            <span style={{ color: "#B68D4A" }}>✦</span>
+            <span>BOTANICAL OLIVE</span>
+          </div>
         </div>
       </div>
     </div>

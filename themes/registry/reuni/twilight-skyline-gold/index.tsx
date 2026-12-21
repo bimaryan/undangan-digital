@@ -7,7 +7,17 @@ import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingTwilightSkyline } from "@/themes/shared/FallingTwilightSkyline";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
-import { SkylineDividerSvg, VellumSkylineBandSvg } from "./TwilightOrnamentsSvg";
+import { extractCoordsFromMapsUrl, extractLocationRegion } from "../locationMeta";
+import {
+  SkylineDividerSvg,
+  TwilightDateIconSvg,
+  TwilightHourIconSvg,
+  TwilightRooftopIconSvg,
+  TwilightSkylineCrestSvg,
+  TwilightStarBulletSvg,
+  TwilightTimeIconSvg,
+  VellumSkylineBandSvg,
+} from "./TwilightOrnamentsSvg";
 import { TwilightSkylineGallery } from "./TwilightSkylineGallery";
 import { TwilightSkylineOverlay } from "./TwilightSkylineOverlay";
 import "./twilight-skyline-gold.css";
@@ -18,6 +28,14 @@ const DEFAULT_ACCOUNTS: AccountItem[] = [
 ];
 
 const DEFAULT_DRESSCODE_SWATCHES = ["#1B2B41", "#D1A254", "#FAF6EE", "#41474F", "#3A4935"];
+
+const TWILIGHT_SWATCH_LABELS: Record<string, string> = {
+  "#1B2B41": "Twilight Indigo",
+  "#D1A254": "Amber Gold",
+  "#FAF6EE": "Ivory Cream",
+  "#41474F": "Gunmetal Slate",
+  "#3A4935": "Olive Dusk",
+};
 
 const DEFAULT_RUNDOWN = [
   {
@@ -98,6 +116,24 @@ function buildCalendarMonth(dateObj: Date) {
   };
 }
 
+function getSkylinePhaseMeta(index: number, total: number): {
+  code: string;
+  phase: string;
+  variant: "cocktail" | "toast" | "citylight";
+} {
+  if (index === 0) {
+    return { code: "DUSK", phase: "SUNSET CHECK-IN", variant: "cocktail" };
+  }
+  if (index === total - 1) {
+    return { code: "CITYLIGHT", phase: "NIGHT LOUNGE", variant: "citylight" };
+  }
+  return {
+    code: `HOUR 0${index + 1}`,
+    phase: "TWILIGHT DINNER",
+    variant: index % 2 === 1 ? "toast" : "cocktail",
+  };
+}
+
 export default function TwilightSkylineGoldTheme({
   data,
   guest,
@@ -147,9 +183,6 @@ export default function TwilightSkylineGoldTheme({
       : activeSection;
 
   // Feature flags strictly aligned with Reuni & Kantor category personalization:
-  // Required (Always ON): sampul, detail_acara, lokasi_maps, rsvp, rundown, hiburan
-  // Recommended (Default ON, toggleable): profil_utama, countdown, dresscode, galeri, susunan_kepanitiaan
-  // Optional (Default OFF): musik, amplop, turut_mengundang
   const rawFitur = Array.isArray(dj.fitur) ? dj.fitur : [];
   const hasFitur = rawFitur.length > 0;
   const fiturSet = new Set<string>(rawFitur);
@@ -181,6 +214,7 @@ export default function TwilightSkylineGoldTheme({
   const eventDateObj = parseEventDateObj(data?.tanggal);
   const eventTargetMs = eventDateObj.getTime();
   const calendarData = buildCalendarMonth(eventDateObj);
+  const eventYear = eventDateObj.getFullYear();
 
   const hariAcara = (dj.hari_acara || "Sabtu").trim();
   const tanggalAcara = (dj.tanggal_acara || "19 September 2026").trim();
@@ -191,6 +225,8 @@ export default function TwilightSkylineGoldTheme({
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}`;
+  const regionLabel = extractLocationRegion(venueShort, addressText, "SKYLINE");
+  const mapsCoords = extractCoordsFromMapsUrl(data?.maps_url);
 
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
@@ -391,7 +427,7 @@ export default function TwilightSkylineGoldTheme({
       {/* Gently Drifting Rooftop Fairy-Light Bokeh & Twinkling Twilight Stars */}
       <FallingTwilightSkyline density={effectiveIsOpen ? "calm" : "normal"} />
 
-      {/* 60–120fps Illuminated City Skyline Horizon & Fairy-Light Opening Engine */}
+      {/* 60–120fps Illuminated Photorealistic City Skyline Terrace Doors Opening Engine */}
       <TwilightSkylineOverlay
         active={skylineActive}
         origin={skylineOrigin}
@@ -417,72 +453,61 @@ export default function TwilightSkylineGoldTheme({
       ) : null}
 
       {/* ================================================================
-          SECTION 1: TWILIGHT SKYLINE & GOLD COSMOPOLITAN FLAT-LAY DIORAMA
+          SECTION 1: METROPOLITAN SKY-LOUNGE MAGAZINE & ROOFTOP TERRACE COVER
+          Full interactive edition aligned with the Twilight Skyline & Gold catalog cover
          ================================================================ */}
       {!effectiveIsOpen ? (
         <main className="tsg-cover-stage">
-          <div className={`tsg-diorama${isOpening ? " is-opening" : ""}`}>
-            {/* Top-Left Open Matte Twilight Midnight Blue Envelope + Starry Gold Skyline Liner */}
-            <aside className="tsg-envelope-wrap" aria-hidden="true">
-              <div className="tsg-envelope-shell">
-                <div className="tsg-envelope-flap">
-                  <div className="tsg-envelope-liner">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/twilight-skyline-envelope-liner.jpg"
-                      alt=""
-                      className="tsg-envelope-liner-img"
-                    />
-                  </div>
-                </div>
-                <div className="tsg-envelope-pocket" />
-                <div className="tsg-env-corner-badge">✦</div>
+          <div className={`tsg-magazine-frame${isOpening ? " is-opening" : ""}`}>
+            {/* Full-Bleed Blue-Hour Rooftop Penthouse Terrace Photo */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/twilight-skyline-rooftop-cover.jpg"
+              alt="Twilight Skyline Rooftop Lounge"
+              className="tsg-magazine-photo"
+            />
+            <div className="tsg-sun-sheen" aria-hidden="true" />
+            <div className="tsg-magazine-top-scrim" aria-hidden="true" />
+            <div className="tsg-magazine-bottom-scrim" aria-hidden="true" />
+            <div className="tsg-magazine-hairline" aria-hidden="true" />
+
+            {/* Upper Blue-Hour Sky Editorial Masthead */}
+            <header className="tsg-sky-masthead">
+              <div className="tsg-sky-meta-row">
+                <span className="tsg-sky-pill">{mapsCoords || regionLabel}</span>
+                <span className="tsg-sky-year">{eventYear}</span>
               </div>
-            </aside>
 
-            {/* Center Deckle-Edge City Skyline Emboss Card + Olive Fairy Lights & Skyscraper Wax Seal */}
-            <section className="tsg-main-card" aria-label="Kartu Utama Undangan Twilight Skyline & Gold">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/twilight-skyline-card-frame.png"
-                alt=""
-                className="tsg-main-card-bg"
-                aria-hidden="true"
-              />
+              <div className="tsg-sky-title-wrap">
+                <span className="tsg-sky-kicker">
+                  <span className="tsg-sky-rule" aria-hidden="true" />
+                  {judulSampul}
+                </span>
+                <h1 className="tsg-sky-title">{mainTitle}</h1>
+                <div className="tsg-sky-cohort">{cohortSubtitle}</div>
+              </div>
+            </header>
 
-              {/* Diagonal Golden Sunset Rooftop Sheen */}
-              <div className="tsg-sun-sheen" aria-hidden="true" />
-
-              {/* Gently Breathing Olive Branches & Warm Rooftop Fairy Lights */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/twilight-skyline-botanical-tr.png"
-                alt=""
-                className="tsg-cover-breeze-tr"
-                aria-hidden="true"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/twilight-skyline-botanical-bl.png"
-                alt=""
-                className="tsg-cover-breeze-bl"
-                aria-hidden="true"
-              />
-
-              <div className="tsg-main-card-copy">
-                <span className="tsg-cover-eyebrow">{judulSampul}</span>
-                <h1 className="tsg-cover-title">{mainTitle}</h1>
-                <div className="tsg-cover-cohort">{cohortSubtitle}</div>
-                <div className="tsg-cover-datetime">
-                  {dateDisplay} | {timeDisplay}
+            {/* Lower Frosted Midnight-Indigo Glass Penthouse Terrace Card */}
+            <aside className="tsg-glass-card" aria-label="Detail Acara & Tamu Rooftop">
+              <div className="tsg-glass-top">
+                <div className="tsg-glass-guest">
+                  <span className="tsg-guest-kicker">Kepada Yth. Bapak / Ibu / Rekan</span>
+                  <strong className="tsg-guest-name">{guestName}</strong>
                 </div>
-                <div className="tsg-cover-venue">{venueShort}</div>
+                <div className="tsg-glass-meta">
+                  <span>{venueShort}</span>
+                  <span className="tsg-glass-dot" aria-hidden="true">✦</span>
+                  <span>
+                    {dateDisplay} · {timeDisplay}
+                  </span>
+                </div>
                 {showDresscode ? (
-                  <div className="tsg-cover-dress">Dress Code: {dresscodeNote}</div>
+                  <div className="tsg-glass-dress">Attire: {dresscodeNote}</div>
                 ) : null}
               </div>
 
-              {/* Split Frosted Vellum Skyline Sash + Warm Brass Skyscraper Wax Seal */}
+              {/* Split Frosted Vellum City-Skyline Band + Interactive Warm Brass Wax Seal */}
               <div className="tsg-card-sash-wrap">
                 <div className="tsg-vellum-half is-left" aria-hidden="true">
                   <VellumSkylineBandSvg className="tsg-card-vellum-svg" />
@@ -505,32 +530,27 @@ export default function TwilightSkylineGoldTheme({
                   />
                 </button>
               </div>
-            </section>
 
-            {/* Guest Greeting & Open Invitation CTA */}
-            <div className="tsg-cover-cta-bar">
-              <div className="tsg-guest-pill">
-                <span className="tsg-guest-kicker">Kepada Yth. Bapak / Ibu / Rekan</span>
-                <span className="tsg-guest-name">{guestName}</span>
+              <div className="tsg-glass-bottom">
+                <button
+                  type="button"
+                  className="tsg-open-btn"
+                  onClick={handleOpenRooftop}
+                  disabled={isOpening}
+                >
+                  <span>{isOpening ? "Membuka Skyline Rooftop..." : "Buka Skyline Rooftop"}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+                <p className="tsg-open-hint">
+                  Ketuk segel pencakar langit emas atau tombol di atas untuk membuka night guide
+                </p>
               </div>
-              <button
-                type="button"
-                className="tsg-open-btn"
-                onClick={handleOpenRooftop}
-                disabled={isOpening}
-              >
-                <span>{isOpening ? "Membuka Skyline Rooftop..." : "Buka Undangan"}</span>
-                <span aria-hidden="true">→</span>
-              </button>
-              <span className="tsg-open-hint">
-                Ketuk segel pencakar langit emas atau tombol di atas untuk membuka undangan
-              </span>
-            </div>
+            </aside>
           </div>
         </main>
       ) : (
         /* ================================================================
-           OPENED INVITATION: SECTION 2 (ROOFTOP ITINERARY) & SECTION 3 (RSVP)
+           OPENED INVITATION: METROPOLITAN PENTHOUSE NIGHT GUIDE (SECTION 2 & 3)
            ================================================================ */
         <main className="tsg-content-shell">
           {effectiveSection === "event" ? (
@@ -544,237 +564,282 @@ export default function TwilightSkylineGoldTheme({
                     : ""
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/twilight-skyline-botanical-tr.png"
-                alt=""
-                className="tsg-sheet-botanical-tr"
-                aria-hidden="true"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/twilight-skyline-botanical-bl.png"
-                alt=""
-                className="tsg-sheet-botanical-bl"
-                aria-hidden="true"
-              />
+              {/* Panoramic Twilight Indigo & Golden Citylight Masthead */}
+              <header className="tsg-masthead">
+                <div className="tsg-masthead-bg" aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/twilight-skyline-rooftop-cover.jpg"
+                    alt=""
+                    className="tsg-masthead-img"
+                  />
+                  <div className="tsg-masthead-scrim" />
+                </div>
 
-              {/* Hero Welcome Header */}
-              <header className="tsg-hero-banner">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/twilight-skyline-wax-seal.png"
-                  alt=""
-                  className="tsg-hero-seal"
-                  aria-hidden="true"
-                />
-                <span className="tsg-kicker">{judulSampul}</span>
-                <h1 className="tsg-hero-title">{mainTitle}</h1>
-                <div className="tsg-hero-sub">{cohortSubtitle}</div>
-                <SkylineDividerSvg className="tsg-deco-divider" />
+                <div className="tsg-masthead-inner">
+                  <div className="tsg-masthead-meta">
+                    <span>SKY-LOUNGE GUIDE · {eventYear}</span>
+                    <span>{mapsCoords || regionLabel}</span>
+                  </div>
 
-                {showProfilUtama ? <p className="tsg-hero-story">{greetingText}</p> : null}
+                  <TwilightSkylineCrestSvg className="tsg-masthead-crest" />
 
-                {showCountdown ? (
-                  <div className="tsg-countdown-grid" aria-label="Hitung mundur acara">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/twilight-skyline-wax-seal.png"
+                    alt=""
+                    className="tsg-hero-seal"
+                    aria-hidden="true"
+                  />
+
+                  <span className="tsg-masthead-kicker">{judulSampul}</span>
+                  <h1 className="tsg-hero-title">{mainTitle}</h1>
+                  <div className="tsg-hero-sub">{cohortSubtitle}</div>
+
+                  {showProfilUtama ? <p className="tsg-hero-story">{greetingText}</p> : null}
+                </div>
+              </header>
+
+              {/* Metropolitan Skyline Countdown Bar */}
+              {showCountdown ? (
+                <section className="tsg-skyline-clock" aria-label="Hitung mundur acara">
+                  <div className="tsg-clock-head">
+                    <span className="tsg-clock-label">TWILIGHT HOUR IN</span>
+                    <span className="tsg-clock-date">{dateDisplay}</span>
+                  </div>
+                  <div className="tsg-countdown-grid">
                     <div className="tsg-countdown-box">
-                      <span className="tsg-countdown-num">{countdown.days}</span>
+                      <span className="tsg-countdown-num">
+                        {String(countdown.days).padStart(2, "0")}
+                      </span>
                       <span className="tsg-countdown-lbl">Hari</span>
                     </div>
                     <div className="tsg-countdown-box">
-                      <span className="tsg-countdown-num">{countdown.hours}</span>
+                      <span className="tsg-countdown-num">
+                        {String(countdown.hours).padStart(2, "0")}
+                      </span>
                       <span className="tsg-countdown-lbl">Jam</span>
                     </div>
                     <div className="tsg-countdown-box">
-                      <span className="tsg-countdown-num">{countdown.mins}</span>
+                      <span className="tsg-countdown-num">
+                        {String(countdown.mins).padStart(2, "0")}
+                      </span>
                       <span className="tsg-countdown-lbl">Menit</span>
                     </div>
                     <div className="tsg-countdown-box">
-                      <span className="tsg-countdown-num">{countdown.secs}</span>
+                      <span className="tsg-countdown-num">
+                        {String(countdown.secs).padStart(2, "0")}
+                      </span>
                       <span className="tsg-countdown-lbl">Detik</span>
                     </div>
                   </div>
+                </section>
+              ) : null}
+
+              <div className="tsg-sheet-body">
+                {/* Detail Acara & Lokasi — Bespoke Skyline Icons & Twilight Indigo Calendar */}
+                <section className="tsg-block">
+                  <div className="tsg-section-head">
+                    <span className="tsg-kicker">Rooftop Terrace &amp; Schedule</span>
+                    <h2 className="tsg-section-title">Waktu &amp; Lokasi</h2>
+                    <SkylineDividerSvg className="tsg-deco-divider" />
+                  </div>
+
+                  <div className="tsg-event-grid">
+                    <div className="tsg-info-list">
+                      <div className="tsg-info-row">
+                        <span className="tsg-sky-badge" aria-hidden="true">
+                          <TwilightDateIconSvg className="tsg-sky-icon" />
+                        </span>
+                        <div>
+                          <span className="tsg-info-label">Hari &amp; Tanggal</span>
+                          <span className="tsg-info-val">{dateDisplay}</span>
+                        </div>
+                      </div>
+                      <div className="tsg-info-row">
+                        <span className="tsg-sky-badge" aria-hidden="true">
+                          <TwilightTimeIconSvg className="tsg-sky-icon" />
+                        </span>
+                        <div>
+                          <span className="tsg-info-label">Waktu Pelaksanaan</span>
+                          <span className="tsg-info-val">{timeDisplay}</span>
+                        </div>
+                      </div>
+                      <div className="tsg-info-row">
+                        <span className="tsg-sky-badge" aria-hidden="true">
+                          <TwilightRooftopIconSvg className="tsg-sky-icon" />
+                        </span>
+                        <div>
+                          <span className="tsg-info-label">Lokasi Rooftop</span>
+                          <span className="tsg-info-val">{venueShort}</span>
+                          {addressText !== venueShort ? (
+                            <span className="tsg-info-sub">{addressText}</span>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Midnight Twilight Indigo & Amber-Gold Rooftop Calendar */}
+                    <div className="tsg-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
+                      <div className="tsg-cal-header">
+                        <span className="tsg-cal-month">{calendarData.monthYear}</span>
+                        <span className="tsg-cal-daytag">{hariAcara.toUpperCase()}</span>
+                      </div>
+                      <div className="tsg-cal-grid">
+                        {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
+                          <span key={i} className="tsg-cal-dow">
+                            {dow}
+                          </span>
+                        ))}
+                        {calendarData.cells.map((day, idx) => (
+                          <span
+                            key={idx}
+                            className={`tsg-cal-day${
+                              day === calendarData.highlightDay ? " is-today" : ""
+                            }`}
+                          >
+                            {day ?? ""}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="tsg-action-row">
+                    <a href={mapsUrl} target="_blank" rel="noreferrer" className="tsg-btn-primary">
+                      <span>Navigasi ke Rooftop</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    <a
+                      href={handleBuildGoogleCalendarUrl()}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="tsg-btn-secondary"
+                    >
+                      <span>Simpan Kalender</span>
+                    </a>
+                  </div>
+                </section>
+
+                {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
+
+                {/* RUNDOWN ACARA — Dusk-to-Citylight Skyline Schedule (Mandatory) */}
+                <section className="tsg-block">
+                  <div className="tsg-section-head">
+                    <span className="tsg-kicker">Dusk to Citylight</span>
+                    <h2 className="tsg-section-title">Rundown Acara</h2>
+                    <SkylineDividerSvg className="tsg-deco-divider" />
+                  </div>
+
+                  <div className="tsg-hours-list">
+                    {rundownItems.map((item, idx) => {
+                      const ph = getSkylinePhaseMeta(idx, rundownItems.length);
+                      return (
+                        <div key={idx} className="tsg-hour-row">
+                          <div className="tsg-hour-emblem" aria-hidden="true">
+                            <TwilightHourIconSvg variant={ph.variant} className="tsg-hour-svg" />
+                          </div>
+                          <div className="tsg-hour-card">
+                            <div className="tsg-hour-meta">
+                              <span className="tsg-hour-badge">
+                                {ph.code} · {ph.phase}
+                              </span>
+                              {item.time ? (
+                                <span className="tsg-hour-time">{item.time} WIB</span>
+                              ) : null}
+                            </div>
+                            <div className="tsg-hour-title">{item.title}</div>
+                            {item.desc ? <p className="tsg-hour-desc">{item.desc}</p> : null}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* DRESSCODE — Urban Chic & Cocktail Palette Cards */}
+                {showDresscode ? (
+                  <section className="tsg-block">
+                    <div className="tsg-section-head">
+                      <span className="tsg-kicker">Urban Chic &amp; Cocktail</span>
+                      <h2 className="tsg-section-title">Dresscode</h2>
+                      <SkylineDividerSvg className="tsg-deco-divider" />
+                    </div>
+                    <div className="tsg-urban-swatches" aria-label="Palet warna busana">
+                      {dresscodeSwatches.map((hex, idx) => {
+                        const upper = hex.toUpperCase();
+                        const label = TWILIGHT_SWATCH_LABELS[upper] || `Tone 0${idx + 1}`;
+                        return (
+                          <div key={`${hex}-${idx}`} className="tsg-urban-chip" title={hex}>
+                            <span
+                              className="tsg-urban-dot"
+                              style={{ backgroundColor: hex }}
+                            />
+                            <span className="tsg-urban-name">{label}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <p className="tsg-dress-note">{dresscodeNote}</p>
+                  </section>
                 ) : null}
-              </header>
 
-              {/* Detail Acara & Lokasi (Required) */}
-              <section className="tsg-block">
-                <div className="tsg-section-head">
-                  <span className="tsg-kicker">Rooftop Lounge Details</span>
-                  <h2 className="tsg-section-title">Waktu &amp; Lokasi</h2>
-                  <SkylineDividerSvg className="tsg-deco-divider" />
-                </div>
+                {/* GALERI 16:10 (After Rundown & Dresscode per Reuni preset) */}
+                {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
 
-                <div className="tsg-event-grid">
-                  <div className="tsg-info-list">
-                    <div className="tsg-info-row">
-                      <span className="tsg-info-dot" aria-hidden="true">
-                        📅
-                      </span>
-                      <div>
-                        <span className="tsg-info-label">Hari &amp; Tanggal</span>
-                        <span className="tsg-info-val">{dateDisplay}</span>
-                      </div>
-                    </div>
-                    <div className="tsg-info-row">
-                      <span className="tsg-info-dot" aria-hidden="true">
-                        🌆
-                      </span>
-                      <div>
-                        <span className="tsg-info-label">Waktu Pelaksanaan</span>
-                        <span className="tsg-info-val">{timeDisplay}</span>
-                      </div>
-                    </div>
-                    <div className="tsg-info-row">
-                      <span className="tsg-info-dot" aria-hidden="true">
-                        🏙️
-                      </span>
-                      <div>
-                        <span className="tsg-info-label">Lokasi Rooftop</span>
-                        <span className="tsg-info-val">{venueShort}</span>
-                        {addressText !== venueShort ? (
-                          <span className="tsg-info-sub">{addressText}</span>
-                        ) : null}
-                      </div>
-                    </div>
+                {/* INFO HIBURAN — Midnight Sky-Lounge Entertainment Panel (Mandatory) */}
+                <section className="tsg-lounge-panel">
+                  <div className="tsg-section-head is-dark">
+                    <span className="tsg-kicker is-dark">Citylight Terrace Lounge</span>
+                    <h2 className="tsg-section-title is-dark">Info Hiburan</h2>
+                    <SkylineDividerSvg className="tsg-deco-divider" />
                   </div>
+                  <div className="tsg-lounge-grid">
+                    {hiburanList.map((item, idx) => (
+                      <div key={idx} className="tsg-lounge-plaque">
+                        <TwilightStarBulletSvg className="tsg-lounge-bullet" />
+                        <span className="tsg-lounge-text">{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
 
-                  {/* Mini Calendar */}
-                  <div className="tsg-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
-                    <div className="tsg-cal-month">{calendarData.monthYear}</div>
-                    <div className="tsg-cal-grid">
-                      {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
-                        <span key={i} className="tsg-cal-dow">
-                          {dow}
-                        </span>
-                      ))}
-                      {calendarData.cells.map((day, idx) => (
-                        <span
-                          key={idx}
-                          className={`tsg-cal-day${
-                            day === calendarData.highlightDay ? " is-today" : ""
-                          }`}
-                        >
-                          {day ?? ""}
-                        </span>
+                {/* SUSUNAN KEPANITIAAN — Rooftop Hosts & Committee */}
+                {showCommittee && committeeList.length > 0 ? (
+                  <section className="tsg-block">
+                    <div className="tsg-section-head">
+                      <span className="tsg-kicker">Rooftop Organizing Hosts</span>
+                      <h2 className="tsg-section-title">Susunan Kepanitiaan</h2>
+                      <SkylineDividerSvg className="tsg-deco-divider" />
+                    </div>
+                    <div className="tsg-committee-grid">
+                      {committeeList.map((member, idx) => (
+                        <div key={idx} className="tsg-committee-card">
+                          <span className="tsg-committee-role">
+                            {member.keterangan || "Panitia Acara"}
+                          </span>
+                          <span className="tsg-committee-name">{member.nama}</span>
+                        </div>
                       ))}
                     </div>
-                  </div>
-                </div>
+                  </section>
+                ) : null}
 
-                <div className="tsg-action-row">
-                  <a href={mapsUrl} target="_blank" rel="noreferrer" className="tsg-btn-primary">
-                    <span>Petunjuk Arah Maps</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                  <a
-                    href={handleBuildGoogleCalendarUrl()}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="tsg-btn-secondary"
+                <div className="tsg-nav-row">
+                  <button
+                    type="button"
+                    className="tsg-nav-btn"
+                    onClick={() => handleSwitchSection("rsvp")}
                   >
-                    <span>Simpan Kalender</span>
-                  </a>
+                    <span>Lanjut ke Rooftop Guest List &amp; RSVP</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
                 </div>
-              </section>
-
-              {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
-
-              {/* RUNDOWN ACARA — MANDATORY FOR REUNI & KANTOR */}
-              <section className="tsg-block">
-                <div className="tsg-section-head">
-                  <span className="tsg-kicker">Rooftop Itinerary</span>
-                  <h2 className="tsg-section-title">Rundown Acara</h2>
-                  <SkylineDividerSvg className="tsg-deco-divider" />
-                </div>
-
-                <div className="tsg-rundown-list">
-                  {rundownItems.map((item, idx) => (
-                    <div key={idx} className="tsg-rundown-item">
-                      {item.time ? <span className="tsg-rundown-time">{item.time} WIB</span> : null}
-                      <div className="tsg-rundown-title">{item.title}</div>
-                      {item.desc ? <p className="tsg-rundown-desc">{item.desc}</p> : null}
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              {/* DRESSCODE (Recommended) */}
-              {showDresscode ? (
-                <section className="tsg-block">
-                  <div className="tsg-section-head">
-                    <span className="tsg-kicker">Urban Chic &amp; Cocktail</span>
-                    <h2 className="tsg-section-title">Dresscode</h2>
-                    <SkylineDividerSvg className="tsg-deco-divider" />
-                  </div>
-                  <div className="tsg-swatches" aria-label="Palet warna busana">
-                    {dresscodeSwatches.map((hex, idx) => (
-                      <span
-                        key={`${hex}-${idx}`}
-                        className="tsg-swatch"
-                        style={{ backgroundColor: hex }}
-                        title={hex}
-                      />
-                    ))}
-                  </div>
-                  <p className="tsg-dress-note">{dresscodeNote}</p>
-                </section>
-              ) : null}
-
-              {/* GALERI 16:10 (After Rundown & Dresscode per Reuni preset) */}
-              {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
-
-              {/* INFO HIBURAN — MANDATORY FOR REUNI & KANTOR */}
-              <section className="tsg-block">
-                <div className="tsg-section-head">
-                  <span className="tsg-kicker">Citylight Lounge</span>
-                  <h2 className="tsg-section-title">Info Hiburan</h2>
-                  <SkylineDividerSvg className="tsg-deco-divider" />
-                </div>
-                <div className="tsg-hiburan-chips">
-                  {hiburanList.map((item, idx) => (
-                    <span key={idx} className="tsg-hiburan-chip">
-                      ✦ {item}
-                    </span>
-                  ))}
-                </div>
-              </section>
-
-              {/* SUSUNAN KEPANITIAAN (Recommended Optional for Reuni & Kantor) */}
-              {showCommittee && committeeList.length > 0 ? (
-                <section className="tsg-block">
-                  <div className="tsg-section-head">
-                    <span className="tsg-kicker">Organizing Committee</span>
-                    <h2 className="tsg-section-title">Susunan Kepanitiaan</h2>
-                    <SkylineDividerSvg className="tsg-deco-divider" />
-                  </div>
-                  <div className="tsg-committee-grid">
-                    {committeeList.map((member, idx) => (
-                      <div key={idx} className="tsg-committee-card">
-                        <span className="tsg-committee-role">
-                          {member.keterangan || "Panitia Acara"}
-                        </span>
-                        <span className="tsg-committee-name">{member.nama}</span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              <div className="tsg-nav-row">
-                <button
-                  type="button"
-                  className="tsg-nav-btn"
-                  onClick={() => handleSwitchSection("rsvp")}
-                >
-                  <span>Konfirmasi Kehadiran &amp; Ucapan</span>
-                  <span aria-hidden="true">→</span>
-                </button>
               </div>
             </article>
           ) : (
             /* ============================================================
-               SECTION 3: TURUT MENGUNDANG -> AMPLOP (OPT) -> RSVP
+               SECTION 3: METROPOLITAN ROOFTOP GUEST LIST & RSVP
                ============================================================ */
             <article
               key="section-rsvp"
@@ -786,201 +851,194 @@ export default function TwilightSkylineGoldTheme({
                     : ""
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/twilight-skyline-botanical-tr.png"
-                alt=""
-                className="tsg-sheet-botanical-tr"
-                aria-hidden="true"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/twilight-skyline-botanical-bl.png"
-                alt=""
-                className="tsg-sheet-botanical-bl"
-                aria-hidden="true"
-              />
-
-              {/* Turut Mengundang (Top of Section 3 when enabled) */}
-              {showTurut && turutList.length > 0 ? (
-                <section className="tsg-block" style={{ marginTop: 0 }}>
-                  <div className="tsg-section-head">
-                    <span className="tsg-kicker">Mitra &amp; Koordinator</span>
-                    <h2 className="tsg-section-title">Turut Mengundang</h2>
-                    <SkylineDividerSvg className="tsg-deco-divider" />
-                  </div>
-                  <div className="tsg-turut-list">
-                    {turutList.map((person, idx) => (
-                      <div key={idx}>{person}</div>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              {/* Amplop Digital / Kontribusi (Optional, default OFF) */}
-              {showAmplop ? (
-                <section
-                  className="tsg-block"
-                  style={{ marginTop: showTurut && turutList.length > 0 ? 20 : 0 }}
-                >
-                  <div className="tsg-section-head">
-                    <span className="tsg-kicker">Kontribusi &amp; Apresiasi</span>
-                    <h2 className="tsg-section-title">Amplop Digital</h2>
-                    <SkylineDividerSvg className="tsg-deco-divider" />
-                  </div>
-                  <div className="tsg-account-grid">
-                    {accounts.map((acc, idx) => {
-                      const accKey = acc.id || `${acc.label}-${idx}`;
-                      const isCopied = copiedId === accKey;
-                      return (
-                        <div key={accKey} className="tsg-account-card">
-                          <div>
-                            <div className="tsg-account-bank">{acc.label}</div>
-                            <div className="tsg-account-no">{acc.no}</div>
-                            <div className="tsg-account-name">a.n. {acc.name}</div>
-                          </div>
-                          <button
-                            type="button"
-                            className={`tsg-copy-btn${isCopied ? " is-copied" : ""}`}
-                            onClick={() => handleCopy(accKey, acc.no)}
-                          >
-                            {isCopied ? "Tersalin ✓" : "Salin"}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              ) : null}
-
-              {/* RSVP & Ucapan (Clean proportions matching Mauve Couture, NO public guest history) */}
-              <section
-                className="tsg-rsvp-section"
-                style={{
-                  marginTop: (showTurut && turutList.length > 0) || showAmplop ? 22 : 0,
-                }}
-              >
+              {/* Midnight Twilight Indigo & Brushed Brass RSVP Header */}
+              <header className="tsg-rsvp-header">
+                <div className="tsg-rsvp-meta">
+                  <span>SKYLINE GUEST LIST · RSVP</span>
+                  <span>{regionLabel}</span>
+                </div>
+                <TwilightSkylineCrestSvg className="tsg-rsvp-crest" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/twilight-skyline-wax-seal.png"
                   alt="Segel Pencakar Langit Emas"
                   className="tsg-rsvp-seal"
                 />
-                <div className="tsg-section-head">
-                  <span className="tsg-kicker">Rooftop Attendance</span>
-                  <h2 className="tsg-section-title">RSVP &amp; Ucapan</h2>
-                  <SkylineDividerSvg className="tsg-deco-divider" />
+                <h2 className="tsg-rsvp-title">Konfirmasi Kehadiran &amp; Ucapan</h2>
+                <p className="tsg-rsvp-sub">{venueShort}</p>
+              </header>
+
+              <div className="tsg-sheet-body">
+                {/* Turut Mengundang (Top of Section 3 when enabled) */}
+                {showTurut && turutList.length > 0 ? (
+                  <section className="tsg-block" style={{ marginTop: 0 }}>
+                    <div className="tsg-section-head">
+                      <span className="tsg-kicker">Mitra &amp; Koordinator</span>
+                      <h2 className="tsg-section-title">Turut Mengundang</h2>
+                      <SkylineDividerSvg className="tsg-deco-divider" />
+                    </div>
+                    <div className="tsg-turut-list">
+                      {turutList.map((person, idx) => (
+                        <div key={idx}>{person}</div>
+                      ))}
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Amplop Digital / Kontribusi (Optional, default OFF) */}
+                {showAmplop ? (
+                  <section
+                    className="tsg-block"
+                    style={{ marginTop: showTurut && turutList.length > 0 ? 18 : 0 }}
+                  >
+                    <div className="tsg-section-head">
+                      <span className="tsg-kicker">Kontribusi &amp; Apresiasi</span>
+                      <h2 className="tsg-section-title">Amplop Digital</h2>
+                      <SkylineDividerSvg className="tsg-deco-divider" />
+                    </div>
+                    <div className="tsg-account-grid">
+                      {accounts.map((acc, idx) => {
+                        const accKey = acc.id || `${acc.label}-${idx}`;
+                        const isCopied = copiedId === accKey;
+                        return (
+                          <div key={accKey} className="tsg-account-card">
+                            <div>
+                              <div className="tsg-account-bank">{acc.label}</div>
+                              <div className="tsg-account-no">{acc.no}</div>
+                              <div className="tsg-account-name">a.n. {acc.name}</div>
+                            </div>
+                            <button
+                              type="button"
+                              className={`tsg-copy-btn${isCopied ? " is-copied" : ""}`}
+                              onClick={() => handleCopy(accKey, acc.no)}
+                            >
+                              {isCopied ? "Tersalin ✓" : "Salin"}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Rooftop Guest List RSVP Form */}
+                <section
+                  className="tsg-rsvp-section"
+                  style={{
+                    marginTop: (showTurut && turutList.length > 0) || showAmplop ? 20 : 0,
+                  }}
+                >
+                  {rsvpSubmitted ? (
+                    <div className="tsg-rsvp-done">
+                      <span className="tsg-rsvp-stamp">ROOFTOP GUEST CONFIRMED</span>
+                      <h4>Terima Kasih, {rsvpName || guestName}</h4>
+                      <p>
+                        Konfirmasi kehadiran dan pesan hangat Anda telah tercatat oleh panitia. Kami
+                        nantikan kehadiran Anda di Skyline Rooftop Lounge!
+                      </p>
+                    </div>
+                  ) : (
+                    <form className="tsg-form" onSubmit={handleRsvpSubmit}>
+                      <div className="tsg-field">
+                        <label htmlFor="tsg-rsvp-name" className="tsg-field-label">
+                          Nama Tamu / Divisi
+                        </label>
+                        <input
+                          id="tsg-rsvp-name"
+                          type="text"
+                          className="tsg-input"
+                          placeholder="Tuliskan nama Anda"
+                          value={rsvpName}
+                          onChange={(e) => setRsvpName(e.target.value)}
+                          required
+                        />
+                      </div>
+
+                      <div className="tsg-field">
+                        <span className="tsg-field-label">Konfirmasi Kehadiran Rooftop</span>
+                        <div className="tsg-attend-row">
+                          <button
+                            type="button"
+                            className={`tsg-attend-btn${rsvpHadir ? " is-active" : ""}`}
+                            onClick={() => setRsvpHadir(true)}
+                          >
+                            ✓ Hadir di Rooftop
+                          </button>
+                          <button
+                            type="button"
+                            className={`tsg-attend-btn${!rsvpHadir ? " is-active" : ""}`}
+                            onClick={() => setRsvpHadir(false)}
+                          >
+                            Maaf Berhalangan
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="tsg-field">
+                        <label htmlFor="tsg-rsvp-msg" className="tsg-field-label">
+                          Ucapan &amp; Sapaan Rekan
+                        </label>
+                        <textarea
+                          id="tsg-rsvp-msg"
+                          rows={3}
+                          className="tsg-textarea"
+                          placeholder="Tuliskan salam hangat atau pesan terbaik untuk rekan-rekan..."
+                          value={rsvpMessage}
+                          onChange={(e) => setRsvpMessage(e.target.value)}
+                        />
+                      </div>
+
+                      {rsvpError ? (
+                        <p style={{ color: "#991b1b", fontSize: "0.78rem", fontWeight: 600 }}>
+                          {rsvpError}
+                        </p>
+                      ) : null}
+
+                      <button
+                        type="submit"
+                        className="tsg-submit-btn"
+                        disabled={rsvpSubmitting}
+                      >
+                        {rsvpSubmitting ? "Mengirim..." : "Konfirmasi Kehadiran"}
+                      </button>
+                    </form>
+                  )}
+                </section>
+
+                <div className="tsg-nav-row">
+                  <button
+                    type="button"
+                    className="tsg-nav-btn is-secondary"
+                    onClick={() => handleSwitchSection("event")}
+                  >
+                    <span aria-hidden="true">←</span>
+                    <span>Kembali ke Rooftop Guide</span>
+                  </button>
                 </div>
 
-                {rsvpSubmitted ? (
-                  <div className="tsg-rsvp-done">
-                    <h4>Terima Kasih, {rsvpName || guestName}</h4>
-                    <p>
-                      Konfirmasi kehadiran dan pesan hangat Anda telah tercatat oleh panitia. Kami
-                      nantikan kehadiran Anda di Skyline Rooftop Lounge!
-                    </p>
-                  </div>
-                ) : (
-                  <form className="tsg-form" onSubmit={handleRsvpSubmit}>
-                    <div className="tsg-field">
-                      <label htmlFor="tsg-rsvp-name" className="tsg-field-label">
-                        Nama Tamu / Divisi
-                      </label>
-                      <input
-                        id="tsg-rsvp-name"
-                        type="text"
-                        className="tsg-input"
-                        placeholder="Tuliskan nama Anda"
-                        value={rsvpName}
-                        onChange={(e) => setRsvpName(e.target.value)}
-                        required
-                      />
-                    </div>
-
-                    <div className="tsg-field">
-                      <span className="tsg-field-label">Konfirmasi Kehadiran</span>
-                      <div className="tsg-attend-row">
-                        <button
-                          type="button"
-                          className={`tsg-attend-btn${rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(true)}
-                        >
-                          ✓ Hadir di Rooftop
-                        </button>
-                        <button
-                          type="button"
-                          className={`tsg-attend-btn${!rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(false)}
-                        >
-                          Maaf Berhalangan
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="tsg-field">
-                      <label htmlFor="tsg-rsvp-msg" className="tsg-field-label">
-                        Ucapan &amp; Sapaan Rekan
-                      </label>
-                      <textarea
-                        id="tsg-rsvp-msg"
-                        rows={3}
-                        className="tsg-textarea"
-                        placeholder="Tuliskan salam hangat atau pesan terbaik untuk rekan-rekan..."
-                        value={rsvpMessage}
-                        onChange={(e) => setRsvpMessage(e.target.value)}
-                      />
-                    </div>
-
-                    {rsvpError ? (
-                      <p style={{ color: "#991b1b", fontSize: "0.78rem", fontWeight: 600 }}>
-                        {rsvpError}
-                      </p>
-                    ) : null}
-
-                    <button
-                      type="submit"
-                      className="tsg-submit-btn"
-                      disabled={rsvpSubmitting}
-                    >
-                      {rsvpSubmitting ? "Mengirim..." : "Kirim Konfirmasi"}
-                    </button>
-                  </form>
-                )}
-              </section>
-
-              <div className="tsg-nav-row">
-                <button
-                  type="button"
-                  className="tsg-nav-btn is-secondary"
-                  onClick={() => handleSwitchSection("event")}
-                >
-                  <span aria-hidden="true">←</span>
-                  <span>Kembali ke Rooftop Itinerary</span>
-                </button>
+                <footer className="tsg-closing">
+                  <p className="tsg-closing-text">{footerText}</p>
+                  <div className="tsg-closing-host">{organizerName}</div>
+                </footer>
               </div>
-
-              <footer className="tsg-closing">
-                <p className="tsg-closing-text">{footerText}</p>
-                <div className="tsg-closing-host">{organizerName}</div>
-              </footer>
             </article>
           )}
 
-          {/* Sticky Bottom Navigation (NO Back-to-Cover button!) */}
+          {/* Sticky Bottom Navigation — Twilight Indigo & Amber Gold Glass Bar (NO Back-to-Cover!) */}
           <nav className="tsg-bottom-nav" aria-label="Navigasi halaman undangan">
             <button
               type="button"
               className={`tsg-nav-tab${effectiveSection === "event" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("event")}
             >
-              Rooftop Itinerary
+              Rooftop Guide
             </button>
             <button
               type="button"
               className={`tsg-nav-tab${effectiveSection === "rsvp" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("rsvp")}
             >
-              RSVP &amp; Ucapan
+              Guest List RSVP
             </button>
           </nav>
         </main>

@@ -1,6 +1,12 @@
 import React from "react";
-import { VellumSkylineBandSvg } from "./TwilightOrnamentsSvg";
 
+/**
+ * Twilight Skyline & Gold Catalog Cover — Metropolitan Sky-Lounge Magazine Edition.
+ * Uses the open blue-hour twilight sky at the top for sleek left-aligned editorial
+ * typography while showcasing the glowing brass pergolas & skyscraper skyline
+ * unobstructed in the center, anchored by a frosted midnight-indigo glass bar.
+ * Keeps top-right corner clear for the catalog "DEMO AKTIF" badge.
+ */
 export default function TwilightSkylineGoldCover() {
   return (
     <div
@@ -9,209 +15,171 @@ export default function TwilightSkylineGoldCover() {
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        background: "#1B2B41",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "16px 10px",
+        background: "#121E32",
+        boxSizing: "border-box",
       }}
     >
-      {/* Gunmetal Slate & Twilight Indigo Silk Flat-Lay Backdrop */}
+      {/* Full-Bleed Blue-Hour Rooftop Penthouse Terrace & Golden City Skyline */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/twilight-skyline-bg-portrait.jpg"
-        alt=""
-        aria-hidden="true"
+        src="/images/twilight-skyline-rooftop-cover.jpg"
+        alt="Twilight Skyline Rooftop Lounge"
         style={{
           position: "absolute",
           inset: 0,
           width: "100%",
           height: "100%",
           objectFit: "cover",
+          objectPosition: "center 38%",
+          display: "block",
         }}
       />
 
-      {/* Top-Left Open Matte Twilight Indigo Envelope with Starry Golden Skyline Liner */}
+      {/* Sleek Modern Architectural Brushed-Brass Hairline Inner Frame */}
       <div
         aria-hidden="true"
         style={{
           position: "absolute",
-          top: 10,
-          left: 2,
-          width: 104,
-          height: 134,
-          transform: "rotate(-6deg)",
-          zIndex: 1,
-          filter: "drop-shadow(0 8px 16px rgba(8,14,26,0.58))",
+          inset: 7,
+          zIndex: 3,
+          borderRadius: 10,
+          border: "0.9px solid rgba(228, 185, 106, 0.56)",
+          pointerEvents: "none",
         }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "50%",
-            background: "linear-gradient(155deg, #273C58, #162438)",
-            clipPath: "polygon(0% 100%, 50% 0%, 100% 100%)",
-          }}
-        >
-          <div
-            style={{
-              position: "absolute",
-              top: "10%",
-              left: "5%",
-              right: "5%",
-              bottom: "-24%",
-              clipPath: "polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%)",
-              overflow: "hidden",
-              background: "#1B2B41",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/twilight-skyline-envelope-liner.jpg"
-              alt=""
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: "center 44%",
-                display: "block",
-              }}
-            />
-          </div>
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: "52%",
-            background: "linear-gradient(165deg, #22354E, #111D2E)",
-            borderRadius: "0 0 4px 4px",
-          }}
-        />
-      </div>
+      />
 
-      {/* Center Deckle-Edge Embossed City Skyline Main Card + Warm Brass Skyscraper Seal */}
+      {/* Top Subtle Twilight Indigo Sky Scrim for Editorial Masthead Legibility */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: "40%",
+          zIndex: 2,
+          background:
+            "linear-gradient(180deg, rgba(12, 22, 38, 0.72) 0%, rgba(16, 29, 50, 0.36) 68%, rgba(16, 29, 50, 0) 100%)",
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* Top-Left Metropolitan Magazine Editorial Masthead (keeps top-right clear for DEMO AKTIF) */}
       <div
         style={{
           position: "relative",
           zIndex: 4,
-          width: "62%",
-          maxWidth: 148,
-          aspectRatio: "664 / 860",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          filter: "drop-shadow(0 12px 24px rgba(8,14,24,0.54))",
+          padding: "14px 66px 0 15px",
+          textAlign: "left",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/twilight-skyline-card-frame.png"
-          alt="Twilight Skyline & Gold"
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "contain",
-            display: "block",
-          }}
-        />
         <div
           style={{
-            position: "relative",
-            zIndex: 2,
-            width: "76%",
-            paddingTop: 46,
-            paddingBottom: 24,
-            textAlign: "center",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 5,
+            fontSize: 5.1,
+            fontWeight: 700,
+            letterSpacing: "0.2em",
+            color: "#F0CB80",
+            textTransform: "uppercase",
           }}
         >
-          <div
+          <span
             style={{
-              fontFamily: '"Cinzel", Georgia, serif',
-              fontSize: 8.6,
-              fontWeight: 600,
-              lineHeight: 1.24,
-              letterSpacing: "0.05em",
-              color: "#1B2B41",
+              width: 12,
+              height: 1,
+              background: "#E4B96A",
+              display: "inline-block",
             }}
-          >
-            ANNUAL GATHERING
-            <br />
-            &amp; REUNION
-          </div>
-          <div
-            style={{
-              marginTop: 3.5,
-              fontSize: 4.5,
-              fontWeight: 700,
-              letterSpacing: "0.13em",
-              color: "#9A7234",
-            }}
-          >
-            SKYLINE ROOFTOP LOUNGE
-          </div>
-          <div
-            style={{
-              marginTop: 4.5,
-              fontFamily: '"Cormorant Garamond", Georgia, serif',
-              fontSize: 6.1,
-              fontWeight: 600,
-              color: "#2C3B4E",
-              lineHeight: 1.25,
-            }}
-          >
-            Urban Chic &amp; Cocktail
-          </div>
+          />
+          ROOFTOP SOIRÉE
+        </div>
+        <div
+          style={{
+            marginTop: 4,
+            fontFamily: '"Cinzel", Georgia, serif',
+            fontSize: 12.2,
+            fontWeight: 600,
+            lineHeight: 1.15,
+            letterSpacing: "0.06em",
+            color: "#FAF6EE",
+            textShadow: "0 2px 12px rgba(8, 15, 28, 0.65)",
+          }}
+        >
+          ANNUAL GATHERING
+          <br />
+          &amp; REUNION
+        </div>
+      </div>
+
+      {/* Bottom Frosted Midnight-Indigo Glass Penthouse Terrace Strip + Brass Wax Seal */}
+      <div
+        style={{
+          position: "absolute",
+          left: 13,
+          right: 13,
+          bottom: 13,
+          zIndex: 5,
+          borderRadius: 9,
+          padding: "9px 44px 9px 11px",
+          background: "linear-gradient(135deg, rgba(16, 28, 48, 0.9) 0%, rgba(11, 19, 34, 0.94) 100%)",
+          border: "1px solid rgba(228, 185, 106, 0.62)",
+          boxShadow: "0 10px 24px rgba(6, 12, 24, 0.56)",
+        }}
+      >
+        <div
+          style={{
+            fontSize: 5.2,
+            fontWeight: 700,
+            letterSpacing: "0.18em",
+            color: "#E4B96A",
+            textTransform: "uppercase",
+          }}
+        >
+          SKYLINE ROOFTOP LOUNGE · SCBD
+        </div>
+        <div
+          style={{
+            fontFamily: '"Cormorant Garamond", Georgia, serif',
+            fontSize: 10,
+            fontWeight: 700,
+            color: "#FAF6EE",
+            lineHeight: 1.2,
+            marginTop: 1,
+          }}
+        >
+          Citylight Cocktail &amp; Dinner
+        </div>
+        <div
+          style={{
+            fontSize: 5.4,
+            fontWeight: 600,
+            letterSpacing: "0.09em",
+            color: "rgba(250, 246, 238, 0.78)",
+            marginTop: 2,
+          }}
+        >
+          Sabtu, 19 Sep 2026 · 18.30 WIB
         </div>
 
-        {/* Unobstructed Frosted Vellum Skyline Sash + Brushed Brass Skyscraper Wax Seal */}
-        <div
+        {/* Warm Brass Skyscraper Wax Seal Stamped on Right Side of Glass Bar */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/twilight-skyline-wax-seal.png"
+          alt=""
           aria-hidden="true"
           style={{
             position: "absolute",
-            left: "-4%",
-            right: "-4%",
-            bottom: "9%",
-            height: 26,
-            zIndex: 6,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            right: 6,
+            top: "50%",
+            transform: "translateY(-50%)",
+            width: 33,
+            height: 33,
+            objectFit: "contain",
+            filter: "drop-shadow(0 4px 8px rgba(4, 10, 20, 0.62))",
           }}
-        >
-          <div
-            style={{
-              position: "absolute",
-              inset: "3px 0",
-              background: "rgba(250,246,238,0.84)",
-              borderTop: "0.8px solid rgba(255,255,255,0.92)",
-              borderBottom: "0.8px solid rgba(209,162,84,0.62)",
-              overflow: "hidden",
-            }}
-          >
-            <VellumSkylineBandSvg />
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/twilight-skyline-wax-seal.png"
-            alt=""
-            style={{
-              position: "relative",
-              zIndex: 2,
-              width: 34,
-              height: 34,
-              objectFit: "contain",
-              filter: "drop-shadow(0 4px 7px rgba(10,16,28,0.52))",
-            }}
-          />
-        </div>
+        />
       </div>
     </div>
   );

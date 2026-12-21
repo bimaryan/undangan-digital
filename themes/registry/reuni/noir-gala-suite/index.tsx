@@ -7,9 +7,19 @@ import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingNoirGala } from "@/themes/shared/FallingNoirGala";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
+import { extractCoordsFromMapsUrl, extractLocationRegion } from "../locationMeta";
 import { NoirBallroomOverlay } from "./NoirBallroomOverlay";
 import { NoirGalaGallery } from "./NoirGalaGallery";
-import { ArtDecoDividerSvg, VellumArtDecoBandSvg } from "./NoirGalaOrnamentsSvg";
+import {
+  ArtDecoDividerSvg,
+  NoirActIconSvg,
+  NoirBallroomIconSvg,
+  NoirDateIconSvg,
+  NoirSpotlightBulletSvg,
+  NoirSunburstCrestSvg,
+  NoirTimeIconSvg,
+  VellumArtDecoBandSvg,
+} from "./NoirGalaOrnamentsSvg";
 import "./noir-gala-suite.css";
 
 const DEFAULT_ACCOUNTS: AccountItem[] = [
@@ -18,6 +28,14 @@ const DEFAULT_ACCOUNTS: AccountItem[] = [
 ];
 
 const DEFAULT_DRESSCODE_SWATCHES = ["#15181D", "#CFA968", "#FAF7F2", "#3E2F26", "#625B56"];
+
+const NOIR_SWATCH_LABELS: Record<string, string> = {
+  "#15181D": "Obsidian Tux",
+  "#CFA968": "Champagne Gold",
+  "#FAF7F2": "Ivory Silk",
+  "#3E2F26": "Espresso Velvet",
+  "#625B56": "Charcoal Satin",
+};
 
 const DEFAULT_RUNDOWN = [
   {
@@ -59,6 +77,8 @@ const MONTH_NAMES_ID = [
   "DESEMBER",
 ];
 
+const ROMAN_NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+
 function formatEventTime(raw: unknown, fallback: string): string {
   if (typeof raw !== "string" || !raw.trim()) return fallback;
   const trimmed = raw.trim();
@@ -95,6 +115,25 @@ function buildCalendarMonth(dateObj: Date) {
     monthYear: `${MONTH_NAMES_ID[month]} ${year}`,
     highlightDay,
     cells,
+  };
+}
+
+function getGalaActMeta(index: number, total: number): {
+  code: string;
+  stage: string;
+  variant: "champagne" | "dining" | "jazz";
+} {
+  const roman = ROMAN_NUMERALS[index] || String(index + 1);
+  if (index === 0) {
+    return { code: `ACT ${roman}`, stage: "RECEPTION", variant: "champagne" };
+  }
+  if (index === total - 1) {
+    return { code: "FINALE", stage: "SPOTLIGHT", variant: "jazz" };
+  }
+  return {
+    code: `ACT ${roman}`,
+    stage: "GALA COURSE",
+    variant: index % 2 === 1 ? "dining" : "champagne",
   };
 }
 
@@ -147,9 +186,6 @@ export default function NoirGalaSuiteTheme({
       : activeSection;
 
   // Feature flags strictly aligned with Reuni & Kantor category personalization:
-  // Required (Always ON): sampul, detail_acara, lokasi_maps, rsvp, rundown, hiburan
-  // Recommended (Default ON, toggleable): profil_utama, countdown, dresscode, galeri, susunan_kepanitiaan
-  // Optional (Default OFF): musik, amplop, turut_mengundang
   const rawFitur = Array.isArray(dj.fitur) ? dj.fitur : [];
   const hasFitur = rawFitur.length > 0;
   const fiturSet = new Set<string>(rawFitur);
@@ -181,6 +217,7 @@ export default function NoirGalaSuiteTheme({
   const eventDateObj = parseEventDateObj(data?.tanggal);
   const eventTargetMs = eventDateObj.getTime();
   const calendarData = buildCalendarMonth(eventDateObj);
+  const eventYear = eventDateObj.getFullYear();
 
   const hariAcara = (dj.hari_acara || "Sabtu").trim();
   const tanggalAcara = (dj.tanggal_acara || "19 September 2026").trim();
@@ -191,6 +228,8 @@ export default function NoirGalaSuiteTheme({
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}`;
+  const regionLabel = extractLocationRegion(venueShort, addressText, "GRAND BALLROOM");
+  const mapsCoords = extractCoordsFromMapsUrl(data?.maps_url);
 
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
@@ -417,72 +456,33 @@ export default function NoirGalaSuiteTheme({
       ) : null}
 
       {/* ================================================================
-          SECTION 1: NOIR GALA SUITE BLACK-TIE FLAT-LAY DIORAMA
+          SECTION 1: 1920s ART DECO GRAND BALLROOM PLAYBILL COVER
+          Full interactive edition aligned with the Noir Gala Suite catalog cover
          ================================================================ */}
       {!effectiveIsOpen ? (
         <main className="ngs-cover-stage">
-          <div className={`ngs-diorama${isOpening ? " is-opening" : ""}`}>
-            {/* Top-Right Matte Obsidian Black Open Envelope + Gold Chandelier Ballroom Liner */}
-            <aside className="ngs-envelope-wrap" aria-hidden="true">
-              <div className="ngs-envelope-shell">
-                <div className="ngs-envelope-flap">
-                  <div className="ngs-envelope-liner">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/noir-gala-chandelier-liner.jpg"
-                      alt=""
-                      className="ngs-envelope-liner-img"
-                    />
-                  </div>
-                </div>
-                <div className="ngs-envelope-pocket" />
-                <div className="ngs-env-corner-badge">◆</div>
-              </div>
-            </aside>
+          <div className={`ngs-playbill-frame${isOpening ? " is-opening" : ""}`}>
+            <div className="ngs-playbill-inner">
+              {/* Top Dynamic Art Deco Marquee Header */}
+              <header className="ngs-playbill-topbar">
+                <span>{regionLabel}</span>
+                <span className="ngs-playbill-brand">{judulSampul}</span>
+                <span>{eventYear}</span>
+              </header>
 
-            {/* Center Deckle-Edge Art Deco Ballroom Arches Card + Calla Lily & Architectural Wax Seal */}
-            <section className="ngs-main-card" aria-label="Kartu Utama Undangan Noir Gala Suite">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/noir-gala-card-frame.png"
-                alt=""
-                className="ngs-main-card-bg"
-                aria-hidden="true"
-              />
-
-              {/* Diagonal Golden Chandelier Light Sheen */}
-              <div className="ngs-sun-sheen" aria-hidden="true" />
-
-              {/* Gently Breathing Calla Lily & Dark Magnolia Bouquets */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/noir-gala-botanical-tr.png"
-                alt=""
-                className="ngs-cover-breeze-tr"
-                aria-hidden="true"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/noir-gala-botanical-bl.png"
-                alt=""
-                className="ngs-cover-breeze-bl"
-                aria-hidden="true"
-              />
-
-              <div className="ngs-main-card-copy">
-                <span className="ngs-cover-eyebrow">{judulSampul}</span>
-                <h1 className="ngs-cover-title">{mainTitle}</h1>
-                <div className="ngs-cover-cohort">{cohortSubtitle}</div>
-                <div className="ngs-cover-datetime">
-                  {dateDisplay} | {timeDisplay}
-                </div>
-                <div className="ngs-cover-venue">{venueShort}</div>
-                {showDresscode ? (
-                  <div className="ngs-cover-dress">Dress Code: {dresscodeNote}</div>
-                ) : null}
+              {/* Symmetrical Grand Ballroom & Crystal Chandelier Portal */}
+              <div className="ngs-ballroom-window">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/noir-gala-ballroom-cover.jpg"
+                  alt="Noir Gala Suite Grand Ballroom"
+                  className="ngs-ballroom-hero-photo"
+                />
+                <div className="ngs-sun-sheen" aria-hidden="true" />
+                <div className="ngs-ballroom-scrim" aria-hidden="true" />
               </div>
 
-              {/* Split Art Deco Frosted Vellum Belly Band + Champagne Gold Architectural Wax Seal */}
+              {/* Split Frosted Vellum Art Deco Lattice Sash + Interactive Archway Gold Wax Seal */}
               <div className="ngs-card-sash-wrap">
                 <div className="ngs-vellum-half is-left" aria-hidden="true">
                   <VellumArtDecoBandSvg className="ngs-card-vellum-svg" />
@@ -505,32 +505,53 @@ export default function NoirGalaSuiteTheme({
                   />
                 </button>
               </div>
-            </section>
 
-            {/* Guest Greeting & Open Invitation CTA */}
-            <div className="ngs-cover-cta-bar">
-              <div className="ngs-guest-pill">
-                <span className="ngs-guest-kicker">Kepada Yth. Tamu Kehormatan</span>
-                <span className="ngs-guest-name">{guestName}</span>
-              </div>
-              <button
-                type="button"
-                className="ngs-open-btn"
-                onClick={handleOpenBallroom}
-                disabled={isOpening}
+              {/* Lower Obsidian Velvet & Gold-Foil Theater Marquee Panel */}
+              <section
+                className="ngs-playbill-marquee"
+                aria-label="Informasi Utama Undangan Noir Gala Suite"
               >
-                <span>{isOpening ? "Membuka Pintu Ballroom..." : "Buka Undangan"}</span>
-                <span aria-hidden="true">→</span>
-              </button>
-              <span className="ngs-open-hint">
-                Ketuk segel gerbang emas atau tombol di atas untuk memasuki malam gala
-              </span>
+                <NoirSunburstCrestSvg className="ngs-playbill-crest" />
+                <span className="ngs-playbill-kicker">{cohortSubtitle}</span>
+                <h1 className="ngs-playbill-title">{mainTitle}</h1>
+
+                <div className="ngs-playbill-details">
+                  <span>{venueShort}</span>
+                  <span className="ngs-playbill-diamond" aria-hidden="true">◆</span>
+                  <span>
+                    {dateDisplay} · {timeDisplay}
+                  </span>
+                </div>
+
+                {showDresscode ? (
+                  <div className="ngs-playbill-dress">Attire: {dresscodeNote}</div>
+                ) : null}
+
+                {/* Gold-Trimmed Guest of Honor Plaque */}
+                <div className="ngs-guest-plaque">
+                  <span className="ngs-guest-kicker">Kepada Yth. Tamu Kehormatan</span>
+                  <span className="ngs-guest-name">{guestName}</span>
+                </div>
+
+                <button
+                  type="button"
+                  className="ngs-open-btn"
+                  onClick={handleOpenBallroom}
+                  disabled={isOpening}
+                >
+                  <span>{isOpening ? "Membuka Pintu Ballroom..." : "Masuki Grand Ballroom"}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+                <p className="ngs-open-hint">
+                  Ketuk segel gerbang emas atau tombol di atas untuk membuka program gala
+                </p>
+              </section>
             </div>
           </div>
         </main>
       ) : (
         /* ================================================================
-           OPENED INVITATION: SECTION 2 (GALA SCHEDULE) & SECTION 3 (RSVP)
+           OPENED INVITATION: BLACK-TIE GALA PROGRAMME BOOKLET (SECTION 2 & 3)
            ================================================================ */
         <main className="ngs-content-shell">
           {effectiveSection === "event" ? (
@@ -544,237 +565,283 @@ export default function NoirGalaSuiteTheme({
                     : ""
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/noir-gala-botanical-tr.png"
-                alt=""
-                className="ngs-sheet-botanical-tr"
-                aria-hidden="true"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/noir-gala-botanical-bl.png"
-                alt=""
-                className="ngs-sheet-botanical-bl"
-                aria-hidden="true"
-              />
+              {/* Obsidian Velvet & Champagne-Gold Art Deco Ballroom Masthead */}
+              <header className="ngs-masthead">
+                <div className="ngs-masthead-bg" aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/noir-gala-ballroom-cover.jpg"
+                    alt=""
+                    className="ngs-masthead-img"
+                  />
+                  <div className="ngs-masthead-scrim" />
+                </div>
 
-              {/* Hero Welcome Header */}
-              <header className="ngs-hero-banner">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/noir-gala-wax-seal.png"
-                  alt=""
-                  className="ngs-hero-seal"
-                  aria-hidden="true"
-                />
-                <span className="ngs-kicker">{judulSampul}</span>
-                <h1 className="ngs-hero-title">{mainTitle}</h1>
-                <div className="ngs-hero-sub">{cohortSubtitle}</div>
-                <ArtDecoDividerSvg className="ngs-deco-divider" />
+                <div className="ngs-masthead-inner">
+                  <div className="ngs-masthead-meta">
+                    <span>GALA PROGRAMME · {eventYear}</span>
+                    <span>{mapsCoords || regionLabel}</span>
+                  </div>
 
-                {showProfilUtama ? <p className="ngs-hero-story">{greetingText}</p> : null}
+                  <NoirSunburstCrestSvg className="ngs-masthead-crest" />
 
-                {showCountdown ? (
-                  <div className="ngs-countdown-grid" aria-label="Hitung mundur malam gala">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/noir-gala-wax-seal.png"
+                    alt=""
+                    className="ngs-hero-seal"
+                    aria-hidden="true"
+                  />
+
+                  <span className="ngs-masthead-kicker">{judulSampul}</span>
+                  <h1 className="ngs-hero-title">{mainTitle}</h1>
+                  <div className="ngs-hero-sub">{cohortSubtitle}</div>
+
+                  {showProfilUtama ? <p className="ngs-hero-story">{greetingText}</p> : null}
+                </div>
+              </header>
+
+              {/* Art Deco Stepped-Diamond Countdown Marquee */}
+              {showCountdown ? (
+                <section className="ngs-marquee-countdown" aria-label="Hitung mundur malam gala">
+                  <div className="ngs-marquee-head">
+                    <span className="ngs-marquee-label">CURTAIN RISES IN</span>
+                    <span className="ngs-marquee-date">{dateDisplay}</span>
+                  </div>
+                  <div className="ngs-countdown-grid">
                     <div className="ngs-countdown-box">
-                      <span className="ngs-countdown-num">{countdown.days}</span>
+                      <span className="ngs-countdown-num">
+                        {String(countdown.days).padStart(2, "0")}
+                      </span>
                       <span className="ngs-countdown-lbl">Hari</span>
                     </div>
                     <div className="ngs-countdown-box">
-                      <span className="ngs-countdown-num">{countdown.hours}</span>
+                      <span className="ngs-countdown-num">
+                        {String(countdown.hours).padStart(2, "0")}
+                      </span>
                       <span className="ngs-countdown-lbl">Jam</span>
                     </div>
                     <div className="ngs-countdown-box">
-                      <span className="ngs-countdown-num">{countdown.mins}</span>
+                      <span className="ngs-countdown-num">
+                        {String(countdown.mins).padStart(2, "0")}
+                      </span>
                       <span className="ngs-countdown-lbl">Menit</span>
                     </div>
                     <div className="ngs-countdown-box">
-                      <span className="ngs-countdown-num">{countdown.secs}</span>
+                      <span className="ngs-countdown-num">
+                        {String(countdown.secs).padStart(2, "0")}
+                      </span>
                       <span className="ngs-countdown-lbl">Detik</span>
                     </div>
                   </div>
+                </section>
+              ) : null}
+
+              <div className="ngs-sheet-body">
+                {/* Detail Acara & Lokasi — Octagonal Art Deco Medallions & Obsidian Gala Calendar */}
+                <section className="ngs-block">
+                  <div className="ngs-section-head">
+                    <span className="ngs-kicker">Ballroom &amp; Evening Details</span>
+                    <h2 className="ngs-section-title">Waktu &amp; Lokasi</h2>
+                    <ArtDecoDividerSvg className="ngs-deco-divider" />
+                  </div>
+
+                  <div className="ngs-event-grid">
+                    <div className="ngs-info-list">
+                      <div className="ngs-info-row">
+                        <span className="ngs-deco-medallion" aria-hidden="true">
+                          <NoirDateIconSvg className="ngs-deco-icon" />
+                        </span>
+                        <div>
+                          <span className="ngs-info-label">Hari &amp; Tanggal</span>
+                          <span className="ngs-info-val">{dateDisplay}</span>
+                        </div>
+                      </div>
+                      <div className="ngs-info-row">
+                        <span className="ngs-deco-medallion" aria-hidden="true">
+                          <NoirTimeIconSvg className="ngs-deco-icon" />
+                        </span>
+                        <div>
+                          <span className="ngs-info-label">Waktu Pelaksanaan</span>
+                          <span className="ngs-info-val">{timeDisplay}</span>
+                        </div>
+                      </div>
+                      <div className="ngs-info-row">
+                        <span className="ngs-deco-medallion" aria-hidden="true">
+                          <NoirBallroomIconSvg className="ngs-deco-icon" />
+                        </span>
+                        <div>
+                          <span className="ngs-info-label">Grand Ballroom</span>
+                          <span className="ngs-info-val">{venueShort}</span>
+                          {addressText !== venueShort ? (
+                            <span className="ngs-info-sub">{addressText}</span>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Obsidian & Champagne-Gold Art Deco Gala Calendar */}
+                    <div className="ngs-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
+                      <div className="ngs-cal-header">
+                        <span className="ngs-cal-month">{calendarData.monthYear}</span>
+                        <span className="ngs-cal-daytag">{hariAcara.toUpperCase()}</span>
+                      </div>
+                      <div className="ngs-cal-grid">
+                        {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
+                          <span key={i} className="ngs-cal-dow">
+                            {dow}
+                          </span>
+                        ))}
+                        {calendarData.cells.map((day, idx) => (
+                          <span
+                            key={idx}
+                            className={`ngs-cal-day${
+                              day === calendarData.highlightDay ? " is-today" : ""
+                            }`}
+                          >
+                            {day ?? ""}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="ngs-action-row">
+                    <a href={mapsUrl} target="_blank" rel="noreferrer" className="ngs-btn-primary">
+                      <span>Petunjuk Arah Ballroom</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    <a
+                      href={handleBuildGoogleCalendarUrl()}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="ngs-btn-secondary"
+                    >
+                      <span>Simpan Kalender</span>
+                    </a>
+                  </div>
+                </section>
+
+                {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
+
+                {/* RUNDOWN ACARA — Theatrical Gala Playbill Acts (Mandatory) */}
+                <section className="ngs-block">
+                  <div className="ngs-section-head">
+                    <span className="ngs-kicker">Programme of Events</span>
+                    <h2 className="ngs-section-title">Rundown Acara</h2>
+                    <ArtDecoDividerSvg className="ngs-deco-divider" />
+                  </div>
+
+                  <div className="ngs-acts-list">
+                    {rundownItems.map((item, idx) => {
+                      const act = getGalaActMeta(idx, rundownItems.length);
+                      return (
+                        <div key={idx} className="ngs-act-row">
+                          <div className="ngs-act-emblem" aria-hidden="true">
+                            <NoirActIconSvg variant={act.variant} className="ngs-act-svg" />
+                          </div>
+                          <div className="ngs-act-card">
+                            <div className="ngs-act-meta">
+                              <span className="ngs-act-badge">
+                                {act.code} · {act.stage}
+                              </span>
+                              {item.time ? (
+                                <span className="ngs-act-time">{item.time} WIB</span>
+                              ) : null}
+                            </div>
+                            <div className="ngs-act-title">{item.title}</div>
+                            {item.desc ? <p className="ngs-act-desc">{item.desc}</p> : null}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* DRESSCODE — Black-Tie Tuxedo & Velvet Swatch Cards */}
+                {showDresscode ? (
+                  <section className="ngs-block">
+                    <div className="ngs-section-head">
+                      <span className="ngs-kicker">Black-Tie Attire</span>
+                      <h2 className="ngs-section-title">Dresscode</h2>
+                      <ArtDecoDividerSvg className="ngs-deco-divider" />
+                    </div>
+                    <div className="ngs-velvet-swatches" aria-label="Palet warna busana">
+                      {dresscodeSwatches.map((hex, idx) => {
+                        const upper = hex.toUpperCase();
+                        const label = NOIR_SWATCH_LABELS[upper] || `Shade 0${idx + 1}`;
+                        return (
+                          <div key={`${hex}-${idx}`} className="ngs-velvet-card" title={hex}>
+                            <span
+                              className="ngs-velvet-chip"
+                              style={{ backgroundColor: hex }}
+                            />
+                            <span className="ngs-velvet-stud" aria-hidden="true" />
+                            <span className="ngs-velvet-name">{label}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <p className="ngs-dress-note">{dresscodeNote}</p>
+                  </section>
                 ) : null}
-              </header>
 
-              {/* Detail Acara & Lokasi (Required) */}
-              <section className="ngs-block">
-                <div className="ngs-section-head">
-                  <span className="ngs-kicker">Ballroom &amp; Evening Details</span>
-                  <h2 className="ngs-section-title">Waktu &amp; Lokasi</h2>
-                  <ArtDecoDividerSvg className="ngs-deco-divider" />
-                </div>
+                {/* GALERI 16:10 (After Rundown & Dresscode per Reuni preset) */}
+                {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
 
-                <div className="ngs-event-grid">
-                  <div className="ngs-info-list">
-                    <div className="ngs-info-row">
-                      <span className="ngs-info-dot" aria-hidden="true">
-                        📅
-                      </span>
-                      <div>
-                        <span className="ngs-info-label">Hari &amp; Tanggal</span>
-                        <span className="ngs-info-val">{dateDisplay}</span>
-                      </div>
-                    </div>
-                    <div className="ngs-info-row">
-                      <span className="ngs-info-dot" aria-hidden="true">
-                        🕒
-                      </span>
-                      <div>
-                        <span className="ngs-info-label">Waktu Pelaksanaan</span>
-                        <span className="ngs-info-val">{timeDisplay}</span>
-                      </div>
-                    </div>
-                    <div className="ngs-info-row">
-                      <span className="ngs-info-dot" aria-hidden="true">
-                        🏛️
-                      </span>
-                      <div>
-                        <span className="ngs-info-label">Grand Ballroom</span>
-                        <span className="ngs-info-val">{venueShort}</span>
-                        {addressText !== venueShort ? (
-                          <span className="ngs-info-sub">{addressText}</span>
-                        ) : null}
-                      </div>
-                    </div>
+                {/* INFO HIBURAN — Obsidian & Gold Grand Ballroom Stage Marquee (Mandatory) */}
+                <section className="ngs-stage-marquee">
+                  <div className="ngs-section-head is-dark">
+                    <span className="ngs-kicker is-dark">Grand Ballroom Stage</span>
+                    <h2 className="ngs-section-title is-dark">Info Hiburan</h2>
+                    <ArtDecoDividerSvg className="ngs-deco-divider" />
                   </div>
+                  <div className="ngs-stage-grid">
+                    {hiburanList.map((item, idx) => (
+                      <div key={idx} className="ngs-stage-plaque">
+                        <NoirSpotlightBulletSvg className="ngs-stage-bullet" />
+                        <span className="ngs-stage-text">{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
 
-                  {/* Mini Calendar */}
-                  <div className="ngs-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
-                    <div className="ngs-cal-month">{calendarData.monthYear}</div>
-                    <div className="ngs-cal-grid">
-                      {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
-                        <span key={i} className="ngs-cal-dow">
-                          {dow}
-                        </span>
-                      ))}
-                      {calendarData.cells.map((day, idx) => (
-                        <span
-                          key={idx}
-                          className={`ngs-cal-day${
-                            day === calendarData.highlightDay ? " is-today" : ""
-                          }`}
-                        >
-                          {day ?? ""}
-                        </span>
+                {/* SUSUNAN KEPANITIAAN — Gala Hosts & Executive Committee */}
+                {showCommittee && committeeList.length > 0 ? (
+                  <section className="ngs-block">
+                    <div className="ngs-section-head">
+                      <span className="ngs-kicker">Gala Executive Committee</span>
+                      <h2 className="ngs-section-title">Susunan Kepanitiaan</h2>
+                      <ArtDecoDividerSvg className="ngs-deco-divider" />
+                    </div>
+                    <div className="ngs-committee-grid">
+                      {committeeList.map((member, idx) => (
+                        <div key={idx} className="ngs-committee-card">
+                          <span className="ngs-committee-role">
+                            {member.keterangan || "Panitia Gala"}
+                          </span>
+                          <span className="ngs-committee-name">{member.nama}</span>
+                        </div>
                       ))}
                     </div>
-                  </div>
-                </div>
+                  </section>
+                ) : null}
 
-                <div className="ngs-action-row">
-                  <a href={mapsUrl} target="_blank" rel="noreferrer" className="ngs-btn-primary">
-                    <span>Petunjuk Arah Maps</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                  <a
-                    href={handleBuildGoogleCalendarUrl()}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="ngs-btn-secondary"
+                <div className="ngs-nav-row">
+                  <button
+                    type="button"
+                    className="ngs-nav-btn"
+                    onClick={() => handleSwitchSection("rsvp")}
                   >
-                    <span>Simpan Kalender</span>
-                  </a>
+                    <span>Lanjut ke Konfirmasi Kehadiran Gala</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
                 </div>
-              </section>
-
-              {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
-
-              {/* RUNDOWN ACARA — MANDATORY FOR REUNI & KANTOR */}
-              <section className="ngs-block">
-                <div className="ngs-section-head">
-                  <span className="ngs-kicker">Gala Schedule</span>
-                  <h2 className="ngs-section-title">Rundown Acara</h2>
-                  <ArtDecoDividerSvg className="ngs-deco-divider" />
-                </div>
-
-                <div className="ngs-rundown-list">
-                  {rundownItems.map((item, idx) => (
-                    <div key={idx} className="ngs-rundown-item">
-                      {item.time ? <span className="ngs-rundown-time">{item.time} WIB</span> : null}
-                      <div className="ngs-rundown-title">{item.title}</div>
-                      {item.desc ? <p className="ngs-rundown-desc">{item.desc}</p> : null}
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              {/* DRESSCODE (Recommended) */}
-              {showDresscode ? (
-                <section className="ngs-block">
-                  <div className="ngs-section-head">
-                    <span className="ngs-kicker">Black-Tie Attire</span>
-                    <h2 className="ngs-section-title">Dresscode</h2>
-                    <ArtDecoDividerSvg className="ngs-deco-divider" />
-                  </div>
-                  <div className="ngs-swatches" aria-label="Palet warna busana">
-                    {dresscodeSwatches.map((hex, idx) => (
-                      <span
-                        key={`${hex}-${idx}`}
-                        className="ngs-swatch"
-                        style={{ backgroundColor: hex }}
-                        title={hex}
-                      />
-                    ))}
-                  </div>
-                  <p className="ngs-dress-note">{dresscodeNote}</p>
-                </section>
-              ) : null}
-
-              {/* GALERI 16:10 (After Rundown & Dresscode per Reuni preset) */}
-              {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
-
-              {/* INFO HIBURAN — MANDATORY FOR REUNI & KANTOR */}
-              <section className="ngs-block">
-                <div className="ngs-section-head">
-                  <span className="ngs-kicker">Evening Entertainment</span>
-                  <h2 className="ngs-section-title">Info Hiburan</h2>
-                  <ArtDecoDividerSvg className="ngs-deco-divider" />
-                </div>
-                <div className="ngs-hiburan-chips">
-                  {hiburanList.map((item, idx) => (
-                    <span key={idx} className="ngs-hiburan-chip">
-                      ◆ {item}
-                    </span>
-                  ))}
-                </div>
-              </section>
-
-              {/* SUSUNAN KEPANITIAAN (Recommended Optional for Reuni & Kantor) */}
-              {showCommittee && committeeList.length > 0 ? (
-                <section className="ngs-block">
-                  <div className="ngs-section-head">
-                    <span className="ngs-kicker">Organizing Committee</span>
-                    <h2 className="ngs-section-title">Susunan Kepanitiaan</h2>
-                    <ArtDecoDividerSvg className="ngs-deco-divider" />
-                  </div>
-                  <div className="ngs-committee-grid">
-                    {committeeList.map((member, idx) => (
-                      <div key={idx} className="ngs-committee-card">
-                        <span className="ngs-committee-role">
-                          {member.keterangan || "Panitia Gala"}
-                        </span>
-                        <span className="ngs-committee-name">{member.nama}</span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              <div className="ngs-nav-row">
-                <button
-                  type="button"
-                  className="ngs-nav-btn"
-                  onClick={() => handleSwitchSection("rsvp")}
-                >
-                  <span>Konfirmasi Kehadiran &amp; Ucapan</span>
-                  <span aria-hidden="true">→</span>
-                </button>
               </div>
             </article>
           ) : (
             /* ============================================================
-               SECTION 3: TURUT MENGUNDANG -> AMPLOP (OPT) -> RSVP
+               SECTION 3: BLACK-TIE GALA R.S.V.P. CARD & GUESTBOOK
                ============================================================ */
             <article
               key="section-rsvp"
@@ -786,201 +853,194 @@ export default function NoirGalaSuiteTheme({
                     : ""
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/noir-gala-botanical-tr.png"
-                alt=""
-                className="ngs-sheet-botanical-tr"
-                aria-hidden="true"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/noir-gala-botanical-bl.png"
-                alt=""
-                className="ngs-sheet-botanical-bl"
-                aria-hidden="true"
-              />
-
-              {/* Turut Mengundang (Top of Section 3 when enabled) */}
-              {showTurut && turutList.length > 0 ? (
-                <section className="ngs-block" style={{ marginTop: 0 }}>
-                  <div className="ngs-section-head">
-                    <span className="ngs-kicker">Mitra &amp; Koordinator</span>
-                    <h2 className="ngs-section-title">Turut Mengundang</h2>
-                    <ArtDecoDividerSvg className="ngs-deco-divider" />
-                  </div>
-                  <div className="ngs-turut-list">
-                    {turutList.map((person, idx) => (
-                      <div key={idx}>{person}</div>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              {/* Amplop Digital / Kontribusi (Optional, default OFF) */}
-              {showAmplop ? (
-                <section
-                  className="ngs-block"
-                  style={{ marginTop: showTurut && turutList.length > 0 ? 20 : 0 }}
-                >
-                  <div className="ngs-section-head">
-                    <span className="ngs-kicker">Kontribusi &amp; Apresiasi</span>
-                    <h2 className="ngs-section-title">Amplop Digital</h2>
-                    <ArtDecoDividerSvg className="ngs-deco-divider" />
-                  </div>
-                  <div className="ngs-account-grid">
-                    {accounts.map((acc, idx) => {
-                      const accKey = acc.id || `${acc.label}-${idx}`;
-                      const isCopied = copiedId === accKey;
-                      return (
-                        <div key={accKey} className="ngs-account-card">
-                          <div>
-                            <div className="ngs-account-bank">{acc.label}</div>
-                            <div className="ngs-account-no">{acc.no}</div>
-                            <div className="ngs-account-name">a.n. {acc.name}</div>
-                          </div>
-                          <button
-                            type="button"
-                            className={`ngs-copy-btn${isCopied ? " is-copied" : ""}`}
-                            onClick={() => handleCopy(accKey, acc.no)}
-                          >
-                            {isCopied ? "Tersalin ✓" : "Salin"}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              ) : null}
-
-              {/* RSVP & Ucapan (Clean proportions matching Mauve Couture, NO public guest history) */}
-              <section
-                className="ngs-rsvp-section"
-                style={{
-                  marginTop: (showTurut && turutList.length > 0) || showAmplop ? 22 : 0,
-                }}
-              >
+              {/* Obsidian & Gold Art Deco R.S.V.P. Header */}
+              <header className="ngs-rsvp-header">
+                <div className="ngs-rsvp-meta">
+                  <span>R.S.V.P. · BLACK-TIE REGISTRY</span>
+                  <span>{regionLabel}</span>
+                </div>
+                <NoirSunburstCrestSvg className="ngs-rsvp-crest" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/noir-gala-wax-seal.png"
                   alt="Segel Gerbang Emas"
                   className="ngs-rsvp-seal"
                 />
-                <div className="ngs-section-head">
-                  <span className="ngs-kicker">Gala Attendance</span>
-                  <h2 className="ngs-section-title">RSVP &amp; Ucapan</h2>
-                  <ArtDecoDividerSvg className="ngs-deco-divider" />
+                <h2 className="ngs-rsvp-title">Konfirmasi Kehadiran &amp; Ucapan</h2>
+                <p className="ngs-rsvp-sub">{venueShort}</p>
+              </header>
+
+              <div className="ngs-sheet-body">
+                {/* Turut Mengundang (Top of Section 3 when enabled) */}
+                {showTurut && turutList.length > 0 ? (
+                  <section className="ngs-block" style={{ marginTop: 0 }}>
+                    <div className="ngs-section-head">
+                      <span className="ngs-kicker">Mitra &amp; Koordinator</span>
+                      <h2 className="ngs-section-title">Turut Mengundang</h2>
+                      <ArtDecoDividerSvg className="ngs-deco-divider" />
+                    </div>
+                    <div className="ngs-turut-list">
+                      {turutList.map((person, idx) => (
+                        <div key={idx}>{person}</div>
+                      ))}
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Amplop Digital / Kontribusi (Optional, default OFF) */}
+                {showAmplop ? (
+                  <section
+                    className="ngs-block"
+                    style={{ marginTop: showTurut && turutList.length > 0 ? 18 : 0 }}
+                  >
+                    <div className="ngs-section-head">
+                      <span className="ngs-kicker">Kontribusi &amp; Apresiasi</span>
+                      <h2 className="ngs-section-title">Amplop Digital</h2>
+                      <ArtDecoDividerSvg className="ngs-deco-divider" />
+                    </div>
+                    <div className="ngs-account-grid">
+                      {accounts.map((acc, idx) => {
+                        const accKey = acc.id || `${acc.label}-${idx}`;
+                        const isCopied = copiedId === accKey;
+                        return (
+                          <div key={accKey} className="ngs-account-card">
+                            <div>
+                              <div className="ngs-account-bank">{acc.label}</div>
+                              <div className="ngs-account-no">{acc.no}</div>
+                              <div className="ngs-account-name">a.n. {acc.name}</div>
+                            </div>
+                            <button
+                              type="button"
+                              className={`ngs-copy-btn${isCopied ? " is-copied" : ""}`}
+                              onClick={() => handleCopy(accKey, acc.no)}
+                            >
+                              {isCopied ? "Tersalin ✓" : "Salin"}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Gala RSVP Form */}
+                <section
+                  className="ngs-rsvp-section"
+                  style={{
+                    marginTop: (showTurut && turutList.length > 0) || showAmplop ? 20 : 0,
+                  }}
+                >
+                  {rsvpSubmitted ? (
+                    <div className="ngs-rsvp-done">
+                      <span className="ngs-rsvp-stamp">GUEST LIST CONFIRMED</span>
+                      <h4>Terima Kasih, {rsvpName || guestName}</h4>
+                      <p>
+                        Konfirmasi kehadiran dan pesan hangat Anda telah tercatat oleh panitia gala.
+                        Kami nantikan kehadiran Anda di Grand Ballroom!
+                      </p>
+                    </div>
+                  ) : (
+                    <form className="ngs-form" onSubmit={handleRsvpSubmit}>
+                      <div className="ngs-field">
+                        <label htmlFor="ngs-rsvp-name" className="ngs-field-label">
+                          Nama Tamu / Divisi
+                        </label>
+                        <input
+                          id="ngs-rsvp-name"
+                          type="text"
+                          className="ngs-input"
+                          placeholder="Tuliskan nama Anda"
+                          value={rsvpName}
+                          onChange={(e) => setRsvpName(e.target.value)}
+                          required
+                        />
+                      </div>
+
+                      <div className="ngs-field">
+                        <span className="ngs-field-label">Konfirmasi Kehadiran Gala</span>
+                        <div className="ngs-attend-row">
+                          <button
+                            type="button"
+                            className={`ngs-attend-btn${rsvpHadir ? " is-active" : ""}`}
+                            onClick={() => setRsvpHadir(true)}
+                          >
+                            ✓ Hadir di Malam Gala
+                          </button>
+                          <button
+                            type="button"
+                            className={`ngs-attend-btn${!rsvpHadir ? " is-active" : ""}`}
+                            onClick={() => setRsvpHadir(false)}
+                          >
+                            Maaf Berhalangan
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="ngs-field">
+                        <label htmlFor="ngs-rsvp-msg" className="ngs-field-label">
+                          Ucapan &amp; Sapaan Rekan
+                        </label>
+                        <textarea
+                          id="ngs-rsvp-msg"
+                          rows={3}
+                          className="ngs-textarea"
+                          placeholder="Tuliskan salam hangat atau pesan terbaik untuk rekan-rekan..."
+                          value={rsvpMessage}
+                          onChange={(e) => setRsvpMessage(e.target.value)}
+                        />
+                      </div>
+
+                      {rsvpError ? (
+                        <p style={{ color: "#991b1b", fontSize: "0.78rem", fontWeight: 600 }}>
+                          {rsvpError}
+                        </p>
+                      ) : null}
+
+                      <button
+                        type="submit"
+                        className="ngs-submit-btn"
+                        disabled={rsvpSubmitting}
+                      >
+                        {rsvpSubmitting ? "Mengirim..." : "Konfirmasi Kehadiran Gala"}
+                      </button>
+                    </form>
+                  )}
+                </section>
+
+                <div className="ngs-nav-row">
+                  <button
+                    type="button"
+                    className="ngs-nav-btn is-secondary"
+                    onClick={() => handleSwitchSection("event")}
+                  >
+                    <span aria-hidden="true">←</span>
+                    <span>Kembali ke Gala Programme</span>
+                  </button>
                 </div>
 
-                {rsvpSubmitted ? (
-                  <div className="ngs-rsvp-done">
-                    <h4>Terima Kasih, {rsvpName || guestName}</h4>
-                    <p>
-                      Konfirmasi kehadiran dan pesan hangat Anda telah tercatat oleh panitia gala.
-                      Kami nantikan kehadiran Anda di Grand Ballroom!
-                    </p>
-                  </div>
-                ) : (
-                  <form className="ngs-form" onSubmit={handleRsvpSubmit}>
-                    <div className="ngs-field">
-                      <label htmlFor="ngs-rsvp-name" className="ngs-field-label">
-                        Nama Tamu / Divisi
-                      </label>
-                      <input
-                        id="ngs-rsvp-name"
-                        type="text"
-                        className="ngs-input"
-                        placeholder="Tuliskan nama Anda"
-                        value={rsvpName}
-                        onChange={(e) => setRsvpName(e.target.value)}
-                        required
-                      />
-                    </div>
-
-                    <div className="ngs-field">
-                      <span className="ngs-field-label">Konfirmasi Kehadiran</span>
-                      <div className="ngs-attend-row">
-                        <button
-                          type="button"
-                          className={`ngs-attend-btn${rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(true)}
-                        >
-                          ✓ Hadir di Malam Gala
-                        </button>
-                        <button
-                          type="button"
-                          className={`ngs-attend-btn${!rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(false)}
-                        >
-                          Maaf Berhalangan
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="ngs-field">
-                      <label htmlFor="ngs-rsvp-msg" className="ngs-field-label">
-                        Ucapan &amp; Sapaan Rekan
-                      </label>
-                      <textarea
-                        id="ngs-rsvp-msg"
-                        rows={3}
-                        className="ngs-textarea"
-                        placeholder="Tuliskan salam hangat atau pesan terbaik untuk rekan-rekan..."
-                        value={rsvpMessage}
-                        onChange={(e) => setRsvpMessage(e.target.value)}
-                      />
-                    </div>
-
-                    {rsvpError ? (
-                      <p style={{ color: "#991b1b", fontSize: "0.78rem", fontWeight: 600 }}>
-                        {rsvpError}
-                      </p>
-                    ) : null}
-
-                    <button
-                      type="submit"
-                      className="ngs-submit-btn"
-                      disabled={rsvpSubmitting}
-                    >
-                      {rsvpSubmitting ? "Mengirim..." : "Kirim Konfirmasi"}
-                    </button>
-                  </form>
-                )}
-              </section>
-
-              <div className="ngs-nav-row">
-                <button
-                  type="button"
-                  className="ngs-nav-btn is-secondary"
-                  onClick={() => handleSwitchSection("event")}
-                >
-                  <span aria-hidden="true">←</span>
-                  <span>Kembali ke Gala Schedule</span>
-                </button>
+                <footer className="ngs-closing">
+                  <p className="ngs-closing-text">{footerText}</p>
+                  <div className="ngs-closing-host">{organizerName}</div>
+                </footer>
               </div>
-
-              <footer className="ngs-closing">
-                <p className="ngs-closing-text">{footerText}</p>
-                <div className="ngs-closing-host">{organizerName}</div>
-              </footer>
             </article>
           )}
 
-          {/* Sticky Bottom Navigation (NO Back-to-Cover button!) */}
+          {/* Sticky Bottom Navigation — Obsidian & Champagne Gold Art Deco Bar (NO Back-to-Cover!) */}
           <nav className="ngs-bottom-nav" aria-label="Navigasi halaman undangan">
             <button
               type="button"
               className={`ngs-nav-tab${effectiveSection === "event" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("event")}
             >
-              Gala Schedule
+              Gala Programme
             </button>
             <button
               type="button"
               className={`ngs-nav-tab${effectiveSection === "rsvp" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("rsvp")}
             >
-              RSVP &amp; Ucapan
+              Gala RSVP
             </button>
           </nav>
         </main>

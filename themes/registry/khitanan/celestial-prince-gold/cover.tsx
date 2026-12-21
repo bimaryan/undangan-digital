@@ -19,7 +19,7 @@ export default function CelestialPrinceGoldCover() {
       {/* Royal Midnight Blue Velvet & Honed Cream Travertine Flat-Lay Backdrop */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/celestial-prince-bg-portrait.jpg"
+        src="/images/celestial-prince-bg-portrait.jpg?v=2"
         alt=""
         aria-hidden="true"
         style={{
@@ -70,7 +70,7 @@ export default function CelestialPrinceGoldCover() {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/celestial-prince-envelope-liner.jpg"
+              src="/images/celestial-prince-envelope-liner.jpg?v=2"
               alt=""
               style={{
                 width: "100%",
@@ -100,60 +100,75 @@ export default function CelestialPrinceGoldCover() {
         style={{
           position: "relative",
           zIndex: 4,
-          width: "59%",
-          maxWidth: 144,
+          width: "61%",
+          maxWidth: 164,
           aspectRatio: "630 / 904",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "flex-end",
-          filter: "drop-shadow(0 12px 20px rgba(10,18,34,0.38))",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/celestial-prince-card-frame.png"
+          src="/images/celestial-prince-card-frame.png?v=2"
           alt="Celestial Prince & Gold"
           style={{
             position: "absolute",
             inset: 0,
+            zIndex: 1,
             width: "100%",
             height: "100%",
             objectFit: "contain",
             display: "block",
+            filter: "drop-shadow(0 12px 20px rgba(10,18,34,0.38))",
           }}
         />
         <div
           style={{
-            position: "relative",
-            zIndex: 2,
-            width: "84%",
-            paddingBottom: 24,
+            position: "absolute",
+            top: "54%",
+            bottom: "15%",
+            left: "10%",
+            right: "10%",
+            zIndex: 5,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
             textAlign: "center",
+            gap: 1.5,
+            pointerEvents: "none",
           }}
         >
           <div
             style={{
-              fontSize: 4.1,
+              fontSize: 5.0,
               fontWeight: 700,
-              letterSpacing: "0.14em",
+              letterSpacing: "0.15em",
               color: "#1B2E4B",
-              marginBottom: 2,
             }}
           >
             WALIMATUL KHITAN
           </div>
           <div
             style={{
-              fontFamily: '"Cinzel", Georgia, serif',
-              fontSize: 7.4,
+              fontFamily: '"Cormorant Garamond", Georgia, serif',
+              fontSize: 9.8,
               fontWeight: 700,
-              lineHeight: 1.18,
-              letterSpacing: "0.04em",
+              lineHeight: 1.08,
+              letterSpacing: "0.03em",
               color: "#A8833D",
             }}
           >
-            CELESTIAL PRINCE
+            MUHAMMAD
+            <br />
+            RAYYAN AL-FATIH
+          </div>
+          <div
+            style={{
+              fontSize: 4.5,
+              color: "#4E5D72",
+              marginTop: 1,
+            }}
+          >
+            Sabtu, 19 Sep 2026 · 10.00 WIB
           </div>
         </div>
 
@@ -186,7 +201,7 @@ export default function CelestialPrinceGoldCover() {
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/celestial-prince-wax-seal.png"
+            src="/images/celestial-prince-wax-seal.png?v=2"
             alt=""
             style={{
               position: "relative",

@@ -7,7 +7,13 @@ import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingCelestialPrince } from "@/themes/shared/FallingCelestialPrince";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
-import { CelestialCrownDividerSvg, VellumCelestialBandSvg } from "./CelestialOrnamentsSvg";
+import {
+  CelestialCrownDividerSvg,
+  CelestialDateIconSvg,
+  CelestialLocationIconSvg,
+  CelestialTimeIconSvg,
+  VellumCelestialBandSvg,
+} from "./CelestialOrnamentsSvg";
 import { CelestialPrinceGallery } from "./CelestialPrinceGallery";
 import { CelestialPrinceOverlay } from "./CelestialPrinceOverlay";
 import "./celestial-prince-gold.css";
@@ -431,7 +437,7 @@ export default function CelestialPrinceGoldTheme({
                   <div className="cpg-envelope-liner">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="/images/celestial-prince-envelope-liner.jpg"
+                      src="/images/celestial-prince-envelope-liner.jpg?v=2"
                       alt=""
                       className="cpg-envelope-liner-img"
                     />
@@ -446,7 +452,7 @@ export default function CelestialPrinceGoldTheme({
             <section className="cpg-main-card" aria-label="Kartu Utama Undangan Khitanan Celestial Prince">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/celestial-prince-card-frame.png"
+                src="/images/celestial-prince-card-frame.png?v=2"
                 alt=""
                 className="cpg-main-card-bg"
                 aria-hidden="true"
@@ -486,7 +492,7 @@ export default function CelestialPrinceGoldTheme({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/celestial-prince-wax-seal.png"
+                    src="/images/celestial-prince-wax-seal.png?v=2"
                     alt="Segel Lilin Mahkota Pangeran Emas"
                     className="cpg-arch-seal-img"
                   />
@@ -539,7 +545,7 @@ export default function CelestialPrinceGoldTheme({
                 <div className="cpg-hero-arch-frame">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={childPhoto || "/images/celestial-prince-medallion.jpg"}
+                    src={childPhoto || "/images/celestial-prince-medallion.jpg?v=2"}
                     alt={childPhoto ? `Potret ${namaAnak}` : "Diorama 3D Taman Langit & Mahkota Pangeran"}
                     className="cpg-hero-arch-img"
                   />
@@ -588,7 +594,7 @@ export default function CelestialPrinceGoldTheme({
                   <div className="cpg-info-list">
                     <div className="cpg-info-row">
                       <span className="cpg-info-dot" aria-hidden="true">
-                        📅
+                        <CelestialDateIconSvg className="cpg-info-svg" />
                       </span>
                       <div>
                         <span className="cpg-info-label">Hari &amp; Tanggal</span>
@@ -599,7 +605,7 @@ export default function CelestialPrinceGoldTheme({
                     </div>
                     <div className="cpg-info-row">
                       <span className="cpg-info-dot" aria-hidden="true">
-                        🕒
+                        <CelestialTimeIconSvg className="cpg-info-svg" />
                       </span>
                       <div>
                         <span className="cpg-info-label">Waktu Pelaksanaan</span>
@@ -608,7 +614,7 @@ export default function CelestialPrinceGoldTheme({
                     </div>
                     <div className="cpg-info-row">
                       <span className="cpg-info-dot" aria-hidden="true">
-                        📍
+                        <CelestialLocationIconSvg className="cpg-info-svg" />
                       </span>
                       <div>
                         <span className="cpg-info-label">Tempat Acara</span>
@@ -847,7 +853,7 @@ export default function CelestialPrinceGoldTheme({
               <section className="cpg-rsvp-section">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/celestial-prince-wax-seal.png"
+                  src="/images/celestial-prince-wax-seal.png?v=2"
                   alt="Segel Lilin Mahkota Pangeran Emas"
                   className="cpg-rsvp-seal"
                 />

@@ -1,35 +1,43 @@
 /* ==========================================================================
-   HIGHLAND PINE & MIST — Luxury Mountain Retreat Reunion & Corporate Theme
+   HIGHLAND PINE & MIST — Alpine Expedition Field Dossier & Mountain Lodge Guide
    Category: Reuni & Kantor (reuni)
+   Architecture:
+     - Section 1: Reversed 2-Col Alpine Expedition Folio (Chamfered Deep Forest
+       Basecamp Dispatch Folder on LEFT + Embossed Topographic Deckle Card RIGHT)
+     - Section 2: Mountain Lodge Field Guide (Panoramic Misty Ridge Masthead,
+       Alpine Altimeter Countdown, Hexagonal Trail Icons, Dark Pine Calendar,
+       Elevation Waypoint Trail Rundown, Notched Garment Swatch Tags, Dark Lodge
+       Timber Signpost Hiburan, Basecamp Crew Badges)
+     - Section 3: Mountain Lodge Check-In Ledger & RSVP
    Palette:
-     - Deep Forest Green: #1D3C30 / #132A21 / #2B5242
-     - Warm Ivory: #FAF7F0 / #FFFDF9 / #F1ECE1
-     - Antique Bronze & Muted Gold: #B7935B / #CFAF78 / #8D6B37
-     - Charcoal Slate & Olive Taupe: #2E3338 / #7C7665 / #5B635E
-   Pure GPU transform/opacity + 60–120fps HTML5 Canvas Mountain Mist engine.
+     - Deep Forest Green: #1D3C30 / #132A21 / #274C3E
+     - Warm Ivory Parchment: #FAF7F0 / #FFFDF9 / #EFE9DC
+     - Antique Bronze & Muted Gold: #B7935B / #DFC18A / #846331
+     - Charcoal Slate & Olive Bark: #2B3134 / #7C7665 / #4D6258
    ========================================================================== */
 
 @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 
 .hpm-root {
   --hpm-forest: #1d3c30;
-  --hpm-forest-deep: #132920;
-  --hpm-forest-soft: #435c51;
+  --hpm-forest-deep: #11261e;
+  --hpm-forest-mid: #25493b;
+  --hpm-forest-soft: #465f54;
   --hpm-ivory: #faf7f0;
   --hpm-cream: #fffdf9;
+  --hpm-parchment: #f0eadc;
   --hpm-bronze: #b7935b;
-  --hpm-bronze-light: #d4b783;
-  --hpm-bronze-deep: #8a6936;
-  --hpm-slate: #2e3338;
+  --hpm-bronze-light: #dfc18a;
+  --hpm-bronze-deep: #846331;
+  --hpm-slate: #2b3134;
   --hpm-olive: #7c7665;
-  --hpm-sage: #6a8474;
 
   position: relative;
   min-height: 100dvh;
   width: 100%;
   color: var(--hpm-forest);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  background-color: #2e3338;
+  background-color: #242b29;
   overflow-x: hidden;
   isolation: isolate;
 }
@@ -67,9 +75,9 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    ellipse at 50% 45%,
+    ellipse at 50% 44%,
     rgba(250, 247, 240, 0.04) 0%,
-    rgba(18, 28, 24, 0.28) 100%
+    rgba(12, 22, 18, 0.36) 100%
   );
   pointer-events: none;
 }
@@ -120,7 +128,8 @@
 }
 
 /* ==========================================================================
-   SECTION 1 — HIGHLAND PINE & MIST FLAT-LAY DIORAMA
+   SECTION 1 — HARDCOVER ALPINE EXPEDITION FIELD BOOK COVER
+   Matches the Highland Pine & Mist catalog cover with tactile book-spine depth
    ========================================================================== */
 .hpm-cover-stage {
   position: relative;
@@ -131,112 +140,187 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 28px 14px 36px;
+  padding: 24px 14px 32px;
   perspective: 1400px;
 }
 
 .hpm-root.is-preview .hpm-cover-stage {
   min-height: 100%;
-  padding: 18px 10px 24px;
+  padding: 14px 10px 20px;
 }
 
-.hpm-diorama {
+.hpm-book-cover {
   position: relative;
-  width: min(560px, 100%);
-  padding: 64px 26px 42px;
+  width: min(448px, 100%);
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  transform-style: preserve-3d;
+  flex-direction: row;
+  border-radius: 5px 14px 14px 5px;
+  overflow: hidden;
+  background: #10231b;
+  border: 1.25px solid rgba(207, 175, 120, 0.65);
+  box-shadow:
+    0 30px 60px rgba(6, 14, 10, 0.62),
+    -4px 0 0 rgba(14, 32, 24, 0.9),
+    inset 0 1px 0 rgba(255, 250, 236, 0.14);
   will-change: transform, opacity;
 }
 
-.hpm-diorama.is-opening {
-  animation: hpmDioramaOpen 0.92s cubic-bezier(0.22, 0.84, 0.26, 1) forwards;
+.hpm-book-cover.is-opening {
+  animation: hpmBookOpen 0.92s cubic-bezier(0.22, 0.84, 0.26, 1) forwards;
 }
 
-@keyframes hpmDioramaOpen {
+@keyframes hpmBookOpen {
   0% {
     transform: scale(1) translateY(0);
     opacity: 1;
   }
-  58% {
-    transform: scale(1.035) translateY(-6px);
+  56% {
+    transform: scale(1.03) translateY(-6px);
     opacity: 1;
   }
   100% {
-    transform: scale(1.09) translateY(-14px);
+    transform: scale(1.08) translateY(-16px);
     opacity: 0;
   }
 }
 
-/* --- Top-Right Open Matte Deep Forest Green Envelope + Misty Mountain Gold Liner --- */
-.hpm-envelope-wrap {
-  position: absolute;
-  top: -8px;
-  right: -12px;
-  width: 244px;
-  height: 312px;
-  z-index: 2;
-  transform: rotate(7deg);
-  animation: hpmEnvFloat 6.8s ease-in-out infinite;
-  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.48s ease;
-  will-change: transform, opacity;
-}
-
-@keyframes hpmEnvFloat {
-  0%,
-  100% {
-    transform: rotate(7deg) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: rotate(5.8deg) translate3d(2px, -5px, 0);
-  }
-}
-
-.hpm-diorama.is-opening .hpm-envelope-wrap {
-  animation: none;
-  transform: translate3d(64px, -32px, 0) rotate(14deg);
-  opacity: 0;
-}
-
-.hpm-envelope-shell {
+/* Left Stitched Deep-Pine Leather Book Spine */
+.hpm-book-spine {
   position: relative;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 18px 30px rgba(10, 18, 14, 0.42));
+  z-index: 6;
+  width: 24px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #091610 0%, #19372b 52%, #0c1d16 100%);
+  border-right: 1px solid rgba(207, 175, 120, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+  box-shadow: 4px 0 14px rgba(0, 0, 0, 0.48);
 }
 
-.hpm-envelope-flap {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 50%;
-  background: linear-gradient(155deg, #274c3e 0%, #19342a 100%);
-  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
-  border-radius: 16px 16px 0 0;
+.hpm-rivet {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #f5dfb0 0%, #b7935b 62%, #6e5124 100%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.52);
 }
 
-.hpm-envelope-liner {
-  position: absolute;
-  top: 12%;
-  left: 5%;
-  right: 5%;
-  bottom: -24%;
-  clip-path: polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%);
+.hpm-spine-stitch {
+  width: 1px;
+  flex: 1 1 auto;
+  margin: 8px 0;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(223, 193, 138, 0.58) 0px,
+    rgba(223, 193, 138, 0.58) 5px,
+    transparent 5px,
+    transparent 10px
+  );
+}
+
+.hpm-spine-stamp {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: rgba(223, 193, 138, 0.72);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Main Book Front Column */
+.hpm-book-front {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Upper Panoramic Misty A-Frame Lodge Window */
+.hpm-book-photo-window {
+  position: relative;
+  height: clamp(248px, 37dvh, 326px);
   overflow: hidden;
-  border-radius: 28px 28px 0 0;
-  background: #c7a668;
+  background: #182b23;
 }
 
-.hpm-envelope-liner-img {
+.hpm-root.is-preview .hpm-book-photo-window {
+  height: 248px;
+}
+
+.hpm-book-hero-photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 42%;
+  object-position: center 46%;
   display: block;
+  animation: hpmLodgeBreathe 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes hpmLodgeBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+.hpm-book-photo-top {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 14px;
+}
+
+.hpm-book-badge {
+  background: rgba(14, 32, 25, 0.86);
+  border: 1px solid rgba(223, 193, 138, 0.65);
+  padding: 4px 9px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--hpm-bronze-light);
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.hpm-book-coord {
+  background: rgba(14, 32, 25, 0.72);
+  border: 1px solid rgba(250, 247, 240, 0.24);
+  padding: 4px 8px;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(250, 247, 240, 0.88);
+}
+
+.hpm-book-photo-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44%;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 35, 27, 0) 0%,
+    rgba(16, 35, 27, 0.62) 66%,
+    #132920 100%
+  );
+  pointer-events: none;
 }
 
 .hpm-liner-mist-a {
@@ -269,259 +353,13 @@
   }
 }
 
-.hpm-envelope-pocket {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 52%;
-  background: linear-gradient(165deg, #224437 0%, #183228 65%, #12261e 100%);
-  border-radius: 0 0 6px 6px;
-}
-
-.hpm-envelope-pocket::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(207, 175, 120, 0.14) 0%, transparent 45%);
-  clip-path: polygon(0% 0%, 50% 56%, 100% 0%, 100% 100%, 0% 100%);
-}
-
-.hpm-env-corner-badge {
-  position: absolute;
-  right: 16px;
-  bottom: 24px;
-  z-index: 6;
-  width: 42px;
-  height: 42px;
-  border-radius: 999px;
-  border: 1px solid rgba(207, 175, 120, 0.7);
-  background: radial-gradient(circle at 35% 30%, #dec28c 0%, #b38c4e 65%, #7d5c2b 100%);
-  box-shadow: 0 5px 12px rgba(10, 18, 14, 0.44);
-  display: grid;
-  place-items: center;
-  color: #faf7f0;
-  font-size: 0.9rem;
-  opacity: 0.92;
-  pointer-events: none;
-}
-
-/* --- Center Deckle-Edge Cotton Card with Blind-Emboss Topographic Contours --- */
-.hpm-main-card {
-  position: relative;
-  z-index: 5;
-  width: min(344px, 88vw);
-  aspect-ratio: 654 / 914;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  filter: drop-shadow(0 24px 38px rgba(10, 16, 14, 0.42));
-  animation: hpmCardFloat 7.2s ease-in-out infinite;
-  transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.26, 1);
-  will-change: transform;
-}
-
-@keyframes hpmCardFloat {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -4px, 0);
-  }
-}
-
-.hpm-diorama.is-opening .hpm-main-card {
-  animation: none;
-}
-
-.hpm-main-card-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  pointer-events: none;
-  user-select: none;
-}
-
-/* Subtle diagonal highland sunlight sheen */
-.hpm-sun-sheen {
-  position: absolute;
-  inset: 4% 5%;
-  z-index: 3;
-  overflow: hidden;
-  border-radius: 4px;
-  pointer-events: none;
-}
-
-.hpm-sun-sheen::after {
-  content: "";
-  position: absolute;
-  top: -20%;
-  left: -120%;
-  width: 72%;
-  height: 140%;
-  background: linear-gradient(
-    115deg,
-    rgba(255, 253, 245, 0) 0%,
-    rgba(255, 248, 228, 0.42) 48%,
-    rgba(207, 175, 120, 0.22) 60%,
-    rgba(255, 253, 245, 0) 100%
-  );
-  animation: hpmSunSweep 7.6s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-@keyframes hpmSunSweep {
-  0% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0;
-  }
-  18% {
-    opacity: 0.9;
-  }
-  48% {
-    transform: translate3d(320%, 0, 0);
-    opacity: 0;
-  }
-  100% {
-    transform: translate3d(320%, 0, 0);
-    opacity: 0;
-  }
-}
-
-/* Gently Mountain-Breeze Swaying Pine, Cedar & Eucalyptus Botanicals */
-.hpm-cover-breeze-tr {
-  position: absolute;
-  top: -1%;
-  right: -2%;
-  width: 54%;
-  height: auto;
-  z-index: 6;
-  pointer-events: none;
-  transform-origin: 85% 20%;
-  animation: hpmBreezeTR 5.8s ease-in-out infinite;
-  will-change: transform;
-  filter: drop-shadow(0 6px 10px rgba(20, 32, 24, 0.18));
-}
-
-.hpm-cover-breeze-bl {
-  position: absolute;
-  bottom: -1%;
-  left: -2%;
-  width: 56%;
-  height: auto;
-  z-index: 6;
-  pointer-events: none;
-  transform-origin: 20% 85%;
-  animation: hpmBreezeBL 6.5s ease-in-out infinite;
-  will-change: transform;
-  filter: drop-shadow(0 6px 10px rgba(20, 32, 24, 0.18));
-}
-
-@keyframes hpmBreezeTR {
-  0%,
-  100% {
-    transform: rotate(0deg) translate3d(0, 0, 0);
-  }
-  48% {
-    transform: rotate(-2.2deg) translate3d(-1.5px, 1.5px, 0);
-  }
-  78% {
-    transform: rotate(1.4deg) translate3d(1px, -1px, 0);
-  }
-}
-
-@keyframes hpmBreezeBL {
-  0%,
-  100% {
-    transform: rotate(0deg) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: rotate(2.3deg) translate3d(1.5px, -1.5px, 0);
-  }
-  80% {
-    transform: rotate(-1.3deg) translate3d(-1px, 1px, 0);
-  }
-}
-
-.hpm-main-card-copy {
-  position: relative;
-  z-index: 7;
-  width: 72%;
-  text-align: center;
-  padding: 6px 4px 44px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
-
-.hpm-cover-eyebrow {
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--hpm-bronze-deep);
-}
-
-.hpm-cover-title {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(1.12rem, 3.8vw, 1.46rem);
-  font-weight: 600;
-  line-height: 1.24;
-  letter-spacing: 0.08em;
-  color: var(--hpm-forest);
-  text-transform: uppercase;
-  word-break: break-word;
-}
-
-.hpm-cover-cohort {
-  font-size: clamp(0.6rem, 2vw, 0.68rem);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--hpm-bronze-deep);
-  padding-bottom: 6px;
-  border-bottom: 1px solid rgba(183, 147, 91, 0.55);
-}
-
-.hpm-cover-datetime {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(0.84rem, 2.7vw, 0.96rem);
-  font-weight: 600;
-  color: var(--hpm-forest);
-  line-height: 1.3;
-  margin-top: 2px;
-}
-
-.hpm-cover-venue {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(0.82rem, 2.6vw, 0.92rem);
-  font-weight: 500;
-  color: var(--hpm-forest-soft);
-  line-height: 1.28;
-}
-
-.hpm-cover-dress {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-size: clamp(0.76rem, 2.4vw, 0.84rem);
-  color: var(--hpm-forest-soft);
-  margin-top: 3px;
-}
-
-/* --- Split Frosted Vellum Topographic Sash + Prominent Antique Bronze Pine Wax Seal (z-index: 12!) --- */
+/* Split Frosted Vellum Topographic Band + Prominent Bronze Pine Wax Seal on Seam */
 .hpm-card-sash-wrap {
-  position: absolute;
-  left: -4%;
-  right: -4%;
-  bottom: 10.5%;
-  height: 54px;
-  z-index: 12;
+  position: relative;
+  margin-top: -28px;
+  margin-bottom: -14px;
+  height: 62px;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -530,20 +368,17 @@
 
 .hpm-vellum-half {
   position: absolute;
-  top: 6px;
-  bottom: 6px;
+  top: 10px;
+  bottom: 10px;
   width: 50%;
   background: linear-gradient(
     90deg,
-    rgba(250, 247, 240, 0.34) 0%,
-    rgba(250, 247, 240, 0.84) 32%,
-    rgba(244, 239, 229, 0.88) 100%
+    rgba(250, 247, 240, 0.56) 0%,
+    rgba(250, 247, 240, 0.92) 34%,
+    rgba(244, 239, 229, 0.95) 100%
   );
-  border-top: 1px solid rgba(255, 255, 255, 0.92);
-  border-bottom: 1px solid rgba(183, 147, 91, 0.52);
-  box-shadow:
-    0 6px 16px rgba(18, 28, 22, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  border-top: 1px solid rgba(255, 255, 255, 0.95);
+  border-bottom: 1px solid rgba(183, 147, 91, 0.72);
   overflow: hidden;
   will-change: transform, opacity;
   transition: transform 0.64s cubic-bezier(0.22, 0.86, 0.24, 1), opacity 0.52s ease;
@@ -551,27 +386,25 @@
 
 .hpm-vellum-half.is-left {
   left: 0;
-  border-radius: 3px 0 0 3px;
 }
 
 .hpm-vellum-half.is-right {
   right: 0;
-  border-radius: 0 3px 3px 0;
   background: linear-gradient(
     90deg,
-    rgba(244, 239, 229, 0.88) 0%,
-    rgba(250, 247, 240, 0.84) 68%,
-    rgba(250, 247, 240, 0.34) 100%
+    rgba(244, 239, 229, 0.95) 0%,
+    rgba(250, 247, 240, 0.92) 66%,
+    rgba(250, 247, 240, 0.56) 100%
   );
 }
 
-.hpm-diorama.is-opening .hpm-vellum-half.is-left {
-  transform: translate3d(-115%, 0, 0) rotate(-3deg);
+.hpm-book-cover.is-opening .hpm-vellum-half.is-left {
+  transform: translate3d(-115%, 0, 0);
   opacity: 0;
 }
 
-.hpm-diorama.is-opening .hpm-vellum-half.is-right {
-  transform: translate3d(115%, 0, 0) rotate(3deg);
+.hpm-book-cover.is-opening .hpm-vellum-half.is-right {
+  transform: translate3d(115%, 0, 0);
   opacity: 0;
 }
 
@@ -588,10 +421,10 @@
 
 .hpm-pine-seal-btn {
   position: relative;
-  z-index: 14;
+  z-index: 12;
   pointer-events: auto;
-  width: 78px;
-  height: 78px;
+  width: 72px;
+  height: 72px;
   border: none;
   background: transparent;
   padding: 0;
@@ -618,22 +451,8 @@
   position: absolute;
   inset: -6px;
   border-radius: 999px;
-  border: 1.5px dashed rgba(183, 147, 91, 0.78);
+  border: 1.5px dashed rgba(223, 193, 138, 0.84);
   animation: hpmSealOrbit 20s linear infinite;
-  pointer-events: none;
-}
-
-.hpm-pine-seal-btn::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: 999px;
-  background: radial-gradient(
-    circle,
-    rgba(212, 183, 131, 0.42) 0%,
-    rgba(183, 147, 91, 0) 70%
-  );
-  animation: hpmSealHalo 3.2s ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -643,18 +462,6 @@
   }
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes hpmSealHalo {
-  0%,
-  100% {
-    transform: scale(0.95);
-    opacity: 0.45;
-  }
-  50% {
-    transform: scale(1.16);
-    opacity: 0.95;
   }
 }
 
@@ -692,59 +499,131 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 8px 14px rgba(14, 22, 18, 0.44));
+  filter: drop-shadow(0 6px 12px rgba(6, 14, 10, 0.58));
 }
 
-/* Primary Cover Action Bar below the Deckle Card */
-.hpm-cover-cta-bar {
+/* Lower Deep Forest-Green Matte Hardcover Bookcloth Panel */
+.hpm-book-cloth {
   position: relative;
-  z-index: 12;
-  margin-top: 22px;
-  width: min(344px, 90vw);
+  background: linear-gradient(170deg, #173429 0%, #10241c 100%);
+  border-top: 1.5px solid var(--hpm-bronze);
+  padding: 24px 18px 18px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 9px;
+  gap: 12px;
+  overflow: hidden;
 }
 
-.hpm-guest-pill {
+.hpm-dispatch-topo-bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.hpm-dispatch-topo-svg {
   width: 100%;
-  background: rgba(250, 247, 240, 0.95);
-  border: 1px solid rgba(183, 147, 91, 0.65);
-  border-radius: 8px;
-  padding: 9px 16px;
-  text-align: center;
-  box-shadow: 0 10px 24px rgba(12, 18, 15, 0.32);
+  height: 100%;
+  display: block;
+}
+
+.hpm-book-header-copy {
+  position: relative;
+  z-index: 2;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hpm-book-kicker {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--hpm-bronze-light);
+}
+
+.hpm-book-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.22rem, 4.2vw, 1.56rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  color: var(--hpm-ivory);
+  text-transform: uppercase;
+}
+
+.hpm-book-schedule-line {
+  margin-top: 3px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(207, 175, 120, 0.3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: rgba(250, 247, 240, 0.9);
+}
+
+.hpm-coord-dot {
+  width: 4px;
+  height: 4px;
+  transform: rotate(45deg);
+  background: var(--hpm-bronze);
+  display: inline-block;
+}
+
+.hpm-book-attire {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--hpm-bronze-light);
+}
+
+.hpm-dispatch-guest {
+  position: relative;
+  z-index: 2;
+  background: rgba(250, 247, 240, 0.08);
+  border-left: 2.5px solid var(--hpm-bronze-light);
+  padding: 9px 12px;
+  text-align: left;
 }
 
 .hpm-guest-kicker {
   display: block;
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--hpm-bronze-deep);
+  color: var(--hpm-bronze-light);
 }
 
 .hpm-guest-name {
   display: block;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.08rem;
+  font-size: 1.32rem;
   font-weight: 700;
-  color: var(--hpm-forest);
-  margin-top: 1px;
+  color: var(--hpm-ivory);
+  margin-top: 2px;
+  line-height: 1.2;
 }
 
 .hpm-open-btn {
+  position: relative;
+  z-index: 3;
   width: 100%;
-  border: 1.5px solid var(--hpm-bronze);
-  border-radius: 999px;
-  padding: 13px 24px;
-  background: linear-gradient(135deg, #274d3e 0%, #1b382d 60%, #12261e 100%);
-  color: #faf7f0;
+  border: 1.5px solid var(--hpm-bronze-light);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  padding: 13px 20px;
+  background: linear-gradient(135deg, #c9a466 0%, #a57f43 58%, #8b6832 100%);
+  color: #11261e;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.84rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
@@ -752,13 +631,13 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  box-shadow: 0 12px 28px rgba(10, 20, 16, 0.46);
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  box-shadow: 0 10px 24px rgba(6, 14, 10, 0.45);
+  transition: transform 0.22s ease, filter 0.22s ease;
 }
 
 .hpm-open-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 34px rgba(10, 20, 16, 0.56);
+  filter: brightness(1.06);
 }
 
 .hpm-open-btn:active {
@@ -766,39 +645,13 @@
 }
 
 .hpm-open-hint {
-  width: 100%;
+  position: relative;
+  z-index: 2;
+  margin: 0;
   text-align: center;
-  font-size: 0.72rem;
-  font-weight: 500;
+  font-size: 0.68rem;
   line-height: 1.45;
-  color: var(--hpm-forest);
-  background: rgba(250, 247, 240, 0.9);
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(183, 147, 91, 0.45);
-}
-
-@media (max-width: 560px) {
-  .hpm-diorama {
-    padding: 52px 8px 26px;
-  }
-
-  .hpm-envelope-wrap {
-    width: 184px;
-    height: 234px;
-    right: -12px;
-    top: -4px;
-  }
-
-  .hpm-pine-seal-btn {
-    width: 66px;
-    height: 66px;
-  }
-
-  .hpm-card-sash-wrap {
-    bottom: 10%;
-    height: 48px;
-  }
+  color: rgba(250, 247, 240, 0.74);
 }
 
 /* ==========================================================================
@@ -840,37 +693,32 @@
 }
 
 /* ==========================================================================
-   OPENED CONTENT SHELL (Section 2 & Section 3)
+   OPENED CONTENT SHELL (Section 2: Field Guide & Section 3: Lodge Check-In)
    ========================================================================== */
 .hpm-content-shell {
   position: relative;
   z-index: 6;
-  width: min(650px, 100%);
+  width: min(670px, 100%);
   margin: 0 auto;
-  padding: 24px 14px 102px;
+  padding: 22px 14px 104px;
   perspective: 1400px;
 }
 
-/* Sandwiched between Back Alpine Sky (z: 54) and Front Pine Mountain Ridge (z: 62)
-   so the Warm Ivory invitation visibly rises OUT FROM BEHIND the misty mountains! */
+/* Preserved! Sandwiched between Back Alpine Sky (z: 54) and Front Pine Ridge (z: 62) */
 .hpm-content-shell.is-emerging {
   z-index: 58;
 }
 
 .hpm-root.is-preview .hpm-content-shell {
-  padding: 16px 10px 88px;
+  padding: 14px 10px 88px;
 }
 
 .hpm-sheet {
   position: relative;
-  background: linear-gradient(180deg, #fffdf9 0%, #faf7f0 100%);
-  border-radius: 10px;
-  border: 1px solid rgba(183, 147, 91, 0.62);
-  box-shadow:
-    0 24px 56px rgba(10, 16, 14, 0.42),
-    inset 0 0 0 6px rgba(255, 253, 249, 0.95),
-    inset 0 0 0 7px rgba(183, 147, 91, 0.38);
-  padding: 32px 22px 32px;
+  background: linear-gradient(180deg, #faf7f0 0%, #f3ede0 100%);
+  border-radius: 4px;
+  border: 1.25px solid rgba(183, 147, 91, 0.72);
+  box-shadow: 0 26px 58px rgba(8, 15, 12, 0.48);
   overflow: hidden;
   transform-origin: center top;
   will-change: transform, opacity;
@@ -928,24 +776,184 @@
   }
 }
 
-.hpm-sheet-botanical-tr {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 138px;
-  height: auto;
-  pointer-events: none;
-  opacity: 0.9;
+/* ---------------- Section 2 Panoramic Dark Forest-Green Mountain Masthead ---------------- */
+.hpm-masthead {
+  position: relative;
+  background: var(--hpm-forest-deep);
+  color: var(--hpm-ivory);
+  padding: 20px 22px 28px;
+  text-align: center;
+  overflow: hidden;
+  border-bottom: 2px solid var(--hpm-bronze);
 }
 
-.hpm-sheet-botanical-bl {
+.hpm-masthead-art {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 132px;
-  height: auto;
+  inset: 0;
+  z-index: 0;
   pointer-events: none;
-  opacity: 0.82;
+}
+
+.hpm-masthead-svg {
+  width: 100%;
+  height: 100%;
+  opacity: 0.42;
+}
+
+.hpm-masthead-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(13, 30, 24, 0.72) 0%,
+    rgba(17, 38, 30, 0.84) 55%,
+    rgba(17, 38, 30, 0.96) 100%
+  );
+}
+
+.hpm-masthead-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.hpm-masthead-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--hpm-bronze-light);
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(207, 175, 120, 0.28);
+  margin-bottom: 16px;
+}
+
+.hpm-hero-seal {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  margin: 0 auto 10px;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(5, 12, 9, 0.55));
+}
+
+.hpm-masthead-kicker {
+  display: block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--hpm-bronze-light);
+}
+
+.hpm-hero-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.36rem, 4.6vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--hpm-ivory);
+  line-height: 1.22;
+  margin-top: 6px;
+}
+
+.hpm-hero-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--hpm-bronze-light);
+  margin-top: 6px;
+}
+
+.hpm-hero-story {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.06rem;
+  font-weight: 500;
+  line-height: 1.62;
+  color: rgba(250, 247, 240, 0.88);
+  max-width: 48ch;
+  margin: 14px auto 0;
+}
+
+/* ---------------- Alpine Altimeter Countdown Gauge ---------------- */
+.hpm-altimeter {
+  background: linear-gradient(180deg, #1b2424 0%, #232c2c 100%);
+  color: var(--hpm-ivory);
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid rgba(183, 147, 91, 0.5);
+}
+
+.hpm-altimeter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.hpm-altimeter-label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--hpm-bronze-light);
+}
+
+.hpm-altimeter-coord {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: rgba(250, 247, 240, 0.72);
+}
+
+.hpm-altimeter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hpm-altimeter-cell {
+  background: rgba(13, 28, 22, 0.85);
+  border: 1px solid rgba(207, 175, 120, 0.44);
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+  padding: 10px 4px;
+  text-align: center;
+}
+
+.hpm-altimeter-num {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.34rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--hpm-bronze-light);
+  line-height: 1.05;
+}
+
+.hpm-altimeter-unit {
+  display: block;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: rgba(250, 247, 240, 0.74);
+  margin-top: 3px;
+}
+
+.hpm-altimeter-scale {
+  margin-top: 10px;
+  height: 7px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(223, 193, 138, 0.55) 0px,
+    rgba(223, 193, 138, 0.55) 1px,
+    transparent 1px,
+    transparent 10px
+  );
+  border-top: 1px solid rgba(223, 193, 138, 0.3);
+}
+
+/* ---------------- Sheet Inner Body & Shared Section Headers ---------------- */
+.hpm-sheet-body {
+  padding: 22px 20px 28px;
 }
 
 .hpm-section-head {
@@ -957,121 +965,52 @@
 
 .hpm-kicker {
   display: inline-block;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--hpm-bronze-deep);
-  margin-bottom: 5px;
+  margin-bottom: 4px;
+}
+
+.hpm-kicker.is-dark {
+  color: var(--hpm-bronze-light);
 }
 
 .hpm-section-title {
   font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(1.18rem, 4vw, 1.48rem);
+  font-size: clamp(1.14rem, 3.8vw, 1.42rem);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   color: var(--hpm-forest);
   line-height: 1.24;
 }
 
+.hpm-section-title.is-dark {
+  color: var(--hpm-ivory);
+}
+
 .hpm-topo-divider {
   display: block;
-  width: 164px;
+  width: 160px;
   height: 16px;
-  margin: 8px auto 0;
+  margin: 7px auto 0;
 }
 
-/* ---------------- Section 2 Hero Welcome Banner ---------------- */
-.hpm-hero-banner {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  padding-bottom: 24px;
-  border-bottom: 1px solid rgba(183, 147, 91, 0.34);
-  margin-bottom: 24px;
-}
-
-.hpm-hero-seal {
-  width: 58px;
-  height: 58px;
-  object-fit: contain;
-  margin: 0 auto 10px;
-  display: block;
-  filter: drop-shadow(0 5px 8px rgba(18, 28, 22, 0.26));
-}
-
-.hpm-hero-title {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(1.38rem, 4.8vw, 1.88rem);
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  color: var(--hpm-forest);
-  line-height: 1.22;
-}
-
-.hpm-hero-sub {
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--hpm-bronze-deep);
-  margin-top: 6px;
-}
-
-.hpm-hero-story {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.06rem;
-  font-weight: 500;
-  line-height: 1.65;
-  color: var(--hpm-forest-soft);
-  max-width: 48ch;
-  margin: 14px auto 0;
-}
-
-.hpm-countdown-grid {
-  margin-top: 18px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.hpm-countdown-box {
-  background: linear-gradient(165deg, #fffdf9 0%, #f1ece1 100%);
-  border: 1px solid rgba(183, 147, 91, 0.45);
-  border-radius: 6px;
-  padding: 11px 6px;
-  text-align: center;
-}
-
-.hpm-countdown-num {
-  display: block;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 1.32rem;
-  font-weight: 600;
-  color: var(--hpm-forest);
-  line-height: 1.05;
-}
-
-.hpm-countdown-lbl {
-  display: block;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--hpm-bronze-deep);
-  margin-top: 3px;
-}
-
-/* ---------------- Section Blocks ---------------- */
+/* ---------------- Section Blocks (Chamfered Alpine Survey Cards) ---------------- */
 .hpm-block {
   position: relative;
   z-index: 2;
-  margin-top: 22px;
+  margin-top: 20px;
   padding: 22px 18px;
-  border-radius: 8px;
-  background: rgba(255, 253, 249, 0.92);
-  border: 1px solid rgba(183, 147, 91, 0.36);
-  box-shadow: 0 6px 18px rgba(18, 28, 22, 0.06);
+  background: rgba(255, 253, 249, 0.94);
+  border: 1px solid rgba(183, 147, 91, 0.46);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  box-shadow: 0 8px 20px rgba(18, 28, 22, 0.07);
+}
+
+.hpm-block:first-child {
+  margin-top: 0;
 }
 
 .hpm-event-grid {
@@ -1090,33 +1029,38 @@
 .hpm-info-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .hpm-info-row {
   display: flex;
   align-items: flex-start;
-  gap: 11px;
+  gap: 12px;
 }
 
-.hpm-info-dot {
+/* Hexagonal / Shield Deep Pine & Antique Bronze Alpine Trail Markers */
+.hpm-trail-badge {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  background: rgba(29, 60, 48, 0.1);
-  border: 1px solid rgba(29, 60, 48, 0.28);
-  color: var(--hpm-forest);
+  width: 40px;
+  height: 42px;
+  background: linear-gradient(155deg, #254b3c 0%, #132a21 100%);
+  clip-path: polygon(50% 0%, 100% 22%, 100% 78%, 50% 100%, 0% 78%, 0% 22%);
   display: grid;
   place-items: center;
-  font-size: 0.88rem;
+  box-shadow: 0 4px 10px rgba(17, 38, 30, 0.28);
+}
+
+.hpm-trail-icon {
+  width: 24px;
+  height: 24px;
+  display: block;
 }
 
 .hpm-info-label {
   display: block;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--hpm-bronze-deep);
 }
@@ -1124,7 +1068,7 @@
 .hpm-info-val {
   display: block;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--hpm-forest);
   line-height: 1.38;
 }
@@ -1136,21 +1080,37 @@
   margin-top: 2px;
 }
 
+/* Moody Dark Pine-Slate Mountain Calendar */
 .hpm-cal-card {
-  background: linear-gradient(170deg, #fffdf9 0%, #f1ece1 100%);
-  border: 1px solid rgba(183, 147, 91, 0.42);
-  border-radius: 6px;
-  padding: 12px 10px;
+  background: linear-gradient(165deg, #1b3a2e 0%, #12271f 100%);
+  border: 1px solid rgba(207, 175, 120, 0.56);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  padding: 12px 11px;
+  color: var(--hpm-ivory);
+}
+
+.hpm-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(207, 175, 120, 0.3);
 }
 
 .hpm-cal-month {
-  text-align: center;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: var(--hpm-forest);
-  margin-bottom: 8px;
+  color: var(--hpm-ivory);
+}
+
+.hpm-cal-elev {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--hpm-bronze-light);
 }
 
 .hpm-cal-grid {
@@ -1161,31 +1121,30 @@
 }
 
 .hpm-cal-dow {
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   font-weight: 700;
-  color: var(--hpm-bronze-deep);
+  color: var(--hpm-bronze-light);
   padding-bottom: 3px;
 }
 
 .hpm-cal-day {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  color: var(--hpm-forest-soft);
+  color: rgba(250, 247, 240, 0.78);
   height: 24px;
   display: grid;
   place-items: center;
-  border-radius: 999px;
 }
 
 .hpm-cal-day.is-today {
-  background: var(--hpm-forest);
-  color: #faf7f0;
-  font-weight: 700;
-  box-shadow: 0 3px 8px rgba(29, 60, 48, 0.34);
+  background: linear-gradient(135deg, #d7b67b 0%, #a57f43 100%);
+  color: #11261e;
+  font-weight: 800;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 }
 
 .hpm-action-row {
-  margin-top: 15px;
+  margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
   gap: 9px;
@@ -1194,12 +1153,12 @@
 .hpm-btn-primary {
   flex: 1 1 160px;
   border: 1.25px solid var(--hpm-bronze);
-  border-radius: 999px;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
   padding: 10px 16px;
-  background: linear-gradient(135deg, #274d3e 0%, #19342a 100%);
-  color: #faf7f0;
+  background: linear-gradient(135deg, #24483a 0%, #142c23 100%);
+  color: var(--hpm-ivory);
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1218,13 +1177,13 @@
 
 .hpm-btn-secondary {
   flex: 1 1 160px;
-  border: 1.25px solid rgba(124, 118, 101, 0.48);
-  border-radius: 999px;
+  border: 1.25px solid rgba(132, 99, 49, 0.48);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
   padding: 10px 16px;
-  background: rgba(124, 118, 101, 0.12);
+  background: rgba(183, 147, 91, 0.12);
   color: var(--hpm-forest);
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1238,98 +1197,173 @@
 }
 
 .hpm-btn-secondary:hover {
-  background: rgba(124, 118, 101, 0.22);
+  background: rgba(183, 147, 91, 0.22);
   transform: translateY(-1px);
 }
 
-/* ---------------- Rundown / Mountain Itinerary (Mandatory) ---------------- */
-.hpm-rundown-list {
+/* ---------------- Rundown: Elevation Waypoint Trail Map ---------------- */
+.hpm-trail-list {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-left: 16px;
-  border-left: 1.5px solid rgba(183, 147, 91, 0.52);
+  gap: 14px;
 }
 
-.hpm-rundown-item {
-  position: relative;
-  padding: 12px 14px;
-  border-radius: 6px;
-  background: linear-gradient(160deg, #fffdf9 0%, #f4efe4 100%);
-  border: 1px solid rgba(183, 147, 91, 0.3);
-}
-
-.hpm-rundown-item::before {
+.hpm-trail-list::before {
   content: "";
   position: absolute;
-  left: -21px;
-  top: 17px;
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  background: var(--hpm-bronze);
-  border: 2px solid #fffdf9;
-  box-shadow: 0 0 0 1px var(--hpm-bronze);
+  left: 19px;
+  top: 18px;
+  bottom: 18px;
+  width: 2px;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--hpm-bronze) 0px,
+    var(--hpm-bronze) 5px,
+    transparent 5px,
+    transparent 10px
+  );
 }
 
-.hpm-rundown-time {
-  display: inline-block;
-  font-size: 0.68rem;
+.hpm-trail-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.hpm-trail-pin {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(155deg, #24483a 0%, #132a21 100%);
+  border: 1.5px solid var(--hpm-bronze);
+  clip-path: polygon(50% 0%, 100% 24%, 100% 76%, 50% 100%, 0% 76%, 0% 24%);
+  display: grid;
+  place-items: center;
+}
+
+.hpm-trail-pin-svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+}
+
+.hpm-trail-card {
+  flex: 1 1 auto;
+  padding: 12px 14px;
+  background: linear-gradient(160deg, #fffdf9 0%, #f1ebde 100%);
+  border: 1px solid rgba(183, 147, 91, 0.42);
+  border-left: 3px solid var(--hpm-forest);
+}
+
+.hpm-trail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.hpm-trail-wp {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--hpm-ivory);
+  background: var(--hpm-forest);
+  padding: 2px 7px;
+}
+
+.hpm-trail-time {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: var(--hpm-bronze-deep);
-  margin-bottom: 3px;
 }
 
-.hpm-rundown-title {
+.hpm-trail-title {
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.08rem;
+  font-size: 1.1rem;
   font-weight: 700;
   color: var(--hpm-forest);
-  line-height: 1.25;
+  line-height: 1.24;
 }
 
-.hpm-rundown-desc {
+.hpm-trail-desc {
   font-size: 0.8rem;
   color: var(--hpm-forest-soft);
-  margin-top: 3px;
+  margin: 4px 0 0;
   line-height: 1.5;
 }
 
-/* ---------------- Dresscode Swatches ---------------- */
-.hpm-swatches {
+/* ---------------- Dresscode: Notched Alpine Field Garment Tags ---------------- */
+.hpm-garment-tags {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
-  margin: 6px 0 10px;
+  margin: 6px 0 12px;
 }
 
-.hpm-swatch {
-  width: 32px;
-  height: 32px;
+.hpm-garment-tag {
+  position: relative;
+  width: 74px;
+  padding: 12px 6px 8px;
+  background: linear-gradient(180deg, #fffdf9 0%, #efe9dc 100%);
+  border: 1px solid rgba(183, 147, 91, 0.56);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 12px, 100% 100%, 0 100%, 0 12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 10px rgba(18, 28, 22, 0.08);
+}
+
+.hpm-garment-eyelet {
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
-  border: 2.5px solid #fffdf9;
-  box-shadow: 0 3px 10px rgba(18, 28, 22, 0.22);
+  border: 1.5px solid var(--hpm-bronze);
+  background: var(--hpm-ivory);
+}
+
+.hpm-garment-chip {
+  width: 44px;
+  height: 26px;
+  border: 1px solid rgba(17, 38, 30, 0.22);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25);
+}
+
+.hpm-garment-name {
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hpm-forest);
+  text-align: center;
+  line-height: 1.2;
 }
 
 .hpm-dress-note {
   text-align: center;
   font-family: "Cormorant Garamond", Georgia, serif;
   font-style: italic;
-  font-size: 1rem;
+  font-size: 1.02rem;
+  font-weight: 600;
   color: var(--hpm-forest-soft);
   line-height: 1.5;
+  margin: 0;
 }
 
-/* ---------------- 16:10 Landscape Nostalgia Gallery ---------------- */
+/* ---------------- 16:10 Landscape Nostalgia Gallery (Preserved for HighlandPineGallery.tsx) ---------------- */
 .hpm-banner-card {
   margin: 0;
   background: #fffdf9;
-  border: 1px solid rgba(183, 147, 91, 0.42);
-  border-radius: 6px;
+  border: 1px solid rgba(183, 147, 91, 0.48);
   overflow: hidden;
 }
 
@@ -1366,6 +1400,7 @@
   font-style: italic;
   font-size: 0.96rem;
   color: var(--hpm-forest);
+  border-top: 1px solid rgba(183, 147, 91, 0.28);
 }
 
 .hpm-nostalgia-grid {
@@ -1377,8 +1412,7 @@
 .hpm-nostalgia-card {
   margin: 0;
   background: #fffdf9;
-  border: 1px solid rgba(183, 147, 91, 0.38);
-  border-radius: 6px;
+  border: 1px solid rgba(183, 147, 91, 0.44);
   overflow: hidden;
   box-shadow: 0 5px 14px rgba(18, 28, 22, 0.06);
 }
@@ -1399,14 +1433,17 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  border-top: 1px solid rgba(183, 147, 91, 0.22);
+  border-top: 1px solid rgba(183, 147, 91, 0.26);
+  background: #faf7f0;
 }
 
 .hpm-nostalgia-num {
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   font-weight: 700;
-  color: var(--hpm-bronze-deep);
+  color: var(--hpm-ivory);
+  background: var(--hpm-forest);
+  padding: 1px 6px;
 }
 
 .hpm-nostalgia-text {
@@ -1441,15 +1478,14 @@
 }
 
 .hpm-photo-empty-badge {
-  font-size: 0.6rem;
+  font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--hpm-bronze-deep);
-  background: rgba(255, 253, 249, 0.92);
-  border: 1px solid rgba(183, 147, 91, 0.45);
+  background: rgba(255, 253, 249, 0.94);
+  border: 1px solid rgba(183, 147, 91, 0.52);
   padding: 2px 8px;
-  border-radius: 999px;
 }
 
 /* Lightbox */
@@ -1457,7 +1493,7 @@
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(14, 24, 19, 0.92);
+  background: rgba(12, 22, 17, 0.94);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1473,8 +1509,7 @@
 .hpm-lightbox-content img {
   max-width: 100%;
   max-height: 70vh;
-  border-radius: 6px;
-  border: 2px solid #faf7f0;
+  border: 2px solid var(--hpm-bronze-light);
   box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55);
 }
 
@@ -1488,8 +1523,8 @@
 .hpm-lightbox-close,
 .hpm-lightbox-nav {
   position: fixed;
-  border: 1px solid rgba(250, 247, 240, 0.42);
-  background: rgba(29, 60, 48, 0.85);
+  border: 1px solid rgba(223, 193, 138, 0.56);
+  background: rgba(17, 38, 30, 0.92);
   color: #faf7f0;
   width: 42px;
   height: 42px;
@@ -1517,31 +1552,75 @@
   transform: translateY(-50%);
 }
 
-/* ---------------- Info Hiburan (Mandatory) & Susunan Kepanitiaan (Recommended) ---------------- */
-.hpm-hiburan-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+/* ---------------- Info Hiburan: Dark Forest-Green Lodge Timber Signpost Panel ---------------- */
+.hpm-lodge-board {
+  position: relative;
+  margin-top: 20px;
+  padding: 22px 18px;
+  background: linear-gradient(155deg, #1d3d31 0%, #11261e 100%);
+  border: 1.25px solid rgba(207, 175, 120, 0.62);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  overflow: hidden;
+  box-shadow: 0 12px 26px rgba(10, 20, 15, 0.28);
 }
 
-.hpm-hiburan-chip {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--hpm-forest);
-  background: rgba(29, 60, 48, 0.08);
-  border: 1px solid rgba(29, 60, 48, 0.25);
-  padding: 7px 14px;
-  border-radius: 999px;
+.hpm-lodge-board-topo {
+  position: absolute;
+  inset: 0;
+  opacity: 0.12;
+  pointer-events: none;
 }
 
-.hpm-committee-grid {
+.hpm-lodge-board-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hpm-signpost-grid {
+  position: relative;
+  z-index: 2;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 460px) {
+  .hpm-signpost-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hpm-signpost-plaque {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(250, 247, 240, 0.08);
+  border: 1px solid rgba(207, 175, 120, 0.36);
+}
+
+.hpm-signpost-bullet {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.hpm-signpost-text {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--hpm-ivory);
+  line-height: 1.32;
+}
+
+/* ---------------- Susunan Kepanitiaan: Basecamp Crew Badges ---------------- */
+.hpm-committee-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 440px) {
   .hpm-committee-grid {
     grid-template-columns: 1fr;
   }
@@ -1549,15 +1628,15 @@
 
 .hpm-committee-card {
   padding: 12px 13px;
-  border-radius: 6px;
-  background: linear-gradient(165deg, #fffdf9 0%, #f3eee3 100%);
-  border: 1px solid rgba(183, 147, 91, 0.36);
+  background: linear-gradient(165deg, #fffdf9 0%, #f1ebde 100%);
+  border: 1px solid rgba(183, 147, 91, 0.44);
+  border-top: 2.5px solid var(--hpm-forest);
   text-align: left;
 }
 
 .hpm-committee-role {
-  display: block;
-  font-size: 0.62rem;
+  display: inline-block;
+  font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1567,14 +1646,70 @@
 .hpm-committee-name {
   display: block;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.05rem;
+  font-size: 1.08rem;
   font-weight: 700;
   color: var(--hpm-forest);
   margin-top: 2px;
   line-height: 1.25;
 }
 
-/* ---------------- Section 3: Turut Mengundang, Amplop (Optional) & RSVP (Clean Proportions) ---------------- */
+/* ==========================================================================
+   SECTION 3 — MOUNTAIN LODGE CHECK-IN LEDGER & RSVP
+   ========================================================================== */
+.hpm-ledger-header {
+  background: linear-gradient(165deg, #1d3d31 0%, #11261e 100%);
+  color: var(--hpm-ivory);
+  padding: 20px 22px 24px;
+  text-align: center;
+  border-bottom: 2px solid var(--hpm-bronze);
+}
+
+.hpm-ledger-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--hpm-bronze-light);
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(207, 175, 120, 0.28);
+  margin-bottom: 10px;
+}
+
+.hpm-ledger-crest {
+  width: min(290px, 90%);
+  height: auto;
+  margin: 0 auto 4px;
+  display: block;
+}
+
+.hpm-rsvp-seal {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+  display: block;
+  filter: drop-shadow(0 5px 10px rgba(6, 12, 9, 0.52));
+}
+
+.hpm-ledger-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.12rem, 3.8vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--hpm-ivory);
+  margin: 0;
+}
+
+.hpm-ledger-sub {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--hpm-bronze-light);
+  margin: 4px 0 0;
+}
+
 .hpm-turut-list {
   display: flex;
   flex-direction: column;
@@ -1597,9 +1732,9 @@
   justify-content: space-between;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: 6px;
-  background: linear-gradient(160deg, #fffdf9 0%, #f3eee3 100%);
-  border: 1px solid rgba(183, 147, 91, 0.42);
+  background: linear-gradient(160deg, #fffdf9 0%, #f1ebde 100%);
+  border: 1px solid rgba(183, 147, 91, 0.46);
+  border-left: 3px solid var(--hpm-forest);
 }
 
 .hpm-account-bank {
@@ -1625,7 +1760,6 @@
   border: 1px solid var(--hpm-bronze);
   background: rgba(183, 147, 91, 0.14);
   color: var(--hpm-forest);
-  border-radius: 999px;
   padding: 7px 14px;
   font-size: 0.72rem;
   font-weight: 700;
@@ -1636,7 +1770,7 @@
 .hpm-copy-btn.is-copied {
   background: var(--hpm-forest);
   border-color: var(--hpm-forest);
-  color: #faf7f0;
+  color: var(--hpm-ivory);
 }
 
 .hpm-rsvp-section {
@@ -1644,25 +1778,15 @@
   z-index: 2;
 }
 
-.hpm-rsvp-seal {
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
-  margin: 0 auto 8px;
-  display: block;
-  filter: drop-shadow(0 4px 7px rgba(18, 28, 22, 0.28));
-}
-
 .hpm-form {
-  margin-top: 14px;
   padding: 20px 18px;
-  border-radius: 12px;
-  background: rgba(255, 253, 249, 0.92);
-  border: 1px solid rgba(183, 147, 91, 0.45);
-  box-shadow: 0 8px 20px rgba(18, 28, 22, 0.06);
+  background: rgba(255, 253, 249, 0.96);
+  border: 1px solid rgba(183, 147, 91, 0.52);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  box-shadow: 0 8px 20px rgba(18, 28, 22, 0.07);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 13px;
 }
 
 .hpm-field {
@@ -1676,16 +1800,16 @@
   display: block;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--hpm-forest-soft);
+  color: var(--hpm-forest);
 }
 
 .hpm-input,
 .hpm-textarea {
   width: 100%;
-  border-radius: 9px;
-  border: 1px solid rgba(183, 147, 91, 0.46);
+  border-radius: 3px;
+  border: 1px solid rgba(183, 147, 91, 0.54);
   background: #fffdf9;
   padding: 10px 12px;
   font-family: inherit;
@@ -1698,7 +1822,7 @@
 .hpm-input:focus,
 .hpm-textarea:focus {
   border-color: var(--hpm-forest);
-  box-shadow: 0 0 0 3px rgba(29, 60, 48, 0.12);
+  box-shadow: 0 0 0 3px rgba(29, 60, 48, 0.14);
 }
 
 .hpm-textarea {
@@ -1713,43 +1837,43 @@
 }
 
 .hpm-attend-btn {
-  padding: 9px 10px;
-  border-radius: 9px;
-  border: 1px solid rgba(183, 147, 91, 0.46);
+  padding: 10px;
+  border-radius: 3px;
+  border: 1px solid rgba(183, 147, 91, 0.52);
   background: #fffdf9;
   color: var(--hpm-forest-soft);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .hpm-attend-btn.is-active {
-  background: linear-gradient(135deg, #274d3e 0%, #19342a 100%);
+  background: linear-gradient(135deg, #24483a 0%, #132a21 100%);
   border-color: var(--hpm-forest);
-  color: #faf7f0;
+  color: var(--hpm-ivory);
 }
 
 .hpm-submit-btn {
   margin-top: 4px;
-  padding: 11px 18px;
-  border-radius: 999px;
-  border: 1px solid rgba(183, 147, 91, 0.8);
-  background: linear-gradient(135deg, #274d3e 0%, #19342a 100%);
-  color: #faf7f0;
+  padding: 12px 18px;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  border: 1.25px solid var(--hpm-bronze-light);
+  background: linear-gradient(135deg, #24483a 0%, #132a21 100%);
+  color: var(--hpm-ivory);
   font-family: "Cinzel", Georgia, serif;
   font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(18, 38, 30, 0.26);
+  box-shadow: 0 8px 20px rgba(18, 38, 30, 0.28);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .hpm-submit-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(18, 38, 30, 0.34);
+  box-shadow: 0 10px 24px rgba(18, 38, 30, 0.36);
 }
 
 .hpm-submit-btn:disabled {
@@ -1758,25 +1882,42 @@
 }
 
 .hpm-rsvp-done {
-  margin-top: 14px;
   text-align: center;
-  padding: 18px 16px;
-  border-radius: 12px;
-  background: rgba(29, 60, 48, 0.08);
-  border: 1px solid rgba(29, 60, 48, 0.28);
-  color: var(--hpm-forest);
+  padding: 20px 16px;
+  background: linear-gradient(160deg, #1d3c30 0%, #12271f 100%);
+  border: 1px solid var(--hpm-bronze);
+  color: var(--hpm-ivory);
+}
+
+.hpm-rsvp-stamp {
+  display: inline-block;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--hpm-bronze-light);
+  border: 1px solid rgba(223, 193, 138, 0.55);
+  padding: 3px 10px;
+  margin-bottom: 8px;
 }
 
 .hpm-rsvp-done h4 {
   font-family: "Cinzel", Georgia, serif;
-  font-size: 1rem;
-  margin-bottom: 4px;
+  font-size: 1.05rem;
+  margin: 0 0 6px;
+  color: var(--hpm-ivory);
+}
+
+.hpm-rsvp-done p {
+  font-size: 0.84rem;
+  color: rgba(250, 247, 240, 0.84);
+  margin: 0;
+  line-height: 1.55;
 }
 
 .hpm-nav-row {
   position: relative;
   z-index: 2;
-  margin-top: 20px;
+  margin-top: 22px;
   display: flex;
   justify-content: center;
 }
@@ -1787,17 +1928,17 @@
   justify-content: center;
   gap: 8px;
   padding: 11px 22px;
-  border-radius: 999px;
-  border: 1px solid rgba(183, 147, 91, 0.8);
-  background: linear-gradient(135deg, #274d3e 0%, #19342a 100%);
-  color: #faf7f0;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  border: 1.25px solid var(--hpm-bronze);
+  background: linear-gradient(135deg, #24483a 0%, #132a21 100%);
+  color: var(--hpm-ivory);
   font-family: "Cinzel", Georgia, serif;
   font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(18, 38, 30, 0.24);
+  box-shadow: 0 8px 20px rgba(18, 38, 30, 0.26);
   transition: transform 0.2s ease;
 }
 
@@ -1806,8 +1947,8 @@
 }
 
 .hpm-nav-btn.is-secondary {
-  background: rgba(255, 253, 249, 0.92);
-  border-color: rgba(183, 147, 91, 0.55);
+  background: rgba(255, 253, 249, 0.94);
+  border-color: rgba(183, 147, 91, 0.62);
   color: var(--hpm-forest);
   box-shadow: 0 4px 12px rgba(18, 28, 22, 0.08);
 }
@@ -1818,7 +1959,7 @@
   margin-top: 24px;
   text-align: center;
   padding-top: 18px;
-  border-top: 1px solid rgba(183, 147, 91, 0.34);
+  border-top: 1px solid rgba(183, 147, 91, 0.38);
 }
 
 .hpm-closing-text {
@@ -1827,6 +1968,7 @@
   font-size: 0.98rem;
   color: var(--hpm-forest-soft);
   line-height: 1.55;
+  margin: 0;
 }
 
 .hpm-closing-host {
@@ -1838,7 +1980,7 @@
   margin-top: 8px;
 }
 
-/* ---------------- Sticky Bottom Navigation (NO Back-to-Cover button!) ---------------- */
+/* ---------------- Sticky Bottom Navigation — Deep Pine & Bronze Compass Bar (NO Back-to-Cover!) ---------------- */
 .hpm-bottom-nav {
   position: fixed;
   left: 50%;
@@ -1848,11 +1990,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px;
-  border-radius: 999px;
-  background: rgba(250, 247, 240, 0.96);
-  border: 1px solid rgba(183, 147, 91, 0.58);
-  box-shadow: 0 12px 28px rgba(10, 18, 14, 0.36);
+  padding: 5px;
+  background: rgba(17, 38, 30, 0.96);
+  border: 1.25px solid rgba(207, 175, 120, 0.68);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%, 0 10px);
+  box-shadow: 0 14px 30px rgba(6, 14, 10, 0.5);
 }
 
 .hpm-root.is-preview .hpm-bottom-nav {
@@ -1867,21 +2009,20 @@
 
 .hpm-nav-tab {
   border: none;
-  border-radius: 999px;
   padding: 9px 18px;
   background: transparent;
-  color: var(--hpm-forest-soft);
+  color: rgba(250, 247, 240, 0.72);
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
   transition: background 0.22s ease, color 0.22s ease;
 }
 
 .hpm-nav-tab.is-active {
-  background: var(--hpm-forest);
-  color: #faf7f0;
-  box-shadow: 0 4px 12px rgba(18, 38, 30, 0.32);
+  background: linear-gradient(135deg, #cfa96c 0%, #a57f43 100%);
+  color: #11261e;
+  font-weight: 700;
 }

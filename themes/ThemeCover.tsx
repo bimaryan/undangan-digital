@@ -2,6 +2,11 @@ import React, { type ComponentType } from "react";
 import type { ThemeManifest } from "./types";
 import BiruLavenderCover from "./registry/khitanan/biru-lavender/cover";
 import CelestialPrinceGoldCover from "./registry/khitanan/celestial-prince-gold/cover";
+import NusantaraRoyalHeritageCover from "./registry/khitanan/nusantara-royal-heritage/cover";
+import SkywardBrassCover from "./registry/khitanan/skyward-brass/cover";
+import OliveGroveLanternCover from "./registry/khitanan/olive-grove-lantern/cover";
+import OttomanCourtyardCover from "./registry/khitanan/ottoman-courtyard/cover";
+import MarrakechMosaicCover from "./registry/khitanan/marrakech-mosaic/cover";
 import CelestialTideCover from "./registry/pernikahan/celestial-tide/cover";
 import ButtercupGardenCover from "./registry/pernikahan/buttercup-garden/cover";
 import VersaillesGoldCover from "./registry/pernikahan/versailles-gold/cover";
@@ -37,6 +42,11 @@ import AlabasterCopperCover from "./registry/reuni/alabaster-copper/cover";
 const THEME_COVERS: Record<string, ComponentType> = {
   "biru-lavender": BiruLavenderCover,
   "celestial-prince-gold": CelestialPrinceGoldCover,
+  "nusantara-royal-heritage": NusantaraRoyalHeritageCover,
+  "skyward-brass": SkywardBrassCover,
+  "olive-grove-lantern": OliveGroveLanternCover,
+  "ottoman-courtyard": OttomanCourtyardCover,
+  "marrakech-mosaic": MarrakechMosaicCover,
   "celestial-tide": CelestialTideCover,
   "buttercup-garden": ButtercupGardenCover,
   "versailles-gold": VersaillesGoldCover,

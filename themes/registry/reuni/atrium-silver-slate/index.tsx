@@ -7,8 +7,18 @@ import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingAtriumSilver } from "@/themes/shared/FallingAtriumSilver";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
+import { extractCoordsFromMapsUrl, extractLocationRegion } from "../locationMeta";
 import { AtriumGlassOverlay } from "./AtriumGlassOverlay";
-import { AtriumCubeDividerSvg, VellumOfficeSketchBandSvg } from "./AtriumOrnamentsSvg";
+import {
+  AtriumBuildingIconSvg,
+  AtriumCubeBulletSvg,
+  AtriumCubeDividerSvg,
+  AtriumDateIconSvg,
+  AtriumModuleIconSvg,
+  AtriumTimeIconSvg,
+  AtriumTrussCrestSvg,
+  VellumOfficeSketchBandSvg,
+} from "./AtriumOrnamentsSvg";
 import { AtriumSilverGallery } from "./AtriumSilverGallery";
 import "./atrium-silver-slate.css";
 
@@ -18,6 +28,14 @@ const DEFAULT_ACCOUNTS: AccountItem[] = [
 ];
 
 const DEFAULT_DRESSCODE_SWATCHES = ["#F8F7F4", "#C9CED1", "#647E89", "#DECAB2", "#52704F"];
+
+const ATRIUM_SWATCH_LABELS: Record<string, string> = {
+  "#F8F7F4": "Crisp Ivory",
+  "#C9CED1": "Dove Grey",
+  "#647E89": "Slate Teal",
+  "#DECAB2": "Nordic Birch",
+  "#52704F": "Botanical Leaf",
+};
 
 const DEFAULT_RUNDOWN = [
   {
@@ -98,6 +116,25 @@ function buildCalendarMonth(dateObj: Date) {
   };
 }
 
+function getSummitModuleMeta(index: number, total: number): {
+  code: string;
+  phase: string;
+  variant: "lounge" | "keynote" | "network";
+} {
+  const num = String(index + 1).padStart(2, "0");
+  if (index === 0) {
+    return { code: `MOD ${num}`, phase: "ATRIUM LOUNGE", variant: "lounge" };
+  }
+  if (index === total - 1) {
+    return { code: `MOD ${num}`, phase: "NETWORKING", variant: "network" };
+  }
+  return {
+    code: `MOD ${num}`,
+    phase: "KEYNOTE & PANEL",
+    variant: index % 2 === 1 ? "keynote" : "lounge",
+  };
+}
+
 export default function AtriumSilverSlateTheme({
   data,
   guest,
@@ -147,9 +184,6 @@ export default function AtriumSilverSlateTheme({
       : activeSection;
 
   // Feature flags strictly aligned with Reuni & Kantor category personalization:
-  // Required (Always ON): sampul, detail_acara, lokasi_maps, rsvp, rundown, hiburan
-  // Recommended (Default ON, toggleable): profil_utama, countdown, dresscode, galeri, susunan_kepanitiaan
-  // Optional (Default OFF): musik, amplop, turut_mengundang
   const rawFitur = Array.isArray(dj.fitur) ? dj.fitur : [];
   const hasFitur = rawFitur.length > 0;
   const fiturSet = new Set<string>(rawFitur);
@@ -181,6 +215,7 @@ export default function AtriumSilverSlateTheme({
   const eventDateObj = parseEventDateObj(data?.tanggal);
   const eventTargetMs = eventDateObj.getTime();
   const calendarData = buildCalendarMonth(eventDateObj);
+  const eventYear = eventDateObj.getFullYear();
 
   const hariAcara = (dj.hari_acara || "Sabtu").trim();
   const tanggalAcara = (dj.tanggal_acara || "19 September 2026").trim();
@@ -191,6 +226,8 @@ export default function AtriumSilverSlateTheme({
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}`;
+  const regionLabel = extractLocationRegion(venueShort, addressText, "ATRIUM");
+  const mapsCoords = extractCoordsFromMapsUrl(data?.maps_url);
 
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
@@ -385,13 +422,13 @@ export default function AtriumSilverSlateTheme({
 
   return (
     <div className={`ass-root${previewMode ? " is-preview" : ""}`}>
-      {/* Honed Travertine Stone, Draped Dove-Grey Linen, Slate-Teal Ribbon & Silver Pens Backdrop */}
+      {/* Honed Travertine Stone & Draped Dove-Grey Linen Backdrop */}
       <div className="ass-backdrop" aria-hidden="true" />
 
       {/* Gently Drifting Silver Glints, Isometric Cubes & Nordic Botanical Leaves */}
       <FallingAtriumSilver density={effectiveIsOpen ? "calm" : "normal"} />
 
-      {/* 60–120fps Brushed-Silver Architectural Glass Atrium Sliding Doors Opening Engine */}
+      {/* HD 3D Hinged Perspective Brushed-Silver Corporate Glass Atrium Doors Engine */}
       <AtriumGlassOverlay
         active={glassActive}
         origin={glassOrigin}
@@ -417,104 +454,105 @@ export default function AtriumSilverSlateTheme({
       ) : null}
 
       {/* ================================================================
-          SECTION 1: ATRIUM & SILVER SLATE ARCHITECTURAL FLAT-LAY DIORAMA
+          SECTION 1: SWISS ARCHITECTURAL MONOGRAPH & SUNLIT ATRIUM DOSSIER COVER
+          Full interactive edition aligned with the Atrium & Silver Slate catalog cover
          ================================================================ */}
       {!effectiveIsOpen ? (
         <main className="ass-cover-stage">
-          <div className={`ass-diorama${isOpening ? " is-opening" : ""}`}>
-            {/* Top-Left Matte Muted Slate-Teal Envelope + Silver Glass Atrium Ceiling Liner */}
-            <aside className="ass-envelope-wrap" aria-hidden="true">
-              <div className="ass-envelope-shell">
-                <div className="ass-envelope-flap">
-                  <div className="ass-envelope-liner">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/atrium-silver-slate-envelope-liner.jpg"
-                      alt=""
-                      className="ass-envelope-liner-img"
-                    />
-                  </div>
-                </div>
-                <div className="ass-envelope-pocket" />
-                <div className="ass-env-corner-badge">◇</div>
-              </div>
-            </aside>
+          <div className={`ass-dossier-frame${isOpening ? " is-opening" : ""}`}>
+            {/* Architectural Corner Registration Marks (+) */}
+            <span className="ass-cross is-tl" aria-hidden="true">+</span>
+            <span className="ass-cross is-tr" aria-hidden="true">+</span>
+            <span className="ass-cross is-bl" aria-hidden="true">+</span>
+            <span className="ass-cross is-br" aria-hidden="true">+</span>
 
-            {/* Center Deckle-Edge Crisp Warm White Card + 3D Stepped Rectangular Atrium Diorama */}
-            <section className="ass-main-card" aria-label="Kartu Utama Undangan Atrium & Silver Slate">
+            {/* Top Swiss Architectural Index Bar */}
+            <header className="ass-dossier-topbar">
+              <span>{regionLabel}</span>
+              <span className="ass-dossier-brand">{judulSampul}</span>
+              <span>{eventYear}</span>
+            </header>
+
+            {/* Bright Sunlit Glass-Ceiling Corporate Atrium Viewport */}
+            <div className="ass-atrium-viewport">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/atrium-silver-slate-card-frame.png"
-                alt=""
-                className="ass-main-card-bg"
-                aria-hidden="true"
+                src="/images/atrium-silver-editorial-cover.jpg"
+                alt="Atrium & Silver Slate Glass Corporate Lounge"
+                className="ass-atrium-hero-photo"
               />
+              <div className="ass-daylight-sheen" aria-hidden="true" />
+              <span className="ass-atrium-tab">{mapsCoords || "ATRIUM DOSSIER"}</span>
+            </div>
 
-              {/* Diagonal Natural Morning Daylight Sweep Across Atrium Glass */}
-              <div className="ass-sun-sheen" aria-hidden="true" />
+            {/* Split Frosted Vellum Office Perspective Sketch Sash + Silver Cube Wax Seal */}
+            <div className="ass-card-sash-wrap">
+              <div className="ass-vellum-half is-left" aria-hidden="true">
+                <VellumOfficeSketchBandSvg className="ass-card-vellum-svg" />
+              </div>
+              <div className="ass-vellum-half is-right" aria-hidden="true">
+                <VellumOfficeSketchBandSvg className="ass-card-vellum-svg" />
+              </div>
+              <button
+                ref={sealBtnRef}
+                type="button"
+                className={`ass-cube-seal-btn${isOpening ? " is-unsealing" : ""}`}
+                onClick={handleOpenAtrium}
+                aria-label="Ketuk segel lilin kubus perak untuk membuka pintu atrium"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/atrium-silver-slate-wax-seal.png"
+                  alt="Segel Lilin Kubus Arsitektur Perak"
+                  className="ass-cube-seal-img"
+                />
+              </button>
+            </div>
 
-              {/* Crisp Muted Slate-Teal Typography Cleanly Below the 3D Stepped Frame */}
-              <div className="ass-main-card-copy">
-                <h1 className="ass-cover-title">{mainTitle}</h1>
-                <div className="ass-cover-cohort">{cohortSubtitle}</div>
-                <div className="ass-cover-datetime">
-                  {dateDisplay} | {timeDisplay}
+            {/* Lower Crisp Warm-White Swiss Dossier Panel */}
+            <section
+              className="ass-dossier-panel"
+              aria-label="Informasi Utama Undangan Atrium & Silver Slate"
+            >
+              <div className="ass-dossier-copy">
+                <span className="ass-dossier-kicker">{cohortSubtitle}</span>
+                <h1 className="ass-dossier-title">{mainTitle}</h1>
+                <div className="ass-dossier-meta">
+                  <span>{venueShort}</span>
+                  <span className="ass-dossier-sep" aria-hidden="true">/</span>
+                  <span>
+                    {dateDisplay} · {timeDisplay}
+                  </span>
                 </div>
-                <div className="ass-cover-venue">{venueShort}</div>
                 {showDresscode ? (
-                  <div className="ass-cover-dress">Dress Code: {dresscodeNote}</div>
+                  <div className="ass-dossier-dress">Attire: {dresscodeNote}</div>
                 ) : null}
               </div>
 
-              {/* Split Frosted Vellum Office Perspective Sketch Sash + Brushed Silver Cube Wax Seal */}
-              <div className="ass-card-sash-wrap">
-                <div className="ass-vellum-half is-left" aria-hidden="true">
-                  <VellumOfficeSketchBandSvg className="ass-card-vellum-svg" />
-                </div>
-                <div className="ass-vellum-half is-right" aria-hidden="true">
-                  <VellumOfficeSketchBandSvg className="ass-card-vellum-svg" />
-                </div>
-                <button
-                  ref={sealBtnRef}
-                  type="button"
-                  className={`ass-arch-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                  onClick={handleOpenAtrium}
-                  aria-label="Ketuk segel lilin kubus perak untuk membuka undangan"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/atrium-silver-slate-wax-seal.png"
-                    alt="Segel Lilin Kubus Arsitektur Perak"
-                    className="ass-arch-seal-img"
-                  />
-                </button>
-              </div>
-            </section>
-
-            {/* Guest Greeting & Open Invitation CTA */}
-            <div className="ass-cover-cta-bar">
-              <div className="ass-guest-pill">
-                <span className="ass-guest-kicker">Kepada Yth. Bapak / Ibu / Rekan</span>
+              {/* Clean Dove-Grey & Slate-Teal Guest Credential Plaque */}
+              <div className="ass-guest-plaque">
+                <span className="ass-guest-kicker">Kepada Yth. Rekan &amp; Kolega</span>
                 <span className="ass-guest-name">{guestName}</span>
               </div>
+
               <button
                 type="button"
                 className="ass-open-btn"
                 onClick={handleOpenAtrium}
                 disabled={isOpening}
               >
-                <span>{isOpening ? "Membuka Pintu Atrium..." : "Buka Undangan"}</span>
+                <span>{isOpening ? "Membuka Pintu Atrium..." : "Buka Executive Dossier"}</span>
                 <span aria-hidden="true">→</span>
               </button>
-              <span className="ass-open-hint">
-                Ketuk segel kubus perak atau tombol di atas untuk memasuki atrium undangan
-              </span>
-            </div>
+              <p className="ass-open-hint">
+                Ketuk segel kubus perak atau tombol di atas untuk membuka agenda acara
+              </p>
+            </section>
           </div>
         </main>
       ) : (
         /* ================================================================
-           OPENED INVITATION: SECTION 2 (AGENDA & ATRIUM) & SECTION 3 (RSVP)
+           OPENED INVITATION: SWISS ARCHITECTURAL SUMMIT DOSSIER (SECTION 2 & 3)
            ================================================================ */
         <main className="ass-content-shell">
           {effectiveSection === "event" ? (
@@ -528,223 +566,283 @@ export default function AtriumSilverSlateTheme({
                     : ""
               }`}
             >
-              {/* Hero Welcome Header with Stepped Rectangular Atrium Window */}
-              <header className="ass-hero-banner">
-                <div className="ass-hero-atrium-frame">
+              {/* Muted Slate-Teal & Brushed-Platinum Architectural Masthead */}
+              <header className="ass-masthead">
+                <div className="ass-masthead-bg" aria-hidden="true">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/atrium-silver-slate-medallion.jpg"
-                    alt="Diorama Atrium Kantor Modern"
-                    className="ass-hero-atrium-img"
+                    src="/images/atrium-silver-editorial-cover.jpg"
+                    alt=""
+                    className="ass-masthead-img"
                   />
+                  <div className="ass-masthead-scrim" />
                 </div>
-                <span className="ass-kicker">{judulSampul}</span>
-                <h1 className="ass-hero-title">{mainTitle}</h1>
-                <div className="ass-hero-sub">{cohortSubtitle}</div>
-                <AtriumCubeDividerSvg className="ass-deco-divider" />
 
-                {showProfilUtama ? <p className="ass-hero-story">{greetingText}</p> : null}
+                <div className="ass-masthead-inner">
+                  <div className="ass-masthead-meta">
+                    <span>SUMMIT DOSSIER · {eventYear}</span>
+                    <span>{mapsCoords || regionLabel}</span>
+                  </div>
 
-                {showCountdown ? (
-                  <div className="ass-countdown-grid" aria-label="Hitung mundur acara">
+                  <AtriumTrussCrestSvg className="ass-masthead-crest" />
+
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/atrium-silver-slate-wax-seal.png"
+                    alt=""
+                    className="ass-hero-seal"
+                    aria-hidden="true"
+                  />
+
+                  <span className="ass-masthead-kicker">{judulSampul}</span>
+                  <h1 className="ass-hero-title">{mainTitle}</h1>
+                  <div className="ass-hero-sub">{cohortSubtitle}</div>
+
+                  {showProfilUtama ? <p className="ass-hero-story">{greetingText}</p> : null}
+                </div>
+              </header>
+
+              {/* Architectural Precision Countdown Strip */}
+              {showCountdown ? (
+                <section className="ass-precision-clock" aria-label="Hitung mundur acara">
+                  <div className="ass-clock-head">
+                    <span className="ass-clock-label">SUMMIT COMMENCES IN</span>
+                    <span className="ass-clock-date">{dateDisplay}</span>
+                  </div>
+                  <div className="ass-countdown-grid">
                     <div className="ass-countdown-box">
-                      <span className="ass-countdown-num">{countdown.days}</span>
+                      <span className="ass-countdown-num">
+                        {String(countdown.days).padStart(2, "0")}
+                      </span>
                       <span className="ass-countdown-lbl">Hari</span>
                     </div>
                     <div className="ass-countdown-box">
-                      <span className="ass-countdown-num">{countdown.hours}</span>
+                      <span className="ass-countdown-num">
+                        {String(countdown.hours).padStart(2, "0")}
+                      </span>
                       <span className="ass-countdown-lbl">Jam</span>
                     </div>
                     <div className="ass-countdown-box">
-                      <span className="ass-countdown-num">{countdown.mins}</span>
+                      <span className="ass-countdown-num">
+                        {String(countdown.mins).padStart(2, "0")}
+                      </span>
                       <span className="ass-countdown-lbl">Menit</span>
                     </div>
                     <div className="ass-countdown-box">
-                      <span className="ass-countdown-num">{countdown.secs}</span>
+                      <span className="ass-countdown-num">
+                        {String(countdown.secs).padStart(2, "0")}
+                      </span>
                       <span className="ass-countdown-lbl">Detik</span>
                     </div>
                   </div>
+                </section>
+              ) : null}
+
+              <div className="ass-sheet-body">
+                {/* Detail Acara & Lokasi — Square Architectural Badges & Slate-Teal Calendar */}
+                <section className="ass-block">
+                  <div className="ass-section-head">
+                    <span className="ass-kicker">Atrium Venue &amp; Schedule</span>
+                    <h2 className="ass-section-title">Waktu &amp; Lokasi</h2>
+                    <AtriumCubeDividerSvg className="ass-deco-divider" />
+                  </div>
+
+                  <div className="ass-event-grid">
+                    <div className="ass-info-list">
+                      <div className="ass-info-row">
+                        <span className="ass-arch-badge" aria-hidden="true">
+                          <AtriumDateIconSvg className="ass-arch-icon" />
+                        </span>
+                        <div>
+                          <span className="ass-info-label">Hari &amp; Tanggal</span>
+                          <span className="ass-info-val">{dateDisplay}</span>
+                        </div>
+                      </div>
+                      <div className="ass-info-row">
+                        <span className="ass-arch-badge" aria-hidden="true">
+                          <AtriumTimeIconSvg className="ass-arch-icon" />
+                        </span>
+                        <div>
+                          <span className="ass-info-label">Waktu Pelaksanaan</span>
+                          <span className="ass-info-val">{timeDisplay}</span>
+                        </div>
+                      </div>
+                      <div className="ass-info-row">
+                        <span className="ass-arch-badge" aria-hidden="true">
+                          <AtriumBuildingIconSvg className="ass-arch-icon" />
+                        </span>
+                        <div>
+                          <span className="ass-info-label">Atrium &amp; Lokasi</span>
+                          <span className="ass-info-val">{venueShort}</span>
+                          {addressText !== venueShort ? (
+                            <span className="ass-info-sub">{addressText}</span>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Muted Slate-Teal & Brushed Silver Architectural Calendar */}
+                    <div className="ass-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
+                      <div className="ass-cal-header">
+                        <span className="ass-cal-month">{calendarData.monthYear}</span>
+                        <span className="ass-cal-daytag">{hariAcara.toUpperCase()}</span>
+                      </div>
+                      <div className="ass-cal-grid">
+                        {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
+                          <span key={i} className="ass-cal-dow">
+                            {dow}
+                          </span>
+                        ))}
+                        {calendarData.cells.map((day, idx) => (
+                          <span
+                            key={idx}
+                            className={`ass-cal-day${
+                              day === calendarData.highlightDay ? " is-today" : ""
+                            }`}
+                          >
+                            {day ?? ""}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="ass-action-row">
+                    <a href={mapsUrl} target="_blank" rel="noreferrer" className="ass-btn-primary">
+                      <span>Petunjuk Arah Atrium</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    <a
+                      href={handleBuildGoogleCalendarUrl()}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="ass-btn-secondary"
+                    >
+                      <span>Simpan Kalender</span>
+                    </a>
+                  </div>
+                </section>
+
+                {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
+
+                {/* RUNDOWN ACARA — Swiss Architectural Agenda Modules (Mandatory) */}
+                <section className="ass-block">
+                  <div className="ass-section-head">
+                    <span className="ass-kicker">Agenda Modules</span>
+                    <h2 className="ass-section-title">Rundown Acara</h2>
+                    <AtriumCubeDividerSvg className="ass-deco-divider" />
+                  </div>
+
+                  <div className="ass-modules-list">
+                    {rundownItems.map((item, idx) => {
+                      const mod = getSummitModuleMeta(idx, rundownItems.length);
+                      return (
+                        <div key={idx} className="ass-module-row">
+                          <div className="ass-module-emblem" aria-hidden="true">
+                            <AtriumModuleIconSvg variant={mod.variant} className="ass-module-svg" />
+                          </div>
+                          <div className="ass-module-card">
+                            <div className="ass-module-meta">
+                              <span className="ass-module-badge">
+                                {mod.code} · {mod.phase}
+                              </span>
+                              {item.time ? (
+                                <span className="ass-module-time">{item.time} WIB</span>
+                              ) : null}
+                            </div>
+                            <div className="ass-module-title">{item.title}</div>
+                            {item.desc ? <p className="ass-module-desc">{item.desc}</p> : null}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* DRESSCODE — Modern Executive Material Sample Board */}
+                {showDresscode ? (
+                  <section className="ass-block">
+                    <div className="ass-section-head">
+                      <span className="ass-kicker">Architectural Material Board</span>
+                      <h2 className="ass-section-title">Dresscode</h2>
+                      <AtriumCubeDividerSvg className="ass-deco-divider" />
+                    </div>
+                    <div className="ass-material-grid" aria-label="Palet warna busana">
+                      {dresscodeSwatches.map((hex, idx) => {
+                        const upper = hex.toUpperCase();
+                        const label = ATRIUM_SWATCH_LABELS[upper] || `Tone 0${idx + 1}`;
+                        return (
+                          <div key={`${hex}-${idx}`} className="ass-material-tile" title={hex}>
+                            <span
+                              className="ass-material-chip"
+                              style={{ backgroundColor: hex }}
+                            />
+                            <span className="ass-material-code">0{idx + 1}</span>
+                            <span className="ass-material-name">{label}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <p className="ass-dress-note">{dresscodeNote}</p>
+                  </section>
                 ) : null}
-              </header>
 
-              {/* Detail Acara & Lokasi (Required) */}
-              <section className="ass-block">
-                <div className="ass-section-head">
-                  <span className="ass-kicker">Campus &amp; Lounge Details</span>
-                  <h2 className="ass-section-title">Waktu &amp; Lokasi</h2>
-                  <AtriumCubeDividerSvg className="ass-deco-divider" />
-                </div>
+                {/* GALERI 16:10 (After Rundown & Dresscode per Reuni preset) */}
+                {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
 
-                <div className="ass-event-grid">
-                  <div className="ass-info-list">
-                    <div className="ass-info-row">
-                      <span className="ass-info-dot" aria-hidden="true">
-                        📅
-                      </span>
-                      <div>
-                        <span className="ass-info-label">Hari &amp; Tanggal</span>
-                        <span className="ass-info-val">{dateDisplay}</span>
-                      </div>
-                    </div>
-                    <div className="ass-info-row">
-                      <span className="ass-info-dot" aria-hidden="true">
-                        🕒
-                      </span>
-                      <div>
-                        <span className="ass-info-label">Waktu Pelaksanaan</span>
-                        <span className="ass-info-val">{timeDisplay}</span>
-                      </div>
-                    </div>
-                    <div className="ass-info-row">
-                      <span className="ass-info-dot" aria-hidden="true">
-                        🏢
-                      </span>
-                      <div>
-                        <span className="ass-info-label">Lokasi Atrium</span>
-                        <span className="ass-info-val">{venueShort}</span>
-                        {addressText !== venueShort ? (
-                          <span className="ass-info-sub">{addressText}</span>
-                        ) : null}
-                      </div>
-                    </div>
+                {/* INFO HIBURAN — Muted Slate-Teal Atrium Lounge Board (Mandatory) */}
+                <section className="ass-lounge-board">
+                  <div className="ass-section-head is-dark">
+                    <span className="ass-kicker is-dark">Atrium Lounge Programme</span>
+                    <h2 className="ass-section-title is-dark">Info Hiburan</h2>
+                    <AtriumCubeDividerSvg className="ass-deco-divider" />
                   </div>
+                  <div className="ass-lounge-grid">
+                    {hiburanList.map((item, idx) => (
+                      <div key={idx} className="ass-lounge-plaque">
+                        <AtriumCubeBulletSvg className="ass-lounge-bullet" />
+                        <span className="ass-lounge-text">{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
 
-                  {/* Mini Calendar */}
-                  <div className="ass-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
-                    <div className="ass-cal-month">{calendarData.monthYear}</div>
-                    <div className="ass-cal-grid">
-                      {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
-                        <span key={i} className="ass-cal-dow">
-                          {dow}
-                        </span>
-                      ))}
-                      {calendarData.cells.map((day, idx) => (
-                        <span
-                          key={idx}
-                          className={`ass-cal-day${
-                            day === calendarData.highlightDay ? " is-today" : ""
-                          }`}
-                        >
-                          {day ?? ""}
-                        </span>
+                {/* SUSUNAN KEPANITIAAN — Executive Organizing Board */}
+                {showCommittee && committeeList.length > 0 ? (
+                  <section className="ass-block">
+                    <div className="ass-section-head">
+                      <span className="ass-kicker">Organizing Board</span>
+                      <h2 className="ass-section-title">Susunan Kepanitiaan</h2>
+                      <AtriumCubeDividerSvg className="ass-deco-divider" />
+                    </div>
+                    <div className="ass-committee-grid">
+                      {committeeList.map((member, idx) => (
+                        <div key={idx} className="ass-committee-card">
+                          <span className="ass-committee-role">
+                            {member.keterangan || "Panitia Acara"}
+                          </span>
+                          <span className="ass-committee-name">{member.nama}</span>
+                        </div>
                       ))}
                     </div>
-                  </div>
-                </div>
+                  </section>
+                ) : null}
 
-                <div className="ass-action-row">
-                  <a href={mapsUrl} target="_blank" rel="noreferrer" className="ass-btn-primary">
-                    <span>Petunjuk Arah Maps</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                  <a
-                    href={handleBuildGoogleCalendarUrl()}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="ass-btn-secondary"
+                <div className="ass-nav-row">
+                  <button
+                    type="button"
+                    className="ass-nav-btn"
+                    onClick={() => handleSwitchSection("rsvp")}
                   >
-                    <span>Simpan Kalender</span>
-                  </a>
+                    <span>Lanjut ke Konfirmasi Kehadiran &amp; RSVP</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
                 </div>
-              </section>
-
-              {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
-
-              {/* RUNDOWN ACARA — MANDATORY FOR REUNI & KANTOR */}
-              <section className="ass-block">
-                <div className="ass-section-head">
-                  <span className="ass-kicker">Agenda &amp; Schedule</span>
-                  <h2 className="ass-section-title">Rundown Acara</h2>
-                  <AtriumCubeDividerSvg className="ass-deco-divider" />
-                </div>
-
-                <div className="ass-rundown-list">
-                  {rundownItems.map((item, idx) => (
-                    <div key={idx} className="ass-rundown-item">
-                      {item.time ? <span className="ass-rundown-time">{item.time} WIB</span> : null}
-                      <div className="ass-rundown-title">{item.title}</div>
-                      {item.desc ? <p className="ass-rundown-desc">{item.desc}</p> : null}
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              {/* DRESSCODE (Recommended) */}
-              {showDresscode ? (
-                <section className="ass-block">
-                  <div className="ass-section-head">
-                    <span className="ass-kicker">Smart Casual Palette</span>
-                    <h2 className="ass-section-title">Dresscode</h2>
-                    <AtriumCubeDividerSvg className="ass-deco-divider" />
-                  </div>
-                  <div className="ass-swatches" aria-label="Palet warna busana">
-                    {dresscodeSwatches.map((hex, idx) => (
-                      <span
-                        key={`${hex}-${idx}`}
-                        className="ass-swatch"
-                        style={{ backgroundColor: hex }}
-                        title={hex}
-                      />
-                    ))}
-                  </div>
-                  <p className="ass-dress-note">{dresscodeNote}</p>
-                </section>
-              ) : null}
-
-              {/* GALERI 16:10 (After Rundown & Dresscode per Reuni preset) */}
-              {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
-
-              {/* INFO HIBURAN — MANDATORY FOR REUNI & KANTOR */}
-              <section className="ass-block">
-                <div className="ass-section-head">
-                  <span className="ass-kicker">Lounge &amp; Activities</span>
-                  <h2 className="ass-section-title">Info Hiburan</h2>
-                  <AtriumCubeDividerSvg className="ass-deco-divider" />
-                </div>
-                <div className="ass-hiburan-chips">
-                  {hiburanList.map((item, idx) => (
-                    <span key={idx} className="ass-hiburan-chip">
-                      ◇ {item}
-                    </span>
-                  ))}
-                </div>
-              </section>
-
-              {/* SUSUNAN KEPANITIAAN (Recommended Optional for Reuni & Kantor) */}
-              {showCommittee && committeeList.length > 0 ? (
-                <section className="ass-block">
-                  <div className="ass-section-head">
-                    <span className="ass-kicker">Organizing Committee</span>
-                    <h2 className="ass-section-title">Susunan Kepanitiaan</h2>
-                    <AtriumCubeDividerSvg className="ass-deco-divider" />
-                  </div>
-                  <div className="ass-committee-grid">
-                    {committeeList.map((member, idx) => (
-                      <div key={idx} className="ass-committee-card">
-                        <span className="ass-committee-role">
-                          {member.keterangan || "Panitia Acara"}
-                        </span>
-                        <span className="ass-committee-name">{member.nama}</span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              <div className="ass-nav-row">
-                <button
-                  type="button"
-                  className="ass-nav-btn"
-                  onClick={() => handleSwitchSection("rsvp")}
-                >
-                  <span>Konfirmasi Kehadiran &amp; Ucapan</span>
-                  <span aria-hidden="true">→</span>
-                </button>
               </div>
             </article>
           ) : (
             /* ============================================================
-               SECTION 3: TURUT MENGUNDANG -> AMPLOP (OPT) -> RSVP
+               SECTION 3: EXECUTIVE ATTENDANCE & RSVP DOSSIER
                ============================================================ */
             <article
               key="section-rsvp"
@@ -756,186 +854,194 @@ export default function AtriumSilverSlateTheme({
                     : ""
               }`}
             >
-              {/* Turut Mengundang (Top of Section 3 when enabled) */}
-              {showTurut && turutList.length > 0 ? (
-                <section className="ass-block" style={{ marginTop: 0 }}>
-                  <div className="ass-section-head">
-                    <span className="ass-kicker">Mitra &amp; Koordinator</span>
-                    <h2 className="ass-section-title">Turut Mengundang</h2>
-                    <AtriumCubeDividerSvg className="ass-deco-divider" />
-                  </div>
-                  <div className="ass-turut-list">
-                    {turutList.map((person, idx) => (
-                      <div key={idx}>{person}</div>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              {/* Amplop Digital / Kontribusi (Optional, default OFF) */}
-              {showAmplop ? (
-                <section
-                  className="ass-block"
-                  style={{ marginTop: showTurut && turutList.length > 0 ? 20 : 0 }}
-                >
-                  <div className="ass-section-head">
-                    <span className="ass-kicker">Kontribusi &amp; Apresiasi</span>
-                    <h2 className="ass-section-title">Amplop Digital</h2>
-                    <AtriumCubeDividerSvg className="ass-deco-divider" />
-                  </div>
-                  <div className="ass-account-grid">
-                    {accounts.map((acc, idx) => {
-                      const accKey = acc.id || `${acc.label}-${idx}`;
-                      const isCopied = copiedId === accKey;
-                      return (
-                        <div key={accKey} className="ass-account-card">
-                          <div>
-                            <div className="ass-account-bank">{acc.label}</div>
-                            <div className="ass-account-no">{acc.no}</div>
-                            <div className="ass-account-name">a.n. {acc.name}</div>
-                          </div>
-                          <button
-                            type="button"
-                            className={`ass-copy-btn${isCopied ? " is-copied" : ""}`}
-                            onClick={() => handleCopy(accKey, acc.no)}
-                          >
-                            {isCopied ? "Tersalin ✓" : "Salin"}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              ) : null}
-
-              {/* RSVP & Ucapan (Clean proportions, NO public guest history) */}
-              <section
-                className="ass-rsvp-section"
-                style={{
-                  marginTop: (showTurut && turutList.length > 0) || showAmplop ? 22 : 0,
-                }}
-              >
+              {/* Muted Slate-Teal & Brushed Platinum RSVP Header */}
+              <header className="ass-rsvp-header">
+                <div className="ass-rsvp-meta">
+                  <span>EXECUTIVE ATTENDANCE · RSVP</span>
+                  <span>{regionLabel}</span>
+                </div>
+                <AtriumTrussCrestSvg className="ass-rsvp-crest" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/atrium-silver-slate-wax-seal.png"
-                  alt="Segel Kubus Arsitektur Perak"
+                  alt="Segel Kubus Perak"
                   className="ass-rsvp-seal"
                 />
-                <div className="ass-section-head">
-                  <span className="ass-kicker">Visitor Confirmation</span>
-                  <h2 className="ass-section-title">RSVP &amp; Ucapan</h2>
-                  <AtriumCubeDividerSvg className="ass-deco-divider" />
+                <h2 className="ass-rsvp-title">Konfirmasi Kehadiran &amp; Pesan</h2>
+                <p className="ass-rsvp-sub">{venueShort}</p>
+              </header>
+
+              <div className="ass-sheet-body">
+                {/* Turut Mengundang (Top of Section 3 when enabled) */}
+                {showTurut && turutList.length > 0 ? (
+                  <section className="ass-block" style={{ marginTop: 0 }}>
+                    <div className="ass-section-head">
+                      <span className="ass-kicker">Mitra &amp; Koordinator</span>
+                      <h2 className="ass-section-title">Turut Mengundang</h2>
+                      <AtriumCubeDividerSvg className="ass-deco-divider" />
+                    </div>
+                    <div className="ass-turut-list">
+                      {turutList.map((person, idx) => (
+                        <div key={idx}>{person}</div>
+                      ))}
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Amplop Digital / Kontribusi (Optional, default OFF) */}
+                {showAmplop ? (
+                  <section
+                    className="ass-block"
+                    style={{ marginTop: showTurut && turutList.length > 0 ? 18 : 0 }}
+                  >
+                    <div className="ass-section-head">
+                      <span className="ass-kicker">Kontribusi &amp; Apresiasi</span>
+                      <h2 className="ass-section-title">Amplop Digital</h2>
+                      <AtriumCubeDividerSvg className="ass-deco-divider" />
+                    </div>
+                    <div className="ass-account-grid">
+                      {accounts.map((acc, idx) => {
+                        const accKey = acc.id || `${acc.label}-${idx}`;
+                        const isCopied = copiedId === accKey;
+                        return (
+                          <div key={accKey} className="ass-account-card">
+                            <div>
+                              <div className="ass-account-bank">{acc.label}</div>
+                              <div className="ass-account-no">{acc.no}</div>
+                              <div className="ass-account-name">a.n. {acc.name}</div>
+                            </div>
+                            <button
+                              type="button"
+                              className={`ass-copy-btn${isCopied ? " is-copied" : ""}`}
+                              onClick={() => handleCopy(accKey, acc.no)}
+                            >
+                              {isCopied ? "Tersalin ✓" : "Salin"}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Executive RSVP Form */}
+                <section
+                  className="ass-rsvp-section"
+                  style={{
+                    marginTop: (showTurut && turutList.length > 0) || showAmplop ? 20 : 0,
+                  }}
+                >
+                  {rsvpSubmitted ? (
+                    <div className="ass-rsvp-done">
+                      <span className="ass-rsvp-stamp">ATTENDANCE REGISTERED</span>
+                      <h4>Terima Kasih, {rsvpName || guestName}</h4>
+                      <p>
+                        Konfirmasi kehadiran dan pesan Anda telah tercatat oleh panitia. Kami
+                        nantikan kehadiran Anda di The Atrium Lounge!
+                      </p>
+                    </div>
+                  ) : (
+                    <form className="ass-form" onSubmit={handleRsvpSubmit}>
+                      <div className="ass-field">
+                        <label htmlFor="ass-rsvp-name" className="ass-field-label">
+                          Nama Tamu / Divisi
+                        </label>
+                        <input
+                          id="ass-rsvp-name"
+                          type="text"
+                          className="ass-input"
+                          placeholder="Tuliskan nama Anda"
+                          value={rsvpName}
+                          onChange={(e) => setRsvpName(e.target.value)}
+                          required
+                        />
+                      </div>
+
+                      <div className="ass-field">
+                        <span className="ass-field-label">Konfirmasi Kehadiran</span>
+                        <div className="ass-attend-row">
+                          <button
+                            type="button"
+                            className={`ass-attend-btn${rsvpHadir ? " is-active" : ""}`}
+                            onClick={() => setRsvpHadir(true)}
+                          >
+                            ✓ Hadir di Atrium
+                          </button>
+                          <button
+                            type="button"
+                            className={`ass-attend-btn${!rsvpHadir ? " is-active" : ""}`}
+                            onClick={() => setRsvpHadir(false)}
+                          >
+                            Maaf Berhalangan
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="ass-field">
+                        <label htmlFor="ass-rsvp-msg" className="ass-field-label">
+                          Ucapan &amp; Pesan untuk Rekan
+                        </label>
+                        <textarea
+                          id="ass-rsvp-msg"
+                          rows={3}
+                          className="ass-textarea"
+                          placeholder="Tuliskan salam hangat atau pesan terbaik untuk rekan alumni dan tim..."
+                          value={rsvpMessage}
+                          onChange={(e) => setRsvpMessage(e.target.value)}
+                        />
+                      </div>
+
+                      {rsvpError ? (
+                        <p style={{ color: "#991b1b", fontSize: "0.78rem", fontWeight: 600 }}>
+                          {rsvpError}
+                        </p>
+                      ) : null}
+
+                      <button
+                        type="submit"
+                        className="ass-submit-btn"
+                        disabled={rsvpSubmitting}
+                      >
+                        {rsvpSubmitting ? "Mencatat..." : "Konfirmasi Kehadiran"}
+                      </button>
+                    </form>
+                  )}
+                </section>
+
+                <div className="ass-nav-row">
+                  <button
+                    type="button"
+                    className="ass-nav-btn is-secondary"
+                    onClick={() => handleSwitchSection("event")}
+                  >
+                    <span aria-hidden="true">←</span>
+                    <span>Kembali ke Summit Dossier</span>
+                  </button>
                 </div>
 
-                {rsvpSubmitted ? (
-                  <div className="ass-rsvp-done">
-                    <h4>Terima Kasih, {rsvpName || guestName}</h4>
-                    <p>
-                      Konfirmasi kehadiran dan pesan hangat Anda telah tercatat oleh panitia. Kami
-                      nantikan kehadiran Anda di The Atrium Lounge!
-                    </p>
-                  </div>
-                ) : (
-                  <form className="ass-form" onSubmit={handleRsvpSubmit}>
-                    <div className="ass-field">
-                      <label htmlFor="ass-rsvp-name" className="ass-field-label">
-                        Nama Tamu / Divisi
-                      </label>
-                      <input
-                        id="ass-rsvp-name"
-                        type="text"
-                        className="ass-input"
-                        placeholder="Tuliskan nama Anda"
-                        value={rsvpName}
-                        onChange={(e) => setRsvpName(e.target.value)}
-                        required
-                      />
-                    </div>
-
-                    <div className="ass-field">
-                      <span className="ass-field-label">Konfirmasi Kehadiran</span>
-                      <div className="ass-attend-row">
-                        <button
-                          type="button"
-                          className={`ass-attend-btn${rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(true)}
-                        >
-                          ✓ Hadir di Atrium
-                        </button>
-                        <button
-                          type="button"
-                          className={`ass-attend-btn${!rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(false)}
-                        >
-                          Maaf Berhalangan
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="ass-field">
-                      <label htmlFor="ass-rsvp-msg" className="ass-field-label">
-                        Ucapan &amp; Sapaan Rekan
-                      </label>
-                      <textarea
-                        id="ass-rsvp-msg"
-                        rows={3}
-                        className="ass-textarea"
-                        placeholder="Tuliskan salam hangat atau pesan terbaik untuk rekan-rekan..."
-                        value={rsvpMessage}
-                        onChange={(e) => setRsvpMessage(e.target.value)}
-                      />
-                    </div>
-
-                    {rsvpError ? (
-                      <p style={{ color: "#991b1b", fontSize: "0.78rem", fontWeight: 600 }}>
-                        {rsvpError}
-                      </p>
-                    ) : null}
-
-                    <button
-                      type="submit"
-                      className="ass-submit-btn"
-                      disabled={rsvpSubmitting}
-                    >
-                      {rsvpSubmitting ? "Mengirim..." : "Kirim Konfirmasi"}
-                    </button>
-                  </form>
-                )}
-              </section>
-
-              <div className="ass-nav-row">
-                <button
-                  type="button"
-                  className="ass-nav-btn is-secondary"
-                  onClick={() => handleSwitchSection("event")}
-                >
-                  <span aria-hidden="true">←</span>
-                  <span>Kembali ke Agenda &amp; Atrium</span>
-                </button>
+                <footer className="ass-closing">
+                  <p className="ass-closing-text">{footerText}</p>
+                  <div className="ass-closing-host">{organizerName}</div>
+                </footer>
               </div>
-
-              <footer className="ass-closing">
-                <p className="ass-closing-text">{footerText}</p>
-                <div className="ass-closing-host">{organizerName}</div>
-              </footer>
             </article>
           )}
 
-          {/* Sticky Bottom Navigation (NO Back-to-Cover button!) */}
+          {/* Sticky Bottom Navigation — Slate-Teal & Brushed Silver Bar (NO Back-to-Cover!) */}
           <nav className="ass-bottom-nav" aria-label="Navigasi halaman undangan">
             <button
               type="button"
               className={`ass-nav-tab${effectiveSection === "event" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("event")}
             >
-              Agenda &amp; Atrium
+              Summit Dossier
             </button>
             <button
               type="button"
               className={`ass-nav-tab${effectiveSection === "rsvp" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("rsvp")}
             >
-              RSVP &amp; Ucapan
+              Attendance RSVP
             </button>
           </nav>
         </main>

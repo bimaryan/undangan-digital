@@ -1,55 +1,73 @@
 /* ==========================================================================
-   ATRIUM & SILVER SLATE — Contemporary Architectural Office Gathering Theme
+   ATRIUM & SILVER SLATE — Swiss Architectural Monograph & Summit Dossier
+   Category: Reuni & Kantor (reuni)
+   Architecture:
+     - Section 1: Bright Swiss Architectural Portfolio Dossier (Crisp Warm
+       White & Brushed Platinum Grid, Corner Drafting Crosshairs, Sunlit
+       Glass-Ceiling Atrium Viewport, Split Office Perspective Vellum Sash +
+       Brushed Silver Cube Wax Seal)
+     - Transition: HD 3D Hinged Brushed-Silver & Glass Corporate Atrium Doors
+     - Section 2: Swiss Summit Dossier (Muted Slate-Teal & Platinum Masthead,
+       Precision Grid Countdown, Square Architectural Icons, Slate-Teal
+       Calendar, Numbered Agenda Modules, Executive Material Sample Board,
+       Slate-Teal Lounge Board, Organizing Board Cards)
+     - Section 3: Executive Attendance & RSVP Dossier
    Palette:
-     - Crisp Warm White & Dove Grey: #F8F7F4, #FFFFFF, #D5D9DC
-     - Muted Slate Teal: #5D7782, #37505C, #49636F
-     - Brushed Silver & Platinum: #B7C1C7, #8F9BA3, #E2E7EA
-     - Light Nordic Birch & Botanical Green: #E7D8C4, #4F6F4C
+     - Crisp Warm White & Dove Grey: #FAFBFD / #F2F4F6 / #D6DDE1
+     - Muted Slate Teal: #344E5B / #4A6572 / #627E8C
+     - Brushed Silver & Platinum: #9AA7AF / #CBD5DA / #E5ECEF
+     - Nordic Birch & Botanical Green: #DECAB2 / #52704F
    ========================================================================== */
 
 @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 
 .ass-root {
-  --ass-white: #f8f7f4;
-  --ass-card: #ffffff;
-  --ass-dove: #d5d9dc;
-  --ass-teal: #5b7682;
-  --ass-teal-deep: #37505c;
-  --ass-teal-soft: #758e98;
-  --ass-silver: #a8b4bc;
-  --ass-silver-light: #dfe5e8;
-  --ass-birch: #e8dac6;
-  --ass-green: #4f6f4c;
-  --ass-ink: #2c414b;
-  --ass-ink-soft: #5a6d76;
+  --ass-slate: #344e5b;
+  --ass-slate-deep: #253943;
+  --ass-slate-mid: #4a6572;
+  --ass-slate-soft: #5f7480;
+  --ass-white: #fafbfd;
+  --ass-dove: #eef1f3;
+  --ass-silver: #9aa7af;
+  --ass-platinum: #dce4e8;
+  --ass-birch: #decab2;
 
   position: relative;
-  min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
-  color: var(--ass-ink);
+  color: var(--ass-slate-deep);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  background-color: #ecebe6;
+  background-color: #dde2e5;
   overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
+  isolation: isolate;
 }
 
 .ass-root.is-preview {
   min-height: 100%;
+  height: 100%;
 }
 
-/* ==========================================================================
-   FULL-BLEED TRAVERTINE & DOVE-GREY LINEN FLAT-LAY BACKDROP
-   ========================================================================== */
+/* ---------------- Honed Travertine Stone & Draped Dove-Grey Linen Backdrop ---------------- */
 .ass-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background-color: #ecebe6;
-  background-image: url("/images/atrium-silver-slate-bg-wide.jpg");
+  background-image: url("/images/atrium-silver-slate-bg-portrait.jpg");
   background-size: cover;
-  background-position: center;
+  background-position: center center;
   background-repeat: no-repeat;
   pointer-events: none;
+  transform: translateZ(0);
+}
+
+.ass-root.is-preview .ass-backdrop {
+  position: absolute;
+}
+
+@media (min-width: 768px) {
+  .ass-backdrop {
+    background-image: url("/images/atrium-silver-slate-bg-wide.jpg");
+  }
 }
 
 .ass-backdrop::after {
@@ -58,25 +76,13 @@
   inset: 0;
   background: radial-gradient(
     ellipse at 50% 42%,
-    rgba(255, 255, 255, 0.04) 0%,
-    rgba(55, 80, 92, 0.12) 100%
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(37, 57, 67, 0.24) 100%
   );
+  pointer-events: none;
 }
 
-.ass-root.is-preview .ass-backdrop {
-  position: absolute;
-}
-
-@media (max-width: 768px), (orientation: portrait) {
-  .ass-backdrop {
-    background-image: url("/images/atrium-silver-slate-bg-portrait.jpg");
-    background-position: center top;
-  }
-}
-
-/* ==========================================================================
-   AMBIENT DRIFTING SILVER GLINTS, CUBES & BOTANICAL LEAVES (GPU-ONLY)
-   ========================================================================== */
+/* ---------------- Subtle Drifting Silver Glints & Botanical Leaves ---------------- */
 .ass-particles {
   position: fixed;
   inset: 0;
@@ -91,273 +97,209 @@
 
 .ass-particle {
   position: absolute;
-  top: -8%;
+  top: -34px;
   display: block;
   will-change: transform, opacity;
-  animation-name: assParticleDrift;
+  animation-name: assDrift;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 
-@keyframes assParticleDrift {
+@keyframes assDrift {
   0% {
-    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    transform: translate3d(0, -34px, 0) rotate(0deg);
     opacity: 0;
   }
-  14% {
-    opacity: 0.88;
+  12% {
+    opacity: 1;
   }
-  50% {
-    transform: translate3d(var(--ass-sway, 16px), 52vh, 0) rotate(var(--ass-rot, 16deg));
+  52% {
+    transform: translate3d(var(--ass-sway, 16px), 52vh, 0)
+      rotate(calc(var(--ass-rot, 14deg) * 2.4));
   }
-  86% {
-    opacity: 0.78;
+  90% {
+    opacity: 0.85;
   }
   100% {
-    transform: translate3d(calc(var(--ass-sway, 16px) * -0.5), 112vh, 0)
-      rotate(calc(var(--ass-rot, 16deg) * 1.8));
+    transform: translate3d(calc(var(--ass-sway, 16px) * -0.5), 108vh, 0)
+      rotate(calc(var(--ass-rot, 14deg) * 4.4));
     opacity: 0;
   }
 }
 
 /* ==========================================================================
-   60FPS PLATINUM GLASS VEIL FOR SECTION 2 <-> SECTION 3 TURN
-   ========================================================================== */
-.ass-glass-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(
-    112deg,
-    rgba(248, 247, 244, 0) 0%,
-    rgba(91, 118, 130, 0.45) 44%,
-    rgba(232, 238, 242, 0.76) 56%,
-    rgba(248, 247, 244, 0) 100%
-  );
-  transform: translate3d(-110%, 0, 0);
-  will-change: transform, opacity;
-}
-
-.ass-glass-veil.is-sweeping {
-  animation: assVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
-}
-
-@keyframes assVeilSweep {
-  0% {
-    opacity: 0;
-    transform: translate3d(-105%, 0, 0);
-  }
-  45% {
-    opacity: 0.94;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(105%, 0, 0);
-  }
-}
-
-/* ==========================================================================
-   SECTION 1: ATRIUM & SILVER SLATE ARCHITECTURAL FLAT-LAY DIORAMA COVER
+   SECTION 1 — SWISS ARCHITECTURAL MONOGRAPH & SUNLIT ATRIUM DOSSIER COVER
    ========================================================================== */
 .ass-cover-stage {
   position: relative;
-  z-index: 4;
-  min-height: 100vh;
+  z-index: 5;
+  min-height: 100dvh;
   width: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 28px 16px 36px;
+  padding: 24px 14px 32px;
+  perspective: 1400px;
 }
 
 .ass-root.is-preview .ass-cover-stage {
   min-height: 100%;
-  padding: 18px 12px 24px;
+  padding: 14px 10px 20px;
 }
 
-.ass-diorama {
+.ass-dossier-frame {
   position: relative;
-  width: 100%;
-  max-width: 520px;
+  width: min(454px, 100%);
+  padding: 14px 14px 16px;
+  background: linear-gradient(175deg, #f7f9fa 0%, #eaeeef 100%);
+  border: 1.25px solid rgba(114, 134, 145, 0.58);
+  box-shadow:
+    0 28px 58px rgba(34, 52, 62, 0.28),
+    inset 0 0 0 5px rgba(250, 251, 253, 0.9),
+    inset 0 0 0 6px rgba(154, 167, 175, 0.36);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 18px;
-}
-
-/* --- Top-Left Matte Muted Slate-Teal Envelope + Silver Glass Atrium Ceiling Liner --- */
-.ass-envelope-wrap {
-  position: absolute;
-  top: 4px;
-  left: -26px;
-  width: 218px;
-  height: 274px;
-  transform: rotate(-5.5deg);
-  z-index: 2;
-  pointer-events: none;
-  filter: drop-shadow(0 18px 28px rgba(45, 62, 70, 0.34));
-  transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.5s ease;
   will-change: transform, opacity;
 }
 
-.ass-diorama.is-opening .ass-envelope-wrap {
-  transform: translate3d(-44px, -28px, 0) rotate(-12deg) scale(0.95);
-  opacity: 0.25;
+.ass-dossier-frame.is-opening {
+  animation: assDossierOpen 0.72s cubic-bezier(0.22, 0.84, 0.26, 1) forwards;
 }
 
-.ass-envelope-shell {
+@keyframes assDossierOpen {
+  0% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  58% {
+    transform: scale(1.03) translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.07) translateY(-14px);
+    opacity: 0;
+  }
+}
+
+.ass-cross {
+  position: absolute;
+  z-index: 8;
+  font-family: monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ass-slate-mid);
+}
+
+.ass-cross.is-tl {
+  top: 7px;
+  left: 8px;
+}
+
+.ass-cross.is-tr {
+  top: 7px;
+  right: 8px;
+}
+
+.ass-cross.is-bl {
+  bottom: 7px;
+  left: 8px;
+}
+
+.ass-cross.is-br {
+  bottom: 7px;
+  right: 8px;
+}
+
+.ass-dossier-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 12px 10px;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--ass-slate-soft);
+  text-transform: uppercase;
+}
+
+.ass-dossier-brand {
+  font-family: "Cinzel", Georgia, serif;
+  color: var(--ass-slate-deep);
+  letter-spacing: 0.2em;
+  font-weight: 700;
+}
+
+/* Bright Sunlit Glass-Ceiling Corporate Atrium Viewport */
+.ass-atrium-viewport {
   position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.ass-envelope-flap {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 50%;
-  background: linear-gradient(155deg, #748f9a 0%, #5e7883 65%, #4d6772 100%);
-  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+  height: clamp(244px, 36dvh, 322px);
   overflow: hidden;
+  border: 1.25px solid rgba(98, 126, 140, 0.56);
+  background: #d8e0e4;
 }
 
-.ass-envelope-liner {
+.ass-root.is-preview .ass-atrium-viewport {
+  height: 240px;
+}
+
+.ass-atrium-hero-photo {
   position: absolute;
-  top: 9%;
-  left: 5%;
-  right: 5%;
-  bottom: -24%;
-  clip-path: polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%);
-  overflow: hidden;
-  background: #647e89;
-}
-
-.ass-envelope-liner-img {
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 36%;
+  object-position: center 45%;
   display: block;
-}
-
-.ass-envelope-pocket {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 52%;
-  background: linear-gradient(165deg, #68838e 0%, #56707b 65%, #465f6a 100%);
-  border-radius: 0 0 6px 6px;
-}
-
-.ass-envelope-pocket::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 45%);
-  clip-path: polygon(0% 0%, 50% 56%, 100% 0%, 100% 100%, 0% 100%);
-}
-
-.ass-env-corner-badge {
-  position: absolute;
-  left: 16px;
-  bottom: 24px;
-  z-index: 6;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  background: radial-gradient(circle at 35% 30%, #f5f7f8 0%, #c4ccd1 65%, #8f9ba2 100%);
-  box-shadow: 0 5px 12px rgba(40, 56, 64, 0.34);
-  display: grid;
-  place-items: center;
-  color: #37505c;
-  font-size: 0.9rem;
-  opacity: 0.94;
-  pointer-events: none;
-}
-
-/* --- Center Crisp Warm White Deckle-Edge Card + 3D Stepped Atrium Diorama --- */
-.ass-main-card {
-  position: relative;
-  z-index: 5;
-  width: min(344px, 88vw);
-  aspect-ratio: 630 / 904;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  filter: drop-shadow(0 24px 36px rgba(45, 62, 70, 0.28));
-  animation: assCardFloat 7.2s ease-in-out infinite;
-  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1);
+  animation: assAtriumBreathe 16s ease-in-out infinite;
   will-change: transform;
 }
 
-@keyframes assCardFloat {
+@keyframes assAtriumBreathe {
   0%,
   100% {
-    transform: translate3d(0, 0, 0);
+    transform: scale(1);
   }
   50% {
-    transform: translate3d(0, -4px, 0);
+    transform: scale(1.045);
   }
 }
 
-.ass-diorama.is-opening .ass-main-card {
-  animation: none;
-  transform: translate3d(0, -10px, 0) scale(1.02);
-}
-
-.ass-main-card-bg {
+.ass-daylight-sheen {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  pointer-events: none;
-}
-
-/* Diagonal Morning Daylight Sweep Across Atrium Glass Frame */
-.ass-sun-sheen {
-  position: absolute;
-  top: 9%;
-  left: 13%;
-  right: 13%;
-  height: 58%;
-  z-index: 3;
+  z-index: 2;
   overflow: hidden;
   pointer-events: none;
 }
 
-.ass-sun-sheen::after {
+.ass-daylight-sheen::after {
   content: "";
   position: absolute;
   top: -20%;
   left: -120%;
-  width: 68%;
+  width: 66%;
   height: 140%;
   background: linear-gradient(
     115deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.42) 48%,
-    rgba(224, 234, 239, 0.22) 60%,
+    rgba(255, 255, 255, 0.34) 48%,
+    rgba(220, 229, 234, 0.2) 60%,
     rgba(255, 255, 255, 0) 100%
   );
-  animation: assSunSweep 7.6s ease-in-out infinite;
+  animation: assDaylightSweep 8.2s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
-@keyframes assSunSweep {
+@keyframes assDaylightSweep {
   0% {
     transform: translate3d(0, 0, 0);
     opacity: 0;
   }
   18% {
-    opacity: 0.88;
+    opacity: 0.9;
   }
   48% {
     transform: translate3d(320%, 0, 0);
@@ -369,71 +311,28 @@
   }
 }
 
-/* Crisp Muted Slate-Teal Typography Cleanly Below the Stepped Rectangular Frame */
-.ass-main-card-copy {
-  position: relative;
-  z-index: 7;
-  width: 100%;
-  padding: 0 9% 17.5%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  text-align: center;
-  gap: 2.5px;
-}
-
-.ass-cover-title {
-  margin: 0;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(0.84rem, 3.1vw, 1.02rem);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.05em;
-  color: var(--ass-teal-deep);
-}
-
-.ass-cover-cohort {
-  font-size: 0.52rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--ass-teal);
-}
-
-.ass-cover-datetime {
-  margin-top: 2px;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--ass-teal-deep);
-  line-height: 1.24;
-}
-
-.ass-cover-venue {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--ass-ink-soft);
-  line-height: 1.22;
-}
-
-.ass-cover-dress {
-  margin-top: 1px;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-size: 0.73rem;
-  color: var(--ass-teal);
-}
-
-/* --- Split Frosted Vellum Office Sketch Sash + Unobstructed Silver Cube Seal --- */
-.ass-card-sash-wrap {
+.ass-atrium-tab {
   position: absolute;
-  left: -3.5%;
-  right: -3.5%;
-  bottom: 1.8%;
-  height: 54px;
-  z-index: 12;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  background: rgba(42, 65, 76, 0.9);
+  border: 1px solid rgba(220, 229, 234, 0.72);
+  padding: 4px 10px;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #fafbfd;
+  text-transform: uppercase;
+}
+
+/* Split Frosted Vellum Office Perspective Sketch Sash + Silver Cube Wax Seal */
+.ass-card-sash-wrap {
+  position: relative;
+  margin-top: -26px;
+  margin-bottom: -14px;
+  height: 62px;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -442,78 +341,90 @@
 
 .ass-vellum-half {
   position: absolute;
-  top: 7px;
-  bottom: 7px;
-  width: 50.5%;
-  overflow: hidden;
+  top: 9px;
+  bottom: 9px;
+  width: 50%;
   background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(241, 244, 246, 0.78) 100%
+    90deg,
+    rgba(250, 251, 253, 0.65) 0%,
+    rgba(250, 251, 253, 0.94) 34%,
+    rgba(241, 244, 246, 0.96) 100%
   );
-  border-top: 1px solid rgba(255, 255, 255, 0.96);
-  border-bottom: 1px solid rgba(154, 167, 175, 0.62);
-  box-shadow: 0 5px 14px rgba(55, 80, 92, 0.14);
-  transition: transform 0.56s cubic-bezier(0.28, 0.8, 0.26, 1), opacity 0.45s ease;
+  border-top: 1px solid rgba(255, 255, 255, 0.98);
+  border-bottom: 1px solid rgba(132, 150, 160, 0.64);
+  overflow: hidden;
   will-change: transform, opacity;
+  transition: transform 0.62s cubic-bezier(0.22, 0.86, 0.24, 1), opacity 0.48s ease;
 }
 
 .ass-vellum-half.is-left {
   left: 0;
-  border-radius: 3px 0 0 3px;
 }
 
 .ass-vellum-half.is-right {
   right: 0;
-  border-radius: 0 3px 3px 0;
+  background: linear-gradient(
+    90deg,
+    rgba(241, 244, 246, 0.96) 0%,
+    rgba(250, 251, 253, 0.94) 66%,
+    rgba(250, 251, 253, 0.65) 100%
+  );
 }
 
-.ass-diorama.is-opening .ass-vellum-half.is-left {
-  transform: translate3d(-44%, 0, 0);
+.ass-dossier-frame.is-opening .ass-vellum-half.is-left {
+  transform: translate3d(-115%, 0, 0);
   opacity: 0;
 }
 
-.ass-diorama.is-opening .ass-vellum-half.is-right {
-  transform: translate3d(44%, 0, 0);
+.ass-dossier-frame.is-opening .ass-vellum-half.is-right {
+  transform: translate3d(115%, 0, 0);
   opacity: 0;
 }
 
 .ass-card-vellum-svg {
-  width: 200%;
+  width: 210%;
   height: 100%;
   display: block;
 }
 
 .ass-vellum-half.is-right .ass-card-vellum-svg {
-  transform: translateX(-50%);
+  margin-left: -105%;
 }
 
-/* Interactive Brushed Silver Architectural Cube Wax Seal */
-.ass-arch-seal-btn {
+.ass-cube-seal-btn {
   position: relative;
-  z-index: 14;
-  width: 66px;
-  height: 66px;
-  padding: 0;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  cursor: pointer;
+  z-index: 12;
   pointer-events: auto;
+  width: 72px;
+  height: 72px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
   display: grid;
   place-items: center;
-  transition: transform 0.3s cubic-bezier(0.22, 0.84, 0.26, 1), filter 0.3s ease;
-  filter: drop-shadow(0 7px 14px rgba(45, 62, 70, 0.36));
-  will-change: transform;
+  will-change: transform, opacity;
+  animation: assSealBreathe 4.2s ease-in-out infinite;
+  transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25);
 }
 
-.ass-arch-seal-btn::after {
+@keyframes assSealBreathe {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.045) rotate(3deg);
+  }
+}
+
+.ass-cube-seal-btn::before {
   content: "";
   position: absolute;
   inset: -6px;
   border-radius: 999px;
-  border: 1px dashed rgba(114, 138, 148, 0.78);
-  animation: assSealOrbit 18s linear infinite;
+  border: 1.5px dashed rgba(98, 126, 140, 0.72);
+  animation: assSealOrbit 20s linear infinite;
   pointer-events: none;
 }
 
@@ -523,167 +434,741 @@
   }
 }
 
-.ass-arch-seal-btn:hover {
-  transform: scale(1.07);
+.ass-cube-seal-btn:hover {
+  animation-play-state: paused;
+  transform: scale(1.1) rotate(10deg);
 }
 
-.ass-arch-seal-btn.is-unsealing {
-  transform: scale(1.22) rotate(12deg);
-  opacity: 0;
-  transition: transform 0.42s ease, opacity 0.38s ease;
+.ass-cube-seal-btn:active {
+  transform: scale(0.95);
 }
 
-.ass-arch-seal-img {
+.ass-cube-seal-btn.is-unsealing {
+  animation: assSealUnlock 0.54s cubic-bezier(0.22, 0.88, 0.3, 1.15) forwards;
+}
+
+@keyframes assSealUnlock {
+  0% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  42% {
+    transform: scale(1.24) rotate(28deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.68) rotate(-54deg);
+    opacity: 0;
+  }
+}
+
+.ass-cube-seal-img {
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  display: block;
+  filter: drop-shadow(0 6px 12px rgba(37, 57, 67, 0.36));
 }
 
-/* --- Cover Guest Greeting Pill, Open CTA Button & Centered Hint --- */
-.ass-cover-cta-bar {
+/* Lower Crisp Warm-White Swiss Dossier Panel */
+.ass-dossier-panel {
   position: relative;
-  z-index: 8;
-  width: min(344px, 88vw);
+  background: #fafbfd;
+  border: 1px solid rgba(154, 167, 175, 0.62);
+  border-left: 4px solid var(--ass-slate);
+  padding: 24px 16px 16px;
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 10px;
+  box-shadow: 0 10px 22px rgba(37, 57, 67, 0.1);
 }
 
-.ass-guest-pill {
-  width: 100%;
-  padding: 12px 18px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(154, 167, 175, 0.56);
-  box-shadow: 0 12px 24px rgba(55, 80, 92, 0.14);
-  text-align: center;
+.ass-dossier-copy {
+  text-align: left;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
+}
+
+.ass-dossier-kicker {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ass-slate-mid);
+}
+
+.ass-dossier-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.18rem, 4.1vw, 1.52rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  color: var(--ass-slate-deep);
+  text-transform: uppercase;
+}
+
+.ass-dossier-meta {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(154, 167, 175, 0.36);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ass-slate-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ass-dossier-sep {
+  color: var(--ass-silver);
+}
+
+.ass-dossier-dress {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ass-slate-mid);
+}
+
+.ass-guest-plaque {
+  padding: 9px 12px;
+  background: var(--ass-dove);
+  border: 1px solid rgba(154, 167, 175, 0.5);
+  border-left: 3px solid var(--ass-slate-mid);
+  text-align: left;
 }
 
 .ass-guest-kicker {
-  font-size: 0.6rem;
+  display: block;
+  font-size: 0.56rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--ass-teal);
+  color: var(--ass-slate-soft);
 }
 
 .ass-guest-name {
+  display: block;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.24rem;
+  font-size: 1.32rem;
   font-weight: 700;
-  color: var(--ass-teal-deep);
+  color: var(--ass-slate-deep);
+  margin-top: 1px;
   line-height: 1.2;
 }
 
 .ass-open-btn {
   width: 100%;
-  padding: 13px 22px;
-  border-radius: 999px;
-  border: 1px solid rgba(215, 224, 229, 0.85);
-  background: linear-gradient(135deg, #627e8a 0%, #486470 58%, #37505c 100%);
-  color: #ffffff;
+  border: 1.25px solid var(--ass-slate-deep);
+  padding: 12px 22px;
+  background: linear-gradient(135deg, #43606e 0%, #2a404b 100%);
+  color: #fafbfd;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.84rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  box-shadow: 0 14px 26px rgba(55, 80, 92, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.32);
-  transition: transform 0.24s ease, filter 0.24s ease;
+  box-shadow: 0 10px 22px rgba(37, 57, 67, 0.24);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
-.ass-open-btn:hover:not(:disabled) {
+.ass-open-btn:hover {
   transform: translateY(-2px);
-  filter: brightness(1.06);
+  box-shadow: 0 14px 28px rgba(37, 57, 67, 0.34);
 }
 
-.ass-open-btn:disabled {
-  opacity: 0.78;
-  cursor: default;
+.ass-open-btn:active {
+  transform: scale(0.98);
 }
 
 .ass-open-hint {
-  width: 100%;
+  margin: 0;
   text-align: center;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(168, 180, 188, 0.5);
-  font-size: 0.7rem;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--ass-teal-deep);
-  box-shadow: 0 6px 16px rgba(55, 80, 92, 0.12);
+  font-size: 0.66rem;
+  line-height: 1.45;
+  color: var(--ass-slate-soft);
 }
 
 /* ==========================================================================
-   OPENED INVITATION SHELL (CRISP WARM WHITE & BRUSHED SILVER ARCHITECTURAL)
+   HD 3D HINGED PERSPECTIVE CORPORATE GLASS ATRIUM DOORS OVERLAY
+   Photorealistic brushed-silver & glass double doors swinging open in 3D
+   ========================================================================== */
+.ass-door-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.34s ease-out;
+}
+
+.ass-door-stage.is-fading {
+  opacity: 0;
+}
+
+.ass-door-light-spill {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 52% 74% at 50% 48%,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(220, 232, 238, 0.56) 44%,
+    rgba(52, 78, 91, 0) 80%
+  );
+  opacity: 0;
+  transform: scaleX(0.08);
+  will-change: transform, opacity;
+}
+
+.ass-door-stage.is-opening .ass-door-light-spill,
+.ass-door-stage.is-fading .ass-door-light-spill {
+  animation: assLightBloom 1.48s cubic-bezier(0.22, 0.84, 0.28, 1) forwards;
+}
+
+@keyframes assLightBloom {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.05) scaleY(0.9);
+  }
+  26% {
+    opacity: 0.96;
+    transform: scaleX(0.86) scaleY(1.04);
+  }
+  68% {
+    opacity: 0.54;
+    transform: scaleX(1.38) scaleY(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1.65) scaleY(1.1);
+  }
+}
+
+.ass-door-seam-glow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 6px;
+  transform: translateX(-50%);
+  z-index: 4;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.98) 48%,
+    rgba(255, 255, 255, 0.2) 100%
+  );
+  box-shadow: 0 0 28px 8px rgba(220, 232, 238, 0.78);
+  opacity: 0;
+}
+
+.ass-door-stage.is-closing .ass-door-seam-glow {
+  animation: assSeamFlash 0.44s ease-out forwards;
+}
+
+@keyframes assSeamFlash {
+  0% {
+    opacity: 0;
+  }
+  55% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.72;
+  }
+}
+
+.ass-door-stage.is-opening .ass-door-seam-glow,
+.ass-door-stage.is-fading .ass-door-seam-glow {
+  opacity: 0;
+  transition: opacity 0.26s ease-out;
+}
+
+.ass-door-portal {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  perspective: 1700px;
+  perspective-origin: 50% 48%;
+  transform-style: preserve-3d;
+}
+
+.ass-door-stage.is-closing .ass-door-portal {
+  animation: assDoorApproach 0.44s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+@keyframes assDoorApproach {
+  0% {
+    opacity: 0;
+    transform: scale(0.93);
+  }
+  58% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ass-door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.1%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.ass-door-leaf.is-left {
+  left: 0;
+  transform-origin: left center;
+}
+
+.ass-door-leaf.is-right {
+  right: 0;
+  transform-origin: right center;
+}
+
+.ass-door-stage.is-opening .ass-door-leaf.is-left,
+.ass-door-stage.is-fading .ass-door-leaf.is-left {
+  animation: assSwingLeft 1.28s cubic-bezier(0.32, 0.04, 0.16, 1) forwards;
+}
+
+.ass-door-stage.is-opening .ass-door-leaf.is-right,
+.ass-door-stage.is-fading .ass-door-leaf.is-right {
+  animation: assSwingRight 1.28s cubic-bezier(0.32, 0.04, 0.16, 1) forwards;
+}
+
+@keyframes assSwingLeft {
+  0% {
+    transform: rotateY(0deg);
+  }
+  14% {
+    transform: rotateY(-5deg);
+  }
+  100% {
+    transform: rotateY(-108deg);
+  }
+}
+
+@keyframes assSwingRight {
+  0% {
+    transform: rotateY(0deg);
+  }
+  14% {
+    transform: rotateY(5deg);
+  }
+  100% {
+    transform: rotateY(108deg);
+  }
+}
+
+.ass-door-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #d9e0e4;
+  box-shadow: 0 0 38px rgba(34, 52, 62, 0.42);
+}
+
+.ass-door-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  user-select: none;
+}
+
+.ass-door-img.is-left {
+  transform: translateX(0);
+}
+
+.ass-door-img.is-right {
+  transform: translateX(-50%);
+}
+
+.ass-door-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.ass-door-leaf.is-left .ass-door-shade {
+  background: linear-gradient(
+    90deg,
+    rgba(37, 57, 67, 0.14) 0%,
+    rgba(37, 57, 67, 0.32) 68%,
+    rgba(255, 255, 255, 0.34) 100%
+  );
+}
+
+.ass-door-leaf.is-right .ass-door-shade {
+  background: linear-gradient(
+    270deg,
+    rgba(37, 57, 67, 0.14) 0%,
+    rgba(37, 57, 67, 0.32) 68%,
+    rgba(255, 255, 255, 0.34) 100%
+  );
+}
+
+.ass-door-stage.is-opening .ass-door-shade,
+.ass-door-stage.is-fading .ass-door-shade {
+  opacity: 1;
+}
+
+/* Brushed Platinum Stainless-Steel Physical Door Edge Rim */
+.ass-door-silver-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  background: linear-gradient(180deg, #8b99a2 0%, #e7eef2 36%, #aebbc3 68%, #7c8a93 100%);
+  box-shadow: inset 0 0 4px rgba(34, 52, 62, 0.32);
+}
+
+.ass-door-silver-edge.is-left {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+}
+
+.ass-door-silver-edge.is-right {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+}
+
+.ass-door-sparks {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.ass-door-spark {
+  position: absolute;
+  display: block;
+  background: radial-gradient(circle, #ffffff 0%, #d8e5ec 48%, rgba(216, 229, 236, 0) 100%);
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.ass-door-stage.is-opening .ass-door-spark,
+.ass-door-stage.is-fading .ass-door-spark {
+  animation: assSparkDrift 1.35s ease-out forwards;
+}
+
+@keyframes assSparkDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.4);
+  }
+  28% {
+    opacity: 0.95;
+    transform: translate3d(calc(var(--ass-dx) * 0.35), calc(var(--ass-dy) * 0.35), 0)
+      scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ass-dx), var(--ass-dy), 0) scale(0.55);
+  }
+}
+
+/* ==========================================================================
+   60FPS PLATINUM GLASS VEIL (Section 2 <-> Section 3 Turn)
+   ========================================================================== */
+.ass-glass-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    110deg,
+    rgba(250, 251, 253, 0) 0%,
+    rgba(203, 213, 218, 0.44) 38%,
+    rgba(52, 78, 91, 0.38) 58%,
+    rgba(37, 57, 67, 0) 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.ass-glass-veil.is-sweeping {
+  animation: assVeilSweep 0.64s cubic-bezier(0.22, 0.82, 0.28, 1) forwards;
+}
+
+@keyframes assVeilSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   OPENED CONTENT SHELL — SWISS ARCHITECTURAL SUMMIT DOSSIER (SECTION 2 & 3)
    ========================================================================== */
 .ass-content-shell {
   position: relative;
-  z-index: 5;
-  width: 100%;
-  max-width: 720px;
+  z-index: 6;
+  width: min(670px, 100%);
   margin: 0 auto;
-  padding: 26px 14px 96px;
+  padding: 22px 14px 104px;
+  perspective: 1400px;
+}
+
+.ass-root.is-preview .ass-content-shell {
+  padding: 14px 10px 88px;
 }
 
 .ass-sheet {
   position: relative;
-  width: 100%;
-  padding: 36px 28px 32px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8f7f4 55%, #f2f1ed 100%);
-  border: 1px solid rgba(168, 180, 188, 0.62);
-  box-shadow:
-    0 24px 52px rgba(45, 62, 70, 0.18),
-    inset 0 0 0 6px #f8f7f4,
-    inset 0 0 0 7px rgba(168, 180, 188, 0.45);
+  background: linear-gradient(180deg, #fafbfd 0%, #f1f4f6 100%);
+  border: 1.25px solid rgba(114, 134, 145, 0.62);
+  box-shadow: 0 26px 56px rgba(34, 52, 62, 0.28);
   overflow: hidden;
-  animation: assSheetEnter 0.56s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  transform-origin: center top;
   will-change: transform, opacity;
+  animation: assSheetEnter 0.62s cubic-bezier(0.22, 0.85, 0.25, 1) both;
 }
 
 @keyframes assSheetEnter {
-  from {
+  0% {
     opacity: 0;
-    transform: translate3d(0, 24px, 0) scale(0.985);
+    transform: translate3d(0, 22px, 0) rotateX(-7deg) scale(0.975);
   }
-  to {
+  100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
   }
 }
 
 .ass-sheet.is-turning-out-next {
-  animation: assTurnOutNext 0.26s ease forwards;
+  animation: assTurnOutNext 0.28s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
 }
 
 .ass-sheet.is-turning-out-prev {
-  animation: assTurnOutPrev 0.26s ease forwards;
+  animation: assTurnOutPrev 0.28s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
 }
 
 @keyframes assTurnOutNext {
   to {
     opacity: 0;
-    transform: translate3d(-26px, 0, 0) scale(0.97);
+    transform: translate3d(-26px, 0, 0) rotateY(-10deg) scale(0.97);
   }
 }
 
 @keyframes assTurnOutPrev {
   to {
     opacity: 0;
-    transform: translate3d(26px, 0, 0) scale(0.97);
+    transform: translate3d(26px, 0, 0) rotateY(10deg) scale(0.97);
   }
+}
+
+/* ---------------- Section 2 Slate-Teal & Brushed Platinum Masthead ---------------- */
+.ass-masthead {
+  position: relative;
+  background: var(--ass-slate-deep);
+  color: var(--ass-white);
+  padding: 20px 22px 28px;
+  text-align: center;
+  overflow: hidden;
+  border-bottom: 2px solid var(--ass-silver);
+}
+
+.ass-masthead-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ass-masthead-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  opacity: 0.28;
+}
+
+.ass-masthead-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(37, 57, 67, 0.78) 0%,
+    rgba(37, 57, 67, 0.88) 56%,
+    rgba(37, 57, 67, 0.96) 100%
+  );
+}
+
+.ass-masthead-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.ass-masthead-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--ass-platinum);
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(220, 228, 232, 0.3);
+  margin-bottom: 10px;
+}
+
+.ass-masthead-crest {
+  width: min(250px, 84%);
+  height: auto;
+  margin: 0 auto 4px;
+  display: block;
+}
+
+.ass-hero-seal {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(18, 30, 36, 0.48));
+}
+
+.ass-masthead-kicker {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ass-platinum);
+}
+
+.ass-hero-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.36rem, 4.6vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ass-white);
+  line-height: 1.22;
+  margin: 6px 0 0;
+}
+
+.ass-hero-sub {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ass-platinum);
+  margin-top: 6px;
+}
+
+.ass-hero-story {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.06rem;
+  font-weight: 500;
+  line-height: 1.62;
+  color: rgba(250, 251, 253, 0.88);
+  max-width: 48ch;
+  margin: 14px auto 0;
+}
+
+/* ---------------- Architectural Precision Countdown Strip ---------------- */
+.ass-precision-clock {
+  background: linear-gradient(180deg, #324b58 0%, #273c47 100%);
+  color: var(--ass-white);
+  padding: 16px 20px 18px;
+  border-bottom: 1.5px solid rgba(154, 167, 175, 0.56);
+}
+
+.ass-clock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ass-clock-label {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--ass-platinum);
+}
+
+.ass-clock-date {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: rgba(250, 251, 253, 0.78);
+}
+
+.ass-countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ass-countdown-box {
+  background: rgba(27, 42, 50, 0.82);
+  border: 1px solid rgba(203, 213, 218, 0.45);
+  padding: 10px 4px;
+  text-align: center;
+}
+
+.ass-countdown-num {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.34rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ass-white);
+  line-height: 1.05;
+}
+
+.ass-countdown-lbl {
+  display: block;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ass-platinum);
+  margin-top: 3px;
+}
+
+/* ---------------- Sheet Inner Body & Section Blocks ---------------- */
+.ass-sheet-body {
+  padding: 22px 20px 28px;
 }
 
 .ass-section-head {
@@ -695,218 +1180,151 @@
 
 .ass-kicker {
   display: inline-block;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--ass-teal);
-  margin-bottom: 5px;
+  color: var(--ass-slate-mid);
+  margin-bottom: 4px;
+}
+
+.ass-kicker.is-dark {
+  color: var(--ass-platinum);
 }
 
 .ass-section-title {
-  margin: 0;
   font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(1.16rem, 3vw, 1.48rem);
+  font-size: clamp(1.14rem, 3.8vw, 1.44rem);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--ass-teal-deep);
+  letter-spacing: 0.07em;
+  color: var(--ass-slate-deep);
+  line-height: 1.24;
+  margin: 0;
+}
+
+.ass-section-title.is-dark {
+  color: var(--ass-white);
 }
 
 .ass-deco-divider {
-  width: 152px;
+  display: block;
+  width: 164px;
   height: 20px;
-  margin: 8px auto 0;
-  display: block;
+  margin: 7px auto 0;
 }
 
-/* --- Hero Banner with Stepped Rectangular Atrium Window --- */
-.ass-hero-banner {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  padding-bottom: 24px;
-  border-bottom: 1px solid rgba(168, 180, 188, 0.36);
-}
-
-.ass-hero-atrium-frame {
-  width: 146px;
-  height: 162px;
-  margin: 0 auto 14px;
-  padding: 6px;
-  border-radius: 4px;
-  background: linear-gradient(145deg, #ffffff, #e6eaed);
-  border: 1.5px solid #9aa7af;
-  box-shadow:
-    inset 0 0 0 4px #647e89,
-    0 12px 24px rgba(55, 80, 92, 0.18);
-}
-
-.ass-hero-atrium-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  border-radius: 2px;
-}
-
-.ass-hero-title {
-  margin: 2px 0 4px;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(1.36rem, 4.2vw, 1.88rem);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  line-height: 1.22;
-  color: var(--ass-teal-deep);
-}
-
-.ass-hero-sub {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ass-teal);
-}
-
-.ass-hero-story {
-  max-width: 540px;
-  margin: 14px auto 0;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.08rem;
-  line-height: 1.64;
-  color: var(--ass-ink-soft);
-}
-
-/* Countdown */
-.ass-countdown-grid {
-  margin: 18px auto 0;
-  max-width: 390px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.ass-countdown-box {
-  padding: 10px 6px;
-  border-radius: 10px;
-  background: linear-gradient(160deg, #5d7884 0%, #3d5662 100%);
-  border: 1px solid rgba(208, 217, 222, 0.72);
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  box-shadow: 0 8px 16px rgba(55, 80, 92, 0.18);
-}
-
-.ass-countdown-num {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #ffffff;
-  line-height: 1.1;
-}
-
-.ass-countdown-lbl {
-  font-size: 0.6rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(240, 245, 247, 0.86);
-}
-
-/* --- Content Blocks --- */
 .ass-block {
   position: relative;
   z-index: 2;
-  margin-top: 26px;
-  padding: 22px 20px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(168, 180, 188, 0.45);
-  box-shadow: 0 8px 20px rgba(55, 80, 92, 0.06);
+  margin-top: 20px;
+  padding: 22px 18px;
+  background: #ffffff;
+  border: 1px solid rgba(154, 167, 175, 0.52);
+  border-top: 2.5px solid var(--ass-slate);
+  box-shadow: 0 8px 20px rgba(37, 57, 67, 0.06);
 }
 
-/* Event Grid + Calendar */
+.ass-block:first-child {
+  margin-top: 0;
+}
+
+/* ---------------- Waktu & Lokasi: Square Architectural Badges & Slate Calendar ---------------- */
 .ass-event-grid {
   display: grid;
-  grid-template-columns: 1.25fr 0.95fr;
+  grid-template-columns: 1fr;
   gap: 16px;
-  align-items: stretch;
+}
+
+@media (min-width: 540px) {
+  .ass-event-grid {
+    grid-template-columns: 1.12fr 0.88fr;
+    align-items: center;
+  }
 }
 
 .ass-info-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .ass-info-row {
   display: flex;
   align-items: flex-start;
-  gap: 11px;
-  padding: 11px 12px;
-  border-radius: 10px;
-  background: #f8f7f4;
-  border: 1px solid rgba(168, 180, 188, 0.38);
+  gap: 12px;
 }
 
-.ass-info-dot {
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  border-radius: 999px;
-  background: linear-gradient(145deg, #627e8a, #3e5864);
-  color: #ffffff;
+.ass-arch-badge {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(155deg, #43606e 0%, #283d48 100%);
+  border: 1px solid var(--ass-silver);
   display: grid;
   place-items: center;
-  font-size: 0.88rem;
+  box-shadow: 0 4px 10px rgba(37, 57, 67, 0.18);
+}
+
+.ass-arch-icon {
+  width: 24px;
+  height: 24px;
+  display: block;
 }
 
 .ass-info-label {
   display: block;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--ass-teal);
+  color: var(--ass-slate-mid);
 }
 
 .ass-info-val {
   display: block;
-  margin-top: 2px;
   font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--ass-teal-deep);
-  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ass-slate-deep);
+  line-height: 1.38;
 }
 
 .ass-info-sub {
   display: block;
-  margin-top: 3px;
-  font-size: 0.76rem;
-  color: var(--ass-ink-soft);
-  line-height: 1.4;
+  font-size: 0.78rem;
+  color: var(--ass-slate-soft);
+  margin-top: 2px;
 }
 
+/* Muted Slate-Teal & Brushed Silver Calendar */
 .ass-cal-card {
-  padding: 14px 12px;
-  border-radius: 10px;
-  background: linear-gradient(160deg, #5d7884 0%, #3d5662 100%);
-  border: 1px solid rgba(208, 217, 222, 0.65);
-  color: #ffffff;
+  background: linear-gradient(165deg, #375260 0%, #253943 100%);
+  border: 1px solid rgba(203, 213, 218, 0.56);
+  padding: 12px 11px;
+  color: var(--ass-white);
+}
+
+.ass-cal-header {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(220, 228, 232, 0.3);
 }
 
 .ass-cal-month {
-  text-align: center;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  color: #eef3f5;
-  margin-bottom: 10px;
+  letter-spacing: 0.14em;
+  color: var(--ass-white);
+}
+
+.ass-cal-daytag {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ass-platinum);
 }
 
 .ass-cal-grid {
@@ -917,174 +1335,243 @@
 }
 
 .ass-cal-dow {
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   font-weight: 700;
-  color: rgba(226, 234, 238, 0.82);
-  padding-bottom: 4px;
+  color: var(--ass-platinum);
+  padding-bottom: 3px;
 }
 
 .ass-cal-day {
   font-size: 0.68rem;
-  line-height: 22px;
-  border-radius: 999px;
-  color: rgba(255, 255, 255, 0.84);
+  font-weight: 600;
+  color: rgba(250, 251, 253, 0.8);
+  height: 24px;
+  display: grid;
+  place-items: center;
 }
 
 .ass-cal-day.is-today {
-  background: linear-gradient(135deg, #ffffff, #dce3e7);
-  color: #2c414b;
-  font-weight: 700;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.36);
+  background: #fafbfd;
+  color: #253943;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(15, 25, 32, 0.32);
 }
 
 .ass-action-row {
   margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 9px;
 }
 
-.ass-btn-primary,
-.ass-btn-secondary {
-  flex: 1 1 180px;
-  padding: 11px 16px;
-  border-radius: 999px;
-  font-size: 0.78rem;
+.ass-btn-primary {
+  flex: 1 1 160px;
+  border: 1.25px solid var(--ass-slate-deep);
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #43606e 0%, #283d48 100%);
+  color: var(--ass-white);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  transition: transform 0.2s ease, filter 0.2s ease;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
 }
 
-.ass-btn-primary {
-  background: linear-gradient(135deg, #627e8a 0%, #3d5662 100%);
-  color: #ffffff;
-  border: 1px solid rgba(208, 217, 222, 0.7);
+.ass-btn-primary:hover {
+  transform: translateY(-1px);
 }
 
 .ass-btn-secondary {
-  background: #f8f7f4;
-  color: var(--ass-teal-deep);
-  border: 1px solid rgba(91, 118, 130, 0.34);
+  flex: 1 1 160px;
+  border: 1.25px solid rgba(98, 126, 140, 0.54);
+  padding: 10px 16px;
+  background: var(--ass-dove);
+  color: var(--ass-slate-deep);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 
-.ass-btn-primary:hover,
 .ass-btn-secondary:hover {
+  background: #e2e7ea;
   transform: translateY(-1px);
-  filter: brightness(1.05);
 }
 
-/* --- Rundown Acara --- */
-.ass-rundown-list {
+/* ---------------- Rundown: Swiss Architectural Agenda Modules ---------------- */
+.ass-modules-list {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-left: 18px;
+  gap: 14px;
 }
 
-.ass-rundown-list::before {
+.ass-modules-list::before {
   content: "";
   position: absolute;
-  left: 5px;
-  top: 8px;
-  bottom: 8px;
+  left: 20px;
+  top: 20px;
+  bottom: 20px;
   width: 1.5px;
-  background: linear-gradient(180deg, #647e89, rgba(168, 180, 188, 0.3));
+  background: linear-gradient(180deg, var(--ass-slate), var(--ass-silver), var(--ass-slate));
 }
 
-.ass-rundown-item {
+.ass-module-row {
   position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ass-module-emblem {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(155deg, #43606e 0%, #283d48 100%);
+  border: 1px solid var(--ass-silver);
+  display: grid;
+  place-items: center;
+}
+
+.ass-module-svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.ass-module-card {
+  flex: 1 1 auto;
   padding: 12px 14px;
-  border-radius: 10px;
-  background: #f8f7f4;
-  border: 1px solid rgba(168, 180, 188, 0.42);
+  background: #f6f8f9;
+  border: 1px solid rgba(154, 167, 175, 0.45);
+  border-left: 3px solid var(--ass-slate);
 }
 
-.ass-rundown-item::before {
-  content: "";
-  position: absolute;
-  left: -17px;
-  top: 16px;
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  background: #b7c1c7;
-  border: 2px solid #37505c;
+.ass-module-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
 }
 
-.ass-rundown-time {
-  display: inline-block;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: #3e5864;
-  color: #ffffff;
-  font-size: 0.66rem;
+.ass-module-badge {
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--ass-white);
+  background: var(--ass-slate);
+  padding: 2px 8px;
+}
+
+.ass-module-time {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  margin-bottom: 5px;
+  color: var(--ass-slate-mid);
 }
 
-.ass-rundown-title {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--ass-teal-deep);
+.ass-module-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ass-slate-deep);
+  line-height: 1.24;
 }
 
-.ass-rundown-desc {
-  margin: 4px 0 0;
+.ass-module-desc {
   font-size: 0.8rem;
+  color: var(--ass-slate-soft);
+  margin: 4px 0 0;
   line-height: 1.5;
-  color: var(--ass-ink-soft);
 }
 
-/* --- Dresscode --- */
-.ass-swatches {
+/* ---------------- Dresscode: Architectural Material Sample Board ---------------- */
+.ass-material-grid {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
   flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 12px;
 }
 
-.ass-swatch {
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  border: 2px solid #ffffff;
-  box-shadow: 0 0 0 1.5px rgba(143, 155, 163, 0.62), 0 6px 12px rgba(55, 80, 92, 0.14);
+.ass-material-tile {
+  width: 78px;
+  padding: 6px 6px 8px;
+  background: #f6f8f9;
+  border: 1px solid rgba(154, 167, 175, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  box-shadow: 0 3px 8px rgba(37, 57, 67, 0.06);
+}
+
+.ass-material-chip {
+  width: 100%;
+  height: 36px;
+  border: 1px solid rgba(52, 78, 91, 0.2);
+}
+
+.ass-material-code {
+  font-family: monospace;
+  font-size: 0.54rem;
+  font-weight: 700;
+  color: var(--ass-silver);
+}
+
+.ass-material-name {
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ass-slate-deep);
+  line-height: 1.2;
 }
 
 .ass-dress-note {
-  margin: 12px 0 0;
   text-align: center;
   font-family: "Cormorant Garamond", Georgia, serif;
   font-style: italic;
-  font-size: 1.06rem;
-  color: var(--ass-teal-deep);
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--ass-slate-soft);
+  line-height: 1.5;
+  margin: 0;
 }
 
-/* --- Gallery 16:10 Landscape-Nostalgia --- */
+/* ---------------- 16:10 Landscape Nostalgia Gallery (Preserved for AtriumSilverGallery.tsx) ---------------- */
 .ass-banner-card {
   margin: 0;
-  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(154, 167, 175, 0.54);
   overflow: hidden;
-  border: 1px solid rgba(168, 180, 188, 0.5);
-  background: #f8f7f4;
 }
 
 .ass-banner-media {
-  position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
+  background: #e7ecef;
   overflow: hidden;
-  background: #48626e;
 }
 
 .ass-banner-media.is-clickable,
@@ -1098,36 +1585,36 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.45s ease;
+  transition: transform 0.35s ease;
 }
 
-.ass-banner-media.is-clickable:hover img,
-.ass-nostalgia-card.is-clickable:hover .ass-nostalgia-media img {
-  transform: scale(1.04);
+.ass-nostalgia-card.is-clickable:hover img,
+.ass-banner-media.is-clickable:hover img {
+  transform: scale(1.03);
 }
 
 .ass-banner-caption {
   padding: 10px 14px;
   text-align: center;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--ass-teal-deep);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ass-slate-deep);
+  border-top: 1px solid rgba(154, 167, 175, 0.32);
 }
 
 .ass-nostalgia-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
 }
 
 .ass-nostalgia-card {
   margin: 0;
-  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(154, 167, 175, 0.48);
   overflow: hidden;
-  border: 1px solid rgba(168, 180, 188, 0.46);
-  background: #f8f7f4;
-  display: flex;
-  flex-direction: column;
+  box-shadow: 0 5px 14px rgba(37, 57, 67, 0.06);
 }
 
 .ass-nostalgia-card.is-span2 {
@@ -1135,11 +1622,10 @@
 }
 
 .ass-nostalgia-media {
-  position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
+  background: #e7ecef;
   overflow: hidden;
-  background: #48626e;
 }
 
 .ass-nostalgia-caption {
@@ -1147,56 +1633,67 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 0.74rem;
-  color: var(--ass-teal-deep);
+  border-top: 1px solid rgba(154, 167, 175, 0.3);
+  background: #f6f8f9;
 }
 
 .ass-nostalgia-num {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.66rem;
+  font-family: monospace;
+  font-size: 0.64rem;
   font-weight: 700;
-  color: var(--ass-teal);
+  color: var(--ass-white);
+  background: var(--ass-slate);
+  padding: 1px 6px;
 }
 
 .ass-nostalgia-text {
-  font-weight: 500;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ass-slate-deep);
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .ass-photo-empty {
   width: 100%;
   height: 100%;
-  padding: 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 5px;
+  padding: 12px;
   text-align: center;
-  background: linear-gradient(155deg, #5c7682 0%, #3d5662 100%);
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 0.76rem;
+  color: var(--ass-slate-soft);
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: repeating-linear-gradient(
+    -45deg,
+    #f7f9fa,
+    #f7f9fa 10px,
+    #eaeff2 10px,
+    #eaeff2 20px
+  );
 }
 
 .ass-photo-empty-badge {
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.48);
-  color: #eef3f5;
-  font-size: 0.6rem;
+  font-size: 0.58rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  color: var(--ass-slate);
+  background: #ffffff;
+  border: 1px solid rgba(154, 167, 175, 0.56);
+  padding: 2px 8px;
 }
 
 /* Lightbox */
 .ass-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 120;
-  background: rgba(34, 49, 56, 0.92);
+  z-index: 90;
+  background: rgba(25, 39, 46, 0.94);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1204,42 +1701,38 @@
 }
 
 .ass-lightbox-content {
-  max-width: min(880px, 92vw);
-  max-height: 86vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  max-width: min(88vw, 760px);
+  max-height: 82vh;
+  text-align: center;
 }
 
 .ass-lightbox-content img {
   max-width: 100%;
-  max-height: 74vh;
-  border-radius: 10px;
-  border: 1px solid rgba(220, 228, 232, 0.56);
-  object-fit: contain;
+  max-height: 70vh;
+  border: 2px solid var(--ass-platinum);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.52);
 }
 
 .ass-lightbox-caption {
-  margin: 0;
-  color: #ffffff;
-  font-size: 0.86rem;
-  text-align: center;
+  color: #fafbfd;
+  margin-top: 10px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1rem;
 }
 
 .ass-lightbox-close,
 .ass-lightbox-nav {
   position: fixed;
-  border: 1px solid rgba(220, 228, 232, 0.55);
-  background: rgba(55, 80, 92, 0.88);
-  color: #ffffff;
-  width: 40px;
-  height: 40px;
+  border: 1px solid rgba(220, 228, 232, 0.58);
+  background: rgba(37, 57, 67, 0.92);
+  color: #fafbfd;
+  width: 42px;
+  height: 42px;
   border-radius: 999px;
+  font-size: 1.2rem;
   cursor: pointer;
   display: grid;
   place-items: center;
-  font-size: 1.15rem;
 }
 
 .ass-lightbox-close {
@@ -1248,125 +1741,209 @@
 }
 
 .ass-lightbox-nav.is-prev {
-  left: 16px;
+  left: 14px;
   top: 50%;
   transform: translateY(-50%);
 }
 
 .ass-lightbox-nav.is-next {
-  right: 16px;
+  right: 14px;
   top: 50%;
   transform: translateY(-50%);
 }
 
-/* --- Info Hiburan --- */
-.ass-hiburan-chips {
+/* ---------------- Info Hiburan: Muted Slate-Teal Atrium Lounge Board ---------------- */
+.ass-lounge-board {
+  position: relative;
+  margin-top: 20px;
+  padding: 22px 18px;
+  background: linear-gradient(155deg, #3a5563 0%, #253943 100%);
+  border: 1.25px solid rgba(203, 213, 218, 0.65);
+  box-shadow: 0 14px 28px rgba(34, 52, 62, 0.24);
+}
+
+.ass-lounge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 460px) {
+  .ass-lounge-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ass-lounge-plaque {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(250, 251, 253, 0.08);
+  border: 1px solid rgba(220, 228, 232, 0.34);
 }
 
-.ass-hiburan-chip {
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: linear-gradient(145deg, rgba(79, 111, 76, 0.14), rgba(91, 118, 130, 0.12));
-  border: 1px solid rgba(91, 118, 130, 0.34);
-  color: var(--ass-teal-deep);
-  font-size: 0.76rem;
+.ass-lounge-bullet {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.ass-lounge-text {
+  font-size: 0.8rem;
   font-weight: 600;
+  color: var(--ass-white);
+  line-height: 1.32;
 }
 
-/* --- Susunan Kepanitiaan --- */
+/* ---------------- Susunan Kepanitiaan: Executive Organizing Board ---------------- */
 .ass-committee-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
+@media (max-width: 440px) {
+  .ass-committee-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .ass-committee-card {
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: #f8f7f4;
-  border: 1px solid rgba(168, 180, 188, 0.44);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  text-align: center;
+  padding: 12px 13px;
+  background: #f6f8f9;
+  border: 1px solid rgba(154, 167, 175, 0.48);
+  border-left: 3px solid var(--ass-slate);
+  text-align: left;
 }
 
 .ass-committee-role {
-  font-size: 0.62rem;
+  display: inline-block;
+  font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ass-teal);
+  color: var(--ass-slate-mid);
 }
 
 .ass-committee-name {
+  display: block;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.06rem;
+  font-size: 1.08rem;
   font-weight: 700;
-  color: var(--ass-teal-deep);
+  color: var(--ass-slate-deep);
+  margin-top: 2px;
+  line-height: 1.25;
 }
 
-/* --- Section 3: Turut Mengundang, Amplop, RSVP --- */
+/* ==========================================================================
+   SECTION 3 — EXECUTIVE ATTENDANCE & RSVP DOSSIER
+   ========================================================================== */
+.ass-rsvp-header {
+  background: linear-gradient(165deg, #3a5563 0%, #253943 100%);
+  color: var(--ass-white);
+  padding: 20px 22px 24px;
+  text-align: center;
+  border-bottom: 2px solid var(--ass-silver);
+}
+
+.ass-rsvp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--ass-platinum);
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(220, 228, 232, 0.3);
+  margin-bottom: 10px;
+}
+
+.ass-rsvp-crest {
+  width: min(250px, 84%);
+  height: auto;
+  margin: 0 auto 4px;
+  display: block;
+}
+
+.ass-rsvp-seal {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+  display: block;
+  filter: drop-shadow(0 5px 10px rgba(18, 30, 36, 0.48));
+}
+
+.ass-rsvp-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.12rem, 3.8vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ass-white);
+  margin: 0;
+}
+
+.ass-rsvp-sub {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ass-platinum);
+  margin: 4px 0 0;
+}
+
 .ass-turut-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
   text-align: center;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.04rem;
+  font-size: 0.86rem;
   font-weight: 600;
-  color: var(--ass-teal-deep);
+  color: var(--ass-slate-deep);
 }
 
 .ass-account-grid {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 10px;
 }
 
 .ass-account-card {
-  padding: 14px 16px;
-  border-radius: 10px;
-  background: linear-gradient(150deg, #5d7884 0%, #3d5662 100%);
-  border: 1px solid rgba(208, 217, 222, 0.6);
-  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #f6f8f9;
+  border: 1px solid rgba(154, 167, 175, 0.5);
+  border-left: 3px solid var(--ass-slate);
 }
 
 .ass-account-bank {
-  font-size: 0.66rem;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #dfe8ec;
+  color: var(--ass-slate-mid);
 }
 
 .ass-account-no {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  margin: 2px 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ass-slate-deep);
+  letter-spacing: 0.05em;
 }
 
 .ass-account-name {
-  font-size: 0.76rem;
-  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.74rem;
+  color: var(--ass-slate-soft);
 }
 
 .ass-copy-btn {
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.64);
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+  border: 1px solid var(--ass-slate-mid);
+  background: #ffffff;
+  color: var(--ass-slate-deep);
+  padding: 7px 14px;
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
@@ -1374,67 +1951,66 @@
 }
 
 .ass-copy-btn.is-copied {
-  background: #ffffff;
-  color: #37505c;
+  background: var(--ass-slate);
+  border-color: var(--ass-slate);
+  color: var(--ass-white);
 }
 
-/* RSVP Card & Clean Normal Proportions */
 .ass-rsvp-section {
   position: relative;
   z-index: 2;
-  padding: 24px 20px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(168, 180, 188, 0.5);
-}
-
-.ass-rsvp-seal {
-  width: 54px;
-  height: 54px;
-  margin: 0 auto 8px;
-  display: block;
-  object-fit: contain;
-  filter: drop-shadow(0 5px 10px rgba(45, 62, 70, 0.24));
 }
 
 .ass-form {
+  padding: 20px 18px;
+  background: #ffffff;
+  border: 1px solid rgba(154, 167, 175, 0.56);
+  border-top: 2.5px solid var(--ass-slate);
+  box-shadow: 0 8px 20px rgba(37, 57, 67, 0.06);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 13px;
 }
 
 .ass-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+  text-align: left;
 }
 
 .ass-field-label {
-  font-size: 0.72rem;
+  display: block;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ass-teal-deep);
+  color: var(--ass-slate-deep);
 }
 
 .ass-input,
 .ass-textarea {
   width: 100%;
-  padding: 11px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(91, 118, 130, 0.28);
-  background: #ffffff;
-  color: var(--ass-ink);
+  border-radius: 2px;
+  border: 1px solid rgba(154, 167, 175, 0.62);
+  background: #fafbfd;
+  padding: 10px 12px;
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 13.5px;
+  color: var(--ass-slate-deep);
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .ass-input:focus,
 .ass-textarea:focus {
-  border-color: var(--ass-teal);
-  box-shadow: 0 0 0 3px rgba(91, 118, 130, 0.16);
+  border-color: var(--ass-slate);
+  box-shadow: 0 0 0 3px rgba(52, 78, 91, 0.12);
+}
+
+.ass-textarea {
+  min-height: 86px;
+  resize: vertical;
 }
 
 .ass-attend-row {
@@ -1444,207 +2020,188 @@
 }
 
 .ass-attend-btn {
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(91, 118, 130, 0.3);
-  background: #f8f7f4;
-  color: var(--ass-teal-deep);
-  font-size: 0.78rem;
-  font-weight: 600;
+  padding: 10px;
+  border: 1px solid rgba(154, 167, 175, 0.6);
+  background: #fafbfd;
+  color: var(--ass-slate-soft);
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .ass-attend-btn.is-active {
-  background: linear-gradient(135deg, #627e8a 0%, #3d5662 100%);
-  border-color: var(--ass-teal-deep);
-  color: #ffffff;
+  background: linear-gradient(135deg, #43606e 0%, #283d48 100%);
+  border-color: var(--ass-slate-deep);
+  color: var(--ass-white);
 }
 
 .ass-submit-btn {
-  width: 100%;
-  padding: 13px 20px;
-  border-radius: 999px;
-  border: 1px solid rgba(215, 224, 229, 0.82);
-  background: linear-gradient(135deg, #627e8a 0%, #3d5662 100%);
-  color: #ffffff;
+  margin-top: 4px;
+  padding: 12px 18px;
+  border: 1.25px solid var(--ass-slate-deep);
+  background: linear-gradient(135deg, #43606e 0%, #283d48 100%);
+  color: var(--ass-white);
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.82rem;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 10px 20px rgba(55, 80, 92, 0.24);
-  transition: transform 0.2s ease, filter 0.2s ease;
+  box-shadow: 0 8px 20px rgba(37, 57, 67, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .ass-submit-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  filter: brightness(1.06);
+  box-shadow: 0 10px 24px rgba(37, 57, 67, 0.34);
 }
 
 .ass-submit-btn:disabled {
-  opacity: 0.7;
-  cursor: default;
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .ass-rsvp-done {
-  padding: 20px 16px;
-  border-radius: 12px;
-  background: linear-gradient(155deg, #f8f7f4 0%, #eef1f3 100%);
-  border: 1px solid rgba(143, 155, 163, 0.56);
   text-align: center;
+  padding: 20px 16px;
+  background: linear-gradient(160deg, #3a5563 0%, #253943 100%);
+  border: 1px solid var(--ass-silver);
+  color: var(--ass-white);
+}
+
+.ass-rsvp-stamp {
+  display: inline-block;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--ass-platinum);
+  border: 1px solid rgba(220, 228, 232, 0.56);
+  padding: 3px 10px;
+  margin-bottom: 8px;
 }
 
 .ass-rsvp-done h4 {
-  margin: 0 0 6px;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 1rem;
-  color: var(--ass-teal-deep);
+  font-size: 1.05rem;
+  margin: 0 0 6px;
+  color: var(--ass-white);
 }
 
 .ass-rsvp-done p {
+  font-size: 0.84rem;
+  color: rgba(250, 251, 253, 0.86);
   margin: 0;
-  font-size: 0.82rem;
   line-height: 1.55;
-  color: var(--ass-ink-soft);
 }
 
-/* --- Section Turn Buttons & Closing --- */
 .ass-nav-row {
   position: relative;
   z-index: 2;
-  margin-top: 24px;
+  margin-top: 22px;
   display: flex;
   justify-content: center;
 }
 
 .ass-nav-btn {
-  padding: 12px 22px;
-  border-radius: 999px;
-  border: 1px solid rgba(208, 217, 222, 0.78);
-  background: linear-gradient(135deg, #627e8a 0%, #3d5662 100%);
-  color: #ffffff;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  padding: 11px 22px;
+  border: 1.25px solid var(--ass-slate-deep);
+  background: linear-gradient(135deg, #43606e 0%, #283d48 100%);
+  color: var(--ass-white);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(37, 57, 67, 0.22);
+  transition: transform 0.2s ease;
+}
+
+.ass-nav-btn:hover {
+  transform: translateY(-1px);
 }
 
 .ass-nav-btn.is-secondary {
-  background: #f8f7f4;
-  color: var(--ass-teal-deep);
-  border-color: rgba(91, 118, 130, 0.36);
+  background: #ffffff;
+  border-color: rgba(154, 167, 175, 0.72);
+  color: var(--ass-slate-deep);
+  box-shadow: 0 4px 12px rgba(37, 57, 67, 0.08);
 }
 
 .ass-closing {
   position: relative;
   z-index: 2;
   margin-top: 24px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(168, 180, 188, 0.36);
   text-align: center;
+  padding-top: 18px;
+  border-top: 1px solid rgba(154, 167, 175, 0.42);
 }
 
 .ass-closing-text {
-  margin: 0;
   font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
   font-size: 0.98rem;
+  color: var(--ass-slate-soft);
   line-height: 1.55;
-  color: var(--ass-ink-soft);
+  margin: 0;
 }
 
 .ass-closing-host {
-  margin-top: 8px;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--ass-teal-deep);
+  letter-spacing: 0.1em;
+  color: var(--ass-slate-deep);
+  margin-top: 8px;
 }
 
-/* --- Sticky Bottom Navigation (NO Back-to-Cover Button) --- */
+/* ---------------- Sticky Bottom Navigation — Slate-Teal & Platinum Bar (NO Back-to-Cover!) ---------------- */
 .ass-bottom-nav {
   position: fixed;
   left: 50%;
   bottom: 16px;
   transform: translateX(-50%);
-  z-index: 40;
+  z-index: 30;
   display: inline-flex;
-  padding: 5px;
+  align-items: center;
   gap: 6px;
-  border-radius: 999px;
-  background: rgba(55, 80, 92, 0.94);
-  border: 1px solid rgba(215, 224, 229, 0.56);
-  box-shadow: 0 14px 30px rgba(45, 62, 70, 0.32);
+  padding: 5px;
+  background: rgba(37, 57, 67, 0.96);
+  border: 1.25px solid rgba(203, 213, 218, 0.72);
+  box-shadow: 0 14px 30px rgba(24, 38, 46, 0.36);
 }
 
 .ass-root.is-preview .ass-bottom-nav {
   position: sticky;
-  margin: 18px auto 0;
+  bottom: 12px;
   left: auto;
   transform: none;
+  margin: 14px auto 0;
   display: flex;
   width: fit-content;
 }
 
 .ass-nav-tab {
-  padding: 9px 18px;
-  border-radius: 999px;
   border: none;
+  padding: 9px 18px;
   background: transparent;
-  color: rgba(240, 245, 247, 0.82);
-  font-size: 0.74rem;
+  color: rgba(250, 251, 253, 0.74);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.22s ease, color 0.22s ease;
 }
 
 .ass-nav-tab.is-active {
-  background: linear-gradient(135deg, #ffffff 0%, #dfe5e8 100%);
-  color: #2c414b;
-}
-
-/* ==========================================================================
-   RESPONSIVE MOBILE TUNING
-   ========================================================================== */
-@media (max-width: 640px) {
-  .ass-envelope-wrap {
-    width: 150px;
-    height: 190px;
-    left: -10px;
-    top: 2px;
-  }
-
-  .ass-sheet {
-    padding: 28px 16px 26px;
-  }
-
-  .ass-event-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .ass-committee-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .ass-block {
-    padding: 18px 14px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ass-particle,
-  .ass-main-card,
-  .ass-sun-sheen::after,
-  .ass-arch-seal-btn::after {
-    animation: none !important;
-  }
+  background: #fafbfd;
+  color: #253943;
+  font-weight: 700;
 }

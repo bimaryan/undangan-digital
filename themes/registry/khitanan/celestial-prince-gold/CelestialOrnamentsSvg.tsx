@@ -101,3 +101,108 @@ export function CelestialCrownDividerSvg({ className }: { className?: string }) 
     </svg>
   );
 }
+
+/**
+ * Custom Celestial Date Icon (Hari & Tanggal):
+ * Starlit arched calendar tablet with golden crescent moon & twinkling star.
+ */
+export function CelestialDateIconSvg({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 28 28" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="4.5"
+        y="6.5"
+        width="19"
+        height="17"
+        rx="3.2"
+        stroke="#E7CA88"
+        strokeWidth="1.35"
+        fill="rgba(231, 202, 136, 0.08)"
+      />
+      <path d="M4.5 11.5H23.5" stroke="#E7CA88" strokeWidth="1.15" />
+      <path d="M9.5 4.2V8M18.5 4.2V8" stroke="#E7CA88" strokeWidth="1.45" strokeLinecap="round" />
+      {/* Miniature golden crescent moon & 4-point star inside calendar */}
+      <path
+        d="M15.4 14.3C13.6 14.3 12.1 15.8 12.1 17.6C12.1 19.4 13.6 20.9 15.4 20.9C16.2 20.9 16.9 20.6 17.5 20.1C16.9 20.2 16.3 20.1 15.8 19.8C14.7 19.1 14.3 17.7 14.9 16.5C15.2 15.9 15.8 15.4 16.5 15.2C16.1 14.6 15.8 14.3 15.4 14.3Z"
+        fill="#F4DC9E"
+      />
+      <path
+        d="M18.3 13.6L18.8 15.1L20.3 15.6L18.8 16.1L18.3 17.6L17.8 16.1L16.3 15.6L17.8 15.1L18.3 13.6Z"
+        fill="#F4DC9E"
+      />
+      <circle cx="9.2" cy="17.5" r="1.1" fill="#A9BFA2" />
+    </svg>
+  );
+}
+
+/**
+ * Custom Celestial Time Icon (Waktu Pelaksanaan):
+ * Starlight astrolabe timepiece with crescent accent & golden star hands.
+ */
+export function CelestialTimeIconSvg({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 28 28" fill="none" className={className} aria-hidden="true">
+      <circle
+        cx="14"
+        cy="14.5"
+        r="9.2"
+        stroke="#E7CA88"
+        strokeWidth="1.35"
+        fill="rgba(231, 202, 136, 0.08)"
+      />
+      <circle
+        cx="14"
+        cy="14.5"
+        r="6.8"
+        stroke="#A9BFA2"
+        strokeWidth="0.75"
+        strokeDasharray="1.6 2.2"
+      />
+      {/* Top crown ring */}
+      <path d="M12.2 4.2H15.8M14 4.2V5.3" stroke="#E7CA88" strokeWidth="1.3" strokeLinecap="round" />
+      {/* Cardinal star ticks */}
+      <circle cx="14" cy="7.6" r="0.9" fill="#F4DC9E" />
+      <circle cx="20.9" cy="14.5" r="0.9" fill="#F4DC9E" />
+      <circle cx="14" cy="21.4" r="0.9" fill="#F4DC9E" />
+      <circle cx="7.1" cy="14.5" r="0.9" fill="#F4DC9E" />
+      {/* Clock hands */}
+      <path d="M14 14.5V10.1" stroke="#F6E2AE" strokeWidth="1.45" strokeLinecap="round" />
+      <path d="M14 14.5L17.4 16.4" stroke="#E7CA88" strokeWidth="1.35" strokeLinecap="round" />
+      <circle cx="14" cy="14.5" r="1.4" fill="#F4DC9E" />
+    </svg>
+  );
+}
+
+/**
+ * Custom Celestial Location Icon (Tempat Acara):
+ * Royal arched pavilion pin crowned with a miniature prince crown & sage olive sprigs.
+ */
+export function CelestialLocationIconSvg({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 28 28" fill="none" className={className} aria-hidden="true">
+      {/* Miniature prince crown above pin */}
+      <path
+        d="M10.4 7.8L9.8 5.2L12.1 6.4L14 4.2L15.9 6.4L18.2 5.2L17.6 7.8H10.4Z"
+        fill="#F4DC9E"
+        stroke="#E7CA88"
+        strokeWidth="0.6"
+        strokeLinejoin="round"
+      />
+      {/* Royal arch location teardrop */}
+      <path
+        d="M14 9.2C10.3 9.2 7.5 12 7.5 15.6C7.5 19.8 14 24.4 14 24.4C14 24.4 20.5 19.8 20.5 15.6C20.5 12 17.7 9.2 14 9.2Z"
+        stroke="#E7CA88"
+        strokeWidth="1.35"
+        fill="rgba(231, 202, 136, 0.1)"
+      />
+      {/* Starlight 4-point spark inside location pin */}
+      <path
+        d="M14 12.3L14.9 14.7L17.3 15.6L14.9 16.5L14 18.9L13.1 16.5L10.7 15.6L13.1 14.7L14 12.3Z"
+        fill="#F4DC9E"
+      />
+      {/* Subtle sage olive leaves cradling the base */}
+      <path d="M6.4 22.8C7.8 21.8 9.4 21.8 10.6 22.8C9.2 23.8 7.6 23.8 6.4 22.8Z" fill="#9BB594" />
+      <path d="M21.6 22.8C20.2 21.8 18.6 21.8 17.4 22.8C18.8 23.8 20.4 23.8 21.6 22.8Z" fill="#9BB594" />
+    </svg>
+  );
+}

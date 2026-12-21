@@ -1,6 +1,10 @@
 import React from "react";
-import { VellumBistroBandSvg } from "./NocturneOrnamentsSvg";
 
+/**
+ * Nocturne Cafe Patio Catalog Cover — Parisian Espresso Leather-Bound Bistro Menu
+ * framing an arched candlelit cafe courtyard window and warm cream parchment menu card.
+ * Keeps top-right corner clear for the catalog "DEMO AKTIF" badge.
+ */
 export default function NocturneCafePatioCover() {
   return (
     <div
@@ -9,195 +13,185 @@ export default function NocturneCafePatioCover() {
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        background: "#211915",
+        background: "linear-gradient(160deg, #2A1C16 0%, #19100C 100%)",
+        padding: 9,
+        boxSizing: "border-box",
         display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "16px 10px",
+        flexDirection: "column",
+        gap: 7,
       }}
     >
-      {/* Espresso-Walnut Wood & Charcoal-Taupe Linen Flat-Lay Backdrop */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/nocturne-cafe-bg-portrait.jpg"
-        alt=""
+      {/* Subtle Brass Stitched Leather Menu Board Inner Border */}
+      <div
         aria-hidden="true"
         style={{
           position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
+          inset: 4,
+          borderRadius: 8,
+          border: "0.8px dashed rgba(229, 190, 120, 0.42)",
+          pointerEvents: "none",
+          zIndex: 1,
         }}
       />
 
-      {/* Top-Right Open Velvet-Matte Espresso Envelope with Gold Striped Bistro Awning Liner */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: 10,
-          right: 2,
-          width: 104,
-          height: 134,
-          transform: "rotate(7deg)",
-          zIndex: 1,
-          filter: "drop-shadow(0 8px 16px rgba(6,4,3,0.62))",
-        }}
-      >
-        <div
+      {/* Four Antique-Brass Leather Menu Corner Rivets */}
+      {(
+        [
+          { top: 7, left: 7 },
+          { bottom: 7, left: 7 },
+          { bottom: 7, right: 7 },
+        ] as const
+      ).map((pos, idx) => (
+        <span
+          key={idx}
+          aria-hidden="true"
           style={{
             position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "50%",
-            background: "linear-gradient(155deg, #322520, #16100D)",
-            clipPath: "polygon(0% 100%, 50% 0%, 100% 100%)",
-          }}
-        >
-          <div
-            style={{
-              position: "absolute",
-              top: "10%",
-              left: "5%",
-              right: "5%",
-              bottom: "-24%",
-              clipPath: "polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%)",
-              overflow: "hidden",
-              background: "#231A16",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/nocturne-cafe-envelope-liner.jpg"
-              alt=""
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: "center 44%",
-                display: "block",
-              }}
-            />
-          </div>
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: "52%",
-            background: "linear-gradient(165deg, #2A1F1A, #140E0C)",
-            borderRadius: "0 0 4px 4px",
+            ...pos,
+            zIndex: 6,
+            width: 5,
+            height: 5,
+            borderRadius: 999,
+            background: "radial-gradient(circle, #F6DDA6, #9E7339)",
+            boxShadow: "0 1px 3px rgba(0,0,0,0.6)",
           }}
         />
-      </div>
+      ))}
 
-      {/* Center Deep Espresso Deckle-Edge Card with 3D Paper-Cut Bistro Window + Bronze Coffee Seal */}
+      {/* Upper Arched European Candlelit Bistro Courtyard Window */}
       <div
         style={{
           position: "relative",
-          zIndex: 4,
-          width: "60%",
-          maxWidth: 146,
-          aspectRatio: "620 / 838",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "flex-end",
-          filter: "drop-shadow(0 12px 24px rgba(6,4,3,0.64))",
+          zIndex: 2,
+          flex: "1 1 62%",
+          borderRadius: "96px 96px 6px 6px",
+          overflow: "hidden",
+          border: "1.2px solid rgba(229, 190, 120, 0.72)",
+          background: "#1B120E",
+          boxShadow: "inset 0 0 18px rgba(0, 0, 0, 0.55)",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/nocturne-cafe-card-frame.png"
-          alt="Nocturne Cafe Patio"
+          src="/images/nocturne-cafe-bistro-cover.jpg"
+          alt="Nocturne Cafe Patio Courtyard"
           style={{
             position: "absolute",
             inset: 0,
             width: "100%",
             height: "100%",
-            objectFit: "contain",
+            objectFit: "cover",
+            objectPosition: "center 48%",
             display: "block",
           }}
         />
+
+        {/* Top-Left Warm Espresso Menu Pill (keeps top-right clear for DEMO AKTIF) */}
         <div
           style={{
-            position: "relative",
-            zIndex: 2,
-            width: "84%",
-            paddingBottom: 26,
-            textAlign: "center",
+            position: "absolute",
+            top: 9,
+            left: 11,
+            zIndex: 4,
+            background: "rgba(28, 18, 13, 0.86)",
+            border: "0.8px solid rgba(229, 190, 120, 0.68)",
+            borderRadius: 999,
+            padding: "2.5px 7px",
+            fontSize: 4.8,
+            fontWeight: 700,
+            letterSpacing: "0.16em",
+            color: "#F3D396",
+            textTransform: "uppercase",
           }}
         >
-          <div
-            style={{
-              fontFamily: '"Cinzel", Georgia, serif',
-              fontSize: 7.4,
-              fontWeight: 600,
-              lineHeight: 1.2,
-              letterSpacing: "0.05em",
-              color: "#F4DCA6",
-            }}
-          >
-            ANNUAL GATHERING
-          </div>
-          <div
-            style={{
-              marginTop: 2.5,
-              fontSize: 4.3,
-              fontWeight: 700,
-              letterSpacing: "0.12em",
-              color: "#F0B862",
-            }}
-          >
-            EVENING BISTRO NIGHT
-          </div>
+          MENU DU SOIR
         </div>
 
-        {/* Unobstructed Frosted Vellum Bistro Sketch Sash + Antique Bronze Coffee Wax Seal */}
+        {/* Soft Warm Amber Vignette Along Window Base */}
         <div
           aria-hidden="true"
           style={{
             position: "absolute",
-            left: "-4%",
-            right: "-4%",
-            bottom: "2%",
-            height: 24,
-            zIndex: 6,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            inset: 0,
+            background:
+              "linear-gradient(180deg, rgba(24,15,11,0.12) 0%, rgba(24,15,11,0) 55%, rgba(24,15,11,0.44) 100%)",
+            pointerEvents: "none",
+          }}
+        />
+      </div>
+
+      {/* Lower Warm Cream Parchment Bistro Menu Plaque + Bronze Coffee Wax Seal */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 4,
+          flex: "0 0 auto",
+          borderRadius: 6,
+          padding: "8px 38px 8px 10px",
+          background: "linear-gradient(180deg, #FBF5EA 0%, #EFE5D3 100%)",
+          border: "1px solid rgba(213, 174, 107, 0.82)",
+          boxShadow: "0 6px 14px rgba(0, 0, 0, 0.42)",
+          textAlign: "left",
+        }}
+      >
+        <div
+          style={{
+            fontSize: 4.9,
+            fontWeight: 800,
+            letterSpacing: "0.18em",
+            color: "#8D632C",
+            textTransform: "uppercase",
           }}
         >
-          <div
-            style={{
-              position: "absolute",
-              inset: "3px 0",
-              background: "rgba(218,210,202,0.38)",
-              borderTop: "0.8px solid rgba(244,220,166,0.55)",
-              borderBottom: "0.8px solid rgba(213,174,107,0.58)",
-              overflow: "hidden",
-            }}
-          >
-            <VellumBistroBandSvg />
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/nocturne-cafe-wax-seal.png"
-            alt=""
-            style={{
-              position: "relative",
-              zIndex: 2,
-              width: 32,
-              height: 32,
-              objectFit: "contain",
-              filter: "drop-shadow(0 4px 7px rgba(6,4,3,0.62))",
-            }}
-          />
+          EVENING BISTRO PATIO
         </div>
+        <div
+          style={{
+            fontFamily: '"Cinzel", Georgia, serif',
+            fontSize: 9.8,
+            fontWeight: 700,
+            letterSpacing: "0.05em",
+            lineHeight: 1.16,
+            color: "#231712",
+            marginTop: 2,
+          }}
+        >
+          ANNUAL GATHERING
+          <br />
+          &amp; REUNION
+        </div>
+        <div
+          style={{
+            marginTop: 3,
+            paddingTop: 3,
+            borderTop: "0.7px solid rgba(173, 128, 66, 0.36)",
+            fontFamily: '"Cormorant Garamond", Georgia, serif',
+            fontStyle: "italic",
+            fontSize: 7.2,
+            fontWeight: 700,
+            color: "#523B2E",
+          }}
+        >
+          Le Jardin Bistro · 19 Sep 2026
+        </div>
+
+        {/* Antique Bronze Coffee Wax Seal Stamped on Right Side of Menu Plaque */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/nocturne-cafe-wax-seal.png"
+          alt=""
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            right: 5,
+            top: "50%",
+            transform: "translateY(-50%)",
+            width: 31,
+            height: 31,
+            objectFit: "contain",
+            filter: "drop-shadow(0 3px 6px rgba(14, 8, 5, 0.46))",
+          }}
+        />
       </div>
     </div>
   );

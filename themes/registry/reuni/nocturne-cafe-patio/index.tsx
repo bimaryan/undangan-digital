@@ -7,8 +7,18 @@ import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingNocturneCafe } from "@/themes/shared/FallingNocturneCafe";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
+import { extractCoordsFromMapsUrl, extractLocationRegion } from "../locationMeta";
 import { NocturneCafeGallery } from "./NocturneCafeGallery";
-import { BistroDividerSvg, VellumBistroBandSvg } from "./NocturneOrnamentsSvg";
+import {
+  BistroDividerSvg,
+  NocturneBistroCrestSvg,
+  NocturneCafeIconSvg,
+  NocturneCandleBulletSvg,
+  NocturneCourseIconSvg,
+  NocturneDateIconSvg,
+  NocturneTimeIconSvg,
+  VellumBistroBandSvg,
+} from "./NocturneOrnamentsSvg";
 import { NocturnePatioOverlay } from "./NocturnePatioOverlay";
 import "./nocturne-cafe-patio.css";
 
@@ -18,6 +28,14 @@ const DEFAULT_ACCOUNTS: AccountItem[] = [
 ];
 
 const DEFAULT_DRESSCODE_SWATCHES = ["#231A16", "#E5BE78", "#A87C46", "#6E7A5B", "#7A6F66"];
+
+const NOCTURNE_SWATCH_LABELS: Record<string, string> = {
+  "#231A16": "Espresso Dark",
+  "#E5BE78": "Candle Amber",
+  "#A87C46": "Roasted Brass",
+  "#6E7A5B": "Patio Olive",
+  "#7A6F66": "Warm Taupe",
+};
 
 const DEFAULT_RUNDOWN = [
   {
@@ -98,6 +116,24 @@ function buildCalendarMonth(dateObj: Date) {
   };
 }
 
+function getBistroCourseMeta(index: number, total: number): {
+  code: string;
+  course: string;
+  variant: "espresso" | "dinner" | "acoustic";
+} {
+  if (index === 0) {
+    return { code: "APÉRITIF", course: "WELCOME BREW", variant: "espresso" };
+  }
+  if (index === total - 1) {
+    return { code: "NIGHTCAP", course: "ACOUSTIC PATIO", variant: "acoustic" };
+  }
+  return {
+    code: `COURSE 0${index + 1}`,
+    course: "MAIN TABLE",
+    variant: index % 2 === 1 ? "dinner" : "espresso",
+  };
+}
+
 export default function NocturneCafePatioTheme({
   data,
   guest,
@@ -147,9 +183,6 @@ export default function NocturneCafePatioTheme({
       : activeSection;
 
   // Feature flags strictly aligned with Reuni & Kantor category personalization:
-  // Required (Always ON): sampul, detail_acara, lokasi_maps, rsvp, rundown, hiburan
-  // Recommended (Default ON, toggleable): profil_utama, countdown, dresscode, galeri, susunan_kepanitiaan
-  // Optional (Default OFF): musik, amplop, turut_mengundang
   const rawFitur = Array.isArray(dj.fitur) ? dj.fitur : [];
   const hasFitur = rawFitur.length > 0;
   const fiturSet = new Set<string>(rawFitur);
@@ -181,6 +214,7 @@ export default function NocturneCafePatioTheme({
   const eventDateObj = parseEventDateObj(data?.tanggal);
   const eventTargetMs = eventDateObj.getTime();
   const calendarData = buildCalendarMonth(eventDateObj);
+  const eventYear = eventDateObj.getFullYear();
 
   const hariAcara = (dj.hari_acara || "Sabtu").trim();
   const tanggalAcara = (dj.tanggal_acara || "19 September 2026").trim();
@@ -191,6 +225,8 @@ export default function NocturneCafePatioTheme({
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}`;
+  const regionLabel = extractLocationRegion(venueShort, addressText, "BISTRO PATIO");
+  const mapsCoords = extractCoordsFromMapsUrl(data?.maps_url);
 
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
@@ -385,13 +421,13 @@ export default function NocturneCafePatioTheme({
 
   return (
     <div className={`ncp-root${previewMode ? " is-preview" : ""}`}>
-      {/* Espresso-Walnut Wood, Charcoal-Taupe Linen, Coffee Beans, Olive Sprigs & Brass Pen Backdrop */}
+      {/* Espresso-Walnut Wood, Charcoal-Taupe Linen & Roasted Coffee Beans Backdrop */}
       <div className="ncp-backdrop" aria-hidden="true" />
 
       {/* Gently Drifting Warm Patio Fairy-Light Bokeh & Olive Leaves */}
       <FallingNocturneCafe density={effectiveIsOpen ? "calm" : "normal"} />
 
-      {/* 60–120fps Nocturne Bistro French-Door & Warm Patio Opening Engine */}
+      {/* HD 3D Hinged Perspective European Bistro Walnut & Brass French Doors Engine */}
       <NocturnePatioOverlay
         active={patioActive}
         origin={patioOrigin}
@@ -417,104 +453,104 @@ export default function NocturneCafePatioTheme({
       ) : null}
 
       {/* ================================================================
-          SECTION 1: NOCTURNE CAFE PATIO 3D BISTRO FLAT-LAY DIORAMA
+          SECTION 1: PARISIAN LEATHER-BOUND BISTRO MENU & ARCHED PATIO COVER
+          Interactive full-sized edition aligned with the Nocturne Cafe Patio catalog cover
          ================================================================ */}
       {!effectiveIsOpen ? (
         <main className="ncp-cover-stage">
-          <div className={`ncp-diorama${isOpening ? " is-opening" : ""}`}>
-            {/* Top-Right Open Velvet-Matte Espresso Envelope + Gold Striped Bistro Awning Liner */}
-            <aside className="ncp-envelope-wrap" aria-hidden="true">
-              <div className="ncp-envelope-shell">
-                <div className="ncp-envelope-flap">
-                  <div className="ncp-envelope-liner">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/nocturne-cafe-envelope-liner.jpg"
-                      alt=""
-                      className="ncp-envelope-liner-img"
-                    />
-                  </div>
-                </div>
-                <div className="ncp-envelope-pocket" />
-                <div className="ncp-env-corner-badge">☕</div>
-              </div>
-            </aside>
+          <div className={`ncp-menu-board${isOpening ? " is-opening" : ""}`}>
+            {/* Brass Menu-Board Corner Rivets */}
+            <span className="ncp-rivet is-tl" aria-hidden="true" />
+            <span className="ncp-rivet is-tr" aria-hidden="true" />
+            <span className="ncp-rivet is-bl" aria-hidden="true" />
+            <span className="ncp-rivet is-br" aria-hidden="true" />
 
-            {/* Center Deep Espresso Deckle-Edge Card with 3D Paper-Cut Bistro Window Diorama */}
-            <section className="ncp-main-card" aria-label="Kartu Utama Undangan Nocturne Cafe Patio">
+            {/* Top Dynamic Bistro Menu Header */}
+            <header className="ncp-menu-topbar">
+              <span>{regionLabel}</span>
+              <span className="ncp-menu-brand">{judulSampul}</span>
+              <span>{eventYear}</span>
+            </header>
+
+            {/* Arched European Candlelit Bistro Courtyard Window */}
+            <div className="ncp-bistro-arch">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/nocturne-cafe-card-frame.png"
-                alt=""
-                className="ncp-main-card-bg"
-                aria-hidden="true"
+                src="/images/nocturne-cafe-bistro-cover.jpg"
+                alt="Nocturne Cafe Patio Courtyard"
+                className="ncp-bistro-hero-photo"
               />
+              <div className="ncp-sun-sheen" aria-hidden="true" />
+              <div className="ncp-bistro-arch-scrim" aria-hidden="true" />
+              <span className="ncp-menu-du-soir">MENU DU SOIR</span>
+            </div>
 
-              {/* Subtle Breathing Warm Amber Bistro Window Glow Overlay */}
-              <div className="ncp-window-breath" aria-hidden="true" />
+            {/* Split Frosted Vellum Bistro Sketch Sash + Antique Bronze Coffee Wax Seal */}
+            <div className="ncp-card-sash-wrap">
+              <div className="ncp-vellum-half is-left" aria-hidden="true">
+                <VellumBistroBandSvg className="ncp-card-vellum-svg" />
+              </div>
+              <div className="ncp-vellum-half is-right" aria-hidden="true">
+                <VellumBistroBandSvg className="ncp-card-vellum-svg" />
+              </div>
+              <button
+                ref={sealBtnRef}
+                type="button"
+                className={`ncp-coffee-seal-btn${isOpening ? " is-unsealing" : ""}`}
+                onClick={handleOpenPatio}
+                aria-label="Ketuk segel lilin kopi perunggu untuk membuka pintu bistro"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/nocturne-cafe-wax-seal.png"
+                  alt="Segel Lilin Cangkir Kopi & Bintang Bistro"
+                  className="ncp-coffee-seal-img"
+                />
+              </button>
+            </div>
 
-              {/* Champagne Gold Typography Cleanly Below the 3D Bistro Window */}
-              <div className="ncp-main-card-copy">
-                <h1 className="ncp-cover-title">{mainTitle}</h1>
-                <div className="ncp-cover-cohort">{cohortSubtitle}</div>
-                <div className="ncp-cover-datetime">
+            {/* Lower Warm Cream Parchment Bistro Menu Card */}
+            <section
+              className="ncp-parchment-menu"
+              aria-label="Informasi Utama Undangan Nocturne Cafe Patio"
+            >
+              <span className="ncp-parchment-kicker">{cohortSubtitle}</span>
+              <h1 className="ncp-parchment-title">{mainTitle}</h1>
+              <div className="ncp-parchment-meta">
+                <span>{venueShort}</span>
+                <span className="ncp-parchment-dot" aria-hidden="true">·</span>
+                <span>
                   {dateDisplay} | {timeDisplay}
-                </div>
-                <div className="ncp-cover-venue">{venueShort}</div>
-                {showDresscode ? (
-                  <div className="ncp-cover-dress">Dress Code: {dresscodeNote}</div>
-                ) : null}
+                </span>
               </div>
+              {showDresscode ? (
+                <div className="ncp-parchment-dress">Attire: {dresscodeNote}</div>
+              ) : null}
 
-              {/* Split Frosted Vellum Bistro Sketch Sash + Antique Bronze Steaming Coffee Wax Seal */}
-              <div className="ncp-card-sash-wrap">
-                <div className="ncp-vellum-half is-left" aria-hidden="true">
-                  <VellumBistroBandSvg className="ncp-card-vellum-svg" />
-                </div>
-                <div className="ncp-vellum-half is-right" aria-hidden="true">
-                  <VellumBistroBandSvg className="ncp-card-vellum-svg" />
-                </div>
-                <button
-                  ref={sealBtnRef}
-                  type="button"
-                  className={`ncp-arch-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                  onClick={handleOpenPatio}
-                  aria-label="Ketuk segel cangkir kopi perunggu untuk membuka undangan"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/nocturne-cafe-wax-seal.png"
-                    alt="Segel Lilin Cangkir Kopi & Zaitun Perunggu"
-                    className="ncp-arch-seal-img"
-                  />
-                </button>
-              </div>
-            </section>
-
-            {/* Guest Greeting & Open Invitation CTA */}
-            <div className="ncp-cover-cta-bar">
-              <div className="ncp-guest-pill">
-                <span className="ncp-guest-kicker">Kepada Yth. Bapak / Ibu / Rekan</span>
+              {/* Reserved Patio Table Guest Plaque */}
+              <div className="ncp-reserved-plaque">
+                <span className="ncp-guest-kicker">Reserved Table · Kepada Yth.</span>
                 <span className="ncp-guest-name">{guestName}</span>
               </div>
+
               <button
                 type="button"
                 className="ncp-open-btn"
                 onClick={handleOpenPatio}
                 disabled={isOpening}
               >
-                <span>{isOpening ? "Membuka Teras Bistro..." : "Buka Undangan"}</span>
+                <span>{isOpening ? "Membuka Pintu Bistro..." : "Masuk ke Teras Bistro"}</span>
                 <span aria-hidden="true">→</span>
               </button>
-              <span className="ncp-open-hint">
-                Ketuk segel cangkir kopi perunggu atau tombol di atas untuk masuk ke patio kafe
-              </span>
-            </div>
+              <p className="ncp-open-hint">
+                Ketuk segel kopi perunggu atau tombol di atas untuk membuka menu &amp; acara
+              </p>
+            </section>
           </div>
         </main>
       ) : (
         /* ================================================================
-           OPENED INVITATION: SECTION 2 (BISTRO ITINERARY) & SECTION 3 (RSVP)
+           OPENED INVITATION: EUROPEAN BISTRO MENU & TABLE LEDGER (SECTION 2 & 3)
            ================================================================ */
         <main className="ncp-content-shell">
           {effectiveSection === "event" ? (
@@ -528,223 +564,282 @@ export default function NocturneCafePatioTheme({
                     : ""
               }`}
             >
-              {/* Hero Welcome Header with Glowing 3D Bistro Window Medallion */}
-              <header className="ncp-hero-banner">
-                <div className="ncp-hero-bistro-medallion">
+              {/* Warm Espresso-Walnut Bistro Menu Masthead */}
+              <header className="ncp-masthead">
+                <div className="ncp-masthead-bg" aria-hidden="true">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/nocturne-cafe-window-glow.jpg"
-                    alt="Diorama Teras Bistro Malam"
-                    className="ncp-hero-bistro-img"
+                    src="/images/nocturne-cafe-bistro-cover.jpg"
+                    alt=""
+                    className="ncp-masthead-img"
                   />
+                  <div className="ncp-masthead-scrim" />
                 </div>
-                <span className="ncp-kicker">{judulSampul}</span>
-                <h1 className="ncp-hero-title">{mainTitle}</h1>
-                <div className="ncp-hero-sub">{cohortSubtitle}</div>
-                <BistroDividerSvg className="ncp-deco-divider" />
 
-                {showProfilUtama ? <p className="ncp-hero-story">{greetingText}</p> : null}
+                <div className="ncp-masthead-inner">
+                  <div className="ncp-masthead-meta">
+                    <span>MENU DU SOIR · {eventYear}</span>
+                    <span>{mapsCoords || regionLabel}</span>
+                  </div>
 
-                {showCountdown ? (
-                  <div className="ncp-countdown-grid" aria-label="Hitung mundur acara">
+                  <NocturneBistroCrestSvg className="ncp-masthead-crest" />
+
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/nocturne-cafe-wax-seal.png"
+                    alt=""
+                    className="ncp-hero-seal"
+                    aria-hidden="true"
+                  />
+
+                  <span className="ncp-masthead-kicker">{judulSampul}</span>
+                  <h1 className="ncp-hero-title">{mainTitle}</h1>
+                  <div className="ncp-hero-sub">{cohortSubtitle}</div>
+
+                  {showProfilUtama ? <p className="ncp-hero-story">{greetingText}</p> : null}
+                </div>
+              </header>
+
+              {/* Bistro Evening Table Clock Countdown */}
+              {showCountdown ? (
+                <section className="ncp-bistro-clock" aria-label="Hitung mundur acara">
+                  <div className="ncp-clock-head">
+                    <span className="ncp-clock-label">PATIO OPENS IN</span>
+                    <span className="ncp-clock-date">{dateDisplay}</span>
+                  </div>
+                  <div className="ncp-countdown-grid">
                     <div className="ncp-countdown-box">
-                      <span className="ncp-countdown-num">{countdown.days}</span>
+                      <span className="ncp-countdown-num">
+                        {String(countdown.days).padStart(2, "0")}
+                      </span>
                       <span className="ncp-countdown-lbl">Hari</span>
                     </div>
                     <div className="ncp-countdown-box">
-                      <span className="ncp-countdown-num">{countdown.hours}</span>
+                      <span className="ncp-countdown-num">
+                        {String(countdown.hours).padStart(2, "0")}
+                      </span>
                       <span className="ncp-countdown-lbl">Jam</span>
                     </div>
                     <div className="ncp-countdown-box">
-                      <span className="ncp-countdown-num">{countdown.mins}</span>
+                      <span className="ncp-countdown-num">
+                        {String(countdown.mins).padStart(2, "0")}
+                      </span>
                       <span className="ncp-countdown-lbl">Menit</span>
                     </div>
                     <div className="ncp-countdown-box">
-                      <span className="ncp-countdown-num">{countdown.secs}</span>
+                      <span className="ncp-countdown-num">
+                        {String(countdown.secs).padStart(2, "0")}
+                      </span>
                       <span className="ncp-countdown-lbl">Detik</span>
                     </div>
                   </div>
+                </section>
+              ) : null}
+
+              <div className="ncp-sheet-body">
+                {/* Detail Acara & Lokasi — Bespoke Bistro Icons & Espresso-Walnut Calendar */}
+                <section className="ncp-block">
+                  <div className="ncp-section-head">
+                    <span className="ncp-kicker">Patio Table &amp; Schedule</span>
+                    <h2 className="ncp-section-title">Waktu &amp; Lokasi</h2>
+                    <BistroDividerSvg className="ncp-deco-divider" />
+                  </div>
+
+                  <div className="ncp-event-grid">
+                    <div className="ncp-info-list">
+                      <div className="ncp-info-row">
+                        <span className="ncp-bistro-badge" aria-hidden="true">
+                          <NocturneDateIconSvg className="ncp-bistro-icon" />
+                        </span>
+                        <div>
+                          <span className="ncp-info-label">Hari &amp; Tanggal</span>
+                          <span className="ncp-info-val">{dateDisplay}</span>
+                        </div>
+                      </div>
+                      <div className="ncp-info-row">
+                        <span className="ncp-bistro-badge" aria-hidden="true">
+                          <NocturneTimeIconSvg className="ncp-bistro-icon" />
+                        </span>
+                        <div>
+                          <span className="ncp-info-label">Waktu Pelaksanaan</span>
+                          <span className="ncp-info-val">{timeDisplay}</span>
+                        </div>
+                      </div>
+                      <div className="ncp-info-row">
+                        <span className="ncp-bistro-badge" aria-hidden="true">
+                          <NocturneCafeIconSvg className="ncp-bistro-icon" />
+                        </span>
+                        <div>
+                          <span className="ncp-info-label">Bistro &amp; Patio</span>
+                          <span className="ncp-info-val">{venueShort}</span>
+                          {addressText !== venueShort ? (
+                            <span className="ncp-info-sub">{addressText}</span>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Espresso-Walnut & Amber Bistro Calendar */}
+                    <div className="ncp-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
+                      <div className="ncp-cal-header">
+                        <span className="ncp-cal-month">{calendarData.monthYear}</span>
+                        <span className="ncp-cal-daytag">{hariAcara.toUpperCase()}</span>
+                      </div>
+                      <div className="ncp-cal-grid">
+                        {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
+                          <span key={i} className="ncp-cal-dow">
+                            {dow}
+                          </span>
+                        ))}
+                        {calendarData.cells.map((day, idx) => (
+                          <span
+                            key={idx}
+                            className={`ncp-cal-day${
+                              day === calendarData.highlightDay ? " is-today" : ""
+                            }`}
+                          >
+                            {day ?? ""}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="ncp-action-row">
+                    <a href={mapsUrl} target="_blank" rel="noreferrer" className="ncp-btn-primary">
+                      <span>Petunjuk Arah Bistro</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    <a
+                      href={handleBuildGoogleCalendarUrl()}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="ncp-btn-secondary"
+                    >
+                      <span>Simpan Kalender</span>
+                    </a>
+                  </div>
+                </section>
+
+                {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
+
+                {/* RUNDOWN ACARA — Parisian Evening Course Menu (Mandatory) */}
+                <section className="ncp-block">
+                  <div className="ncp-section-head">
+                    <span className="ncp-kicker">Menu du Soir · Evening Courses</span>
+                    <h2 className="ncp-section-title">Rundown Acara</h2>
+                    <BistroDividerSvg className="ncp-deco-divider" />
+                  </div>
+
+                  <div className="ncp-courses-list">
+                    {rundownItems.map((item, idx) => {
+                      const c = getBistroCourseMeta(idx, rundownItems.length);
+                      return (
+                        <div key={idx} className="ncp-course-row">
+                          <div className="ncp-course-emblem" aria-hidden="true">
+                            <NocturneCourseIconSvg variant={c.variant} className="ncp-course-svg" />
+                          </div>
+                          <div className="ncp-course-card">
+                            <div className="ncp-course-meta">
+                              <span className="ncp-course-badge">
+                                {c.code} · {c.course}
+                              </span>
+                              {item.time ? (
+                                <span className="ncp-course-time">{item.time} WIB</span>
+                              ) : null}
+                            </div>
+                            <div className="ncp-course-title">{item.title}</div>
+                            {item.desc ? <p className="ncp-course-desc">{item.desc}</p> : null}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* DRESSCODE — Circular Espresso & Earth-Tone Bistro Coaster Swatches */}
+                {showDresscode ? (
+                  <section className="ncp-block">
+                    <div className="ncp-section-head">
+                      <span className="ncp-kicker">Bistro Smart Casual</span>
+                      <h2 className="ncp-section-title">Dresscode</h2>
+                      <BistroDividerSvg className="ncp-deco-divider" />
+                    </div>
+                    <div className="ncp-coaster-grid" aria-label="Palet warna busana">
+                      {dresscodeSwatches.map((hex, idx) => {
+                        const upper = hex.toUpperCase();
+                        const label = NOCTURNE_SWATCH_LABELS[upper] || `Roast 0${idx + 1}`;
+                        return (
+                          <div key={`${hex}-${idx}`} className="ncp-coaster" title={hex}>
+                            <span
+                              className="ncp-coaster-disc"
+                              style={{ backgroundColor: hex }}
+                            />
+                            <span className="ncp-coaster-name">{label}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <p className="ncp-dress-note">{dresscodeNote}</p>
+                  </section>
                 ) : null}
-              </header>
 
-              {/* Detail Acara & Lokasi (Required) */}
-              <section className="ncp-block">
-                <div className="ncp-section-head">
-                  <span className="ncp-kicker">Bistro Patio Details</span>
-                  <h2 className="ncp-section-title">Waktu &amp; Lokasi</h2>
-                  <BistroDividerSvg className="ncp-deco-divider" />
-                </div>
+                {/* GALERI 16:10 (After Rundown & Dresscode per Reuni preset) */}
+                {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
 
-                <div className="ncp-event-grid">
-                  <div className="ncp-info-list">
-                    <div className="ncp-info-row">
-                      <span className="ncp-info-dot" aria-hidden="true">
-                        📅
-                      </span>
-                      <div>
-                        <span className="ncp-info-label">Hari &amp; Tanggal</span>
-                        <span className="ncp-info-val">{dateDisplay}</span>
-                      </div>
-                    </div>
-                    <div className="ncp-info-row">
-                      <span className="ncp-info-dot" aria-hidden="true">
-                        ☕
-                      </span>
-                      <div>
-                        <span className="ncp-info-label">Waktu Pelaksanaan</span>
-                        <span className="ncp-info-val">{timeDisplay}</span>
-                      </div>
-                    </div>
-                    <div className="ncp-info-row">
-                      <span className="ncp-info-dot" aria-hidden="true">
-                        🏡
-                      </span>
-                      <div>
-                        <span className="ncp-info-label">Bistro &amp; Patio</span>
-                        <span className="ncp-info-val">{venueShort}</span>
-                        {addressText !== venueShort ? (
-                          <span className="ncp-info-sub">{addressText}</span>
-                        ) : null}
-                      </div>
-                    </div>
+                {/* INFO HIBURAN — Espresso Bistro Chalkboard Entertainment Panel (Mandatory) */}
+                <section className="ncp-chalkboard">
+                  <div className="ncp-section-head is-dark">
+                    <span className="ncp-kicker is-dark">Evening Patio Chalkboard</span>
+                    <h2 className="ncp-section-title is-dark">Info Hiburan</h2>
+                    <BistroDividerSvg className="ncp-deco-divider" />
                   </div>
+                  <div className="ncp-chalk-grid">
+                    {hiburanList.map((item, idx) => (
+                      <div key={idx} className="ncp-chalk-plaque">
+                        <NocturneCandleBulletSvg className="ncp-chalk-bullet" />
+                        <span className="ncp-chalk-text">{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
 
-                  {/* Mini Calendar */}
-                  <div className="ncp-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
-                    <div className="ncp-cal-month">{calendarData.monthYear}</div>
-                    <div className="ncp-cal-grid">
-                      {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
-                        <span key={i} className="ncp-cal-dow">
-                          {dow}
-                        </span>
-                      ))}
-                      {calendarData.cells.map((day, idx) => (
-                        <span
-                          key={idx}
-                          className={`ncp-cal-day${
-                            day === calendarData.highlightDay ? " is-today" : ""
-                          }`}
-                        >
-                          {day ?? ""}
-                        </span>
+                {/* SUSUNAN KEPANITIAAN — Bistro Hosts & Organizing Team */}
+                {showCommittee && committeeList.length > 0 ? (
+                  <section className="ncp-block">
+                    <div className="ncp-section-head">
+                      <span className="ncp-kicker">Bistro Hosts &amp; Committee</span>
+                      <h2 className="ncp-section-title">Susunan Kepanitiaan</h2>
+                      <BistroDividerSvg className="ncp-deco-divider" />
+                    </div>
+                    <div className="ncp-committee-grid">
+                      {committeeList.map((member, idx) => (
+                        <div key={idx} className="ncp-committee-card">
+                          <span className="ncp-committee-role">
+                            {member.keterangan || "Panitia Acara"}
+                          </span>
+                          <span className="ncp-committee-name">{member.nama}</span>
+                        </div>
                       ))}
                     </div>
-                  </div>
-                </div>
+                  </section>
+                ) : null}
 
-                <div className="ncp-action-row">
-                  <a href={mapsUrl} target="_blank" rel="noreferrer" className="ncp-btn-primary">
-                    <span>Petunjuk Arah Maps</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                  <a
-                    href={handleBuildGoogleCalendarUrl()}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="ncp-btn-secondary"
+                <div className="ncp-nav-row">
+                  <button
+                    type="button"
+                    className="ncp-nav-btn"
+                    onClick={() => handleSwitchSection("rsvp")}
                   >
-                    <span>Simpan Kalender</span>
-                  </a>
+                    <span>Lanjut ke Reservasi Meja &amp; RSVP</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
                 </div>
-              </section>
-
-              {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
-
-              {/* RUNDOWN ACARA — MANDATORY FOR REUNI & KANTOR */}
-              <section className="ncp-block">
-                <div className="ncp-section-head">
-                  <span className="ncp-kicker">Evening Bistro Schedule</span>
-                  <h2 className="ncp-section-title">Rundown Acara</h2>
-                  <BistroDividerSvg className="ncp-deco-divider" />
-                </div>
-
-                <div className="ncp-rundown-list">
-                  {rundownItems.map((item, idx) => (
-                    <div key={idx} className="ncp-rundown-item">
-                      {item.time ? <span className="ncp-rundown-time">{item.time} WIB</span> : null}
-                      <div className="ncp-rundown-title">{item.title}</div>
-                      {item.desc ? <p className="ncp-rundown-desc">{item.desc}</p> : null}
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              {/* DRESSCODE (Recommended) */}
-              {showDresscode ? (
-                <section className="ncp-block">
-                  <div className="ncp-section-head">
-                    <span className="ncp-kicker">Warm Earth &amp; Espresso</span>
-                    <h2 className="ncp-section-title">Dresscode</h2>
-                    <BistroDividerSvg className="ncp-deco-divider" />
-                  </div>
-                  <div className="ncp-swatches" aria-label="Palet warna busana">
-                    {dresscodeSwatches.map((hex, idx) => (
-                      <span
-                        key={`${hex}-${idx}`}
-                        className="ncp-swatch"
-                        style={{ backgroundColor: hex }}
-                        title={hex}
-                      />
-                    ))}
-                  </div>
-                  <p className="ncp-dress-note">{dresscodeNote}</p>
-                </section>
-              ) : null}
-
-              {/* GALERI 16:10 (After Rundown & Dresscode per Reuni preset) */}
-              {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
-
-              {/* INFO HIBURAN — MANDATORY FOR REUNI & KANTOR */}
-              <section className="ncp-block">
-                <div className="ncp-section-head">
-                  <span className="ncp-kicker">Acoustic &amp; Patio Lounge</span>
-                  <h2 className="ncp-section-title">Info Hiburan</h2>
-                  <BistroDividerSvg className="ncp-deco-divider" />
-                </div>
-                <div className="ncp-hiburan-chips">
-                  {hiburanList.map((item, idx) => (
-                    <span key={idx} className="ncp-hiburan-chip">
-                      ☕ {item}
-                    </span>
-                  ))}
-                </div>
-              </section>
-
-              {/* SUSUNAN KEPANITIAAN (Recommended Optional for Reuni & Kantor) */}
-              {showCommittee && committeeList.length > 0 ? (
-                <section className="ncp-block">
-                  <div className="ncp-section-head">
-                    <span className="ncp-kicker">Organizing Committee</span>
-                    <h2 className="ncp-section-title">Susunan Kepanitiaan</h2>
-                    <BistroDividerSvg className="ncp-deco-divider" />
-                  </div>
-                  <div className="ncp-committee-grid">
-                    {committeeList.map((member, idx) => (
-                      <div key={idx} className="ncp-committee-card">
-                        <span className="ncp-committee-role">
-                          {member.keterangan || "Panitia Acara"}
-                        </span>
-                        <span className="ncp-committee-name">{member.nama}</span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              <div className="ncp-nav-row">
-                <button
-                  type="button"
-                  className="ncp-nav-btn"
-                  onClick={() => handleSwitchSection("rsvp")}
-                >
-                  <span>Konfirmasi Kehadiran &amp; Ucapan</span>
-                  <span aria-hidden="true">→</span>
-                </button>
               </div>
             </article>
           ) : (
             /* ============================================================
-               SECTION 3: TURUT MENGUNDANG -> AMPLOP (OPT) -> RSVP
+               SECTION 3: BISTRO TABLE RESERVATION LEDGER & RSVP
                ============================================================ */
             <article
               key="section-rsvp"
@@ -756,186 +851,194 @@ export default function NocturneCafePatioTheme({
                     : ""
               }`}
             >
-              {/* Turut Mengundang (Top of Section 3 when enabled) */}
-              {showTurut && turutList.length > 0 ? (
-                <section className="ncp-block" style={{ marginTop: 0 }}>
-                  <div className="ncp-section-head">
-                    <span className="ncp-kicker">Mitra &amp; Koordinator</span>
-                    <h2 className="ncp-section-title">Turut Mengundang</h2>
-                    <BistroDividerSvg className="ncp-deco-divider" />
-                  </div>
-                  <div className="ncp-turut-list">
-                    {turutList.map((person, idx) => (
-                      <div key={idx}>{person}</div>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              {/* Amplop Digital / Kontribusi (Optional, default OFF) */}
-              {showAmplop ? (
-                <section
-                  className="ncp-block"
-                  style={{ marginTop: showTurut && turutList.length > 0 ? 20 : 0 }}
-                >
-                  <div className="ncp-section-head">
-                    <span className="ncp-kicker">Kontribusi &amp; Apresiasi</span>
-                    <h2 className="ncp-section-title">Amplop Digital</h2>
-                    <BistroDividerSvg className="ncp-deco-divider" />
-                  </div>
-                  <div className="ncp-account-grid">
-                    {accounts.map((acc, idx) => {
-                      const accKey = acc.id || `${acc.label}-${idx}`;
-                      const isCopied = copiedId === accKey;
-                      return (
-                        <div key={accKey} className="ncp-account-card">
-                          <div>
-                            <div className="ncp-account-bank">{acc.label}</div>
-                            <div className="ncp-account-no">{acc.no}</div>
-                            <div className="ncp-account-name">a.n. {acc.name}</div>
-                          </div>
-                          <button
-                            type="button"
-                            className={`ncp-copy-btn${isCopied ? " is-copied" : ""}`}
-                            onClick={() => handleCopy(accKey, acc.no)}
-                          >
-                            {isCopied ? "Tersalin ✓" : "Salin"}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              ) : null}
-
-              {/* RSVP & Ucapan (Clean proportions, NO public guest history) */}
-              <section
-                className="ncp-rsvp-section"
-                style={{
-                  marginTop: (showTurut && turutList.length > 0) || showAmplop ? 22 : 0,
-                }}
-              >
+              {/* Warm Espresso-Walnut Reservation Ledger Header */}
+              <header className="ncp-rsvp-header">
+                <div className="ncp-rsvp-meta">
+                  <span>TABLE RESERVATION · LEDGER</span>
+                  <span>{regionLabel}</span>
+                </div>
+                <NocturneBistroCrestSvg className="ncp-rsvp-crest" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/nocturne-cafe-wax-seal.png"
-                  alt="Segel Cangkir Kopi Perunggu"
+                  alt="Segel Kopi Perunggu"
                   className="ncp-rsvp-seal"
                 />
-                <div className="ncp-section-head">
-                  <span className="ncp-kicker">Bistro Table Reservation</span>
-                  <h2 className="ncp-section-title">RSVP &amp; Ucapan</h2>
-                  <BistroDividerSvg className="ncp-deco-divider" />
+                <h2 className="ncp-rsvp-title">Reservasi Meja &amp; Ucapan</h2>
+                <p className="ncp-rsvp-sub">{venueShort}</p>
+              </header>
+
+              <div className="ncp-sheet-body">
+                {/* Turut Mengundang (Top of Section 3 when enabled) */}
+                {showTurut && turutList.length > 0 ? (
+                  <section className="ncp-block" style={{ marginTop: 0 }}>
+                    <div className="ncp-section-head">
+                      <span className="ncp-kicker">Mitra &amp; Koordinator</span>
+                      <h2 className="ncp-section-title">Turut Mengundang</h2>
+                      <BistroDividerSvg className="ncp-deco-divider" />
+                    </div>
+                    <div className="ncp-turut-list">
+                      {turutList.map((person, idx) => (
+                        <div key={idx}>{person}</div>
+                      ))}
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Amplop Digital / Kontribusi (Optional, default OFF) */}
+                {showAmplop ? (
+                  <section
+                    className="ncp-block"
+                    style={{ marginTop: showTurut && turutList.length > 0 ? 18 : 0 }}
+                  >
+                    <div className="ncp-section-head">
+                      <span className="ncp-kicker">Kontribusi &amp; Apresiasi</span>
+                      <h2 className="ncp-section-title">Amplop Digital</h2>
+                      <BistroDividerSvg className="ncp-deco-divider" />
+                    </div>
+                    <div className="ncp-account-grid">
+                      {accounts.map((acc, idx) => {
+                        const accKey = acc.id || `${acc.label}-${idx}`;
+                        const isCopied = copiedId === accKey;
+                        return (
+                          <div key={accKey} className="ncp-account-card">
+                            <div>
+                              <div className="ncp-account-bank">{acc.label}</div>
+                              <div className="ncp-account-no">{acc.no}</div>
+                              <div className="ncp-account-name">a.n. {acc.name}</div>
+                            </div>
+                            <button
+                              type="button"
+                              className={`ncp-copy-btn${isCopied ? " is-copied" : ""}`}
+                              onClick={() => handleCopy(accKey, acc.no)}
+                            >
+                              {isCopied ? "Tersalin ✓" : "Salin"}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Bistro Reservation RSVP Form */}
+                <section
+                  className="ncp-rsvp-section"
+                  style={{
+                    marginTop: (showTurut && turutList.length > 0) || showAmplop ? 20 : 0,
+                  }}
+                >
+                  {rsvpSubmitted ? (
+                    <div className="ncp-rsvp-done">
+                      <span className="ncp-rsvp-stamp">TABLE RESERVED</span>
+                      <h4>Terima Kasih, {rsvpName || guestName}</h4>
+                      <p>
+                        Reservasi kursi dan pesan hangat Anda telah tercatat oleh panitia. Sampai
+                        berjumpa di kehangatan teras bistro malam!
+                      </p>
+                    </div>
+                  ) : (
+                    <form className="ncp-form" onSubmit={handleRsvpSubmit}>
+                      <div className="ncp-field">
+                        <label htmlFor="ncp-rsvp-name" className="ncp-field-label">
+                          Nama Tamu / Divisi
+                        </label>
+                        <input
+                          id="ncp-rsvp-name"
+                          type="text"
+                          className="ncp-input"
+                          placeholder="Tuliskan nama Anda"
+                          value={rsvpName}
+                          onChange={(e) => setRsvpName(e.target.value)}
+                          required
+                        />
+                      </div>
+
+                      <div className="ncp-field">
+                        <span className="ncp-field-label">Konfirmasi Kehadiran di Patio</span>
+                        <div className="ncp-attend-row">
+                          <button
+                            type="button"
+                            className={`ncp-attend-btn${rsvpHadir ? " is-active" : ""}`}
+                            onClick={() => setRsvpHadir(true)}
+                          >
+                            ✓ Hadir di Bistro
+                          </button>
+                          <button
+                            type="button"
+                            className={`ncp-attend-btn${!rsvpHadir ? " is-active" : ""}`}
+                            onClick={() => setRsvpHadir(false)}
+                          >
+                            Maaf Berhalangan
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="ncp-field">
+                        <label htmlFor="ncp-rsvp-msg" className="ncp-field-label">
+                          Ucapan &amp; Sapaan Hangat
+                        </label>
+                        <textarea
+                          id="ncp-rsvp-msg"
+                          rows={3}
+                          className="ncp-textarea"
+                          placeholder="Tuliskan salam hangat atau pesan kenangan untuk rekan-rekan..."
+                          value={rsvpMessage}
+                          onChange={(e) => setRsvpMessage(e.target.value)}
+                        />
+                      </div>
+
+                      {rsvpError ? (
+                        <p style={{ color: "#991b1b", fontSize: "0.78rem", fontWeight: 600 }}>
+                          {rsvpError}
+                        </p>
+                      ) : null}
+
+                      <button
+                        type="submit"
+                        className="ncp-submit-btn"
+                        disabled={rsvpSubmitting}
+                      >
+                        {rsvpSubmitting ? "Mencatat..." : "Konfirmasi Reservasi Meja"}
+                      </button>
+                    </form>
+                  )}
+                </section>
+
+                <div className="ncp-nav-row">
+                  <button
+                    type="button"
+                    className="ncp-nav-btn is-secondary"
+                    onClick={() => handleSwitchSection("event")}
+                  >
+                    <span aria-hidden="true">←</span>
+                    <span>Kembali ke Menu &amp; Acara</span>
+                  </button>
                 </div>
 
-                {rsvpSubmitted ? (
-                  <div className="ncp-rsvp-done">
-                    <h4>Terima Kasih, {rsvpName || guestName}</h4>
-                    <p>
-                      Konfirmasi kehadiran dan pesan hangat Anda telah tercatat oleh panitia. Kami
-                      nantikan kehadiran Anda di teras bistro malam!
-                    </p>
-                  </div>
-                ) : (
-                  <form className="ncp-form" onSubmit={handleRsvpSubmit}>
-                    <div className="ncp-field">
-                      <label htmlFor="ncp-rsvp-name" className="ncp-field-label">
-                        Nama Tamu / Divisi
-                      </label>
-                      <input
-                        id="ncp-rsvp-name"
-                        type="text"
-                        className="ncp-input"
-                        placeholder="Tuliskan nama Anda"
-                        value={rsvpName}
-                        onChange={(e) => setRsvpName(e.target.value)}
-                        required
-                      />
-                    </div>
-
-                    <div className="ncp-field">
-                      <span className="ncp-field-label">Konfirmasi Kehadiran</span>
-                      <div className="ncp-attend-row">
-                        <button
-                          type="button"
-                          className={`ncp-attend-btn${rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(true)}
-                        >
-                          ✓ Hadir di Bistro Patio
-                        </button>
-                        <button
-                          type="button"
-                          className={`ncp-attend-btn${!rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(false)}
-                        >
-                          Maaf Berhalangan
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="ncp-field">
-                      <label htmlFor="ncp-rsvp-msg" className="ncp-field-label">
-                        Ucapan &amp; Sapaan Rekan
-                      </label>
-                      <textarea
-                        id="ncp-rsvp-msg"
-                        rows={3}
-                        className="ncp-textarea"
-                        placeholder="Tuliskan salam hangat atau pesan terbaik untuk rekan-rekan..."
-                        value={rsvpMessage}
-                        onChange={(e) => setRsvpMessage(e.target.value)}
-                      />
-                    </div>
-
-                    {rsvpError ? (
-                      <p style={{ color: "#fca5a5", fontSize: "0.78rem", fontWeight: 600 }}>
-                        {rsvpError}
-                      </p>
-                    ) : null}
-
-                    <button
-                      type="submit"
-                      className="ncp-submit-btn"
-                      disabled={rsvpSubmitting}
-                    >
-                      {rsvpSubmitting ? "Mengirim..." : "Kirim Konfirmasi"}
-                    </button>
-                  </form>
-                )}
-              </section>
-
-              <div className="ncp-nav-row">
-                <button
-                  type="button"
-                  className="ncp-nav-btn is-secondary"
-                  onClick={() => handleSwitchSection("event")}
-                >
-                  <span aria-hidden="true">←</span>
-                  <span>Kembali ke Bistro Itinerary</span>
-                </button>
+                <footer className="ncp-closing">
+                  <p className="ncp-closing-text">{footerText}</p>
+                  <div className="ncp-closing-host">{organizerName}</div>
+                </footer>
               </div>
-
-              <footer className="ncp-closing">
-                <p className="ncp-closing-text">{footerText}</p>
-                <div className="ncp-closing-host">{organizerName}</div>
-              </footer>
             </article>
           )}
 
-          {/* Sticky Bottom Navigation (NO Back-to-Cover button!) */}
+          {/* Sticky Bottom Navigation — Espresso Walnut & Brass Bar (NO Back-to-Cover!) */}
           <nav className="ncp-bottom-nav" aria-label="Navigasi halaman undangan">
             <button
               type="button"
               className={`ncp-nav-tab${effectiveSection === "event" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("event")}
             >
-              Bistro Itinerary
+              Menu &amp; Acara
             </button>
             <button
               type="button"
               className={`ncp-nav-tab${effectiveSection === "rsvp" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("rsvp")}
             >
-              RSVP &amp; Ucapan
+              Reservasi RSVP
             </button>
           </nav>
         </main>

@@ -7,8 +7,18 @@ import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingColonialPetals } from "@/themes/shared/FallingColonialPetals";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
+import { extractCoordsFromMapsUrl, extractLocationRegion } from "../locationMeta";
 import { ColonialGardenGallery } from "./ColonialGardenGallery";
-import { ColonialKeyDividerSvg, VellumColonialArchBandSvg } from "./ColonialOrnamentsSvg";
+import {
+  ColonialChapterIconSvg,
+  ColonialDateIconSvg,
+  ColonialKeyDividerSvg,
+  ColonialOliveBulletSvg,
+  ColonialPorticoCrestSvg,
+  ColonialTimeIconSvg,
+  ColonialVillaIconSvg,
+  VellumColonialArchBandSvg,
+} from "./ColonialOrnamentsSvg";
 import { ColonialShutterOverlay } from "./ColonialShutterOverlay";
 import "./colonial-garden-reunion.css";
 
@@ -17,7 +27,28 @@ const DEFAULT_ACCOUNTS: AccountItem[] = [
   { id: "mandiri", type: "bank", label: "Mandiri", no: "0987 6543 21", name: "Bendahara Panitia Reuni" },
 ];
 
-const DEFAULT_DRESSCODE_SWATCHES = ["#F5EFE4", "#C17456", "#5E7254", "#B08B4F", "#8E4B35"];
+const DEFAULT_DRESSCODE_SWATCHES = ["#F5EFE4", "#B85D43", "#4F6649", "#B9914A", "#8C422D"];
+
+const SWATCH_NAMES: Record<string, string> = {
+  "#f5efe4": "Parchment Ivory",
+  "#b85d43": "Warm Terracotta",
+  "#c17456": "Clay Terracotta",
+  "#4f6649": "Botanical Olive",
+  "#5e7254": "Sage Olive",
+  "#b9914a": "Antique Brass",
+  "#b08b4f": "Vintage Brass",
+  "#8c422d": "Clay Sienna",
+  "#8e4b35": "Baked Clay",
+};
+
+const RUNDOWN_CHAPTERS: Array<{
+  badge: string;
+  icon: "tea" | "luncheon" | "garden";
+}> = [
+  { badge: "BABAK I · VERANDA TEA", icon: "tea" },
+  { badge: "BABAK II · COURTYARD LUNCHEON", icon: "luncheon" },
+  { badge: "BABAK III · GARDEN NOSTALGIA", icon: "garden" },
+];
 
 const DEFAULT_RUNDOWN = [
   {
@@ -93,9 +124,16 @@ function buildCalendarMonth(dateObj: Date) {
 
   return {
     monthYear: `${MONTH_NAMES_ID[month]} ${year}`,
+    year,
     highlightDay,
     cells,
   };
+}
+
+function getSwatchLabel(hex: string, idx: number): string {
+  const hit = SWATCH_NAMES[hex.trim().toLowerCase()];
+  if (hit) return hit;
+  return `Earth Tone ${idx + 1}`;
 }
 
 export default function ColonialGardenReunionTheme({
@@ -184,10 +222,17 @@ export default function ColonialGardenReunionTheme({
   const dateDisplay = (dj.tanggal_sampul || `${hariAcara}, ${tanggalAcara}`).trim();
   const timeDisplay = formatEventTime(dj.jam_acara || data?.jam, "Pukul 11.30 WIB");
   const venueShort = (dj.tempat_singkat || "Villa Menteng Heritage Courtyard, Jakarta").trim();
-  const addressText = (data?.lokasi || "Villa Menteng Heritage Courtyard, Jl. Teuku Umar, Jakarta Pusat").trim();
+  const addressText = (
+    data?.lokasi || "Villa Menteng Heritage Courtyard, Jl. Teuku Umar, Jakarta Pusat"
+  ).trim();
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}`;
+
+  // 100% Dynamic location & coordinates derived strictly from admin data (ZERO hardcoded cities!)
+  const regionLabel = extractLocationRegion(dj.tempat_singkat, data?.lokasi, "HERITAGE COURTYARD");
+  const parsedCoords = extractCoordsFromMapsUrl(data?.maps_url);
+  const almanacEditionMeta = parsedCoords || calendarData.monthYear;
 
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
@@ -202,7 +247,8 @@ export default function ColonialGardenReunionTheme({
   );
 
   const hiburanRaw = (
-    data?.hiburan || "Acoustic Garden Trio, Heritage Tea & Coffee Cart, Courtyard Photo Corner & Doorprize"
+    data?.hiburan ||
+    "Acoustic Garden Trio, Heritage Tea & Coffee Cart, Courtyard Photo Corner & Doorprize"
   ).trim();
   const hiburanList = hiburanRaw
     .split(/[,\n&]+/)
@@ -229,7 +275,7 @@ export default function ColonialGardenReunionTheme({
   ).trim();
   const footerText = (
     dj.footer_text ||
-    "Merupakan kebahagiaan tersendiri bagi kami dapat menyambut kehadiran Bapak/Ibu dan seluruh rekan di halaman Villa Menteng Heritage Courtyard."
+    "Merupakan kebahagiaan tersendiri bagi kami dapat menyambut kehadiran Bapak/Ibu dan seluruh rekan di halaman taman villa kolonial."
   ).trim();
 
   useEffect(() => {
@@ -382,13 +428,13 @@ export default function ColonialGardenReunionTheme({
 
   return (
     <div className={`cgr-root${previewMode ? " is-preview" : ""}`}>
-      {/* Rustic Terracotta Clay Tiles, Parchment Linen, Olive Sprigs & Brass Pens Backdrop */}
+      {/* Rustic Terracotta Clay Tiles, Parchment Linen & Olive Sprigs Backdrop */}
       <div className="cgr-backdrop" aria-hidden="true" />
 
       {/* Gently Drifting Bougainvillea Petals, Olive Leaves & Warm Brass Glints */}
       <FallingColonialPetals density={effectiveIsOpen ? "calm" : "normal"} />
 
-      {/* 60–120fps Colonial Teak Louvered Shutter Doors Opening Engine */}
+      {/* Cinema-Grade HD 3D Hinged Colonial Olive-Sage Double Doors Engine */}
       <ColonialShutterOverlay
         active={shutterActive}
         origin={shutterOrigin}
@@ -396,7 +442,7 @@ export default function ColonialGardenReunionTheme({
         onComplete={handleShutterComplete}
       />
 
-      {/* 60fps Warm Brass & Parchment Veil for Section 2 <-> Section 3 Turn */}
+      {/* Warm Brass & Parchment Veil for Section 2 <-> Section 3 Turn */}
       <div
         key={veilKey}
         className={`cgr-courtyard-veil${veilActive ? " is-sweeping" : ""}`}
@@ -414,104 +460,110 @@ export default function ColonialGardenReunionTheme({
       ) : null}
 
       {/* ================================================================
-          SECTION 1: COLONIAL GARDEN HERITAGE FLAT-LAY DIORAMA COVER
+          SECTION 1: HERITAGE VILLA BOTANICAL ALMANAC & TEGEL-BORDERED COVER
          ================================================================ */}
       {!effectiveIsOpen ? (
         <main className="cgr-cover-stage">
-          <div className={`cgr-diorama${isOpening ? " is-opening" : ""}`}>
-            {/* Top-Right Matte Warm Terracotta Envelope + Brass Pillar & Tegel Tile Liner */}
-            <aside className="cgr-envelope-wrap" aria-hidden="true">
-              <div className="cgr-envelope-shell">
-                <div className="cgr-envelope-flap">
-                  <div className="cgr-envelope-liner">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/colonial-garden-envelope-liner.jpg"
-                      alt=""
-                      className="cgr-envelope-liner-img"
-                    />
-                  </div>
+          <div className={`cgr-almanac-wrap${isOpening ? " is-opening" : ""}`}>
+            {/* Outer Terracotta & Antique-Brass Vintage Tegel Mosaic Frame */}
+            <section
+              className="cgr-almanac-board"
+              aria-label="Sampul Undangan Colonial Garden Reunion"
+            >
+              <div className="cgr-almanac-sheet">
+                {/* Top Dynamic Gazette Masthead Bar */}
+                <div className="cgr-almanac-topbar">
+                  <span className="cgr-almanac-pill">
+                    <span className="cgr-almanac-dot" aria-hidden="true" />
+                    {regionLabel}
+                  </span>
+                  <span className="cgr-almanac-edition">{calendarData.year} EDITION</span>
                 </div>
-                <div className="cgr-envelope-pocket" />
-                <div className="cgr-env-corner-badge">✦</div>
-              </div>
-            </aside>
 
-            {/* Center Parchment Ivory Deckle-Edge Card + 3D Colonial Villa Arch Diorama */}
-            <section className="cgr-main-card" aria-label="Kartu Utama Undangan Colonial Garden Reunion">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/colonial-garden-card-frame.png"
-                alt=""
-                className="cgr-main-card-bg"
-                aria-hidden="true"
-              />
-
-              {/* Warm Courtyard Morning Sunlight Sweep Across Arch Diorama */}
-              <div className="cgr-sun-sheen" aria-hidden="true" />
-
-              {/* Crisp Botanical Olive Typography Cleanly Below the 3D Arch Diorama */}
-              <div className="cgr-main-card-copy">
-                <h1 className="cgr-cover-title">{mainTitle}</h1>
-                <div className="cgr-cover-cohort">{cohortSubtitle}</div>
-                <div className="cgr-cover-datetime">
-                  {dateDisplay} | {timeDisplay}
-                </div>
-                <div className="cgr-cover-venue">{venueShort}</div>
-                {showDresscode ? (
-                  <div className="cgr-cover-dress">Dress Code: {dresscodeNote}</div>
-                ) : null}
-              </div>
-
-              {/* Split Frosted Vellum Colonial Arch & Botanical Sash + Antique Brass Key Wax Seal */}
-              <div className="cgr-card-sash-wrap">
-                <div className="cgr-vellum-half is-left" aria-hidden="true">
-                  <VellumColonialArchBandSvg className="cgr-card-vellum-svg" />
-                </div>
-                <div className="cgr-vellum-half is-right" aria-hidden="true">
-                  <VellumColonialArchBandSvg className="cgr-card-vellum-svg" />
-                </div>
-                <button
-                  ref={sealBtnRef}
-                  type="button"
-                  className={`cgr-arch-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                  onClick={handleOpenCourtyard}
-                  aria-label="Ketuk segel lilin kunci antik kuningan untuk membuka undangan"
-                >
+                {/* Keyed Colonial Veranda Archway Framing HD Villa Photograph */}
+                <div className="cgr-arch-window">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/colonial-garden-wax-seal.png"
-                    alt="Segel Lilin Kunci Antik Kuningan"
-                    className="cgr-arch-seal-img"
+                    src="/images/colonial-garden-editorial-cover.jpg"
+                    alt="Beranda Villa Kolonial, Pilar Putih, Lantai Tegel & Bunga Bougenville"
+                    className="cgr-arch-photo"
                   />
-                </button>
+                  <div className="cgr-arch-vignette" aria-hidden="true" />
+                  <div className="cgr-arch-filigree" aria-hidden="true" />
+                  <div className="cgr-sun-sheen" aria-hidden="true" />
+                </div>
+
+                {/* Split Frosted Vellum Colonial Arch Belly Band + Antique Brass Key Wax Seal */}
+                <div className="cgr-card-sash-wrap">
+                  <div className="cgr-vellum-half is-left" aria-hidden="true">
+                    <VellumColonialArchBandSvg className="cgr-card-vellum-svg" />
+                  </div>
+                  <div className="cgr-vellum-half is-right" aria-hidden="true">
+                    <VellumColonialArchBandSvg className="cgr-card-vellum-svg" />
+                  </div>
+                  <button
+                    ref={sealBtnRef}
+                    type="button"
+                    className={`cgr-arch-seal-btn${isOpening ? " is-unsealing" : ""}`}
+                    onClick={handleOpenCourtyard}
+                    aria-label="Ketuk segel lilin kunci antik kuningan untuk membuka pintu villa kolonial"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/colonial-garden-wax-seal.png"
+                      alt="Segel Lilin Kunci Antik Kuningan"
+                      className="cgr-arch-seal-img"
+                    />
+                  </button>
+                </div>
+
+                {/* Parchment Ivory Almanac Typography & Event Summary */}
+                <div className="cgr-almanac-copy">
+                  <div className="cgr-cover-kicker">{judulSampul}</div>
+                  <h1 className="cgr-cover-title">{mainTitle}</h1>
+                  <div className="cgr-cover-cohort">{cohortSubtitle}</div>
+                  <ColonialKeyDividerSvg className="cgr-cover-divider" />
+                  <div className="cgr-cover-meta-row">
+                    <span>{dateDisplay}</span>
+                    <span className="cgr-meta-sep" aria-hidden="true">
+                      ✦
+                    </span>
+                    <span>{timeDisplay}</span>
+                  </div>
+                  <div className="cgr-cover-venue">{venueShort}</div>
+                  {showDresscode ? (
+                    <div className="cgr-cover-dress">Dress Code: {dresscodeNote}</div>
+                  ) : null}
+                </div>
+
+                {/* Guest Plaque & Open Heritage Villa Doors CTA */}
+                <div className="cgr-cover-footer">
+                  <div className="cgr-guest-plaque">
+                    <span className="cgr-guest-kicker">Kepada Yth. Bapak / Ibu / Sahabat</span>
+                    <span className="cgr-guest-name">{guestName}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="cgr-open-btn"
+                    onClick={handleOpenCourtyard}
+                    disabled={isOpening}
+                  >
+                    <span>
+                      {isOpening ? "Membuka Pintu Villa Kolonial..." : "Buka Pintu Villa Kolonial"}
+                    </span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                  <span className="cgr-open-hint">
+                    Ketuk segel kunci antik atau tombol di atas untuk memasuki halaman villa
+                  </span>
+                </div>
               </div>
             </section>
-
-            {/* Guest Greeting & Open Invitation CTA */}
-            <div className="cgr-cover-cta-bar">
-              <div className="cgr-guest-pill">
-                <span className="cgr-guest-kicker">Kepada Yth. Bapak / Ibu / Rekan</span>
-                <span className="cgr-guest-name">{guestName}</span>
-              </div>
-              <button
-                type="button"
-                className="cgr-open-btn"
-                onClick={handleOpenCourtyard}
-                disabled={isOpening}
-              >
-                <span>{isOpening ? "Membuka Pintu Halaman..." : "Buka Undangan"}</span>
-                <span aria-hidden="true">→</span>
-              </button>
-              <span className="cgr-open-hint">
-                Ketuk segel kunci kuningan atau tombol di atas untuk memasuki halaman villa
-              </span>
-            </div>
           </div>
         </main>
       ) : (
         /* ================================================================
-           OPENED INVITATION: SECTION 2 (PROGRAM & VILLA) & SECTION 3 (RSVP)
+           OPENED INVITATION: SECTION 2 (GARDEN ALMANAC) & SECTION 3 (RSVP)
            ================================================================ */
         <main className="cgr-content-shell">
           {effectiveSection === "event" ? (
@@ -525,21 +577,31 @@ export default function ColonialGardenReunionTheme({
                     : ""
               }`}
             >
-              {/* Hero Welcome Header with Arched Colonial Villa Courtyard Window */}
-              <header className="cgr-hero-banner">
+              {/* Heritage Villa Terracotta & Olive Almanac Masthead */}
+              <header className="cgr-hero-masthead">
+                <div className="cgr-hero-masthead-top">
+                  <span>{regionLabel}</span>
+                  <span>{almanacEditionMeta}</span>
+                </div>
+
+                <ColonialPorticoCrestSvg className="cgr-hero-crest" />
+
                 <div className="cgr-hero-arch-frame">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/colonial-garden-medallion.jpg"
-                    alt="Diorama Halaman Villa Kolonial"
+                    src="/images/colonial-garden-editorial-cover.jpg"
+                    alt="Beranda Halaman Villa Kolonial"
                     className="cgr-hero-arch-img"
                   />
                 </div>
-                <span className="cgr-kicker">{judulSampul}</span>
+
+                <span className="cgr-hero-kicker">{judulSampul}</span>
                 <h1 className="cgr-hero-title">{mainTitle}</h1>
                 <div className="cgr-hero-sub">{cohortSubtitle}</div>
-                <ColonialKeyDividerSvg className="cgr-deco-divider" />
+              </header>
 
+              {/* Greeting Letter & Heritage Courtyard Countdown */}
+              <div className="cgr-hero-body">
                 {showProfilUtama ? <p className="cgr-hero-story">{greetingText}</p> : null}
 
                 {showCountdown ? (
@@ -562,9 +624,9 @@ export default function ColonialGardenReunionTheme({
                     </div>
                   </div>
                 ) : null}
-              </header>
+              </div>
 
-              {/* Detail Acara & Lokasi (Required) */}
+              {/* Detail Acara & Lokasi (Required — Bespoke SVG Badges, ZERO OS emojis) */}
               <section className="cgr-block">
                 <div className="cgr-section-head">
                   <span className="cgr-kicker">Heritage Courtyard Details</span>
@@ -575,8 +637,8 @@ export default function ColonialGardenReunionTheme({
                 <div className="cgr-event-grid">
                   <div className="cgr-info-list">
                     <div className="cgr-info-row">
-                      <span className="cgr-info-dot" aria-hidden="true">
-                        📅
+                      <span className="cgr-info-badge" aria-hidden="true">
+                        <ColonialDateIconSvg className="cgr-info-svg" />
                       </span>
                       <div>
                         <span className="cgr-info-label">Hari &amp; Tanggal</span>
@@ -584,8 +646,8 @@ export default function ColonialGardenReunionTheme({
                       </div>
                     </div>
                     <div className="cgr-info-row">
-                      <span className="cgr-info-dot" aria-hidden="true">
-                        🕒
+                      <span className="cgr-info-badge" aria-hidden="true">
+                        <ColonialTimeIconSvg className="cgr-info-svg" />
                       </span>
                       <div>
                         <span className="cgr-info-label">Waktu Pelaksanaan</span>
@@ -593,8 +655,8 @@ export default function ColonialGardenReunionTheme({
                       </div>
                     </div>
                     <div className="cgr-info-row">
-                      <span className="cgr-info-dot" aria-hidden="true">
-                        🏛️
+                      <span className="cgr-info-badge" aria-hidden="true">
+                        <ColonialVillaIconSvg className="cgr-info-svg" />
                       </span>
                       <div>
                         <span className="cgr-info-label">Lokasi Villa</span>
@@ -606,9 +668,11 @@ export default function ColonialGardenReunionTheme({
                     </div>
                   </div>
 
-                  {/* Mini Calendar */}
+                  {/* Botanical Olive & Terracotta Tegel Mini Calendar */}
                   <div className="cgr-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
-                    <div className="cgr-cal-month">{calendarData.monthYear}</div>
+                    <div className="cgr-cal-header">
+                      <span className="cgr-cal-month">{calendarData.monthYear}</span>
+                    </div>
                     <div className="cgr-cal-grid">
                       {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
                         <span key={i} className="cgr-cal-dow">
@@ -647,26 +711,43 @@ export default function ColonialGardenReunionTheme({
 
               {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
 
-              {/* RUNDOWN ACARA — MANDATORY FOR REUNI & KANTOR */}
+              {/* RUNDOWN ACARA — ALMANAC COURTYARD CHAPTERS */}
               <section className="cgr-block">
                 <div className="cgr-section-head">
-                  <span className="cgr-kicker">Courtyard Program</span>
+                  <span className="cgr-kicker">Courtyard Almanac Program</span>
                   <h2 className="cgr-section-title">Rundown Acara</h2>
                   <ColonialKeyDividerSvg className="cgr-deco-divider" />
                 </div>
 
                 <div className="cgr-rundown-list">
-                  {rundownItems.map((item, idx) => (
-                    <div key={idx} className="cgr-rundown-item">
-                      {item.time ? <span className="cgr-rundown-time">{item.time} WIB</span> : null}
-                      <div className="cgr-rundown-title">{item.title}</div>
-                      {item.desc ? <p className="cgr-rundown-desc">{item.desc}</p> : null}
-                    </div>
-                  ))}
+                  {rundownItems.map((item, idx) => {
+                    const chapter =
+                      RUNDOWN_CHAPTERS[idx % RUNDOWN_CHAPTERS.length] || RUNDOWN_CHAPTERS[0];
+                    return (
+                      <div key={idx} className="cgr-rundown-item">
+                        <div className="cgr-rundown-medallion" aria-hidden="true">
+                          <ColonialChapterIconSvg
+                            variant={chapter.icon}
+                            className="cgr-rundown-svg"
+                          />
+                        </div>
+                        <div className="cgr-rundown-body">
+                          <div className="cgr-rundown-top">
+                            <span className="cgr-rundown-chapter">{chapter.badge}</span>
+                            {item.time ? (
+                              <span className="cgr-rundown-time">{item.time} WIB</span>
+                            ) : null}
+                          </div>
+                          <div className="cgr-rundown-title">{item.title}</div>
+                          {item.desc ? <p className="cgr-rundown-desc">{item.desc}</p> : null}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
 
-              {/* DRESSCODE (Recommended) */}
+              {/* DRESSCODE — VINTAGE TEGEL COLOR SWATCH PLAQUES */}
               {showDresscode ? (
                 <section className="cgr-block">
                   <div className="cgr-section-head">
@@ -674,40 +755,46 @@ export default function ColonialGardenReunionTheme({
                     <h2 className="cgr-section-title">Dresscode</h2>
                     <ColonialKeyDividerSvg className="cgr-deco-divider" />
                   </div>
-                  <div className="cgr-swatches" aria-label="Palet warna busana">
+                  <div className="cgr-swatch-grid" aria-label="Palet warna busana">
                     {dresscodeSwatches.map((hex, idx) => (
-                      <span
-                        key={`${hex}-${idx}`}
-                        className="cgr-swatch"
-                        style={{ backgroundColor: hex }}
-                        title={hex}
-                      />
+                      <div key={`${hex}-${idx}`} className="cgr-swatch-tile">
+                        <span
+                          className="cgr-swatch-diamond"
+                          style={{ backgroundColor: hex }}
+                          title={hex}
+                        />
+                        <span className="cgr-swatch-name">{getSwatchLabel(hex, idx)}</span>
+                      </div>
                     ))}
                   </div>
                   <p className="cgr-dress-note">{dresscodeNote}</p>
                 </section>
               ) : null}
 
-              {/* GALERI 16:10 (After Rundown & Dresscode per Reuni preset) */}
+              {/* GALERI 16:10 */}
               {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
 
-              {/* INFO HIBURAN — MANDATORY FOR REUNI & KANTOR */}
+              {/* INFO HIBURAN — WARM TERRACOTTA COURTYARD SIGNBOARD */}
               <section className="cgr-block">
                 <div className="cgr-section-head">
                   <span className="cgr-kicker">Garden Lounge &amp; Activities</span>
                   <h2 className="cgr-section-title">Info Hiburan</h2>
                   <ColonialKeyDividerSvg className="cgr-deco-divider" />
                 </div>
-                <div className="cgr-hiburan-chips">
-                  {hiburanList.map((item, idx) => (
-                    <span key={idx} className="cgr-hiburan-chip">
-                      ✦ {item}
-                    </span>
-                  ))}
+                <div className="cgr-signboard">
+                  <div className="cgr-signboard-head">VERANDA PROGRAMME · COURTYARD LOUNGE</div>
+                  <div className="cgr-signboard-grid">
+                    {hiburanList.map((item, idx) => (
+                      <div key={idx} className="cgr-signboard-item">
+                        <ColonialOliveBulletSvg className="cgr-signboard-bullet" />
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </section>
 
-              {/* SUSUNAN KEPANITIAAN (Recommended Optional for Reuni & Kantor) */}
+              {/* SUSUNAN KEPANITIAAN */}
               {showCommittee && committeeList.length > 0 ? (
                 <section className="cgr-block">
                   <div className="cgr-section-head">
@@ -734,14 +821,14 @@ export default function ColonialGardenReunionTheme({
                   className="cgr-nav-btn"
                   onClick={() => handleSwitchSection("rsvp")}
                 >
-                  <span>Program &amp; Konfirmasi RSVP</span>
+                  <span>Guestbook &amp; Konfirmasi RSVP</span>
                   <span aria-hidden="true">→</span>
                 </button>
               </div>
             </article>
           ) : (
             /* ============================================================
-               SECTION 3: TURUT MENGUNDANG -> AMPLOP (OPT) -> RSVP
+               SECTION 3: HERITAGE GUESTBOOK HEADER -> TURUT -> AMPLOP -> RSVP
                ============================================================ */
             <article
               key="section-rsvp"
@@ -753,9 +840,28 @@ export default function ColonialGardenReunionTheme({
                     : ""
               }`}
             >
-              {/* Turut Mengundang (Top of Section 3 when enabled) */}
+              {/* Heritage Guestbook Terracotta & Olive Header */}
+              <header className="cgr-rsvp-masthead">
+                <div className="cgr-hero-masthead-top">
+                  <span>{regionLabel}</span>
+                  <span>GUESTBOOK &amp; RSVP</span>
+                </div>
+                <ColonialPorticoCrestSvg className="cgr-hero-crest" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/colonial-garden-wax-seal.png"
+                  alt="Segel Lilin Kunci Antik Kuningan"
+                  className="cgr-rsvp-seal"
+                />
+                <h2 className="cgr-rsvp-masthead-title">Buku Tamu Villa</h2>
+                <p className="cgr-rsvp-masthead-sub">
+                  Konfirmasi kehadiran dan titipkan salam hangat bagi sahabat di taman villa kolonial
+                </p>
+              </header>
+
+              {/* Turut Mengundang (When enabled) */}
               {showTurut && turutList.length > 0 ? (
-                <section className="cgr-block" style={{ marginTop: 0 }}>
+                <section className="cgr-block">
                   <div className="cgr-section-head">
                     <span className="cgr-kicker">Mitra &amp; Koordinator</span>
                     <h2 className="cgr-section-title">Turut Mengundang</h2>
@@ -771,10 +877,7 @@ export default function ColonialGardenReunionTheme({
 
               {/* Amplop Digital / Kontribusi (Optional, default OFF) */}
               {showAmplop ? (
-                <section
-                  className="cgr-block"
-                  style={{ marginTop: showTurut && turutList.length > 0 ? 20 : 0 }}
-                >
+                <section className="cgr-block">
                   <div className="cgr-section-head">
                     <span className="cgr-kicker">Kontribusi &amp; Apresiasi</span>
                     <h2 className="cgr-section-title">Amplop Digital</h2>
@@ -805,19 +908,8 @@ export default function ColonialGardenReunionTheme({
                 </section>
               ) : null}
 
-              {/* RSVP & Ucapan */}
-              <section
-                className="cgr-rsvp-section"
-                style={{
-                  marginTop: (showTurut && turutList.length > 0) || showAmplop ? 22 : 0,
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/colonial-garden-wax-seal.png"
-                  alt="Segel Lilin Kunci Antik Kuningan"
-                  className="cgr-rsvp-seal"
-                />
+              {/* RSVP & Ucapan Form */}
+              <section className="cgr-rsvp-section">
                 <div className="cgr-section-head">
                   <span className="cgr-kicker">Program &amp; Confirmation</span>
                   <h2 className="cgr-section-title">RSVP &amp; Ucapan</h2>
@@ -907,7 +999,7 @@ export default function ColonialGardenReunionTheme({
                   onClick={() => handleSwitchSection("event")}
                 >
                   <span aria-hidden="true">←</span>
-                  <span>Kembali ke Program &amp; Villa</span>
+                  <span>Kembali ke Garden Almanac</span>
                 </button>
               </div>
 
@@ -918,21 +1010,21 @@ export default function ColonialGardenReunionTheme({
             </article>
           )}
 
-          {/* Sticky Bottom Navigation (NO Back-to-Cover button!) */}
+          {/* Sticky Botanical Olive & Terracotta Bottom Navigation (NO Back-to-Cover button!) */}
           <nav className="cgr-bottom-nav" aria-label="Navigasi halaman undangan">
             <button
               type="button"
               className={`cgr-nav-tab${effectiveSection === "event" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("event")}
             >
-              Program &amp; Villa
+              Garden Almanac
             </button>
             <button
               type="button"
               className={`cgr-nav-tab${effectiveSection === "rsvp" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("rsvp")}
             >
-              RSVP &amp; Ucapan
+              Guestbook RSVP
             </button>
           </nav>
         </main>

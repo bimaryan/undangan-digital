@@ -46,7 +46,7 @@
   inset: 0;
   z-index: 0;
   background-color: #162842;
-  background-image: url("/images/celestial-prince-bg-wide.jpg");
+  background-image: url("/images/celestial-prince-bg-wide.jpg?v=2");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -70,7 +70,7 @@
 
 @media (max-width: 768px), (orientation: portrait) {
   .cpg-backdrop {
-    background-image: url("/images/celestial-prince-bg-portrait.jpg");
+    background-image: url("/images/celestial-prince-bg-portrait.jpg?v=2");
     background-position: center top;
   }
 }
@@ -873,16 +873,27 @@
   border: 1px solid rgba(197, 160, 89, 0.34);
 }
 
+/* Arched Royal Midnight Blue & Champagne-Gold Starlight Icon Medallion */
 .cpg-info-dot {
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  border-radius: 999px;
-  background: linear-gradient(145deg, #274066, #162842);
+  width: 42px;
+  height: 44px;
+  flex: 0 0 42px;
+  border-radius: 21px 21px 8px 8px;
+  background: linear-gradient(155deg, #274169 0%, #162842 68%, #0f1d32 100%);
+  border: 1.25px solid rgba(212, 176, 102, 0.72);
+  box-shadow:
+    0 6px 14px rgba(17, 32, 54, 0.24),
+    inset 0 0 0 2px rgba(17, 32, 54, 0.7),
+    inset 0 0 0 2.8px rgba(212, 176, 102, 0.34);
   color: #f3dc9f;
   display: grid;
   place-items: center;
-  font-size: 0.88rem;
+}
+
+.cpg-info-svg {
+  width: 24px;
+  height: 24px;
+  display: block;
 }
 
 .cpg-info-label {

@@ -1,6 +1,11 @@
 import React from "react";
-import { VellumOfficeSketchBandSvg } from "./AtriumOrnamentsSvg";
 
+/**
+ * Atrium & Silver Slate Catalog Cover — Swiss Architectural Monograph & Sunlit Glass Dossier.
+ * Bright dove-grey & brushed-platinum rectilinear grid with sunlit modern corporate atrium
+ * photography, architectural registration crosshairs, slate-teal index accent, and silver cube seal.
+ * Keeps top-right corner clear for the catalog "DEMO AKTIF" badge.
+ */
 export default function AtriumSilverSlateCover() {
   return (
     <div
@@ -9,195 +14,170 @@ export default function AtriumSilverSlateCover() {
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        background: "#ECEBE6",
+        background: "#EEF1F3",
+        padding: 8,
+        boxSizing: "border-box",
         display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "16px 10px",
+        flexDirection: "column",
+        gap: 7,
       }}
     >
-      {/* Travertine Stone & Draped Dove-Grey Linen Flat-Lay Backdrop */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/atrium-silver-slate-bg-portrait.jpg"
-        alt=""
+      {/* Hairline Brushed-Silver Architectural Drafting Grid Border */}
+      <div
         aria-hidden="true"
         style={{
           position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
+          inset: 4,
+          border: "0.8px solid rgba(132, 150, 160, 0.45)",
+          pointerEvents: "none",
+          zIndex: 1,
         }}
       />
 
-      {/* Top-Left Open Matte Slate-Teal Envelope with Silver Glass Atrium Ceiling Liner */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: 10,
-          left: 2,
-          width: 104,
-          height: 134,
-          transform: "rotate(-5.5deg)",
-          zIndex: 1,
-          filter: "drop-shadow(0 8px 14px rgba(45,62,70,0.3))",
-        }}
-      >
-        <div
+      {/* Architectural Corner Registration Marks (+) */}
+      {(
+        [
+          { top: 2, left: 3 },
+          { bottom: 1, left: 3 },
+          { bottom: 1, right: 3 },
+        ] as const
+      ).map((pos, idx) => (
+        <span
+          key={idx}
+          aria-hidden="true"
           style={{
             position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "50%",
-            background: "linear-gradient(155deg, #748F9A, #4D6772)",
-            clipPath: "polygon(0% 100%, 50% 0%, 100% 100%)",
+            ...pos,
+            zIndex: 6,
+            fontSize: 7,
+            fontWeight: 700,
+            lineHeight: 1,
+            color: "#6A828E",
+            fontFamily: "monospace",
           }}
         >
-          <div
-            style={{
-              position: "absolute",
-              top: "9%",
-              left: "5%",
-              right: "5%",
-              bottom: "-24%",
-              clipPath: "polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%)",
-              overflow: "hidden",
-              background: "#647E89",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/atrium-silver-slate-envelope-liner.jpg"
-              alt=""
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: "center 36%",
-                display: "block",
-              }}
-            />
-          </div>
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: "52%",
-            background: "linear-gradient(165deg, #68838E, #465F6A)",
-            borderRadius: "0 0 4px 4px",
-          }}
-        />
-      </div>
+          +
+        </span>
+      ))}
 
-      {/* Center Crisp Warm White Deckle-Edge Card + 3D Stepped Atrium Diorama & Silver Seal */}
+      {/* Upper Rectilinear Sunlit Glass-Ceiling Corporate Atrium Viewport */}
       <div
         style={{
           position: "relative",
-          zIndex: 4,
-          width: "59%",
-          maxWidth: 144,
-          aspectRatio: "630 / 904",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "flex-end",
-          filter: "drop-shadow(0 12px 20px rgba(45,62,70,0.28))",
+          zIndex: 2,
+          flex: "1 1 64%",
+          overflow: "hidden",
+          border: "1px solid rgba(114, 134, 145, 0.52)",
+          background: "#D9E0E4",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/atrium-silver-slate-card-frame.png"
-          alt="Atrium & Silver Slate"
+          src="/images/atrium-silver-editorial-cover.jpg"
+          alt="Atrium & Silver Slate Glass Corporate Lounge"
           style={{
             position: "absolute",
             inset: 0,
             width: "100%",
             height: "100%",
-            objectFit: "contain",
+            objectFit: "cover",
+            objectPosition: "center 45%",
             display: "block",
           }}
         />
+
+        {/* Top-Left Muted Slate-Teal Architectural Index Tab (keeps top-right clear for DEMO AKTIF) */}
         <div
           style={{
-            position: "relative",
-            zIndex: 2,
-            width: "84%",
-            paddingBottom: 24,
-            textAlign: "center",
+            position: "absolute",
+            top: 8,
+            left: 8,
+            zIndex: 4,
+            background: "rgba(55, 80, 92, 0.9)",
+            border: "0.8px solid rgba(220, 229, 234, 0.72)",
+            padding: "2.5px 7px",
+            fontSize: 4.8,
+            fontWeight: 700,
+            letterSpacing: "0.18em",
+            color: "#F4F7F8",
+            textTransform: "uppercase",
           }}
         >
-          <div
-            style={{
-              fontFamily: '"Cinzel", Georgia, serif',
-              fontSize: 7.2,
-              fontWeight: 600,
-              lineHeight: 1.2,
-              letterSpacing: "0.05em",
-              color: "#37505C",
-            }}
-          >
-            OFFICE HOMECOMING
-          </div>
-          <div
-            style={{
-              marginTop: 2.5,
-              fontSize: 4.2,
-              fontWeight: 700,
-              letterSpacing: "0.12em",
-              color: "#5B7682",
-            }}
-          >
-            CREATIVE CAMPUS GATHERING
-          </div>
+          ATRIUM · DOSSIER
+        </div>
+      </div>
+
+      {/* Lower Swiss Crisp Warm-White Architectural Monograph Footer + Silver Cube Seal */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 4,
+          flex: "0 0 auto",
+          padding: "8px 38px 8px 11px",
+          background: "#FAFBFD",
+          border: "1px solid rgba(154, 169, 178, 0.56)",
+          borderLeft: "3.5px solid #4A6572",
+          boxShadow: "0 4px 12px rgba(42, 58, 68, 0.08)",
+          textAlign: "left",
+        }}
+      >
+        <div
+          style={{
+            fontSize: 4.8,
+            fontWeight: 800,
+            letterSpacing: "0.2em",
+            color: "#5C7683",
+            textTransform: "uppercase",
+          }}
+        >
+          CREATIVE CAMPUS GATHERING
+        </div>
+        <div
+          style={{
+            fontFamily: '"Cinzel", Georgia, serif',
+            fontSize: 9.6,
+            fontWeight: 700,
+            letterSpacing: "0.05em",
+            lineHeight: 1.18,
+            color: "#2C424D",
+            marginTop: 2,
+          }}
+        >
+          OFFICE HOMECOMING
+          <br />
+          &amp; REUNION
+        </div>
+        <div
+          style={{
+            marginTop: 4,
+            paddingTop: 4,
+            borderTop: "0.8px solid rgba(154, 169, 178, 0.36)",
+            fontSize: 5.5,
+            fontWeight: 600,
+            letterSpacing: "0.08em",
+            color: "#5E717B",
+          }}
+        >
+          The Atrium Lounge · 19 Sep 2026
         </div>
 
-        {/* Unobstructed Frosted Vellum Office Sketch Sash + Brushed Silver Cube Wax Seal */}
-        <div
+        {/* Brushed Silver Geometric Cube Wax Seal Stamped on Right Side */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/atrium-silver-slate-wax-seal.png"
+          alt=""
           aria-hidden="true"
           style={{
             position: "absolute",
-            left: "-4%",
-            right: "-4%",
-            bottom: "2%",
-            height: 24,
-            zIndex: 6,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            right: 5,
+            top: "50%",
+            transform: "translateY(-50%)",
+            width: 31,
+            height: 31,
+            objectFit: "contain",
+            filter: "drop-shadow(0 3px 6px rgba(44, 62, 72, 0.34))",
           }}
-        >
-          <div
-            style={{
-              position: "absolute",
-              inset: "3px 0",
-              background: "rgba(255,255,255,0.82)",
-              borderTop: "0.8px solid rgba(255,255,255,0.95)",
-              borderBottom: "0.8px solid rgba(154,167,175,0.62)",
-              overflow: "hidden",
-            }}
-          >
-            <VellumOfficeSketchBandSvg />
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/atrium-silver-slate-wax-seal.png"
-            alt=""
-            style={{
-              position: "relative",
-              zIndex: 2,
-              width: 32,
-              height: 32,
-              objectFit: "contain",
-              filter: "drop-shadow(0 4px 6px rgba(45,62,70,0.34))",
-            }}
-          />
-        </div>
+        />
       </div>
     </div>
   );

@@ -9,8 +9,14 @@ import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
 import { CoastalHorizonGallery } from "./CoastalHorizonGallery";
 import { CoastalTideOverlay } from "./CoastalTideOverlay";
+import { extractCoordsFromMapsUrl, extractLocationRegion } from "../locationMeta";
 import {
-  CoastalHorizonLinerSvg,
+  CoastalDateIconSvg,
+  CoastalHorizonMastheadSvg,
+  CoastalLocationIconSvg,
+  CoastalPostmarkSvg,
+  CoastalSolarPhaseIconSvg,
+  CoastalTimeIconSvg,
   TideDividerSvg,
   VellumWaveBandSvg,
 } from "./CoastalOrnamentsSvg";
@@ -22,6 +28,7 @@ const DEFAULT_ACCOUNTS: AccountItem[] = [
 ];
 
 const DEFAULT_DRESSCODE_SWATCHES = ["#C6B29B", "#FAF8F3", "#2C3E50", "#8FA595", "#C7A56B"];
+const DEFAULT_LINEN_NAMES = ["Warm Sand", "Crisp Ivory", "Deep Navy", "Sea Sage", "Champagne"];
 
 const DEFAULT_RUNDOWN = [
   {
@@ -102,6 +109,15 @@ function buildCalendarMonth(dateObj: Date) {
   };
 }
 
+function getSolarPhase(idx: number, total: number): {
+  phase: "afternoon" | "sunset" | "evening";
+  label: string;
+} {
+  if (idx === 0) return { phase: "afternoon", label: "Afternoon Breeze" };
+  if (idx === total - 1 && total > 1) return { phase: "evening", label: "Starlit Shore" };
+  return { phase: "sunset", label: "Golden Horizon" };
+}
+
 export default function CoastalHorizonTheme({
   data,
   guest,
@@ -151,9 +167,6 @@ export default function CoastalHorizonTheme({
       : activeSection;
 
   // Feature flags strictly aligned with Reuni & Kantor category personalization:
-  // Required (Always ON): sampul, detail_acara, lokasi_maps, rsvp, rundown, hiburan
-  // Recommended (Default ON, toggleable): profil_utama, countdown, dresscode, galeri, susunan_kepanitiaan
-  // Optional (Default OFF): musik, amplop, turut_mengundang
   const rawFitur = Array.isArray(dj.fitur) ? dj.fitur : [];
   const hasFitur = rawFitur.length > 0;
   const fiturSet = new Set<string>(rawFitur);
@@ -175,7 +188,7 @@ export default function CoastalHorizonTheme({
       : "editorial";
   const gridSpec = getCategoryGridSpec(activeCategory, layoutId);
 
-  // Content fields with refined Coastal Horizon beach reunion defaults
+  // Content fields with refined Coastal Horizon seaside resort defaults
   const judulSampul = (dj.judul_sampul || "COASTAL HORIZON").trim();
   const mainTitle = (data?.nama_anak || "ANNUAL GATHERING & REUNION").trim();
   const cohortSubtitle = (dj.label_acara || "ANGKATAN 2016 • COASTAL RETREAT")
@@ -195,6 +208,8 @@ export default function CoastalHorizonTheme({
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}`;
+  const regionLabel = extractLocationRegion(venueShort, addressText, "COASTAL");
+  const mapsCoords = extractCoordsFromMapsUrl(data?.maps_url);
 
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
@@ -420,115 +435,108 @@ export default function CoastalHorizonTheme({
       ) : null}
 
       {/* ================================================================
-          SECTION 1: COASTAL HORIZON EDITORIAL FLAT-LAY DIORAMA
+          SECTION 1: SUNLIT BALI BEACHFRONT PAVILION & SEASIDE POSTCARD COVER
+          Interactive full-sized edition matching the Coastal Horizon catalog cover
          ================================================================ */}
       {!effectiveIsOpen ? (
         <main className="ch-cover-stage">
-          <div className={`ch-diorama${isOpening ? " is-opening" : ""}`}>
-            {/* Prop 1: Top-Left Matte Warm Taupe Envelope + Animated Coastal Horizon Liner */}
-            <aside className="ch-envelope-wrap" aria-hidden="true">
-              <div className="ch-envelope-shell">
-                <div className="ch-envelope-flap">
-                  <div className="ch-envelope-liner">
-                    <CoastalHorizonLinerSvg className="ch-envelope-liner-svg" />
-                  </div>
-                </div>
-                <div className="ch-envelope-pocket" />
-                <div className="ch-env-corner-badge">✦</div>
-              </div>
-            </aside>
-
-            {/* Center Main Deckle-Edge Embossed Cotton Card + Living Coastal Botanicals + Unobstructed Compass Wax Seal */}
-            <section className="ch-main-card" aria-label="Kartu Utama Undangan Coastal Horizon">
+          <div className={`ch-resort-cover-frame${isOpening ? " is-opening" : ""}`}>
+            <div className="ch-resort-cover-inner">
+              {/* Full-Bleed Architectural Travertine Beachfront Pavilion Overlooking Ocean */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/coastal-horizon-card-frame.png"
-                alt=""
-                className="ch-main-card-bg"
-                aria-hidden="true"
+                src="/images/coastal-horizon-resort-cover.jpg"
+                alt="Coastal Horizon Seaside Beachfront Pavilion"
+                className="ch-resort-hero-photo"
               />
 
               {/* Warm Golden-Hour Sunlight Sheen */}
               <div className="ch-sun-sheen" aria-hidden="true" />
 
-              {/* Gently Swaying Coastal Botanicals (Pampas, Eucalyptus & Sea Oats) */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/coastal-horizon-botanical-tr.png"
-                alt=""
-                className="ch-cover-breeze-tr"
-                aria-hidden="true"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/coastal-horizon-botanical-bl.png"
-                alt=""
-                className="ch-cover-breeze-bl"
-                aria-hidden="true"
-              />
+              {/* Top Dynamic Location / Coordinates & Edition Pill Strip */}
+              <header className="ch-resort-topbar">
+                <span className="ch-resort-pill">{mapsCoords || regionLabel}</span>
+                <span className="ch-resort-pill is-gold">{judulSampul}</span>
+              </header>
 
-              <div className="ch-main-card-copy">
-                <span className="ch-cover-eyebrow">{judulSampul}</span>
-                <h1 className="ch-cover-title">{mainTitle}</h1>
-                <div className="ch-cover-cohort">{cohortSubtitle}</div>
-                <div className="ch-cover-datetime">
-                  {dateDisplay} | {timeDisplay}
-                </div>
-                <div className="ch-cover-venue">{venueShort}</div>
-                {showDresscode ? (
-                  <div className="ch-cover-dress">Dress Code: {dresscodeNote}</div>
-                ) : null}
-              </div>
-
-              {/* Frosted Vellum Wave Sash (splits left & right on open!) + Prominent Compass Wax Seal */}
-              <div className="ch-card-sash-wrap">
-                <div className="ch-vellum-half is-left" aria-hidden="true">
-                  <VellumWaveBandSvg className="ch-card-vellum-svg" />
-                </div>
-                <div className="ch-vellum-half is-right" aria-hidden="true">
-                  <VellumWaveBandSvg className="ch-card-vellum-svg" />
-                </div>
-                <button
-                  ref={sealBtnRef}
-                  type="button"
-                  className={`ch-compass-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                  onClick={handleOpenHorizon}
-                  aria-label="Ketuk segel kompas emas untuk membuka undangan"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/coastal-horizon-compass-seal.png"
-                    alt="Segel Lilin Kompas Emas"
-                    className="ch-compass-seal-img"
-                  />
-                </button>
-              </div>
-            </section>
-
-            {/* Guest Greeting & Open Invitation CTA */}
-            <div className="ch-cover-cta-bar">
-              <div className="ch-guest-pill">
-                <span className="ch-guest-kicker">Kepada Yth. Bapak / Ibu / Rekan</span>
-                <span className="ch-guest-name">{guestName}</span>
-              </div>
-              <button
-                type="button"
-                className="ch-open-btn"
-                onClick={handleOpenHorizon}
-                disabled={isOpening}
+              {/* Editorial Masthead Framed Naturally Inside the Sunlit Limestone Arch Sky */}
+              <section
+                className="ch-arch-masthead"
+                aria-label="Judul Utama Undangan Coastal Horizon"
               >
-                <span>{isOpening ? "Membuka Undangan..." : "Buka Undangan"}</span>
-                <span aria-hidden="true">→</span>
-              </button>
-              <span className="ch-open-hint">
-                Ketuk segel kompas emas atau tombol di atas untuk membuka itinerary
-              </span>
+                <span className="ch-arch-kicker">{cohortSubtitle}</span>
+                <h1 className="ch-arch-title">{mainTitle}</h1>
+                <TideDividerSvg className="ch-arch-wave-rule" />
+              </section>
+
+              {/* Atmospheric Bottom Gradient to Anchor the Seaside Postcard Panel */}
+              <div className="ch-resort-scrim" aria-hidden="true" />
+
+              {/* Lower Interactive Seaside Postcard Guest & Action Strip */}
+              <aside className="ch-postcard-cover" aria-label="Kartu Tamu & Buka Undangan">
+                <div className="ch-postcard-airmail" aria-hidden="true" />
+
+                <div className="ch-postcard-top">
+                  <div className="ch-postcard-guest-block">
+                    <span className="ch-boarding-kicker">Kepada Yth. Bapak / Ibu / Rekan</span>
+                    <strong className="ch-boarding-guest">{guestName}</strong>
+                  </div>
+                  <div className="ch-postcard-event-line">
+                    <span>{venueShort}</span>
+                    <span className="ch-postcard-dot" aria-hidden="true">·</span>
+                    <span>{dateDisplay} | {timeDisplay}</span>
+                  </div>
+                  {showDresscode ? (
+                    <div className="ch-postcard-dress">Attire: {dresscodeNote}</div>
+                  ) : null}
+                </div>
+
+                {/* Split Frosted Vellum Wave Sash + Prominent Interactive Compass Wax Seal */}
+                <div className="ch-boarding-sash-wrap">
+                  <div className="ch-vellum-half is-left" aria-hidden="true">
+                    <VellumWaveBandSvg className="ch-card-vellum-svg" />
+                  </div>
+                  <div className="ch-vellum-half is-right" aria-hidden="true">
+                    <VellumWaveBandSvg className="ch-card-vellum-svg" />
+                  </div>
+                  <button
+                    ref={sealBtnRef}
+                    type="button"
+                    className={`ch-compass-seal-btn${isOpening ? " is-unsealing" : ""}`}
+                    onClick={handleOpenHorizon}
+                    aria-label="Ketuk segel kompas emas untuk membuka undangan"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/coastal-horizon-compass-seal.png"
+                      alt="Segel Lilin Kompas Emas"
+                      className="ch-compass-seal-img"
+                    />
+                  </button>
+                </div>
+
+                <div className="ch-boarding-bottom">
+                  <button
+                    type="button"
+                    className="ch-open-btn"
+                    onClick={handleOpenHorizon}
+                    disabled={isOpening}
+                  >
+                    <span>{isOpening ? "Membuka Jurnal Pesisir..." : "Buka Undangan"}</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                  <span className="ch-boarding-hint">
+                    Ketuk segel kompas emas atau tombol di atas untuk membuka itinerary pesisir
+                  </span>
+                </div>
+              </aside>
             </div>
           </div>
         </main>
       ) : (
         /* ================================================================
-           OPENED INVITATION: SECTION 2 (DETAIL & ITINERARY) & SECTION 3 (RSVP)
+           OPENED INVITATION: LUXURY SEASIDE RESORT MAGAZINE & VOYAGE LOG
+           SECTION 2 (VOYAGE & ITINERARY) · SECTION 3 (SEASIDE POSTCARD RSVP)
            ================================================================ */
         <main className="ch-content-shell">
           {effectiveSection === "event" ? (
@@ -558,48 +566,50 @@ export default function CoastalHorizonTheme({
                 aria-hidden="true"
               />
 
-              {/* Hero Welcome Header */}
+              {/* Resort Magazine Masthead Strip */}
+              <div className="ch-masthead-bar">
+                <span>{mapsCoords || regionLabel}</span>
+                <span className="ch-masthead-center">{judulSampul}</span>
+                <span>RESORT LOGBOOK</span>
+              </div>
+
+              {/* Hero Panorama Welcome Header */}
               <header className="ch-hero-banner">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/coastal-horizon-compass-seal.png"
-                  alt=""
-                  className="ch-hero-seal"
-                  aria-hidden="true"
-                />
-                <span className="ch-kicker">{judulSampul}</span>
+                <CoastalHorizonMastheadSvg className="ch-hero-panorama" />
                 <h1 className="ch-hero-title">{mainTitle}</h1>
                 <div className="ch-hero-sub">{cohortSubtitle}</div>
-                <TideDividerSvg className="ch-tide-divider" />
 
-                {showProfilUtama ? <p className="ch-hero-story">{greetingText}</p> : null}
+                {showProfilUtama ? (
+                  <blockquote className="ch-hero-editorial-quote">{greetingText}</blockquote>
+                ) : null}
 
+                {/* Nautical Compass Instrument Dial Countdown */}
                 {showCountdown ? (
-                  <div className="ch-countdown-grid" aria-label="Hitung mundur acara">
-                    <div className="ch-countdown-box">
-                      <span className="ch-countdown-num">{countdown.days}</span>
-                      <span className="ch-countdown-lbl">Hari</span>
+                  <div className="ch-dial-countdown" aria-label="Hitung mundur acara">
+                    <div className="ch-dial-unit">
+                      <span className="ch-dial-num">{countdown.days}</span>
+                      <span className="ch-dial-lbl">Hari</span>
                     </div>
-                    <div className="ch-countdown-box">
-                      <span className="ch-countdown-num">{countdown.hours}</span>
-                      <span className="ch-countdown-lbl">Jam</span>
+                    <div className="ch-dial-unit">
+                      <span className="ch-dial-num">{countdown.hours}</span>
+                      <span className="ch-dial-lbl">Jam</span>
                     </div>
-                    <div className="ch-countdown-box">
-                      <span className="ch-countdown-num">{countdown.mins}</span>
-                      <span className="ch-countdown-lbl">Menit</span>
+                    <div className="ch-dial-unit">
+                      <span className="ch-dial-num">{countdown.mins}</span>
+                      <span className="ch-dial-lbl">Menit</span>
                     </div>
-                    <div className="ch-countdown-box">
-                      <span className="ch-countdown-num">{countdown.secs}</span>
-                      <span className="ch-countdown-lbl">Detik</span>
+                    <div className="ch-dial-unit">
+                      <span className="ch-dial-num">{countdown.secs}</span>
+                      <span className="ch-dial-lbl">Detik</span>
                     </div>
                   </div>
                 ) : null}
               </header>
 
-              {/* Detail Acara & Lokasi (Required) */}
-              <section className="ch-block">
+              {/* Detail Acara & Lokasi — Custom Maritime Porthole Icons + Coastal Tide Calendar */}
+              <section className="ch-block ch-venue-block">
                 <div className="ch-section-head">
-                  <span className="ch-kicker">Venue &amp; Schedule</span>
+                  <span className="ch-kicker">Harbor &amp; Schedule</span>
                   <h2 className="ch-section-title">Waktu &amp; Lokasi</h2>
                   <TideDividerSvg className="ch-tide-divider" />
                 </div>
@@ -607,8 +617,8 @@ export default function CoastalHorizonTheme({
                 <div className="ch-event-grid">
                   <div className="ch-info-list">
                     <div className="ch-info-row">
-                      <span className="ch-info-dot" aria-hidden="true">
-                        📅
+                      <span className="ch-porthole-icon" aria-hidden="true">
+                        <CoastalDateIconSvg className="ch-porthole-svg" />
                       </span>
                       <div>
                         <span className="ch-info-label">Hari &amp; Tanggal</span>
@@ -616,8 +626,8 @@ export default function CoastalHorizonTheme({
                       </div>
                     </div>
                     <div className="ch-info-row">
-                      <span className="ch-info-dot" aria-hidden="true">
-                        🕒
+                      <span className="ch-porthole-icon" aria-hidden="true">
+                        <CoastalTimeIconSvg className="ch-porthole-svg" />
                       </span>
                       <div>
                         <span className="ch-info-label">Waktu Pelaksanaan</span>
@@ -625,11 +635,11 @@ export default function CoastalHorizonTheme({
                       </div>
                     </div>
                     <div className="ch-info-row">
-                      <span className="ch-info-dot" aria-hidden="true">
-                        🧭
+                      <span className="ch-porthole-icon" aria-hidden="true">
+                        <CoastalLocationIconSvg className="ch-porthole-svg" />
                       </span>
                       <div>
-                        <span className="ch-info-label">Lokasi Acara</span>
+                        <span className="ch-info-label">Lokasi Pesisir</span>
                         <span className="ch-info-val">{venueShort}</span>
                         {addressText !== venueShort ? (
                           <span className="ch-info-sub">{addressText}</span>
@@ -638,9 +648,12 @@ export default function CoastalHorizonTheme({
                     </div>
                   </div>
 
-                  {/* Mini Calendar */}
+                  {/* Coastal Tide Calendar Card */}
                   <div className="ch-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
-                    <div className="ch-cal-month">{calendarData.monthYear}</div>
+                    <div className="ch-cal-header">
+                      <span className="ch-cal-eyebrow">SAIL DATE</span>
+                      <div className="ch-cal-month">{calendarData.monthYear}</div>
+                    </div>
                     <div className="ch-cal-grid">
                       {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
                         <span key={i} className="ch-cal-dow">
@@ -662,14 +675,21 @@ export default function CoastalHorizonTheme({
                 </div>
 
                 <div className="ch-action-row">
-                  <a href={mapsUrl} target="_blank" rel="noreferrer" className="ch-btn-primary">
+                  <a
+                    href={previewMode ? undefined : mapsUrl}
+                    target={previewMode ? undefined : "_blank"}
+                    rel={previewMode ? undefined : "noreferrer"}
+                    onClick={previewMode ? (e) => e.preventDefault() : undefined}
+                    className="ch-btn-primary"
+                  >
                     <span>Petunjuk Arah Maps</span>
                     <span aria-hidden="true">↗</span>
                   </a>
                   <a
-                    href={handleBuildGoogleCalendarUrl()}
-                    target="_blank"
-                    rel="noreferrer"
+                    href={previewMode ? undefined : handleBuildGoogleCalendarUrl()}
+                    target={previewMode ? undefined : "_blank"}
+                    rel={previewMode ? undefined : "noreferrer"}
+                    onClick={previewMode ? (e) => e.preventDefault() : undefined}
                     className="ch-btn-secondary"
                   >
                     <span>Simpan Kalender</span>
@@ -679,41 +699,58 @@ export default function CoastalHorizonTheme({
 
               {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
 
-              {/* RUNDOWN ACARA — MANDATORY FOR REUNI & KANTOR */}
+              {/* RUNDOWN ACARA — COASTAL SUN-TO-SUNSET VOYAGE ITINERARY */}
               <section className="ch-block">
                 <div className="ch-section-head">
-                  <span className="ch-kicker">Coastal Itinerary</span>
+                  <span className="ch-kicker">Sun-to-Sunset Schedule</span>
                   <h2 className="ch-section-title">Rundown Acara</h2>
                   <TideDividerSvg className="ch-tide-divider" />
                 </div>
 
-                <div className="ch-rundown-list">
-                  {rundownItems.map((item, idx) => (
-                    <div key={idx} className="ch-rundown-item">
-                      {item.time ? <span className="ch-rundown-time">{item.time} WIB</span> : null}
-                      <div className="ch-rundown-title">{item.title}</div>
-                      {item.desc ? <p className="ch-rundown-desc">{item.desc}</p> : null}
-                    </div>
-                  ))}
+                <div className="ch-solar-itinerary">
+                  {rundownItems.map((item, idx) => {
+                    const solar = getSolarPhase(idx, rundownItems.length);
+                    return (
+                      <div key={idx} className="ch-solar-row">
+                        <div className="ch-solar-time-col">
+                          <span className="ch-solar-badge" aria-hidden="true">
+                            <CoastalSolarPhaseIconSvg phase={solar.phase} className="ch-solar-svg" />
+                          </span>
+                          {item.time ? (
+                            <span className="ch-solar-clock">{item.time} WIB</span>
+                          ) : null}
+                          <span className="ch-solar-phase-lbl">{solar.label}</span>
+                        </div>
+                        <div className="ch-solar-body">
+                          <div className="ch-solar-title">{item.title}</div>
+                          {item.desc ? <p className="ch-solar-desc">{item.desc}</p> : null}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
 
-              {/* DRESSCODE (Recommended) */}
+              {/* DRESSCODE — RESORT LINEN FABRIC SWATCH BOARD */}
               {showDresscode ? (
                 <section className="ch-block">
                   <div className="ch-section-head">
-                    <span className="ch-kicker">Attire Guide</span>
+                    <span className="ch-kicker">Resort Wardrobe Palette</span>
                     <h2 className="ch-section-title">Dresscode</h2>
                     <TideDividerSvg className="ch-tide-divider" />
                   </div>
-                  <div className="ch-swatches" aria-label="Palet warna busana">
+                  <div className="ch-linen-board" aria-label="Palet kain busana pesisir">
                     {dresscodeSwatches.map((hex, idx) => (
-                      <span
-                        key={`${hex}-${idx}`}
-                        className="ch-swatch"
-                        style={{ backgroundColor: hex }}
-                        title={hex}
-                      />
+                      <div key={`${hex}-${idx}`} className="ch-linen-swatch-card">
+                        <span
+                          className="ch-linen-chip"
+                          style={{ backgroundColor: hex }}
+                          title={hex}
+                        />
+                        <span className="ch-linen-name">
+                          {DEFAULT_LINEN_NAMES[idx] || `Tone ${idx + 1}`}
+                        </span>
+                      </div>
                     ))}
                   </div>
                   <p className="ch-dress-note">{dresscodeNote}</p>
@@ -723,27 +760,30 @@ export default function CoastalHorizonTheme({
               {/* GALERI 16:10 (After Rundown & Dresscode per Reuni preset) */}
               {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
 
-              {/* INFO HIBURAN — MANDATORY FOR REUNI & KANTOR */}
+              {/* INFO HIBURAN — SEASIDE PAVILION NUMBERED HIGHLIGHTS */}
               <section className="ch-block">
                 <div className="ch-section-head">
-                  <span className="ch-kicker">Entertainment &amp; Highlights</span>
+                  <span className="ch-kicker">Pavilion Highlights</span>
                   <h2 className="ch-section-title">Info Hiburan</h2>
                   <TideDividerSvg className="ch-tide-divider" />
                 </div>
-                <div className="ch-hiburan-chips">
+                <div className="ch-highlights-grid">
                   {hiburanList.map((item, idx) => (
-                    <span key={idx} className="ch-hiburan-chip">
-                      ✦ {item}
-                    </span>
+                    <div key={idx} className="ch-highlight-card">
+                      <span className="ch-highlight-num">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span className="ch-highlight-label">{item}</span>
+                    </div>
                   ))}
                 </div>
               </section>
 
-              {/* SUSUNAN KEPANITIAAN (Recommended Optional for Reuni & Kantor) */}
+              {/* SUSUNAN KEPANITIAAN — VOYAGE HOST & COMMITTEE ROSTER */}
               {showCommittee && committeeList.length > 0 ? (
                 <section className="ch-block">
                   <div className="ch-section-head">
-                    <span className="ch-kicker">Organizing Committee</span>
+                    <span className="ch-kicker">Host &amp; Crew Roster</span>
                     <h2 className="ch-section-title">Susunan Kepanitiaan</h2>
                     <TideDividerSvg className="ch-tide-divider" />
                   </div>
@@ -766,14 +806,14 @@ export default function CoastalHorizonTheme({
                   className="ch-nav-btn"
                   onClick={() => handleSwitchSection("rsvp")}
                 >
-                  <span>Konfirmasi Kehadiran &amp; Ucapan</span>
+                  <span>Isi Kartu Pos RSVP &amp; Ucapan</span>
                   <span aria-hidden="true">→</span>
                 </button>
               </div>
             </article>
           ) : (
             /* ============================================================
-               SECTION 3: TURUT MENGUNDANG -> AMPLOP (OPT) -> RSVP ARCH
+               SECTION 3: SEASIDE RESORT POSTCARD RSVP, TURUT & AMPLOP
                ============================================================ */
             <article
               key="section-rsvp"
@@ -852,31 +892,40 @@ export default function CoastalHorizonTheme({
                 </section>
               ) : null}
 
-              {/* RSVP & Ucapan (Clean Mauve Couture proportions, NO public guest wish list) */}
+              {/* Seaside Resort Postcard RSVP */}
               <section
-                className="ch-rsvp-section"
+                className="ch-postcard-rsvp"
                 style={{
                   marginTop: (showTurut && turutList.length > 0) || showAmplop ? 22 : 0,
                 }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/coastal-horizon-compass-seal.png"
-                  alt="Segel Kompas Emas"
-                  className="ch-rsvp-seal"
-                />
-                <div className="ch-section-head">
-                  <span className="ch-kicker">Attendance Reply</span>
-                  <h2 className="ch-section-title">RSVP &amp; Ucapan</h2>
-                  <TideDividerSvg className="ch-tide-divider" />
+                <div className="ch-postcard-topbar">
+                  <div className="ch-postcard-meta">
+                    <span className="ch-kicker" style={{ marginBottom: 2 }}>
+                      PAR AVION · SEASIDE REPLY CARD
+                    </span>
+                    <h2 className="ch-postcard-title">RSVP &amp; Ucapan</h2>
+                  </div>
+                  <div className="ch-postcard-stamp-wrap" aria-hidden="true">
+                    <CoastalPostmarkSvg
+                      className="ch-postmark-svg"
+                      subtitle={mapsCoords || regionLabel}
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/coastal-horizon-compass-seal.png"
+                      alt=""
+                      className="ch-postcard-seal"
+                    />
+                  </div>
                 </div>
 
                 {rsvpSubmitted ? (
                   <div className="ch-rsvp-done">
                     <h4>Terima Kasih, {rsvpName || guestName}</h4>
                     <p>
-                      Konfirmasi kehadiran dan pesan hangat Anda telah tercatat oleh panitia. Sampai
-                      berjumpa di tepi pantai!
+                      Kartu balasan kehadiran dan pesan hangat Anda telah tercatat oleh panitia.
+                      Sampai berjumpa di tepi pantai!
                     </p>
                   </div>
                 ) : (
@@ -941,7 +990,7 @@ export default function CoastalHorizonTheme({
                       className="ch-submit-btn"
                       disabled={rsvpSubmitting}
                     >
-                      {rsvpSubmitting ? "Mengirim..." : "Kirim Konfirmasi"}
+                      {rsvpSubmitting ? "Mengirim..." : "Kirim Kartu Pos RSVP"}
                     </button>
                   </form>
                 )}
@@ -954,7 +1003,7 @@ export default function CoastalHorizonTheme({
                   onClick={() => handleSwitchSection("event")}
                 >
                   <span aria-hidden="true">←</span>
-                  <span>Kembali ke Detail &amp; Itinerary</span>
+                  <span>Kembali ke Jurnal &amp; Itinerary</span>
                 </button>
               </div>
 
@@ -965,21 +1014,21 @@ export default function CoastalHorizonTheme({
             </article>
           )}
 
-          {/* Sticky Bottom Navigation (NO Back-to-Cover button!) */}
+          {/* Sticky Nautical Bottom Navigation (NO Back-to-Cover button!) */}
           <nav className="ch-bottom-nav" aria-label="Navigasi halaman undangan">
             <button
               type="button"
               className={`ch-nav-tab${effectiveSection === "event" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("event")}
             >
-              Detail &amp; Itinerary
+              Voyage &amp; Itinerary
             </button>
             <button
               type="button"
               className={`ch-nav-tab${effectiveSection === "rsvp" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("rsvp")}
             >
-              RSVP &amp; Ucapan
+              Postcard RSVP
             </button>
           </nav>
         </main>

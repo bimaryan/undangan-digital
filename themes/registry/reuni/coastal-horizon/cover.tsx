@@ -1,6 +1,10 @@
 import React from "react";
-import { CoastalHorizonLinerSvg, VellumWaveBandSvg } from "./CoastalOrnamentsSvg";
 
+/**
+ * Coastal Horizon Catalog Cover — Sunlit Bali Beachfront Pavilion Archway & Seaside Postcard.
+ * Completely bespoke resort-magazine visual identity (no generic envelope/flat-lay paper stack).
+ * Keeps top-right corner clear for the catalog "DEMO AKTIF" badge.
+ */
 export default function CoastalHorizonCover() {
   return (
     <div
@@ -9,193 +13,210 @@ export default function CoastalHorizonCover() {
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        background: "#D6C7B4",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "16px 10px",
+        background: "#F4EFE6",
+        padding: 7,
+        boxSizing: "border-box",
       }}
     >
-      {/* Warm Sand Linen, Travertine, Brass Compass & Gold Pen Backdrop */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/coastal-horizon-bg-portrait.jpg"
-        alt=""
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-        }}
-      />
-
-      {/* Top-Left Matte Warm Taupe Open Envelope with Coastal Horizon Liner + Compass Seal */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: 12,
-          left: 4,
-          width: 102,
-          height: 132,
-          zIndex: 1,
-          filter: "drop-shadow(0 8px 14px rgba(46,36,25,0.24))",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "50%",
-            background: "linear-gradient(155deg, #CBB9A4, #B59F87)",
-            clipPath: "polygon(0% 100%, 50% 0%, 100% 100%)",
-          }}
-        >
-          <div
-            style={{
-              position: "absolute",
-              top: "12%",
-              left: "6%",
-              right: "6%",
-              bottom: "-24%",
-              clipPath: "polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%)",
-              overflow: "hidden",
-              background: "#FDFCF9",
-            }}
-          >
-            <CoastalHorizonLinerSvg />
-          </div>
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: "52%",
-            background: "linear-gradient(165deg, #C7B49E, #A48D74)",
-            borderRadius: "0 0 4px 4px",
-          }}
-        />
-      </div>
-
-      {/* Center Deckle-Edge Embossed Tide-Ripple Main Card */}
+      {/* Inner Sunlit Resort Frame */}
       <div
         style={{
           position: "relative",
-          zIndex: 4,
-          width: "60%",
-          maxWidth: 146,
-          aspectRatio: "654 / 936",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          filter: "drop-shadow(0 12px 22px rgba(42,34,24,0.28))",
+          width: "100%",
+          height: "100%",
+          borderRadius: 10,
+          overflow: "hidden",
+          border: "1px solid rgba(199, 165, 107, 0.72)",
+          background: "#DFD5C5",
         }}
       >
+        {/* Full-Bleed Architectural Travertine Beachfront Pavilion Overlooking Turquoise Ocean */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/coastal-horizon-card-frame.png"
-          alt="Coastal Horizon"
+          src="/images/coastal-horizon-resort-cover.jpg"
+          alt="Coastal Horizon Seaside Beachfront Pavilion"
           style={{
             position: "absolute",
             inset: 0,
             width: "100%",
             height: "100%",
-            objectFit: "contain",
+            objectFit: "cover",
+            objectPosition: "center 36%",
             display: "block",
           }}
         />
+
+        {/* Delicate Top-Left Maritime Coordinates Tag (keeps top-right clear for DEMO AKTIF) */}
         <div
           style={{
-            position: "relative",
-            zIndex: 2,
-            width: "74%",
-            paddingBottom: 24,
-            textAlign: "center",
+            position: "absolute",
+            top: 9,
+            left: 9,
+            zIndex: 4,
+            background: "rgba(255, 253, 249, 0.86)",
+            border: "0.8px solid rgba(199, 165, 107, 0.72)",
+            borderRadius: 999,
+            padding: "3px 8px",
+            fontSize: 5.5,
+            fontWeight: 700,
+            letterSpacing: "0.16em",
+            color: "#2C3E50",
+            textTransform: "uppercase",
+            boxShadow: "0 3px 8px rgba(32, 42, 52, 0.14)",
           }}
         >
-          <div
+          8°47&apos;S · BALI
+        </div>
+
+        {/* Typographic Masthead Framed Naturally Inside the Sunlit Limestone Arch Sky */}
+        <div
+          style={{
+            position: "absolute",
+            top: "27%",
+            left: "24%",
+            right: "24%",
+            zIndex: 4,
+            textAlign: "center",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 2,
+            pointerEvents: "none",
+          }}
+        >
+          <span
             style={{
-              fontFamily: '"Cinzel", Georgia, serif',
-              fontSize: 9.4,
-              fontWeight: 600,
-              lineHeight: 1.24,
-              letterSpacing: "0.06em",
-              color: "#2C3E50",
-            }}
-          >
-            ANNUAL GATHERING
-            <br />
-            &amp; REUNION
-          </div>
-          <div
-            style={{
-              marginTop: 4,
-              fontSize: 4.8,
-              fontWeight: 700,
-              letterSpacing: "0.14em",
-              color: "#52667A",
+              fontSize: 5.2,
+              fontWeight: 800,
+              letterSpacing: "0.2em",
+              color: "#8E6B32",
+              textTransform: "uppercase",
+              textShadow: "0 1px 6px rgba(255,253,249,0.95)",
             }}
           >
             COASTAL RETREAT
+          </span>
+          <div
+            style={{
+              fontFamily: '"Cormorant Garamond", Georgia, serif',
+              fontSize: 13.5,
+              fontWeight: 700,
+              lineHeight: 1.04,
+              letterSpacing: "0.04em",
+              color: "#1E3245",
+              textShadow: "0 1px 10px rgba(255,253,249,0.98)",
+            }}
+          >
+            ANNUAL
+            <br />
+            REUNION
           </div>
           <div
             style={{
-              marginTop: 5,
-              fontFamily: '"Cormorant Garamond", Georgia, serif',
-              fontSize: 6.2,
-              fontWeight: 600,
-              color: "#2C3E50",
-              lineHeight: 1.25,
+              width: 28,
+              height: 1,
+              marginTop: 2,
+              background: "linear-gradient(90deg, transparent, #B99252, transparent)",
             }}
-          >
-            Sunset Beach Pavilion
-          </div>
+          />
         </div>
 
-        {/* Unobstructed Frosted Vellum Wave Sash + Prominent Compass Wax Seal */}
+        {/* Soft Bottom Coastal Mist Fade to Anchor Postcard Bar */}
         <div
           aria-hidden="true"
           style={{
             position: "absolute",
-            left: "-4%",
-            right: "-4%",
-            bottom: "10%",
-            height: 26,
-            zIndex: 6,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: "38%",
+            zIndex: 3,
+            background:
+              "linear-gradient(180deg, rgba(244,239,230,0) 0%, rgba(28,44,58,0.22) 55%, rgba(28,44,58,0.44) 100%)",
+            pointerEvents: "none",
+          }}
+        />
+
+        {/* Floating Bottom Seaside Resort Postcard Strip + Champagne Compass Wax Seal */}
+        <div
+          style={{
+            position: "absolute",
+            left: 9,
+            right: 9,
+            bottom: 9,
+            zIndex: 5,
+            background: "rgba(255, 253, 249, 0.94)",
+            border: "1px solid rgba(199, 165, 107, 0.78)",
+            borderRadius: 7,
+            padding: "8px 42px 8px 10px",
+            boxShadow: "0 10px 20px rgba(24, 34, 44, 0.28)",
           }}
         >
+          {/* Decorative top coastal airmail stripe */}
           <div
+            aria-hidden="true"
             style={{
               position: "absolute",
-              inset: "3px 0",
-              background: "rgba(255,253,249,0.78)",
-              borderTop: "0.8px solid rgba(255,255,255,0.9)",
-              borderBottom: "0.8px solid rgba(199,165,107,0.5)",
-              overflow: "hidden",
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 2.5,
+              borderRadius: "6px 6px 0 0",
+              background:
+                "repeating-linear-gradient(90deg, #2C3E50 0px, #2C3E50 8px, transparent 8px, transparent 12px, #C7A56B 12px, #C7A56B 20px, transparent 20px, transparent 24px)",
+              opacity: 0.72,
+            }}
+          />
+          <div
+            style={{
+              fontSize: 5.2,
+              fontWeight: 700,
+              letterSpacing: "0.16em",
+              color: "#5E7866",
+              textTransform: "uppercase",
             }}
           >
-            <VellumWaveBandSvg />
+            SUNSET BEACH PAVILION · BALI
           </div>
+          <div
+            style={{
+              fontFamily: '"Cormorant Garamond", Georgia, serif',
+              fontSize: 10.5,
+              fontWeight: 700,
+              color: "#1E3245",
+              lineHeight: 1.18,
+              marginTop: 1,
+            }}
+          >
+            Seaside Gathering &amp; Sunset Gala
+          </div>
+          <div
+            style={{
+              fontSize: 5.5,
+              fontWeight: 600,
+              letterSpacing: "0.08em",
+              color: "#607382",
+              marginTop: 2,
+            }}
+          >
+            Sabtu, 19 Sep 2026 · 16.00 WIB
+          </div>
+
+          {/* Champagne-Gold Compass Wax Seal Stamped on Lower-Right Corner */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/coastal-horizon-compass-seal.png"
             alt=""
+            aria-hidden="true"
             style={{
-              position: "relative",
-              zIndex: 2,
-              width: 34,
-              height: 34,
+              position: "absolute",
+              right: 6,
+              top: "50%",
+              transform: "translateY(-50%)",
+              width: 31,
+              height: 31,
               objectFit: "contain",
-              filter: "drop-shadow(0 4px 6px rgba(48,34,18,0.36))",
+              filter: "drop-shadow(0 3px 6px rgba(42, 32, 18, 0.36))",
             }}
           />
         </div>

@@ -36,6 +36,41 @@ const CelestialPrinceGoldTheme = dynamic(
   }
 );
 
+const NusantaraRoyalHeritageTheme = dynamic(
+  () => import("./registry/khitanan/nusantara-royal-heritage"),
+  {
+    loading: () => <ThemeFallback />,
+  }
+);
+
+const SkywardBrassTheme = dynamic(
+  () => import("./registry/khitanan/skyward-brass"),
+  {
+    loading: () => <ThemeFallback />,
+  }
+);
+
+const OliveGroveLanternTheme = dynamic(
+  () => import("./registry/khitanan/olive-grove-lantern"),
+  {
+    loading: () => <ThemeFallback />,
+  }
+);
+
+const OttomanCourtyardTheme = dynamic(
+  () => import("./registry/khitanan/ottoman-courtyard"),
+  {
+    loading: () => <ThemeFallback />,
+  }
+);
+
+const MarrakechMosaicTheme = dynamic(
+  () => import("./registry/khitanan/marrakech-mosaic"),
+  {
+    loading: () => <ThemeFallback />,
+  }
+);
+
 const HeirloomRomanceTheme = dynamic(() => import("./registry/pernikahan/heirloom-romance"), {
   loading: () => <ThemeFallback />,
 });
@@ -143,6 +178,11 @@ const CustomThemeRenderer = dynamic(() => import("./CustomThemeRenderer"), {
 const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
   "biru-lavender": BiruLavenderTheme,
   "celestial-prince-gold": CelestialPrinceGoldTheme,
+  "nusantara-royal-heritage": NusantaraRoyalHeritageTheme,
+  "skyward-brass": SkywardBrassTheme,
+  "olive-grove-lantern": OliveGroveLanternTheme,
+  "ottoman-courtyard": OttomanCourtyardTheme,
+  "marrakech-mosaic": MarrakechMosaicTheme,
   "heirloom-romance": HeirloomRomanceTheme,
   "royal-amethyst": RoyalAmethystTheme,
   "verdant-minimalist": VerdantMinimalistTheme,

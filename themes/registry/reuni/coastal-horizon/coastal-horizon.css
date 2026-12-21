@@ -1,13 +1,13 @@
 /* ==========================================================================
-   COASTAL HORIZON — Luxury Beach Reunion & Corporate Retreat Theme
+   COASTAL HORIZON — Luxury Seaside Resort & Nautical Voyage Log Theme
    Category: Reuni & Kantor (reuni)
+   Archetype: Seaside Resort Concierge Spread + Resort Magazine Logbook + Postcard RSVP
    Palette:
      - Warm Sand & Taupe: #C6B29B / #B59E85 / #DDD1C1
      - Crisp Ivory: #FAF8F3 / #FFFDF9 / #F2EDE4
      - Deep Slate Navy: #2C3E50 / #1F2E3D / #4C6073
-     - Pale Sage: #8FA595 / #6E8775
-     - Champagne Gold: #C7A56B / #DFC28C / #A68449
-   All motion uses pure GPU transform & opacity for silky 60fps performance.
+     - Pale Sage: #8FA595 / #5E7866
+     - Champagne Gold: #C7A56B / #DFC28C / #9D7B41
    ========================================================================== */
 
 @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
@@ -35,6 +35,7 @@
   background-color: #d6c7b4;
   overflow-x: hidden;
   isolation: isolate;
+  -webkit-font-smoothing: antialiased;
 }
 
 .ch-root.is-preview {
@@ -71,7 +72,7 @@
   inset: 0;
   background: radial-gradient(
     ellipse at 50% 46%,
-    rgba(255, 253, 249, 0.06) 0%,
+    rgba(255, 253, 249, 0.04) 0%,
     rgba(44, 62, 80, 0.16) 100%
   );
   pointer-events: none;
@@ -123,7 +124,8 @@
 }
 
 /* ==========================================================================
-   SECTION 1 — COASTAL HORIZON EDITORIAL FLAT-LAY DIORAMA
+   SECTION 1 — SUNLIT BEACHFRONT PAVILION & SEASIDE POSTCARD COVER
+   Matches the Coastal Horizon catalog cover with full interactive depth
    ========================================================================== */
 .ch-cover-stage {
   position: relative;
@@ -131,125 +133,302 @@
   min-height: 100dvh;
   width: 100%;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 28px 14px 36px;
-  perspective: 1400px;
+  padding: 24px 14px 32px;
 }
 
 .ch-root.is-preview .ch-cover-stage {
   min-height: 100%;
-  padding: 18px 10px 24px;
+  padding: 14px 10px 20px;
 }
 
-.ch-diorama {
+.ch-resort-cover-frame {
   position: relative;
-  width: min(560px, 100%);
-  padding: 66px 26px 46px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  transform-style: preserve-3d;
+  width: min(444px, 100%);
+  background: linear-gradient(165deg, #fbf8f1 0%, #eee7da 100%);
+  padding: 10px;
+  border-radius: 18px;
+  border: 1px solid rgba(199, 165, 107, 0.72);
+  box-shadow:
+    0 28px 56px rgba(28, 34, 40, 0.34),
+    0 4px 14px rgba(42, 34, 24, 0.14);
+  transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.5s ease;
   will-change: transform, opacity;
 }
 
-.ch-diorama.is-opening {
-  animation: chDioramaOpen 0.92s cubic-bezier(0.22, 0.84, 0.26, 1) forwards;
+.ch-resort-cover-frame.is-opening {
+  transform: scale(1.05) translateY(-10px);
+  opacity: 0;
 }
 
-@keyframes chDioramaOpen {
-  0% {
-    transform: scale(1) translateY(0);
-    opacity: 1;
+.ch-resort-cover-inner {
+  position: relative;
+  width: 100%;
+  min-height: min(690px, 84dvh);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(199, 165, 107, 0.76);
+  background: #dfd5c5;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 14px 14px;
+}
+
+.ch-root.is-preview .ch-resort-cover-inner {
+  min-height: 600px;
+}
+
+.ch-resort-hero-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 26%;
+  display: block;
+  animation: chPhotoBreathe 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes chPhotoBreathe {
+  0%,
+  100% {
+    transform: scale(1);
   }
-  58% {
-    transform: scale(1.035) translateY(-6px);
-    opacity: 1;
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+.ch-sun-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ch-sun-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 68%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 253, 245, 0) 0%,
+    rgba(255, 248, 228, 0.34) 48%,
+    rgba(224, 197, 146, 0.16) 60%,
+    rgba(255, 253, 245, 0) 100%
+  );
+  animation: chSunSweep 8.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes chSunSweep {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  48% {
+    transform: translate3d(320%, 0, 0);
+    opacity: 0;
   }
   100% {
-    transform: scale(1.09) translateY(-14px);
+    transform: translate3d(320%, 0, 0);
     opacity: 0;
   }
 }
 
-/* --- Prop 1: Top-Left Matte Warm Taupe Envelope + Living Horizon Liner --- */
-.ch-envelope-wrap {
-  position: absolute;
-  top: -8px;
-  left: -14px;
-  width: 244px;
-  height: 312px;
-  z-index: 2;
-  transform: rotate(-7deg);
-  animation: chEnvFloat 6.8s ease-in-out infinite;
-  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.48s ease;
-  will-change: transform, opacity;
-}
-
-@keyframes chEnvFloat {
-  0%,
-  100% {
-    transform: rotate(-7deg) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: rotate(-5.8deg) translate3d(-2px, -5px, 0);
-  }
-}
-
-.ch-diorama.is-opening .ch-envelope-wrap {
-  animation: none;
-  transform: translate3d(-64px, -32px, 0) rotate(-14deg);
-  opacity: 0;
-}
-
-.ch-envelope-shell {
+.ch-resort-topbar {
   position: relative;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 16px 28px rgba(46, 36, 25, 0.24));
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-/* Upper pointed open flap */
-.ch-envelope-flap {
+.ch-resort-pill {
+  background: rgba(255, 253, 249, 0.88);
+  border: 1px solid rgba(199, 165, 107, 0.68);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ch-navy);
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(28, 38, 48, 0.12);
+}
+
+.ch-resort-pill.is-gold {
+  color: var(--ch-gold-deep);
+}
+
+/* Editorial Title Framed Inside the Sunlit Travertine Archway Sky */
+.ch-arch-masthead {
+  position: relative;
+  z-index: 4;
+  margin: 18% auto auto;
+  width: min(74%, 280px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 10px 14px;
+  border-radius: 140px 140px 12px 12px;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(255, 253, 249, 0.82) 0%,
+    rgba(255, 253, 249, 0.42) 64%,
+    rgba(255, 253, 249, 0) 100%
+  );
+}
+
+.ch-arch-kicker {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ch-gold-deep);
+}
+
+.ch-arch-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.52rem, 5.2vw, 1.96rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: 0.04em;
+  color: #1c3144;
+  text-transform: uppercase;
+  text-shadow: 0 1px 12px rgba(255, 253, 249, 0.96);
+}
+
+.ch-arch-wave-rule {
+  width: 118px;
+  height: 14px;
+  margin-top: 2px;
+  display: block;
+}
+
+.ch-resort-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48%;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(28, 44, 58, 0) 0%,
+    rgba(28, 44, 58, 0.24) 52%,
+    rgba(24, 38, 50, 0.52) 100%
+  );
+  pointer-events: none;
+}
+
+/* Floating Bottom Interactive Seaside Postcard Panel */
+.ch-postcard-cover {
+  position: relative;
+  z-index: 5;
+  margin-top: 28px;
+  width: 100%;
+  border-radius: 12px;
+  background: rgba(255, 253, 249, 0.95);
+  border: 1.25px solid rgba(199, 165, 107, 0.8);
+  box-shadow: 0 16px 32px rgba(20, 32, 44, 0.3);
+  padding: 15px 0 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.ch-postcard-airmail {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 50%;
-  background: linear-gradient(155deg, #cbb9a4 0%, #b7a189 100%);
-  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
-  border-radius: 16px 16px 0 0;
+  height: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    #2c3e50 0px,
+    #2c3e50 12px,
+    transparent 12px,
+    transparent 17px,
+    #c7a56b 17px,
+    #c7a56b 29px,
+    transparent 29px,
+    transparent 34px
+  );
+  opacity: 0.78;
 }
 
-/* White Horizon Liner tucked inside open flap */
-.ch-envelope-liner {
-  position: absolute;
-  top: 12%;
-  left: 5%;
-  right: 5%;
-  bottom: -24%;
-  clip-path: polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%);
-  overflow: hidden;
-  border-radius: 28px 28px 0 0;
-  background: #fdfcf9;
-}
-
-.ch-envelope-liner-svg {
+.ch-postcard-top {
   width: 100%;
-  height: 100%;
-  display: block;
+  padding: 4px 16px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
 }
 
-.ch-liner-waves-a {
-  animation: chWaveGlideA 5.4s ease-in-out infinite;
-  will-change: transform;
+.ch-postcard-guest-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
 }
 
-.ch-liner-waves-b {
-  animation: chWaveGlideB 6.2s ease-in-out infinite;
-  will-change: transform;
+.ch-boarding-kicker {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ch-gold-deep);
+}
+
+.ch-boarding-guest {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.38rem;
+  font-weight: 700;
+  color: var(--ch-navy);
+  line-height: 1.18;
+}
+
+.ch-postcard-event-line {
+  margin-top: 3px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ch-sage-deep);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.ch-postcard-dot {
+  color: var(--ch-gold);
+}
+
+.ch-postcard-dress {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--ch-navy-soft);
 }
 
 @keyframes chWaveGlideA {
@@ -262,93 +441,48 @@
   }
 }
 
-@keyframes chWaveGlideB {
-  0%,
-  100% {
-    transform: translate3d(5px, 0, 0);
-  }
-  50% {
-    transform: translate3d(-5px, 0, 0);
-  }
-}
-
-/* Lower matte taupe pocket */
-.ch-envelope-pocket {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 52%;
-  background: linear-gradient(165deg, #c7b49e 0%, #b29b82 65%, #a28b72 100%);
-  border-radius: 0 0 6px 6px;
-}
-
-.ch-envelope-pocket::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(255, 252, 245, 0.22) 0%, transparent 45%);
-  clip-path: polygon(0% 0%, 50% 56%, 100% 0%, 100% 100%, 0% 100%);
-}
-
-/* --- Unobstructed Hero Compass Rose Wax Seal + Split Frosted Vellum Wave Sash (z-index: 12!) --- */
-.ch-card-sash-wrap {
-  position: absolute;
-  left: -4%;
-  right: -4%;
-  bottom: 11%;
-  height: 54px;
-  z-index: 12;
+/* Split Frosted Vellum Wave Sash + Prominent Clickable Compass Wax Seal */
+.ch-boarding-sash-wrap {
+  position: relative;
+  width: 100%;
+  height: 58px;
   display: flex;
   align-items: center;
   justify-content: center;
-  pointer-events: none;
 }
 
 .ch-vellum-half {
   position: absolute;
-  top: 6px;
-  bottom: 6px;
+  top: 7px;
+  bottom: 7px;
   width: 50%;
   background: linear-gradient(
-    90deg,
-    rgba(255, 253, 249, 0.34) 0%,
-    rgba(255, 253, 249, 0.82) 32%,
-    rgba(248, 243, 234, 0.86) 100%
+    180deg,
+    rgba(255, 253, 249, 0.9) 0%,
+    rgba(244, 237, 224, 0.86) 100%
   );
-  border-top: 1px solid rgba(255, 255, 255, 0.92);
-  border-bottom: 1px solid rgba(199, 165, 107, 0.5);
-  box-shadow:
-    0 6px 16px rgba(44, 36, 24, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  border-top: 1px solid rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid rgba(199, 165, 107, 0.58);
+  box-shadow: 0 4px 12px rgba(44, 36, 24, 0.08);
   overflow: hidden;
-  will-change: transform, opacity;
-  transition: transform 0.64s cubic-bezier(0.22, 0.86, 0.24, 1), opacity 0.52s ease;
+  transition: transform 0.6s cubic-bezier(0.22, 0.86, 0.24, 1), opacity 0.46s ease;
 }
 
 .ch-vellum-half.is-left {
   left: 0;
-  border-radius: 3px 0 0 3px;
 }
 
 .ch-vellum-half.is-right {
   right: 0;
-  border-radius: 0 3px 3px 0;
-  background: linear-gradient(
-    90deg,
-    rgba(248, 243, 234, 0.86) 0%,
-    rgba(255, 253, 249, 0.82) 68%,
-    rgba(255, 253, 249, 0.34) 100%
-  );
 }
 
-.ch-diorama.is-opening .ch-vellum-half.is-left {
-  transform: translate3d(-115%, 0, 0) rotate(-3deg);
+.ch-resort-cover-frame.is-opening .ch-vellum-half.is-left {
+  transform: translate3d(-110%, 0, 0);
   opacity: 0;
 }
 
-.ch-diorama.is-opening .ch-vellum-half.is-right {
-  transform: translate3d(115%, 0, 0) rotate(3deg);
+.ch-resort-cover-frame.is-opening .ch-vellum-half.is-right {
+  transform: translate3d(110%, 0, 0);
   opacity: 0;
 }
 
@@ -363,20 +497,17 @@
   margin-left: -105%;
 }
 
-/* Prominent Clickable Champagne Gold Compass Wax Seal sitting in front of the sash (NEVER hidden!) */
 .ch-compass-seal-btn {
   position: relative;
-  z-index: 14;
-  pointer-events: auto;
-  width: 78px;
-  height: 78px;
+  z-index: 10;
+  width: 70px;
+  height: 70px;
   border: none;
   background: transparent;
   padding: 0;
   cursor: pointer;
   display: grid;
   place-items: center;
-  will-change: transform, opacity;
   animation: chCompassBreathe 4.2s ease-in-out infinite;
   transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25);
 }
@@ -394,55 +525,22 @@
 .ch-compass-seal-btn::before {
   content: "";
   position: absolute;
-  inset: -6px;
+  inset: -5px;
   border-radius: 999px;
-  border: 1.5px dashed rgba(199, 165, 107, 0.75);
+  border: 1.5px dashed rgba(199, 165, 107, 0.78);
   animation: chCompassOrbit 18s linear infinite;
   pointer-events: none;
 }
 
-.ch-compass-seal-btn::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: 999px;
-  background: radial-gradient(
-    circle,
-    rgba(224, 197, 146, 0.42) 0%,
-    rgba(199, 165, 107, 0) 70%
-  );
-  animation: chSealHalo 3.2s ease-in-out infinite;
-  pointer-events: none;
-}
-
 @keyframes chCompassOrbit {
-  from {
-    transform: rotate(0deg);
-  }
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes chSealHalo {
-  0%,
-  100% {
-    transform: scale(0.95);
-    opacity: 0.45;
-  }
-  50% {
-    transform: scale(1.16);
-    opacity: 0.95;
   }
 }
 
 .ch-compass-seal-btn:hover {
   animation-play-state: paused;
   transform: scale(1.1) rotate(18deg);
-}
-
-.ch-compass-seal-btn:active {
-  transform: scale(0.95);
 }
 
 .ch-compass-seal-btn.is-unsealing {
@@ -465,293 +563,30 @@
 }
 
 .ch-compass-seal-img {
-  position: relative;
-  z-index: 2;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 8px 14px rgba(48, 34, 18, 0.38));
+  filter: drop-shadow(0 7px 12px rgba(48, 34, 18, 0.38));
 }
 
-/* Secondary mini wax seal peeking cleanly on the visible outer-left corner of the envelope */
-.ch-env-corner-badge {
-  position: absolute;
-  left: 16px;
-  bottom: 24px;
-  z-index: 6;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  border: 1px solid rgba(199, 165, 107, 0.65);
-  background: radial-gradient(circle at 35% 30%, #e7cda0 0%, #c6a063 65%, #9f7c43 100%);
-  box-shadow: 0 5px 12px rgba(48, 34, 18, 0.3);
-  display: grid;
-  place-items: center;
-  color: #faf8f3;
-  font-size: 1rem;
-  opacity: 0.92;
-  pointer-events: none;
-}
-
-/* --- Center Main Deckle-Edge Cotton Card with Living Coastal Breeze & Sun Shimmer --- */
-.ch-main-card {
-  position: relative;
-  z-index: 5;
-  width: min(344px, 88vw);
-  aspect-ratio: 654 / 936;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  filter: drop-shadow(0 22px 34px rgba(42, 34, 24, 0.26));
-  animation: chCardFloat 7.2s ease-in-out infinite;
-  transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.26, 1);
-  will-change: transform;
-}
-
-@keyframes chCardFloat {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -4px, 0);
-  }
-}
-
-.ch-diorama.is-opening .ch-main-card {
-  animation: none;
-}
-
-.ch-main-card-bg {
-  position: absolute;
-  inset: 0;
+.ch-boarding-bottom {
   width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  pointer-events: none;
-  user-select: none;
-}
-
-/* Soft diagonal coastal golden-hour sunlight caustic sweep across embossed paper */
-.ch-sun-sheen {
-  position: absolute;
-  inset: 4% 5%;
-  z-index: 3;
-  overflow: hidden;
-  border-radius: 4px;
-  pointer-events: none;
-}
-
-.ch-sun-sheen::after {
-  content: "";
-  position: absolute;
-  top: -20%;
-  left: -120%;
-  width: 72%;
-  height: 140%;
-  background: linear-gradient(
-    115deg,
-    rgba(255, 253, 245, 0) 0%,
-    rgba(255, 248, 228, 0.42) 48%,
-    rgba(224, 197, 146, 0.2) 60%,
-    rgba(255, 253, 245, 0) 100%
-  );
-  animation: chSunSweep 7.6s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-@keyframes chSunSweep {
-  0% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0;
-  }
-  18% {
-    opacity: 0.9;
-  }
-  48% {
-    transform: translate3d(320%, 0, 0);
-    opacity: 0;
-  }
-  100% {
-    transform: translate3d(320%, 0, 0);
-    opacity: 0;
-  }
-}
-
-/* Living Sea-Breeze Botanicals overlaid cleanly at top-right & bottom-left corners */
-.ch-cover-breeze-tr {
-  position: absolute;
-  top: -1%;
-  right: -2%;
-  width: 50%;
-  height: auto;
-  z-index: 6;
-  pointer-events: none;
-  transform-origin: 85% 80%;
-  animation: chBreezeTR 5.6s ease-in-out infinite;
-  will-change: transform;
-  filter: drop-shadow(0 6px 10px rgba(48, 38, 24, 0.14));
-}
-
-.ch-cover-breeze-bl {
-  position: absolute;
-  bottom: -1%;
-  left: -2%;
-  width: 52%;
-  height: auto;
-  z-index: 6;
-  pointer-events: none;
-  transform-origin: 20% 85%;
-  animation: chBreezeBL 6.4s ease-in-out infinite;
-  will-change: transform;
-  filter: drop-shadow(0 6px 10px rgba(48, 38, 24, 0.14));
-}
-
-@keyframes chBreezeTR {
-  0%,
-  100% {
-    transform: rotate(0deg) translate3d(0, 0, 0);
-  }
-  45% {
-    transform: rotate(-2.4deg) translate3d(-2px, 1.5px, 0);
-  }
-  75% {
-    transform: rotate(1.6deg) translate3d(1.5px, -1px, 0);
-  }
-}
-
-@keyframes chBreezeBL {
-  0%,
-  100% {
-    transform: rotate(0deg) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: rotate(2.6deg) translate3d(2px, -1.5px, 0);
-  }
-  80% {
-    transform: rotate(-1.4deg) translate3d(-1px, 1px, 0);
-  }
-}
-
-.ch-main-card-copy {
-  position: relative;
-  z-index: 7;
-  width: 72%;
-  text-align: center;
-  padding: 6px 4px 42px;
+  padding: 2px 18px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-}
-
-.ch-cover-eyebrow {
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--ch-gold-deep);
-}
-
-.ch-cover-title {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(1.12rem, 3.8vw, 1.46rem);
-  font-weight: 600;
-  line-height: 1.24;
-  letter-spacing: 0.08em;
-  color: var(--ch-navy);
-  text-transform: uppercase;
-  word-break: break-word;
-}
-
-.ch-cover-cohort {
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: clamp(0.6rem, 2vw, 0.68rem);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ch-navy-soft);
-  padding-bottom: 6px;
-  border-bottom: 1px solid rgba(199, 165, 107, 0.55);
-}
-
-.ch-cover-datetime {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(0.84rem, 2.7vw, 0.96rem);
-  font-weight: 600;
-  color: var(--ch-navy);
-  line-height: 1.3;
-  margin-top: 2px;
-}
-
-.ch-cover-venue {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(0.82rem, 2.6vw, 0.92rem);
-  font-weight: 500;
-  color: var(--ch-navy-soft);
-  line-height: 1.28;
-}
-
-.ch-cover-dress {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-size: clamp(0.76rem, 2.4vw, 0.84rem);
-  color: var(--ch-navy-soft);
-  margin-top: 4px;
-}
-
-/* Primary Cover Action Bar below the Deckle Card */
-.ch-cover-cta-bar {
-  position: relative;
-  z-index: 12;
-  margin-top: 24px;
-  width: min(344px, 90vw);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-}
-
-.ch-guest-pill {
-  width: 100%;
-  background: rgba(255, 253, 249, 0.94);
-  border: 1px solid rgba(199, 165, 107, 0.55);
-  border-radius: 8px;
-  padding: 9px 16px;
-  text-align: center;
-  box-shadow: 0 8px 22px rgba(44, 36, 26, 0.14);
-}
-
-.ch-guest-kicker {
-  display: block;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ch-gold-deep);
-}
-
-.ch-guest-name {
-  display: block;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.08rem;
-  font-weight: 700;
-  color: var(--ch-navy);
-  margin-top: 1px;
+  gap: 7px;
 }
 
 .ch-open-btn {
   width: 100%;
   border: 1.5px solid var(--ch-gold);
   border-radius: 999px;
-  padding: 13px 24px;
+  padding: 12px 22px;
   background: linear-gradient(135deg, #32475c 0%, #243445 60%, #1c2937 100%);
   color: #faf8f3;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.84rem;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -759,58 +594,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  box-shadow: 0 12px 26px rgba(30, 45, 59, 0.34);
+  gap: 9px;
+  box-shadow: 0 10px 22px rgba(30, 45, 59, 0.3);
   transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
-.ch-open-btn:hover {
+.ch-open-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 16px 32px rgba(30, 45, 59, 0.42);
+  box-shadow: 0 14px 28px rgba(30, 45, 59, 0.38);
 }
 
-.ch-open-btn:active {
-  transform: scale(0.98);
-}
-
-.ch-open-hint {
-  width: 100%;
-  text-align: center;
-  font-size: 0.72rem;
-  font-weight: 500;
-  line-height: 1.45;
-  color: var(--ch-navy);
-  background: rgba(255, 253, 249, 0.86);
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(199, 165, 107, 0.42);
-}
-
-@media (max-width: 560px) {
-  .ch-diorama {
-    padding: 54px 8px 26px;
-  }
-
-  .ch-envelope-wrap {
-    width: 184px;
-    height: 234px;
-    left: -12px;
-    top: -4px;
-  }
-
-  .ch-compass-seal-btn {
-    width: 66px;
-    height: 66px;
-  }
-
-  .ch-card-sash-wrap {
-    bottom: 10%;
-    height: 48px;
-  }
+.ch-boarding-hint {
+  font-size: 0.64rem;
+  line-height: 1.42;
+  color: var(--ch-navy-soft);
+  max-width: 280px;
 }
 
 /* ==========================================================================
-   60FPS HORIZON WAVE VEIL (Opening & Section 2 <-> Section 3 Turn)
+   60FPS HORIZON WAVE VEIL (Section 2 <-> Section 3 Turn)
    ========================================================================== */
 .ch-horizon-veil {
   position: fixed;
@@ -848,14 +650,14 @@
 }
 
 /* ==========================================================================
-   OPENED CONTENT SHELL (Section 2 & Section 3)
+   OPENED CONTENT SHELL — SEASIDE RESORT MAGAZINE & VOYAGE LOGBOOK
    ========================================================================== */
 .ch-content-shell {
   position: relative;
   z-index: 6;
-  width: min(650px, 100%);
+  width: min(700px, 100%);
   margin: 0 auto;
-  padding: 24px 14px 102px;
+  padding: 24px 14px 104px;
   perspective: 1400px;
 }
 
@@ -865,14 +667,14 @@
 
 .ch-sheet {
   position: relative;
-  background: linear-gradient(180deg, #fffdf9 0%, #faf8f3 100%);
-  border-radius: 10px;
-  border: 1px solid rgba(199, 165, 107, 0.55);
+  background: linear-gradient(180deg, #fffdf9 0%, #f8f4ec 100%);
+  border-radius: 14px;
+  border: 1px solid rgba(199, 165, 107, 0.58);
   box-shadow:
-    0 24px 52px rgba(34, 30, 22, 0.22),
-    inset 0 0 0 6px rgba(255, 253, 249, 0.95),
-    inset 0 0 0 7px rgba(199, 165, 107, 0.35);
-  padding: 32px 22px 32px;
+    0 24px 52px rgba(34, 30, 22, 0.24),
+    inset 0 0 0 7px rgba(255, 253, 249, 0.94),
+    inset 0 0 0 8.5px rgba(199, 165, 107, 0.32);
+  padding: 26px 24px 32px;
   overflow: hidden;
   transform-origin: center top;
   will-change: transform, opacity;
@@ -912,28 +714,145 @@
   }
 }
 
-/* Corner botanicals on the opened ivory sheet */
 .ch-sheet-botanical-tr {
   position: absolute;
   top: 0;
   right: 0;
-  width: 132px;
+  width: 124px;
   height: auto;
   pointer-events: none;
-  opacity: 0.88;
+  opacity: 0.82;
 }
 
 .ch-sheet-botanical-bl {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 126px;
+  width: 120px;
   height: auto;
   pointer-events: none;
-  opacity: 0.78;
+  opacity: 0.72;
 }
 
-/* Shared Section Headings */
+/* --- Resort Magazine Masthead Top Bar --- */
+.ch-masthead-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 2px 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(44, 62, 80, 0.16);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ch-navy-soft);
+}
+
+.ch-masthead-center {
+  font-family: "Cinzel", Georgia, serif;
+  color: var(--ch-gold-deep);
+}
+
+/* --- Section 2 Hero Panorama Header --- */
+.ch-hero-banner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(199, 165, 107, 0.34);
+  margin-bottom: 24px;
+}
+
+.ch-hero-panorama {
+  width: min(360px, 92%);
+  height: auto;
+  margin: 0 auto 10px;
+  display: block;
+}
+
+.ch-hero-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.38rem, 4.6vw, 1.92rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ch-navy);
+  line-height: 1.22;
+}
+
+.ch-hero-sub {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ch-sage-deep);
+  margin-top: 6px;
+}
+
+.ch-hero-editorial-quote {
+  margin: 16px auto 0;
+  max-width: 48ch;
+  padding: 10px 18px;
+  border-left: 2px solid var(--ch-gold);
+  border-right: 2px solid var(--ch-gold);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.08rem;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--ch-navy-soft);
+  background: rgba(255, 253, 249, 0.65);
+}
+
+/* --- Nautical Compass Instrument Dial Countdown (4 Circular Brass-Rimmed Dials) --- */
+.ch-dial-countdown {
+  margin: 22px auto 0;
+  max-width: 430px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  justify-items: center;
+}
+
+.ch-dial-unit {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #fffdf9 0%, #f1eadc 100%);
+  border: 1.5px solid rgba(199, 165, 107, 0.78);
+  box-shadow:
+    0 8px 18px rgba(44, 62, 80, 0.12),
+    inset 0 0 0 4px rgba(255, 253, 249, 0.9),
+    inset 0 0 0 5px rgba(44, 62, 80, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ch-dial-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--ch-navy);
+  line-height: 1.05;
+}
+
+.ch-dial-lbl {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ch-gold-deep);
+  margin-top: 2px;
+}
+
+/* --- Shared Section Headings --- */
 .ch-section-head {
   position: relative;
   z-index: 2;
@@ -943,15 +862,16 @@
 
 .ch-kicker {
   display: inline-block;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--ch-gold-deep);
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 
 .ch-section-title {
+  margin: 0;
   font-family: "Cinzel", Georgia, serif;
   font-size: clamp(1.18rem, 4vw, 1.48rem);
   font-weight: 600;
@@ -967,108 +887,28 @@
   margin: 8px auto 0;
 }
 
-/* ---------------- Section 2 Hero Welcome Banner ---------------- */
-.ch-hero-banner {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  padding-bottom: 24px;
-  border-bottom: 1px solid rgba(199, 165, 107, 0.34);
-  margin-bottom: 24px;
-}
-
-.ch-hero-seal {
-  width: 58px;
-  height: 58px;
-  object-fit: contain;
-  margin: 0 auto 10px;
-  display: block;
-  filter: drop-shadow(0 5px 8px rgba(44, 34, 20, 0.22));
-}
-
-.ch-hero-title {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(1.38rem, 4.8vw, 1.88rem);
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  color: var(--ch-navy);
-  line-height: 1.22;
-}
-
-.ch-hero-sub {
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ch-sage-deep);
-  margin-top: 6px;
-}
-
-.ch-hero-story {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.06rem;
-  font-weight: 500;
-  line-height: 1.65;
-  color: var(--ch-navy-soft);
-  max-width: 48ch;
-  margin: 14px auto 0;
-}
-
-.ch-countdown-grid {
-  margin-top: 18px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.ch-countdown-box {
-  background: linear-gradient(165deg, #fffdf9 0%, #f3eee4 100%);
-  border: 1px solid rgba(199, 165, 107, 0.45);
-  border-radius: 6px;
-  padding: 11px 6px;
-  text-align: center;
-}
-
-.ch-countdown-num {
-  display: block;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 1.32rem;
-  font-weight: 600;
-  color: var(--ch-navy);
-  line-height: 1.05;
-}
-
-.ch-countdown-lbl {
-  display: block;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ch-gold-deep);
-  margin-top: 3px;
-}
-
-/* ---------------- Standard Section Block ---------------- */
+/* --- Content Blocks --- */
 .ch-block {
   position: relative;
   z-index: 2;
-  margin-top: 22px;
-  padding: 22px 18px;
-  border-radius: 8px;
+  margin-top: 24px;
+  padding: 22px 20px;
+  border-radius: 10px;
   background: rgba(255, 253, 249, 0.92);
   border: 1px solid rgba(199, 165, 107, 0.36);
   box-shadow: 0 6px 18px rgba(44, 38, 28, 0.05);
 }
 
+/* --- Waktu & Lokasi: Custom Nautical Porthole Medallions + Tide Calendar --- */
 .ch-event-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: 18px;
 }
 
-@media (min-width: 540px) {
+@media (min-width: 560px) {
   .ch-event-grid {
-    grid-template-columns: 1.12fr 0.88fr;
+    grid-template-columns: 1.15fr 0.85fr;
     align-items: center;
   }
 }
@@ -1076,26 +916,34 @@
 .ch-info-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 13px;
 }
 
 .ch-info-row {
   display: flex;
   align-items: flex-start;
-  gap: 11px;
+  gap: 12px;
 }
 
-.ch-info-dot {
+.ch-porthole-icon {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  background: rgba(143, 165, 149, 0.16);
-  border: 1px solid rgba(143, 165, 149, 0.42);
-  color: var(--ch-sage-deep);
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 32% 28%, #3c546b 0%, #243647 72%, #192633 100%);
+  border: 1.5px solid rgba(199, 165, 107, 0.86);
+  box-shadow:
+    0 5px 12px rgba(30, 45, 59, 0.22),
+    inset 0 0 0 2px rgba(28, 42, 56, 0.7),
+    inset 0 0 0 3px rgba(224, 197, 146, 0.32);
   display: grid;
   place-items: center;
-  font-size: 0.88rem;
+}
+
+.ch-porthole-svg {
+  width: 23px;
+  height: 23px;
+  display: block;
 }
 
 .ch-info-label {
@@ -1122,25 +970,41 @@
   margin-top: 2px;
 }
 
-/* Mini Calendar */
+/* Arched Coastal Tide Calendar */
 .ch-cal-card {
-  background: linear-gradient(170deg, #fffdf9 0%, #f4efe6 100%);
-  border: 1px solid rgba(199, 165, 107, 0.42);
-  border-radius: 6px;
-  padding: 12px 10px;
+  background: linear-gradient(175deg, #fffdf9 0%, #f4efe6 100%);
+  border: 1px solid rgba(199, 165, 107, 0.48);
+  border-radius: 18px 18px 8px 8px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(44, 62, 80, 0.08);
+}
+
+.ch-cal-header {
+  background: linear-gradient(135deg, #32475c 0%, #223243 100%);
+  padding: 10px 10px 9px;
+  text-align: center;
+  border-bottom: 1.5px solid var(--ch-gold);
+}
+
+.ch-cal-eyebrow {
+  display: block;
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--ch-gold-soft);
 }
 
 .ch-cal-month {
-  text-align: center;
   font-family: "Cinzel", Georgia, serif;
   font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: var(--ch-navy);
-  margin-bottom: 8px;
+  color: #faf8f3;
+  margin-top: 2px;
 }
 
 .ch-cal-grid {
+  padding: 10px;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 3px;
@@ -1168,52 +1032,25 @@
   background: var(--ch-navy);
   color: #faf8f3;
   font-weight: 700;
-  box-shadow: 0 3px 8px rgba(44, 62, 80, 0.34);
+  box-shadow: 0 0 0 2px rgba(199, 165, 107, 0.75);
 }
 
 .ch-action-row {
-  margin-top: 15px;
+  margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: 10px;
 }
 
-.ch-btn-primary {
-  flex: 1 1 160px;
-  border: 1.25px solid var(--ch-gold);
-  border-radius: 999px;
-  padding: 10px 16px;
-  background: linear-gradient(135deg, #32475c 0%, #223243 100%);
-  color: #faf8f3;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  cursor: pointer;
-  transition: transform 0.2s ease;
-}
-
-.ch-btn-primary:hover {
-  transform: translateY(-1px);
-}
-
+.ch-btn-primary,
 .ch-btn-secondary {
   flex: 1 1 160px;
-  border: 1.25px solid rgba(143, 165, 149, 0.55);
   border-radius: 999px;
   padding: 10px 16px;
-  background: rgba(143, 165, 149, 0.12);
-  color: var(--ch-navy);
   font-family: "Cinzel", Georgia, serif;
   font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   text-decoration: none;
   display: inline-flex;
@@ -1224,106 +1061,166 @@
   transition: transform 0.2s ease, background 0.2s ease;
 }
 
+.ch-btn-primary {
+  border: 1.25px solid var(--ch-gold);
+  background: linear-gradient(135deg, #32475c 0%, #223243 100%);
+  color: #faf8f3;
+}
+
+.ch-btn-secondary {
+  border: 1.25px solid rgba(143, 165, 149, 0.58);
+  background: rgba(143, 165, 149, 0.14);
+  color: var(--ch-navy);
+}
+
+.ch-btn-primary:hover,
 .ch-btn-secondary:hover {
-  background: rgba(143, 165, 149, 0.22);
   transform: translateY(-1px);
 }
 
-/* ---------------- Rundown / Coastal Itinerary (Mandatory for Reuni) ---------------- */
-.ch-rundown-list {
-  position: relative;
+/* --- Coastal Sun-to-Sunset Itinerary (Editorial Resort Schedule) --- */
+.ch-solar-itinerary {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-left: 16px;
-  border-left: 1.5px solid rgba(199, 165, 107, 0.5);
 }
 
-.ch-rundown-item {
-  position: relative;
-  padding: 12px 14px;
-  border-radius: 6px;
-  background: linear-gradient(160deg, #fffdf9 0%, #f6f2ea 100%);
-  border: 1px solid rgba(199, 165, 107, 0.3);
+.ch-solar-row {
+  display: grid;
+  grid-template-columns: 118px 1fr;
+  gap: 16px;
+  padding: 15px 4px;
+  border-bottom: 1px dashed rgba(199, 165, 107, 0.42);
+  align-items: start;
 }
 
-.ch-rundown-item::before {
-  content: "";
-  position: absolute;
-  left: -21px;
-  top: 17px;
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  background: var(--ch-gold);
-  border: 2px solid #fffdf9;
-  box-shadow: 0 0 0 1px var(--ch-gold);
+.ch-solar-row:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
 }
 
-.ch-rundown-time {
-  display: inline-block;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ch-gold-deep);
+.ch-solar-time-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: linear-gradient(165deg, #faf6ee 0%, #f1eadc 100%);
+  border: 1px solid rgba(199, 165, 107, 0.38);
+}
+
+.ch-solar-badge {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
   margin-bottom: 3px;
 }
 
-.ch-rundown-title {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.08rem;
+.ch-solar-svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ch-solar-clock {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--ch-navy);
-  line-height: 1.25;
 }
 
-.ch-rundown-desc {
-  font-size: 0.8rem;
+.ch-solar-phase-lbl {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ch-sage-deep);
+  margin-top: 2px;
+}
+
+.ch-solar-body {
+  padding-top: 2px;
+}
+
+.ch-solar-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.16rem;
+  font-weight: 700;
+  color: var(--ch-navy);
+  line-height: 1.24;
+}
+
+.ch-solar-desc {
+  margin: 4px 0 0;
+  font-size: 0.81rem;
   color: var(--ch-navy-soft);
-  margin-top: 3px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
-/* ---------------- Dresscode Swatches ---------------- */
-.ch-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+/* --- Resort Linen Fabric Swatch Board (Dresscode) --- */
+.ch-linen-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
   gap: 10px;
-  margin: 6px 0 10px;
+  margin: 8px 0 14px;
 }
 
-.ch-swatch {
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  border: 2.5px solid #fffdf9;
-  box-shadow: 0 3px 10px rgba(44, 62, 80, 0.18);
+.ch-linen-swatch-card {
+  padding: 7px 7px 8px;
+  border-radius: 8px;
+  background: #fffdf9;
+  border: 1px solid rgba(199, 165, 107, 0.42);
+  box-shadow: 0 4px 10px rgba(44, 62, 80, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ch-linen-chip {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  border-radius: 5px;
+  border: 1px solid rgba(44, 62, 80, 0.14);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px);
+}
+
+.ch-linen-name {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ch-navy-soft);
+  text-transform: uppercase;
 }
 
 .ch-dress-note {
+  margin: 0;
   text-align: center;
   font-family: "Cormorant Garamond", Georgia, serif;
   font-style: italic;
-  font-size: 1rem;
+  font-size: 1.04rem;
   color: var(--ch-navy-soft);
   line-height: 1.5;
 }
 
-/* ---------------- 16:10 Landscape Nostalgia Gallery ---------------- */
+/* --- 16:10 Landscape Seaside Postcard Gallery --- */
 .ch-banner-card {
   margin: 0;
+  padding: 8px 8px 4px;
   background: #fffdf9;
-  border: 1px solid rgba(199, 165, 107, 0.42);
-  border-radius: 6px;
-  overflow: hidden;
+  border: 1px solid rgba(199, 165, 107, 0.45);
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(44, 38, 28, 0.08);
 }
 
 .ch-banner-media {
   width: 100%;
   aspect-ratio: 16 / 10;
   background: #f1ece2;
+  border-radius: 4px;
   overflow: hidden;
 }
 
@@ -1347,11 +1244,11 @@
 }
 
 .ch-banner-caption {
-  padding: 10px 14px;
+  padding: 10px 8px 6px;
   text-align: center;
   font-family: "Cormorant Garamond", Georgia, serif;
   font-style: italic;
-  font-size: 0.96rem;
+  font-size: 0.98rem;
   color: var(--ch-navy);
 }
 
@@ -1363,11 +1260,11 @@
 
 .ch-nostalgia-card {
   margin: 0;
+  padding: 6px 6px 2px;
   background: #fffdf9;
-  border: 1px solid rgba(199, 165, 107, 0.38);
-  border-radius: 6px;
-  overflow: hidden;
-  box-shadow: 0 5px 14px rgba(44, 38, 28, 0.06);
+  border: 1px solid rgba(199, 165, 107, 0.4);
+  border-radius: 8px;
+  box-shadow: 0 6px 14px rgba(44, 38, 28, 0.06);
 }
 
 .ch-nostalgia-card.is-span2 {
@@ -1378,15 +1275,15 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   background: #f1ece2;
+  border-radius: 4px;
   overflow: hidden;
 }
 
 .ch-nostalgia-caption {
-  padding: 8px 10px;
+  padding: 8px 6px 6px;
   display: flex;
   align-items: center;
   gap: 7px;
-  border-top: 1px solid rgba(199, 165, 107, 0.22);
 }
 
 .ch-nostalgia-num {
@@ -1504,48 +1401,58 @@
   transform: translateY(-50%);
 }
 
-/* ---------------- Info Hiburan (Mandatory for Reuni) ---------------- */
-.ch-hiburan-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+/* --- Seaside Pavilion Numbered Highlights (Info Hiburan) --- */
+.ch-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
 }
 
-.ch-hiburan-chip {
+.ch-highlight-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #fffdf9 0%, #f4efe5 100%);
+  border: 1px solid rgba(199, 165, 107, 0.36);
+}
+
+.ch-highlight-num {
+  font-family: "Cinzel", Georgia, serif;
   font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ch-gold-deep);
+  padding-right: 10px;
+  border-right: 1px solid rgba(199, 165, 107, 0.45);
+}
+
+.ch-highlight-label {
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--ch-navy);
-  background: rgba(143, 165, 149, 0.15);
-  border: 1px solid rgba(143, 165, 149, 0.42);
-  padding: 7px 14px;
-  border-radius: 999px;
+  line-height: 1.3;
 }
 
-/* ---------------- Susunan Kepanitiaan (Recommended for Reuni) ---------------- */
+/* --- Susunan Kepanitiaan --- */
 .ch-committee-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
 
-@media (max-width: 420px) {
-  .ch-committee-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 .ch-committee-card {
-  padding: 12px 13px;
-  border-radius: 6px;
+  padding: 12px 14px;
+  border-radius: 8px;
   background: linear-gradient(165deg, #fffdf9 0%, #f5f0e7 100%);
   border: 1px solid rgba(199, 165, 107, 0.36);
+  border-left: 3px solid var(--ch-sage);
   text-align: left;
 }
 
 .ch-committee-role {
   display: block;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1555,14 +1462,14 @@
 .ch-committee-name {
   display: block;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.05rem;
+  font-size: 1.08rem;
   font-weight: 700;
   color: var(--ch-navy);
   margin-top: 2px;
   line-height: 1.25;
 }
 
-/* ---------------- Section 3: Turut Mengundang, Amplop (Optional) & RSVP Arch ---------------- */
+/* --- Section 3: Turut Mengundang, Amplop & Seaside Resort Postcard RSVP --- */
 .ch-turut-list {
   display: flex;
   flex-direction: column;
@@ -1585,7 +1492,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: linear-gradient(160deg, #fffdf9 0%, #f4efe6 100%);
   border: 1px solid rgba(199, 165, 107, 0.42);
 }
@@ -1627,31 +1534,60 @@
   color: #faf8f3;
 }
 
-/* RSVP Form — Clean editorial proportions matching Mauve Couture */
-.ch-rsvp-section {
+/* Seaside Postcard Reply RSVP */
+.ch-postcard-rsvp {
   position: relative;
   z-index: 2;
+  padding: 22px 20px;
+  border-radius: 10px;
+  background: linear-gradient(175deg, #fffdf9 0%, #f7f2e8 100%);
+  border: 1.5px solid rgba(199, 165, 107, 0.56);
+  box-shadow: 0 10px 26px rgba(44, 38, 28, 0.08);
 }
 
-.ch-rsvp-seal {
-  width: 52px;
+.ch-postcard-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1.5px double rgba(199, 165, 107, 0.58);
+}
+
+.ch-postcard-title {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.18rem, 3.8vw, 1.46rem);
+  font-weight: 600;
+  color: var(--ch-navy);
+  letter-spacing: 0.06em;
+}
+
+.ch-postcard-stamp-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ch-postmark-svg {
+  width: 96px;
   height: 52px;
-  object-fit: contain;
-  margin: 0 auto 8px;
   display: block;
-  filter: drop-shadow(0 4px 7px rgba(44, 34, 20, 0.24));
+}
+
+.ch-postcard-seal {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(44, 34, 20, 0.28));
 }
 
 .ch-form {
-  margin-top: 14px;
-  padding: 20px 18px;
-  border-radius: 12px;
-  background: rgba(255, 253, 249, 0.92);
-  border: 1px solid rgba(199, 165, 107, 0.45);
-  box-shadow: 0 8px 20px rgba(44, 38, 28, 0.06);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 13px;
 }
 
 .ch-field {
@@ -1673,8 +1609,8 @@
 .ch-input,
 .ch-textarea {
   width: 100%;
-  border-radius: 9px;
-  border: 1px solid rgba(199, 165, 107, 0.46);
+  border-radius: 8px;
+  border: 1px solid rgba(199, 165, 107, 0.48);
   background: #fffdf9;
   padding: 10px 12px;
   font-family: inherit;
@@ -1703,7 +1639,7 @@
 
 .ch-attend-btn {
   padding: 9px 10px;
-  border-radius: 9px;
+  border-radius: 8px;
   border: 1px solid rgba(199, 165, 107, 0.46);
   background: #fffdf9;
   color: var(--ch-navy-soft);
@@ -1721,7 +1657,7 @@
 
 .ch-submit-btn {
   margin-top: 4px;
-  padding: 11px 18px;
+  padding: 12px 18px;
   border-radius: 999px;
   border: 1px solid rgba(199, 165, 107, 0.78);
   background: linear-gradient(135deg, #32475c 0%, #223243 100%);
@@ -1738,7 +1674,6 @@
 
 .ch-submit-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(30, 45, 59, 0.3);
 }
 
 .ch-submit-btn:disabled {
@@ -1747,10 +1682,9 @@
 }
 
 .ch-rsvp-done {
-  margin-top: 14px;
   text-align: center;
   padding: 18px 16px;
-  border-radius: 12px;
+  border-radius: 10px;
   background: rgba(143, 165, 149, 0.15);
   border: 1px solid rgba(143, 165, 149, 0.45);
   color: var(--ch-navy);
@@ -1759,13 +1693,19 @@
 .ch-rsvp-done h4 {
   font-family: "Cinzel", Georgia, serif;
   font-size: 1rem;
-  margin-bottom: 4px;
+  margin: 0 0 4px;
+}
+
+.ch-rsvp-done p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.58;
 }
 
 .ch-nav-row {
   position: relative;
   z-index: 2;
-  margin-top: 20px;
+  margin-top: 22px;
   display: flex;
   justify-content: center;
 }
@@ -1790,12 +1730,8 @@
   transition: transform 0.2s ease;
 }
 
-.ch-nav-btn:hover {
-  transform: translateY(-1px);
-}
-
 .ch-nav-btn.is-secondary {
-  background: rgba(255, 253, 249, 0.92);
+  background: rgba(255, 253, 249, 0.94);
   border-color: rgba(199, 165, 107, 0.55);
   color: var(--ch-navy);
   box-shadow: 0 4px 12px rgba(44, 38, 28, 0.08);
@@ -1811,6 +1747,7 @@
 }
 
 .ch-closing-text {
+  margin: 0;
   font-family: "Cormorant Garamond", Georgia, serif;
   font-style: italic;
   font-size: 0.98rem;
@@ -1827,7 +1764,7 @@
   margin-top: 8px;
 }
 
-/* ---------------- Sticky Bottom Navigation (NO Back-to-Cover button!) ---------------- */
+/* --- Sticky Nautical Bottom Navigation (NO Back-to-Cover button!) --- */
 .ch-bottom-nav {
   position: fixed;
   left: 50%;
@@ -1839,9 +1776,11 @@
   gap: 6px;
   padding: 6px;
   border-radius: 999px;
-  background: rgba(255, 253, 249, 0.96);
-  border: 1px solid rgba(199, 165, 107, 0.55);
-  box-shadow: 0 12px 28px rgba(34, 30, 22, 0.24);
+  background: rgba(34, 50, 67, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(199, 165, 107, 0.58);
+  box-shadow: 0 12px 28px rgba(24, 34, 44, 0.34);
 }
 
 .ch-root.is-preview .ch-bottom-nav {
@@ -1859,7 +1798,7 @@
   border-radius: 999px;
   padding: 9px 18px;
   background: transparent;
-  color: var(--ch-navy-soft);
+  color: rgba(250, 248, 243, 0.84);
   font-family: "Cinzel", Georgia, serif;
   font-size: 0.72rem;
   font-weight: 600;
@@ -1870,7 +1809,111 @@
 }
 
 .ch-nav-tab.is-active {
-  background: var(--ch-navy);
-  color: #faf8f3;
-  box-shadow: 0 4px 12px rgba(30, 45, 59, 0.28);
+  background: linear-gradient(135deg, #d7b77e 0%, #b38e4d 100%);
+  color: #1c2834;
+  box-shadow: 0 4px 12px rgba(20, 28, 36, 0.26);
+}
+
+/* ==========================================================================
+   RESPONSIVE & PREVIEW COMPACT ADJUSTMENTS
+   ========================================================================== */
+@media (max-width: 820px) {
+  .ch-resort-spread {
+    grid-template-columns: 1fr;
+    max-width: 420px;
+    gap: 16px;
+  }
+
+  .ch-main-card {
+    max-width: min(334px, 86vw);
+    transform: rotate(-1.2deg);
+  }
+
+  .ch-envelope-unit {
+    width: 204px;
+    height: 178px;
+    margin-top: -8px;
+  }
+
+  .ch-boarding-arch {
+    transform: rotate(0deg);
+  }
+}
+
+.ch-root.is-preview .ch-resort-spread {
+  grid-template-columns: 1fr;
+  max-width: 390px;
+  gap: 14px;
+}
+
+.ch-root.is-preview .ch-envelope-unit {
+  width: 192px;
+  height: 168px;
+}
+
+@media (max-width: 560px) {
+  .ch-sheet {
+    padding: 20px 16px 26px;
+  }
+
+  .ch-masthead-bar {
+    font-size: 0.5rem;
+    letter-spacing: 0.12em;
+  }
+
+  .ch-dial-countdown {
+    gap: 8px;
+  }
+
+  .ch-dial-unit {
+    width: 66px;
+    height: 66px;
+  }
+
+  .ch-dial-num {
+    font-size: 1.06rem;
+  }
+
+  .ch-solar-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .ch-solar-time-col {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 6px 10px;
+  }
+
+  .ch-solar-badge {
+    margin-bottom: 0;
+  }
+
+  .ch-highlights-grid,
+  .ch-committee-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ch-postmark-svg {
+    width: 72px;
+    height: 40px;
+  }
+
+  .ch-postcard-seal {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-particle,
+  .ch-main-card,
+  .ch-sun-sheen::after,
+  .ch-cover-breeze-tr,
+  .ch-cover-breeze-bl,
+  .ch-compass-seal-btn,
+  .ch-compass-seal-btn::before {
+    animation: none !important;
+  }
 }

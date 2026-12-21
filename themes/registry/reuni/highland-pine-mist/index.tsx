@@ -8,7 +8,18 @@ import { FallingHighlandPine } from "@/themes/shared/FallingHighlandPine";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
 import { HighlandMistOverlay } from "./HighlandMistOverlay";
-import { TopoDividerSvg, VellumTopoBandSvg } from "./HighlandOrnamentsSvg";
+import { extractCoordsFromMapsUrl, extractLocationRegion } from "../locationMeta";
+import {
+  HighlandDateIconSvg,
+  HighlandElevationCrestSvg,
+  HighlandLocationIconSvg,
+  HighlandMistLinerSvg,
+  HighlandPineBulletSvg,
+  HighlandTimeIconSvg,
+  HighlandWaypointIconSvg,
+  TopoDividerSvg,
+  VellumTopoBandSvg,
+} from "./HighlandOrnamentsSvg";
 import { HighlandPineGallery } from "./HighlandPineGallery";
 import "./highland-pine-mist.css";
 
@@ -18,6 +29,14 @@ const DEFAULT_ACCOUNTS: AccountItem[] = [
 ];
 
 const DEFAULT_DRESSCODE_SWATCHES = ["#1D3C30", "#FAF7F0", "#B7935B", "#7C7665", "#2E3338"];
+
+const ALPINE_SWATCH_LABELS: Record<string, string> = {
+  "#1D3C30": "Deep Pine",
+  "#FAF7F0": "Mist Ivory",
+  "#B7935B": "Antique Bronze",
+  "#7C7665": "Olive Bark",
+  "#2E3338": "Charcoal Slate",
+};
 
 const DEFAULT_RUNDOWN = [
   {
@@ -98,6 +117,24 @@ function buildCalendarMonth(dateObj: Date) {
   };
 }
 
+function getWaypointMeta(index: number, total: number): {
+  code: string;
+  stage: string;
+  variant: "coffee" | "peaks" | "bonfire";
+} {
+  if (index === 0) {
+    return { code: "POS 01", stage: "BASECAMP", variant: "coffee" };
+  }
+  if (index === total - 1) {
+    return { code: "SUMMIT", stage: "HIGHLIGHT", variant: "bonfire" };
+  }
+  return {
+    code: `POS ${String(index + 1).padStart(2, "0")}`,
+    stage: "TRAIL",
+    variant: index % 2 === 1 ? "peaks" : "coffee",
+  };
+}
+
 export default function HighlandPineMistTheme({
   data,
   guest,
@@ -148,9 +185,6 @@ export default function HighlandPineMistTheme({
       : activeSection;
 
   // Feature flags strictly aligned with Reuni & Kantor category personalization:
-  // Required (Always ON): sampul, detail_acara, lokasi_maps, rsvp, rundown, hiburan
-  // Recommended (Default ON, toggleable): profil_utama, countdown, dresscode, galeri, susunan_kepanitiaan
-  // Optional (Default OFF): musik, amplop, turut_mengundang
   const rawFitur = Array.isArray(dj.fitur) ? dj.fitur : [];
   const hasFitur = rawFitur.length > 0;
   const fiturSet = new Set<string>(rawFitur);
@@ -192,6 +226,9 @@ export default function HighlandPineMistTheme({
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}`;
+  const regionLabel = extractLocationRegion(venueShort, addressText, "HIGHLANDS");
+  const mapsCoords = extractCoordsFromMapsUrl(data?.maps_url);
+  const eventYear = eventDateObj.getFullYear();
 
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
@@ -420,72 +457,45 @@ export default function HighlandPineMistTheme({
       ) : null}
 
       {/* ================================================================
-          SECTION 1: HIGHLAND PINE & MIST FLAT-LAY DIORAMA
+          SECTION 1: HARDCOVER ALPINE EXPEDITION FIELD BOOK COVER
+          Interactive full-sized edition matching the Highland Pine & Mist catalog cover
          ================================================================ */}
       {!effectiveIsOpen ? (
         <main className="hpm-cover-stage">
-          <div className={`hpm-diorama${isOpening ? " is-opening" : ""}`}>
-            {/* Top-Right Open Matte Deep Forest Green Envelope + Photorealistic Misty Mountain Gold Liner */}
-            <aside className="hpm-envelope-wrap" aria-hidden="true">
-              <div className="hpm-envelope-shell">
-                <div className="hpm-envelope-flap">
-                  <div className="hpm-envelope-liner">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/highland-pine-mountain-liner.jpg"
-                      alt=""
-                      className="hpm-envelope-liner-img"
-                    />
-                  </div>
-                </div>
-                <div className="hpm-envelope-pocket" />
-                <div className="hpm-env-corner-badge">▲</div>
-              </div>
+          <div className={`hpm-book-cover${isOpening ? " is-opening" : ""}`}>
+            {/* Left Stitched Deep-Pine Leather Book Spine with Brass Binding Rivets */}
+            <aside className="hpm-book-spine" aria-hidden="true">
+              <span className="hpm-rivet" />
+              <div className="hpm-spine-stitch" />
+              <span className="hpm-spine-stamp">FIELD GUIDE · {eventYear}</span>
+              <div className="hpm-spine-stitch" />
+              <span className="hpm-rivet" />
             </aside>
 
-            {/* Center Deckle-Edge Topographic Cotton Main Card + Living Highland Botanicals + Bronze Pine Seal */}
-            <section className="hpm-main-card" aria-label="Kartu Utama Undangan Highland Pine & Mist">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/highland-pine-card-frame.png"
-                alt=""
-                className="hpm-main-card-bg"
-                aria-hidden="true"
-              />
+            {/* Main Front Cover: Upper Misty A-Frame Lodge Window + Lower Deep-Pine Bookcloth */}
+            <div className="hpm-book-front">
+              {/* Upper Panoramic Misty Highland Pine Forest & Glowing Timber A-Frame Lodge */}
+              <div className="hpm-book-photo-window">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/highland-pine-lodge-cover.jpg"
+                  alt="Highland Pine Lodge"
+                  className="hpm-book-hero-photo"
+                />
 
-              {/* Diagonal Highland Golden-Hour Sunlight Sheen */}
-              <div className="hpm-sun-sheen" aria-hidden="true" />
+                {/* Top Dynamic Location & Maps Coordinate / Date Strip */}
+                <header className="hpm-book-photo-top">
+                  <span className="hpm-book-badge">{regionLabel}</span>
+                  <span className="hpm-book-coord">
+                    {mapsCoords || calendarData.monthYear}
+                  </span>
+                </header>
 
-              {/* Gently Swaying Pine, Cedar, Eucalyptus & Mini Pinecones */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/highland-pine-botanical-tr.png"
-                alt=""
-                className="hpm-cover-breeze-tr"
-                aria-hidden="true"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/highland-pine-botanical-bl.png"
-                alt=""
-                className="hpm-cover-breeze-bl"
-                aria-hidden="true"
-              />
-
-              <div className="hpm-main-card-copy">
-                <span className="hpm-cover-eyebrow">{judulSampul}</span>
-                <h1 className="hpm-cover-title">{mainTitle}</h1>
-                <div className="hpm-cover-cohort">{cohortSubtitle}</div>
-                <div className="hpm-cover-datetime">
-                  {dateDisplay} | {timeDisplay}
-                </div>
-                <div className="hpm-cover-venue">{venueShort}</div>
-                {showDresscode ? (
-                  <div className="hpm-cover-dress">Dress Code: {dresscodeNote}</div>
-                ) : null}
+                {/* Atmospheric Mist Transition Blending Into Bookcloth */}
+                <div className="hpm-book-photo-scrim" aria-hidden="true" />
               </div>
 
-              {/* Split Frosted Vellum Topographic Sash + Prominent Antique Bronze Pine Wax Seal */}
+              {/* Split Frosted Vellum Topographic Band + Prominent Bronze Pine Wax Seal on Seam */}
               <div className="hpm-card-sash-wrap">
                 <div className="hpm-vellum-half is-left" aria-hidden="true">
                   <VellumTopoBandSvg className="hpm-card-vellum-svg" />
@@ -498,7 +508,7 @@ export default function HighlandPineMistTheme({
                   type="button"
                   className={`hpm-pine-seal-btn${isOpening ? " is-unsealing" : ""}`}
                   onClick={handleOpenHighland}
-                  aria-label="Ketuk segel lilin pinus perunggu untuk membuka undangan"
+                  aria-label="Ketuk segel lilin pinus perunggu untuk membuka field guide"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -508,32 +518,58 @@ export default function HighlandPineMistTheme({
                   />
                 </button>
               </div>
-            </section>
 
-            {/* Guest Greeting & Open Invitation CTA */}
-            <div className="hpm-cover-cta-bar">
-              <div className="hpm-guest-pill">
-                <span className="hpm-guest-kicker">Kepada Yth. Bapak / Ibu / Rekan</span>
-                <span className="hpm-guest-name">{guestName}</span>
-              </div>
-              <button
-                type="button"
-                className="hpm-open-btn"
-                onClick={handleOpenHighland}
-                disabled={isOpening}
+              {/* Lower Deep Forest-Green Matte Bookcloth Panel */}
+              <section
+                className="hpm-book-cloth"
+                aria-label="Informasi Undangan Highland Pine & Mist"
               >
-                <span>{isOpening ? "Menyingkap Kabut Gunung..." : "Buka Undangan"}</span>
-                <span aria-hidden="true">→</span>
-              </button>
-              <span className="hpm-open-hint">
-                Ketuk segel pinus perunggu atau tombol di atas untuk membuka itinerary
-              </span>
+                <div className="hpm-dispatch-topo-bg" aria-hidden="true">
+                  <VellumTopoBandSvg className="hpm-dispatch-topo-svg" />
+                </div>
+
+                <div className="hpm-book-header-copy">
+                  <span className="hpm-book-kicker">
+                    {judulSampul} · {cohortSubtitle}
+                  </span>
+                  <h1 className="hpm-book-title">{mainTitle}</h1>
+                  <div className="hpm-book-schedule-line">
+                    <span>{venueShort}</span>
+                    <span className="hpm-coord-dot" aria-hidden="true" />
+                    <span>
+                      {dateDisplay} · {timeDisplay}
+                    </span>
+                  </div>
+                  {showDresscode ? (
+                    <div className="hpm-book-attire">Attire: {dresscodeNote}</div>
+                  ) : null}
+                </div>
+
+                {/* Embossed Basecamp Guest Plaque */}
+                <div className="hpm-dispatch-guest">
+                  <span className="hpm-guest-kicker">Kepada Yth. Bapak / Ibu / Rekan</span>
+                  <span className="hpm-guest-name">{guestName}</span>
+                </div>
+
+                <button
+                  type="button"
+                  className="hpm-open-btn"
+                  onClick={handleOpenHighland}
+                  disabled={isOpening}
+                >
+                  <span>{isOpening ? "Menyingkap Kabut Gunung..." : "Buka Field Guide"}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+                <p className="hpm-open-hint">
+                  Ketuk segel pinus perunggu atau tombol di atas untuk membuka panduan acara
+                </p>
+              </section>
             </div>
           </div>
         </main>
       ) : (
         /* ================================================================
-           OPENED INVITATION: SECTION 2 (DETAIL & ITINERARY) & SECTION 3 (RSVP)
+           OPENED INVITATION: SECTION 2 (MOUNTAIN LODGE FIELD GUIDE) & SECTION 3 (CHECK-IN)
            ================================================================ */
         <main className={`hpm-content-shell${isEmerging ? " is-emerging" : ""}`}>
           {effectiveSection === "event" ? (
@@ -547,237 +583,283 @@ export default function HighlandPineMistTheme({
                     : ""
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/highland-pine-botanical-tr.png"
-                alt=""
-                className="hpm-sheet-botanical-tr"
-                aria-hidden="true"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/highland-pine-botanical-bl.png"
-                alt=""
-                className="hpm-sheet-botanical-bl"
-                aria-hidden="true"
-              />
+              {/* Panoramic Dark Forest-Green Mountain Ridge Masthead */}
+              <header className="hpm-masthead">
+                <div className="hpm-masthead-art" aria-hidden="true">
+                  <HighlandMistLinerSvg className="hpm-masthead-svg" />
+                  <div className="hpm-masthead-scrim" />
+                </div>
 
-              {/* Hero Welcome Header */}
-              <header className="hpm-hero-banner">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/highland-pine-wax-seal.png"
-                  alt=""
-                  className="hpm-hero-seal"
-                  aria-hidden="true"
-                />
-                <span className="hpm-kicker">{judulSampul}</span>
-                <h1 className="hpm-hero-title">{mainTitle}</h1>
-                <div className="hpm-hero-sub">{cohortSubtitle}</div>
-                <TopoDividerSvg className="hpm-topo-divider" />
-
-                {showProfilUtama ? <p className="hpm-hero-story">{greetingText}</p> : null}
-
-                {showCountdown ? (
-                  <div className="hpm-countdown-grid" aria-label="Hitung mundur acara">
-                    <div className="hpm-countdown-box">
-                      <span className="hpm-countdown-num">{countdown.days}</span>
-                      <span className="hpm-countdown-lbl">Hari</span>
-                    </div>
-                    <div className="hpm-countdown-box">
-                      <span className="hpm-countdown-num">{countdown.hours}</span>
-                      <span className="hpm-countdown-lbl">Jam</span>
-                    </div>
-                    <div className="hpm-countdown-box">
-                      <span className="hpm-countdown-num">{countdown.mins}</span>
-                      <span className="hpm-countdown-lbl">Menit</span>
-                    </div>
-                    <div className="hpm-countdown-box">
-                      <span className="hpm-countdown-num">{countdown.secs}</span>
-                      <span className="hpm-countdown-lbl">Detik</span>
-                    </div>
+                <div className="hpm-masthead-inner">
+                  <div className="hpm-masthead-meta">
+                    <span>FIELD GUIDE · {eventYear}</span>
+                    <span>{mapsCoords || regionLabel}</span>
                   </div>
-                ) : null}
+
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/highland-pine-wax-seal.png"
+                    alt=""
+                    className="hpm-hero-seal"
+                    aria-hidden="true"
+                  />
+
+                  <span className="hpm-masthead-kicker">{judulSampul}</span>
+                  <h1 className="hpm-hero-title">{mainTitle}</h1>
+                  <div className="hpm-hero-sub">{cohortSubtitle}</div>
+
+                  {showProfilUtama ? <p className="hpm-hero-story">{greetingText}</p> : null}
+                </div>
               </header>
 
-              {/* Detail Acara & Lokasi (Required) */}
-              <section className="hpm-block">
-                <div className="hpm-section-head">
-                  <span className="hpm-kicker">Lodge &amp; Schedule</span>
-                  <h2 className="hpm-section-title">Waktu &amp; Lokasi</h2>
-                  <TopoDividerSvg className="hpm-topo-divider" />
-                </div>
+              {/* Alpine Altimeter Elevation Scale Countdown */}
+              {showCountdown ? (
+                <section className="hpm-altimeter" aria-label="Hitung mundur menuju acara">
+                  <div className="hpm-altimeter-head">
+                    <span className="hpm-altimeter-label">COUNTDOWN TO BASECAMP</span>
+                    <span className="hpm-altimeter-coord">{dateDisplay}</span>
+                  </div>
+                  <div className="hpm-altimeter-grid">
+                    <div className="hpm-altimeter-cell">
+                      <span className="hpm-altimeter-num">
+                        {String(countdown.days).padStart(2, "0")}
+                      </span>
+                      <span className="hpm-altimeter-unit">HARI</span>
+                    </div>
+                    <div className="hpm-altimeter-cell">
+                      <span className="hpm-altimeter-num">
+                        {String(countdown.hours).padStart(2, "0")}
+                      </span>
+                      <span className="hpm-altimeter-unit">JAM</span>
+                    </div>
+                    <div className="hpm-altimeter-cell">
+                      <span className="hpm-altimeter-num">
+                        {String(countdown.mins).padStart(2, "0")}
+                      </span>
+                      <span className="hpm-altimeter-unit">MENIT</span>
+                    </div>
+                    <div className="hpm-altimeter-cell">
+                      <span className="hpm-altimeter-num">
+                        {String(countdown.secs).padStart(2, "0")}
+                      </span>
+                      <span className="hpm-altimeter-unit">DETIK</span>
+                    </div>
+                  </div>
+                  <div className="hpm-altimeter-scale" aria-hidden="true" />
+                </section>
+              ) : null}
 
-                <div className="hpm-event-grid">
-                  <div className="hpm-info-list">
-                    <div className="hpm-info-row">
-                      <span className="hpm-info-dot" aria-hidden="true">
-                        📅
-                      </span>
-                      <div>
-                        <span className="hpm-info-label">Hari &amp; Tanggal</span>
-                        <span className="hpm-info-val">{dateDisplay}</span>
+              <div className="hpm-sheet-body">
+                {/* Detail Acara & Lokasi — Basecamp Coordinates & Dark Mountain Calendar */}
+                <section className="hpm-block">
+                  <div className="hpm-section-head">
+                    <span className="hpm-kicker">Basecamp Coordinates</span>
+                    <h2 className="hpm-section-title">Waktu &amp; Lokasi</h2>
+                    <TopoDividerSvg className="hpm-topo-divider" />
+                  </div>
+
+                  <div className="hpm-event-grid">
+                    <div className="hpm-info-list">
+                      <div className="hpm-info-row">
+                        <span className="hpm-trail-badge" aria-hidden="true">
+                          <HighlandDateIconSvg className="hpm-trail-icon" />
+                        </span>
+                        <div>
+                          <span className="hpm-info-label">Hari &amp; Tanggal</span>
+                          <span className="hpm-info-val">{dateDisplay}</span>
+                        </div>
+                      </div>
+                      <div className="hpm-info-row">
+                        <span className="hpm-trail-badge" aria-hidden="true">
+                          <HighlandTimeIconSvg className="hpm-trail-icon" />
+                        </span>
+                        <div>
+                          <span className="hpm-info-label">Waktu Pelaksanaan</span>
+                          <span className="hpm-info-val">{timeDisplay}</span>
+                        </div>
+                      </div>
+                      <div className="hpm-info-row">
+                        <span className="hpm-trail-badge" aria-hidden="true">
+                          <HighlandLocationIconSvg className="hpm-trail-icon" />
+                        </span>
+                        <div>
+                          <span className="hpm-info-label">Lodge &amp; Lokasi</span>
+                          <span className="hpm-info-val">{venueShort}</span>
+                          {addressText !== venueShort ? (
+                            <span className="hpm-info-sub">{addressText}</span>
+                          ) : null}
+                        </div>
                       </div>
                     </div>
-                    <div className="hpm-info-row">
-                      <span className="hpm-info-dot" aria-hidden="true">
-                        🕒
-                      </span>
-                      <div>
-                        <span className="hpm-info-label">Waktu Pelaksanaan</span>
-                        <span className="hpm-info-val">{timeDisplay}</span>
+
+                    {/* Moody Dark Pine-Slate Mountain Calendar */}
+                    <div className="hpm-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
+                      <div className="hpm-cal-header">
+                        <span className="hpm-cal-month">{calendarData.monthYear}</span>
+                        <span className="hpm-cal-elev">{hariAcara.toUpperCase()}</span>
                       </div>
-                    </div>
-                    <div className="hpm-info-row">
-                      <span className="hpm-info-dot" aria-hidden="true">
-                        🏔️
-                      </span>
-                      <div>
-                        <span className="hpm-info-label">Lokasi Acara</span>
-                        <span className="hpm-info-val">{venueShort}</span>
-                        {addressText !== venueShort ? (
-                          <span className="hpm-info-sub">{addressText}</span>
-                        ) : null}
+                      <div className="hpm-cal-grid">
+                        {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
+                          <span key={i} className="hpm-cal-dow">
+                            {dow}
+                          </span>
+                        ))}
+                        {calendarData.cells.map((day, idx) => (
+                          <span
+                            key={idx}
+                            className={`hpm-cal-day${
+                              day === calendarData.highlightDay ? " is-today" : ""
+                            }`}
+                          >
+                            {day ?? ""}
+                          </span>
+                        ))}
                       </div>
                     </div>
                   </div>
 
-                  {/* Mini Calendar */}
-                  <div className="hpm-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
-                    <div className="hpm-cal-month">{calendarData.monthYear}</div>
-                    <div className="hpm-cal-grid">
-                      {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
-                        <span key={i} className="hpm-cal-dow">
-                          {dow}
-                        </span>
-                      ))}
-                      {calendarData.cells.map((day, idx) => (
-                        <span
-                          key={idx}
-                          className={`hpm-cal-day${
-                            day === calendarData.highlightDay ? " is-today" : ""
-                          }`}
-                        >
-                          {day ?? ""}
-                        </span>
+                  <div className="hpm-action-row">
+                    <a href={mapsUrl} target="_blank" rel="noreferrer" className="hpm-btn-primary">
+                      <span>Buka Rute Maps</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    <a
+                      href={handleBuildGoogleCalendarUrl()}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hpm-btn-secondary"
+                    >
+                      <span>Simpan Kalender</span>
+                    </a>
+                  </div>
+                </section>
+
+                {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
+
+                {/* RUNDOWN ACARA — Elevation Trail Waypoint Itinerary (Mandatory) */}
+                <section className="hpm-block">
+                  <div className="hpm-section-head">
+                    <span className="hpm-kicker">Elevation Trail Map</span>
+                    <h2 className="hpm-section-title">Rundown Acara</h2>
+                    <TopoDividerSvg className="hpm-topo-divider" />
+                  </div>
+
+                  <div className="hpm-trail-list">
+                    {rundownItems.map((item, idx) => {
+                      const wp = getWaypointMeta(idx, rundownItems.length);
+                      return (
+                        <div key={idx} className="hpm-trail-item">
+                          <div className="hpm-trail-pin" aria-hidden="true">
+                            <HighlandWaypointIconSvg
+                              variant={wp.variant}
+                              className="hpm-trail-pin-svg"
+                            />
+                          </div>
+                          <div className="hpm-trail-card">
+                            <div className="hpm-trail-meta">
+                              <span className="hpm-trail-wp">
+                                {wp.code} · {wp.stage}
+                              </span>
+                              {item.time ? (
+                                <span className="hpm-trail-time">{item.time} WIB</span>
+                              ) : null}
+                            </div>
+                            <div className="hpm-trail-title">{item.title}</div>
+                            {item.desc ? <p className="hpm-trail-desc">{item.desc}</p> : null}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* DRESSCODE — Notched Alpine Knit & Earth-Tone Field Tags */}
+                {showDresscode ? (
+                  <section className="hpm-block">
+                    <div className="hpm-section-head">
+                      <span className="hpm-kicker">Alpine Field Kit</span>
+                      <h2 className="hpm-section-title">Dresscode</h2>
+                      <TopoDividerSvg className="hpm-topo-divider" />
+                    </div>
+                    <div className="hpm-garment-tags" aria-label="Palet warna busana">
+                      {dresscodeSwatches.map((hex, idx) => {
+                        const upper = hex.toUpperCase();
+                        const label = ALPINE_SWATCH_LABELS[upper] || `Tone 0${idx + 1}`;
+                        return (
+                          <div key={`${hex}-${idx}`} className="hpm-garment-tag" title={hex}>
+                            <span className="hpm-garment-eyelet" aria-hidden="true" />
+                            <span
+                              className="hpm-garment-chip"
+                              style={{ backgroundColor: hex }}
+                            />
+                            <span className="hpm-garment-name">{label}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <p className="hpm-dress-note">{dresscodeNote}</p>
+                  </section>
+                ) : null}
+
+                {/* GALERI 16:10 (After Rundown & Dresscode per Reuni preset) */}
+                {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
+
+                {/* INFO HIBURAN — Dark Forest-Green Lodge Timber Signpost Panel (Mandatory) */}
+                <section className="hpm-lodge-board">
+                  <div className="hpm-lodge-board-topo" aria-hidden="true">
+                    <VellumTopoBandSvg className="hpm-lodge-board-svg" />
+                  </div>
+                  <div className="hpm-section-head is-dark">
+                    <span className="hpm-kicker is-dark">Evening Bonfire &amp; Lodge</span>
+                    <h2 className="hpm-section-title is-dark">Info Hiburan</h2>
+                    <TopoDividerSvg className="hpm-topo-divider" />
+                  </div>
+                  <div className="hpm-signpost-grid">
+                    {hiburanList.map((item, idx) => (
+                      <div key={idx} className="hpm-signpost-plaque">
+                        <HighlandPineBulletSvg className="hpm-signpost-bullet" />
+                        <span className="hpm-signpost-text">{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* SUSUNAN KEPANITIAAN — Basecamp Guides & Organizing Crew */}
+                {showCommittee && committeeList.length > 0 ? (
+                  <section className="hpm-block">
+                    <div className="hpm-section-head">
+                      <span className="hpm-kicker">Basecamp Crew</span>
+                      <h2 className="hpm-section-title">Susunan Kepanitiaan</h2>
+                      <TopoDividerSvg className="hpm-topo-divider" />
+                    </div>
+                    <div className="hpm-committee-grid">
+                      {committeeList.map((member, idx) => (
+                        <div key={idx} className="hpm-committee-card">
+                          <span className="hpm-committee-role">
+                            {member.keterangan || "Panitia Pelaksana"}
+                          </span>
+                          <span className="hpm-committee-name">{member.nama}</span>
+                        </div>
                       ))}
                     </div>
-                  </div>
-                </div>
+                  </section>
+                ) : null}
 
-                <div className="hpm-action-row">
-                  <a href={mapsUrl} target="_blank" rel="noreferrer" className="hpm-btn-primary">
-                    <span>Petunjuk Arah Maps</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                  <a
-                    href={handleBuildGoogleCalendarUrl()}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hpm-btn-secondary"
+                <div className="hpm-nav-row">
+                  <button
+                    type="button"
+                    className="hpm-nav-btn"
+                    onClick={() => handleSwitchSection("rsvp")}
                   >
-                    <span>Simpan Kalender</span>
-                  </a>
+                    <span>Lanjut ke Lodge Check-In &amp; RSVP</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
                 </div>
-              </section>
-
-              {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
-
-              {/* RUNDOWN ACARA — MANDATORY FOR REUNI & KANTOR */}
-              <section className="hpm-block">
-                <div className="hpm-section-head">
-                  <span className="hpm-kicker">Mountain Itinerary</span>
-                  <h2 className="hpm-section-title">Rundown Acara</h2>
-                  <TopoDividerSvg className="hpm-topo-divider" />
-                </div>
-
-                <div className="hpm-rundown-list">
-                  {rundownItems.map((item, idx) => (
-                    <div key={idx} className="hpm-rundown-item">
-                      {item.time ? <span className="hpm-rundown-time">{item.time} WIB</span> : null}
-                      <div className="hpm-rundown-title">{item.title}</div>
-                      {item.desc ? <p className="hpm-rundown-desc">{item.desc}</p> : null}
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              {/* DRESSCODE (Recommended) */}
-              {showDresscode ? (
-                <section className="hpm-block">
-                  <div className="hpm-section-head">
-                    <span className="hpm-kicker">Highland Attire</span>
-                    <h2 className="hpm-section-title">Dresscode</h2>
-                    <TopoDividerSvg className="hpm-topo-divider" />
-                  </div>
-                  <div className="hpm-swatches" aria-label="Palet warna busana">
-                    {dresscodeSwatches.map((hex, idx) => (
-                      <span
-                        key={`${hex}-${idx}`}
-                        className="hpm-swatch"
-                        style={{ backgroundColor: hex }}
-                        title={hex}
-                      />
-                    ))}
-                  </div>
-                  <p className="hpm-dress-note">{dresscodeNote}</p>
-                </section>
-              ) : null}
-
-              {/* GALERI 16:10 (After Rundown & Dresscode per Reuni preset) */}
-              {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
-
-              {/* INFO HIBURAN — MANDATORY FOR REUNI & KANTOR */}
-              <section className="hpm-block">
-                <div className="hpm-section-head">
-                  <span className="hpm-kicker">Entertainment &amp; Bonfire</span>
-                  <h2 className="hpm-section-title">Info Hiburan</h2>
-                  <TopoDividerSvg className="hpm-topo-divider" />
-                </div>
-                <div className="hpm-hiburan-chips">
-                  {hiburanList.map((item, idx) => (
-                    <span key={idx} className="hpm-hiburan-chip">
-                      ▲ {item}
-                    </span>
-                  ))}
-                </div>
-              </section>
-
-              {/* SUSUNAN KEPANITIAAN (Recommended Optional for Reuni & Kantor) */}
-              {showCommittee && committeeList.length > 0 ? (
-                <section className="hpm-block">
-                  <div className="hpm-section-head">
-                    <span className="hpm-kicker">Organizing Committee</span>
-                    <h2 className="hpm-section-title">Susunan Kepanitiaan</h2>
-                    <TopoDividerSvg className="hpm-topo-divider" />
-                  </div>
-                  <div className="hpm-committee-grid">
-                    {committeeList.map((member, idx) => (
-                      <div key={idx} className="hpm-committee-card">
-                        <span className="hpm-committee-role">
-                          {member.keterangan || "Panitia Pelaksana"}
-                        </span>
-                        <span className="hpm-committee-name">{member.nama}</span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              <div className="hpm-nav-row">
-                <button
-                  type="button"
-                  className="hpm-nav-btn"
-                  onClick={() => handleSwitchSection("rsvp")}
-                >
-                  <span>Konfirmasi Kehadiran &amp; Ucapan</span>
-                  <span aria-hidden="true">→</span>
-                </button>
               </div>
             </article>
           ) : (
             /* ============================================================
-               SECTION 3: TURUT MENGUNDANG -> AMPLOP (OPT) -> RSVP
+               SECTION 3: MOUNTAIN LODGE CHECK-IN LEDGER & RSVP
                ============================================================ */
             <article
               key="section-rsvp"
@@ -789,201 +871,194 @@ export default function HighlandPineMistTheme({
                     : ""
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/highland-pine-botanical-tr.png"
-                alt=""
-                className="hpm-sheet-botanical-tr"
-                aria-hidden="true"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/highland-pine-botanical-bl.png"
-                alt=""
-                className="hpm-sheet-botanical-bl"
-                aria-hidden="true"
-              />
-
-              {/* Turut Mengundang (Top of Section 3 when enabled) */}
-              {showTurut && turutList.length > 0 ? (
-                <section className="hpm-block" style={{ marginTop: 0 }}>
-                  <div className="hpm-section-head">
-                    <span className="hpm-kicker">Mitra &amp; Koordinator</span>
-                    <h2 className="hpm-section-title">Turut Mengundang</h2>
-                    <TopoDividerSvg className="hpm-topo-divider" />
-                  </div>
-                  <div className="hpm-turut-list">
-                    {turutList.map((person, idx) => (
-                      <div key={idx}>{person}</div>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              {/* Amplop Digital / Kontribusi (Optional, default OFF) */}
-              {showAmplop ? (
-                <section
-                  className="hpm-block"
-                  style={{ marginTop: showTurut && turutList.length > 0 ? 20 : 0 }}
-                >
-                  <div className="hpm-section-head">
-                    <span className="hpm-kicker">Kontribusi &amp; Apresiasi</span>
-                    <h2 className="hpm-section-title">Amplop Digital</h2>
-                    <TopoDividerSvg className="hpm-topo-divider" />
-                  </div>
-                  <div className="hpm-account-grid">
-                    {accounts.map((acc, idx) => {
-                      const accKey = acc.id || `${acc.label}-${idx}`;
-                      const isCopied = copiedId === accKey;
-                      return (
-                        <div key={accKey} className="hpm-account-card">
-                          <div>
-                            <div className="hpm-account-bank">{acc.label}</div>
-                            <div className="hpm-account-no">{acc.no}</div>
-                            <div className="hpm-account-name">a.n. {acc.name}</div>
-                          </div>
-                          <button
-                            type="button"
-                            className={`hpm-copy-btn${isCopied ? " is-copied" : ""}`}
-                            onClick={() => handleCopy(accKey, acc.no)}
-                          >
-                            {isCopied ? "Tersalin ✓" : "Salin"}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              ) : null}
-
-              {/* RSVP & Ucapan (Clean proportions matching Mauve Couture, NO public guest history) */}
-              <section
-                className="hpm-rsvp-section"
-                style={{
-                  marginTop: (showTurut && turutList.length > 0) || showAmplop ? 22 : 0,
-                }}
-              >
+              {/* Dark Forest-Green Embossed Lodge Ledger Header */}
+              <header className="hpm-ledger-header">
+                <div className="hpm-ledger-meta">
+                  <span>LODGE CHECK-IN LEDGER</span>
+                  <span>{regionLabel}</span>
+                </div>
+                <HighlandElevationCrestSvg className="hpm-ledger-crest" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/highland-pine-wax-seal.png"
                   alt="Segel Pinus Perunggu"
                   className="hpm-rsvp-seal"
                 />
-                <div className="hpm-section-head">
-                  <span className="hpm-kicker">Attendance Reply</span>
-                  <h2 className="hpm-section-title">RSVP &amp; Ucapan</h2>
-                  <TopoDividerSvg className="hpm-topo-divider" />
+                <h2 className="hpm-ledger-title">Konfirmasi Kehadiran &amp; Buku Tamu</h2>
+                <p className="hpm-ledger-sub">{venueShort}</p>
+              </header>
+
+              <div className="hpm-sheet-body">
+                {/* Turut Mengundang (Top of Section 3 when enabled) */}
+                {showTurut && turutList.length > 0 ? (
+                  <section className="hpm-block" style={{ marginTop: 0 }}>
+                    <div className="hpm-section-head">
+                      <span className="hpm-kicker">Mitra &amp; Koordinator</span>
+                      <h2 className="hpm-section-title">Turut Mengundang</h2>
+                      <TopoDividerSvg className="hpm-topo-divider" />
+                    </div>
+                    <div className="hpm-turut-list">
+                      {turutList.map((person, idx) => (
+                        <div key={idx}>{person}</div>
+                      ))}
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Amplop Digital / Kontribusi (Optional, default OFF) */}
+                {showAmplop ? (
+                  <section
+                    className="hpm-block"
+                    style={{ marginTop: showTurut && turutList.length > 0 ? 18 : 0 }}
+                  >
+                    <div className="hpm-section-head">
+                      <span className="hpm-kicker">Kontribusi &amp; Apresiasi</span>
+                      <h2 className="hpm-section-title">Amplop Digital</h2>
+                      <TopoDividerSvg className="hpm-topo-divider" />
+                    </div>
+                    <div className="hpm-account-grid">
+                      {accounts.map((acc, idx) => {
+                        const accKey = acc.id || `${acc.label}-${idx}`;
+                        const isCopied = copiedId === accKey;
+                        return (
+                          <div key={accKey} className="hpm-account-card">
+                            <div>
+                              <div className="hpm-account-bank">{acc.label}</div>
+                              <div className="hpm-account-no">{acc.no}</div>
+                              <div className="hpm-account-name">a.n. {acc.name}</div>
+                            </div>
+                            <button
+                              type="button"
+                              className={`hpm-copy-btn${isCopied ? " is-copied" : ""}`}
+                              onClick={() => handleCopy(accKey, acc.no)}
+                            >
+                              {isCopied ? "Tersalin ✓" : "Salin"}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Lodge Check-In RSVP Form */}
+                <section
+                  className="hpm-rsvp-section"
+                  style={{
+                    marginTop: (showTurut && turutList.length > 0) || showAmplop ? 20 : 0,
+                  }}
+                >
+                  {rsvpSubmitted ? (
+                    <div className="hpm-rsvp-done">
+                      <span className="hpm-rsvp-stamp">CHECK-IN RECORDED</span>
+                      <h4>Terima Kasih, {rsvpName || guestName}</h4>
+                      <p>
+                        Konfirmasi kehadiran dan pesan hangat Anda telah tercatat di buku tamu
+                        basecamp. Sampai berjumpa di dataran tinggi!
+                      </p>
+                    </div>
+                  ) : (
+                    <form className="hpm-form" onSubmit={handleRsvpSubmit}>
+                      <div className="hpm-field">
+                        <label htmlFor="hpm-rsvp-name" className="hpm-field-label">
+                          Nama Tamu / Divisi
+                        </label>
+                        <input
+                          id="hpm-rsvp-name"
+                          type="text"
+                          className="hpm-input"
+                          placeholder="Tuliskan nama Anda"
+                          value={rsvpName}
+                          onChange={(e) => setRsvpName(e.target.value)}
+                          required
+                        />
+                      </div>
+
+                      <div className="hpm-field">
+                        <span className="hpm-field-label">Status Check-In Basecamp</span>
+                        <div className="hpm-attend-row">
+                          <button
+                            type="button"
+                            className={`hpm-attend-btn${rsvpHadir ? " is-active" : ""}`}
+                            onClick={() => setRsvpHadir(true)}
+                          >
+                            ✓ Hadir Bergabung
+                          </button>
+                          <button
+                            type="button"
+                            className={`hpm-attend-btn${!rsvpHadir ? " is-active" : ""}`}
+                            onClick={() => setRsvpHadir(false)}
+                          >
+                            Maaf Berhalangan
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="hpm-field">
+                        <label htmlFor="hpm-rsvp-msg" className="hpm-field-label">
+                          Catatan &amp; Sapaan di Buku Tamu
+                        </label>
+                        <textarea
+                          id="hpm-rsvp-msg"
+                          rows={3}
+                          className="hpm-textarea"
+                          placeholder="Tuliskan salam hangat atau pesan kenangan untuk rekan-rekan..."
+                          value={rsvpMessage}
+                          onChange={(e) => setRsvpMessage(e.target.value)}
+                        />
+                      </div>
+
+                      {rsvpError ? (
+                        <p style={{ color: "#991b1b", fontSize: "0.78rem", fontWeight: 600 }}>
+                          {rsvpError}
+                        </p>
+                      ) : null}
+
+                      <button
+                        type="submit"
+                        className="hpm-submit-btn"
+                        disabled={rsvpSubmitting}
+                      >
+                        {rsvpSubmitting ? "Mencatat..." : "Catat Kehadiran di Lodge"}
+                      </button>
+                    </form>
+                  )}
+                </section>
+
+                <div className="hpm-nav-row">
+                  <button
+                    type="button"
+                    className="hpm-nav-btn is-secondary"
+                    onClick={() => handleSwitchSection("event")}
+                  >
+                    <span aria-hidden="true">←</span>
+                    <span>Kembali ke Field Guide</span>
+                  </button>
                 </div>
 
-                {rsvpSubmitted ? (
-                  <div className="hpm-rsvp-done">
-                    <h4>Terima Kasih, {rsvpName || guestName}</h4>
-                    <p>
-                      Konfirmasi kehadiran dan pesan hangat Anda telah tercatat oleh panitia. Sampai
-                      berjumpa di dataran tinggi!
-                    </p>
-                  </div>
-                ) : (
-                  <form className="hpm-form" onSubmit={handleRsvpSubmit}>
-                    <div className="hpm-field">
-                      <label htmlFor="hpm-rsvp-name" className="hpm-field-label">
-                        Nama Tamu / Divisi
-                      </label>
-                      <input
-                        id="hpm-rsvp-name"
-                        type="text"
-                        className="hpm-input"
-                        placeholder="Tuliskan nama Anda"
-                        value={rsvpName}
-                        onChange={(e) => setRsvpName(e.target.value)}
-                        required
-                      />
-                    </div>
-
-                    <div className="hpm-field">
-                      <span className="hpm-field-label">Konfirmasi Kehadiran</span>
-                      <div className="hpm-attend-row">
-                        <button
-                          type="button"
-                          className={`hpm-attend-btn${rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(true)}
-                        >
-                          ✓ Hadir Bergabung
-                        </button>
-                        <button
-                          type="button"
-                          className={`hpm-attend-btn${!rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(false)}
-                        >
-                          Maaf Berhalangan
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="hpm-field">
-                      <label htmlFor="hpm-rsvp-msg" className="hpm-field-label">
-                        Ucapan &amp; Sapaan Rekan
-                      </label>
-                      <textarea
-                        id="hpm-rsvp-msg"
-                        rows={3}
-                        className="hpm-textarea"
-                        placeholder="Tuliskan salam hangat atau pesan kenangan untuk rekan-rekan..."
-                        value={rsvpMessage}
-                        onChange={(e) => setRsvpMessage(e.target.value)}
-                      />
-                    </div>
-
-                    {rsvpError ? (
-                      <p style={{ color: "#991b1b", fontSize: "0.78rem", fontWeight: 600 }}>
-                        {rsvpError}
-                      </p>
-                    ) : null}
-
-                    <button
-                      type="submit"
-                      className="hpm-submit-btn"
-                      disabled={rsvpSubmitting}
-                    >
-                      {rsvpSubmitting ? "Mengirim..." : "Kirim Konfirmasi"}
-                    </button>
-                  </form>
-                )}
-              </section>
-
-              <div className="hpm-nav-row">
-                <button
-                  type="button"
-                  className="hpm-nav-btn is-secondary"
-                  onClick={() => handleSwitchSection("event")}
-                >
-                  <span aria-hidden="true">←</span>
-                  <span>Kembali ke Detail &amp; Itinerary</span>
-                </button>
+                <footer className="hpm-closing">
+                  <p className="hpm-closing-text">{footerText}</p>
+                  <div className="hpm-closing-host">{organizerName}</div>
+                </footer>
               </div>
-
-              <footer className="hpm-closing">
-                <p className="hpm-closing-text">{footerText}</p>
-                <div className="hpm-closing-host">{organizerName}</div>
-              </footer>
             </article>
           )}
 
-          {/* Sticky Bottom Navigation (NO Back-to-Cover button!) */}
+          {/* Sticky Bottom Navigation — Deep Pine & Antique Bronze Compass Bar (NO Back-to-Cover!) */}
           <nav className="hpm-bottom-nav" aria-label="Navigasi halaman undangan">
             <button
               type="button"
               className={`hpm-nav-tab${effectiveSection === "event" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("event")}
             >
-              Detail &amp; Itinerary
+              Field Guide
             </button>
             <button
               type="button"
               className={`hpm-nav-tab${effectiveSection === "rsvp" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("rsvp")}
             >
-              RSVP &amp; Ucapan
+              Check-In RSVP
             </button>
           </nav>
         </main>
