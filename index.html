@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ryaze Cloud - Menyiapkan Aplikasi</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px;
+            background: #0A1322;
+            color: #E3EAF1;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .card {
+            background: #0D1828;
+            border: 1px solid #1B2C44;
+            padding: 2.5rem 2rem;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+        .spinner {
+            width: 28px;
+            height: 28px;
+            border: 2px solid #1B2C44;
+            border-top-color: #6BA8DC;
+            border-radius: 50%;
+            display: inline-block;
+            animation: spin 0.9s linear infinite;
+            margin-bottom: 1.25rem;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .tag {
+            display: inline-block;
+            background: #12233A;
+            border: 1px solid #1D5B96;
+            color: #6BA8DC;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            margin-bottom: 1.25rem;
+        }
+        h1 {
+            font-size: 1.15rem;
+            margin: 0 0 0.5rem 0;
+            color: #FFFFFF;
+            letter-spacing: 0.05em;
+        }
+        p {
+            font-size: 13px;
+            color: #8CA0BA;
+            line-height: 1.6;
+            margin: 0 0 1.25rem 0;
+        }
+        .info {
+            font-size: 11px;
+            color: #556B82;
+            border-top: 1px solid #1B2C44;
+            padding-top: 1rem;
+            margin-top: 1rem;
+            line-height: 1.5;
+        }
+        code {
+            background: #12233A;
+            color: #6BA8DC;
+            padding: 2px 6px;
+            border: 1px solid #1B2C44;
+        }
+    </style>
+    <script>
+        setTimeout(function() {
+            window.location.reload();
+        }, 3000);
+    </script>
+</head>
+<body>
+    <div class="card">
+        <div class="spinner"></div>
+        <div><span class="tag">Ryaze Cloud Hosting</span></div>
+        <h1>Aplikasi Sedang Memulai</h1>
+        <p>Server Node.js / SSR sedang diinisialisasi. Halaman ini akan memuat ulang secara otomatis ketika server siap melayani permintaan.</p>
+        <div class="info">
+            Jika proses memakan waktu lebih dari 1 menit, buka panel Ryaze dan jalankan <code>ryaze-start</code> di Web Terminal.
+        </div>
+    </div>
+</body>
+</html>
