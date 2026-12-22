@@ -41,14 +41,15 @@
 }
 
 /* ==========================================================================
-   FULL-BLEED SANDY IVORY TADELAKT, ZELLIGE BORDER & MOROCCAN RUG BACKDROP
+   FULL-BLEED SUNLIT ZELLIGE MOSAIC & MOROCCAN RIAD COURTYARD WALL BACKDROP
+   (Shared across Sampul & Isi — warm turquoise-to-apricot Moroccan Zellige)
    ========================================================================== */
 .mrm-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background-color: #167684;
-  background-image: url("/images/marrakech-mosaic-bg-wide.jpg");
+  background-color: #136874;
+  background-image: url("/images/marrakech-mosaic-riad-bg.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -61,8 +62,8 @@
   inset: 0;
   background: radial-gradient(
     ellipse at 50% 42%,
-    rgba(255, 251, 240, 0.02) 0%,
-    rgba(12, 54, 62, 0.18) 100%
+    rgba(255, 248, 226, 0.05) 0%,
+    rgba(10, 44, 52, 0.34) 100%
   );
 }
 
@@ -70,10 +71,57 @@
   position: absolute;
 }
 
-@media (max-width: 768px), (orientation: portrait) {
-  .mrm-backdrop {
-    background-image: url("/images/marrakech-mosaic-bg-portrait.jpg");
-    background-position: center top;
+/* Desktop Flanking Hanging Stained-Glass Moroccan Lanterns */
+.mrm-riad-flanks {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mrm-root.is-preview .mrm-riad-flanks {
+  position: absolute;
+}
+
+.mrm-flank-lantern {
+  position: absolute;
+  top: -6px;
+  width: 84px;
+  transform-origin: top center;
+  opacity: 0.94;
+  filter: drop-shadow(0 14px 20px rgba(8, 34, 40, 0.45));
+}
+
+.mrm-flank-lantern.is-left {
+  left: max(18px, calc(50% - 472px));
+  animation: mrmLanternSway 6.8s ease-in-out infinite;
+}
+
+.mrm-flank-lantern.is-right {
+  right: max(18px, calc(50% - 472px));
+  animation: mrmLanternSway 7.6s ease-in-out infinite reverse;
+}
+
+.mrm-flank-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@keyframes mrmLanternSway {
+  0%,
+  100% {
+    transform: rotate(-2.1deg);
+  }
+  50% {
+    transform: rotate(2.1deg);
+  }
+}
+
+@media (max-width: 920px) {
+  .mrm-riad-flanks {
+    display: none;
   }
 }
 
@@ -124,178 +172,250 @@
 }
 
 /* ==========================================================================
-   60–120FPS TRUE 3D HINGED MOROCCAN RIAD PALACE GATE & VOLUMETRIC LIGHT
+   LIVING STAINED-GLASS MOROCCAN LANTERNS & 3D RIAD KEYHOLE PORTAL OVERLAY
    ========================================================================== */
-.mrm-gate-stage {
+.mrm-living-overlay {
   position: fixed;
   inset: 0;
   z-index: 100;
-  pointer-events: none;
   overflow: hidden;
-  opacity: 0;
-  will-change: opacity;
-}
-
-.mrm-gate-portal {
-  position: absolute;
-  inset: 0;
-  perspective: 1450px;
-  perspective-origin: 50% 48%;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.mrm-gate-leaf {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50.2%;
-  transform-style: preserve-3d;
-  backface-visibility: visible;
-  will-change: transform;
-}
-
-.mrm-gate-leaf.is-left {
-  left: 0;
-  transform-origin: left center;
-}
-
-.mrm-gate-leaf.is-right {
-  right: 0;
-  transform-origin: right center;
-}
-
-.mrm-gate-face {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-color: #136874;
-  box-shadow: 0 0 42px rgba(6, 28, 34, 0.58);
-}
-
-.mrm-gate-face.is-left {
-  background-image: url("/images/marrakech-riad-door-left.jpg");
-  background-position: right 53%;
-  box-shadow: inset -4px 0 12px rgba(8, 28, 34, 0.52), 14px 0 38px rgba(8, 24, 30, 0.45);
-}
-
-.mrm-gate-face.is-right {
-  background-image: url("/images/marrakech-riad-door-right.jpg");
-  background-position: left 53%;
-  box-shadow: inset 4px 0 12px rgba(8, 28, 34, 0.52), -14px 0 38px rgba(8, 24, 30, 0.45);
-}
-
-/* Dynamic directional shadow across swinging door face */
-.mrm-gate-shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(6, 26, 32, 0.72) 0%,
-    rgba(8, 34, 42, 0.45) 55%,
-    rgba(255, 224, 152, 0.14) 100%
-  );
-  opacity: 0;
   pointer-events: none;
-  will-change: opacity;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+  transition: opacity 0.48s ease;
 }
 
-.mrm-gate-leaf.is-right .mrm-gate-shade {
-  background: linear-gradient(
-    270deg,
-    rgba(6, 26, 32, 0.72) 0%,
-    rgba(8, 34, 42, 0.45) 55%,
-    rgba(255, 224, 152, 0.14) 100%
-  );
-}
-
-/* Visible 3D solid carved cedarwood & hammered brass thickness slab on the swinging inner edge! */
-.mrm-gate-thickness {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 28px;
-  background: linear-gradient(
-    180deg,
-    #7f5c36 0%,
-    #b88c42 18%,
-    #5f4324 50%,
-    #c69a4a 82%,
-    #6b4b2a 100%
-  );
-  box-shadow: inset 0 0 8px rgba(20, 12, 6, 0.65);
-}
-
-.mrm-gate-thickness.is-left {
-  right: 0;
-  transform-origin: right center;
-  transform: rotateY(-90deg);
-}
-
-.mrm-gate-thickness.is-right {
-  left: 0;
-  transform-origin: left center;
-  transform: rotateY(90deg);
-}
-
-/* Vertical golden sunlight flare cracking through the center astragal as doors unlatch */
-.mrm-gate-seam-glow {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 14px;
-  transform: translateX(-50%);
-  background: linear-gradient(
-    90deg,
-    rgba(255, 244, 198, 0) 0%,
-    rgba(255, 248, 220, 0.96) 50%,
-    rgba(255, 244, 198, 0) 100%
-  );
-  filter: blur(3px);
+.mrm-living-overlay.is-fadeout {
   opacity: 0;
-  z-index: 4;
-  will-change: opacity;
 }
 
-/* Sculpted sandy-ivory outer stone doorjamb frame grounding the hinged doors */
-.mrm-gate-jamb {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: clamp(12px, 2vw, 24px);
-  z-index: 6;
-  background: linear-gradient(
-    90deg,
-    #d6cbb6 0%,
-    #ebe3d3 52%,
-    #9f927a 100%
-  );
-  box-shadow: 0 0 24px rgba(10, 32, 38, 0.65);
-}
-
-.mrm-gate-jamb.is-left {
-  left: 0;
-}
-
-.mrm-gate-jamb.is-right {
-  right: 0;
-  background: linear-gradient(
-    270deg,
-    #d6cbb6 0%,
-    #ebe3d3 52%,
-    #9f927a 100%
-  );
-}
-
-.mrm-gate-light-canvas {
+.mrm-living-sky {
   position: absolute;
   inset: 0;
+  background-color: #115f6a;
+  background-image: url("/images/marrakech-mosaic-riad-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.36s ease, transform 1.45s cubic-bezier(0.22, 0.84, 0.26, 1);
+}
+
+.mrm-living-overlay.is-glow .mrm-living-sky,
+.mrm-living-overlay.is-part .mrm-living-sky,
+.mrm-living-overlay.is-fadeout .mrm-living-sky {
+  opacity: 1;
+}
+
+.mrm-living-overlay.is-part .mrm-living-sky,
+.mrm-living-overlay.is-fadeout .mrm-living-sky {
+  transform: scale(1.18);
+}
+
+.mrm-living-sunburst {
+  position: absolute;
+  inset: -15%;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(255, 245, 206, 0.78) 0%,
+    rgba(235, 148, 86, 0.3) 38%,
+    rgba(13, 68, 76, 0.84) 78%
+  );
+  opacity: 0;
+  transform: scale(0.64);
+  transition: opacity 0.45s ease, transform 1.25s cubic-bezier(0.2, 0.8, 0.24, 1);
+}
+
+.mrm-living-overlay.is-glow .mrm-living-sunburst {
+  opacity: 0.78;
+  transform: scale(0.94);
+}
+
+.mrm-living-overlay.is-part .mrm-living-sunburst,
+.mrm-living-overlay.is-fadeout .mrm-living-sunburst {
+  opacity: 1;
+  transform: scale(1.34);
+}
+
+.mrm-living-mandala {
+  position: absolute;
+  width: min(560px, 118vw);
+  height: min(560px, 118vw);
+  opacity: 0;
+  transform: scale(0.42) rotate(-22deg);
+  transition:
+    opacity 0.46s ease,
+    transform 1.38s cubic-bezier(0.2, 0.82, 0.22, 1);
+  will-change: transform, opacity;
+}
+
+.mrm-living-overlay.is-glow .mrm-living-mandala {
+  opacity: 0.9;
+  transform: scale(0.86) rotate(0deg);
+}
+
+.mrm-living-overlay.is-part .mrm-living-mandala,
+.mrm-living-overlay.is-fadeout .mrm-living-mandala {
+  opacity: 0.96;
+  transform: scale(1.56) rotate(45deg);
+}
+
+/* Four Stained-Glass Moroccan Hanging Lanterns Sweeping Left & Right */
+.mrm-living-lantern-group {
+  position: absolute;
+  top: -12px;
+  z-index: 6;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  opacity: 0;
+  filter: drop-shadow(0 14px 24px rgba(10, 42, 48, 0.48));
+  transition:
+    opacity 0.4s ease,
+    transform 1.18s cubic-bezier(0.24, 0.84, 0.24, 1);
+  will-change: transform, opacity;
+}
+
+.mrm-living-lantern-group.is-left {
+  left: max(6px, 8vw);
+  transform: translate3d(10%, -26%, 0) rotate(-6deg);
+}
+
+.mrm-living-lantern-group.is-right {
+  right: max(6px, 8vw);
+  transform: translate3d(-10%, -26%, 0) rotate(6deg);
+}
+
+.mrm-living-overlay.is-glow .mrm-living-lantern-group.is-left {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(2deg);
+}
+
+.mrm-living-overlay.is-glow .mrm-living-lantern-group.is-right {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(-2deg);
+}
+
+.mrm-living-overlay.is-part .mrm-living-lantern-group.is-left,
+.mrm-living-overlay.is-fadeout .mrm-living-lantern-group.is-left {
+  opacity: 0;
+  transform: translate3d(-115%, -14%, 0) rotate(-22deg) scale(1.18);
+}
+
+.mrm-living-overlay.is-part .mrm-living-lantern-group.is-right,
+.mrm-living-overlay.is-fadeout .mrm-living-lantern-group.is-right {
+  opacity: 0;
+  transform: translate3d(115%, -14%, 0) rotate(22deg) scale(1.18);
+}
+
+.mrm-living-lantern {
+  width: min(86px, 19vw);
+  height: auto;
+  display: block;
+}
+
+/* 3D Advancing Moorish Keyhole Arch Riad Portal */
+.mrm-living-portal-stage {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  transform: translate3d(0, 26px, -220px) scale(0.76);
+  transition:
+    opacity 0.44s ease,
+    transform 1.24s cubic-bezier(0.22, 0.86, 0.24, 1);
+  will-change: transform, opacity;
+}
+
+.mrm-living-overlay.is-glow .mrm-living-portal-stage {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(0.96);
+}
+
+.mrm-living-overlay.is-part .mrm-living-portal-stage,
+.mrm-living-overlay.is-fadeout .mrm-living-portal-stage {
+  opacity: 0;
+  transform: translate3d(0, -18px, 380px) scale(1.62);
+}
+
+.mrm-living-portal-frame {
+  position: relative;
+  width: min(286px, 72vw);
+  height: min(352px, 52vh);
+  padding: 6px;
+  border-radius: 50% 50% 14px 14px / 34% 34% 14px 14px;
+  background: linear-gradient(180deg, #fffdf8 0%, #f5ebd6 100%);
+  border: 2.5px solid #e9c264;
+  box-shadow:
+    0 24px 56px rgba(8, 38, 44, 0.62),
+    0 0 38px rgba(235, 166, 78, 0.5);
+  overflow: hidden;
+}
+
+.mrm-living-portal-img {
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+  border-radius: 48% 48% 10px 10px / 32% 32% 10px 10px;
+  display: block;
+}
+
+.mrm-living-portal-glint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    transparent 28%,
+    rgba(255, 248, 224, 0.46) 50%,
+    transparent 72%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.96s ease-in-out;
+}
+
+.mrm-living-overlay.is-part .mrm-living-portal-glint {
+  transform: translateX(130%);
+}
+
+.mrm-living-portal-badge {
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #df7a3b 0%, #c05822 100%);
+  border: 1px solid rgba(255, 236, 184, 0.85);
+  color: #fffaf0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  box-shadow: 0 8px 20px rgba(8, 36, 42, 0.44);
+}
+
+.mrm-living-dawn-flash {
+  position: absolute;
+  inset: 0;
   z-index: 8;
-  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(255, 248, 228, 0.96) 0%,
+    rgba(248, 228, 184, 0.72) 55%,
+    rgba(248, 243, 232, 0.4) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.42s ease;
+}
+
+.mrm-living-overlay.is-part .mrm-living-dawn-flash {
+  opacity: 0.92;
+}
+
+.mrm-living-overlay.is-fadeout .mrm-living-dawn-flash {
+  opacity: 0;
 }
 
 .mrm-zellige-veil {
@@ -334,8 +454,7 @@
 }
 
 /* ==========================================================================
-   SECTION 1: MARRAKECH MOSAIC ROYAL FLAT-LAY DIORAMA COVER
-   (Exact Celestial Prince & Gold Layout & Information Placement Model)
+   SECTION 1: SUNLIT MOROCCAN RIAD KEYHOLE PAVILION COVER
    ========================================================================== */
 .mrm-cover-stage {
   position: relative;
@@ -345,130 +464,27 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px 16px 36px;
+  padding: 26px 16px 34px;
 }
 
 .mrm-root.is-preview .mrm-cover-stage {
   min-height: 100%;
-  padding: 18px 12px 24px;
+  padding: 16px 10px 22px;
 }
 
-.mrm-diorama {
+.mrm-riad-shell {
   position: relative;
-  width: 100%;
-  max-width: 520px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-}
-
-/* --- Top-Right Matte Vibrant Turquoise Teal Envelope + Colorful Zellige Mosaic Liner --- */
-.mrm-envelope-wrap {
-  position: absolute;
-  top: 4px;
-  right: -24px;
-  width: 218px;
-  height: 274px;
-  transform: rotate(5.2deg);
-  z-index: 2;
-  pointer-events: none;
-  filter: drop-shadow(0 18px 28px rgba(12, 54, 62, 0.38));
-  transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.5s ease;
+  width: min(444px, 95vw);
+  border-radius: 26px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fffdf8 0%, #f7f0e1 100%);
+  border: 2px solid #e4b95a;
+  box-shadow:
+    0 28px 64px rgba(8, 38, 44, 0.54),
+    0 0 0 1px rgba(255, 245, 214, 0.45);
+  animation: mrmCardFloat 7.8s ease-in-out infinite;
+  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.48s ease;
   will-change: transform, opacity;
-}
-
-.mrm-diorama.is-opening .mrm-envelope-wrap {
-  transform: translate3d(44px, -28px, 0) rotate(12deg) scale(0.95);
-  opacity: 0.25;
-}
-
-.mrm-envelope-shell {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.mrm-envelope-flap {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 50%;
-  background: linear-gradient(155deg, #29a0ae 0%, #198290 65%, #116470 100%);
-  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
-  overflow: hidden;
-}
-
-.mrm-envelope-liner {
-  position: absolute;
-  top: 9%;
-  left: 5%;
-  right: 5%;
-  bottom: -24%;
-  clip-path: polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%);
-  overflow: hidden;
-  background: #f5efe3;
-}
-
-.mrm-envelope-liner-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 36%;
-  display: block;
-}
-
-.mrm-envelope-pocket {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 52%;
-  background: linear-gradient(165deg, #2497a5 0%, #177b89 65%, #105e6a 100%);
-  border-radius: 0 0 6px 6px;
-}
-
-.mrm-envelope-pocket::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(244, 211, 126, 0.18) 0%, transparent 46%);
-  clip-path: polygon(0% 0%, 50% 56%, 100% 0%, 100% 100%, 0% 100%);
-}
-
-.mrm-env-corner-badge {
-  position: absolute;
-  right: 16px;
-  bottom: 24px;
-  z-index: 6;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  border: 1px solid rgba(250, 228, 168, 0.85);
-  background: radial-gradient(circle at 35% 30%, #f6dc95 0%, #d49e3c 68%, #9b6e1e 100%);
-  box-shadow: 0 5px 12px rgba(12, 54, 62, 0.4);
-  display: grid;
-  place-items: center;
-  color: #2b1d07;
-  font-size: 0.9rem;
-  opacity: 0.96;
-  pointer-events: none;
-}
-
-/* --- Center Sandy Ivory Deckle-Edge Card + 3D Riad Courtyard Diorama --- */
-.mrm-main-card {
-  position: relative;
-  z-index: 5;
-  width: min(352px, 88vw);
-  aspect-ratio: 800 / 1130;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  animation: mrmCardFloat 7.2s ease-in-out infinite;
-  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1);
-  will-change: transform;
 }
 
 @keyframes mrmCardFloat {
@@ -481,229 +497,217 @@
   }
 }
 
-.mrm-diorama.is-opening .mrm-main-card {
+.mrm-riad-shell.is-opening {
   animation: none;
-  transform: translate3d(0, -10px, 0) scale(1.02);
+  transform: scale(1.04) translateY(-10px);
+  opacity: 0.14;
 }
 
-.mrm-main-card-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
+/* Top Genuine Colorful Glazed Zellige Mosaic Cornice Crown */
+.mrm-zellige-crown {
+  width: 100%;
+  height: 28px;
+  background-color: #f4efe3;
+  background-image: url("/images/marrakech-mosaic-zellige-tile.jpg");
+  background-size: 132px 132px;
+  background-position: center;
+  border-bottom: 2px solid #ebbf5e;
+  box-shadow: 0 4px 12px rgba(8, 42, 48, 0.22);
+}
+
+/* Vibrant Turquoise Teal Upper Riad Facade */
+.mrm-riad-upper {
+  position: relative;
+  width: 100%;
+  padding: 12px 0 16px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(44, 174, 188, 0.34) 0%, transparent 66%),
+    linear-gradient(175deg, #1d909e 0%, #14717e 56%, #0f5864 100%);
+}
+
+.mrm-riad-topbar {
+  width: 100%;
+  padding: 0 16px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mrm-loc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 250, 238, 0.16);
+  border: 1px solid rgba(246, 218, 146, 0.52);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #fff8e6;
+  text-transform: uppercase;
+  max-width: 72%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mrm-loc-star {
+  color: #f8cd6c;
+  font-size: 0.68rem;
+}
+
+.mrm-year-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e58644 0%, #c86026 100%);
+  border: 1px solid rgba(255, 240, 200, 0.72);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #fffbf2;
+}
+
+/* Full-Width Symmetric Moorish Keyhole Arch Photo Window (Zero Left-Shrinking!) */
+.mrm-keyhole-viewport {
+  position: relative;
+  width: calc(100% - 28px);
+  height: clamp(244px, 64vw, 312px);
+  margin: 0 auto;
+  padding: 5px;
+  border-radius: 50% 50% 14px 14px / 34% 34% 14px 14px;
+  background: linear-gradient(180deg, #fffdf8 0%, #f1e4c9 100%);
+  border: 2px solid #ebbf5e;
+  box-shadow:
+    0 16px 32px rgba(8, 42, 48, 0.42),
+    inset 0 0 0 1.5px rgba(223, 122, 59, 0.42);
+  overflow: hidden;
+}
+
+.mrm-keyhole-photo {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  border-radius: 47% 47% 10px 10px / 31% 31% 10px 10px;
   display: block;
-  pointer-events: none;
-  filter: drop-shadow(0 24px 36px rgba(12, 54, 62, 0.36));
 }
 
-.mrm-curved-kicker-svg {
+.mrm-keyhole-sheen {
   position: absolute;
-  top: 5.2%;
-  left: 14%;
-  width: 72%;
-  height: auto;
-  z-index: 4;
-  pointer-events: none;
-  overflow: visible;
-}
-
-/* Warm Stained-Glass Lantern Sunlight Shimmer Sweep Across Riad Arch Diorama */
-.mrm-lantern-sheen {
-  position: absolute;
-  top: 14%;
-  left: 18%;
-  right: 18%;
-  height: 50%;
-  border-radius: 999px 999px 0 0;
-  z-index: 3;
+  inset: 5px;
+  border-radius: 47% 47% 10px 10px / 31% 31% 10px 10px;
   overflow: hidden;
   pointer-events: none;
 }
 
-.mrm-lantern-sheen::after {
+.mrm-keyhole-sheen::after {
   content: "";
   position: absolute;
-  top: -20%;
-  left: -120%;
-  width: 68%;
-  height: 140%;
+  inset: -20%;
   background: linear-gradient(
     115deg,
-    rgba(255, 248, 224, 0) 0%,
-    rgba(255, 244, 206, 0.34) 48%,
-    rgba(235, 178, 86, 0.18) 60%,
-    rgba(255, 248, 224, 0) 100%
+    transparent 34%,
+    rgba(255, 248, 224, 0.3) 49%,
+    rgba(235, 178, 86, 0.16) 57%,
+    transparent 70%
   );
+  transform: translateX(-125%);
   animation: mrmLanternSweep 7.6s ease-in-out infinite;
-  will-change: transform, opacity;
 }
 
 @keyframes mrmLanternSweep {
-  0% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0;
+  0%,
+  24% {
+    transform: translateX(-125%);
   }
-  18% {
-    opacity: 0.88;
-  }
-  48% {
-    transform: translate3d(320%, 0, 0);
-    opacity: 0;
-  }
+  52%,
   100% {
-    transform: translate3d(320%, 0, 0);
-    opacity: 0;
+    transform: translateX(135%);
   }
 }
 
-/* Turquoise & Polished Gold Khitanan Typography Below Diorama & Above Vellum Sash */
-.mrm-main-card-copy {
+.mrm-keyhole-badge {
   position: absolute;
-  top: 66.8%;
-  bottom: 14.5%;
-  left: 10%;
-  right: 10%;
-  z-index: 7;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 2px;
-}
-
-.mrm-cover-title {
-  margin: 0;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(14, 72, 82, 0.86);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(244, 211, 126, 0.78);
   font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(0.84rem, 3.1vw, 1.04rem);
+  font-size: 0.6rem;
   font-weight: 700;
-  line-height: 1.18;
-  letter-spacing: 0.04em;
-  color: var(--mrm-gold-deep);
+  letter-spacing: 0.18em;
+  color: #fff6dc;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(8, 38, 44, 0.38);
 }
 
-.mrm-cover-parents {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--mrm-teal-deep);
-  line-height: 1.2;
-}
-
-.mrm-cover-datetime {
-  margin-top: 1px;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--mrm-ink);
-  line-height: 1.2;
-}
-
-.mrm-cover-venue {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--mrm-ink-soft);
-  line-height: 1.18;
-}
-
-.mrm-cover-dress {
-  margin-top: 1px;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-size: 0.7rem;
-  color: var(--mrm-tangerine);
-}
-
-/* --- Split Frosted Vellum Barakallahu Fiikum Sash + Polished Gold Moroccan Lantern Wax Seal --- */
-.mrm-card-sash-wrap {
-  position: absolute;
-  left: -3.5%;
-  right: -3.5%;
-  bottom: 1.8%;
+/* Frosted Vellum Barakallahu Fiikum Sash + Centered 54px Gold Moroccan Lantern Wax Seal */
+.mrm-riad-sash {
+  position: relative;
+  width: 100%;
   height: 54px;
-  z-index: 12;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.mrm-vellum-half {
-  position: absolute;
-  top: 7px;
-  bottom: 7px;
-  width: 50.5%;
-  overflow: hidden;
+  padding: 4px 10px;
   background: linear-gradient(
     180deg,
-    rgba(253, 250, 243, 0.9) 0%,
-    rgba(246, 239, 224, 0.82) 100%
+    rgba(255, 253, 248, 0.96) 0%,
+    rgba(246, 239, 224, 0.92) 100%
   );
-  border-top: 1px solid rgba(255, 254, 249, 0.96);
-  border-bottom: 1px solid rgba(197, 150, 56, 0.66);
-  box-shadow: 0 5px 14px rgba(14, 78, 88, 0.16);
-  transition: transform 0.56s cubic-bezier(0.28, 0.8, 0.26, 1), opacity 0.45s ease;
-  will-change: transform, opacity;
+  border-top: 1.2px solid rgba(197, 150, 56, 0.64);
+  border-bottom: 1.2px solid rgba(197, 150, 56, 0.64);
+  box-shadow: 0 4px 12px rgba(14, 78, 88, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.mrm-vellum-half.is-left {
-  left: 0;
-  border-radius: 3px 0 0 3px;
-}
-
-.mrm-vellum-half.is-right {
-  right: 0;
-  border-radius: 0 3px 3px 0;
-}
-
-.mrm-diorama.is-opening .mrm-vellum-half.is-left {
-  transform: translate3d(-44%, 0, 0);
-  opacity: 0;
-}
-
-.mrm-diorama.is-opening .mrm-vellum-half.is-right {
-  transform: translate3d(44%, 0, 0);
-  opacity: 0;
-}
-
-.mrm-card-vellum-svg {
-  width: 200%;
+.mrm-riad-sash-art {
+  width: 100%;
   height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mrm-riad-sash-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 46px;
   display: block;
 }
 
-.mrm-vellum-half.is-right .mrm-card-vellum-svg {
-  transform: translateX(-50%);
-}
-
-/* Interactive Polished Gold Moroccan Lantern & 8-Point Star Wax Seal */
-.mrm-arch-seal-btn {
-  position: relative;
-  z-index: 14;
-  width: 66px;
-  height: 66px;
-  padding: 0;
+.mrm-sash-seal-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  width: 54px;
+  height: 54px;
   border: none;
   border-radius: 999px;
   background: transparent;
+  padding: 0;
   cursor: pointer;
-  pointer-events: auto;
   display: grid;
   place-items: center;
-  transition: transform 0.3s cubic-bezier(0.22, 0.84, 0.26, 1), filter 0.3s ease;
-  filter: drop-shadow(0 7px 14px rgba(14, 62, 70, 0.42));
-  will-change: transform;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
 }
 
-.mrm-arch-seal-btn::after {
+.mrm-sash-seal-btn::after {
   content: "";
   position: absolute;
-  inset: -6px;
+  inset: -4px;
   border-radius: 999px;
-  border: 1px dashed rgba(223, 122, 59, 0.86);
+  border: 1px dashed rgba(223, 122, 59, 0.88);
   animation: mrmSealOrbit 18s linear infinite;
   pointer-events: none;
 }
@@ -714,92 +718,163 @@
   }
 }
 
-.mrm-arch-seal-btn:hover {
-  transform: scale(1.07);
+.mrm-sash-seal-btn:hover {
+  transform: translate(-50%, -50%) scale(1.08);
 }
 
-.mrm-arch-seal-btn.is-unsealing {
-  transform: scale(1.22) rotate(12deg);
+.mrm-sash-seal-btn.is-unsealing {
+  transform: translate(-50%, -50%) scale(1.24) rotate(18deg);
   opacity: 0;
-  transition: transform 0.42s ease, opacity 0.38s ease;
 }
 
-.mrm-arch-seal-img {
-  width: 100%;
-  height: 100%;
+.mrm-sash-seal-img {
+  width: 50px;
+  height: 50px;
   object-fit: contain;
   display: block;
+  filter: drop-shadow(0 5px 8px rgba(14, 62, 70, 0.42));
 }
 
-/* --- Cover Guest Greeting Pill, Open CTA Button & Centered Hint (Celestial Prince & Gold Model) --- */
-.mrm-cover-cta-bar {
-  position: relative;
-  z-index: 8;
-  width: min(352px, 88vw);
+/* Sunlit Sandy-Ivory Tadelakt Lower Folio Body */
+.mrm-riad-body {
+  width: 100%;
+  padding: 16px 22px 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  text-align: center;
 }
 
-.mrm-guest-pill {
+.mrm-cover-title {
+  margin: 0;
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.26rem, 4.4vw, 1.62rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.03em;
+  color: var(--mrm-teal-deep);
+}
+
+.mrm-cover-parents {
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.94rem, 2.5vw, 1.06rem);
+  font-weight: 600;
+  color: var(--mrm-tangerine);
+  line-height: 1.3;
+}
+
+.mrm-cover-ornament {
+  width: 140px;
+  margin: 10px 0 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mrm-orn-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(197, 150, 56, 0.82), transparent);
+}
+
+.mrm-orn-tile {
+  width: 8px;
+  height: 8px;
+  background: var(--mrm-teal-bright);
+  border: 1.2px solid var(--mrm-gold);
+  transform: rotate(45deg);
+}
+
+.mrm-cover-datetime {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--mrm-teal-deep);
+}
+
+.mrm-cover-venue {
+  margin-top: 3px;
+  font-size: 0.74rem;
+  color: var(--mrm-ink-soft);
+  line-height: 1.4;
+}
+
+.mrm-cover-dress {
+  margin-top: 5px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--mrm-mint);
+}
+
+/* High-Contrast Warm Apricot-Gold Bordered Sandy-Ivory Guest Plaque */
+.mrm-guest-plaque {
+  margin-top: 14px;
   width: 100%;
-  padding: 12px 18px;
+  padding: 12px 16px;
   border-radius: 14px;
-  background: rgba(252, 249, 242, 0.96);
-  border: 1px solid rgba(197, 150, 56, 0.58);
-  box-shadow: 0 12px 24px rgba(12, 54, 62, 0.24);
-  text-align: center;
+  background: linear-gradient(180deg, #fffaf0 0%, #f9efe0 100%);
+  border: 1.2px solid rgba(223, 122, 59, 0.45);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.84);
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 3px;
 }
 
 .mrm-guest-kicker {
-  font-size: 0.58rem;
+  font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--mrm-tangerine);
 }
 
 .mrm-guest-name {
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.24rem;
+  font-size: 1.38rem;
   font-weight: 700;
-  color: var(--mrm-teal-deep);
+  color: #0e4e58;
   line-height: 1.2;
 }
 
 .mrm-guest-note {
-  font-size: 0.64rem;
-  color: var(--mrm-ink-soft);
+  font-size: 0.63rem;
+  color: #4c6469;
+  line-height: 1.35;
 }
 
+/* Joyful Warm Tangerine-Apricot & Gold Entrance CTA Button */
 .mrm-open-btn {
+  margin-top: 14px;
   width: 100%;
-  padding: 13px 22px;
+  padding: 13px 20px;
   border-radius: 999px;
-  border: 1px solid rgba(244, 211, 126, 0.88);
-  background: linear-gradient(135deg, #2197a5 0%, #157482 58%, #0f5662 100%);
-  color: #fff8e6;
+  border: 1.2px solid rgba(252, 224, 154, 0.88);
+  background: linear-gradient(135deg, #e78a47 0%, #d2682a 55%, #b54f1a 100%);
+  color: #fffbf4;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.84rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  box-shadow: 0 14px 26px rgba(12, 54, 62, 0.38), inset 0 1px 0 rgba(250, 228, 168, 0.42);
-  transition: transform 0.24s ease, filter 0.24s ease;
+  box-shadow:
+    0 12px 24px rgba(14, 62, 70, 0.28),
+    inset 0 1px 0 rgba(255, 236, 186, 0.5);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
 }
 
 .mrm-open-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  filter: brightness(1.07);
+  filter: brightness(1.06);
+  box-shadow: 0 16px 28px rgba(14, 62, 70, 0.36);
 }
 
 .mrm-open-btn:disabled {
@@ -807,18 +882,11 @@
   cursor: default;
 }
 
-.mrm-open-hint {
-  width: 100%;
-  text-align: center;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: rgba(252, 249, 242, 0.94);
-  border: 1px solid rgba(197, 150, 56, 0.48);
-  font-size: 0.7rem;
-  font-weight: 500;
+.mrm-cta-caption {
+  margin-top: 8px;
+  font-size: 0.64rem;
   line-height: 1.4;
-  color: var(--mrm-teal-deep);
-  box-shadow: 0 6px 16px rgba(12, 54, 62, 0.18);
+  color: var(--mrm-ink-soft);
 }
 
 /* ==========================================================================
@@ -1859,11 +1927,21 @@
 /* ==========================================================================
    RESPONSIVE & PREVIEW COMPACT ADJUSTMENTS
    ========================================================================== */
+.mrm-root.is-preview .mrm-riad-shell {
+  width: min(396px, 94%);
+}
+
+.mrm-root.is-preview .mrm-keyhole-viewport {
+  height: 236px;
+}
+
 @media (max-width: 640px) {
-  .mrm-envelope-wrap {
-    right: -8px;
-    width: 178px;
-    height: 224px;
+  .mrm-riad-shell {
+    border-radius: 22px;
+  }
+
+  .mrm-riad-body {
+    padding: 14px 16px 20px;
   }
 
   .mrm-sheet {
@@ -1882,17 +1960,12 @@
   }
 }
 
-.mrm-root.is-preview .mrm-envelope-wrap {
-  right: 4px;
-  width: 172px;
-  height: 216px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .mrm-particle,
-  .mrm-main-card,
-  .mrm-lantern-sheen::after,
-  .mrm-arch-seal-btn::after {
+  .mrm-riad-shell,
+  .mrm-keyhole-sheen::after,
+  .mrm-sash-seal-btn::after,
+  .mrm-flank-lantern {
     animation: none !important;
   }
 }

@@ -6,6 +6,11 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingHearts } from "@/themes/shared/FallingHearts";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
+import {
+  isWeddingDemoPreview,
+  WeddingCoverBlankSvg,
+} from "@/themes/shared/WeddingCoverBlank";
+import { extractLocationRegion } from "../../reuni/locationMeta";
 import { HeirloomGallery } from "./HeirloomGallery";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
 import "./heirloom-romance.css";
@@ -60,6 +65,22 @@ function buildCalendarMonth(dateObj: Date) {
     highlightDay,
     cells,
   };
+}
+
+function splitCoupleName(raw?: string): { first: string; second: string } {
+  const text = (raw || "Raka & Nadia").trim();
+  const explicitParts = text
+    .split(/\s*(?:&|\+|\/|,|\s-\s|\bdan\b|\band\b)\s*/i)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (explicitParts.length >= 2) {
+    return { first: explicitParts[0], second: explicitParts.slice(1).join(" & ") };
+  }
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    return { first: words[0], second: words.slice(1).join(" ") };
+  }
+  return { first: text || "Raka", second: "" };
 }
 
 function TwinHeartLocketHero({
@@ -301,6 +322,8 @@ export default function HeirloomRomanceTheme({
   onPreviewSectionChange,
 }: ThemeProps) {
   const searchParams = useSearchParams();
+  const coverHeartUid = useId().replace(/:/g, "");
+  const coverHeartClipId = `hr-cover-heart-clip-${coverHeartUid}`;
   const guestParam = previewMode ? null : searchParams.get("to");
   const guestIdParam = previewMode ? null : searchParams.get("tid") || searchParams.get("tamu_id");
   const guest = guestParam || initialGuest || "Tamu Undangan";
@@ -379,22 +402,7 @@ export default function HeirloomRomanceTheme({
     ? data.turut_mengundang.map((s) => String(s || "").trim()).filter(Boolean)
     : [];
 
-  const namaPasangan = data?.nama_anak || "Raka & Nadia";
-  const coupleParts = (() => {
-    const explicitParts = namaPasangan
-      .trim()
-      .split(/\s*(?:&|\+|\/|,|\s-\s|\bdan\b|\band\b)\s*/i)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (explicitParts.length >= 2) {
-      return { first: explicitParts[0], second: explicitParts.slice(1).join(" & ") };
-    }
-    const words = namaPasangan.trim().split(/\s+/).filter(Boolean);
-    if (words.length >= 2) {
-      return { first: words[0], second: words.slice(1).join(" ") };
-    }
-    return { first: namaPasangan.trim() || "Raka", second: "" };
-  })();
+  const coupleParts = useMemo(() => splitCoupleName(data?.nama_anak), [data?.nama_anak]);
   const coupleDisplay = coupleParts.second
     ? `${coupleParts.first} & ${coupleParts.second}`
     : coupleParts.first;
@@ -415,19 +423,23 @@ export default function HeirloomRomanceTheme({
   const akadLokasi = (typeof dj.akad_lokasi === "string" && dj.akad_lokasi.trim()) || lokasi;
   const resepsiJam = (typeof dj.resepsi_jam === "string" && dj.resepsi_jam.trim()) || "11:00 WIB";
   const resepsiLokasi = (typeof dj.resepsi_lokasi === "string" && dj.resepsi_lokasi.trim()) || lokasi;
+  const dynamicRegion = extractLocationRegion(resepsiLokasi || lokasi || akadLokasi, "HEIRLOOM ESTATE");
   const ayat =
     data?.ayat ||
     "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya.";
   const footerText = dj.footer_text || "Merupakan kehormatan & kebahagiaan bagi kami atas kehadiran dan doa restu Anda.";
+
+  const fotoCover =
+    (typeof data?.foto_cover === "string" && data.foto_cover.trim()) || "";
+  const firstInitial = (coupleParts.first.trim().charAt(0) || "R").toUpperCase();
+  const secondInitial = (coupleParts.second.trim().charAt(0) || "N").toUpperCase();
 
   const fotoMempelaiPria =
     (typeof dj.foto_mempelai_pria === "string" && dj.foto_mempelai_pria.trim()) ||
     data?.foto_acara ||
     "";
   const fotoMempelaiWanita =
-    (typeof dj.foto_mempelai_wanita === "string" && dj.foto_mempelai_wanita.trim()) ||
-    data?.foto_cover ||
-    "";
+    (typeof dj.foto_mempelai_wanita === "string" && dj.foto_mempelai_wanita.trim()) || "";
 
   const galleryItems = useMemo(() => {
     const fromData = Array.isArray(dj.gallery) ? dj.gallery : [];
@@ -593,37 +605,177 @@ export default function HeirloomRomanceTheme({
         <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
       ) : null}
 
-      {/* TIRAI VELVET BURGUNDY TERBUKA */}
+      {/* TIRAI VELVET BURGUNDY REALISTIS BEREMBUS ANGIN SEBELUM DIBUKA */}
       {showCurtainOverlay ? (
         <div
           className={`hr-curtain-stage${curtainState === "opening" ? " is-opening" : ""}`}
           role="region"
           aria-label="Sampul Tirai Undangan"
         >
-          <div className="hr-curtain-panel hr-curtain-left" aria-hidden="true" />
-          <div className="hr-curtain-panel hr-curtain-right" aria-hidden="true" />
+          {/* Warm candlelit air gap & fluttering antique cream lace sheer under-veil behind center seam */}
+          <div className="hr-curtain-breeze-glow" aria-hidden="true" />
+          <div className="hr-curtain-sheer hr-curtain-sheer-left" aria-hidden="true" />
+          <div className="hr-curtain-sheer hr-curtain-sheer-right" aria-hidden="true" />
+
+          {/* Left Crisp HD Velvet Wing (Single Sharp Layer — Zero Ghosting) */}
+          <div className="hr-curtain-wing hr-curtain-wing-left" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/heirloom-curtain-left.jpg" alt="" className="hr-velvet-img" />
+            <div className="hr-curtain-wind-shadow is-left" />
+          </div>
+
+          {/* Right Crisp HD Velvet Wing (Single Sharp Layer — Zero Ghosting) */}
+          <div className="hr-curtain-wing hr-curtain-wing-right" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/heirloom-curtain-right.jpg" alt="" className="hr-velvet-img" />
+            <div className="hr-curtain-wind-shadow is-right" />
+          </div>
+
+          {/* Brushed Antique-Brass Curtain Rod & Rings casting realistic header shadow */}
+          <div className="hr-curtain-rod-wrap" aria-hidden="true">
+            <div className="hr-curtain-rod" />
+            <div className="hr-curtain-rings">
+              {Array.from({ length: 12 }).map((_, idx) => (
+                <span key={`ring-${idx}`} className="hr-curtain-ring" />
+              ))}
+            </div>
+          </div>
+
           <div className="hr-curtain-spotlight" aria-hidden="true" />
-          <div className="hr-curtain-valance" aria-hidden="true" />
 
           <div className="hr-curtain-center">
-            <div className="hr-seal-badge" aria-hidden="true">
-              <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
-                <path
-                  d="M24 41 C9 30 6 15 15 11 C20 9 23 13 24 16 C25 13 28 9 33 11 C42 15 39 30 24 41 Z"
-                  fill="#F7EFE3"
-                  opacity="0.92"
+            <div className="hr-curtain-region-pill">{dynamicRegion}</div>
+            <button
+              type="button"
+              onClick={handleOpenInvitation}
+              className="hr-heart-locket-btn"
+              aria-label="Ketuk liontin foto hati untuk membuka tirai undangan"
+            >
+              <svg
+                viewBox="0 0 210 202"
+                className="hr-heart-locket-svg"
+                aria-hidden="true"
+              >
+                <defs>
+                  <clipPath id={coverHeartClipId}>
+                    <path d="M 105 182 C 30 134 18 68 58 42 C 80 28 97 44 105 58 C 113 44 130 28 152 42 C 192 68 180 134 105 182 Z" />
+                  </clipPath>
+                  <linearGradient id={`${coverHeartClipId}-gold`} x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#FFF0C4" />
+                    <stop offset="48%" stopColor="#D4AB5B" />
+                    <stop offset="100%" stopColor="#8C6220" />
+                  </linearGradient>
+                  <radialGradient id={`${coverHeartClipId}-velvet`} cx="36%" cy="28%" r="74%">
+                    <stop offset="0%" stopColor="#9E1E2B" />
+                    <stop offset="56%" stopColor="#620D16" />
+                    <stop offset="100%" stopColor="#350409" />
+                  </radialGradient>
+                </defs>
+
+                {/* Antique Gold Locket Bail / Pendant Loop at Top */}
+                <circle
+                  cx="105"
+                  cy="16"
+                  r="9"
+                  fill="none"
+                  stroke={`url(#${coverHeartClipId}-gold)`}
+                  strokeWidth="3.2"
                 />
                 <path
-                  d="M24 35 C14 27 12 17 18 14.5 C21 13.5 23 16 24 18 C25 16 27 13.5 30 14.5 C36 17 34 27 24 35 Z"
-                  fill="#6E1119"
+                  d="M 98 28 Q 105 20 112 28 L 109 42 L 101 42 Z"
+                  fill={`url(#${coverHeartClipId}-gold)`}
                 />
+
+                {/* Outer Sculpted Champagne-Gold Heart Bezel */}
+                <path
+                  d="M 105 194 C 21 141 8 66 54 36 C 79 20 97 38 105 53 C 113 38 131 20 156 36 C 202 66 189 141 105 194 Z"
+                  fill={`url(#${coverHeartClipId}-velvet)`}
+                  stroke={`url(#${coverHeartClipId}-gold)`}
+                  strokeWidth="4.2"
+                />
+
+                {/* Inner Antique Cream Lace Filigree Ring */}
+                <path
+                  d="M 105 187 C 26 137 14 67 56 39 C 80 24 97 41 105 55 C 113 41 130 24 154 39 C 196 67 184 137 105 187 Z"
+                  fill="none"
+                  stroke="rgba(250, 240, 222, 0.65)"
+                  strokeWidth="1.4"
+                  strokeDasharray="3.2 2.8"
+                />
+
+                {/* Photo Slot (data.foto_cover), Monogram Crest in Demo Preview, or Blank Photo Placeholder on Live Wedding */}
+                {fotoCover ? (
+                  <>
+                    <path
+                      d="M 105 182 C 30 134 18 68 58 42 C 80 28 97 44 105 58 C 113 44 130 28 152 42 C 192 68 180 134 105 182 Z"
+                      fill="#2B0408"
+                    />
+                    <image
+                      href={fotoCover}
+                      x="18"
+                      y="28"
+                      width="174"
+                      height="158"
+                      preserveAspectRatio="xMidYMid slice"
+                      clipPath={`url(#${coverHeartClipId})`}
+                    />
+                    {/* Crisp inner gold specular rim around photo */}
+                    <path
+                      d="M 105 182 C 30 134 18 68 58 42 C 80 28 97 44 105 58 C 113 44 130 28 152 42 C 192 68 180 134 105 182 Z"
+                      fill="none"
+                      stroke="rgba(255, 240, 196, 0.55)"
+                      strokeWidth="1.6"
+                    />
+                  </>
+                ) : isWeddingDemoPreview(data, previewMode) ? (
+                  <g>
+                    <path
+                      d="M 105 182 C 30 134 18 68 58 42 C 80 28 97 44 105 58 C 113 44 130 28 152 42 C 192 68 180 134 105 182 Z"
+                      fill={`url(#${coverHeartClipId}-velvet)`}
+                    />
+                    <text
+                      x="105"
+                      y="112"
+                      textAnchor="middle"
+                      fill="#FBF2E2"
+                      fontFamily="Pinyon Script, Cormorant Garamond, Georgia, serif"
+                      fontSize="44"
+                    >
+                      {firstInitial} &amp; {secondInitial}
+                    </text>
+                    <text
+                      x="105"
+                      y="138"
+                      textAnchor="middle"
+                      fill="rgba(244, 217, 153, 0.85)"
+                      fontFamily="Cormorant Garamond, Georgia, serif"
+                      fontSize="10.5"
+                      fontWeight="700"
+                      letterSpacing="2.4"
+                    >
+                      HEIRLOOM
+                    </text>
+                  </g>
+                ) : (
+                  <WeddingCoverBlankSvg
+                    x={18}
+                    y={28}
+                    width={174}
+                    height={158}
+                    clipPath={`url(#${coverHeartClipId})`}
+                    bg="#3C0A11"
+                    ink="#FBF2E2"
+                    accent="#E5C07B"
+                    compact
+                  />
+                )}
               </svg>
-            </div>
+            </button>
             <p className="hr-curtain-kicker">{judulSampul}</p>
             <h1 className="hr-script hr-curtain-names">
               {coupleParts.first} &amp; {coupleParts.second}
             </h1>
-            <p style={{ marginTop: 6, fontSize: 14, letterSpacing: "0.18em", color: "#E6D2B7" }}>
+            <p style={{ marginTop: 6, fontSize: 14, letterSpacing: "0.18em", color: "#EBD9BE" }}>
               {tanggalAcara}
             </p>
             <div className="hr-curtain-guest">
@@ -634,10 +786,10 @@ export default function HeirloomRomanceTheme({
               type="button"
               onClick={handleOpenInvitation}
               className="hr-btn hr-btn-cream"
-              style={{ marginTop: 22, minWidth: 220 }}
+              style={{ marginTop: 20, minWidth: 228 }}
             >
-              <span>Buka Undangan</span>
-              <span aria-hidden="true">♥</span>
+              <span>Buka Tirai Undangan</span>
+              <span aria-hidden="true">→</span>
             </button>
           </div>
         </div>

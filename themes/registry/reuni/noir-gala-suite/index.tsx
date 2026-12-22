@@ -234,6 +234,19 @@ export default function NoirGalaSuiteTheme({
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
 
+  const customCoverPhoto =
+    typeof data?.foto_cover === "string" && data.foto_cover.trim()
+      ? data.foto_cover.trim()
+      : "";
+  const customEventPhoto =
+    typeof data?.foto_acara === "string" && data.foto_acara.trim()
+      ? data.foto_acara.trim()
+      : "";
+  const hasCustomCover = Boolean(customCoverPhoto);
+  const coverPhotoSrc = customCoverPhoto || "/images/noir-gala-ballroom-cover.jpg";
+  const mastheadPhotoSrc = customEventPhoto || coverPhotoSrc;
+  const hasCustomMasthead = Boolean(customEventPhoto || customCoverPhoto);
+
   const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
 
   const dresscodeNote = (dj.dresscode_note || "Formal & Black Tie Optional").trim();
@@ -470,13 +483,14 @@ export default function NoirGalaSuiteTheme({
                 <span>{eventYear}</span>
               </header>
 
-              {/* Symmetrical Grand Ballroom & Crystal Chandelier Portal */}
+              {/* Symmetrical Cover Portal (Admin Group/Organization Photo or Default Grand Ballroom) */}
               <div className="ngs-ballroom-window">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/noir-gala-ballroom-cover.jpg"
-                  alt="Noir Gala Suite Grand Ballroom"
+                  src={coverPhotoSrc}
+                  alt={hasCustomCover ? `Foto Sampul ${mainTitle}` : "Noir Gala Suite Grand Ballroom"}
                   className="ngs-ballroom-hero-photo"
+                  style={hasCustomCover ? { objectPosition: "center 28%" } : undefined}
                 />
                 <div className="ngs-sun-sheen" aria-hidden="true" />
                 <div className="ngs-ballroom-scrim" aria-hidden="true" />
@@ -570,9 +584,10 @@ export default function NoirGalaSuiteTheme({
                 <div className="ngs-masthead-bg" aria-hidden="true">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/noir-gala-ballroom-cover.jpg"
+                    src={mastheadPhotoSrc}
                     alt=""
                     className="ngs-masthead-img"
+                    style={hasCustomMasthead ? { objectPosition: "center 28%" } : undefined}
                   />
                   <div className="ngs-masthead-scrim" />
                 </div>

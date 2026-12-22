@@ -6,6 +6,7 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingMarrakechMosaic } from "@/themes/shared/FallingMarrakechMosaic";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
+import { extractLocationRegion } from "../../reuni/locationMeta";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
 import { MarrakechMosaicGallery } from "./MarrakechMosaicGallery";
 import { MarrakechMosaicOverlay } from "./MarrakechMosaicOverlay";
@@ -246,7 +247,11 @@ export default function MarrakechMosaicTheme({
     DEFAULT_DRESSCODE_SWATCHES
   );
 
-  const childPhoto = (data?.foto_acara || data?.foto_cover || "").trim();
+  const coverPhoto = (data?.foto_cover || "").trim();
+  const childPhoto = (data?.foto_acara || coverPhoto || "").trim();
+  const heroDisplayPhoto = coverPhoto || "/images/marrakech-mosaic-editorial-cover.jpg";
+  const eventYear = String(eventDateObj.getFullYear());
+  const locationBadge = extractLocationRegion(tempatSingkat, lokasi, "MARRAKECH RIAD");
 
   useEffect(() => {
     const tick = () => {
@@ -390,16 +395,50 @@ export default function MarrakechMosaicTheme({
 
   return (
     <div className={`mrm-root${previewMode ? " is-preview" : ""}`}>
-      {/* Full-Bleed Tadelakt Plaster, Glazed Zellige Border & Turquoise Moroccan Rug Backdrop (Zero VIP Pass) */}
+      {/* Full-Bleed Sunlit Zellige Mosaic & Moroccan Riad Courtyard Wall Backdrop */}
       <div className="mrm-backdrop" aria-hidden="true" />
+
+      {/* Desktop Flanking Hanging Stained-Glass Moroccan Lanterns (Shared Across Sampul & Isi) */}
+      <div className="mrm-riad-flanks" aria-hidden="true">
+        <div className="mrm-flank-lantern is-left">
+          <svg viewBox="0 0 88 264" fill="none" className="mrm-flank-svg">
+            <line x1="44" y1="0" x2="44" y2="86" stroke="#F1D484" strokeWidth="1.6" strokeDasharray="4 3" />
+            <circle cx="44" cy="148" r="34" fill="#63DCE8" fillOpacity="0.18" />
+            <circle cx="44" cy="90" r="4.5" stroke="#F1D484" strokeWidth="1.6" />
+            <path d="M29 112 C31 99 36 95 44 95 C52 95 57 99 59 112 Z" fill="#B58228" stroke="#F6DC92" strokeWidth="1.2" />
+            <path d="M24 112 H64 L58 172 H30 L24 112 Z" fill="#1E96A5" fillOpacity="0.92" stroke="#F6DC92" strokeWidth="1.6" />
+            <path d="M44 126 C49 135 51 142 51 148 C51 154 48 158 44 158 C40 158 37 154 37 148 C37 142 39 135 44 126 Z" fill="#FFF7D8" fillOpacity="0.92" />
+            <path d="M35 112 L37 172 M53 112 L51 172 M27 142 H61" stroke="#F6DC92" strokeWidth="1" strokeOpacity="0.82" />
+            <path d="M30 172 L44 190 L58 172 Z" fill="#A47420" stroke="#F6DC92" strokeWidth="1.2" />
+            <line x1="44" y1="190" x2="44" y2="216" stroke="#F1D484" strokeWidth="1.3" />
+            <path d="M38 216 H50 L47 248 L44 258 L41 248 Z" fill="#DF7A3B" stroke="#F6DC92" strokeWidth="0.9" />
+          </svg>
+        </div>
+
+        <div className="mrm-flank-lantern is-right">
+          <svg viewBox="0 0 88 264" fill="none" className="mrm-flank-svg">
+            <line x1="44" y1="0" x2="44" y2="104" stroke="#F1D484" strokeWidth="1.6" strokeDasharray="4 3" />
+            <circle cx="44" cy="166" r="34" fill="#FFD194" fillOpacity="0.2" />
+            <circle cx="44" cy="108" r="4.5" stroke="#F1D484" strokeWidth="1.6" />
+            <path d="M29 130 C31 117 36 113 44 113 C52 113 57 117 59 130 Z" fill="#B58228" stroke="#F6DC92" strokeWidth="1.2" />
+            <path d="M24 130 H64 L58 190 H30 L24 130 Z" fill="#DF7A3B" fillOpacity="0.92" stroke="#F6DC92" strokeWidth="1.6" />
+            <path d="M44 144 C49 153 51 160 51 166 C51 172 48 176 44 176 C40 176 37 172 37 166 C37 160 39 153 44 144 Z" fill="#FFF8DC" fillOpacity="0.94" />
+            <path d="M35 130 L37 190 M53 130 L51 190 M27 160 H61" stroke="#F6DC92" strokeWidth="1" strokeOpacity="0.82" />
+            <path d="M30 190 L44 208 L58 190 Z" fill="#A47420" stroke="#F6DC92" strokeWidth="1.2" />
+            <line x1="44" y1="208" x2="44" y2="228" stroke="#F1D484" strokeWidth="1.3" />
+            <path d="M38 228 H50 L47 252 L44 260 L41 252 Z" fill="#1E96A5" stroke="#F6DC92" strokeWidth="0.9" />
+          </svg>
+        </div>
+      </div>
 
       {/* Gently Drifting Colorful Zellige Stars & Golden Lantern Motes */}
       <FallingMarrakechMosaic density={effectiveIsOpen ? "calm" : "normal"} />
 
-      {/* 60–120fps Vibrant Turquoise Teal & Zellige Riad Doors Opening Engine */}
+      {/* Living Stained-Glass Moroccan Lanterns & 3D Moorish Riad Keyhole Portal Opening */}
       <MarrakechMosaicOverlay
         active={doorsActive}
         origin={doorsOrigin}
+        heroImage={heroDisplayPhoto}
         onDoorsPeak={handleDoorsPeak}
         onComplete={handleDoorsComplete}
       />
@@ -422,126 +461,109 @@ export default function MarrakechMosaicTheme({
       ) : null}
 
       {/* ================================================================
-          SECTION 1: MARRAKECH MOSAIC ROYAL FLAT-LAY DIORAMA COVER
-          (Follows Celestial Prince & Gold Centered-Card & Sash Layout Model — ZERO VIP Pass!)
+          SECTION 1: SUNLIT MOROCCAN RIAD KEYHOLE PAVILION COVER
+          Top Genuine Colorful Glazed Zellige Mosaic Crown + Vibrant Turquoise
+          Riad Upper Frame housing a symmetric Moorish Keyhole Arch Viewport,
+          Frosted Vellum Barakallahu Fiikum Sash with Centered 54px Gold Lantern Seal,
+          Sandy-Ivory Tadelakt Lower Folio & Warm Tangerine-Apricot Entrance CTA.
          ================================================================ */}
       {!effectiveIsOpen ? (
         <main className="mrm-cover-stage">
-          <div className={`mrm-diorama${isOpening ? " is-opening" : ""}`}>
-            {/* Top-Right Matte Vibrant Turquoise Teal Envelope + Colorful Zellige Mosaic Liner */}
-            <aside className="mrm-envelope-wrap" aria-hidden="true">
-              <div className="mrm-envelope-shell">
-                <div className="mrm-envelope-flap">
-                  <div className="mrm-envelope-liner">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/marrakech-mosaic-envelope-liner.jpg"
-                      alt=""
-                      className="mrm-envelope-liner-img"
-                    />
-                  </div>
-                </div>
-                <div className="mrm-envelope-pocket" />
-                <div className="mrm-env-corner-badge">✦</div>
+          <section
+            className={`mrm-riad-shell${isOpening ? " is-opening" : ""}`}
+            aria-label="Sampul Undangan Khitanan Marrakech Mosaic"
+          >
+            {/* Genuine Colorful Glazed Zellige Mosaic Top Cornice Crown */}
+            <div className="mrm-zellige-crown" aria-hidden="true" />
+
+            {/* Vibrant Turquoise Teal Upper Riad Facade + Dynamic Location/Year Strip */}
+            <div className="mrm-riad-upper">
+              <div className="mrm-riad-topbar">
+                <span className="mrm-loc-pill">
+                  <span className="mrm-loc-star" aria-hidden="true">✦</span>
+                  <span>{locationBadge}</span>
+                </span>
+                <span className="mrm-year-pill">{eventYear}</span>
               </div>
-            </aside>
 
-            {/* Center Sandy Ivory Deckle-Edge Card + 3D Riad Courtyard & Stained-Glass Lanterns Diorama */}
-            <section className="mrm-main-card" aria-label="Kartu Utama Undangan Khitanan Marrakech Mosaic">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/marrakech-mosaic-card-frame.png"
-                alt=""
-                className="mrm-main-card-bg"
-                aria-hidden="true"
-              />
+              {/* Full-Width Symmetric Moorish Keyhole Arch Photo Window */}
+              <div className="mrm-keyhole-viewport">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={heroDisplayPhoto}
+                  alt={coverPhoto ? `Potret ${namaAnak}` : "Halaman Riad Maroko & Lentera Kaca Patri"}
+                  className="mrm-keyhole-photo"
+                  style={{ objectPosition: coverPhoto ? "center 22%" : "center 48%" }}
+                />
+                <div className="mrm-keyhole-sheen" aria-hidden="true" />
+                <div className="mrm-keyhole-badge">{judulSampul}</div>
+              </div>
+            </div>
 
-              {/* Curved WALIMATUL KHITAN Arching Above the Moorish Arch */}
-              <svg
-                viewBox="0 0 260 54"
-                className="mrm-curved-kicker-svg"
-                aria-hidden="true"
+            {/* Frosted Vellum Barakallahu Fiikum Sash + Centered Interactive 54px Gold Lantern Wax Seal */}
+            <div className="mrm-riad-sash">
+              <div className="mrm-riad-sash-art" aria-hidden="true">
+                <VellumMarrakechBarakallahuBandSvg className="mrm-riad-sash-svg" />
+              </div>
+              <button
+                ref={sealBtnRef}
+                type="button"
+                className={`mrm-sash-seal-btn${isOpening ? " is-unsealing" : ""}`}
+                onClick={handleOpenMarrakech}
+                aria-label="Ketuk segel lilin lentera Maroko emas untuk membuka undangan"
               >
-                <defs>
-                  <path id="mrmHeroArchPath" d="M 22 48 Q 130 2 238 48" />
-                </defs>
-                <text
-                  fill="#B08127"
-                  fontSize="12.4"
-                  fontWeight="700"
-                  letterSpacing="2.6"
-                  fontFamily='"Cinzel", "Cormorant Garamond", Georgia, serif'
-                >
-                  <textPath href="#mrmHeroArchPath" startOffset="50%" textAnchor="middle">
-                    {judulSampul.toUpperCase()}
-                  </textPath>
-                </text>
-              </svg>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/marrakech-mosaic-wax-seal.png"
+                  alt="Segel Lilin Lentera Maroko Emas"
+                  className="mrm-sash-seal-img"
+                />
+              </button>
+            </div>
 
-              {/* Soft Stained-Glass Lantern Sunlight Shimmer Sweep Across Riad Arch Diorama */}
-              <div className="mrm-lantern-sheen" aria-hidden="true" />
+            {/* Sunlit Sandy-Ivory Tadelakt Lower Folio */}
+            <div className="mrm-riad-body">
+              <h1 className="mrm-cover-title">{namaAnak}</h1>
+              <div className="mrm-cover-parents">Putra dari {namaOrangTua}</div>
 
-              {/* Turquoise & Polished Gold Khitanan Copy Below Diorama */}
-              <div className="mrm-main-card-copy">
-                <h1 className="mrm-cover-title">{namaAnak}</h1>
-                <div className="mrm-cover-parents">Putra dari {namaOrangTua}</div>
-                <div className="mrm-cover-datetime">
-                  {dateDisplay} | {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
-                </div>
-                <div className="mrm-cover-venue">{tempatSingkat}</div>
-                {showDresscode ? (
-                  <div className="mrm-cover-dress">Dress Code: {dresscodeNote}</div>
-                ) : null}
+              <div className="mrm-cover-ornament" aria-hidden="true">
+                <span className="mrm-orn-line" />
+                <span className="mrm-orn-tile" />
+                <span className="mrm-orn-line" />
               </div>
 
-              {/* Split Frosted Vellum Barakallahu Fiikum Sash + Polished Gold Moroccan Lantern Wax Seal */}
-              <div className="mrm-card-sash-wrap">
-                <div className="mrm-vellum-half is-left" aria-hidden="true">
-                  <VellumMarrakechBarakallahuBandSvg className="mrm-card-vellum-svg" />
-                </div>
-                <div className="mrm-vellum-half is-right" aria-hidden="true">
-                  <VellumMarrakechBarakallahuBandSvg className="mrm-card-vellum-svg" />
-                </div>
-                <button
-                  ref={sealBtnRef}
-                  type="button"
-                  className={`mrm-arch-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                  onClick={handleOpenMarrakech}
-                  aria-label="Ketuk segel lilin lentera Maroko emas untuk membuka undangan"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/marrakech-mosaic-wax-seal.png"
-                    alt="Segel Lilin Lentera Maroko Emas"
-                    className="mrm-arch-seal-img"
-                  />
-                </button>
+              <div className="mrm-cover-datetime">
+                {dateDisplay} · {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
               </div>
-            </section>
+              <div className="mrm-cover-venue">{tempatSingkat}</div>
+              {showDresscode ? (
+                <div className="mrm-cover-dress">Dress Code: {dresscodeNote}</div>
+              ) : null}
 
-            {/* Guest Greeting & Open Invitation CTA (Celestial Prince & Gold Layout Model) */}
-            <div className="mrm-cover-cta-bar">
-              <div className="mrm-guest-pill">
-                <span className="mrm-guest-kicker">Kepada Yth. Bapak / Ibu / Saudara/i</span>
-                <span className="mrm-guest-name">{guestName}</span>
+              {/* High-Contrast Warm Apricot-Gold Bordered Sandy-Ivory Guest Plaque */}
+              <div className="mrm-guest-plaque" aria-label="Penerima Undangan">
+                <span className="mrm-guest-kicker">KEPADA YTH. BAPAK / IBU / SAUDARA/I</span>
+                <strong className="mrm-guest-name">{guestName}</strong>
                 <span className="mrm-guest-note">
                   Mohon maaf apabila ada kesalahan dalam penulisan nama/gelar
                 </span>
               </div>
+
+              {/* Vibrant Warm Tangerine-Apricot & Gold CTA Button */}
               <button
                 type="button"
                 className="mrm-open-btn"
                 onClick={handleOpenMarrakech}
                 disabled={isOpening}
               >
-                <span>{isOpening ? "Membuka Gerbang Riad..." : "Buka Undangan"}</span>
+                <span>{isOpening ? "Menyalakan Lentera Riad..." : "Nyalakan Lentera & Masuk"}</span>
                 <span aria-hidden="true">→</span>
               </button>
-              <span className="mrm-open-hint">
-                Ketuk segel lentera emas atau tombol di atas untuk membuka undangan khitanan
+              <span className="mrm-cta-caption">
+                Ketuk segel lentera emas atau tombol di atas untuk membuka undangan
               </span>
             </div>
-          </div>
+          </section>
         </main>
       ) : (
         /* ================================================================
@@ -564,7 +586,7 @@ export default function MarrakechMosaicTheme({
                 <div className="mrm-hero-arch-frame">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={childPhoto || "/images/marrakech-mosaic-medallion.jpg"}
+                    src={childPhoto || "/images/marrakech-mosaic-editorial-cover.jpg"}
                     alt={childPhoto ? `Potret ${namaAnak}` : "Diorama 3D Halaman Riad & Lentera Maroko"}
                     className="mrm-hero-arch-img"
                   />

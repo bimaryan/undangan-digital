@@ -28,7 +28,7 @@
   width: 100%;
   color: var(--ogl-ink);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  background-color: #cfc5b2;
+  background-color: #1f2e22;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -38,17 +38,18 @@
 }
 
 /* ==========================================================================
-   FULL-BLEED HONED WARM CREAM TRAVERTINE & DRAPED SAGE LINEN BACKDROP
+   FULL-BLEED TWILIGHT OLIVE GROVE & HANGING FANOOS LANTERN SANCTUARY BACKDROP
    ========================================================================== */
 .ogl-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background-color: #cfc5b2;
-  background-image: url("/images/olive-grove-bg-wide.jpg");
+  background-color: #1f2e22;
+  background-image: url("/images/olive-grove-twilight-bg.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -58,8 +59,8 @@
   inset: 0;
   background: radial-gradient(
     ellipse at 50% 44%,
-    rgba(255, 252, 244, 0.02) 0%,
-    rgba(32, 42, 28, 0.16) 100%
+    rgba(255, 244, 210, 0.05) 0%,
+    rgba(16, 26, 18, 0.36) 100%
   );
 }
 
@@ -67,9 +68,128 @@
   position: absolute;
 }
 
+/* Symmetrical Swaying Antique-Brass Fanoos Lanterns Flanking the Sanctuary Backdrop */
+.ogl-bg-lantern {
+  position: absolute;
+  top: 0;
+  width: clamp(78px, 7.6vw, 118px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ogl-bg-lantern.is-left {
+  left: 9.2%;
+  animation: oglBgLanternSwayLeft 5.6s ease-in-out infinite alternate;
+}
+
+.ogl-bg-lantern.is-right {
+  right: 9.2%;
+  animation: oglBgLanternSwayRight 6.4s ease-in-out infinite alternate;
+}
+
+.ogl-bg-lantern-chain {
+  width: 2px;
+  background: linear-gradient(180deg, rgba(236, 206, 134, 0.72), rgba(168, 132, 58, 0.92));
+  display: block;
+}
+
+.ogl-bg-lantern.is-left .ogl-bg-lantern-chain {
+  height: 74px;
+}
+
+.ogl-bg-lantern.is-right .ogl-bg-lantern-chain {
+  height: 126px;
+}
+
+.ogl-bg-lantern-halo {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  width: 220%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 236, 172, 0.42) 0%,
+    rgba(222, 174, 78, 0.16) 44%,
+    rgba(222, 174, 78, 0) 72%
+  );
+  animation: oglBgHaloPulse 3.4s ease-in-out infinite alternate;
+}
+
+.ogl-bg-lantern-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  margin-top: -12px;
+  display: block;
+  filter: drop-shadow(0 12px 22px rgba(10, 18, 10, 0.56));
+}
+
+@keyframes oglBgLanternSwayLeft {
+  0% {
+    transform: rotate(-2.2deg);
+  }
+  100% {
+    transform: rotate(2.4deg);
+  }
+}
+
+@keyframes oglBgLanternSwayRight {
+  0% {
+    transform: rotate(2.4deg);
+  }
+  100% {
+    transform: rotate(-2.2deg);
+  }
+}
+
+@keyframes oglBgHaloPulse {
+  0% {
+    opacity: 0.72;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+/* Framing Fruiting Olive Tree Canopies at Upper Corners */
+.ogl-bg-canopy {
+  position: absolute;
+  top: -8px;
+  width: clamp(160px, 19vw, 270px);
+  height: auto;
+  z-index: 1;
+  opacity: 0.74;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 16px rgba(10, 18, 10, 0.42));
+}
+
+.ogl-bg-canopy.is-tl {
+  left: -12px;
+}
+
+.ogl-bg-canopy.is-tr {
+  right: -12px;
+}
+
+@media (max-width: 920px) {
+  .ogl-bg-lantern {
+    display: none;
+  }
+}
+
 @media (max-width: 768px), (orientation: portrait) {
   .ogl-backdrop {
-    background-image: url("/images/olive-grove-bg-portrait.jpg");
+    background-image: url("/images/olive-grove-twilight-bg.jpg");
     background-position: center top;
   }
 }
@@ -1746,5 +1866,702 @@
   .ogl-lantern-glow,
   .ogl-fanoos-seal-btn::before {
     animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   CINEMATIC LIVING BRASS FANOOS LANTERN IGNITION & 3D CAMERA-APPROACH OVERLAY
+   ========================================================================== */
+.ogl-lantern-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  overflow: hidden;
+  pointer-events: all;
+  opacity: 1;
+  transition: opacity 0.46s cubic-bezier(0.22, 0.84, 0.28, 1);
+}
+
+.ogl-lantern-overlay.is-fadeout {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ogl-sanctuary-sky {
+  position: absolute;
+  inset: -4%;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    #526444 0%,
+    #31422e 42%,
+    #1c2a1d 78%,
+    #111b13 100%
+  );
+  opacity: 0;
+  transform: scale(1.02);
+  transition:
+    opacity 0.36s ease,
+    transform 1.5s cubic-bezier(0.22, 0.7, 0.25, 1);
+  will-change: transform, opacity;
+}
+
+.ogl-lantern-overlay.is-kindle .ogl-sanctuary-sky {
+  opacity: 0.94;
+}
+
+.ogl-lantern-overlay.is-approach .ogl-sanctuary-sky,
+.ogl-lantern-overlay.is-fadeout .ogl-sanctuary-sky {
+  opacity: 1;
+  transform: scale(1.18);
+}
+
+/* Rotating 8-Point Islamic Geometric Khatam Starlight Mandala */
+.ogl-khatam-rays {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(640px, 118vw);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%) scale(0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 1.35s cubic-bezier(0.22, 0.72, 0.24, 1),
+    opacity 0.6s ease;
+  will-change: transform, opacity;
+}
+
+.ogl-lantern-overlay.is-kindle .ogl-khatam-rays {
+  opacity: 0.62;
+  transform: translate(-50%, -50%) scale(0.76);
+}
+
+.ogl-lantern-overlay.is-approach .ogl-khatam-rays,
+.ogl-lantern-overlay.is-fadeout .ogl-khatam-rays {
+  opacity: 0.96;
+  transform: translate(-50%, -50%) scale(1.42);
+}
+
+.ogl-khatam-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  animation: oglKhatamRotate 14s linear infinite;
+}
+
+@keyframes oglKhatamRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Parting Olive-Branch Silhouettes Sweeping Left & Right */
+.ogl-branch-curtain {
+  position: absolute;
+  bottom: -6%;
+  width: min(300px, 48vw);
+  height: auto;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 1.28s cubic-bezier(0.24, 0.8, 0.26, 1),
+    opacity 0.55s ease;
+  will-change: transform, opacity;
+}
+
+.ogl-branch-curtain.is-left {
+  left: -4%;
+  transform: translate3d(-12%, 8%, 0) rotate(-6deg);
+}
+
+.ogl-branch-curtain.is-right {
+  right: -4%;
+  transform: translate3d(12%, 8%, 0) rotate(6deg);
+}
+
+.ogl-lantern-overlay.is-kindle .ogl-branch-curtain {
+  opacity: 0.72;
+}
+
+.ogl-lantern-overlay.is-approach .ogl-branch-curtain.is-left,
+.ogl-lantern-overlay.is-fadeout .ogl-branch-curtain.is-left {
+  opacity: 0.9;
+  transform: translate3d(-68%, -4%, 0) rotate(-22deg) scale(1.24);
+}
+
+.ogl-lantern-overlay.is-approach .ogl-branch-curtain.is-right,
+.ogl-lantern-overlay.is-fadeout .ogl-branch-curtain.is-right {
+  opacity: 0.9;
+  transform: translate3d(68%, -4%, 0) rotate(22deg) scale(1.24);
+}
+
+/* 3D Perspective Stage for the Living Glowing Brass Fanoos Lantern */
+.ogl-fanoos-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ogl-fanoos-approach-rig {
+  position: relative;
+  width: min(240px, 48vw);
+  aspect-ratio: 528 / 996;
+  transform-style: preserve-3d;
+  transform-origin: center 12%;
+  filter: drop-shadow(0 24px 36px rgba(10, 16, 10, 0.54));
+  will-change: transform, opacity;
+}
+
+.ogl-lantern-overlay.is-kindle .ogl-fanoos-approach-rig {
+  animation: oglFanoosKindle 0.4s ease-out forwards;
+}
+
+.ogl-lantern-overlay.is-approach .ogl-fanoos-approach-rig,
+.ogl-lantern-overlay.is-fadeout .ogl-fanoos-approach-rig {
+  animation: oglFanoosApproach 1.34s cubic-bezier(0.28, 0.1, 0.34, 1) forwards;
+}
+
+@keyframes oglFanoosKindle {
+  0% {
+    transform: translate3d(0, -14%, -300px) scale(0.46) rotate(-5deg);
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, -6%, -180px) scale(0.62) rotate(3deg);
+    opacity: 1;
+  }
+}
+
+@keyframes oglFanoosApproach {
+  0% {
+    transform: translate3d(0, -6%, -180px) scale(0.62) rotate(3deg);
+    opacity: 1;
+  }
+  42% {
+    transform: translate3d(0, -2%, 80px) scale(1.06) rotate(-2.4deg);
+    opacity: 1;
+  }
+  76% {
+    transform: translate3d(0, 2%, 340px) scale(1.85) rotate(1.6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 8%, 640px) scale(3.4) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+.ogl-fanoos-sway-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 4%;
+  animation: oglLanternPendulum 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes oglLanternPendulum {
+  0% {
+    transform: rotate(-3.2deg);
+  }
+  100% {
+    transform: rotate(3.2deg);
+  }
+}
+
+.ogl-fanoos-candle-aura {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 175%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 204, 0.85) 0%,
+    rgba(235, 186, 86, 0.45) 38%,
+    rgba(202, 146, 52, 0) 72%
+  );
+  animation: oglFlamePulse 0.36s ease-in-out infinite alternate;
+  z-index: 1;
+}
+
+.ogl-fanoos-sprite {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.ogl-fanoos-flame-core {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 34%;
+  aspect-ratio: 1 / 1.35;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 254, 240, 0.98) 0%,
+    rgba(255, 224, 134, 0.72) 45%,
+    rgba(255, 198, 86, 0) 78%
+  );
+  z-index: 3;
+  animation: oglFlamePulse 0.24s ease-in-out infinite alternate;
+}
+
+@keyframes oglFlamePulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.92);
+    opacity: 0.84;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.12);
+    opacity: 1;
+  }
+}
+
+/* Warm Golden Sanctuary Radiance Flash Before Clean Reveal */
+.ogl-sanctuary-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(255, 250, 232, 0.96) 0%,
+    rgba(246, 234, 200, 0.9) 55%,
+    rgba(234, 224, 198, 0.82) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ogl-lantern-overlay.is-approach .ogl-sanctuary-veil {
+  animation: oglVeilBloom 1.28s ease-in forwards;
+}
+
+@keyframes oglVeilBloom {
+  0%,
+  60% {
+    opacity: 0;
+  }
+  92%,
+  100% {
+    opacity: 0.96;
+  }
+}
+
+/* ==========================================================================
+   BESPOKE SCULPTED DEEP-OLIVE DOME SANCTUARY PAVILION COVER
+   ========================================================================== */
+.ogl-dome-pavilion-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 462px;
+  transition: transform 0.6s ease, opacity 0.6s ease;
+}
+
+.ogl-dome-pavilion-wrap.is-opening {
+  transform: scale(1.028);
+}
+
+.ogl-dome-pavilion {
+  position: relative;
+  width: 100%;
+  border-radius: 230px 230px 22px 22px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #27392a 0%, #1e2d21 68%, #162218 100%);
+  border: 1.6px solid rgba(224, 191, 114, 0.68);
+  box-shadow:
+    0 30px 68px rgba(18, 28, 18, 0.56),
+    inset 0 0 0 5px rgba(24, 37, 26, 0.82),
+    inset 0 0 0 6.5px rgba(224, 191, 114, 0.34);
+  color: #faf5e8;
+}
+
+.ogl-dome-viewport {
+  position: relative;
+  width: calc(100% - 24px);
+  height: clamp(276px, 72vw, 350px);
+  margin: 12px auto 0;
+  border-radius: 218px 218px 14px 14px;
+  overflow: hidden;
+  border: 2px solid rgba(230, 197, 122, 0.78);
+  background: #2e402f;
+  box-shadow:
+    0 14px 28px rgba(12, 20, 12, 0.45),
+    inset 0 0 24px rgba(14, 22, 14, 0.36);
+  cursor: pointer;
+}
+
+.ogl-dome-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  transform: scale(1.04);
+  display: block;
+  transition: transform 0.65s ease;
+}
+
+.ogl-dome-photo.is-custom {
+  transform: scale(1);
+}
+
+.ogl-dome-viewport:hover .ogl-dome-photo {
+  transform: scale(1.07);
+}
+
+.ogl-dome-viewport:hover .ogl-dome-photo.is-custom {
+  transform: scale(1.03);
+}
+
+.ogl-dome-lantern-halo {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  width: 138px;
+  height: 138px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 245, 200, 0.62) 0%,
+    rgba(232, 184, 84, 0.24) 46%,
+    rgba(224, 174, 78, 0) 76%
+  );
+  mix-blend-mode: screen;
+  animation: oglFlamePulse 2.4s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ogl-dome-lantern-halo.is-kindling {
+  transform: translate(-50%, -50%) scale(1.65);
+  opacity: 1;
+  transition: transform 0.36s ease;
+}
+
+.ogl-dome-hanging-lantern {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 104px;
+  transform: translateX(-50%);
+  transform-origin: 50% 0%;
+  z-index: 3;
+  pointer-events: none;
+  animation: oglCoverLanternSway 4.2s ease-in-out infinite alternate;
+  filter: drop-shadow(0 10px 18px rgba(16, 26, 16, 0.52));
+}
+
+.ogl-dome-hanging-lantern.is-crown {
+  width: 58px;
+  top: -2px;
+  opacity: 0.92;
+}
+
+.ogl-dome-hanging-lantern.is-kindling {
+  filter: drop-shadow(0 0 24px rgba(255, 224, 134, 0.95));
+  transition: filter 0.35s ease;
+}
+
+@keyframes oglCoverLanternSway {
+  0% {
+    transform: translateX(-50%) rotate(-2.4deg);
+  }
+  100% {
+    transform: translateX(-50%) rotate(2.4deg);
+  }
+}
+
+.ogl-dome-lantern-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ogl-dome-crown-bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.ogl-dome-pill {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(24, 38, 26, 0.84);
+  border: 1px solid rgba(230, 197, 122, 0.56);
+  color: #f6ebd1;
+  backdrop-filter: blur(4px);
+}
+
+.ogl-dome-pill.is-gold {
+  color: #f3dc9e;
+}
+
+.ogl-dome-arch-rim {
+  position: absolute;
+  inset: 7px;
+  border-radius: 212px 212px 9px 9px;
+  border: 1px dashed rgba(246, 224, 168, 0.45);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Frosted Vellum Calligraphy Sash + Crisp 56px Brass Fanoos Wax Seal */
+.ogl-dome-sash-wrap {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  margin: 10px 0 6px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ogl-sash-vellum {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50px;
+  padding: 2px 68px 2px 12px;
+  background: rgba(252, 249, 242, 0.94);
+  backdrop-filter: blur(4px);
+  border-top: 1px solid rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid rgba(179, 138, 66, 0.66);
+  box-shadow: 0 6px 16px rgba(10, 18, 10, 0.26);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ogl-sash-vellum-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ogl-folio-seal-btn {
+  position: relative;
+  z-index: 7;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  margin-left: auto;
+  margin-right: 20px;
+  filter: drop-shadow(0 6px 12px rgba(10, 18, 10, 0.45));
+  transition: transform 0.28s ease;
+}
+
+.ogl-folio-seal-btn:hover {
+  transform: scale(1.08) rotate(-5deg);
+}
+
+.ogl-folio-seal-btn.is-unsealing {
+  transform: scale(0.86) rotate(16deg);
+  opacity: 0.6;
+}
+
+.ogl-folio-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Deep Forest-Olive & Antique-Gold Sanctuary Pedestal */
+.ogl-dome-pedestal {
+  padding: 10px 22px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ogl-dome-arabic {
+  margin: 0;
+  font-family: "Amiri", "Scheherazade New", Georgia, serif;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  color: #f3dc9e;
+  text-shadow: 0 2px 8px rgba(10, 18, 10, 0.52);
+}
+
+.ogl-dome-kicker {
+  margin-top: 2px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #b8c9ad;
+}
+
+.ogl-dome-title {
+  margin: 4px 0 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.16rem, 4.4vw, 1.48rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.05em;
+  color: #fcf7eb;
+  text-shadow: 0 3px 10px rgba(10, 18, 10, 0.52);
+}
+
+.ogl-dome-parents {
+  margin-top: 3px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: rgba(242, 236, 222, 0.9);
+}
+
+.ogl-dome-divider {
+  width: 174px;
+  height: 22px;
+  margin: 5px auto;
+}
+
+.ogl-dome-datetime {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #f3dc9e;
+}
+
+.ogl-dome-venue {
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.9rem;
+  color: rgba(232, 240, 226, 0.88);
+}
+
+.ogl-dome-dress {
+  margin-top: 3px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  color: #c2d4b8;
+}
+
+.ogl-dome-guest {
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 16px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #fcf8ee 0%, #f2ead9 100%);
+  border: 1.3px solid rgba(224, 191, 114, 0.72);
+  box-shadow: 0 10px 22px rgba(10, 18, 10, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ogl-dome-guest-kicker {
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8a6423;
+}
+
+.ogl-dome-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: #213325;
+  line-height: 1.2;
+}
+
+.ogl-dome-guest-note {
+  font-size: 0.62rem;
+  color: #4f6150;
+}
+
+.ogl-dome-open-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 244, 206, 0.88);
+  background: linear-gradient(135deg, #ebd08a 0%, #c19542 58%, #9d7327 100%);
+  color: #1c2b1e;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 12px 26px rgba(10, 18, 10, 0.45), inset 0 1px 0 rgba(255, 250, 235, 0.65);
+  transition: transform 0.24s ease, filter 0.24s ease;
+}
+
+.ogl-dome-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.ogl-dome-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.ogl-dome-hint {
+  margin-top: 8px;
+  font-size: 0.66rem;
+  color: rgba(235, 224, 198, 0.82);
+  line-height: 1.4;
+}
+
+@media (max-width: 460px) {
+  .ogl-dome-pavilion {
+    border-radius: 190px 190px 20px 20px;
+  }
+
+  .ogl-dome-viewport {
+    width: calc(100% - 18px);
+    margin: 9px auto 0;
+    border-radius: 180px 180px 12px 12px;
+  }
+
+  .ogl-dome-pedestal {
+    padding: 6px 15px 20px;
+  }
+
+  .ogl-dome-hanging-lantern {
+    width: 88px;
   }
 }

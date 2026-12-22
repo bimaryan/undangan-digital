@@ -294,6 +294,17 @@
   );
 }
 
+.ch-arch-masthead.is-custom-cover {
+  margin: 8% auto auto;
+  width: min(82%, 304px);
+  padding: 10px 14px 11px;
+  border-radius: 14px;
+  background: rgba(255, 253, 249, 0.86);
+  border: 1px solid rgba(199, 165, 107, 0.48);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 22px rgba(20, 32, 44, 0.18);
+}
+
 .ch-arch-kicker {
   font-size: 0.58rem;
   font-weight: 800;

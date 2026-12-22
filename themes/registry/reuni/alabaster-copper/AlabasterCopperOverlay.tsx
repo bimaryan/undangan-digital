@@ -22,15 +22,14 @@ const COPPER_MOTES = Array.from({ length: 16 }, (_, i) => ({
 }));
 
 /**
- * Cinema-Grade 3D Hinged Perspective Contemporary Art Museum Double Doors Engine:
- * - Preloads the photorealistic architectural stone-grey panel surface
- *   (`/images/alabaster-copper-stone-panel.jpg`) on mount.
- * - Renders twin monumental stone-grey & brushed-copper exhibition double doors with
- *   recessed sculptural alabaster inlays, warm fluted amber gallery glass vision slits,
- *   twin sculpted 3D brushed-copper pull bars right along the 50.0% center seam, and
- *   3D metallic copper edge thickness swinging wide in `perspective: 1700px; rotateY(±108deg)`.
- * - Phase 1 (0 -> 450ms): Closed gallery double doors glide into view with a luminous
- *   brushed-copper seam shimmer; fires `onDoorsPeak()`.
+ * Cinema-Grade HD 3D Hinged Perspective Contemporary Art Museum Double Doors Engine:
+ * - Preloads the straight-on dead-center symmetrical matte alabaster/stone-grey &
+ *   brushed-copper museum double doors photograph (`/images/alabaster-copper-doors-hd.jpg`)
+ *   on mount.
+ * - Splits the photograph mathematically down the exact 50.0% vertical centerline across
+ *   Left & Right 3D perspective hinged leaves (`perspective: 1700px`, `rotateY(±108deg)`).
+ * - Phase 1 (0 -> 450ms): Closed HD brushed-copper & fluted-glass museum doors glide
+ *   into view with a luminous copper seam shimmer; fires `onDoorsPeak()`.
  * - Phase 2 (450 -> 1640ms): Both exhibition doors swing wide open on their hinges as
  *   warm museum spotlight bloom & brushed-copper dust motes spill into the gallery.
  * - Phase 3 (1640 -> 1980ms): Warm exhibition glow dissolves cleanly into the Catalogue.
@@ -49,11 +48,11 @@ export function AlabasterCopperOverlay({
     completeRef.current = onComplete;
   }, [onDoorsPeak, onComplete]);
 
-  // Preload architectural stone gallery panel texture on mount
+  // Preload HD contemporary stone & brushed-copper museum double doors on mount
   useEffect(() => {
     if (typeof window === "undefined") return;
     const preload = new window.Image();
-    preload.src = "/images/alabaster-copper-stone-panel.jpg";
+    preload.src = "/images/alabaster-copper-doors-hd.jpg";
   }, []);
 
   useEffect(() => {
@@ -95,29 +94,31 @@ export function AlabasterCopperOverlay({
 
       {/* True 3D Perspective Hinged Contemporary Museum Exhibition Double Doors */}
       <div className="aac-door-portal">
-        {/* LEFT HINGED STONE & BRUSHED-COPPER GALLERY DOOR LEAF */}
+        {/* LEFT HINGED STONE & BRUSHED-COPPER DOOR LEAF (Exact [0%..50%]) */}
         <div className="aac-door-leaf is-left">
-          <div className="aac-door-face is-left">
-            <div className="aac-door-stone-tex" />
-            <div className="aac-door-copper-frame is-left">
-              <div className="aac-door-vision-slit is-left" />
-              <div className="aac-door-relief-arch is-left" />
-            </div>
-            <div className="aac-door-handle is-left" />
+          <div className="aac-door-face">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/alabaster-copper-doors-hd.jpg"
+              alt=""
+              className="aac-door-img is-left"
+              decoding="sync"
+            />
             <div className="aac-door-shade" />
           </div>
           <div className="aac-door-copper-edge is-left" />
         </div>
 
-        {/* RIGHT HINGED STONE & BRUSHED-COPPER GALLERY DOOR LEAF */}
+        {/* RIGHT HINGED STONE & BRUSHED-COPPER DOOR LEAF (Exact [50%..100%]) */}
         <div className="aac-door-leaf is-right">
-          <div className="aac-door-face is-right">
-            <div className="aac-door-stone-tex" />
-            <div className="aac-door-copper-frame is-right">
-              <div className="aac-door-vision-slit is-right" />
-              <div className="aac-door-relief-arch is-right" />
-            </div>
-            <div className="aac-door-handle is-right" />
+          <div className="aac-door-face">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/alabaster-copper-doors-hd.jpg"
+              alt=""
+              className="aac-door-img is-right"
+              decoding="sync"
+            />
             <div className="aac-door-shade" />
           </div>
           <div className="aac-door-copper-edge is-right" />

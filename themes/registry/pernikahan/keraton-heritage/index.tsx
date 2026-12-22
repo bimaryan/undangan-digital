@@ -1,12 +1,35 @@
 "use client";
 
-import React, { FormEvent, useEffect, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingKeratonGold } from "@/themes/shared/FallingKeratonGold";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
+import {
+  resolveWeddingCoverPhoto,
+  WeddingCoverBlankSvg,
+} from "@/themes/shared/WeddingCoverBlank";
+import {
+  extractCoordsFromMapsUrl,
+  extractLocationRegion,
+} from "../../reuni/locationMeta";
 import { KeratonGallery } from "./KeratonGallery";
+import { KeratonGebyokOverlay } from "./KeratonGebyokOverlay";
+import {
+  KeratonArrowIcon,
+  KeratonCalendarIcon,
+  KeratonCheckIcon,
+  KeratonClockIcon,
+  KeratonCopyIcon,
+  KeratonGiftIcon,
+  KeratonKawungDivider,
+  KeratonMustakaMark,
+  KeratonPendopoIcon,
+  KeratonPinIcon,
+  KeratonQuillIcon,
+  KeratonRingsIcon,
+} from "./KeratonOrnamentsSvg";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
 import "./keraton-heritage.css";
 
@@ -16,7 +39,8 @@ const DEFAULT_ACCOUNTS: AccountItem[] = [
   { id: "dana", type: "wallet", label: "DANA", no: "0812 3456 7890", name: "Rama & Shinta" },
 ];
 
-const DEFAULT_DRESSCODE_SWATCHES = ["#231209", "#5c351e", "#d9ae56", "#f8ebd0"];
+const DEFAULT_DRESSCODE_SWATCHES = ["#231209", "#5C351E", "#D9AE56", "#F8EBD0"];
+const DEFAULT_SWATCH_LABELS = ["Sogan", "Kayu Jati", "Emas Prada", "Putih Melati"];
 
 const DEFAULT_TIMELINE = [
   {
@@ -141,15 +165,23 @@ export default function KeratonHeritageTheme({
   const eventDate = parseEventDateObj(data?.tanggal);
   const eventTargetMs = eventDate.getTime();
   const cal = buildCalendarMonth(eventDate);
+  const weddingYear = String(eventDate.getFullYear());
 
   const judulSampul = dj.judul_sampul || "The Royal Wedding of";
   const hariAcara = dj.hari_acara || "Minggu";
   const tanggalAcara = dj.tanggal_acara || cal.fullDate;
   const akadJam = dj.akad_jam || "09.00 WIB";
-  const akadLokasi = dj.akad_lokasi || data?.lokasi || "Pendopo Agung Keraton, Yogyakarta";
+  const akadLokasi = dj.akad_lokasi || data?.lokasi || "Pendopo Agung Keraton";
   const resepsiJam = dj.resepsi_jam || data?.jam || "11.00 - 14.00 WIB";
-  const resepsiLokasi = dj.resepsi_lokasi || data?.lokasi || "Pendopo Agung Keraton, Yogyakarta";
-  const mapsUrl = data?.maps_url || "https://maps.google.com/?q=Yogyakarta";
+  const resepsiLokasi = dj.resepsi_lokasi || data?.lokasi || "Pendopo Agung Keraton";
+  const mapsUrl = data?.maps_url || "https://maps.google.com/?q=Pendopo+Keraton";
+
+  // 100% Dynamic Location Region & Coordinates from Admin input (ZERO hardcoded city/GPS!)
+  const dynamicRegion = extractLocationRegion(
+    resepsiLokasi || data?.lokasi || akadLokasi,
+    "PENDOPO AGUNG"
+  );
+  const dynamicCoords = extractCoordsFromMapsUrl(data?.maps_url);
 
   const parentInfo = data?.nama_orang_tua || "Putra & Putri Keluarga Besar Tercinta";
   const orangBerbahagiaList = Array.isArray(data?.orang_berbahagia)
@@ -177,7 +209,7 @@ export default function KeratonHeritageTheme({
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_TIMELINE;
 
   const dresscodeNote =
-    dj.dresscode_note || "Busana Batik Sogan, Kebaya Jawa, Coklat Tua & Emas Klasik";
+    dj.dresscode_note || "Busana Batik Sogan, Kebaya Jawa, Coklat Jati & Emas Prada";
   const dresscodeSwatches = resolveDresscodeColors(
     dj.dresscode_colors,
     dresscodeNote,
@@ -197,16 +229,15 @@ export default function KeratonHeritageTheme({
     dj.footer_text ||
     "Merupakan kehormatan serta kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir memberikan doa restu.";
 
-  // Gebyok door choreography: closed -> ascending -> opening -> revealed
-  const [doorPhase, setDoorPhase] = useState<"closed" | "ascending" | "opening" | "revealed">(
-    previewMode && previewSection && previewSection > 1 ? "revealed" : "closed"
+  // Cover & Cinema-Grade HD 3D Gebyok Double-Door Opening State
+  const [isOpened, setIsOpened] = useState(
+    Boolean(previewMode && previewSection && previewSection > 1)
   );
+  const [doorOpen, setDoorOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
   const [goldBurstKey, setGoldBurstKey] = useState(0);
 
-  const effectiveShowCover = previewMode
-    ? (previewSection ?? 1) === 1
-    : doorPhase !== "revealed";
+  const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpened;
   const effectiveSection: 2 | 3 = previewMode
     ? previewSection === 3
       ? 3
@@ -214,29 +245,24 @@ export default function KeratonHeritageTheme({
     : activeSection;
 
   const handleOpenDoors = () => {
-    if (doorPhase !== "closed" && !(previewMode && effectiveShowCover)) return;
-    setDoorPhase("ascending");
+    if (doorOpen) return;
     setGoldBurstKey((k) => k + 1);
+    setDoorOpen(true);
 
     window.setTimeout(() => {
-      setDoorPhase("opening");
-    }, 280);
-
-    window.setTimeout(() => {
-      setDoorPhase("revealed");
+      setIsOpened(true);
       if (previewMode && onPreviewSectionChange) {
         onPreviewSectionChange(2);
       } else {
         setActiveSection(2);
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
-    }, 1150);
+    }, 640);
   };
 
-  const handleReplayCover = () => {
-    setDoorPhase("closed");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const handleDoorComplete = useCallback(() => {
+    setDoorOpen(false);
+  }, []);
 
   const handleGoSection = (nextSec: 2 | 3) => {
     if (previewMode && onPreviewSectionChange) {
@@ -247,7 +273,7 @@ export default function KeratonHeritageTheme({
     }
   };
 
-  // Live countdown timer (primitive timestamp dependency prevents loop)
+  // Live countdown timer
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
   useEffect(() => {
     const update = () => {
@@ -279,7 +305,7 @@ export default function KeratonHeritageTheme({
     }
   };
 
-  // RSVP form state (identical to Heirloom Romance: Nama Tamu + Hadir/Berhalangan radios + Ucapan)
+  // RSVP form state
   const [rsvpName, setRsvpName] = useState(guestName === "Tamu Undangan" ? "" : guestName);
   const [rsvpHadir, setRsvpHadir] = useState<"Hadir" | "Berhalangan">("Hadir");
   const [rsvpMsg, setRsvpMsg] = useState("");
@@ -375,91 +401,165 @@ export default function KeratonHeritageTheme({
         className="kh-btn"
         style={{ width: "100%" }}
       >
-        {rsvpSending ? "Mengirim..." : "Kirim Ucapan ✦"}
+        <span>{rsvpSending ? "Mengirim..." : "Kirim Ucapan & Doa"}</span>
+        <KeratonArrowIcon size={14} />
       </button>
       {rsvpFeedback ? <div className="kh-rsvp-status">{rsvpFeedback}</div> : null}
     </>
   );
 
-  const coverClass = [
-    "kh-cover",
-    doorPhase === "ascending" ? "is-ascending" : "",
-    doorPhase === "opening" ? "is-ascending is-opening" : "",
-    doorPhase === "revealed" && !effectiveShowCover ? "is-ascending is-opening is-revealed" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
   return (
     <div className={`theme-keraton-heritage${previewMode ? " is-preview" : ""}`}>
+      {/* Melati petals & prada gold leaf shimmer */}
       <FallingKeratonGold
         contained={previewMode}
         count={previewMode ? 12 : 20}
         burstKey={goldBurstKey}
       />
 
+      {/* Cinema-Grade HD 3D Hinged Carved Teakwood Gebyok Double-Door Overlay */}
+      <KeratonGebyokOverlay
+        open={doorOpen}
+        contained={previewMode}
+        onComplete={handleDoorComplete}
+      />
+
       {musikUrl && showMusik && !previewMode && !effectiveShowCover ? (
         <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
       ) : null}
 
-      {/* =============================================================
-          COVER: 3D PINTU GEBYOK KERATON & GUNUNGAN WAYANG EMAS
-          ============================================================= */}
+      {/* =================================================================
+          SECTION 1: ROYAL KERATON GUNUNGAN PENDOPO FOLIO ON BATIK FLAT-LAY
+          ================================================================= */}
       {effectiveShowCover ? (
-        <section className={coverClass} aria-label="Sampul Pintu Gebyok Keraton Heritage">
-          <div className="kh-cover-glow" aria-hidden="true" />
+        <section className="kh-cover" aria-label="Sampul Undangan Keraton Heritage">
+          <article className="kh-cover-folio" aria-label="Kartu Sampul Pendopo Agung Keraton">
+            {/* Authentic Gilded Javanese Corner Filigree Carvings */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/keraton-heritage-corner.png"
+              alt=""
+              aria-hidden="true"
+              className="kh-cover-corner is-tl"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/keraton-heritage-corner.png"
+              alt=""
+              aria-hidden="true"
+              className="kh-cover-corner is-tr"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/keraton-heritage-corner.png"
+              alt=""
+              aria-hidden="true"
+              className="kh-cover-corner is-bl"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/keraton-heritage-corner.png"
+              alt=""
+              aria-hidden="true"
+              className="kh-cover-corner is-br"
+            />
 
-          {/* Left Carved Gebyok Door */}
-          <div className="kh-door kh-door-left" aria-hidden="true">
-            <div className="kh-door-panel" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/keraton-heritage-corner.png"
-              alt=""
-              className="kh-door-corner kh-dc-top"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/keraton-heritage-corner.png"
-              alt=""
-              className="kh-door-corner kh-dc-bot"
-            />
-            <span className="kh-door-ring" />
-          </div>
+            {/* Top Royal Keraton Index Bar */}
+            <div className="kh-cover-topbar">
+              <span className="kh-cover-region">{dynamicRegion}</span>
+              <KeratonMustakaMark size={18} color="#F4D999" />
+              <span className="kh-cover-coords">
+                {dynamicCoords || `${firstInitial}·${secondInitial} / ${weddingYear}`}
+              </span>
+            </div>
 
-          {/* Right Carved Gebyok Door */}
-          <div className="kh-door kh-door-right" aria-hidden="true">
-            <div className="kh-door-panel" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/keraton-heritage-corner.png"
-              alt=""
-              className="kh-door-corner kh-dc-top"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/keraton-heritage-corner.png"
-              alt=""
-              className="kh-door-corner kh-dc-bot"
-            />
-            <span className="kh-door-ring" />
-          </div>
-
-          {/* Center Gunungan Wayang Emblem & Royal Title */}
-          <div className="kh-cover-center">
-            <button
-              type="button"
-              className="kh-cover-gunungan-btn"
+            {/* Sculpted Javanese Gunungan / Pendopo Ogee Window */}
+            <div
+              className="kh-gunungan-window"
               onClick={handleOpenDoors}
-              aria-label="Ketuk Gunungan Wayang untuk membuka pintu Keraton"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleOpenDoors();
+                }
+              }}
+              aria-label="Ketuk jendela Pendopo Keraton untuk membuka pintu Gebyok"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/keraton-heritage-gunungan.png"
-                alt="Gunungan Wayang Keraton Heritage"
-                className="kh-cover-gunungan-img"
-              />
-            </button>
+              <svg viewBox="0 0 260 294" className="kh-gunungan-svg" aria-hidden="true">
+                <defs>
+                  <clipPath id="kh-stage-gunungan-clip">
+                    <path d="M 24 278 L 24 150 C 24 109 59 92 84 63 C 102 42 115 27 130 16 C 145 27 158 42 176 63 C 201 92 236 109 236 150 L 236 278 Z" />
+                  </clipPath>
+                  <linearGradient id="kh-stage-gold-stroke" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#F8E2A8" />
+                    <stop offset="50%" stopColor="#C8983E" />
+                    <stop offset="100%" stopColor="#F0D28A" />
+                  </linearGradient>
+                </defs>
+
+                {/* Outer carved prada-gold Gunungan rim */}
+                <path
+                  d="M 16 285 L 16 148 C 16 103 53 86 80 56 C 99 35 113 20 130 9 C 147 20 161 35 180 56 C 207 86 244 103 244 148 L 244 285 Z"
+                  fill="rgba(20, 9, 4, 0.9)"
+                  stroke="url(#kh-stage-gold-stroke)"
+                  strokeWidth="2.3"
+                />
+
+                {/* Admin Couple Cover Photo, Demo Pendopo Agung Photo, or Blank Placeholder if empty on live wedding */}
+                {(() => {
+                  const coverPhoto = resolveWeddingCoverPhoto({
+                    data,
+                    previewMode,
+                    demoSrc: "/images/keraton-heritage-editorial-cover.jpg",
+                  });
+                  if (coverPhoto.src) {
+                    return (
+                      <image
+                        href={coverPhoto.src}
+                        x="18"
+                        y="12"
+                        width="224"
+                        height="270"
+                        preserveAspectRatio={
+                          coverPhoto.hasCustomPhoto ? "xMidYMin slice" : "xMidYMid slice"
+                        }
+                        clipPath="url(#kh-stage-gunungan-clip)"
+                      />
+                    );
+                  }
+                  return (
+                    <WeddingCoverBlankSvg
+                      x={18}
+                      y={12}
+                      width={224}
+                      height={270}
+                      clipPath="url(#kh-stage-gunungan-clip)"
+                      bg="#2A170D"
+                      ink="#F4E2BE"
+                      accent="#D4A64A"
+                    />
+                  );
+                })()}
+
+                {/* Inner crisp prada-gold Gunungan line */}
+                <path
+                  d="M 24 278 L 24 150 C 24 109 59 92 84 63 C 102 42 115 27 130 16 C 145 27 158 42 176 63 C 201 92 236 109 236 150 L 236 278 Z"
+                  fill="none"
+                  stroke="rgba(244, 217, 153, 0.88)"
+                  strokeWidth="1.4"
+                />
+
+                {/* Golden Mustaka Finial */}
+                <path
+                  d="M 130 2 L 136 9 L 130 16 L 124 9 Z"
+                  fill="#F8E2A8"
+                  stroke="#432615"
+                  strokeWidth="0.9"
+                />
+              </svg>
+            </div>
 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -480,15 +580,6 @@ export default function KeratonHeritageTheme({
               ) : null}
             </h1>
 
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/keraton-heritage-divider.png"
-              alt=""
-              aria-hidden="true"
-              className="kh-cover-divider"
-              style={{ transform: "scaleY(-1)" }}
-            />
-
             <span className="kh-cover-date">
               {hariAcara}, {tanggalAcara}
             </span>
@@ -498,21 +589,26 @@ export default function KeratonHeritageTheme({
               <strong>{guestName}</strong>
             </div>
 
-            <button type="button" onClick={handleOpenDoors} className="kh-open-btn">
-              <span>Buka Pintu Keraton</span>
-              <span aria-hidden="true">✦</span>
+            <button
+              type="button"
+              onClick={handleOpenDoors}
+              className="kh-open-btn"
+              disabled={doorOpen}
+            >
+              <span>Buka Pintu Gebyok</span>
+              <KeratonArrowIcon size={14} />
             </button>
-          </div>
+          </article>
         </section>
       ) : null}
 
-      {/* =============================================================
-          MAIN INVITATION: ONE UNIFIED ROYAL KERATON FOLIO
-          ============================================================= */}
+      {/* =================================================================
+          SECTION 2 & 3: ONE UNIFIED ROYAL KERATON PENDOPO FOLIO
+          ================================================================= */}
       {!effectiveShowCover ? (
         <main className="kh-main">
           <article className="kh-folio" aria-label="Lembar Undangan Keraton Heritage">
-            {/* Authentic carved gold outer border strips from reference artwork */}
+            {/* Authentic carved gold outer border strips */}
             <div className="kh-edge-top" aria-hidden="true" />
             <div className="kh-edge-bottom" aria-hidden="true" />
             <div className="kh-edge-left" aria-hidden="true" />
@@ -553,8 +649,29 @@ export default function KeratonHeritageTheme({
                 <div className="kh-folio-body">
                   {effectiveSection === 2 ? (
                     <>
-                      {/* 1. HERO CHAPTER (1:1 Reference Layout: Gunungan + Gold Filigree Bands) */}
+                      {/* 1. HERO CHAPTER: ROYAL KERATON PENDOPO MASTHEAD */}
                       <section className="kh-chapter kh-chapter-hero" aria-label="Kartu Utama Keraton">
+                        <div className="kh-masthead-bar">
+                          <span>{dynamicRegion}</span>
+                          <span className="kh-masthead-line" aria-hidden="true" />
+                          <span>{dynamicCoords || `PAHARGYAN ${weddingYear}`}</span>
+                        </div>
+
+                        {/* Living Architectural Pendopo Agung Vignette */}
+                        <div className="kh-hero-vignette">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src="/images/keraton-heritage-editorial-cover.jpg"
+                            alt="Pendopo Agung Keraton Heritage"
+                            className="kh-hero-vignette-img"
+                          />
+                          <div className="kh-hero-vignette-pill">
+                            <KeratonMustakaMark size={13} color="#F4D999" />
+                            <span>{judulSampul}</span>
+                          </div>
+                        </div>
+
+                        {/* Iconic Golden Gunungan Wayang Emblem */}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src="/images/keraton-heritage-gunungan.png"
@@ -564,7 +681,6 @@ export default function KeratonHeritageTheme({
 
                         <FiligreeSeparator />
 
-                        <p className="kh-hero-kicker">{judulSampul}</p>
                         <h1 className="kh-hero-couple">
                           {coupleParts.first}
                           {coupleParts.second ? (
@@ -646,7 +762,7 @@ export default function KeratonHeritageTheme({
                         <FiligreeSeparator />
                       )}
 
-                      {/* 3. PROFIL MEMPELAI (Gunungan-Arch Portraits) */}
+                      {/* 3. PROFIL MEMPELAI */}
                       <section className="kh-chapter" aria-label="Profil Mempelai">
                         <div className="kh-sec-head">
                           <div className="kh-sec-kicker">Assalamu&apos;alaikum Wr. Wb.</div>
@@ -700,7 +816,7 @@ export default function KeratonHeritageTheme({
 
                       <FiligreeSeparator />
 
-                      {/* 4. DETAIL ACARA & DRESSCODE */}
+                      {/* 4. DETAIL ACARA & LABELED DRESSCODE PALETTE */}
                       <section className="kh-chapter" aria-label="Detail Acara dan Lokasi">
                         <div className="kh-sec-head">
                           <div className="kh-sec-kicker">Rangkaian Pahargyan</div>
@@ -709,25 +825,45 @@ export default function KeratonHeritageTheme({
 
                         <div className="kh-events-editorial">
                           <div className="kh-event-col">
+                            <div className="kh-event-icon-badge">
+                              <KeratonRingsIcon size={22} />
+                            </div>
                             <div className="kh-event-tag">Ijab Qabul</div>
                             <h3 className="kh-event-title">Akad Nikah</h3>
-                            <div className="kh-event-meta">
-                              {hariAcara}, {tanggalAcara}
+                            <div className="kh-event-meta-row">
+                              <KeratonCalendarIcon size={14} />
+                              <span>{hariAcara}, {tanggalAcara}</span>
                             </div>
-                            <div className="kh-event-meta">Pukul {akadJam}</div>
-                            <p className="kh-event-addr">{akadLokasi}</p>
+                            <div className="kh-event-meta-row">
+                              <KeratonClockIcon size={14} />
+                              <span>Pukul {akadJam}</span>
+                            </div>
+                            <div className="kh-event-addr-row">
+                              <KeratonPinIcon size={14} />
+                              <p className="kh-event-addr">{akadLokasi}</p>
+                            </div>
                           </div>
 
                           <div className="kh-events-vline" aria-hidden="true" />
 
                           <div className="kh-event-col">
+                            <div className="kh-event-icon-badge">
+                              <KeratonPendopoIcon size={22} />
+                            </div>
                             <div className="kh-event-tag">Pahargyan</div>
                             <h3 className="kh-event-title">Resepsi Pernikahan</h3>
-                            <div className="kh-event-meta">
-                              {hariAcara}, {tanggalAcara}
+                            <div className="kh-event-meta-row">
+                              <KeratonCalendarIcon size={14} />
+                              <span>{hariAcara}, {tanggalAcara}</span>
                             </div>
-                            <div className="kh-event-meta">Pukul {resepsiJam}</div>
-                            <p className="kh-event-addr">{resepsiLokasi}</p>
+                            <div className="kh-event-meta-row">
+                              <KeratonClockIcon size={14} />
+                              <span>Pukul {resepsiJam}</span>
+                            </div>
+                            <div className="kh-event-addr-row">
+                              <KeratonPinIcon size={14} />
+                              <p className="kh-event-addr">{resepsiLokasi}</p>
+                            </div>
                           </div>
                         </div>
 
@@ -739,22 +875,27 @@ export default function KeratonHeritageTheme({
                               rel="noopener noreferrer"
                               className="kh-btn"
                             >
-                              Lihat Lokasi di Google Maps ↗
+                              <KeratonPinIcon size={14} />
+                              <span>Petunjuk Arah Google Maps</span>
                             </a>
                           </div>
                         ) : null}
 
                         <div className="kh-dresscode-strip">
-                          <div className="kh-dresscode-title">Dresscode</div>
+                          <div className="kh-dresscode-title">Panduan Busana &amp; Palet Warna</div>
                           <p className="kh-dresscode-text">{dresscodeNote}</p>
                           <div className="kh-swatches" aria-label="Palet warna dresscode">
                             {dresscodeSwatches.map((hex, idx) => (
-                              <span
-                                key={`sw-${idx}`}
-                                className="kh-swatch"
-                                style={{ backgroundColor: hex }}
-                                title={hex}
-                              />
+                              <div key={`sw-${idx}`} className="kh-swatch-pill">
+                                <span
+                                  className="kh-swatch"
+                                  style={{ backgroundColor: hex }}
+                                  title={hex}
+                                />
+                                <span className="kh-swatch-label">
+                                  {DEFAULT_SWATCH_LABELS[idx] || hex}
+                                </span>
+                              </div>
                             ))}
                           </div>
                         </div>
@@ -781,7 +922,7 @@ export default function KeratonHeritageTheme({
                         </div>
                       </section>
 
-                      {/* 6. GALERI PREWEDDING (Dark Sogan & Gold SharedGallery) */}
+                      {/* 6. GALERI PREWEDDING (8-Photo Pendopo & Gunungan Gallery Preserved 100%) */}
                       {showGaleri && gridSpec.gallerySlotCount > 0 ? (
                         <>
                           <FiligreeSeparator />
@@ -794,15 +935,19 @@ export default function KeratonHeritageTheme({
                             <KeratonGallery
                               items={galleryItems}
                               coupleDisplay={coupleDisplay}
-                              weddingYear={String(eventDate.getFullYear())}
-                              maxSlots={layoutId === "ringkas" ? Math.min(2, gridSpec.gallerySlotCount || 2) : 8}
+                              weddingYear={weddingYear}
+                              maxSlots={
+                                layoutId === "ringkas"
+                                  ? Math.min(2, gridSpec.gallerySlotCount || 2)
+                                  : 8
+                              }
                               previewMode={previewMode}
                             />
                           </section>
                         </>
                       ) : null}
 
-                      {/* 7. KAMI YANG BERBAHAGIA (Section Keluarga & Doa) */}
+                      {/* 7. KAMI YANG BERBAHAGIA */}
                       {orangBerbahagiaList.length > 0 || alamatKeluarga ? (
                         <>
                           <FiligreeSeparator flipped />
@@ -811,72 +956,20 @@ export default function KeratonHeritageTheme({
                               <div className="kh-sec-kicker">Keluarga Tuan Rumah</div>
                               <h2 className="kh-sec-title">Kami yang Berbahagia</h2>
                             </div>
-                            <div
-                              style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: 14,
-                                textAlign: "center",
-                                maxWidth: 440,
-                                margin: "0 auto",
-                              }}
-                            >
+                            <div className="kh-host-list">
                               {orangBerbahagiaList.map((p, idx) => (
                                 <div key={`host-${idx}`}>
-                                  {p.nama ? (
-                                    <div
-                                      style={{
-                                        fontFamily: '"Cormorant Garamond", Georgia, serif',
-                                        fontSize: 23,
-                                        fontWeight: 700,
-                                        color: "var(--kh-gold-bright)",
-                                      }}
-                                    >
-                                      {p.nama}
-                                    </div>
-                                  ) : null}
+                                  {p.nama ? <div className="kh-host-name">{p.nama}</div> : null}
                                   {p.keterangan ? (
-                                    <div
-                                      style={{
-                                        fontSize: 13,
-                                        color: "var(--kh-muted)",
-                                        marginTop: 2,
-                                        whiteSpace: "pre-line",
-                                        lineHeight: 1.55,
-                                      }}
-                                    >
-                                      {p.keterangan}
-                                    </div>
+                                    <div className="kh-host-note">{p.keterangan}</div>
                                   ) : null}
                                 </div>
                               ))}
                               {sekeluarga ? (
-                                <div
-                                  style={{
-                                    fontFamily: '"Cormorant Garamond", Georgia, serif',
-                                    fontStyle: "italic",
-                                    fontSize: 18,
-                                    color: "var(--kh-gold)",
-                                    marginTop: 2,
-                                  }}
-                                >
-                                  {sekeluarga}
-                                </div>
+                                <div className="kh-host-sekeluarga">{sekeluarga}</div>
                               ) : null}
                               {alamatKeluarga ? (
-                                <p
-                                  style={{
-                                    marginTop: 8,
-                                    paddingTop: 12,
-                                    borderTop: "1px solid rgba(217, 174, 86, 0.22)",
-                                    fontSize: 12.5,
-                                    color: "var(--kh-muted)",
-                                    whiteSpace: "pre-line",
-                                    lineHeight: 1.6,
-                                  }}
-                                >
-                                  {alamatKeluarga}
-                                </p>
+                                <p className="kh-host-address">{alamatKeluarga}</p>
                               ) : null}
                             </div>
                           </section>
@@ -891,21 +984,27 @@ export default function KeratonHeritageTheme({
                           onClick={() => handleGoSection(3)}
                           className="kh-btn"
                         >
-                          Lanjut ke RSVP &amp; Amplop →
+                          <span>Lanjut ke Amplop &amp; RSVP</span>
+                          <KeratonArrowIcon size={14} />
                         </button>
                       </div>
                     </>
                   ) : (
                     <>
-                      {/* SECTION 3 INSIDE THE EXACT SAME UNIFIED ROYAL KERATON FOLIO */}
-                      <div className="kh-nav-bar-top">
-                        <button
-                          type="button"
-                          onClick={() => handleGoSection(2)}
-                          className="kh-btn kh-btn-outline"
-                        >
-                          ← Kembali ke Detail Acara
-                        </button>
+                      {/* SECTION 3: ROYAL KERATON GUESTBOOK & GIFT MASTHEAD */}
+                      <div className="kh-s3-masthead">
+                        <div className="kh-s3-badge">
+                          <KeratonQuillIcon size={18} />
+                        </div>
+                        <div className="kh-sec-kicker">Buku Tamu &amp; Tanda Kasih</div>
+                        <h2 className="kh-s3-title">{coupleDisplay}</h2>
+                        <p className="kh-s3-sub">
+                          {dynamicRegion} · {hariAcara}, {tanggalAcara}
+                        </p>
+                      </div>
+
+                      <div style={{ margin: "6px 0 10px" }}>
+                        <KeratonKawungDivider />
                       </div>
 
                       {/* TURUT MENGUNDANG */}
@@ -916,20 +1015,9 @@ export default function KeratonHeritageTheme({
                               <div className="kh-sec-kicker">Keluarga Besar</div>
                               <h2 className="kh-sec-title">Turut Mengundang</h2>
                             </div>
-                            <ol
-                              style={{
-                                maxWidth: 420,
-                                margin: "0 auto",
-                                paddingLeft: 20,
-                                fontSize: 13.5,
-                                color: "var(--kh-ivory)",
-                                lineHeight: 1.75,
-                              }}
-                            >
+                            <ol className="kh-turut-list">
                               {turutMengundangList.map((item, idx) => (
-                                <li key={`tm-${idx}`} style={{ padding: "2px 0" }}>
-                                  {item}
-                                </li>
+                                <li key={`tm-${idx}`}>{item}</li>
                               ))}
                             </ol>
                           </section>
@@ -937,22 +1025,17 @@ export default function KeratonHeritageTheme({
                         </>
                       ) : null}
 
-                      {/* AMPLOP DIGITAL (Tabbed Royal Keraton Gold Card) */}
+                      {/* AMPLOP DIGITAL */}
                       {showAmplop && safeActiveAcc ? (
                         <section className="kh-chapter" aria-label="Amplop Digital">
                           <div className="kh-sec-head">
+                            <div className="kh-sec-icon-row">
+                              <KeratonGiftIcon size={20} />
+                            </div>
                             <div className="kh-sec-kicker">Tanda Kasih</div>
                             <h2 className="kh-sec-title">Amplop Digital</h2>
                           </div>
-                          <p
-                            style={{
-                              textAlign: "center",
-                              fontSize: 13,
-                              color: "var(--kh-muted)",
-                              margin: "-10px auto 20px",
-                              maxWidth: 420,
-                            }}
-                          >
+                          <p className="kh-gift-intro">
                             Doa restu Bapak/Ibu/Saudara/i merupakan karunia terindah bagi kami. Namun
                             jika berkenan memberikan tanda kasih, dapat disalurkan melalui rekening
                             berikut:
@@ -999,9 +1082,17 @@ export default function KeratonHeritageTheme({
                                 style={{ width: "100%" }}
                               >
                                 {copiedId ===
-                                (safeActiveAcc.id || `${safeActiveAcc.label}-${activeAccIdx}`)
-                                  ? "Nomor Tersalin ✓"
-                                  : "Salin Nomor Rekening"}
+                                (safeActiveAcc.id || `${safeActiveAcc.label}-${activeAccIdx}`) ? (
+                                  <>
+                                    <KeratonCheckIcon size={14} />
+                                    <span>Nomor Tersalin</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <KeratonCopyIcon size={14} />
+                                    <span>Salin Nomor Rekening</span>
+                                  </>
+                                )}
                               </button>
                               <a
                                 href={`https://wa.me/?text=${encodeURIComponent(
@@ -1011,7 +1102,7 @@ export default function KeratonHeritageTheme({
                                 rel="noopener noreferrer"
                                 className="kh-gift-wa"
                               >
-                                Konfirmasi Bukti Transfer via WhatsApp ↗
+                                Konfirmasi Bukti Transfer via WhatsApp
                               </a>
                             </div>
                           </div>
@@ -1057,19 +1148,28 @@ export default function KeratonHeritageTheme({
               </div>
             </div>
           </article>
-        </main>
-      ) : null}
 
-      {/* Floating Replay Gebyok Door Button */}
-      {!previewMode && !effectiveShowCover ? (
-        <button
-          type="button"
-          className="kh-replay-btn"
-          onClick={handleReplayCover}
-          title="Lihat kembali sampul pintu Gebyok Keraton"
-        >
-          ✦ Sampul Keraton
-        </button>
+          {/* Sleek Sticky Bottom Navigation (NO Back-to-Cover button!) */}
+          <nav
+            className={`kh-sticky-nav${previewMode ? " is-preview" : ""}`}
+            aria-label="Navigasi Halaman Undangan"
+          >
+            <button
+              type="button"
+              onClick={() => handleGoSection(2)}
+              className={`kh-sticky-tab${effectiveSection === 2 ? " is-active" : ""}`}
+            >
+              Acara &amp; Kisah
+            </button>
+            <button
+              type="button"
+              onClick={() => handleGoSection(3)}
+              className={`kh-sticky-tab${effectiveSection === 3 ? " is-active" : ""}`}
+            >
+              Amplop &amp; RSVP
+            </button>
+          </nav>
+        </main>
       ) : null}
     </div>
   );

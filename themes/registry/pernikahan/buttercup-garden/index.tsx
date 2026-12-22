@@ -6,8 +6,21 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingButtercupPetals } from "@/themes/shared/FallingButtercupPetals";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
+import {
+  resolveWeddingCoverPhoto,
+  WeddingCoverBlank,
+} from "@/themes/shared/WeddingCoverBlank";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
+import { extractCoordsFromMapsUrl, extractLocationRegion } from "../../reuni/locationMeta";
 import { ButtercupGallery } from "./ButtercupGallery";
+import { ButtercupGlasshouseOverlay } from "./ButtercupGlasshouseOverlay";
+import {
+  ButtercupAkadIconSvg,
+  ButtercupConservatoryCrestSvg,
+  ButtercupMapPinSvg,
+  ButtercupReceptionIconSvg,
+  ButtercupWildflowerBandSvg,
+} from "./ButtercupOrnamentsSvg";
 import "./buttercup-garden.css";
 
 const DEFAULT_ACCOUNTS: AccountItem[] = [
@@ -17,6 +30,14 @@ const DEFAULT_ACCOUNTS: AccountItem[] = [
 ];
 
 const DEFAULT_DRESSCODE_SWATCHES = ["#fbf8ef", "#f6df96", "#82967a", "#5c523c"];
+
+const SWATCH_NAMES: Record<string, string> = {
+  "#fbf8ef": "Warm Ivory",
+  "#f6df96": "Butter Yellow",
+  "#82967a": "Sage Green",
+  "#5c523c": "Warm Olive",
+  "#d9b45a": "Meadow Gold",
+};
 
 const DEFAULT_TIMELINE = [
   {
@@ -75,7 +96,7 @@ function buildCalendarMonth(dateObj: Date) {
   const year = dateObj.getFullYear();
   const month = dateObj.getMonth();
   const highlightDay = dateObj.getDate();
-  const firstDow = new Date(year, month, 1).getDay(); // Minggu = 0
+  const firstDow = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
   const cells: Array<number | null> = [];
@@ -85,6 +106,7 @@ function buildCalendarMonth(dateObj: Date) {
 
   return {
     monthYear: `${MONTH_NAMES_ID[month]} ${year}`,
+    year,
     fullDate: `${highlightDay} ${MONTH_NAMES_ID[month].charAt(0)}${MONTH_NAMES_ID[month].slice(1).toLowerCase()} ${year}`,
     highlightDay,
     cells,
@@ -108,6 +130,12 @@ function splitCoupleName(raw?: string) {
   return { first: clean, second: "" };
 }
 
+function getSwatchLabel(hex: string, idx: number): string {
+  const hit = SWATCH_NAMES[hex.trim().toLowerCase()];
+  if (hit) return hit;
+  return `Palet ${idx + 1}`;
+}
+
 /** Karangan bunga buttercup & daun sage melingkari inisial mempelai */
 function ButtercupCrestMonogram({
   firstInitial,
@@ -121,21 +149,18 @@ function ButtercupCrestMonogram({
   return (
     <div className={`bg-monogram${compact ? " is-compact" : ""}`} aria-hidden="true">
       <svg viewBox="0 0 140 132" className="bg-monogram-svg">
-        {/* Left Botanical Olive/Sage Branch */}
         <path
           d="M68 114 C40 109 22 86 24 58 C25 38 36 22 52 14"
           fill="none"
           stroke="#b8a16b"
           strokeWidth="1.2"
         />
-        {/* Right Botanical Olive/Sage Branch */}
         <path
           d="M72 114 C100 109 118 86 116 58 C115 38 104 22 88 14"
           fill="none"
           stroke="#b8a16b"
           strokeWidth="1.2"
         />
-        {/* Crossed stems at bottom */}
         <path
           d="M54 118 L86 110 M86 118 L54 110"
           fill="none"
@@ -143,7 +168,6 @@ function ButtercupCrestMonogram({
           strokeWidth="1.1"
           strokeLinecap="round"
         />
-        {/* Delicate leaves along left arc */}
         <g fill="rgba(130, 150, 122, 0.28)" stroke="#82967a" strokeWidth="0.9">
           <ellipse cx="26" cy="76" rx="6" ry="2.8" transform="rotate(-38 26 76)" />
           <ellipse cx="20" cy="59" rx="6" ry="2.8" transform="rotate(-14 20 59)" />
@@ -151,7 +175,6 @@ function ButtercupCrestMonogram({
           <ellipse cx="40" cy="24" rx="5" ry="2.5" transform="rotate(42 40 24)" />
           <ellipse cx="38" cy="94" rx="6" ry="2.8" transform="rotate(-58 38 94)" />
         </g>
-        {/* Delicate leaves along right arc */}
         <g fill="rgba(130, 150, 122, 0.28)" stroke="#82967a" strokeWidth="0.9">
           <ellipse cx="114" cy="76" rx="6" ry="2.8" transform="rotate(38 114 76)" />
           <ellipse cx="120" cy="59" rx="6" ry="2.8" transform="rotate(14 120 59)" />
@@ -159,7 +182,6 @@ function ButtercupCrestMonogram({
           <ellipse cx="100" cy="24" rx="5" ry="2.5" transform="rotate(-42 100 24)" />
           <ellipse cx="102" cy="94" rx="6" ry="2.8" transform="rotate(58 102 94)" />
         </g>
-        {/* Tiny Buttercup blossoms accenting wreath */}
         <circle cx="52" cy="14" r="3.4" fill="#f3d67d" stroke="#c7a552" strokeWidth="0.7" />
         <circle cx="88" cy="14" r="3.4" fill="#f3d67d" stroke="#c7a552" strokeWidth="0.7" />
         <circle cx="24" cy="68" r="2.6" fill="#f6df96" />
@@ -223,7 +245,8 @@ export default function ButtercupGardenTheme({
   const guest = (guestFromUrl || initialGuest || "Tamu Undangan").trim();
 
   const [isOpen, setIsOpen] = useState(Boolean(previewMode && previewSection && previewSection > 1));
-  const [envelopePhase, setEnvelopePhase] = useState<"sealed" | "unsealing" | "opened">("sealed");
+  const [isOpening, setIsOpening] = useState(false);
+  const [doorsActive, setDoorsActive] = useState(false);
   const [section, setSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
   const [burstKey, setBurstKey] = useState(0);
 
@@ -277,6 +300,15 @@ export default function ButtercupGardenTheme({
   const resepsiJam = formatEventTime(dj.resepsi_jam || data?.jam, "Pukul 11.00 - 14.00 WIB");
   const resepsiLokasi = dj.resepsi_lokasi || data?.lokasi || "Glasshouse Pavilion Garden";
   const mapsUrl = data?.maps_url || "https://maps.google.com/?q=Jakarta";
+
+  // 100% Dynamic location metadata derived strictly from admin inputs
+  const regionLabel = extractLocationRegion(
+    dj.resepsi_lokasi || dj.akad_lokasi,
+    data?.lokasi,
+    "BOTANICAL GARDEN"
+  );
+  const parsedCoords = extractCoordsFromMapsUrl(data?.maps_url);
+  const gardenMeta = parsedCoords || cal.monthYear;
 
   const parentInfo = data?.nama_orang_tua || "Putra & Putri Keluarga Tercinta";
   const orangBerbahagiaList = Array.isArray(data?.orang_berbahagia)
@@ -340,25 +372,29 @@ export default function ButtercupGardenTheme({
     return () => window.clearInterval(id);
   }, [eventTargetMs]);
 
-  const handleOpenEnvelope = () => {
-    if (envelopePhase !== "sealed") return;
-    setEnvelopePhase("unsealing");
-    setBurstKey((k) => k + 1);
-    window.setTimeout(() => {
-      setEnvelopePhase("opened");
-      setIsOpen(true);
-      setSection(2);
+  const handleOpenDoors = () => {
+    if (previewMode) {
       onPreviewSectionChange?.(2);
-      if (!previewMode) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }, 980);
+      return;
+    }
+    if (isOpening || isOpen) return;
+    setIsOpening(true);
+    setBurstKey((k) => k + 1);
+    setDoorsActive(true);
   };
 
-  const handleReseal = () => {
-    setIsOpen(false);
-    setEnvelopePhase("sealed");
-    onPreviewSectionChange?.(1);
+  const handleDoorsPeak = () => {
+    setIsOpen(true);
+    setIsOpening(false);
+    setSection(2);
+    onPreviewSectionChange?.(2);
+    if (!previewMode) {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
+  };
+
+  const handleDoorsComplete = () => {
+    setDoorsActive(false);
   };
 
   const goSection = (next: 2 | 3) => {
@@ -427,7 +463,14 @@ export default function ButtercupGardenTheme({
         burstKey={burstKey}
       />
 
-      {showMusik && musikUrl && !previewMode ? (
+      {/* Cinema-Grade HD 3D Hinged Sage-Green Botanical Conservatory French Double Doors */}
+      <ButtercupGlasshouseOverlay
+        active={doorsActive}
+        onDoorsPeak={handleDoorsPeak}
+        onComplete={handleDoorsComplete}
+      />
+
+      {showMusik && musikUrl && !previewMode && !effectiveShowCover ? (
         <MusicPlayer
           src={musikUrl}
           title={musikJudul}
@@ -437,135 +480,149 @@ export default function ButtercupGardenTheme({
       ) : null}
 
       {/* =============================================================
-          COVER: BUTTER YELLOW ENVELOPE + DITSY WILDFLOWER BELLY BAND +
-                 VINTAGE STAMPS + SAGE GREEN LEAF WAX SEAL
+          SECTION 1: SUNLIT BUTTER-YELLOW HERBARIUM & CONSERVATORY COVER
           ============================================================= */}
       {effectiveShowCover ? (
-        <section
-          className={`bg-cover${envelopePhase === "unsealing" ? " is-unsealing" : ""}`}
-          aria-label="Sampul Amplop Buttercup Garden"
-        >
-          <div className="bg-cover-stage">
-            <div className="bg-cover-top">
-              <div className="bg-cover-kicker">{judulSampul}</div>
-              <h1 className="bg-cover-couple">{coupleDisplay}</h1>
-              <div className="bg-cover-date">
-                {hariAcara}, {tanggalAcara}
-              </div>
-            </div>
+        <main className="bg-cover-stage" aria-label="Sampul Undangan Buttercup Garden">
+          <div className={`bg-herbarium-wrap${isOpening ? " is-opening" : ""}`}>
+            <section className="bg-herbarium-frame">
+              <div className="bg-herbarium-sheet">
+                {/* Top Vintage Botanical Stamp Bar */}
+                <div className="bg-herbarium-topbar">
+                  <span className="bg-stamp-pill">
+                    <span className="bg-stamp-dot" aria-hidden="true">
+                      ✿
+                    </span>
+                    {regionLabel}
+                  </span>
+                  <span className="bg-stamp-meta">{gardenMeta}</span>
+                </div>
 
-            <div className="bg-envelope-scene">
-              <div className="bg-envelope">
-                {/* Butter Yellow Envelope Body + Ditsy Wildflower Inner Liner */}
-                <div className="bg-env-back" />
-                <div className="bg-env-liner" aria-hidden="true" />
-
-                {/* Two Vintage Floral Postage Stamps on Top-Right */}
-                <div className="bg-env-stamps" aria-hidden="true">
-                  <div className="bg-vintage-stamp">
-                    <span className="bg-stamp-val">19¢</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                      <circle cx="12" cy="9" r="3" fill="#e8c252" />
-                      <circle cx="9" cy="11.5" r="2.6" fill="#f3d67d" />
-                      <circle cx="15" cy="11.5" r="2.6" fill="#f3d67d" />
-                      <path d="M12 13V20M12 17L9 15" stroke="#6d8364" strokeWidth="1.4" />
-                    </svg>
-                    <span className="bg-stamp-txt">FLORA</span>
-                  </div>
-                  <div className="bg-vintage-stamp is-second">
-                    <span className="bg-stamp-val">26¢</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                      <path
-                        d="M12 19V7M12 11C9 10 7.5 8 7.5 6C9.5 6.5 11 8 12 11ZM12 14C15 13 16.5 11 16.5 9C14.5 9.5 13 11 12 14Z"
-                        stroke="#6d8364"
-                        strokeWidth="1.3"
-                        fill="rgba(130,150,122,0.35)"
-                      />
-                    </svg>
-                    <span className="bg-stamp-txt">JARDIN</span>
+                {/* Rectangular Conservatory Garden Frame: Demo Photo or Admin Couple Photo (Blank if empty on live wedding) */}
+                <div className="bg-conservatory-mat">
+                  <div className="bg-conservatory-window">
+                    {(() => {
+                      const coverPhoto = resolveWeddingCoverPhoto({
+                        data,
+                        previewMode,
+                        demoSrc: "/images/buttercup-garden-editorial-cover.jpg",
+                      });
+                      if (coverPhoto.src) {
+                        return (
+                          <>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={coverPhoto.src}
+                              alt={
+                                coverPhoto.hasCustomPhoto
+                                  ? `Foto Mempelai ${coupleDisplay}`
+                                  : "Rumah Kaca Inggris & Taman Bunga Buttercup Garden"
+                              }
+                              className="bg-conservatory-photo"
+                              style={
+                                coverPhoto.hasCustomPhoto
+                                  ? { objectPosition: "center 24%" }
+                                  : undefined
+                              }
+                            />
+                            <div className="bg-conservatory-sheen" aria-hidden="true" />
+                          </>
+                        );
+                      }
+                      return (
+                        <WeddingCoverBlank
+                          bg="linear-gradient(160deg, #FAF6EA 0%, #EFE7D2 100%)"
+                          ink="#39523F"
+                          accent="#B79248"
+                        />
+                      );
+                    })()}
                   </div>
                 </div>
 
-                {/* Inner Ivory Deckle-Edge Card Sliding Up on Open */}
-                <div className="bg-env-letter">
-                  <div className="bg-env-letter-inner">
-                    <ButtercupCrestMonogram
-                      firstInitial={firstInitial}
-                      secondInitial={secondInitial}
-                      compact
+                {/* Split Frosted Vellum Wildflower Sash + Sage-Green Leaf Wax Seal */}
+                <div className="bg-sash-wrap">
+                  <div className="bg-vellum-half is-left" aria-hidden="true">
+                    <ButtercupWildflowerBandSvg className="bg-vellum-svg" />
+                  </div>
+                  <div className="bg-vellum-half is-right" aria-hidden="true">
+                    <ButtercupWildflowerBandSvg className="bg-vellum-svg" />
+                  </div>
+                  <button
+                    type="button"
+                    className={`bg-seal-btn${isOpening ? " is-unsealing" : ""}`}
+                    onClick={handleOpenDoors}
+                    aria-label="Ketuk segel lilin daun hijau sage untuk membuka pintu rumah kaca"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/buttercup-garden-seal.png"
+                      alt="Segel Lilin Daun Hijau Sage"
+                      className="bg-seal-img"
                     />
-                    <div className="bg-env-letter-kicker">{judulSampul}</div>
-                    <div className="bg-env-letter-couple">{coupleDisplay}</div>
-                    <div className="bg-env-letter-date">{tanggalAcara}</div>
+                  </button>
+                </div>
+
+                {/* Warm Olive & Buttercup Typography */}
+                <div className="bg-herbarium-copy">
+                  <div className="bg-cover-kicker">{judulSampul}</div>
+                  <h1 className="bg-cover-couple">{coupleDisplay}</h1>
+                  <div className="bg-cover-date">
+                    {hariAcara}, {tanggalAcara}
+                  </div>
+                  <div className="bg-cover-sprig" aria-hidden="true">
+                    <span />
+                    <ButtercupSprigMini />
+                    <span />
+                  </div>
+
+                  <div className="bg-cover-sched-grid">
+                    <div className="bg-cover-sched-box">
+                      <span className="bg-cover-sched-lbl">AKAD NIKAH</span>
+                      <span className="bg-cover-sched-time">{akadJam}</span>
+                    </div>
+                    <div className="bg-cover-sched-box">
+                      <span className="bg-cover-sched-lbl">RESEPSI</span>
+                      <span className="bg-cover-sched-time">{resepsiJam}</span>
+                    </div>
                   </div>
                 </div>
 
-                {/* Side & Bottom Envelope Folds */}
-                <div className="bg-env-pocket-left" />
-                <div className="bg-env-pocket-right" />
-                <div className="bg-env-pocket-bottom" />
+                {/* Vintage Postage Guest Plaque & Open Conservatory CTA */}
+                <div className="bg-cover-footer">
+                  <div className="bg-guest-plaque">
+                    <span className="bg-guest-kicker">Kepada Yth. Bapak / Ibu / Saudara/i</span>
+                    <span className="bg-guest-name">{guest}</span>
+                  </div>
 
-                {/* Ditsy Wildflower Belly Band Wrapping the Envelope */}
-                <div className="bg-env-bellyband" aria-hidden="true" />
-
-                {/* Top Triangular Envelope Flap */}
-                <div className="bg-env-flap" />
-
-                {/* Round Embossed Sage-Green Leaf Wax Seal Button */}
-                <button
-                  type="button"
-                  className="bg-wax-seal-btn"
-                  onClick={handleOpenEnvelope}
-                  aria-label="Buka segel lilin hijau sage untuk membuka undangan"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/buttercup-garden-seal.png"
-                    alt="Segel lilin hijau sage bermotif tangkai daun"
-                    className="bg-wax-seal-img"
-                  />
-                </button>
+                  <button
+                    type="button"
+                    className="bg-cover-open-btn"
+                    onClick={handleOpenDoors}
+                    disabled={isOpening}
+                  >
+                    <span>{isOpening ? "Membuka Pintu Rumah Kaca..." : "Buka Undangan"}</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                  <span className="bg-cover-hint">
+                    Ketuk segel lilin hijau sage atau tombol di atas untuk memasuki taman kaca
+                  </span>
+                </div>
               </div>
-            </div>
-
-            <div className="bg-cover-guest">
-              <div className="bg-cover-guest-label">Kepada Yth. Bapak/Ibu/Saudara/i</div>
-              <div className="bg-cover-guest-name">{guest}</div>
-            </div>
-
-            <button type="button" className="bg-cover-open-btn" onClick={handleOpenEnvelope}>
-              Buka Undangan
-            </button>
-            <span className="bg-cover-hint">
-              Ketuk segel lilin hijau sage atau tombol di atas untuk membuka surat undangan
-            </span>
+            </section>
           </div>
-        </section>
-      ) : null}
-
-      {/* =============================================================
-          MAIN INVITATION: UNIFIED IVORY DECKLE-EDGE BUTTERCUP FOLIO
-          ============================================================= */}
-      {!effectiveShowCover ? (
+        </main>
+      ) : (
+        /* =============================================================
+           MAIN INVITATION: UNIFIED IVORY DECKLE-EDGE BUTTERCUP FOLIO
+           ============================================================= */
         <main className="bg-main">
           <div className="bg-folio-stage">
-            {/* Peeking Butter Yellow Wildflower-Lined Envelope + Sage Wax Seal */}
-            <div className="bg-peeking-env" aria-hidden="true">
-              <div className="bg-peeking-liner" />
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/buttercup-garden-seal.png"
-              alt=""
-              aria-hidden="true"
-              className="bg-peeking-seal"
-            />
-
             <article className="bg-folio" aria-label="Lembar Undangan Buttercup Garden">
-              {/* Minimalist Double Line Border + 4 Watercolor Buttercup Rose Corners */}
               <div className="bg-folio-border-outer" aria-hidden="true" />
               <div className="bg-folio-border-inner" aria-hidden="true" />
 
+              {/* 4 Watercolor Buttercup Rose Corners */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/buttercup-garden-corner.png"
@@ -598,11 +655,31 @@ export default function ButtercupGardenTheme({
               <div className="bg-folio-inner">
                 {effectiveSection === 2 ? (
                   <>
-                    {/* 1. HERO CHAPTER (Matches Buttercup Garden Flat-Lay Reference) */}
-                    <section className="bg-chapter bg-chapter-hero" aria-label="Kartu Utama Buttercup Garden">
+                    {/* 1. HERO CHAPTER WITH ENGLISH CONSERVATORY VIGNETTE */}
+                    <section
+                      className="bg-chapter bg-chapter-hero"
+                      aria-label="Kartu Utama Buttercup Garden"
+                    >
+                      <div className="bg-hero-topmeta">
+                        <span>{regionLabel}</span>
+                        <span>{gardenMeta}</span>
+                      </div>
+
+                      <ButtercupConservatoryCrestSvg className="bg-hero-crest" />
+
+                      <div className="bg-hero-conservatory-frame">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/buttercup-garden-editorial-cover.jpg"
+                          alt="Rumah Kaca Inggris & Taman Buttercup Garden"
+                          className="bg-hero-conservatory-img"
+                        />
+                      </div>
+
                       <ButtercupCrestMonogram
                         firstInitial={firstInitial}
                         secondInitial={secondInitial}
+                        compact
                       />
 
                       <p className="bg-hero-kicker">{judulSampul}</p>
@@ -689,7 +766,7 @@ export default function ButtercupGardenTheme({
                       </div>
                     )}
 
-                    {/* 3. PROFIL MEMPELAI (Arch Cards) */}
+                    {/* 3. PROFIL MEMPELAI */}
                     <section className="bg-chapter" aria-label="Profil Mempelai">
                       <div className="bg-sec-head">
                         <div className="bg-sec-kicker">Assalamu&apos;alaikum Wr. Wb.</div>
@@ -733,7 +810,9 @@ export default function ButtercupGardenTheme({
                             )}
                           </div>
                           <span className="bg-person-role">Mempelai Wanita</span>
-                          <h3 className="bg-person-name">{coupleParts.second || coupleParts.first}</h3>
+                          <h3 className="bg-person-name">
+                            {coupleParts.second || coupleParts.first}
+                          </h3>
                           <p className="bg-person-parents">{brideParents}</p>
                         </div>
                       </div>
@@ -745,7 +824,7 @@ export default function ButtercupGardenTheme({
                       <span />
                     </div>
 
-                    {/* 4. DETAIL ACARA & DRESSCODE */}
+                    {/* 4. DETAIL ACARA & DRESSCODE WITH BESPOKE BOTANICAL SVG BADGES */}
                     <section className="bg-chapter" aria-label="Detail Acara dan Lokasi">
                       <div className="bg-sec-head">
                         <div className="bg-sec-kicker">Rangkaian Acara</div>
@@ -754,6 +833,9 @@ export default function ButtercupGardenTheme({
 
                       <div className="bg-events-editorial">
                         <div className="bg-event-col">
+                          <span className="bg-event-badge" aria-hidden="true">
+                            <ButtercupAkadIconSvg className="bg-event-svg" />
+                          </span>
                           <div className="bg-event-tag">Ijab Qabul</div>
                           <h3 className="bg-event-title">Akad Nikah</h3>
                           <div className="bg-event-meta">
@@ -766,6 +848,9 @@ export default function ButtercupGardenTheme({
                         <div className="bg-events-vline" aria-hidden="true" />
 
                         <div className="bg-event-col">
+                          <span className="bg-event-badge" aria-hidden="true">
+                            <ButtercupReceptionIconSvg className="bg-event-svg" />
+                          </span>
                           <div className="bg-event-tag">Garden Reception</div>
                           <h3 className="bg-event-title">Resepsi Pernikahan</h3>
                           <div className="bg-event-meta">
@@ -784,7 +869,8 @@ export default function ButtercupGardenTheme({
                             rel="noopener noreferrer"
                             className="bg-btn"
                           >
-                            Lihat Lokasi di Google Maps ↗
+                            <ButtercupMapPinSvg className="bg-btn-pin-svg" />
+                            <span>Lihat Lokasi di Google Maps ↗</span>
                           </a>
                         </div>
                       ) : null}
@@ -794,12 +880,14 @@ export default function ButtercupGardenTheme({
                         <p className="bg-dresscode-text">{dresscodeNote}</p>
                         <div className="bg-swatches" aria-label="Palet warna dresscode">
                           {dresscodeSwatches.map((hex, idx) => (
-                            <span
-                              key={`sw-${idx}`}
-                              className="bg-swatch"
-                              style={{ backgroundColor: hex }}
-                              title={hex}
-                            />
+                            <div key={`sw-${idx}`} className="bg-swatch-chip">
+                              <span
+                                className="bg-swatch"
+                                style={{ backgroundColor: hex }}
+                                title={hex}
+                              />
+                              <span className="bg-swatch-lbl">{getSwatchLabel(hex, idx)}</span>
+                            </div>
                           ))}
                         </div>
                       </div>
@@ -830,7 +918,7 @@ export default function ButtercupGardenTheme({
                       </div>
                     </section>
 
-                    {/* 6. BESPOKE 8-PHOTO BUTTERCUP GARDEN PREWEDDING GALLERY */}
+                    {/* 6. BESPOKE 8-PHOTO BUTTERCUP GARDEN PREWEDDING GALLERY (100% Preserved!) */}
                     {showGaleri && gridSpec.gallerySlotCount > 0 ? (
                       <>
                         <div className="bg-chapter-sep" aria-hidden="true">
@@ -848,14 +936,18 @@ export default function ButtercupGardenTheme({
                             items={galleryItems}
                             coupleDisplay={coupleDisplay}
                             weddingYear={String(eventDate.getFullYear())}
-                            maxSlots={layoutId === "ringkas" ? Math.min(2, gridSpec.gallerySlotCount || 2) : 8}
+                            maxSlots={
+                              layoutId === "ringkas"
+                                ? Math.min(2, gridSpec.gallerySlotCount || 2)
+                                : 8
+                            }
                             previewMode={previewMode}
                           />
                         </section>
                       </>
                     ) : null}
 
-                    {/* 7. KAMI YANG BERBAHAGIA (Section Keluarga & Doa) */}
+                    {/* 7. KAMI YANG BERBAHAGIA */}
                     {orangBerbahagiaList.length > 0 || alamatKeluarga ? (
                       <>
                         <div className="bg-chapter-sep" aria-hidden="true">
@@ -900,16 +992,21 @@ export default function ButtercupGardenTheme({
                   </>
                 ) : (
                   <>
-                    {/* SECTION 3: TURUT MENGUNDANG + BACK CARD BOUQUET + AMPLOP DIGITAL + RSVP */}
-                    <div className="bg-nav-bar-top">
-                      <button
-                        type="button"
-                        className="bg-btn"
-                        onClick={() => goSection(2)}
-                      >
-                        ← Kembali ke Detail Acara
-                      </button>
-                    </div>
+                    {/* SECTION 3: BOTANICAL GUESTBOOK MASTHEAD + TURUT + BOUQUET + AMPLOP + RSVP */}
+                    <header className="bg-rsvp-masthead">
+                      <div className="bg-hero-topmeta">
+                        <span>{regionLabel}</span>
+                        <span>GUESTBOOK &amp; GIFT</span>
+                      </div>
+                      <ButtercupConservatoryCrestSvg className="bg-hero-crest" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/buttercup-garden-seal.png"
+                        alt="Segel Lilin Daun Hijau Sage"
+                        className="bg-rsvp-seal"
+                      />
+                      <h2 className="bg-rsvp-masthead-title">Doa Restu &amp; Tanda Kasih</h2>
+                    </header>
 
                     {/* TURUT MENGUNDANG */}
                     {turutMengundangList.length > 0 ? (
@@ -1012,7 +1109,7 @@ export default function ButtercupGardenTheme({
                       </section>
                     ) : null}
 
-                    {/* RSVP (Unified Heirloom Romance Format) */}
+                    {/* RSVP */}
                     {showRsvp ? (
                       <>
                         <div className="bg-chapter-sep" aria-hidden="true">
@@ -1088,6 +1185,16 @@ export default function ButtercupGardenTheme({
                       </>
                     ) : null}
 
+                    <div className="bg-nav-bar">
+                      <button
+                        type="button"
+                        className="bg-btn"
+                        onClick={() => goSection(2)}
+                      >
+                        ← Kembali ke Acara &amp; Kisah
+                      </button>
+                    </div>
+
                     {/* CLOSING FOOTER */}
                     <footer className="bg-folio-footer">
                       <ButtercupSprigMini />
@@ -1101,20 +1208,27 @@ export default function ButtercupGardenTheme({
                 )}
               </div>
             </article>
+
+            {/* Sticky Sage Green & Butter Yellow Bottom Navigation (NO Back-to-Cover button!) */}
+            <nav className="bg-bottom-nav" aria-label="Navigasi halaman undangan">
+              <button
+                type="button"
+                className={`bg-nav-tab${effectiveSection === 2 ? " is-active" : ""}`}
+                onClick={() => goSection(2)}
+              >
+                Acara &amp; Kisah
+              </button>
+              <button
+                type="button"
+                className={`bg-nav-tab${effectiveSection === 3 ? " is-active" : ""}`}
+                onClick={() => goSection(3)}
+              >
+                Amplop &amp; RSVP
+              </button>
+            </nav>
           </div>
         </main>
-      ) : null}
-
-      {!effectiveShowCover && !previewMode ? (
-        <button
-          type="button"
-          className="bg-replay-btn"
-          onClick={handleReseal}
-          title="Tutup kembali amplop Buttercup Garden"
-        >
-          ✿ Tutup Amplop
-        </button>
-      ) : null}
+      )}
     </div>
   );
 }

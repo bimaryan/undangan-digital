@@ -217,126 +217,29 @@
   inset: 0;
   overflow: hidden;
   backface-visibility: hidden;
-  background: #8f8b86;
+  background: #9f9a93;
   box-shadow: 0 24px 64px rgba(18, 15, 12, 0.58);
 }
 
-/* Real Architectural Stone-Grey Gallery Surface Texture */
-.aac-door-stone-tex {
+/* Exact 50% / 50% Seamless HD Photograph Split Across Left & Right Hinged Leaves */
+.aac-door-img {
   position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(160deg, rgba(46, 42, 38, 0.24), rgba(247, 243, 236, 0.08)),
-    url("/images/alabaster-copper-stone-panel.jpg");
-  background-size: cover;
-  background-position: center;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
 }
 
-/* Brushed-Copper Architectural Door Panel Frame & Fluted Gallery Vision Slit */
-.aac-door-copper-frame {
-  position: absolute;
-  top: 4.5%;
-  bottom: 4.5%;
-  border: 2px solid rgba(232, 185, 152, 0.75);
-  box-shadow:
-    inset 0 0 0 6px rgba(35, 33, 31, 0.16),
-    inset 0 0 0 8px rgba(196, 125, 86, 0.45);
+.aac-door-img.is-left {
+  transform: translateX(0);
 }
 
-.aac-door-copper-frame.is-left {
-  left: 7%;
-  right: 4%;
-}
-
-.aac-door-copper-frame.is-right {
-  left: 4%;
-  right: 7%;
-}
-
-/* Tall Fluted Amber Museum Vision Slit Revealing Warm Gallery Spotlight */
-.aac-door-vision-slit {
-  position: absolute;
-  top: 7%;
-  bottom: 34%;
-  width: 34%;
-  border: 2px solid #c9865e;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 246, 232, 0.26) 0 4px,
-      rgba(180, 94, 59, 0.14) 4px 10px
-    ),
-    linear-gradient(
-      180deg,
-      rgba(255, 234, 194, 0.72) 0%,
-      rgba(220, 156, 102, 0.56) 52%,
-      rgba(120, 74, 48, 0.52) 100%
-    );
-  box-shadow:
-    inset 0 0 24px rgba(255, 244, 222, 0.52),
-    0 8px 22px rgba(28, 22, 18, 0.32);
-}
-
-.aac-door-vision-slit.is-left {
-  right: 16%;
-}
-
-.aac-door-vision-slit.is-right {
-  left: 16%;
-}
-
-/* Recessed Sculptural Concentric Arch Relief on Lower Door Panel */
-.aac-door-relief-arch {
-  position: absolute;
-  bottom: 6%;
-  height: 22%;
-  width: 68%;
-  border-top: 2px solid rgba(232, 185, 152, 0.65);
-  border-bottom: 1.5px solid rgba(232, 185, 152, 0.5);
-  background: linear-gradient(
-    180deg,
-    rgba(247, 243, 236, 0.12),
-    rgba(35, 33, 31, 0.18)
-  );
-}
-
-.aac-door-relief-arch.is-left {
-  right: 10%;
-  border-left: 2px solid rgba(232, 185, 152, 0.65);
-  border-top-left-radius: 64px;
-}
-
-.aac-door-relief-arch.is-right {
-  left: 10%;
-  border-right: 2px solid rgba(232, 185, 152, 0.65);
-  border-top-right-radius: 64px;
-}
-
-/* Twin Sculpted Vertical Brushed-Copper Architectural Pull Handles */
-.aac-door-handle {
-  position: absolute;
-  top: 39%;
-  height: 22%;
-  width: 11px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    #7f4325 0%,
-    #e9b996 38%,
-    #f9e2cf 54%,
-    #a55935 100%
-  );
-  box-shadow:
-    0 6px 18px rgba(20, 14, 10, 0.56),
-    inset 0 1px 2px rgba(255, 248, 240, 0.72);
-}
-
-.aac-door-handle.is-left {
-  right: 26px;
-}
-
-.aac-door-handle.is-right {
-  left: 26px;
+.aac-door-img.is-right {
+  transform: translateX(-50%);
 }
 
 .aac-door-shade {
@@ -573,7 +476,7 @@
 .aac-portal-window {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 0.96;
+  aspect-ratio: 3 / 3.55;
   overflow: hidden;
   background: #eae4db;
 }
@@ -582,7 +485,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 44%;
+  object-position: 50% 48%;
   display: block;
 }
 
@@ -933,7 +836,7 @@
 
 .aac-hero-portal-frame {
   width: 158px;
-  height: 158px;
+  height: 192px;
   margin: 0 auto 14px;
   padding: 5px;
   background: #faf7f2;
@@ -945,7 +848,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 44%;
+  object-position: 50% 48%;
   display: block;
 }
 
