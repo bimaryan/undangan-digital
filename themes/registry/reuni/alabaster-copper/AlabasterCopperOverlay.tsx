@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 type AlabasterCopperOverlayProps = {
   active: boolean;
@@ -9,310 +9,141 @@ type AlabasterCopperOverlayProps = {
   onComplete?: () => void;
 };
 
-type GalleryMote = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  r: number;
-  phase: number;
-  color: string;
-};
+type DoorPhase = "idle" | "closing" | "opening" | "fading";
 
-function clamp01(v: number): number {
-  return v < 0 ? 0 : v > 1 ? 1 : v;
-}
-
-function easeOutCubic(t: number): number {
-  return 1 - Math.pow(1 - clamp01(t), 3);
-}
-
-function easeInOutQuart(t: number): number {
-  const x = clamp01(t);
-  return x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
-}
-
-function seeded(n: number): number {
-  const s = Math.sin(n * 179.3 + 311.7) * 43758.5453123;
-  return s - Math.floor(s);
-}
+const COPPER_MOTES = Array.from({ length: 16 }, (_, i) => ({
+  id: i,
+  left: `${16 + ((i * 37) % 68)}%`,
+  top: `${14 + ((i * 29) % 70)}%`,
+  size: 5 + (i % 4) * 2.2,
+  delay: `${0.36 + (i % 6) * 0.08}s`,
+  driftX: `${((i % 2 === 0 ? 1 : -1) * (16 + (i % 5) * 10))}px`,
+  driftY: `${-22 - (i % 4) * 14}px`,
+}));
 
 /**
- * 60–120fps Hardware-Accelerated Stone Grey & Brushed-Copper Gallery Portal Doors.
- *
- * Crisp Retina architectural exhibition rendering:
- * - Phase 1 (0.00 - 0.30): Warm brushed-copper gallery spotlight pulse blooms from the
- *   tapped copper monogram wax seal as twin matte Stone Grey & Warm Alabaster gallery
- *   exhibition sliding doors adorned with copper perspective chevron linework & split
- *   concentric sculptural arches glide cleanly into frame.
- * - Peak (0.31): Section 2 mounts behind the closed exhibition doors.
- * - Phase 2 (0.32 - 1.00): The twin gallery doors glide smoothly apart left & right,
- *   streaming warm museum gallery spotlight & floating brushed-copper motes onto the
- *   Warm Alabaster invitation sheet.
+ * Cinema-Grade 3D Hinged Perspective Contemporary Art Museum Double Doors Engine:
+ * - Preloads the photorealistic architectural stone-grey panel surface
+ *   (`/images/alabaster-copper-stone-panel.jpg`) on mount.
+ * - Renders twin monumental stone-grey & brushed-copper exhibition double doors with
+ *   recessed sculptural alabaster inlays, warm fluted amber gallery glass vision slits,
+ *   twin sculpted 3D brushed-copper pull bars right along the 50.0% center seam, and
+ *   3D metallic copper edge thickness swinging wide in `perspective: 1700px; rotateY(±108deg)`.
+ * - Phase 1 (0 -> 450ms): Closed gallery double doors glide into view with a luminous
+ *   brushed-copper seam shimmer; fires `onDoorsPeak()`.
+ * - Phase 2 (450 -> 1640ms): Both exhibition doors swing wide open on their hinges as
+ *   warm museum spotlight bloom & brushed-copper dust motes spill into the gallery.
+ * - Phase 3 (1640 -> 1980ms): Warm exhibition glow dissolves cleanly into the Catalogue.
  */
 export function AlabasterCopperOverlay({
   active,
-  origin,
   onDoorsPeak,
   onComplete,
 }: AlabasterCopperOverlayProps) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [phase, setPhase] = useState<DoorPhase>("idle");
   const peakRef = useRef(onDoorsPeak);
   const completeRef = useRef(onComplete);
 
   useEffect(() => {
     peakRef.current = onDoorsPeak;
     completeRef.current = onComplete;
-  });
+  }, [onDoorsPeak, onComplete]);
+
+  // Preload architectural stone gallery panel texture on mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const preload = new window.Image();
+    preload.src = "/images/alabaster-copper-stone-panel.jpg";
+  }, []);
 
   useEffect(() => {
     if (!active) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d", { alpha: true });
-    if (!ctx) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-
-    const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.max(1, Math.round(width * dpr));
-      canvas.height = Math.max(1, Math.round(height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    const ox = origin ? origin.x : width * 0.5;
-    const oy = origin ? origin.y : height * 0.56;
-    const maxDim = Math.hypot(width, height);
-
-    const motes: GalleryMote[] = Array.from({ length: 38 }, (_, i) => {
-      const ang = seeded(i + 17) * Math.PI * 2;
-      const spd = 22 + seeded(i + 37) * 90;
-      const palette = ["#F9EFE2", "#DDA07A", "#E6C28F", "#FFFFFF"];
-      return {
-        x: width * 0.5 + (seeded(i + 53) - 0.5) * width * 0.36,
-        y: height * (0.2 + seeded(i + 71) * 0.62),
-        vx: Math.cos(ang) * spd * 0.72,
-        vy: -24 - seeded(i + 89) * 64,
-        r: 1.8 + seeded(i + 107) * 3.2,
-        phase: seeded(i + 127) * Math.PI * 2,
-        color: palette[i % palette.length],
-      };
+    const rafStart = window.requestAnimationFrame(() => {
+      setPhase("closing");
     });
 
-    const DURATION = 1460;
-    let startTime: number | null = null;
-    let peakFired = false;
-    let rafId = 0;
+    const tPeak = window.setTimeout(() => {
+      peakRef.current?.();
+      setPhase("opening");
+    }, 450);
 
-    const drawGalleryDoor = (
-      side: "left" | "right",
-      panelX: number,
-      panelW: number,
-      alpha: number,
-      progress: number
-    ) => {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.beginPath();
-      ctx.rect(panelX, 0, panelW + 1, height);
-      ctx.clip();
+    const tFade = window.setTimeout(() => {
+      setPhase("fading");
+    }, 1640);
 
-      // 1. Matte Architectural Stone Grey & Warm Alabaster Exhibition Wall Panel
-      const wallGrad = ctx.createLinearGradient(panelX, 0, panelX + panelW, height);
-      if (side === "left") {
-        wallGrad.addColorStop(0, "#B7B3AE");
-        wallGrad.addColorStop(0.5, "#A39E99");
-        wallGrad.addColorStop(1, "#8D8882");
-      } else {
-        wallGrad.addColorStop(0, "#BCB8B3");
-        wallGrad.addColorStop(0.52, "#A5A09B");
-        wallGrad.addColorStop(1, "#89847E");
-      }
-      ctx.fillStyle = wallGrad;
-      ctx.fillRect(panelX, 0, panelW + 1, height);
-
-      // 2. Crisp Brushed-Copper Architectural Perspective Chevron Lines (echoing envelope liner!)
-      const seamX = side === "left" ? panelX + panelW : panelX;
-      const apexY = height * 0.34;
-      ctx.strokeStyle = "rgba(218, 152, 114, 0.52)";
-      ctx.lineWidth = 1.15;
-
-      for (let i = 1; i <= 7; i++) {
-        const offset = i * Math.max(28, panelW * 0.12);
-        const dir = side === "left" ? -1 : 1;
-        const xReach = seamX + dir * offset;
-        ctx.beginPath();
-        ctx.moveTo(seamX, apexY + i * 26);
-        ctx.lineTo(xReach, apexY + i * 26 + offset * 0.65);
-        ctx.lineTo(xReach, height);
-        ctx.stroke();
-      }
-
-      // 3. Split Sculptural Concentric Gallery Portal Arches Centered on Door Seam
-      const archBaseY = height * 0.78;
-      const archR1 = Math.min(panelW * 0.56, height * 0.24);
-      const archSpecs = [
-        { r: archR1, color: "rgba(232, 224, 214, 0.45)", w: 2.2 },
-        { r: archR1 * 0.8, color: "rgba(184, 102, 62, 0.68)", w: 2.0 },
-        { r: archR1 * 0.6, color: "rgba(212, 166, 100, 0.65)", w: 1.8 },
-      ];
-      for (const a of archSpecs) {
-        ctx.strokeStyle = a.color;
-        ctx.lineWidth = a.w;
-        ctx.beginPath();
-        ctx.arc(seamX, archBaseY - a.r * 0.6, a.r, Math.PI, 0, false);
-        ctx.stroke();
-        const legX = side === "left" ? seamX - a.r : seamX + a.r;
-        ctx.beginPath();
-        ctx.moveTo(legX, archBaseY - a.r * 0.6);
-        ctx.lineTo(legX, archBaseY);
-        ctx.stroke();
-      }
-
-      // 4. Sweeping Warm Museum Gallery Spotlight Across Stone Panel
-      const sheenShift = progress * panelW * 0.55;
-      const sx0 =
-        side === "left" ? panelX + panelW * 0.2 - sheenShift : panelX + panelW * 0.3 + sheenShift;
-      const spotGrad = ctx.createLinearGradient(sx0 - 110, 0, sx0 + 170, height * 0.72);
-      spotGrad.addColorStop(0, "rgba(255, 244, 226, 0)");
-      spotGrad.addColorStop(0.46, "rgba(255, 240, 214, 0.24)");
-      spotGrad.addColorStop(1, "rgba(255, 244, 226, 0)");
-      ctx.fillStyle = spotGrad;
-      ctx.fillRect(panelX, 0, panelW + 1, height);
-
-      // 5. Brushed-Copper Architectural Door Stile & Vertical Pull Handle
-      const edgeX = side === "left" ? panelX + panelW - 2 : panelX + 2;
-      const copperGrad = ctx.createLinearGradient(0, 0, 0, height);
-      copperGrad.addColorStop(0, "#9E5936");
-      copperGrad.addColorStop(0.5, "#E8AD88");
-      copperGrad.addColorStop(1, "#8A4A2B");
-      ctx.strokeStyle = copperGrad;
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(edgeX, 0);
-      ctx.lineTo(edgeX, height);
-      ctx.stroke();
-
-      const hX = side === "left" ? edgeX - 24 : edgeX + 18;
-      const hH = Math.min(104, height * 0.13);
-      const hY = (height - hH) * 0.5;
-      ctx.fillStyle = copperGrad;
-      ctx.fillRect(hX, hY, 6, hH);
-
-      ctx.restore();
-    };
-
-    const frame = (now: number) => {
-      if (startTime === null) startTime = now;
-      const elapsed = Math.max(0, now - startTime);
-      const p = clamp01(elapsed / DURATION);
-
-      if (!peakFired && p >= 0.31) {
-        peakFired = true;
-        peakRef.current?.();
-      }
-
-      ctx.clearRect(0, 0, width, height);
-
-      const enterP = easeOutCubic(clamp01(p / 0.26));
-      const splitP = easeInOutQuart(clamp01((p - 0.32) / 0.64));
-      const fadeEnd = 1 - easeOutCubic(clamp01((p - 0.86) / 0.14));
-
-      const halfW = width * 0.5;
-      const slideDist = splitP * (halfW + 38);
-      const panelAlpha = enterP * fadeEnd;
-
-      // 1. Warm Exhibition Spotlight Shaft Streaming Between Opening Gallery Doors
-      if (splitP > 0.01 && splitP < 0.98) {
-        const spillAlpha = Math.sin(splitP * Math.PI) * 0.58 * fadeEnd;
-        const spillW = Math.max(28, slideDist * 2.4);
-        const sg = ctx.createLinearGradient(halfW - spillW * 0.5, 0, halfW + spillW * 0.5, 0);
-        sg.addColorStop(0, "rgba(246, 238, 224, 0)");
-        sg.addColorStop(0.5, `rgba(255, 246, 228, ${spillAlpha})`);
-        sg.addColorStop(1, "rgba(246, 238, 224, 0)");
-        ctx.fillStyle = sg;
-        ctx.fillRect(halfW - spillW * 0.5, 0, spillW, height);
-      }
-
-      // 2. Twin Matte Stone Grey & Brushed-Copper Exhibition Doors
-      if (panelAlpha > 0.01 && slideDist < halfW + 32) {
-        drawGalleryDoor("left", -slideDist, halfW, panelAlpha, p);
-        drawGalleryDoor("right", halfW + slideDist, halfW, panelAlpha, p);
-      }
-
-      // 3. Luminous Brushed-Copper Pulse from Tapped Monogram Wax Seal
-      const pulseP = clamp01(p / 0.46);
-      if (pulseP < 1) {
-        const pulseEase = easeOutCubic(pulseP);
-        const rOut = Math.max(18, 20 + pulseEase * maxDim * 0.5);
-        const pulseAlpha = Math.sin(pulseP * Math.PI) * 0.5;
-        const rad = ctx.createRadialGradient(ox, oy, 6, ox, oy, rOut);
-        rad.addColorStop(0, `rgba(255, 245, 232, ${pulseAlpha})`);
-        rad.addColorStop(0.45, `rgba(218, 150, 110, ${pulseAlpha * 0.46})`);
-        rad.addColorStop(1, "rgba(184, 110, 72, 0)");
-        ctx.fillStyle = rad;
-        ctx.fillRect(0, 0, width, height);
-      }
-
-      // 4. Floating Warm Brushed-Copper Gallery Dust Motes
-      const moteEnv = clamp01((p - 0.16) / 0.22) * fadeEnd;
-      if (moteEnv > 0.01) {
-        const dt = Math.max(0, (elapsed - 160) / 1000);
-        ctx.save();
-        for (const m of motes) {
-          const px = m.x + m.vx * dt + Math.sin(m.phase + dt * 2.8) * 8;
-          const py = m.y + m.vy * dt;
-          const coreR = Math.max(1.2, m.r * (0.88 + 0.24 * Math.sin(m.phase + dt * 6)));
-          const haloR = Math.max(6, coreR * 2.8);
-          const g = ctx.createRadialGradient(px, py, 0.5, px, py, haloR);
-          g.addColorStop(0, m.color);
-          g.addColorStop(0.44, "rgba(214, 148, 108, 0.52)");
-          g.addColorStop(1, "rgba(184, 110, 72, 0)");
-          ctx.globalAlpha = moteEnv * 0.88;
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(px, py, haloR, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-
-      if (p < 1) {
-        rafId = window.requestAnimationFrame(frame);
-      } else {
-        ctx.clearRect(0, 0, width, height);
-        completeRef.current?.();
-      }
-    };
-
-    rafId = window.requestAnimationFrame(frame);
+    const tDone = window.setTimeout(() => {
+      setPhase("idle");
+      completeRef.current?.();
+    }, 1980);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      window.cancelAnimationFrame(rafStart);
+      window.clearTimeout(tPeak);
+      window.clearTimeout(tFade);
+      window.clearTimeout(tDone);
     };
-  }, [active, origin]);
+  }, [active]);
 
-  if (!active) return null;
+  if (!active || phase === "idle") return null;
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      style={{
-        position: "fixed",
-        inset: 0,
-        width: "100vw",
-        height: "100vh",
-        zIndex: 95,
-        pointerEvents: "none",
-      }}
-    />
+    <div className={`aac-door-stage is-${phase}`} aria-hidden="true">
+      {/* Warm Ochre & Brushed-Copper Museum Spotlight Spill */}
+      <div className="aac-door-light-spill" />
+      <div className="aac-door-seam-glow" />
+
+      {/* True 3D Perspective Hinged Contemporary Museum Exhibition Double Doors */}
+      <div className="aac-door-portal">
+        {/* LEFT HINGED STONE & BRUSHED-COPPER GALLERY DOOR LEAF */}
+        <div className="aac-door-leaf is-left">
+          <div className="aac-door-face is-left">
+            <div className="aac-door-stone-tex" />
+            <div className="aac-door-copper-frame is-left">
+              <div className="aac-door-vision-slit is-left" />
+              <div className="aac-door-relief-arch is-left" />
+            </div>
+            <div className="aac-door-handle is-left" />
+            <div className="aac-door-shade" />
+          </div>
+          <div className="aac-door-copper-edge is-left" />
+        </div>
+
+        {/* RIGHT HINGED STONE & BRUSHED-COPPER GALLERY DOOR LEAF */}
+        <div className="aac-door-leaf is-right">
+          <div className="aac-door-face is-right">
+            <div className="aac-door-stone-tex" />
+            <div className="aac-door-copper-frame is-right">
+              <div className="aac-door-vision-slit is-right" />
+              <div className="aac-door-relief-arch is-right" />
+            </div>
+            <div className="aac-door-handle is-right" />
+            <div className="aac-door-shade" />
+          </div>
+          <div className="aac-door-copper-edge is-right" />
+        </div>
+      </div>
+
+      {/* Subtle Drifting Brushed-Copper Museum Spotlight Motes */}
+      <div className="aac-door-sparks">
+        {COPPER_MOTES.map((sp) => (
+          <span
+            key={sp.id}
+            className="aac-door-spark"
+            style={
+              {
+                left: sp.left,
+                top: sp.top,
+                width: `${sp.size}px`,
+                height: `${sp.size}px`,
+                animationDelay: sp.delay,
+                "--aac-dx": sp.driftX,
+                "--aac-dy": sp.driftY,
+              } as React.CSSProperties
+            }
+          />
+        ))}
+      </div>
+    </div>
   );
 }

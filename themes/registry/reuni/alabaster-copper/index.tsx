@@ -7,9 +7,19 @@ import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingAlabasterCopper } from "@/themes/shared/FallingAlabasterCopper";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
+import { extractCoordsFromMapsUrl, extractLocationRegion } from "../locationMeta";
 import { AlabasterCopperGallery } from "./AlabasterCopperGallery";
 import { AlabasterCopperOverlay } from "./AlabasterCopperOverlay";
-import { CopperPortalDividerSvg, VellumCopperCurvesBandSvg } from "./AlabasterOrnamentsSvg";
+import {
+  CopperPortalDividerSvg,
+  GalleryChapterIconSvg,
+  GalleryDateIconSvg,
+  GalleryExhibitionCrestSvg,
+  GalleryHallIconSvg,
+  GalleryTimeIconSvg,
+  GalleryWallPinBulletSvg,
+  VellumCopperCurvesBandSvg,
+} from "./AlabasterOrnamentsSvg";
 import "./alabaster-copper.css";
 
 const DEFAULT_ACCOUNTS: AccountItem[] = [
@@ -18,6 +28,24 @@ const DEFAULT_ACCOUNTS: AccountItem[] = [
 ];
 
 const DEFAULT_DRESSCODE_SWATCHES = ["#F6F3EE", "#A29E99", "#B45E3B", "#C99A5B", "#262523"];
+
+const SWATCH_NAMES: Record<string, string> = {
+  "#f6f3ee": "Warm Alabaster",
+  "#a29e99": "Stone Grey",
+  "#b45e3b": "Rust Terracotta",
+  "#c99a5b": "Warm Ochre",
+  "#262523": "Matte Carbon",
+  "#b86e48": "Brushed Copper",
+};
+
+const RUNDOWN_ACTS: Array<{
+  badge: string;
+  icon: "preview" | "curatorial" | "soiree";
+}> = [
+  { badge: "ACT I · EXHIBITION PREVIEW", icon: "preview" },
+  { badge: "ACT II · CURATORIAL SHOWCASE", icon: "curatorial" },
+  { badge: "ACT III · CHAMBER SOIRÉE", icon: "soiree" },
+];
 
 const DEFAULT_RUNDOWN = [
   {
@@ -93,9 +121,16 @@ function buildCalendarMonth(dateObj: Date) {
 
   return {
     monthYear: `${MONTH_NAMES_ID[month]} ${year}`,
+    year,
     highlightDay,
     cells,
   };
+}
+
+function getSwatchLabel(hex: string, idx: number): string {
+  const hit = SWATCH_NAMES[hex.trim().toLowerCase()];
+  if (hit) return hit;
+  return `Pigment 0${idx + 1}`;
 }
 
 export default function AlabasterCopperTheme({
@@ -184,10 +219,17 @@ export default function AlabasterCopperTheme({
   const dateDisplay = (dj.tanggal_sampul || `${hariAcara}, ${tanggalAcara}`).trim();
   const timeDisplay = formatEventTime(dj.jam_acara || data?.jam, "Pukul 18.30 WIB");
   const venueShort = (dj.tempat_singkat || "The Contemporary Art Museum, Jakarta").trim();
-  const addressText = (data?.lokasi || "The Contemporary Art Museum, Jl. Kemang Raya, Jakarta Selatan").trim();
+  const addressText = (
+    data?.lokasi || "The Contemporary Art Museum, Jl. Kemang Raya, Jakarta Selatan"
+  ).trim();
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}`;
+
+  // 100% Dynamic location & coordinates derived strictly from admin data (ZERO hardcoded cities!)
+  const regionLabel = extractLocationRegion(dj.tempat_singkat, data?.lokasi, "GALLERY PAVILION");
+  const parsedCoords = extractCoordsFromMapsUrl(data?.maps_url);
+  const catalogueEditionMeta = parsedCoords || calendarData.monthYear;
 
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
@@ -229,7 +271,7 @@ export default function AlabasterCopperTheme({
   ).trim();
   const footerText = (
     dj.footer_text ||
-    "Merupakan kehormatan bagi kami dapat menyambut kehadiran Bapak/Ibu dan seluruh rekan di The Contemporary Art Museum."
+    "Merupakan kehormatan bagi kami dapat menyambut kehadiran Bapak/Ibu dan seluruh rekan pada malam pameran & reuni galeri ini."
   ).trim();
 
   useEffect(() => {
@@ -388,7 +430,7 @@ export default function AlabasterCopperTheme({
       {/* Gently Drifting Brushed-Copper Glints, Portal Arcs & Dried Palm Fronds */}
       <FallingAlabasterCopper density={effectiveIsOpen ? "calm" : "normal"} />
 
-      {/* 60–120fps Stone Grey & Brushed-Copper Gallery Portal Sliding Doors Engine */}
+      {/* Cinema-Grade 3D Hinged Perspective Stone & Brushed-Copper Gallery Double Doors */}
       <AlabasterCopperOverlay
         active={doorsActive}
         origin={doorsOrigin}
@@ -396,7 +438,7 @@ export default function AlabasterCopperTheme({
         onComplete={handleDoorsComplete}
       />
 
-      {/* 60fps Warm Alabaster & Brushed-Copper Veil for Section 2 <-> Section 3 Turn */}
+      {/* Warm Alabaster & Brushed-Copper Veil for Section 2 <-> Section 3 Turn */}
       <div
         key={veilKey}
         className={`aac-gallery-veil${veilActive ? " is-sweeping" : ""}`}
@@ -414,104 +456,114 @@ export default function AlabasterCopperTheme({
       ) : null}
 
       {/* ================================================================
-          SECTION 1: ALABASTER & COPPER CONTEMPORARY GALLERY FLAT-LAY COVER
+          SECTION 1: CONTEMPORARY ART MUSEUM EXHIBITION MONOGRAPH COVER
          ================================================================ */}
       {!effectiveIsOpen ? (
         <main className="aac-cover-stage">
-          <div className={`aac-diorama${isOpening ? " is-opening" : ""}`}>
-            {/* Top-Left Matte Stone-Grey Envelope + Brushed-Copper Perspective Liner */}
-            <aside className="aac-envelope-wrap" aria-hidden="true">
-              <div className="aac-envelope-shell">
-                <div className="aac-envelope-flap">
-                  <div className="aac-envelope-liner">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/alabaster-copper-envelope-liner.jpg"
-                      alt=""
-                      className="aac-envelope-liner-img"
-                    />
+          <div className={`aac-monograph-wrap${isOpening ? " is-opening" : ""}`}>
+            <section
+              className="aac-monograph-case"
+              aria-label="Sampul Undangan Alabaster & Copper"
+            >
+              <div className="aac-monograph-book">
+                {/* Left Vertical Brushed-Copper & Rust-Terracotta Curatorial Spine */}
+                <aside className="aac-monograph-spine" aria-hidden="true">
+                  <span className="aac-spine-dot" />
+                  <span className="aac-spine-text">EXHIBITION · {calendarData.year}</span>
+                  <span className="aac-spine-rule" />
+                </aside>
+
+                {/* Main Warm Alabaster Exhibition Catalogue Face */}
+                <div className="aac-monograph-face">
+                  {/* Top Curatorial Accession Bar */}
+                  <div className="aac-monograph-topbar">
+                    <span className="aac-accession-tag">{regionLabel}</span>
+                    <span className="aac-accession-no">CURATED SOIRÉE</span>
+                  </div>
+
+                  {/* Museum Mounted Sculptural Gallery Portal Artwork */}
+                  <div className="aac-portal-mat">
+                    <div className="aac-portal-window">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/alabaster-copper-medallion.jpg"
+                        alt="Portal Galeri 3D Alabaster & Copper"
+                        className="aac-portal-photo"
+                      />
+                      <div className="aac-sun-sheen" aria-hidden="true" />
+                    </div>
+                  </div>
+
+                  {/* Split Frosted Vellum Contemporary Copper Curves Sash + Copper Monogram Wax Seal */}
+                  <div className="aac-card-sash-wrap">
+                    <div className="aac-vellum-half is-left" aria-hidden="true">
+                      <VellumCopperCurvesBandSvg className="aac-card-vellum-svg" />
+                    </div>
+                    <div className="aac-vellum-half is-right" aria-hidden="true">
+                      <VellumCopperCurvesBandSvg className="aac-card-vellum-svg" />
+                    </div>
+                    <button
+                      ref={sealBtnRef}
+                      type="button"
+                      className={`aac-arch-seal-btn${isOpening ? " is-unsealing" : ""}`}
+                      onClick={handleOpenGallery}
+                      aria-label="Ketuk segel lilin monogram tembaga untuk membuka pintu ruang galeri"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/alabaster-copper-wax-seal.png"
+                        alt="Segel Lilin Monogram Tembaga"
+                        className="aac-arch-seal-img"
+                      />
+                    </button>
+                  </div>
+
+                  {/* Museum Wall-Label Typography Block */}
+                  <div className="aac-monograph-copy">
+                    <div className="aac-cover-kicker">{judulSampul}</div>
+                    <h1 className="aac-cover-title">{mainTitle}</h1>
+                    <div className="aac-cover-cohort">{cohortSubtitle}</div>
+                    <CopperPortalDividerSvg className="aac-cover-divider" />
+                    <div className="aac-cover-meta-row">
+                      <span>{dateDisplay}</span>
+                      <span className="aac-meta-sep" aria-hidden="true">
+                        /
+                      </span>
+                      <span>{timeDisplay}</span>
+                    </div>
+                    <div className="aac-cover-venue">{venueShort}</div>
+                    {showDresscode ? (
+                      <div className="aac-cover-dress">Dress Code: {dresscodeNote}</div>
+                    ) : null}
+                  </div>
+
+                  {/* Matte Carbon & Brushed-Copper Museum Wall-Label Guest Plaque & CTA */}
+                  <div className="aac-cover-footer">
+                    <div className="aac-guest-placard">
+                      <span className="aac-guest-kicker">Kepada Yth. Bapak / Ibu / Rekan</span>
+                      <span className="aac-guest-name">{guestName}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="aac-open-btn"
+                      onClick={handleOpenGallery}
+                      disabled={isOpening}
+                    >
+                      <span>{isOpening ? "Membuka Pintu Galeri..." : "Masuk Ruang Galeri"}</span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                    <span className="aac-open-hint">
+                      Ketuk segel monogram tembaga atau tombol di atas untuk membuka ruang pameran
+                    </span>
                   </div>
                 </div>
-                <div className="aac-envelope-pocket" />
-                <div className="aac-env-corner-badge">◠</div>
-              </div>
-            </aside>
-
-            {/* Center Warm Alabaster Deckle-Edge Card + 3D Sculptural Gallery Portal Arch */}
-            <section className="aac-main-card" aria-label="Kartu Utama Undangan Alabaster & Copper">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/alabaster-copper-card-frame.png"
-                alt=""
-                className="aac-main-card-bg"
-                aria-hidden="true"
-              />
-
-              {/* Warm Gallery Spotlight Sweep Across 3D Sculptural Portal Arch */}
-              <div className="aac-sun-sheen" aria-hidden="true" />
-
-              {/* Brushed-Copper Title & Crisp Matte-Carbon Detail Copy Below Sculptural Arch */}
-              <div className="aac-main-card-copy">
-                <h1 className="aac-cover-title">{mainTitle}</h1>
-                <div className="aac-cover-cohort">{cohortSubtitle}</div>
-                <div className="aac-cover-datetime">
-                  {dateDisplay} | {timeDisplay}
-                </div>
-                <div className="aac-cover-venue">{venueShort}</div>
-                {showDresscode ? (
-                  <div className="aac-cover-dress">Dress Code: {dresscodeNote}</div>
-                ) : null}
-              </div>
-
-              {/* Split Frosted Vellum Contemporary Copper Curves Sash + Copper Monogram Wax Seal */}
-              <div className="aac-card-sash-wrap">
-                <div className="aac-vellum-half is-left" aria-hidden="true">
-                  <VellumCopperCurvesBandSvg className="aac-card-vellum-svg" />
-                </div>
-                <div className="aac-vellum-half is-right" aria-hidden="true">
-                  <VellumCopperCurvesBandSvg className="aac-card-vellum-svg" />
-                </div>
-                <button
-                  ref={sealBtnRef}
-                  type="button"
-                  className={`aac-arch-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                  onClick={handleOpenGallery}
-                  aria-label="Ketuk segel lilin monogram tembaga untuk membuka undangan"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/alabaster-copper-wax-seal.png"
-                    alt="Segel Lilin Monogram Tembaga"
-                    className="aac-arch-seal-img"
-                  />
-                </button>
               </div>
             </section>
-
-            {/* Guest Greeting & Open Invitation CTA */}
-            <div className="aac-cover-cta-bar">
-              <div className="aac-guest-pill">
-                <span className="aac-guest-kicker">Kepada Yth. Bapak / Ibu / Rekan</span>
-                <span className="aac-guest-name">{guestName}</span>
-              </div>
-              <button
-                type="button"
-                className="aac-open-btn"
-                onClick={handleOpenGallery}
-                disabled={isOpening}
-              >
-                <span>{isOpening ? "Membuka Portal Galeri..." : "Buka Undangan"}</span>
-                <span aria-hidden="true">→</span>
-              </button>
-              <span className="aac-open-hint">
-                Ketuk segel monogram tembaga atau tombol di atas untuk memasuki ruang galeri
-              </span>
-            </div>
           </div>
         </main>
       ) : (
         /* ================================================================
-           OPENED INVITATION: SECTION 2 (AGENDA & GALERI) & SECTION 3 (RSVP)
+           OPENED INVITATION: SECTION 2 (EXHIBITION GUIDE) & SECTION 3 (RSVP)
            ================================================================ */
         <main className="aac-content-shell">
           {effectiveSection === "event" ? (
@@ -525,21 +577,31 @@ export default function AlabasterCopperTheme({
                     : ""
               }`}
             >
-              {/* Hero Welcome Header with Sculptural 3D Gallery Portal Medallion */}
-              <header className="aac-hero-banner">
-                <div className="aac-hero-arch-frame">
+              {/* Matte Carbon & Brushed-Copper Museum Exhibition Masthead */}
+              <header className="aac-hero-masthead">
+                <div className="aac-hero-masthead-top">
+                  <span>{regionLabel}</span>
+                  <span>{catalogueEditionMeta}</span>
+                </div>
+
+                <GalleryExhibitionCrestSvg className="aac-hero-crest" />
+
+                <div className="aac-hero-portal-frame">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/images/alabaster-copper-medallion.jpg"
                     alt="Portal Galeri 3D Alabaster & Copper"
-                    className="aac-hero-arch-img"
+                    className="aac-hero-portal-img"
                   />
                 </div>
-                <span className="aac-kicker">{judulSampul}</span>
+
+                <span className="aac-hero-kicker">{judulSampul}</span>
                 <h1 className="aac-hero-title">{mainTitle}</h1>
                 <div className="aac-hero-sub">{cohortSubtitle}</div>
-                <CopperPortalDividerSvg className="aac-deco-divider" />
+              </header>
 
+              {/* Curatorial Statement & Wall-Label Countdown */}
+              <div className="aac-hero-body">
                 {showProfilUtama ? <p className="aac-hero-story">{greetingText}</p> : null}
 
                 {showCountdown ? (
@@ -562,9 +624,9 @@ export default function AlabasterCopperTheme({
                     </div>
                   </div>
                 ) : null}
-              </header>
+              </div>
 
-              {/* Detail Acara & Lokasi (Required) */}
+              {/* Detail Acara & Lokasi (Required — Bespoke Curatorial SVG Badges, ZERO OS emojis) */}
               <section className="aac-block">
                 <div className="aac-section-head">
                   <span className="aac-kicker">Exhibition &amp; Venue Details</span>
@@ -575,8 +637,8 @@ export default function AlabasterCopperTheme({
                 <div className="aac-event-grid">
                   <div className="aac-info-list">
                     <div className="aac-info-row">
-                      <span className="aac-info-dot" aria-hidden="true">
-                        📅
+                      <span className="aac-info-badge" aria-hidden="true">
+                        <GalleryDateIconSvg className="aac-info-svg" />
                       </span>
                       <div>
                         <span className="aac-info-label">Hari &amp; Tanggal</span>
@@ -584,8 +646,8 @@ export default function AlabasterCopperTheme({
                       </div>
                     </div>
                     <div className="aac-info-row">
-                      <span className="aac-info-dot" aria-hidden="true">
-                        🕒
+                      <span className="aac-info-badge" aria-hidden="true">
+                        <GalleryTimeIconSvg className="aac-info-svg" />
                       </span>
                       <div>
                         <span className="aac-info-label">Waktu Pelaksanaan</span>
@@ -593,8 +655,8 @@ export default function AlabasterCopperTheme({
                       </div>
                     </div>
                     <div className="aac-info-row">
-                      <span className="aac-info-dot" aria-hidden="true">
-                        🖼️
+                      <span className="aac-info-badge" aria-hidden="true">
+                        <GalleryHallIconSvg className="aac-info-svg" />
                       </span>
                       <div>
                         <span className="aac-info-label">Ruang Galeri</span>
@@ -606,9 +668,11 @@ export default function AlabasterCopperTheme({
                     </div>
                   </div>
 
-                  {/* Mini Calendar */}
+                  {/* Matte Carbon & Brushed-Copper Exhibition Calendar */}
                   <div className="aac-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
-                    <div className="aac-cal-month">{calendarData.monthYear}</div>
+                    <div className="aac-cal-header">
+                      <span className="aac-cal-month">{calendarData.monthYear}</span>
+                    </div>
                     <div className="aac-cal-grid">
                       {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
                         <span key={i} className="aac-cal-dow">
@@ -647,67 +711,86 @@ export default function AlabasterCopperTheme({
 
               {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
 
-              {/* RUNDOWN ACARA — MANDATORY FOR REUNI & KANTOR */}
+              {/* RUNDOWN ACARA — CURATORIAL EXHIBITION ACTS */}
               <section className="aac-block">
                 <div className="aac-section-head">
-                  <span className="aac-kicker">Curatorial Program</span>
+                  <span className="aac-kicker">Curatorial Exhibition Programme</span>
                   <h2 className="aac-section-title">Rundown Acara</h2>
                   <CopperPortalDividerSvg className="aac-deco-divider" />
                 </div>
 
                 <div className="aac-rundown-list">
-                  {rundownItems.map((item, idx) => (
-                    <div key={idx} className="aac-rundown-item">
-                      {item.time ? <span className="aac-rundown-time">{item.time} WIB</span> : null}
-                      <div className="aac-rundown-title">{item.title}</div>
-                      {item.desc ? <p className="aac-rundown-desc">{item.desc}</p> : null}
-                    </div>
-                  ))}
+                  {rundownItems.map((item, idx) => {
+                    const act = RUNDOWN_ACTS[idx % RUNDOWN_ACTS.length] || RUNDOWN_ACTS[0];
+                    return (
+                      <div key={idx} className="aac-rundown-item">
+                        <div className="aac-rundown-medallion" aria-hidden="true">
+                          <GalleryChapterIconSvg variant={act.icon} className="aac-rundown-svg" />
+                        </div>
+                        <div className="aac-rundown-body">
+                          <div className="aac-rundown-top">
+                            <span className="aac-rundown-act">{act.badge}</span>
+                            {item.time ? (
+                              <span className="aac-rundown-time">{item.time} WIB</span>
+                            ) : null}
+                          </div>
+                          <div className="aac-rundown-title">{item.title}</div>
+                          {item.desc ? <p className="aac-rundown-desc">{item.desc}</p> : null}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
 
-              {/* DRESSCODE (Recommended) */}
+              {/* DRESSCODE — GALLERY PIGMENT SAMPLE CARDS */}
               {showDresscode ? (
                 <section className="aac-block">
                   <div className="aac-section-head">
-                    <span className="aac-kicker">Gallery Earth Palette</span>
+                    <span className="aac-kicker">Curated Earth &amp; Stone Palette</span>
                     <h2 className="aac-section-title">Dresscode</h2>
                     <CopperPortalDividerSvg className="aac-deco-divider" />
                   </div>
-                  <div className="aac-swatches" aria-label="Palet warna busana">
+                  <div className="aac-pigment-grid" aria-label="Palet warna busana">
                     {dresscodeSwatches.map((hex, idx) => (
-                      <span
-                        key={`${hex}-${idx}`}
-                        className="aac-swatch"
-                        style={{ backgroundColor: hex }}
-                        title={hex}
-                      />
+                      <div key={`${hex}-${idx}`} className="aac-pigment-card">
+                        <span
+                          className="aac-pigment-bar"
+                          style={{ backgroundColor: hex }}
+                          title={hex}
+                        />
+                        <span className="aac-pigment-label">{getSwatchLabel(hex, idx)}</span>
+                      </div>
                     ))}
                   </div>
                   <p className="aac-dress-note">{dresscodeNote}</p>
                 </section>
               ) : null}
 
-              {/* GALERI 16:10 (After Rundown & Dresscode per Reuni preset) */}
+              {/* GALERI 16:10 */}
               {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
 
-              {/* INFO HIBURAN — MANDATORY FOR REUNI & KANTOR */}
+              {/* INFO HIBURAN — MATTE CARBON & BRUSHED-COPPER GALLERY WALL BOARD */}
               <section className="aac-block">
                 <div className="aac-section-head">
-                  <span className="aac-kicker">Soirée &amp; Experiences</span>
+                  <span className="aac-kicker">Soirée &amp; Curated Experiences</span>
                   <h2 className="aac-section-title">Info Hiburan</h2>
                   <CopperPortalDividerSvg className="aac-deco-divider" />
                 </div>
-                <div className="aac-hiburan-chips">
-                  {hiburanList.map((item, idx) => (
-                    <span key={idx} className="aac-hiburan-chip">
-                      ◠ {item}
-                    </span>
-                  ))}
+                <div className="aac-wallboard">
+                  <div className="aac-wallboard-head">CURATORIAL PROGRAMME · EVENING SOIRÉE</div>
+                  <div className="aac-wallboard-grid">
+                    {hiburanList.map((item, idx) => (
+                      <div key={idx} className="aac-wallboard-item">
+                        <GalleryWallPinBulletSvg className="aac-wallboard-bullet" />
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </section>
 
-              {/* SUSUNAN KEPANITIAAN (Recommended Optional for Reuni & Kantor) */}
+              {/* SUSUNAN KEPANITIAAN */}
               {showCommittee && committeeList.length > 0 ? (
                 <section className="aac-block">
                   <div className="aac-section-head">
@@ -734,14 +817,14 @@ export default function AlabasterCopperTheme({
                   className="aac-nav-btn"
                   onClick={() => handleSwitchSection("rsvp")}
                 >
-                  <span>Agenda &amp; Konfirmasi RSVP</span>
+                  <span>Guestbook &amp; Konfirmasi RSVP</span>
                   <span aria-hidden="true">→</span>
                 </button>
               </div>
             </article>
           ) : (
             /* ============================================================
-               SECTION 3: TURUT MENGUNDANG -> AMPLOP (OPT) -> RSVP
+               SECTION 3: EXHIBITION GUESTBOOK HEADER -> TURUT -> AMPLOP -> RSVP
                ============================================================ */
             <article
               key="section-rsvp"
@@ -753,9 +836,28 @@ export default function AlabasterCopperTheme({
                     : ""
               }`}
             >
-              {/* Turut Mengundang (Top of Section 3 when enabled) */}
+              {/* Matte Carbon & Brushed-Copper Guestbook Masthead */}
+              <header className="aac-rsvp-masthead">
+                <div className="aac-hero-masthead-top">
+                  <span>{regionLabel}</span>
+                  <span>EXHIBITION GUESTBOOK</span>
+                </div>
+                <GalleryExhibitionCrestSvg className="aac-hero-crest" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/alabaster-copper-wax-seal.png"
+                  alt="Segel Lilin Monogram Tembaga"
+                  className="aac-rsvp-seal"
+                />
+                <h2 className="aac-rsvp-masthead-title">Buku Tamu Galeri</h2>
+                <p className="aac-rsvp-masthead-sub">
+                  Konfirmasi kehadiran dan tuliskan catatan hangat Anda untuk malam pameran &amp; reuni
+                </p>
+              </header>
+
+              {/* Turut Mengundang (When enabled) */}
               {showTurut && turutList.length > 0 ? (
-                <section className="aac-block" style={{ marginTop: 0 }}>
+                <section className="aac-block">
                   <div className="aac-section-head">
                     <span className="aac-kicker">Mitra &amp; Koordinator</span>
                     <h2 className="aac-section-title">Turut Mengundang</h2>
@@ -771,10 +873,7 @@ export default function AlabasterCopperTheme({
 
               {/* Amplop Digital / Kontribusi (Optional, default OFF) */}
               {showAmplop ? (
-                <section
-                  className="aac-block"
-                  style={{ marginTop: showTurut && turutList.length > 0 ? 20 : 0 }}
-                >
+                <section className="aac-block">
                   <div className="aac-section-head">
                     <span className="aac-kicker">Kontribusi &amp; Apresiasi</span>
                     <h2 className="aac-section-title">Amplop Digital</h2>
@@ -805,19 +904,8 @@ export default function AlabasterCopperTheme({
                 </section>
               ) : null}
 
-              {/* RSVP & Ucapan */}
-              <section
-                className="aac-rsvp-section"
-                style={{
-                  marginTop: (showTurut && turutList.length > 0) || showAmplop ? 22 : 0,
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/alabaster-copper-wax-seal.png"
-                  alt="Segel Lilin Monogram Tembaga"
-                  className="aac-rsvp-seal"
-                />
+              {/* RSVP & Ucapan Form */}
+              <section className="aac-rsvp-section">
                 <div className="aac-section-head">
                   <span className="aac-kicker">Guest Confirmation</span>
                   <h2 className="aac-section-title">RSVP &amp; Ucapan</h2>
@@ -907,7 +995,7 @@ export default function AlabasterCopperTheme({
                   onClick={() => handleSwitchSection("event")}
                 >
                   <span aria-hidden="true">←</span>
-                  <span>Kembali ke Agenda &amp; Galeri</span>
+                  <span>Kembali ke Exhibition Guide</span>
                 </button>
               </div>
 
@@ -918,21 +1006,21 @@ export default function AlabasterCopperTheme({
             </article>
           )}
 
-          {/* Sticky Bottom Navigation (NO Back-to-Cover button!) */}
+          {/* Sticky Matte Carbon & Brushed-Copper Bottom Navigation (NO Back-to-Cover button!) */}
           <nav className="aac-bottom-nav" aria-label="Navigasi halaman undangan">
             <button
               type="button"
               className={`aac-nav-tab${effectiveSection === "event" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("event")}
             >
-              Agenda &amp; Galeri
+              Exhibition Guide
             </button>
             <button
               type="button"
               className={`aac-nav-tab${effectiveSection === "rsvp" ? " is-active" : ""}`}
               onClick={() => handleSwitchSection("rsvp")}
             >
-              RSVP &amp; Ucapan
+              Guestbook RSVP
             </button>
           </nav>
         </main>
