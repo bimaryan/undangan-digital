@@ -251,6 +251,7 @@ export async function listOrders(): Promise<OrderRecord[]> {
        p.nama_pemesan, p.whatsapp, p.judul_acara,
        p.tanggal_acara::text AS tanggal_acara,
        p.catatan, p.fitur, p.layout_id, p.status, p.undangan_id, p.confirmed_at, p.created_at,
+       p.nominal, p.metode_bayar, p.status_bayar,
        u.slug AS undangan_slug,
        u.akses_token AS undangan_akses_token,
        u.nama_anak AS undangan_nama_anak,

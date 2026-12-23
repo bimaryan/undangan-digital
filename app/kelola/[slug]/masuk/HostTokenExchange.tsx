@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import AdminLoading from "../../../_components/AdminLoading";
+import AdminLoading from "@/app/admin/_components/AdminLoading";
 import styles from "../kelola.module.css";
 
 export default function HostTokenExchange({ slug }: { slug: string }) {
   const router = useRouter();
   const started = useRef(false);
   const [error, setError] = useState("");
-  const cleanPath = `/admin/u/${encodeURIComponent(slug)}`;
+  const cleanPath = `/kelola/${encodeURIComponent(slug)}`;
 
   useEffect(() => {
     if (started.current) return;

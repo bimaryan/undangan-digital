@@ -25,13 +25,13 @@ export default async function Page({
 
   if (token) {
     redirect(
-      `/admin/u/${encodeURIComponent(slug)}/masuk#token=${encodeURIComponent(token)}`
+      `/kelola/${encodeURIComponent(slug)}/masuk#token=${encodeURIComponent(token)}`
     );
   }
 
   const access = await getHostAccess(slug);
   if (!access) {
-    redirect(`/admin/u/${encodeURIComponent(slug)}/akses`);
+    redirect(`/kelola/${encodeURIComponent(slug)}/akses`);
   }
 
   return <KelolaClient />;

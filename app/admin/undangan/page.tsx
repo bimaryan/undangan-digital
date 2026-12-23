@@ -15,7 +15,7 @@ export default async function AdminUndanganPage() {
   await connection();
   const session = await getAdminSession();
   if (!session) {
-    redirect("/admin/login?next=/admin/undangan");
+    redirect("/login?next=/admin/undangan");
   }
 
   return <UndanganListClient adminEmail={session.sub} />;

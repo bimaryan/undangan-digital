@@ -1,7 +1,7 @@
 "use client";
 
 import { IconMessageSquare, IconUsers } from "@/components/icons";
-import s from "../../../_components/AdminShell.module.css";
+import s from "@/app/admin/_components/AdminShell.module.css";
 
 type KelolaSidebarProps = {
   namaAnak: string;

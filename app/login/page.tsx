@@ -4,7 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { IconCircleExclamation, IconEye } from "@/components/icons";
-import AdminLoading from "../_components/AdminLoading";
+import AdminLoading from "../admin/_components/AdminLoading";
 import styles from "./login.module.css";
 
 function LoginForm() {

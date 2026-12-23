@@ -53,7 +53,7 @@ export async function POST(
       ""
     );
     const publicUrl = `${origin}/u/${result.undangan.slug}`;
-    const hostUrl = `${origin}/admin/u/${result.undangan.slug}/masuk#token=${result.undangan.akses_token}`;
+    const hostUrl = `${origin}/kelola/${result.undangan.slug}/masuk#token=${result.undangan.akses_token}`;
 
     let wa = {
       queued: false,
@@ -101,7 +101,7 @@ export async function POST(
         tema_id: result.undangan.tema_id,
       },
       publicPath: `/u/${result.undangan.slug}`,
-      hostPath: `/admin/u/${result.undangan.slug}/akses`,
+      hostPath: `/kelola/${result.undangan.slug}/akses`,
       wa,
     });
   } catch (error: unknown) {

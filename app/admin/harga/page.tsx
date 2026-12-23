@@ -17,7 +17,7 @@ export default async function AdminHargaTemaPage() {
   await connection();
   const session = await getAdminSession();
   if (!session) {
-    redirect("/admin/login?next=/admin/harga");
+    redirect("/login?next=/admin/harga");
   }
 
   const [initialItems, pendingOrdersCount] = await Promise.all([

@@ -64,7 +64,7 @@ export default function UndanganListClient({ adminEmail }: { adminEmail?: string
         cache: "no-store",
       });
       if (res.status === 401) {
-        router.replace("/admin/login?next=/admin/undangan");
+        router.replace("/login?next=/admin/undangan");
         return;
       }
       const data = await res.json().catch(() => ({}));
@@ -98,7 +98,7 @@ export default function UndanganListClient({ adminEmail }: { adminEmail?: string
 
   const logout = async () => {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
-    router.replace("/admin/login");
+    router.replace("/login");
     router.refresh();
   };
 
@@ -373,7 +373,7 @@ export default function UndanganListClient({ adminEmail }: { adminEmail?: string
                           <span>Edit Undangan</span>
                         </Link>
                         <Link
-                          href={`/admin/u/${encodeURIComponent(inv.slug)}`}
+                          href={`/kelola/${encodeURIComponent(inv.slug)}`}
                           prefetch={false}
                           className={styles.btnSecondary}
                         >

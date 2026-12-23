@@ -917,6 +917,20 @@
   background: var(--ui-rose-bg);
 }
 
+/* Varian outline untuk aksi sekunder (mis. tombol "Batal" di footer modal),
+   supaya tidak menyatu dengan tombol primary maupun background footer. */
+.btnGhost {
+  background: var(--ui-surface);
+  border-color: var(--ui-border-strong);
+  color: var(--ui-navy);
+}
+
+.btnGhost:hover:not(:disabled) {
+  background: var(--ui-cream-soft);
+  border-color: var(--ui-navy);
+  color: var(--ui-navy);
+}
+
 .grid {
   display: grid;
   gap: 1px;

@@ -16,7 +16,7 @@ export default async function AdminWhatsAppPage() {
   await connection();
   const session = await getAdminSession();
   if (!session) {
-    redirect("/admin/login?next=/admin/whatsapp");
+    redirect("/login?next=/admin/whatsapp");
   }
 
   const pendingOrdersCount = await getPendingOrdersCount().catch(() => 0);

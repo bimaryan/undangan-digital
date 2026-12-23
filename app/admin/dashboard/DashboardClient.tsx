@@ -174,7 +174,7 @@ export default function DashboardClient({
   const logout = async () => {
     setLoggingOut(true);
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
-    router.replace("/admin/login");
+    router.replace("/login");
     router.refresh();
   };
 

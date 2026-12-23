@@ -146,7 +146,7 @@ export default function SiteHeader({
             </Link>
           ) : hostSlug ? (
             <Link
-              href={`/admin/u/${encodeURIComponent(hostSlug)}`}
+              href={`/kelola/${encodeURIComponent(hostSlug)}`}
               prefetch={false}
               className={styles.headerOrderBtn}
             >
@@ -154,7 +154,7 @@ export default function SiteHeader({
             </Link>
           ) : (
             <>
-              <Link href="/admin/login" prefetch={false} className={styles.headerAdminLink}>
+              <Link href="/login" prefetch={false} className={styles.headerAdminLink}>
                 Masuk
               </Link>
               {onOrder ? (
@@ -215,7 +215,7 @@ export default function SiteHeader({
               </Link>
             ) : hostSlug ? (
               <Link
-                href={`/admin/u/${encodeURIComponent(hostSlug)}`}
+                href={`/kelola/${encodeURIComponent(hostSlug)}`}
                 prefetch={false}
                 onClick={closePanels}
                 className={styles.mobileDrawerPrimary}
@@ -234,12 +234,12 @@ export default function SiteHeader({
                 >
                   <span>Pesan Undangan</span>
                 </button>
-                <Link href="/admin/login" prefetch={false} onClick={closePanels} className={styles.mobileDrawerSecondary}>
+                <Link href="/login" prefetch={false} onClick={closePanels} className={styles.mobileDrawerSecondary}>
                   Masuk Pengelola
                 </Link>
               </>
             ) : (
-              <Link href="/admin/login" prefetch={false} onClick={closePanels} className={styles.mobileDrawerPrimary}>
+              <Link href="/login" prefetch={false} onClick={closePanels} className={styles.mobileDrawerPrimary}>
                 <span>Masuk Pengelola</span>
               </Link>
             )}

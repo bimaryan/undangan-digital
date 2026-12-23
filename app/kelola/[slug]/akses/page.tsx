@@ -4,8 +4,8 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { IconCircleExclamation } from "@/components/icons";
-import AdminLoading from "../../../_components/AdminLoading";
-import styles from "../../../login/login.module.css";
+import AdminLoading from "@/app/admin/_components/AdminLoading";
+import styles from "@/app/login/login.module.css";
 
 export default function HostAccessPage() {
   return (
@@ -54,7 +54,7 @@ function HostAccessForm() {
         return;
       }
 
-      window.location.assign(data.redirect || `/admin/u/${params.slug}`);
+      window.location.assign(data.redirect || `/kelola/${params.slug}`);
     } catch {
       setError("Tidak dapat terhubung ke server. Coba lagi.");
     } finally {
@@ -144,7 +144,7 @@ function HostAccessForm() {
           <p className={styles.hintText}>
             Atau buka langsung tautan akses yang diberikan admin berbentuk{" "}
             <span style={{ fontFamily: "ui-monospace, monospace", color: "#131B2E" }}>
-              /admin/u/{params.slug}/masuk#token=...
+              /kelola/{params.slug}/masuk#token=...
             </span>
           </p>
 

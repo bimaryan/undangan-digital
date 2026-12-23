@@ -511,7 +511,7 @@ export function EditorProvider({
     setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      router.replace("/admin/login");
+      router.replace("/login");
       router.refresh();
     } finally {
       setLoggingOut(false);
@@ -810,7 +810,7 @@ export function EditorProvider({
       void toastError("Token belum diisi", "Isi atau buat token terlebih dahulu.");
       return;
     }
-    const hostUrl = `${window.location.origin}/admin/u/${editing.slug}/masuk#token=${token}`;
+    const hostUrl = `${window.location.origin}/kelola/${editing.slug}/masuk#token=${token}`;
     void navigator.clipboard.writeText(hostUrl);
     setCopiedHostLink(true);
     setTimeout(() => setCopiedHostLink(false), 2000);
@@ -819,8 +819,8 @@ export function EditorProvider({
   }, [editing]);
 
   const hostAccessPath = editing?.akses_token
-    ? `/admin/u/${editing.slug}/masuk#token=${editing.akses_token}`
-    : `/admin/u/${editing?.slug || slug}/akses`;
+    ? `/kelola/${editing.slug}/masuk#token=${editing.akses_token}`
+    : `/kelola/${editing?.slug || slug}/akses`;
   const tokenUnsaved = Boolean(editing && (editing.akses_token || "") !== savedToken);
   const currentSummary = useMemo(
     () => invitations.find((inv) => inv.slug === (editing?.slug || slug)),

@@ -15,7 +15,7 @@ export default async function AdminPesananPage() {
   await connection();
   const session = await getAdminSession();
   if (!session) {
-    redirect("/admin/login?next=/admin/pesanan");
+    redirect("/login?next=/admin/pesanan");
   }
 
   return <PesananClient adminEmail={session.sub} />;

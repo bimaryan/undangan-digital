@@ -176,7 +176,7 @@ export default function HargaTemaClient({
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        router.replace("/admin/login?next=/admin/harga");
+        router.replace("/login?next=/admin/harga");
         router.refresh();
         return;
       }
@@ -202,7 +202,7 @@ export default function HargaTemaClient({
     setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      router.replace("/admin/login");
+      router.replace("/login");
       router.refresh();
     } finally {
       setLoggingOut(false);

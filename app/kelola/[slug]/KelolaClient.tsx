@@ -10,9 +10,9 @@ import {
 } from "@/components/icons";
 import { buildGuestWaMessage, getGuestLink } from "@/lib/whatsapp";
 import { confirmDialog, toastError, toastSuccess } from "@/lib/swal";
-import AdminLoading from "../../_components/AdminLoading";
-import AdminShell from "../../_components/AdminShell";
-import shellStyles from "../../_components/AdminShell.module.css";
+import AdminLoading from "@/app/admin/_components/AdminLoading";
+import AdminShell from "@/app/admin/_components/AdminShell";
+import shellStyles from "@/app/admin/_components/AdminShell.module.css";
 import { KelolaSidebar } from "./_components/KelolaSidebar";
 import { AddGuestCard } from "./_components/AddGuestCard";
 import { EditGuestModal } from "./_components/EditGuestModal";
@@ -55,7 +55,7 @@ function KelolaContent() {
     setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      router.replace(`/admin/u/${params.slug}/akses`);
+      router.replace(`/kelola/${params.slug}/akses`);
       router.refresh();
     } finally {
       setLoggingOut(false);
@@ -312,7 +312,7 @@ function KelolaContent() {
           </p>
           <div className={styles.statePathBox}>
             <span className={styles.statePathLabel}>Halaman akses tuan rumah:</span>
-            <span className={styles.statePathCode}>/admin/u/{params.slug}/akses</span>
+            <span className={styles.statePathCode}>/kelola/{params.slug}/akses</span>
           </div>
           <button
             type="button"
@@ -331,7 +331,7 @@ function KelolaContent() {
     <div className={styles.page}>
       <AdminShell
         mode="host"
-        brandHref={`/admin/u/${encodeURIComponent(undangan.slug)}`}
+        brandHref={`/kelola/${encodeURIComponent(undangan.slug)}`}
         brandSubtitle="PANEL TUAN RUMAH"
         userLabel={undangan.nama_orang_tua || undangan.nama_anak}
         userRole="TUAN RUMAH"
