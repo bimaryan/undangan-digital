@@ -9,16 +9,13 @@ import {
   type LayoutId,
 } from "@/lib/orderPresets";
 import { getCategoryById as getFullCategoryById } from "@/themes";
-import type { CustomThemeDesign } from "@/themes/customThemeTypes";
 import { FallingPetals } from "@/themes/shared/FallingPetals";
 import { SharedGallery } from "@/themes/shared/SharedGallery";
 import ThemeRenderer from "@/themes/ThemeRenderer";
 import type { InvitationData } from "@/themes/types";
 import styles from "../home.module.css";
 
-export type PreviewThemeItem = ThemeItem & {
-  customDesign?: CustomThemeDesign;
-};
+export type PreviewThemeItem = ThemeItem;
 
 type PreviewSection = 1 | 2 | 3;
 
@@ -1383,8 +1380,7 @@ export function ThemeLayoutPreview({
   const [scale, setScale] = useState(0.72);
   const [innerHeight, setInnerHeight] = useState(760);
 
-  const isBuiltInLiveTheme = Boolean(theme.hasLiveDemo) && !theme.customDesign;
-  const hasCustomDesign = Boolean(theme.customDesign && theme.customDesign.pages?.length > 0);
+  const isBuiltInLiveTheme = Boolean(theme.hasLiveDemo);
 
   const sampleMeta = useMemo(() => getFullCategoryById(category), [category]);
   const copy = SAMPLE_COPY[category] ?? SAMPLE_COPY.khitanan;
@@ -1470,30 +1466,28 @@ export function ThemeLayoutPreview({
       </div>
 
       {/* Switcher Halaman Pratinjau */}
-      {!hasCustomDesign ? (
-        <div className={styles.previewTabRow} role="tablist" aria-label="Bagian pratinjau">
-          {(
-            [
-              { id: 1 as const, label: "1. Sampul" },
-              { id: 2 as const, label: "2. Isi & Grid" },
-              { id: 3 as const, label: "3. RSVP" },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={section === tab.id}
-              onClick={() => handleSectionChange(tab.id)}
-              className={`${styles.previewTabBtn} ${
-                section === tab.id ? styles.previewTabBtnActive : ""
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      ) : null}
+      <div className={styles.previewTabRow} role="tablist" aria-label="Bagian pratinjau">
+        {(
+          [
+            { id: 1 as const, label: "1. Sampul" },
+            { id: 2 as const, label: "2. Isi & Grid" },
+            { id: 3 as const, label: "3. RSVP" },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={section === tab.id}
+            onClick={() => handleSectionChange(tab.id)}
+            className={`${styles.previewTabBtn} ${
+              section === tab.id ? styles.previewTabBtnActive : ""
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
       <div className={styles.phoneFrame}>
         <div className={styles.phoneNotch} aria-hidden="true" />
@@ -1502,60 +1496,46 @@ export function ThemeLayoutPreview({
           className={styles.phoneScreenLive}
           style={{ background: theme.bg }}
         >
-          {hasCustomDesign && theme.customDesign ? (
-            <div style={{ width: "100%", height: "100%", position: "relative" }}>
-              <Suspense fallback={null}>
-                <ThemeRenderer
-                  themeId={theme.id}
-                  customDesign={theme.customDesign}
-                  data={liveDemoData}
-                  guest="Tamu Undangan"
-                  previewMode
-                />
-              </Suspense>
-            </div>
-          ) : (
+          <div
+            style={{
+              width: "100%",
+              height: Math.ceil(innerHeight * scale),
+              overflow: "hidden",
+              position: "relative",
+            }}
+          >
             <div
+              ref={innerRef}
               style={{
-                width: "100%",
-                height: Math.ceil(innerHeight * scale),
-                overflow: "hidden",
-                position: "relative",
+                width: 390,
+                transform: `scale(${scale})`,
+                transformOrigin: "top left",
               }}
             >
-              <div
-                ref={innerRef}
-                style={{
-                  width: 390,
-                  transform: `scale(${scale})`,
-                  transformOrigin: "top left",
-                }}
-              >
-                {isBuiltInLiveTheme ? (
-                  <Suspense fallback={null}>
-                    <ThemeRenderer
-                      themeId={theme.id}
-                      data={liveDemoData}
-                      guest="Tamu Undangan"
-                      previewMode
-                      previewSection={section}
-                      onPreviewSectionChange={handleSectionChange}
-                    />
-                  </Suspense>
-                ) : (
-                  <CatalogThemeFullPreview
-                    theme={theme}
-                    category={category}
-                    features={features}
-                    layoutId={layoutId}
-                    eventTitle={eventTitle}
-                    section={section}
-                    onChangeSection={handleSectionChange}
+              {isBuiltInLiveTheme ? (
+                <Suspense fallback={null}>
+                  <ThemeRenderer
+                    themeId={theme.id}
+                    data={liveDemoData}
+                    guest="Tamu Undangan"
+                    previewMode
+                    previewSection={section}
+                    onPreviewSectionChange={handleSectionChange}
                   />
-                )}
-              </div>
+                </Suspense>
+              ) : (
+                <CatalogThemeFullPreview
+                  theme={theme}
+                  category={category}
+                  features={features}
+                  layoutId={layoutId}
+                  eventTitle={eventTitle}
+                  section={section}
+                  onChangeSection={handleSectionChange}
+                />
+              )}
             </div>
-          )}
+          </div>
         </div>
       </div>
 

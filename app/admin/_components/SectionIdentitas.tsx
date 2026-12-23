@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   IconCheck,
   IconCopy,
@@ -28,17 +28,6 @@ import { toastInfo } from "@/lib/swal";
 import type { AdminUndangan } from "./types";
 import styles from "../admin.module.css";
 
-type CustomThemeOption = {
-  id: number;
-  slug: string;
-  name: string;
-  category: CategoryId;
-  status: "draft" | "published";
-  source?: "builtin" | "custom";
-  has_live_demo?: boolean;
-  customized?: boolean;
-};
-
 type SectionIdentitasProps = {
   editing: AdminUndangan;
   slugUnlocked: boolean;
@@ -62,43 +51,13 @@ export function SectionIdentitas({
   onGenerateToken,
   onCopyHostLink,
 }: SectionIdentitasProps) {
-  const [dbThemes, setDbThemes] = useState<CustomThemeOption[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/admin/themes", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data || !Array.isArray(data.themes)) return;
-        setDbThemes(data.themes as CustomThemeOption[]);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const publishedDbThemes = dbThemes.filter((t) => t.status === "published");
-  const studioCustomThemes = publishedDbThemes.filter((t) => t.source !== "builtin");
-  const dbBuiltinThemes = publishedDbThemes.filter((t) => t.source === "builtin");
-  const seenSlugs = new Set(dbThemes.map((t) => t.slug.toLowerCase()));
-  const fallbackBuiltins =
-    dbThemes.length === 0
-      ? THEMES
-      : THEMES.filter((t) => !seenSlugs.has(t.id.toLowerCase()));
-
   const activeCategory = (editing.kategori || "khitanan") as CategoryId;
   const catMeta = getCategoryEditorMeta(activeCategory);
 
   const handleThemeChange = (nextThemeId: string) => {
     const chosenBuiltIn = THEMES.find((t) => t.id === nextThemeId);
-    const chosenCustom = publishedDbThemes.find((t) => t.slug === nextThemeId);
     const nextCategory = (
-      chosenBuiltIn
-        ? chosenBuiltIn.category
-        : chosenCustom
-          ? chosenCustom.category
-          : activeCategory
+      chosenBuiltIn ? chosenBuiltIn.category : activeCategory
     ) as CategoryId;
 
     const patch: Partial<AdminUndangan> = {
@@ -298,34 +257,8 @@ export function SectionIdentitas({
               onChange={(e) => handleThemeChange(e.target.value)}
               className={styles.select}
             >
-              {studioCustomThemes.length > 0 ? (
-                <optgroup label="Tema Buatan Studio (Custom)">
-                  {studioCustomThemes.map((ct) => {
-                    const cat = getCategoryById(ct.category);
-                    return (
-                      <option key={`custom-${ct.id}`} value={ct.slug}>
-                        ★ {ct.name} — {cat.label} (Studio)
-                      </option>
-                    );
-                  })}
-                </optgroup>
-              ) : null}
               <optgroup label="Tema Bawaan Katalog">
-                {dbBuiltinThemes.map((bt) => {
-                  const cat = getCategoryById(bt.category);
-                  const statusText = bt.customized
-                    ? " (Dikustom Studio)"
-                    : bt.has_live_demo
-                      ? " (Aktif)"
-                      : " (Siap Studio)";
-                  return (
-                    <option key={`builtin-${bt.id}`} value={bt.slug}>
-                      {bt.name} — {cat.label}
-                      {statusText}
-                    </option>
-                  );
-                })}
-                {fallbackBuiltins.map((theme) => {
+                {THEMES.map((theme) => {
                   const cat = getCategoryById(theme.category);
                   return (
                     <option key={theme.id} value={theme.id}>

@@ -1,19 +1,7 @@
 "use client";
 
-import { FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  IconClock,
-  IconExternalLink,
-  IconFacebook,
-  IconInstagram,
-  IconMail,
-  IconMapPin,
-  IconTikTok,
-  IconWhatsApp,
-  IconYouTube,
-} from "@/components/icons";
 import {
   CATEGORIES,
   ORDER_STEPS,
@@ -25,6 +13,7 @@ import {
   getThemePreviewPath,
 } from "@/lib/catalog";
 import type { SiteSettings } from "@/lib/siteSettings";
+import type { SerializedThemePriceMap } from "@/lib/themePriceFormat";
 import {
   getCategoryLayoutLabel,
   getDefaultFeaturesForCategory,
@@ -34,182 +23,42 @@ import {
   type LayoutId,
   type OptionalFeatureId,
 } from "@/lib/orderPresets";
-import { getCategoryById as getFullCategoryById } from "@/themes";
 import { ThemeCover } from "@/themes/ThemeCover";
-import {
-  CANVAS_HEIGHT,
-  CANVAS_WIDTH,
-  type CustomThemeDesign,
-  type CustomThemeRecord,
-} from "@/themes/customThemeTypes";
-import { CustomElementVisual, getPagePatternStyle } from "@/themes/CustomElementVisual";
 import {
   OrderModal,
   type CreatedOrderSummary,
   type OrderStep,
 } from "./_components/OrderModal";
+import SiteFooter from "./_components/SiteFooter";
+import SiteHeader from "./_components/SiteHeader";
 import styles from "./home.module.css";
-
-type CatalogEntry = ThemeItem & {
-  customDesign?: CustomThemeDesign;
-};
-
-function CustomThemeThumb({
-  design,
-  category,
-  fallbackBg,
-}: {
-  design: CustomThemeDesign;
-  category: CategoryId;
-  fallbackBg: string;
-}) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.5);
-  const firstPage = design.pages?.[0];
-  const sampleData = useMemo(() => getFullCategoryById(category).sampleData, [category]);
-
-  useEffect(() => {
-    const el = hostRef.current;
-    if (!el) return;
-    const update = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        setScale(Math.min(rect.width / CANVAS_WIDTH, rect.height / CANVAS_HEIGHT));
-      }
-    };
-    update();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  if (!firstPage) return null;
-
-  return (
-    <div
-      ref={hostRef}
-      style={{
-        position: "relative",
-        width: "100%",
-        height: "100%",
-        overflow: "hidden",
-        background: firstPage.background || fallbackBg,
-        ...getPagePatternStyle(firstPage.pattern),
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      {firstPage.backgroundImage ? (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img
-          src={firstPage.backgroundImage}
-          alt=""
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            pointerEvents: "none",
-          }}
-        />
-      ) : null}
-      <div
-        style={{
-          position: "relative",
-          width: CANVAS_WIDTH,
-          height: CANVAS_HEIGHT,
-          transform: `scale(${scale})`,
-          transformOrigin: "center center",
-          flexShrink: 0,
-          pointerEvents: "none",
-        }}
-      >
-        {firstPage.elements
-          .filter((item) => !item.hidden)
-          .map((item) => (
-            <div
-              key={item.id}
-              style={{
-                position: "absolute",
-                left: item.x,
-                top: item.y,
-                width: item.w,
-                height: item.h,
-                transform: item.rotation ? `rotate(${item.rotation}deg)` : undefined,
-                opacity: item.opacity ?? 1,
-              }}
-            >
-              <CustomElementVisual element={item} data={sampleData} />
-            </div>
-          ))}
-      </div>
-    </div>
-  );
-}
 
 type Props = {
   defaultDemoSlug?: string;
   siteSettings: SiteSettings;
+  themePrices?: SerializedThemePriceMap;
   isAdmin?: boolean;
   hostSlug?: string | null;
-  customThemes?: CustomThemeRecord[];
 };
 
 export default function HomeClient({
   siteSettings,
+  themePrices,
   isAdmin = false,
   hostSlug = null,
-  customThemes = [],
 }: Props) {
   const router = useRouter();
   const adminWhatsapp = siteSettings.whatsapp || "6287892603030";
-  const adminEmail = siteSettings.email || "";
-  const allThemes: CatalogEntry[] = useMemo(() => {
-    if (customThemes.length === 0) {
-      return THEMES;
-    }
-
-    const builtinMap = new Map(THEMES.map((t) => [t.id.toLowerCase(), t]));
-    const seenSlugs = new Set(customThemes.map((ct) => ct.slug.toLowerCase()));
-
-    const dbEntries: CatalogEntry[] = customThemes
-      .filter((ct) => ct.status === "published")
-      .map((ct) => {
-        const builtin = builtinMap.get((ct.manifest_key || ct.slug).toLowerCase());
-        const useStudioThumb = ct.source === "custom" || ct.customized || !builtin;
-        return {
-          id: ct.slug,
-          name: ct.name,
-          category: ct.category,
-          tags: ct.tags || builtin?.tags || "Custom Studio",
-          priceLabel: ct.price_label || builtin?.priceLabel || "Mulai Rp 129.000",
-          bg: ct.bg || builtin?.bg || "#f7f4ec",
-          ink: ct.ink || builtin?.ink || "#131b2e",
-          accent: ct.accent || builtin?.accent || "#a44b5c",
-          shape: builtin?.shape || ct.accent || "#a44b5c",
-          radius: builtin?.radius || "50% 50% 0 0",
-          coverImage: useStudioThumb ? undefined : builtin?.coverImage,
-          summary: ct.summary || builtin?.summary || `Tema undangan ${ct.name}.`,
-          hasLiveDemo:
-            ct.source === "custom" ||
-            ct.customized ||
-            ct.has_live_demo ||
-            Boolean(builtin?.hasLiveDemo),
-          customDesign: useStudioThumb ? ct.design_json : undefined,
-        };
-      });
-
-    const missingBuiltins = THEMES.filter((t) => !seenSlugs.has(t.id.toLowerCase()));
-    return [...dbEntries, ...missingBuiltins];
-  }, [customThemes]);
+  const allThemes: ThemeItem[] = useMemo(() => {
+    if (!themePrices) return THEMES;
+    return THEMES.map((theme) => {
+      const override = themePrices[theme.id];
+      return override ? { ...theme, priceLabel: override.price_label } : theme;
+    });
+  }, [themePrices]);
 
   const [selectedCategory, setSelectedCategory] = useState<"semua" | CategoryId>("semua");
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const defaultInitialTheme = allThemes[0] ?? THEMES[0];
   const [orderModalOpen, setOrderModalOpen] = useState(false);
@@ -238,12 +87,6 @@ export default function HomeClient({
   const [notice, setNotice] = useState("");
 
   const searchInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (searchOpen) {
-      searchInputRef.current?.focus();
-    }
-  }, [searchOpen]);
 
   useEffect(() => {
     if (!orderModalOpen) return;
@@ -337,15 +180,13 @@ export default function HomeClient({
 
   const handleCategoryPick = (catId: "semua" | CategoryId) => {
     setSelectedCategory(catId);
-    setMobileMenuOpen(false);
   };
 
-  const handleToggleSearch = () => {
-    setSearchOpen((prev) => {
-      const next = !prev;
-      if (!next) setSearchQuery("");
-      return next;
-    });
+  const goToCatalog = () => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .getElementById("katalog")
+      ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
   };
 
   const handleSubmitOrder = async (event: FormEvent<HTMLFormElement>) => {
@@ -427,68 +268,6 @@ export default function HomeClient({
   };
 
   const demoHref = getThemePreviewPath(THEMES[0]);
-  const waDigits = adminWhatsapp.replace(/[^0-9]/g, "");
-  const waHref = `https://api.whatsapp.com/send?phone=${waDigits}`;
-  const formattedWaDisplay = waDigits.startsWith("62")
-    ? `+${waDigits.slice(0, 2)} ${waDigits.slice(2, 5)}-${waDigits.slice(5, 9)}-${waDigits.slice(9)}`
-    : adminWhatsapp;
-
-  const extractSocialHandle = (url: string, fallback: string) => {
-    try {
-      const parsed = new URL(url);
-      const seg = parsed.pathname.split("/").filter(Boolean)[0];
-      if (!seg) return fallback;
-      return seg.startsWith("@") ? seg : `@${seg}`;
-    } catch {
-      return fallback;
-    }
-  };
-
-  const socialItems = [
-    siteSettings.instagram_url
-      ? {
-          id: "instagram",
-          label: "Instagram",
-          handle: extractSocialHandle(siteSettings.instagram_url, "Instagram"),
-          href: siteSettings.instagram_url,
-          icon: <IconInstagram size={17} />,
-        }
-      : null,
-    siteSettings.tiktok_url
-      ? {
-          id: "tiktok",
-          label: "TikTok",
-          handle: extractSocialHandle(siteSettings.tiktok_url, "TikTok"),
-          href: siteSettings.tiktok_url,
-          icon: <IconTikTok size={16} />,
-        }
-      : null,
-    siteSettings.facebook_url
-      ? {
-          id: "facebook",
-          label: "Facebook",
-          handle: extractSocialHandle(siteSettings.facebook_url, "Facebook"),
-          href: siteSettings.facebook_url,
-          icon: <IconFacebook size={15} />,
-        }
-      : null,
-    siteSettings.youtube_url
-      ? {
-          id: "youtube",
-          label: "YouTube",
-          handle: extractSocialHandle(siteSettings.youtube_url, "YouTube"),
-          href: siteSettings.youtube_url,
-          icon: <IconYouTube size={17} />,
-        }
-      : null,
-  ].filter(Boolean) as Array<{
-    id: string;
-    label: string;
-    handle: string;
-    href: string;
-    icon: ReactNode;
-  }>;
-
   const handlePayOrder = () => {
     if (!createdOrder) return;
     router.push(`/checkout/${encodeURIComponent(createdOrder.kode_pesanan)}`);
@@ -496,215 +275,18 @@ export default function HomeClient({
 
   return (
     <div className={styles.page}>
-      {/* HEADER NAVIGASI */}
-      <header className={styles.siteHeader}>
-        <div className={styles.headerInner}>
-          <Link href="/" className={styles.brand}>
-            <span className={styles.brandMark} aria-hidden="true">
-              I
-            </span>
-            <span className={styles.brandName}>InovaInvite</span>
-          </Link>
-
-          <nav aria-label="Navigasi utama" className={styles.desktopNav}>
-            <a href="#kategori" className={styles.navLink}>
-              Kategori
-            </a>
-            <a href="#katalog" className={styles.navLink}>
-              Katalog Tema
-            </a>
-            <a href="#fitur" className={styles.navLink}>
-              Fitur
-            </a>
-            <a href="#cara" className={styles.navLink}>
-              Cara Pesan
-            </a>
-            <a href="#bantuan" className={styles.navLink}>
-              Bantuan
-            </a>
-            <Link href="/cek-pembayaran" prefetch={false} className={styles.navLink}>
-              Cek Pembayaran
-            </Link>
-          </nav>
-
-          <div className={styles.headerActions}>
-            <button
-              type="button"
-              onClick={handleToggleSearch}
-              aria-label="Cari tema"
-              aria-expanded={searchOpen}
-              className={styles.iconBtn}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="M20 20l-4-4" />
-              </svg>
-            </button>
-
-            {isAdmin ? (
-              <Link
-                href="/admin/dashboard"
-                prefetch={false}
-                className={styles.headerOrderBtn}
-              >
-                <span>Dashboard</span>
-              </Link>
-            ) : hostSlug ? (
-              <Link
-                href={`/admin/u/${encodeURIComponent(hostSlug)}`}
-                prefetch={false}
-                className={styles.headerOrderBtn}
-              >
-                <span>Panel Tuan Rumah</span>
-              </Link>
-            ) : (
-              <>
-                <Link href="/admin/login" prefetch={false} className={styles.headerAdminLink}>
-                  Masuk
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => openOrderModal()}
-                  className={styles.headerOrderBtn}
-                >
-                  <span>Pesan</span>
-                </button>
-              </>
-            )}
-
-            <button
-              type="button"
-              aria-label="Menu"
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className={`${styles.iconBtn} ${styles.mobileMenuBtn}`}
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {mobileMenuOpen ? (
-          <nav aria-label="Navigasi seluler" className={styles.mobileDrawer}>
-            <a
-              href="#kategori"
-              onClick={() => setMobileMenuOpen(false)}
-              className={styles.mobileDrawerLink}
-            >
-              Kategori
-            </a>
-            <a
-              href="#katalog"
-              onClick={() => setMobileMenuOpen(false)}
-              className={styles.mobileDrawerLink}
-            >
-              Katalog Tema
-            </a>
-            <a
-              href="#fitur"
-              onClick={() => setMobileMenuOpen(false)}
-              className={styles.mobileDrawerLink}
-            >
-              Fitur
-            </a>
-            <a
-              href="#cara"
-              onClick={() => setMobileMenuOpen(false)}
-              className={styles.mobileDrawerLink}
-            >
-              Cara Pesan
-            </a>
-            <a
-              href="#bantuan"
-              onClick={() => setMobileMenuOpen(false)}
-              className={styles.mobileDrawerLink}
-            >
-              Bantuan
-            </a>
-            <Link
-              href="/cek-pembayaran"
-              prefetch={false}
-              onClick={() => setMobileMenuOpen(false)}
-              className={styles.mobileDrawerLink}
-            >
-              Cek Pembayaran
-            </Link>
-            {isAdmin ? (
-              <Link href="/admin/dashboard" prefetch={false} className={styles.mobileDrawerLink}>
-                Dashboard
-              </Link>
-            ) : hostSlug ? (
-              <Link
-                href={`/admin/u/${encodeURIComponent(hostSlug)}`}
-                prefetch={false}
-                className={styles.mobileDrawerLink}
-              >
-                Panel Tuan Rumah
-              </Link>
-            ) : (
-              <Link href="/admin/login" prefetch={false} className={styles.mobileDrawerLink}>
-                Masuk Pengelola
-              </Link>
-            )}
-          </nav>
-        ) : null}
-      </header>
-
-      {/* PANEL PENCARIAN TEMA */}
-      {searchOpen ? (
-        <div className={styles.searchBarWrap}>
-          <div className={styles.searchBarInner}>
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={searchQuery}
-              onChange={(event) => {
-                setSearchQuery(event.target.value);
-                if (selectedCategory !== "semua") setSelectedCategory("semua");
-              }}
-              placeholder="Cari nama tema atau kategori (mis. Biru Lavender, Pernikahan, Khitanan)..."
-              className={styles.searchInput}
-            />
-            {searchQuery ? (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className={styles.searchActionBtn}
-              >
-                Bersihkan
-              </button>
-            ) : null}
-            <a
-              href="#katalog"
-              onClick={() => setSearchOpen(false)}
-              className={styles.searchActionBtn}
-            >
-              Lihat Hasil
-            </a>
-          </div>
-        </div>
-      ) : null}
+      <SiteHeader
+        isAdmin={isAdmin}
+        hostSlug={hostSlug}
+        onOrder={() => openOrderModal()}
+        searchQuery={searchQuery}
+        onSearchQueryChange={(value) => {
+          setSearchQuery(value);
+          if (selectedCategory !== "semua") setSelectedCategory("semua");
+        }}
+        onSearchSubmit={goToCatalog}
+        searchInputRef={searchInputRef}
+      />
 
       {/* NOTICE KONFIRMASI PESANAN */}
       {notice ? (
@@ -1006,15 +588,7 @@ export default function HomeClient({
                         <span className={styles.demoPill}>Demo Aktif</span>
                       ) : null}
                       <div className={styles.themeCoverInner}>
-                        {theme.customDesign ? (
-                          <CustomThemeThumb
-                            design={theme.customDesign}
-                            category={theme.category}
-                            fallbackBg={theme.bg}
-                          />
-                        ) : (
-                          <ThemeCover theme={theme} />
-                        )}
+                        <ThemeCover theme={theme} />
                       </div>
                     </a>
 
@@ -1236,170 +810,7 @@ export default function HomeClient({
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer id="bantuan" className={styles.footer}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/flora-bl.png"
-          alt=""
-          aria-hidden="true"
-          className={styles.footerFloraBL}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/flora-tr.png"
-          alt=""
-          aria-hidden="true"
-          className={styles.footerFloraTR}
-        />
-        <div className={styles.footerMain}>
-          <div className={styles.footerBrandCol}>
-            <div className={styles.brand}>
-              <span className={styles.brandMark} aria-hidden="true">
-                I
-              </span>
-              <span className={styles.brandName}>InovaInvite</span>
-            </div>
-            <p className={styles.footerTagline}>
-              Platform undangan digital yang tenang, rapi, dan mudah dibagikan untuk setiap momen
-              yang berarti.
-            </p>
-
-            {/* IKON KONTAK & SOSIAL MEDIA CEPAT */}
-            <div className={styles.footerSocialRow} aria-label="Kontak dan sosial media InovaInvite">
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="WhatsApp InovaInvite"
-                title={`WhatsApp ${formattedWaDisplay}`}
-                className={`${styles.socialIconBtn} ${styles.socialIconWa}`}
-              >
-                <IconWhatsApp size={17} />
-              </a>
-
-              {adminEmail ? (
-                <a
-                  href={`mailto:${adminEmail}`}
-                  aria-label="Email InovaInvite"
-                  title={adminEmail}
-                  className={styles.socialIconBtn}
-                >
-                  <IconMail size={16} />
-                </a>
-              ) : null}
-
-              {socialItems.map((item) => (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${item.label} InovaInvite`}
-                  title={`${item.label} ${item.handle}`}
-                  className={styles.socialIconBtn}
-                >
-                  {item.icon}
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <div className={styles.footerCol}>
-            <span className={styles.footerColHeading}>Jelajah</span>
-            <a href="#kategori" className={styles.footerLink}>
-              Kategori
-            </a>
-            <a href="#katalog" className={styles.footerLink}>
-              Katalog Tema
-            </a>
-            <a href="#fitur" className={styles.footerLink}>
-              Fitur
-            </a>
-            <a href="#cara" className={styles.footerLink}>
-              Cara Pesan
-            </a>
-            <a href="#bantuan" className={styles.footerLink}>
-              Bantuan
-            </a>
-          </div>
-
-          <div className={styles.footerHelpCol}>
-            <span className={styles.footerColHeading}>Bantuan &amp; Kontak</span>
-
-            <div className={styles.helpCardList}>
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.helpContactCard}
-              >
-                <span className={`${styles.helpIconBadge} ${styles.helpIconWa}`}>
-                  <IconWhatsApp size={17} />
-                </span>
-                <span className={styles.helpCardText}>
-                  <strong className={styles.helpCardTitle}>WhatsApp Admin</strong>
-                  <span className={styles.helpCardSub}>{formattedWaDisplay}</span>
-                </span>
-                <IconExternalLink size={13} className={styles.helpCardArrow} />
-              </a>
-
-              {adminEmail ? (
-                <a href={`mailto:${adminEmail}`} className={styles.helpContactCard}>
-                  <span className={`${styles.helpIconBadge} ${styles.helpIconMail}`}>
-                    <IconMail size={16} />
-                  </span>
-                  <span className={styles.helpCardText}>
-                    <strong className={styles.helpCardTitle}>Email Bantuan</strong>
-                    <span className={styles.helpCardSub}>{adminEmail}</span>
-                  </span>
-                  <IconExternalLink size={13} className={styles.helpCardArrow} />
-                </a>
-              ) : null}
-            </div>
-
-            {socialItems.length > 0 ? (
-              <div className={styles.helpSocialPills}>
-                {socialItems.map((item) => (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.helpSocialPill}
-                    title={`${item.label} ${item.handle}`}
-                  >
-                    <span className={styles.helpSocialPillIcon}>{item.icon}</span>
-                    <span className={styles.helpSocialPillLabel}>{item.label}</span>
-                  </a>
-                ))}
-              </div>
-            ) : null}
-
-            {siteSettings.jam_layanan || siteSettings.lokasi ? (
-              <div className={styles.helpMetaList}>
-                {siteSettings.jam_layanan ? (
-                  <span className={styles.helpMetaItem}>
-                    <IconClock size={13} />
-                    <span>{siteSettings.jam_layanan}</span>
-                  </span>
-                ) : null}
-                {siteSettings.lokasi ? (
-                  <span className={styles.helpMetaItem}>
-                    <IconMapPin size={13} />
-                    <span>{siteSettings.lokasi}</span>
-                  </span>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        </div>
-
-        <div className={styles.footerBottom}>
-          <span>InovaInvite</span>
-          <span>{siteSettings.lokasi || "Indramayu — Indonesia"}</span>
-        </div>
-      </footer>
+      <SiteFooter siteSettings={siteSettings} />
 
       <OrderModal
         open={orderModalOpen}

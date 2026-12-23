@@ -269,7 +269,9 @@ export default function RoyalAmethystTheme({
     dj.jam_acara ||
     (data?.jam ? `Pkl. ${String(data.jam).slice(0, 5)} WIB s/d Selesai` : "Pukul 09.00 WIB s/d Selesai");
   const lokasi = data?.lokasi || "Grand Ballroom Hotel Amethyst";
-  const mapsUrl = data?.maps_url || "";
+  const mapsUrl =
+    data?.maps_url?.trim() ||
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lokasi)}`;
   const akadJam = (typeof dj.akad_jam === "string" && dj.akad_jam.trim()) || "Pukul 09.00 WIB";
   const akadLokasi =
     (typeof dj.akad_lokasi === "string" && dj.akad_lokasi.trim()) || "Masjid Agung Al-Barkah";
@@ -772,7 +774,7 @@ export default function RoyalAmethystTheme({
                     {/* TOMBOL MAPS & KALENDER */}
                     <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 18 }}>
                       <a
-                        href={previewMode ? undefined : mapsUrl || "#"}
+                        href={previewMode ? undefined : mapsUrl}
                         target={previewMode ? undefined : "_blank"}
                         rel={previewMode ? undefined : "noopener noreferrer"}
                         onClick={previewMode ? (e) => e.preventDefault() : undefined}

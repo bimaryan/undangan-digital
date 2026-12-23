@@ -10,43 +10,49 @@
   --line: #e3ddd0;
 
   min-height: 100vh;
-  padding: 40px 16px 64px;
+  display: flex;
+  flex-direction: column;
   background: var(--cream);
   color: var(--ink);
   font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 .container {
+  flex: 1;
   width: 100%;
-  max-width: 560px;
+  max-width: 1200px;
   margin: 0 auto;
+  padding: 48px 32px 64px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.brand {
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: 22px;
+.eyebrow {
+  margin: 0;
+  font-size: 11px;
   font-weight: 600;
-  color: var(--navy);
-  text-decoration: none;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rose);
 }
 
 .title {
-  margin: 4px 0 0;
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: 30px;
-  font-weight: 600;
+  margin: 8px 0 0;
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(30px, 3.6vw, 44px);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
   color: var(--navy);
 }
 
 .lead {
-  margin: -6px 0 0;
+  margin: 0;
   color: var(--ink-soft);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .card {
@@ -210,16 +216,15 @@
   color: var(--ink-soft);
 }
 
-.footerNote {
-  text-align: center;
-}
+@media (max-width: 820px) {
+  .container {
+    padding-top: 36px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
 
-.footerLink {
-  color: var(--ink-muted);
-  font-size: 12.5px;
-  text-decoration: none;
-}
-
-.footerLink:hover {
-  color: var(--navy);
+  /* 16px stops iOS Safari zooming inputs on focus */
+  .field input {
+    font-size: 16px;
+  }
 }

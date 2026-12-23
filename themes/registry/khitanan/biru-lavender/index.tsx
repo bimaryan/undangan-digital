@@ -208,7 +208,9 @@ export default function BiruLavenderTheme({
   const lokasi =
     data?.lokasi ||
     "Desa Rambatan Kulon (Bangkir) Rt. 07 Rw. 01 blok Kangkung Kec. Lohbener Kab. Indramayu";
-  const mapsUrl = data?.maps_url || "";
+  const mapsUrl =
+    data?.maps_url?.trim() ||
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lokasi)}`;
   const sekeluarga = dj.sekeluarga || "Sekeluarga";
   const alamatKeluarga =
     dj.alamat_keluarga ||
@@ -697,7 +699,7 @@ export default function BiruLavenderTheme({
                 <div className="stack">
                   <a
                     className="btn"
-                    href={previewMode ? undefined : mapsUrl || "#"}
+                    href={previewMode ? undefined : mapsUrl}
                     target={previewMode ? undefined : "_blank"}
                     rel={previewMode ? undefined : "noopener noreferrer"}
                     onClick={previewMode ? (e) => e.preventDefault() : undefined}

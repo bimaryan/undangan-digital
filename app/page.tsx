@@ -1,7 +1,7 @@
 import { connection } from "next/server";
-import { getAdminSession, getHostAccess, getHostSession } from "@/lib/auth";
-import { listCustomThemes } from "@/lib/customThemes";
+import { getHeaderSession } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/siteSettings";
+import { getSerializedThemePriceMap } from "@/lib/themePrices";
 import HomeClient from "./HomeClient";
 
 export const instant = false;
@@ -12,29 +12,19 @@ export default async function Home() {
   const defaultDemoSlug =
     process.env.NEXT_PUBLIC_FIXED_SLUG || "khitanan-zayyan-arkana-alfarizqi";
 
-  const [admin, customThemes, siteSettings] = await Promise.all([
-    getAdminSession(),
-    listCustomThemes(false).catch(() => []),
+  const [{ isAdmin, hostSlug }, siteSettings, themePrices] = await Promise.all([
+    getHeaderSession(),
     getSiteSettings(),
+    getSerializedThemePriceMap().catch(() => ({})),
   ]);
-  const isAdmin = !!admin;
-
-  let hostSlug: string | null = null;
-  if (!isAdmin) {
-    const host = await getHostSession();
-    if (host?.slug) {
-      const access = await getHostAccess(host.slug);
-      if (access === "host" || access === "admin") hostSlug = host.slug;
-    }
-  }
 
   return (
     <HomeClient
       defaultDemoSlug={defaultDemoSlug}
       siteSettings={siteSettings}
+      themePrices={themePrices}
       isAdmin={isAdmin}
       hostSlug={hostSlug}
-      customThemes={customThemes}
     />
   );
 }

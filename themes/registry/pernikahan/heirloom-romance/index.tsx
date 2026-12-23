@@ -410,7 +410,9 @@ export default function HeirloomRomanceTheme({
     (data?.jam ? `Pkl. ${String(data.jam).slice(0, 5)} WIB s/d Selesai` : "Pkl. 09.00 WIB s/d Selesai");
   const lokasi =
     data?.lokasi || "Grand Ballroom Heritage, Jl. Merdeka No. 12, Cirebon";
-  const mapsUrl = data?.maps_url || "";
+  const mapsUrl =
+    data?.maps_url?.trim() ||
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lokasi)}`;
   const akadJam = (typeof dj.akad_jam === "string" && dj.akad_jam.trim()) || "08:00 WIB";
   const akadLokasi = (typeof dj.akad_lokasi === "string" && dj.akad_lokasi.trim()) || lokasi;
   const resepsiJam = (typeof dj.resepsi_jam === "string" && dj.resepsi_jam.trim()) || "11:00 WIB";
@@ -847,7 +849,7 @@ export default function HeirloomRomanceTheme({
 
                   <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 14 }}>
                     <a
-                      href={previewMode ? undefined : mapsUrl || "#"}
+                      href={previewMode ? undefined : mapsUrl}
                       target={previewMode ? undefined : "_blank"}
                       rel={previewMode ? undefined : "noopener noreferrer"}
                       onClick={previewMode ? (e) => e.preventDefault() : undefined}

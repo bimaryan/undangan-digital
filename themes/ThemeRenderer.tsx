@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import type { ThemeProps } from "./types";
-import type { CustomThemeDesign } from "./customThemeTypes";
 import { DEFAULT_THEME_ID } from "./index";
 
 function ThemeFallback() {
@@ -167,10 +166,6 @@ const AlabasterCopperTheme = dynamic(() => import("./registry/reuni/alabaster-co
   loading: () => <ThemeFallback />,
 });
 
-const CustomThemeRenderer = dynamic(() => import("./CustomThemeRenderer"), {
-  loading: () => <ThemeFallback />,
-});
-
 /**
  * Pemetaan lazy loader untuk setiap tema yang sudah memiliki komponen halaman.
  * Saat tema baru dibuat, cukup daftarkan 1 baris dynamic import di sini.
@@ -211,7 +206,6 @@ const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
 
 export default function ThemeRenderer({
   themeId,
-  customDesign,
   data,
   guest,
   previewMode,
@@ -219,19 +213,7 @@ export default function ThemeRenderer({
   onPreviewSectionChange,
 }: ThemeProps & {
   themeId?: string | null;
-  customDesign?: CustomThemeDesign | null;
 }) {
-  if (customDesign && Array.isArray(customDesign.pages) && customDesign.pages.length > 0) {
-    return (
-      <CustomThemeRenderer
-        design={customDesign}
-        data={data}
-        guest={guest}
-        previewMode={previewMode}
-      />
-    );
-  }
-
   const resolvedId =
     themeId ||
     data?.tema_id ||
