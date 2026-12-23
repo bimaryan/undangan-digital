@@ -960,7 +960,8 @@
    ========================================= */
 .catalog {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
+  min-height: 580px;
   background: var(--cream-alt);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -1012,40 +1013,520 @@
   user-select: none;
 }
 
-.tabs {
+.catalogToolbar {
+  position: relative;
+  z-index: 12;
   margin-top: 24px;
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
   gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tabBtn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   min-height: 38px;
-  padding: 0 18px;
+  padding: 0 14px 0 15px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: transparent;
+  background: rgba(255, 253, 248, 0.72);
   color: var(--ink-soft);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .tabBtn:hover {
   border-color: var(--navy);
   color: var(--navy);
+  background: var(--card);
+}
+
+.tabDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tabCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 19px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(19, 27, 46, 0.07);
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
 }
 
 .tabBtnActive {
   background: var(--navy);
   border-color: var(--navy);
   color: var(--cream);
+  box-shadow: 0 6px 16px rgba(19, 27, 46, 0.14);
 }
 
 .tabBtnActive:hover {
+  background: var(--navy);
   color: var(--cream);
+}
+
+.tabBtnActive .tabCount {
+  background: rgba(247, 244, 236, 0.18);
+  color: var(--cream);
+}
+
+/* Mobile / Tablet Custom Category Dropdown */
+.catDropdownWrap {
+  display: none;
+  position: relative;
+  width: 100%;
+}
+
+.catDropdownTrigger {
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 2px 8px rgba(19, 27, 46, 0.04);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.catDropdownTrigger:hover,
+.catDropdownTriggerOpen {
+  border-color: var(--navy);
+  box-shadow: 0 8px 22px rgba(19, 27, 46, 0.09);
+}
+
+.catDropdownTriggerLeft {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.catDropdownTextGroup {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.catDropdownMiniLabel {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  line-height: 1.1;
+}
+
+.catDropdownValue {
+  margin-top: 2px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.catDropdownTriggerRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.catDropdownBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: var(--cream);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.catDropdownChevron {
+  color: var(--ink-soft);
+  transition: transform 0.2s ease;
+}
+
+.catDropdownChevronOpen {
+  transform: rotate(180deg);
+  color: var(--navy);
+}
+
+.catDropdownDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(19, 27, 46, 0.06);
+}
+
+.catDropdownAllIcon {
+  width: 14px;
+  height: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, 5px);
+  grid-template-rows: repeat(2, 5px);
+  gap: 3px;
+  align-content: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.catDropdownAllIcon span {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 1.5px;
+  background: var(--navy);
+  opacity: 0.72;
+}
+
+.catDropdownAllIcon span:nth-child(2) {
+  background: var(--rose);
+  opacity: 0.9;
+}
+
+.catDropdownMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  padding: 6px;
+  border: 1px solid #d5ccb8;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 18px 42px rgba(19, 27, 46, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.catDropdownOption {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.catDropdownOption:hover {
+  background: rgba(19, 27, 46, 0.05);
+}
+
+.catDropdownOptionActive {
+  background: var(--navy);
+  color: var(--cream);
+}
+
+.catDropdownOptionActive:hover {
+  background: var(--navy);
+  color: var(--cream);
+}
+
+.catDropdownOptionActive .catDropdownAllIcon span {
+  background: var(--cream);
+  opacity: 0.9;
+}
+
+.catDropdownOptionActive .catDropdownDot {
+  box-shadow: 0 0 0 2px rgba(247, 244, 236, 0.35);
+}
+
+.catDropdownOptionLeft {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.catDropdownOptionLabel {
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.catDropdownOptionRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.catDropdownOptionCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(19, 27, 46, 0.07);
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.catDropdownOptionActive .catDropdownOptionCount {
+  background: rgba(247, 244, 236, 0.2);
+  color: var(--cream);
+}
+
+/* Inline Catalog Search */
+.catalogSearchWrap {
+  position: relative;
+  flex: 0 0 250px;
+  max-width: 270px;
+}
+
+.catalogSearchIcon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.catalogSearchInput {
+  width: 100%;
+  height: 40px;
+  padding: 0 34px 0 37px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--navy);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.catalogSearchInput::placeholder {
+  color: var(--ink-muted);
+}
+
+.catalogSearchInput:focus {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(19, 27, 46, 0.07);
+}
+
+.catalogSearchInput::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.catalogSearchClear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(19, 27, 46, 0.08);
+  color: var(--navy);
+  font-size: 15px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.catalogSearchClear:hover {
+  background: rgba(19, 27, 46, 0.16);
+}
+
+.catalogFilterMeta {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(19, 27, 46, 0.04);
+  border: 1px solid rgba(19, 27, 46, 0.07);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.catalogFilterReset {
+  border: none;
+  background: transparent;
+  color: var(--rose);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  padding: 2px 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Progressive Load-More Pagination */
+.catalogPagination {
+  margin-top: 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.catalogProgressWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 280px;
+}
+
+.catalogProgressLabel {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.catalogProgressLabel strong {
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.catalogProgressTrack {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(19, 27, 46, 0.1);
+  overflow: hidden;
+}
+
+.catalogProgressFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--navy), var(--rose));
+  transition: width 0.3s ease;
+}
+
+.catalogPaginationActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.loadMoreBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--navy);
+  border-radius: 999px;
+  background: var(--navy);
+  color: var(--cream);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(19, 27, 46, 0.14);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.loadMoreBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(19, 27, 46, 0.18);
+}
+
+.loadMoreMeta {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(247, 244, 236, 0.16);
+  color: var(--cream);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.showAllBtn {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--navy);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.showAllBtn:hover {
+  border-color: var(--navy);
+  background: rgba(19, 27, 46, 0.04);
 }
 
 .themeGrid {
@@ -2705,6 +3186,20 @@
    RESPONSIVE
    ========================================= */
 @media (max-width: 1040px) {
+  .catalogToolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .tabs {
+    width: 100%;
+  }
+
+  .catalogSearchWrap {
+    flex: 1 1 260px;
+    max-width: 340px;
+  }
+
   .themeGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2767,6 +3262,43 @@
   .featuresGrid,
   .stepsGrid {
     grid-template-columns: 1fr;
+  }
+
+  .catalogToolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .tabs {
+    display: none;
+  }
+
+  .catDropdownWrap {
+    display: block;
+  }
+
+  .catalogSearchWrap {
+    flex: none;
+    width: 100%;
+    max-width: none;
+  }
+
+  .catalogSearchInput {
+    height: 44px;
+    border-radius: 14px;
+    font-size: 13.5px;
+  }
+
+  .catalogPaginationActions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .loadMoreBtn,
+  .showAllBtn {
+    width: 100%;
   }
 
   .ctaBanner {
