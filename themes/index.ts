@@ -2,7 +2,6 @@ import type { CategoryId, ThemeManifest } from "./types";
 import { CATEGORIES, getCategoryById } from "./categories";
 import { khitananThemes } from "./registry/khitanan";
 import { pernikahanThemes } from "./registry/pernikahan";
-import { aqiqahThemes } from "./registry/aqiqah";
 import { ulangtahunThemes } from "./registry/ulangtahun";
 import { syukuranThemes } from "./registry/syukuran";
 import { reuniThemes } from "./registry/reuni";
@@ -15,7 +14,6 @@ export const DEFAULT_THEME_ID = "biru-lavender";
 const CATEGORY_URL_SLUGS: Record<CategoryId, string> = {
   pernikahan: "pernikahan",
   khitanan: "khitanan",
-  aqiqah: "aqiqah",
   ulangtahun: "ulang-tahun",
   syukuran: "syukuran",
   reuni: "reuni",
@@ -24,7 +22,7 @@ const CATEGORY_URL_SLUGS: Record<CategoryId, string> = {
 const SLUG_TO_CATEGORY_ID: Record<string, CategoryId> = {
   pernikahan: "pernikahan",
   khitanan: "khitanan",
-  aqiqah: "aqiqah",
+  aqiqah: "syukuran",
   "ulang-tahun": "ulangtahun",
   ulangtahun: "ulangtahun",
   syukuran: "syukuran",
@@ -33,14 +31,13 @@ const SLUG_TO_CATEGORY_ID: Record<string, CategoryId> = {
 };
 
 /**
- * Daftar seluruh tema dari 6 kategori.
+ * Daftar seluruh tema dari 5 kategori.
  * Tambahkan tema baru pada folder `themes/registry/<kategori>/` agar otomatis
  * tampil di katalog Home Page, pratinjau `/<kategori>/<tema>`, dan pilihan tema admin.
  */
 export const THEME_LIST: ThemeManifest[] = [
   ...khitananThemes,
   ...pernikahanThemes,
-  ...aqiqahThemes,
   ...ulangtahunThemes,
   ...syukuranThemes,
   ...reuniThemes,

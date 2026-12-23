@@ -94,7 +94,7 @@ export default function OttomanCourtyardCover() {
               width: "100%",
               height: "100%",
               objectFit: "cover",
-              objectPosition: "center 48%",
+              objectPosition: "center 58%",
               display: "block",
             }}
           />

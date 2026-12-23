@@ -226,19 +226,6 @@ export const CATEGORY_PRESETS: Record<CategoryId, CategoryOrderPreset> = {
     defaultLayout: "ringkas",
     availableLayouts: ["ringkas", "galeri", "editorial"],
   },
-  aqiqah: {
-    category: "aqiqah",
-    recommended: [
-      "profil_utama",
-      "countdown",
-      "amplop",
-      "turut_mengundang",
-      "musik",
-    ],
-    optional: ["galeri", "rundown", "hiburan"],
-    defaultLayout: "ringkas",
-    availableLayouts: ["ringkas", "galeri"],
-  },
   ulangtahun: {
     category: "ulangtahun",
     recommended: ["profil_utama", "countdown", "rundown", "galeri", "dresscode", "musik"],
@@ -249,9 +236,9 @@ export const CATEGORY_PRESETS: Record<CategoryId, CategoryOrderPreset> = {
   syukuran: {
     category: "syukuran",
     recommended: ["profil_utama", "countdown", "turut_mengundang"],
-    optional: ["galeri", "rundown", "amplop", "musik", "hiburan"],
+    optional: ["galeri", "rundown", "amplop", "musik", "hiburan", "dresscode"],
     defaultLayout: "ringkas",
-    availableLayouts: ["ringkas", "galeri"],
+    availableLayouts: ["ringkas", "galeri", "editorial"],
   },
   reuni: {
     category: "reuni",
@@ -267,8 +254,9 @@ const ALL_VALID_FEATURE_IDS = new Set<string>(Object.keys(FEATURE_CATALOG));
 const ALL_VALID_LAYOUT_IDS = new Set<string>(Object.keys(LAYOUT_PRESETS));
 
 export function getCategoryOrderPreset(category?: string | null): CategoryOrderPreset {
-  if (category && category in CATEGORY_PRESETS) {
-    return CATEGORY_PRESETS[category as CategoryId];
+  const normalized = category === "aqiqah" ? "syukuran" : category;
+  if (normalized && normalized in CATEGORY_PRESETS) {
+    return CATEGORY_PRESETS[normalized as CategoryId];
   }
   return CATEGORY_PRESETS.khitanan;
 }
@@ -497,71 +485,6 @@ const CATEGORY_GRID_SPECS: Record<CategoryId, Record<LayoutId, CategoryGridSpec>
       }),
     },
   },
-  aqiqah: {
-    ringkas: {
-      layoutId: "ringkas",
-      label: "Ringkas Medalion",
-      tagline: "Lembut & fokus doa bayi",
-      desc: "Menonjolkan medalion foto bayi, arti nama/doa kelahiran, jadwal tasyakuran, dan Turut Mengundang.",
-      photoHint: "1–2 foto bayi",
-      galleryVariant: "single",
-      gallerySlotCount: 1,
-      galleryTitle: "Potret Buah Hati",
-      galleryKicker: "Momen Kelahiran",
-      slotSpecs: makeSlots(1, {
-        prefix: "Foto Newborn Utama",
-        badgePrefix: "Sorotan Bayi",
-        hint: "1 foto newborn lembut berbingkai lengkung.",
-        shape: "arch",
-        captionPlaceholder: "Contoh: Hari Pertama Lahir",
-      }),
-    },
-    galeri: {
-      layoutId: "galeri",
-      label: "Album Newborn",
-      tagline: "Triptych 3 foto bayi",
-      desc: "Komposisi triptych lembut: 1 foto utama bayi di atas + 2 foto detail manis sejajar di bawahnya.",
-      photoHint: "3 foto newborn",
-      galleryVariant: "triptych",
-      gallerySlotCount: 3,
-      galleryTitle: "Album Newborn",
-      galleryKicker: "Anugerah Terindah",
-      slotSpecs: makeSlots(3, {
-        prefix: "Foto Newborn",
-        badgePrefix: "Triptych",
-        hint: "Foto bayi newborn rasio 1:1 atau 4:3.",
-        shape: "rect",
-        captionPlaceholder: "Contoh: Senyum Pertama",
-        overrides: {
-          0: {
-            title: "Foto Newborn 1 (Utama Lebar)",
-            badge: "Triptych Atas",
-            shape: "wide",
-            hint: "Foto utama bayi posisi atas (disarankan mendatar/landscape).",
-          },
-        },
-      }),
-    },
-    editorial: {
-      layoutId: "editorial",
-      label: "Album Newborn",
-      tagline: "Triptych 3 foto bayi",
-      desc: "Komposisi triptych lembut 3 foto newborn beserta rangkaian doa kelahiran.",
-      photoHint: "3 foto newborn",
-      galleryVariant: "triptych",
-      gallerySlotCount: 3,
-      galleryTitle: "Album Newborn",
-      galleryKicker: "Anugerah Terindah",
-      slotSpecs: makeSlots(3, {
-        prefix: "Foto Newborn",
-        badgePrefix: "Triptych",
-        hint: "Foto bayi newborn.",
-        shape: "rect",
-        captionPlaceholder: "Contoh: Buah Hati",
-        overrides: { 0: { shape: "wide", badge: "Triptych Atas" } },
-      }),
-    },
-  },
   ulangtahun: {
     ringkas: {
       layoutId: "ringkas",
@@ -655,20 +578,28 @@ const CATEGORY_GRID_SPECS: Record<CategoryId, Record<LayoutId, CategoryGridSpec>
     },
     editorial: {
       layoutId: "editorial",
-      label: "Dokumentasi Keluarga",
-      tagline: "2 foto landscape rapi",
-      desc: "2 foto dokumentasi keluarga & susunan doa/acara.",
-      photoHint: "2 foto keluarga",
-      galleryVariant: "pair-landscape",
-      gallerySlotCount: 2,
-      galleryTitle: "Dokumentasi Keluarga",
-      galleryKicker: "Rasa Syukur",
-      slotSpecs: makeSlots(2, {
-        prefix: "Foto Dokumentasi",
-        badgePrefix: "Landscape",
-        hint: "Foto keluarga atau tempat acara.",
-        shape: "wide",
-        captionPlaceholder: "Contoh: Momen Syukuran",
+      label: "Album Momen & Aqiqah",
+      tagline: "4 foto (newborn / keluarga)",
+      desc: "Tata letak album 4 foto (1 sorotan utama lebar + 3 foto momen) — cocok untuk Aqiqah newborn, 7 bulanan, maupun syukuran keluarga besar.",
+      photoHint: "4 foto momen / newborn",
+      galleryVariant: "triptych",
+      gallerySlotCount: 4,
+      galleryTitle: "Album Momen Syukur",
+      galleryKicker: "Kenangan & Rasa Syukur",
+      slotSpecs: makeSlots(4, {
+        prefix: "Foto Momen",
+        badgePrefix: "Album",
+        hint: "Foto momen syukuran, newborn aqiqah, atau kebersamaan keluarga (rasio 4:3 atau 1:1).",
+        shape: "rect",
+        captionPlaceholder: "Contoh: Momen Bahagia",
+        overrides: {
+          0: {
+            title: "Foto Sorotan Utama (Lebar)",
+            badge: "01 · Sorotan Utama",
+            shape: "wide",
+            hint: "Foto utama posisi atas (disarankan mendatar/landscape).",
+          },
+        },
       }),
     },
   },
@@ -737,8 +668,9 @@ export function getCategoryGridSpec(
   category?: string | null,
   layoutId?: string | null
 ): CategoryGridSpec {
+  const normalized = category === "aqiqah" ? "syukuran" : category;
   const cat: CategoryId =
-    category && category in CATEGORY_GRID_SPECS ? (category as CategoryId) : "khitanan";
+    normalized && normalized in CATEGORY_GRID_SPECS ? (normalized as CategoryId) : "khitanan";
   const lid: LayoutId =
     layoutId === "galeri" || layoutId === "editorial" ? layoutId : "ringkas";
   return CATEGORY_GRID_SPECS[cat][lid];

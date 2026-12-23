@@ -269,6 +269,9 @@ export function EditorProvider({
           dresscode_colors: Array.isArray(dj.dresscode_colors)
             ? dj.dresscode_colors.filter((c: unknown): c is string => typeof c === "string")
             : [],
+          catatan_syukuran:
+            typeof dj.catatan_syukuran === "string" ? dj.catatan_syukuran : "",
+          kata_pembuka: typeof dj.kata_pembuka === "string" ? dj.kata_pembuka : "",
           judul_sampul: dj.judul_sampul || catMeta.judulSampulDefault,
           tanggal_sampul:
             dj.tanggal_sampul || (isKhitanan ? "Rabu, 18 November 2026" : ""),

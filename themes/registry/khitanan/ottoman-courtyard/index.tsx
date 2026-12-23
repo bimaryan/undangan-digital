@@ -503,7 +503,7 @@ export default function OttomanCourtyardTheme({
                   src={heroDisplayPhoto}
                   alt={coverPhoto ? `Potret ${namaAnak}` : "Halaman & Kubah Blue Mosque Ottoman Courtyard"}
                   className="otc-arch-photo"
-                  style={{ objectPosition: coverPhoto ? "center 22%" : "center 48%" }}
+                  style={{ objectPosition: coverPhoto ? "center 22%" : "center 58%" }}
                 />
                 <div className="otc-arch-dawn-sheen" aria-hidden="true" />
                 <div className="otc-arch-kicker-badge">{judulSampul}</div>

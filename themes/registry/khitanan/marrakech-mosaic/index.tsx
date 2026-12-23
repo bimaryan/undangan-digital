@@ -398,36 +398,28 @@ export default function MarrakechMosaicTheme({
       {/* Full-Bleed Sunlit Zellige Mosaic & Moroccan Riad Courtyard Wall Backdrop */}
       <div className="mrm-backdrop" aria-hidden="true" />
 
-      {/* Desktop Flanking Hanging Stained-Glass Moroccan Lanterns (Shared Across Sampul & Isi) */}
+      {/* Desktop Flanking Hanging Real Studio-Photographed Stained-Glass Moroccan Lanterns */}
       <div className="mrm-riad-flanks" aria-hidden="true">
         <div className="mrm-flank-lantern is-left">
-          <svg viewBox="0 0 88 264" fill="none" className="mrm-flank-svg">
-            <line x1="44" y1="0" x2="44" y2="86" stroke="#F1D484" strokeWidth="1.6" strokeDasharray="4 3" />
-            <circle cx="44" cy="148" r="34" fill="#63DCE8" fillOpacity="0.18" />
-            <circle cx="44" cy="90" r="4.5" stroke="#F1D484" strokeWidth="1.6" />
-            <path d="M29 112 C31 99 36 95 44 95 C52 95 57 99 59 112 Z" fill="#B58228" stroke="#F6DC92" strokeWidth="1.2" />
-            <path d="M24 112 H64 L58 172 H30 L24 112 Z" fill="#1E96A5" fillOpacity="0.92" stroke="#F6DC92" strokeWidth="1.6" />
-            <path d="M44 126 C49 135 51 142 51 148 C51 154 48 158 44 158 C40 158 37 154 37 148 C37 142 39 135 44 126 Z" fill="#FFF7D8" fillOpacity="0.92" />
-            <path d="M35 112 L37 172 M53 112 L51 172 M27 142 H61" stroke="#F6DC92" strokeWidth="1" strokeOpacity="0.82" />
-            <path d="M30 172 L44 190 L58 172 Z" fill="#A47420" stroke="#F6DC92" strokeWidth="1.2" />
-            <line x1="44" y1="190" x2="44" y2="216" stroke="#F1D484" strokeWidth="1.3" />
-            <path d="M38 216 H50 L47 248 L44 258 L41 248 Z" fill="#DF7A3B" stroke="#F6DC92" strokeWidth="0.9" />
-          </svg>
+          <span className="mrm-flank-chain" />
+          <div className="mrm-flank-halo" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/marrakech-stained-lantern-hd.png"
+            alt=""
+            className="mrm-flank-img"
+          />
         </div>
 
         <div className="mrm-flank-lantern is-right">
-          <svg viewBox="0 0 88 264" fill="none" className="mrm-flank-svg">
-            <line x1="44" y1="0" x2="44" y2="104" stroke="#F1D484" strokeWidth="1.6" strokeDasharray="4 3" />
-            <circle cx="44" cy="166" r="34" fill="#FFD194" fillOpacity="0.2" />
-            <circle cx="44" cy="108" r="4.5" stroke="#F1D484" strokeWidth="1.6" />
-            <path d="M29 130 C31 117 36 113 44 113 C52 113 57 117 59 130 Z" fill="#B58228" stroke="#F6DC92" strokeWidth="1.2" />
-            <path d="M24 130 H64 L58 190 H30 L24 130 Z" fill="#DF7A3B" fillOpacity="0.92" stroke="#F6DC92" strokeWidth="1.6" />
-            <path d="M44 144 C49 153 51 160 51 166 C51 172 48 176 44 176 C40 176 37 172 37 166 C37 160 39 153 44 144 Z" fill="#FFF8DC" fillOpacity="0.94" />
-            <path d="M35 130 L37 190 M53 130 L51 190 M27 160 H61" stroke="#F6DC92" strokeWidth="1" strokeOpacity="0.82" />
-            <path d="M30 190 L44 208 L58 190 Z" fill="#A47420" stroke="#F6DC92" strokeWidth="1.2" />
-            <line x1="44" y1="208" x2="44" y2="228" stroke="#F1D484" strokeWidth="1.3" />
-            <path d="M38 228 H50 L47 252 L44 260 L41 252 Z" fill="#1E96A5" stroke="#F6DC92" strokeWidth="0.9" />
-          </svg>
+          <span className="mrm-flank-chain" />
+          <div className="mrm-flank-halo" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/marrakech-stained-lantern-hd.png"
+            alt=""
+            className="mrm-flank-img"
+          />
         </div>
       </div>
 
@@ -493,7 +485,7 @@ export default function MarrakechMosaicTheme({
                   src={heroDisplayPhoto}
                   alt={coverPhoto ? `Potret ${namaAnak}` : "Halaman Riad Maroko & Lentera Kaca Patri"}
                   className="mrm-keyhole-photo"
-                  style={{ objectPosition: coverPhoto ? "center 22%" : "center 48%" }}
+                  style={{ objectPosition: coverPhoto ? "center 22%" : "center 52%" }}
                 />
                 <div className="mrm-keyhole-sheen" aria-hidden="true" />
                 <div className="mrm-keyhole-badge">{judulSampul}</div>

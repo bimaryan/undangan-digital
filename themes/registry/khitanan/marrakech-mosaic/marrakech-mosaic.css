@@ -86,11 +86,14 @@
 
 .mrm-flank-lantern {
   position: absolute;
-  top: -6px;
-  width: 84px;
-  transform-origin: top center;
-  opacity: 0.94;
-  filter: drop-shadow(0 14px 20px rgba(8, 34, 40, 0.45));
+  top: 0;
+  width: clamp(84px, 7.8vw, 120px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0%;
+  opacity: 0.96;
+  pointer-events: none;
 }
 
 .mrm-flank-lantern.is-left {
@@ -103,10 +106,45 @@
   animation: mrmLanternSway 7.6s ease-in-out infinite reverse;
 }
 
-.mrm-flank-svg {
+.mrm-flank-chain {
+  width: 2px;
+  background: linear-gradient(180deg, rgba(242, 212, 134, 0.78), rgba(164, 122, 46, 0.94));
+  display: block;
+}
+
+.mrm-flank-lantern.is-left .mrm-flank-chain {
+  height: 56px;
+}
+
+.mrm-flank-lantern.is-right .mrm-flank-chain {
+  height: 98px;
+}
+
+.mrm-flank-halo {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  width: 210%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 236, 174, 0.36) 0%,
+    rgba(229, 146, 74, 0.14) 44%,
+    rgba(229, 146, 74, 0) 72%
+  );
+  pointer-events: none;
+}
+
+.mrm-flank-img {
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: auto;
+  margin-top: -2px;
   display: block;
+  filter: drop-shadow(0 14px 22px rgba(8, 34, 40, 0.54));
 }
 
 @keyframes mrmLanternSway {
@@ -172,250 +210,249 @@
 }
 
 /* ==========================================================================
-   LIVING STAINED-GLASS MOROCCAN LANTERNS & 3D RIAD KEYHOLE PORTAL OVERLAY
+   SIGNATURE MARRAKECH OPENING: 4-WAY DIAGONAL GLAZED ZELLIGE CERAMIC IRIS
+   & DESCENDING HERO STAINED-GLASS MOROCCAN LANTERN
+   (100% distinct mechanic from Ottoman 3D hinged doors & Olive Grove lantern zoom)
    ========================================================================== */
-.mrm-living-overlay {
+.mrm-iris-overlay {
   position: fixed;
   inset: 0;
   z-index: 100;
   overflow: hidden;
   pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  perspective: 1100px;
-  transition: opacity 0.48s ease;
+  transition: opacity 0.38s ease;
 }
 
-.mrm-living-overlay.is-fadeout {
+.mrm-iris-overlay.is-fadeout {
   opacity: 0;
 }
 
-.mrm-living-sky {
+/* Four Diagonal Glazed Zellige Ceramic Mosaic Quadrants */
+.mrm-iris-quad {
+  position: absolute;
+  width: 56%;
+  height: 56%;
+  overflow: hidden;
+  box-shadow: 0 0 36px rgba(8, 34, 40, 0.65);
+  transition:
+    transform 1.06s cubic-bezier(0.28, 0.84, 0.22, 1),
+    opacity 0.36s ease;
+  will-change: transform, opacity;
+}
+
+.mrm-iris-quad-tile {
   position: absolute;
   inset: 0;
-  background-color: #115f6a;
-  background-image: url("/images/marrakech-mosaic-riad-bg.jpg");
-  background-size: cover;
+  background-color: #136874;
+  background-image:
+    linear-gradient(
+      135deg,
+      rgba(13, 78, 88, 0.34) 0%,
+      rgba(223, 122, 59, 0.22) 100%
+    ),
+    url("/images/marrakech-mosaic-zellige-tile.jpg");
+  background-size: cover, 240px 240px;
   background-position: center;
-  opacity: 0;
-  transform: scale(1.06);
-  transition: opacity 0.36s ease, transform 1.45s cubic-bezier(0.22, 0.84, 0.26, 1);
 }
 
-.mrm-living-overlay.is-glow .mrm-living-sky,
-.mrm-living-overlay.is-part .mrm-living-sky,
-.mrm-living-overlay.is-fadeout .mrm-living-sky {
-  opacity: 1;
-}
-
-.mrm-living-overlay.is-part .mrm-living-sky,
-.mrm-living-overlay.is-fadeout .mrm-living-sky {
-  transform: scale(1.18);
-}
-
-.mrm-living-sunburst {
+.mrm-iris-quad-rim {
   position: absolute;
-  inset: -15%;
-  background: radial-gradient(
-    circle at 50% 48%,
-    rgba(255, 245, 206, 0.78) 0%,
-    rgba(235, 148, 86, 0.3) 38%,
-    rgba(13, 68, 76, 0.84) 78%
-  );
-  opacity: 0;
-  transform: scale(0.64);
-  transition: opacity 0.45s ease, transform 1.25s cubic-bezier(0.2, 0.8, 0.24, 1);
+  inset: 0;
+  border: 2.5px solid #ecc468;
+  box-shadow: inset 0 0 0 5px rgba(14, 72, 82, 0.48);
+  pointer-events: none;
 }
 
-.mrm-living-overlay.is-glow .mrm-living-sunburst {
-  opacity: 0.78;
-  transform: scale(0.94);
+.mrm-iris-quad.is-tl {
+  top: -3%;
+  left: -3%;
+  transform: translate3d(-104%, -104%, 0);
 }
 
-.mrm-living-overlay.is-part .mrm-living-sunburst,
-.mrm-living-overlay.is-fadeout .mrm-living-sunburst {
-  opacity: 1;
-  transform: scale(1.34);
+.mrm-iris-quad.is-tr {
+  top: -3%;
+  right: -3%;
+  transform: translate3d(104%, -104%, 0);
 }
 
-.mrm-living-mandala {
+.mrm-iris-quad.is-bl {
+  bottom: -3%;
+  left: -3%;
+  transform: translate3d(-104%, 104%, 0);
+}
+
+.mrm-iris-quad.is-br {
+  bottom: -3%;
+  right: -3%;
+  transform: translate3d(104%, 104%, 0);
+}
+
+/* Stage 1 ("drop"): All 4 glazed Zellige quadrants lock cleanly at center */
+.mrm-iris-overlay.is-drop .mrm-iris-quad {
+  transition: transform 0.42s cubic-bezier(0.2, 0.88, 0.26, 1);
+  transform: translate3d(0, 0, 0);
+}
+
+/* Stage 2 ("unfold"): 4 quadrants unfold diagonally to all 4 corners with subtle jewel rotation */
+.mrm-iris-overlay.is-unfold .mrm-iris-quad.is-tl,
+.mrm-iris-overlay.is-fadeout .mrm-iris-quad.is-tl {
+  transform: translate3d(-108%, -108%, 0) rotate(-6deg);
+}
+
+.mrm-iris-overlay.is-unfold .mrm-iris-quad.is-tr,
+.mrm-iris-overlay.is-fadeout .mrm-iris-quad.is-tr {
+  transform: translate3d(108%, -108%, 0) rotate(6deg);
+}
+
+.mrm-iris-overlay.is-unfold .mrm-iris-quad.is-bl,
+.mrm-iris-overlay.is-fadeout .mrm-iris-quad.is-bl {
+  transform: translate3d(-108%, 108%, 0) rotate(6deg);
+}
+
+.mrm-iris-overlay.is-unfold .mrm-iris-quad.is-br,
+.mrm-iris-overlay.is-fadeout .mrm-iris-quad.is-br {
+  transform: translate3d(108%, 108%, 0) rotate(-6deg);
+}
+
+/* Central 8-Point Khatam Brass Diamond Lock */
+.mrm-iris-khatam-lock {
   position: absolute;
-  width: min(560px, 118vw);
-  height: min(560px, 118vw);
+  left: 50%;
+  top: 50%;
+  width: min(172px, 40vw);
+  height: min(172px, 40vw);
+  transform: translate(-50%, -50%) scale(0.4) rotate(-45deg);
   opacity: 0;
-  transform: scale(0.42) rotate(-22deg);
-  transition:
-    opacity 0.46s ease,
-    transform 1.38s cubic-bezier(0.2, 0.82, 0.22, 1);
-  will-change: transform, opacity;
-}
-
-.mrm-living-overlay.is-glow .mrm-living-mandala {
-  opacity: 0.9;
-  transform: scale(0.86) rotate(0deg);
-}
-
-.mrm-living-overlay.is-part .mrm-living-mandala,
-.mrm-living-overlay.is-fadeout .mrm-living-mandala {
-  opacity: 0.96;
-  transform: scale(1.56) rotate(45deg);
-}
-
-/* Four Stained-Glass Moroccan Hanging Lanterns Sweeping Left & Right */
-.mrm-living-lantern-group {
-  position: absolute;
-  top: -12px;
-  z-index: 6;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  opacity: 0;
-  filter: drop-shadow(0 14px 24px rgba(10, 42, 48, 0.48));
-  transition:
-    opacity 0.4s ease,
-    transform 1.18s cubic-bezier(0.24, 0.84, 0.24, 1);
-  will-change: transform, opacity;
-}
-
-.mrm-living-lantern-group.is-left {
-  left: max(6px, 8vw);
-  transform: translate3d(10%, -26%, 0) rotate(-6deg);
-}
-
-.mrm-living-lantern-group.is-right {
-  right: max(6px, 8vw);
-  transform: translate3d(-10%, -26%, 0) rotate(6deg);
-}
-
-.mrm-living-overlay.is-glow .mrm-living-lantern-group.is-left {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) rotate(2deg);
-}
-
-.mrm-living-overlay.is-glow .mrm-living-lantern-group.is-right {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) rotate(-2deg);
-}
-
-.mrm-living-overlay.is-part .mrm-living-lantern-group.is-left,
-.mrm-living-overlay.is-fadeout .mrm-living-lantern-group.is-left {
-  opacity: 0;
-  transform: translate3d(-115%, -14%, 0) rotate(-22deg) scale(1.18);
-}
-
-.mrm-living-overlay.is-part .mrm-living-lantern-group.is-right,
-.mrm-living-overlay.is-fadeout .mrm-living-lantern-group.is-right {
-  opacity: 0;
-  transform: translate3d(115%, -14%, 0) rotate(22deg) scale(1.18);
-}
-
-.mrm-living-lantern {
-  width: min(86px, 19vw);
-  height: auto;
-  display: block;
-}
-
-/* 3D Advancing Moorish Keyhole Arch Riad Portal */
-.mrm-living-portal-stage {
-  position: relative;
   z-index: 4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  opacity: 0;
-  transform: translate3d(0, 26px, -220px) scale(0.76);
   transition:
-    opacity 0.44s ease,
-    transform 1.24s cubic-bezier(0.22, 0.86, 0.24, 1);
+    transform 0.56s cubic-bezier(0.22, 0.86, 0.24, 1),
+    opacity 0.36s ease;
   will-change: transform, opacity;
 }
 
-.mrm-living-overlay.is-glow .mrm-living-portal-stage {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(0.96);
-}
-
-.mrm-living-overlay.is-part .mrm-living-portal-stage,
-.mrm-living-overlay.is-fadeout .mrm-living-portal-stage {
-  opacity: 0;
-  transform: translate3d(0, -18px, 380px) scale(1.62);
-}
-
-.mrm-living-portal-frame {
-  position: relative;
-  width: min(286px, 72vw);
-  height: min(352px, 52vh);
-  padding: 6px;
-  border-radius: 50% 50% 14px 14px / 34% 34% 14px 14px;
-  background: linear-gradient(180deg, #fffdf8 0%, #f5ebd6 100%);
-  border: 2.5px solid #e9c264;
-  box-shadow:
-    0 24px 56px rgba(8, 38, 44, 0.62),
-    0 0 38px rgba(235, 166, 78, 0.5);
-  overflow: hidden;
-}
-
-.mrm-living-portal-img {
+.mrm-iris-khatam-svg {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 46%;
-  border-radius: 48% 48% 10px 10px / 32% 32% 10px 10px;
   display: block;
+  filter: drop-shadow(0 12px 26px rgba(8, 34, 40, 0.54));
 }
 
-.mrm-living-portal-glint {
+.mrm-iris-overlay.is-drop .mrm-iris-khatam-lock {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1) rotate(0deg);
+}
+
+.mrm-iris-overlay.is-unfold .mrm-iris-khatam-lock,
+.mrm-iris-overlay.is-fadeout .mrm-iris-khatam-lock {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.65) rotate(90deg);
+}
+
+/* Prismatic Stained-Glass Jewel Light Rays */
+.mrm-iris-prism-rays {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    120deg,
-    transparent 28%,
-    rgba(255, 248, 224, 0.46) 50%,
-    transparent 72%
-  );
-  transform: translateX(-120%);
-  transition: transform 0.96s ease-in-out;
+  z-index: 5;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(255, 245, 206, 0.62) 0%, transparent 46%),
+    conic-gradient(
+      from 0deg at 50% 44%,
+      rgba(30, 150, 165, 0.18) 0deg,
+      rgba(230, 182, 64, 0.22) 60deg,
+      rgba(223, 122, 59, 0.2) 120deg,
+      rgba(93, 154, 124, 0.18) 180deg,
+      rgba(30, 150, 165, 0.18) 240deg,
+      rgba(230, 182, 64, 0.22) 300deg,
+      rgba(30, 150, 165, 0.18) 360deg
+    );
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.44s ease, transform 0.96s ease-out;
 }
 
-.mrm-living-overlay.is-part .mrm-living-portal-glint {
-  transform: translateX(130%);
+.mrm-iris-overlay.is-drop .mrm-iris-prism-rays {
+  opacity: 0.72;
+  transform: scale(0.95);
 }
 
-.mrm-living-portal-badge {
-  padding: 5px 16px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #df7a3b 0%, #c05822 100%);
-  border: 1px solid rgba(255, 236, 184, 0.85);
-  color: #fffaf0;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  box-shadow: 0 8px 20px rgba(8, 36, 42, 0.44);
+.mrm-iris-overlay.is-unfold .mrm-iris-prism-rays {
+  opacity: 0.88;
+  transform: scale(1.24);
 }
 
-.mrm-living-dawn-flash {
+.mrm-iris-overlay.is-fadeout .mrm-iris-prism-rays {
+  opacity: 0;
+}
+
+/* Single Hero Studio-Photographed Stained-Glass Moroccan Lantern Descending & Lifting */
+.mrm-iris-hero-lantern {
   position: absolute;
-  inset: 0;
-  z-index: 8;
+  left: 50%;
+  top: -8px;
+  width: min(198px, 44vw);
+  z-index: 7;
+  transform: translate3d(-50%, -105%, 0);
+  opacity: 0;
+  transition:
+    transform 0.56s cubic-bezier(0.2, 0.86, 0.28, 1),
+    opacity 0.36s ease;
+  will-change: transform, opacity;
+}
+
+.mrm-iris-overlay.is-drop .mrm-iris-hero-lantern {
+  opacity: 1;
+  transform: translate3d(-50%, 0%, 0);
+}
+
+.mrm-iris-overlay.is-unfold .mrm-iris-hero-lantern,
+.mrm-iris-overlay.is-fadeout .mrm-iris-hero-lantern {
+  transition:
+    transform 0.92s cubic-bezier(0.32, 0.08, 0.28, 1),
+    opacity 0.56s ease 0.28s;
+  transform: translate3d(-50%, -112%, 0) scale(1.08);
+  opacity: 0;
+}
+
+.mrm-iris-lantern-sway {
+  position: relative;
+  width: 100%;
+  transform-origin: 50% 0%;
+  animation: mrmHeroLanternSwing 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes mrmHeroLanternSwing {
+  0% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: rotate(3deg);
+  }
+}
+
+.mrm-iris-lantern-halo {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 168%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
   background: radial-gradient(
-    circle at 50% 48%,
-    rgba(255, 248, 228, 0.96) 0%,
-    rgba(248, 228, 184, 0.72) 55%,
-    rgba(248, 243, 232, 0.4) 100%
+    circle,
+    rgba(255, 244, 194, 0.62) 0%,
+    rgba(235, 152, 74, 0.26) 40%,
+    rgba(30, 150, 165, 0) 72%
   );
-  opacity: 0;
-  transition: opacity 0.42s ease;
+  z-index: 1;
 }
 
-.mrm-living-overlay.is-part .mrm-living-dawn-flash {
-  opacity: 0.92;
-}
-
-.mrm-living-overlay.is-fadeout .mrm-living-dawn-flash {
-  opacity: 0;
+.mrm-iris-lantern-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 20px 28px rgba(8, 34, 40, 0.62));
 }
 
 .mrm-zellige-veil {

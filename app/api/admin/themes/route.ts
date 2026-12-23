@@ -9,7 +9,6 @@ import type { CustomThemeDesign, StarterTemplateKey } from "@/themes/customTheme
 const VALID_CATEGORIES = new Set<CategoryId>([
   "pernikahan",
   "khitanan",
-  "aqiqah",
   "ulangtahun",
   "syukuran",
   "reuni",

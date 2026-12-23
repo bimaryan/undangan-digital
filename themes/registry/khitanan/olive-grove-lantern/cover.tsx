@@ -128,8 +128,7 @@ export default function OliveGroveLanternCover({ className }: { className?: stri
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
-                objectPosition: "center 38%",
-                transform: "scale(1.06)",
+                objectPosition: "center 40%",
                 display: "block",
               }}
             />
@@ -140,13 +139,13 @@ export default function OliveGroveLanternCover({ className }: { className?: stri
               style={{
                 position: "absolute",
                 left: "50%",
-                top: "42%",
-                width: 82,
-                height: 82,
+                top: "52%",
+                width: 68,
+                height: 68,
                 transform: "translate(-50%, -50%)",
                 borderRadius: "50%",
                 background:
-                  "radial-gradient(circle, rgba(255, 244, 194, 0.56) 0%, rgba(224, 174, 78, 0.18) 52%, rgba(224, 174, 78, 0) 78%)",
+                  "radial-gradient(circle, rgba(255, 244, 194, 0.36) 0%, rgba(224, 174, 78, 0.14) 52%, rgba(224, 174, 78, 0) 78%)",
                 mixBlendMode: "screen",
                 pointerEvents: "none",
               }}

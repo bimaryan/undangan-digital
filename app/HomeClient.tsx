@@ -852,7 +852,7 @@ export default function HomeClient({
                 </em>
               </h2>
             </div>
-            <p className={styles.sectionSubnote}>Enam kategori pilihan untuk berbagai momen</p>
+            <p className={styles.sectionSubnote}>Lima kategori pilihan untuk berbagai momen</p>
           </div>
 
           <div className={styles.categoryGrid}>

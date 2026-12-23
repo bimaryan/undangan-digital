@@ -152,19 +152,16 @@ function OliveFanoosAwakenInner({
       <div className="ogl-fanoos-stage">
         <div className="ogl-fanoos-approach-rig">
           <div className="ogl-fanoos-sway-wrap">
-            {/* Pulsing Living Candlelight Aura Behind & Inside the Lantern Glass */}
+            {/* Subtle Warm Candlelight Glow Behind the Translucent Glass & Pierced Brass Filigree */}
             <div className="ogl-fanoos-candle-aura" />
 
-            {/* Razor-Sharp Photorealistic Isolated Brass Fanoos Lantern */}
+            {/* Razor-Sharp Studio-Photographed Antique-Brass Fanoos Lantern (Zero Overlay Washout) */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/olive-grove-fanoos-fly.png"
               alt=""
               className="ogl-fanoos-sprite"
             />
-
-            {/* Flickering Core Flame Sparkle Right Inside the Pierced Arch Window */}
-            <span className="ogl-fanoos-flame-core" />
           </div>
         </div>
       </div>

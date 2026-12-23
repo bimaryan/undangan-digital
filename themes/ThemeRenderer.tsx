@@ -71,6 +71,13 @@ const MarrakechMosaicTheme = dynamic(
   }
 );
 
+const SisingaanPayungMasTheme = dynamic(
+  () => import("./registry/khitanan/sisingaan-payung-mas"),
+  {
+    loading: () => <ThemeFallback />,
+  }
+);
+
 const HeirloomRomanceTheme = dynamic(() => import("./registry/pernikahan/heirloom-romance"), {
   loading: () => <ThemeFallback />,
 });
@@ -167,6 +174,10 @@ const AlabasterCopperTheme = dynamic(() => import("./registry/reuni/alabaster-co
   loading: () => <ThemeFallback />,
 });
 
+const HarvestHearthTheme = dynamic(() => import("./registry/syukuran/harvest-hearth"), {
+  loading: () => <ThemeFallback />,
+});
+
 const CustomThemeRenderer = dynamic(() => import("./CustomThemeRenderer"), {
   loading: () => <ThemeFallback />,
 });
@@ -183,6 +194,7 @@ const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
   "olive-grove-lantern": OliveGroveLanternTheme,
   "ottoman-courtyard": OttomanCourtyardTheme,
   "marrakech-mosaic": MarrakechMosaicTheme,
+  "sisingaan-payung-mas": SisingaanPayungMasTheme,
   "heirloom-romance": HeirloomRomanceTheme,
   "royal-amethyst": RoyalAmethystTheme,
   "verdant-minimalist": VerdantMinimalistTheme,
@@ -207,6 +219,7 @@ const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
   "atrium-silver-slate": AtriumSilverSlateTheme,
   "colonial-garden-reunion": ColonialGardenReunionTheme,
   "alabaster-copper": AlabasterCopperTheme,
+  "harvest-hearth": HarvestHearthTheme,
 };
 
 export default function ThemeRenderer({

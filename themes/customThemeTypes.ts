@@ -449,7 +449,7 @@ export const STARTER_TEMPLATES: StarterTemplateMeta[] = [
     bg: "#f1f7f3",
     ink: "#173c2e",
     accent: "#3d7a5f",
-    category: "aqiqah",
+    category: "syukuran",
   },
   {
     key: "rose-romantic",

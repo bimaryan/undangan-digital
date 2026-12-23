@@ -104,7 +104,7 @@ function LayoutMiniSketch({ variant }: { variant: GalleryVariant }) {
     );
   }
   if (variant === "triptych") {
-    // Aqiqah: 1 besar atas + 2 kecil bawah
+    // Triptych: 1 besar atas + 2 kecil bawah
     return (
       <svg viewBox="0 0 64 78" className={styles.layoutSketchSvg} aria-hidden="true">
         <circle cx="32" cy="14" r="7" fill="#A44B5C" opacity="0.4" />
@@ -192,9 +192,8 @@ const STEP_LABELS: Array<{ num: OrderStep; label: string }> = [
 const ORDER_NOTES_PLACEHOLDER: Record<CategoryId, string> = {
   pernikahan: "Contoh: Mohon siapkan 8 slot foto prewedding dan musik instrumen lembut",
   khitanan: "Contoh: Mohon sertakan jadwal walimatul khitan & info hiburan hadroh",
-  aqiqah: "Contoh: Mohon siapkan 3 foto newborn dan doa kelahiran untuk buah hati",
   ulangtahun: "Contoh: Mohon siapkan 4 foto polaroid, dresscode warna krem-emas, & lagu ceria",
-  syukuran: "Contoh: Mohon buat tampilan bersih khidmat tanpa foto & daftar turut mengundang",
+  syukuran: "Contoh: Mohon buat tampilan bersih khidmat untuk tasyakuran / aqiqah & daftar turut mengundang",
   reuni: "Contoh: Mohon tonjolkan rundown acara reuni & 4 foto kenangan angkatan",
 };
 

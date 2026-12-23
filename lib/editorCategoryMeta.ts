@@ -19,6 +19,7 @@ export type CategoryEditorMeta = {
   hariPlaceholder: string;
   tanggalAcaraPlaceholder: string;
   jamAcaraPlaceholder: string;
+  hiburanLabel?: string;
   hiburanPlaceholder: string;
   tempatSingkatPlaceholder: string;
   lokasiPlaceholder: string;
@@ -101,40 +102,6 @@ const META_BY_CATEGORY: Record<CategoryId, CategoryEditorMeta> = {
       { time: "13.30", title: "Foto Bersama", desc: "Sesi dokumentasi keluarga & sahabat." },
     ],
   },
-  aqiqah: {
-    mainNameLabel: "Nama Lengkap Bayi",
-    mainNamePlaceholder: "Contoh: Aisyah Humaira",
-    mainNameHint: "Tampil utama di sampul depan dan kartu doa kelahiran.",
-    labelAcaraDefault: "Tasyakuran Aqiqah :",
-    labelAcaraPlaceholder: "Tasyakuran Aqiqah :",
-    judulSampulDefault: "TASYAKURAN AQIQAH",
-    judulSampulPlaceholder: "TASYAKURAN AQIQAH",
-    tanggalSampulPlaceholder: "Sabtu, 05 Desember 2026",
-    parentLabel: "Nama Orang Tua Bayi",
-    parentPlaceholder: "Bpk. Dimas & Ibu Aulia",
-    parentHint: "Tampil di bagian penutup salam undangan aqiqah.",
-    sekeluargaDefault: "Sekeluarga",
-    sekeluargaPlaceholder: "Sekeluarga",
-    footerDefault: "Terima kasih atas doa terbaik untuk buah hati kami.",
-    hariPlaceholder: "Sabtu",
-    tanggalAcaraPlaceholder: "05 Desember 2026",
-    jamAcaraPlaceholder: "Pkl. 09.00 WIB s/d Selesai",
-    hiburanPlaceholder: "Marhaban / Pembacaan Maulid",
-    tempatSingkatPlaceholder: "Indramayu, Desember 2026",
-    lokasiPlaceholder: "Perum Bumi Asri Blok C4 No. 8",
-    dresscodePlaceholder: "Putih, Biru Teduh, atau Pastel Lembut",
-    hostNamePlaceholder: "Bpk. Dimas & Ibu Aulia",
-    hostDescLabel: "Keterangan",
-    hostDescPlaceholder: "Orang Tua dari Aisyah Humaira",
-    alamatKeluargaPlaceholder: "Perum Bumi Asri Blok C4 No. 8",
-    ayatLabel: "Doa Kelahiran / Kutipan",
-    ayatPlaceholder: "Semoga menjadi anak yang sholeh/sholehah, berbakti kepada orang tua...",
-    defaultRundown: [
-      { time: "09.00", title: "Pembukaan & Doa", desc: "Pembacaan doa syukur & shalawat." },
-      { time: "10.00", title: "Cukur Rambut Bayi", desc: "Prosesi pemotongan rambut bersama sesepuh." },
-      { time: "11.00", title: "Ramah Tamah", desc: "Santap bersama & pembagian bingkisan." },
-    ],
-  },
   ulangtahun: {
     mainNameLabel: "Nama yang Berulang Tahun (& Usia)",
     mainNamePlaceholder: "Contoh: Nayla Putri · Sweet 17th",
@@ -170,37 +137,38 @@ const META_BY_CATEGORY: Record<CategoryId, CategoryEditorMeta> = {
     ],
   },
   syukuran: {
-    mainNameLabel: "Nama Tuan Rumah / Acara Syukuran",
-    mainNamePlaceholder: "Contoh: Keluarga Bpk. H. Ridwan",
-    mainNameHint: "Tampil utama di bagian atas undangan syukuran.",
+    mainNameLabel: "Judul Syukuran / Nama Utama",
+    mainNamePlaceholder: "Contoh: Tasyakuran Rumah Baru / Aqiqah Aisyah Humaira",
+    mainNameHint: "Tampil utama di sampul depan & pembuka (fleksibel untuk Aqiqah, Rumah Baru, Haji/Umrah, 7 Bulanan, Wisuda, dll.).",
     labelAcaraDefault: "Tasyakuran :",
-    labelAcaraPlaceholder: "Tasyakuran Menempati Rumah Baru :",
+    labelAcaraPlaceholder: "Tasyakuran Rumah Baru / Aqiqah / Walimatul Safar :",
     judulSampulDefault: "UNDANGAN SYUKURAN",
     judulSampulPlaceholder: "UNDANGAN SYUKURAN",
     tanggalSampulPlaceholder: "Minggu, 27 Desember 2026",
-    parentLabel: "Nama Keluarga Tuan Rumah",
-    parentPlaceholder: "Bpk. H. Ridwan & Ibu Hj. Aminah",
-    parentHint: "Tampil di bagian penutup salam undangan.",
+    parentLabel: "Nama Keluarga / Tuan Rumah",
+    parentPlaceholder: "Keluarga Bpk. H. Ridwan & Ibu Hj. Aminah",
+    parentHint: "Tampil di sampul & bagian penutup salam undangan.",
     sekeluargaDefault: "Sekeluarga",
     sekeluargaPlaceholder: "Sekeluarga",
-    footerDefault: "Atas kehadiran dan doa Bapak/Ibu/Saudara/i kami ucapkan terima kasih.",
+    footerDefault: "Atas kehadiran dan doa restu Bapak/Ibu/Saudara/i kami ucapkan terima kasih.",
     hariPlaceholder: "Minggu",
     tanggalAcaraPlaceholder: "27 Desember 2026",
     jamAcaraPlaceholder: "Pkl. 10.00 WIB s/d Selesai",
-    hiburanPlaceholder: "Hadroh / Pengajian",
+    hiburanLabel: "Tausiyah / Pengisi Acara / Hiburan",
+    hiburanPlaceholder: "Ust. H. Ahmad / Tausiyah / Hadroh / Marhaban",
     tempatSingkatPlaceholder: "Indramayu, Desember 2026",
-    lokasiPlaceholder: "Kediaman Baru Jl. Merdeka No. 28",
-    dresscodePlaceholder: "Busana Muslim Rapi / Nuansa Putih & Emas",
+    lokasiPlaceholder: "Kediaman Bpk. H. Ridwan, Jl. Merdeka No. 28",
+    dresscodePlaceholder: "Busana Muslim Rapi / Nuansa Putih, Hijau Sage, atau Emas",
     hostNamePlaceholder: "Bpk. H. Ridwan & Ibu Hj. Aminah",
     hostDescLabel: "Keterangan",
-    hostDescPlaceholder: "Tuan Rumah",
-    alamatKeluargaPlaceholder: "Jl. Merdeka No. 28",
+    hostDescPlaceholder: "Tuan Rumah / Orang Tua",
+    alamatKeluargaPlaceholder: "Jl. Merdeka No. 28, Indramayu",
     ayatLabel: "Ayat / Doa Rasa Syukur",
     ayatPlaceholder: "Sesungguhnya jika kamu bersyukur, pasti Kami akan menambah nikmat kepadamu...",
     defaultRundown: [
-      { time: "10.00", title: "Pembukaan & Tahlil", desc: "Doa bersama & rasa syukur." },
-      { time: "11.00", title: "Tausiyah Singkat", desc: "Pesan kebaikan & doa penutup." },
-      { time: "11.45", title: "Ramah Tamah", desc: "Santap siang bersama tamu undangan." },
+      { time: "10.00", title: "Pembukaan & Doa Syukur", desc: "Penyambutan tamu & pembacaan doa syukur bersama." },
+      { time: "10.45", title: "Tausiyah Singkat", desc: "Pesan kebaikan & doa keberkahan." },
+      { time: "11.30", title: "Ramah Tamah", desc: "Santap siang bersama keluarga & tamu undangan." },
     ],
   },
   reuni: {
@@ -240,8 +208,9 @@ const META_BY_CATEGORY: Record<CategoryId, CategoryEditorMeta> = {
 };
 
 export function getCategoryEditorMeta(category?: string | null): CategoryEditorMeta {
-  if (category && category in META_BY_CATEGORY) {
-    return META_BY_CATEGORY[category as CategoryId];
+  const normalized = category === "aqiqah" ? "syukuran" : category;
+  if (normalized && normalized in META_BY_CATEGORY) {
+    return META_BY_CATEGORY[normalized as CategoryId];
   }
   return META_BY_CATEGORY.khitanan;
 }
@@ -274,3 +243,109 @@ export function isDefaultOrEmptyCategoryText(
   if (field === "sekeluarga") return KNOWN_SEKELUARGA_DEFAULTS.has(clean);
   return KNOWN_FOOTER_DEFAULTS.has(clean);
 }
+
+export type SyukuranSubPreset = {
+  id: "rumah-baru" | "aqiqah" | "safar" | "bulanan" | "umum";
+  label: string;
+  judul_sampul: string;
+  label_acara: string;
+  kata_pembuka: string;
+  catatan_syukuran: string;
+  hiburan: string;
+  ayat: string;
+  footer_text: string;
+  timeline: TimelineItem[];
+};
+
+/**
+ * Preset cepat 1-klik khusus kategori Syukuran agar admin mudah menyiapkan
+ * undangan Rumah Baru, Aqiqah, Walimatul Safar Haji/Umrah, 4/7 Bulanan, maupun Syukuran Umum.
+ * Semua hasil preset tetap 100% bebas diedit manual setelah dipilih.
+ */
+export const SYUKURAN_SUB_PRESETS: SyukuranSubPreset[] = [
+  {
+    id: "rumah-baru",
+    label: "Rumah / Kantor Baru",
+    judul_sampul: "UNDANGAN SYUKURAN",
+    label_acara: "Tasyakuran Menempati Rumah Baru :",
+    kata_pembuka:
+      "Dengan memanjatkan puji syukur kehadirat Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri tasyakuran menempati kediaman baru kami:",
+    catatan_syukuran: "Doa bersama memohon keberkahan, ketenteraman, dan perlindungan bagi penghuni rumah.",
+    hiburan: "Tausiyah & Do'a Bersama",
+    ayat: "Ya Tuhanku, tempatkanlah aku pada tempat yang diberkati, dan Engkau adalah sebaik-baik pemberi tempat. (QS. Al-Mu'minun: 29)",
+    footer_text: "Merupakan kehormatan bagi kami atas kehadiran dan doa restu Bapak/Ibu/Saudara/i.",
+    timeline: [
+      { time: "09.30", title: "Penyambutan Tamu & Tilawah", desc: "Penyambutan kerabat & pembacaan ayat suci Al-Qur'an." },
+      { time: "10.15", title: "Tausiyah & Doa Menempati Rumah", desc: "Memohon ketenangan dan keberkahan kediaman baru." },
+      { time: "11.30", title: "Ramah Tamah & Santap Siang", desc: "Menikmati hidangan syukuran bersama keluarga besar." },
+    ],
+  },
+  {
+    id: "aqiqah",
+    label: "Tasyakuran Aqiqah",
+    judul_sampul: "TASYAKURAN AQIQAH",
+    label_acara: "Tasyakuran Aqiqah & Tasmiyah :",
+    kata_pembuka:
+      "Alhamdulillah telah lahir buah hati kami tercinta. Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan tasyakuran aqiqah & pemberian nama:",
+    catatan_syukuran: "Putri pertama · Lahir Sabtu, 12 Desember 2026 · Makna nama: Pembawa keberkahan & kelembutan hati.",
+    hiburan: "Marhaban & Pembacaan Shalawat",
+    ayat: "Ya Tuhanku, jadikanlah ia anak yang sholeh/sholehah, berbakti kepada kedua orang tua, serta membawa keberkahan bagi sesama.",
+    footer_text: "Terima kasih atas kehadiran dan untaian doa terbaik untuk buah hati kami.",
+    timeline: [
+      { time: "09.00", title: "Pembukaan & Pembacaan Shalawat", desc: "Penyambutan tamu & lantunan marhaban." },
+      { time: "10.00", title: "Prosesi Cukur Rambut & Doa", desc: "Pemotongan rambut bayi dan doa keberkahan nama." },
+      { time: "11.00", title: "Ramah Tamah & Bingkisan", desc: "Santap bersama keluarga serta pembagian suvenir aqiqah." },
+    ],
+  },
+  {
+    id: "safar",
+    label: "Walimatul Safar (Haji/Umrah)",
+    judul_sampul: "WALIMATUL SAFAR",
+    label_acara: "Walimatul Safar Ibadah Umrah / Haji :",
+    kata_pembuka:
+      "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengadakan walimatul safar serta memohon doa restu keberangkatan ibadah ke Tanah Suci:",
+    catatan_syukuran: "Insya Allah berangkat menuju Tanah Suci pada Januari 2027 · Mohon dibukakan pintu maaf lahir & batin.",
+    hiburan: "Tausiyah & Doa Safar Bersama",
+    ayat: "Semoga Allah menganugerahkan keselamatan dalam perjalanan, kemudahan beribadah, dan predikat haji/umrah yang mabrur.",
+    footer_text: "Atas kehadiran, maaf lahir batin, dan doa keselamatan Anda kami haturkan terima kasih.",
+    timeline: [
+      { time: "09.30", title: "Pembukaan & Sambutan Keluarga", desc: "Ucapan pamitan dan permohonan maaf lahir batin." },
+      { time: "10.15", title: "Tausiyah & Doa Keselamatan Safar", desc: "Doa bersama memohon kelancaran ibadah di Tanah Suci." },
+      { time: "11.30", title: "Ramah Tamah & Bersalaman", desc: "Silaturahmi dan santap siang bersama tamu undangan." },
+    ],
+  },
+  {
+    id: "bulanan",
+    label: "4 / 7 Bulanan Kehamilan",
+    judul_sampul: "TASYAKURAN 7 BULANAN",
+    label_acara: "Tasyakuran Kehamilan :",
+    kata_pembuka:
+      "Dengan memanjatkan puji syukur atas amanah mulia dari Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk turut mendoakan keselamatan ibu dan buah hati dalam kandungan:",
+    catatan_syukuran: "Memasuki usia kehamilan 7 bulan · Mohon doa kelancaran hingga persalinan tiba.",
+    hiburan: "Pengajian & Pembacaan Surat Yusuf / Maryam",
+    ayat: "Ya Tuhanku, anugerahkanlah kepada kami keturunan yang sehat, sempurna, dan menyejukkan pandangan mata. (QS. Al-Furqan: 74)",
+    footer_text: "Terima kasih atas kehadiran dan doa tulus untuk keselamatan ibu dan calon buah hati.",
+    timeline: [
+      { time: "09.00", title: "Pembukaan & Tilawah Al-Qur'an", desc: "Pembacaan surat pilihan & doa keselamatan kandungan." },
+      { time: "10.15", title: "Doa Bersama & Sungkeman", desc: "Memohon restu orang tua dan kelancaran persalinan." },
+      { time: "11.15", title: "Ramah Tamah & Hantaran", desc: "Santap bersama keluarga besar dan kerabat." },
+    ],
+  },
+  {
+    id: "umum",
+    label: "Syukuran Umum / Kelulusan",
+    judul_sampul: "UNDANGAN SYUKURAN",
+    label_acara: "Tasyakuran :",
+    kata_pembuka:
+      "Dengan memanjatkan puji syukur kehadirat Allah SWT atas segala limpahan nikmat dan karunia-Nya, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara syukuran kami:",
+    catatan_syukuran: "",
+    hiburan: "Tausiyah & Ramah Tamah",
+    ayat: "Sesungguhnya jika kamu bersyukur, pasti Kami akan menambah (nikmat) kepadamu. (QS. Ibrahim: 7)",
+    footer_text: "Merupakan kehormatan dan kebahagiaan bagi kami atas kehadiran dan doa restu Anda.",
+    timeline: [
+      { time: "10.00", title: "Pembukaan & Doa Syukur", desc: "Penyambutan tamu & pembacaan doa syukur bersama." },
+      { time: "10.45", title: "Sambutan & Tausiyah", desc: "Ucapan syukur tuan rumah & doa penutup." },
+      { time: "11.30", title: "Ramah Tamah", desc: "Santap bersama keluarga, kerabat, dan sahabat." },
+    ],
+  },
+];

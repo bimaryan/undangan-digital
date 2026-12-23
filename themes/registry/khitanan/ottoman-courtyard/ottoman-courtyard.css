@@ -169,241 +169,233 @@
 }
 
 /* ==========================================================================
-   LIVING 3D BOSPHORUS BLUE MOSQUE DOME & BLOOMING TULIP OPENING OVERLAY
+   SIGNATURE OTTOMAN OPENING: TRUE 3D HINGED TOPKAPI IMPERIAL WALNUT & IZNIK
+   CERAMIC PALACE DOUBLE DOORS
+   (100% distinct mechanic from Marrakech 4-way Zellige iris & Olive Grove Fanoos)
    ========================================================================== */
-.otc-living-overlay {
+.otc-doors-overlay {
   position: fixed;
   inset: 0;
   z-index: 100;
   overflow: hidden;
   pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  perspective: 1100px;
-  transition: opacity 0.48s ease;
+  opacity: 0;
+  transition: opacity 0.36s ease;
 }
 
-.otc-living-overlay.is-fadeout {
+.otc-doors-overlay.is-latch,
+.otc-doors-overlay.is-swing {
+  opacity: 1;
+}
+
+.otc-doors-overlay.is-fadeout {
   opacity: 0;
 }
 
-.otc-living-sky {
+.otc-doors-portal {
   position: absolute;
   inset: 0;
-  background-color: #162e4d;
-  background-image: url("/images/ottoman-courtyard-iznik-bg.jpg");
+  perspective: 1450px;
+  perspective-origin: 50% 48%;
+  transform-style: preserve-3d;
+}
+
+/* Twin 3D Hinged Imperial Palace Door Leaves */
+.otc-door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.25%;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  will-change: transform;
+  transition: transform 1.18s cubic-bezier(0.28, 0.82, 0.22, 1);
+}
+
+.otc-door-leaf.is-left {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(-12deg) translateZ(-28px);
+}
+
+.otc-door-leaf.is-right {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(12deg) translateZ(-28px);
+}
+
+/* Stage 1 ("latch"): Doors sit solidly closed at 0deg with crisp 50% center rosette */
+.otc-doors-overlay.is-latch .otc-door-leaf {
+  transition: transform 0.38s cubic-bezier(0.2, 0.88, 0.26, 1);
+  transform: rotateY(0deg) translateZ(0px);
+}
+
+/* Stage 2 ("swing"): Twin solid walnut & Iznik doors swing wide open on 3D hinges! */
+.otc-doors-overlay.is-swing .otc-door-leaf.is-left,
+.otc-doors-overlay.is-fadeout .otc-door-leaf.is-left {
+  transform: rotateY(-96deg) translateZ(0px);
+}
+
+.otc-doors-overlay.is-swing .otc-door-leaf.is-right,
+.otc-doors-overlay.is-fadeout .otc-door-leaf.is-right {
+  transform: rotateY(96deg) translateZ(0px);
+}
+
+.otc-door-face {
+  position: absolute;
+  inset: 0;
+  background-color: #3a2414;
   background-size: cover;
-  background-position: center;
-  opacity: 0;
-  transform: scale(1.06);
-  transition: opacity 0.36s ease, transform 1.45s cubic-bezier(0.22, 0.84, 0.26, 1);
+  background-repeat: no-repeat;
 }
 
-.otc-living-overlay.is-bloom .otc-living-sky,
-.otc-living-overlay.is-unveil .otc-living-sky,
-.otc-living-overlay.is-fadeout .otc-living-sky {
-  opacity: 1;
-}
-
-.otc-living-overlay.is-unveil .otc-living-sky,
-.otc-living-overlay.is-fadeout .otc-living-sky {
-  transform: scale(1.18);
-}
-
-.otc-living-sunburst {
-  position: absolute;
-  inset: -15%;
-  background: radial-gradient(
-    circle at 50% 48%,
-    rgba(255, 246, 214, 0.72) 0%,
-    rgba(122, 198, 218, 0.28) 36%,
-    rgba(20, 42, 70, 0.84) 78%
-  );
-  opacity: 0;
-  transform: scale(0.65);
-  transition: opacity 0.45s ease, transform 1.25s cubic-bezier(0.2, 0.8, 0.24, 1);
-}
-
-.otc-living-overlay.is-bloom .otc-living-sunburst {
-  opacity: 0.75;
-  transform: scale(0.92);
-}
-
-.otc-living-overlay.is-unveil .otc-living-sunburst,
-.otc-living-overlay.is-fadeout .otc-living-sunburst {
-  opacity: 1;
-  transform: scale(1.32);
-}
-
-.otc-living-rosette {
-  position: absolute;
-  width: min(560px, 118vw);
-  height: min(560px, 118vw);
-  opacity: 0;
-  transform: scale(0.42) rotate(-24deg);
-  transition:
-    opacity 0.48s ease,
-    transform 1.38s cubic-bezier(0.2, 0.82, 0.22, 1);
-  will-change: transform, opacity;
-}
-
-.otc-living-overlay.is-bloom .otc-living-rosette {
-  opacity: 0.88;
-  transform: scale(0.84) rotate(0deg);
-}
-
-.otc-living-overlay.is-unveil .otc-living-rosette,
-.otc-living-overlay.is-fadeout .otc-living-rosette {
-  opacity: 0.96;
-  transform: scale(1.52) rotate(48deg);
-}
-
-.otc-living-arch-stage {
-  position: relative;
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  opacity: 0;
-  transform: translate3d(0, 26px, -220px) scale(0.76);
-  transition:
-    opacity 0.44s ease,
-    transform 1.24s cubic-bezier(0.22, 0.86, 0.24, 1);
-  will-change: transform, opacity;
-}
-
-.otc-living-overlay.is-bloom .otc-living-arch-stage {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(0.96);
-}
-
-.otc-living-overlay.is-unveil .otc-living-arch-stage,
-.otc-living-overlay.is-fadeout .otc-living-arch-stage {
-  opacity: 0;
-  transform: translate3d(0, -18px, 380px) scale(1.62);
-}
-
-.otc-living-arch-frame {
-  position: relative;
-  width: min(286px, 72vw);
-  height: min(352px, 52vh);
-  padding: 6px;
-  border-radius: 50% 50% 14px 14px / 34% 34% 14px 14px;
-  background: linear-gradient(180deg, #fffdf9 0%, #f1e9d8 100%);
-  border: 2.5px solid #e4bc64;
+.otc-door-face.is-left {
+  background-image: url("/images/ottoman-door-left-hd.jpg");
+  background-position: right center;
   box-shadow:
-    0 24px 56px rgba(10, 22, 42, 0.62),
-    0 0 38px rgba(232, 202, 126, 0.48);
-  overflow: hidden;
+    inset -3px 0 10px rgba(14, 8, 4, 0.56),
+    18px 0 42px rgba(10, 18, 32, 0.54);
 }
 
-.otc-living-arch-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 44%;
-  border-radius: 48% 48% 10px 10px / 32% 32% 10px 10px;
-  display: block;
+.otc-door-face.is-right {
+  background-image: url("/images/ottoman-door-right-hd.jpg");
+  background-position: left center;
+  box-shadow:
+    inset 3px 0 10px rgba(14, 8, 4, 0.56),
+    -18px 0 42px rgba(10, 18, 32, 0.54);
 }
 
-.otc-living-arch-glint {
+/* Dynamic Directional Shadow Sweeping Across Door Face As It Rotates */
+.otc-door-shade {
   position: absolute;
   inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.otc-door-leaf.is-left .otc-door-shade {
   background: linear-gradient(
-    120deg,
-    transparent 28%,
-    rgba(255, 248, 224, 0.44) 50%,
-    transparent 72%
+    90deg,
+    rgba(14, 8, 4, 0.64) 0%,
+    rgba(20, 14, 8, 0.32) 55%,
+    rgba(255, 232, 166, 0.16) 100%
   );
-  transform: translateX(-120%);
-  transition: transform 0.96s ease-in-out;
 }
 
-.otc-living-overlay.is-unveil .otc-living-arch-glint {
-  transform: translateX(130%);
-}
-
-.otc-living-arch-badge {
-  padding: 5px 16px;
-  border-radius: 999px;
-  background: rgba(20, 42, 70, 0.9);
-  border: 1px solid rgba(232, 202, 126, 0.78);
-  color: #f8e5b4;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  box-shadow: 0 8px 20px rgba(10, 22, 40, 0.42);
-}
-
-/* Foreground Blooming Coral & Porcelain Tulips Parting Left & Right */
-.otc-living-tulips {
-  position: absolute;
-  bottom: -26px;
-  width: min(320px, 52vw);
-  height: auto;
-  z-index: 6;
-  opacity: 0;
-  filter: drop-shadow(0 12px 24px rgba(12, 24, 42, 0.46));
-  transition:
-    opacity 0.42s ease,
-    transform 1.18s cubic-bezier(0.24, 0.84, 0.24, 1);
-  will-change: transform, opacity;
-}
-
-.otc-living-tulips.is-left {
-  left: -24px;
-  transform: translate3d(-12%, 22%, 0) rotate(-10deg) scale(0.86);
-}
-
-.otc-living-tulips.is-right {
-  right: -24px;
-  transform: translate3d(12%, 22%, 0) rotate(10deg) scale(0.86);
-}
-
-.otc-living-overlay.is-bloom .otc-living-tulips.is-left {
-  opacity: 1;
-  transform: translate3d(6%, 2%, 0) rotate(3deg) scale(1);
-}
-
-.otc-living-overlay.is-bloom .otc-living-tulips.is-right {
-  opacity: 1;
-  transform: translate3d(-6%, 2%, 0) rotate(-3deg) scale(1);
-}
-
-.otc-living-overlay.is-unveil .otc-living-tulips.is-left,
-.otc-living-overlay.is-fadeout .otc-living-tulips.is-left {
-  opacity: 0;
-  transform: translate3d(-96%, 12%, 0) rotate(-26deg) scale(1.24);
-}
-
-.otc-living-overlay.is-unveil .otc-living-tulips.is-right,
-.otc-living-overlay.is-fadeout .otc-living-tulips.is-right {
-  opacity: 0;
-  transform: translate3d(96%, 12%, 0) rotate(26deg) scale(1.24);
-}
-
-.otc-living-dawn-flash {
-  position: absolute;
-  inset: 0;
-  z-index: 8;
-  background: radial-gradient(
-    circle at 50% 48%,
-    rgba(255, 250, 234, 0.96) 0%,
-    rgba(248, 236, 202, 0.72) 55%,
-    rgba(248, 245, 238, 0.4) 100%
+.otc-door-leaf.is-right .otc-door-shade {
+  background: linear-gradient(
+    270deg,
+    rgba(14, 8, 4, 0.64) 0%,
+    rgba(20, 14, 8, 0.32) 55%,
+    rgba(255, 232, 166, 0.16) 100%
   );
-  opacity: 0;
-  transition: opacity 0.42s ease;
 }
 
-.otc-living-overlay.is-unveil .otc-living-dawn-flash {
+.otc-doors-overlay.is-swing .otc-door-shade,
+.otc-doors-overlay.is-fadeout .otc-door-shade {
   opacity: 0.92;
 }
 
-.otc-living-overlay.is-fadeout .otc-living-dawn-flash {
+/* Visible 3D Solid Carved Walnut & Burnished Brass Edge Slab On Each Swinging Leaf */
+.otc-door-thickness {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 30px;
+  background: linear-gradient(
+    180deg,
+    #52331b 0%,
+    #c69942 18%,
+    #402613 50%,
+    #d4a94e 82%,
+    #4c2f18 100%
+  );
+  box-shadow: inset 0 0 8px rgba(14, 8, 4, 0.72);
+}
+
+.otc-door-thickness.is-left {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+}
+
+.otc-door-thickness.is-right {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+
+/* Sculpted Travertine Limestone Palace Doorjamb Framing Hinges */
+.otc-door-jamb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(10px, 1.8vw, 22px);
+  z-index: 6;
+  background: linear-gradient(90deg, #dfd7c5 0%, #f5efe2 52%, #a89b82 100%);
+  box-shadow: 0 0 22px rgba(14, 24, 40, 0.56);
+  transition: opacity 0.45s ease;
+}
+
+.otc-door-jamb.is-left {
+  left: 0;
+}
+
+.otc-door-jamb.is-right {
+  right: 0;
+  background: linear-gradient(270deg, #dfd7c5 0%, #f5efe2 52%, #a89b82 100%);
+}
+
+/* Warm Golden Bosphorus Dawn Sunlight Beam Pouring Through Opening */
+.otc-doors-dawn-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(255, 248, 222, 0.68) 0%,
+    rgba(232, 202, 126, 0.24) 44%,
+    rgba(24, 48, 79, 0) 76%
+  );
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+
+.otc-doors-overlay.is-swing .otc-doors-dawn-beam {
+  opacity: 0.9;
+}
+
+.otc-doors-overlay.is-fadeout .otc-doors-dawn-beam {
+  opacity: 0;
+}
+
+/* Crisp Vertical Golden Seam Flare Right As Center Rosette Unlatches */
+.otc-doors-seam-flare {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 18px;
+  transform: translateX(-50%);
+  z-index: 8;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 246, 208, 0) 0%,
+    rgba(255, 250, 226, 0.96) 50%,
+    rgba(255, 246, 208, 0) 100%
+  );
+  filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.otc-doors-overlay.is-latch .otc-doors-seam-flare {
+  opacity: 0.92;
+}
+
+.otc-doors-overlay.is-swing .otc-doors-seam-flare,
+.otc-doors-overlay.is-fadeout .otc-doors-seam-flare {
   opacity: 0;
 }
 

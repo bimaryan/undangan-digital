@@ -50,57 +50,7 @@ type ThemeVisualProfile = {
   swatches: string[];
 };
 
-const THEME_VISUAL_PROFILES: Record<string, ThemeVisualProfile> = {
-  "biru-teduh": {
-    bgGradient: "linear-gradient(170deg, #ECF5F7 0%, #DFECF0 100%)",
-    altBg: "#E3EFF2",
-    ink: "#1E3A4A",
-    muted: "#4D7486",
-    accent: "#3F6E82",
-    accentInk: "#FFFFFF",
-    cardBg: "rgba(255, 255, 255, 0.84)",
-    cardBorder: "rgba(63, 110, 130, 0.26)",
-    photoBg: "linear-gradient(145deg, #D2E4EA 0%, #B8D2DC 100%)",
-    headingFont: '"Cormorant Garamond", Georgia, serif',
-    scriptFont: '"Pinyon Script", cursive',
-    frameStyle: "circle",
-    cardRadius: 18,
-    photoRadius: "50%",
-    florals: true,
-    floraTop: "tl",
-    floraBottom: "br",
-    floraOpacity: 0.52,
-    petals: true,
-    petalFilter: "hue-rotate(-14deg) saturate(0.85)",
-    petalOpacity: 0.65,
-    ornament: "crescent",
-    swatches: ["#ECF5F7", "#B8D2DC", "#3F6E82", "#1E3A4A"],
-  },
-  "emas-malam": {
-    bgGradient: "linear-gradient(160deg, #171A23 0%, #222634 100%)",
-    altBg: "#1B1F2B",
-    ink: "#F1E6C8",
-    muted: "#CFC4A8",
-    accent: "#C9A86A",
-    accentInk: "#171A23",
-    cardBg: "rgba(255, 255, 255, 0.04)",
-    cardBorder: "rgba(201, 168, 106, 0.42)",
-    photoBg: "linear-gradient(155deg, rgba(201,168,106,0.22) 0%, rgba(28,32,45,0.85) 100%)",
-    headingFont: '"Playfair Display", Georgia, serif',
-    scriptFont: '"Pinyon Script", cursive',
-    frameStyle: "gold-double",
-    cardRadius: 10,
-    photoRadius: "10px",
-    florals: false,
-    floraOpacity: 0,
-    petals: true,
-    petalFilter: "sepia(1) hue-rotate(8deg) saturate(1.8)",
-    petalOpacity: 0.36,
-    glowColor: "rgba(201, 168, 106, 0.16)",
-    ornament: "diamond",
-    swatches: ["#171A23", "#2A3042", "#C9A86A", "#F1E6C8"],
-  },
-};
+const THEME_VISUAL_PROFILES: Record<string, ThemeVisualProfile> = {};
 
 function getProfileForTheme(theme: ThemeItem): ThemeVisualProfile {
   const known = THEME_VISUAL_PROFILES[theme.id];
@@ -187,25 +137,6 @@ const SAMPLE_COPY: Record<
     ],
     entertainment: "Hadroh & Hiburan Keluarga",
     footerText: "Terima kasih atas kehadiran dan doa restu Bapak/Ibu/Saudara/i.",
-  },
-  aqiqah: {
-    eyebrow: "TASYAKURAN AQIQAH",
-    title: "Aisyah Humaira",
-    labelAcara: "Aqiqah :",
-    dateLabel: "05 Desember 2026",
-    dayLabel: "Sabtu",
-    timeLabel: "Pkl. 09.00 WIB s/d Selesai",
-    placeShort: "Indramayu, Desember 2026",
-    location: "Kediaman Bpk. Dimas & Ibu Aulia, Perum Bumi Asri Blok C4",
-    greeting: "Assalamu'alaikum Wr. Wb.",
-    opening:
-      "Alhamdulillah telah lahir putri kami tercinta. Kami bermaksud menyelenggarakan tasyakuran aqiqah yang insya Allah dilaksanakan pada :",
-    rundown: [
-      { k: "09.00 · Pembukaan & Doa", d: "Pembacaan doa syukur & shalawat bersama." },
-      { k: "10.00 · Cukur Rambut", d: "Prosesi pemotongan rambut bersama sesepuh." },
-    ],
-    entertainment: "Marhaban & Pembacaan Maulid",
-    footerText: "Terima kasih atas doa terbaik untuk buah hati kami.",
   },
   ulangtahun: {
     eyebrow: "BIRTHDAY CELEBRATION",

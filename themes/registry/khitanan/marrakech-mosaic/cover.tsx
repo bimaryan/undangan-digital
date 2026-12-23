@@ -34,7 +34,7 @@ export default function MarrakechMosaicCover() {
           height: 22,
           flexShrink: 0,
           backgroundImage: 'url("/images/marrakech-mosaic-zellige-tile.jpg")',
-          backgroundSize: "96px 96px",
+          backgroundSize: "118px 118px",
           backgroundPosition: "center",
           borderBottom: "2px solid #EBC66C",
           boxShadow: "0 4px 10px rgba(8, 44, 50, 0.35)",
@@ -56,28 +56,23 @@ export default function MarrakechMosaicCover() {
         }}
       />
 
-      {/* Hanging Stained-Glass Mini Lantern Accent on Upper-Left (Top-Right clear for DEMO AKTIF) */}
-      <svg
-        viewBox="0 0 42 74"
-        fill="none"
+      {/* Real Studio-Photographed Stained-Glass Hanging Lantern on Upper-Left (Top-Right clear for DEMO AKTIF) */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/marrakech-stained-lantern-hd.png"
+        alt=""
         aria-hidden="true"
         style={{
           position: "absolute",
           top: 20,
-          left: 8,
-          width: 22,
+          left: 6,
+          width: 32,
           height: "auto",
           zIndex: 5,
-          filter: "drop-shadow(0 4px 6px rgba(8, 40, 46, 0.45))",
+          filter: "drop-shadow(0 5px 8px rgba(8, 40, 46, 0.52))",
           pointerEvents: "none",
         }}
-      >
-        <line x1="21" y1="0" x2="21" y2="16" stroke="#F4D37E" strokeWidth="1.6" />
-        <path d="M12 28 C14 20 17 17 21 17 C25 17 28 20 30 28 Z" fill="#C48D2E" stroke="#F6DC92" strokeWidth="1" />
-        <path d="M10 28 H32 L29 54 H13 L10 28 Z" fill="#E37C3A" stroke="#F6DC92" strokeWidth="1.3" />
-        <ellipse cx="21" cy="41" rx="4.5" ry="7.5" fill="#FFF7D6" fillOpacity="0.92" />
-        <path d="M13 54 L21 64 L29 54 Z" fill="#C48D2E" stroke="#F6DC92" strokeWidth="1" />
-      </svg>
+      />
 
       {/* Center Sculpted Moorish Horseshoe Keyhole Arch Window */}
       <div

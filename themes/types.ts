@@ -1,7 +1,6 @@
 export type CategoryId =
   | "pernikahan"
   | "khitanan"
-  | "aqiqah"
   | "ulangtahun"
   | "syukuran"
   | "reuni";
@@ -58,6 +57,8 @@ export type InvitationDataJson = {
   timeline?: Array<{ time: string; title: string; desc: string }>;
   dresscode_note?: string;
   dresscode_colors?: string[];
+  catatan_syukuran?: string;
+  kata_pembuka?: string;
   [key: string]: unknown;
 };
 

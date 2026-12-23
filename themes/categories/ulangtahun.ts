@@ -2,7 +2,7 @@ import type { CategoryMeta } from "../types";
 
 export const ulangtahunCategory: CategoryMeta = {
   id: "ulangtahun",
-  no: "04",
+  no: "03",
   label: "Ulang Tahun",
   desc: "Dari anak-anak hingga dewasa.",
   color: "#9A7440",
