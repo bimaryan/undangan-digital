@@ -96,6 +96,12 @@ function LoginForm() {
 
       <div className={styles.rightPanel}>
         <div className={styles.formWrap}>
+          <div className={styles.mobileBrand}>
+            <span className={styles.mobileBrandMark} aria-hidden="true">
+              I
+            </span>
+            <span className={styles.mobileBrandName}>InovaInvite</span>
+          </div>
           <h2 className={styles.formTitle}>Masuk</h2>
           <p className={styles.formLead}>
             Masukkan email dan kata sandi untuk melanjutkan.

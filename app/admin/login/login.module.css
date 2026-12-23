@@ -173,6 +173,38 @@
   text-align: left;
 }
 
+.mobileBrand {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.mobileBrandMark {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.mobileBrandName {
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--navy);
+}
+
 .formTitle {
   margin: 0;
   font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
@@ -285,7 +317,7 @@
   width: 36px;
   height: 42px;
   border: 0;
-  background: var(--surface, #ffffff);
+  background: transparent;
   color: #8c877c;
   display: flex;
   align-items: center;
@@ -391,27 +423,16 @@
   }
 
   .page .leftPanel {
-    padding: 32px 24px 28px;
-    min-height: 0;
-  }
-
-  .hero {
-    padding: 32px 0 24px;
+    display: none;
   }
 
   .page .rightPanel {
-    padding: 40px 24px 48px;
-    justify-content: flex-start;
+    padding: 48px 24px;
+    justify-content: center;
   }
 
-  .floraTopLeft {
-    width: 130px;
-    height: 130px;
-  }
-
-  .floraBottomRight {
-    width: 140px;
-    height: 140px;
+  .mobileBrand {
+    display: flex;
   }
 }
 
