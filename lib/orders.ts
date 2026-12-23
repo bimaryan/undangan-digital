@@ -154,7 +154,6 @@ async function ensureOrderPresetColumns(): Promise<void> {
 const VALID_CATEGORIES = new Set<CategoryId>([
   "pernikahan",
   "khitanan",
-  "aqiqah",
   "ulangtahun",
   "syukuran",
   "reuni",
@@ -183,7 +182,8 @@ export async function createOrder(input: {
     ? builtInTheme.category
     : fallbackTheme.category;
 
-  const requestedCat = input.kategori?.trim().toLowerCase() as CategoryId | undefined;
+  const rawCat = input.kategori?.trim().toLowerCase();
+  const requestedCat = (rawCat === "aqiqah" ? "syukuran" : rawCat) as CategoryId | undefined;
   const kategori: CategoryId =
     requestedCat && VALID_CATEGORIES.has(requestedCat) ? requestedCat : themeCategory;
 

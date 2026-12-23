@@ -214,6 +214,13 @@ export default function CoastalHorizonTheme({
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
 
+  const customCoverPhoto =
+    typeof data?.foto_cover === "string" && data.foto_cover.trim()
+      ? data.foto_cover.trim()
+      : "";
+  const hasCustomCover = Boolean(customCoverPhoto);
+  const coverPhotoSrc = customCoverPhoto || "/images/coastal-horizon-resort-cover.jpg";
+
   const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
 
   const dresscodeNote = (dj.dresscode_note || "Resort Smart Casual & Linen").trim();
@@ -442,12 +449,17 @@ export default function CoastalHorizonTheme({
         <main className="ch-cover-stage">
           <div className={`ch-resort-cover-frame${isOpening ? " is-opening" : ""}`}>
             <div className="ch-resort-cover-inner">
-              {/* Full-Bleed Architectural Travertine Beachfront Pavilion Overlooking Ocean */}
+              {/* Full-Bleed Cover Photo (Admin Group/Organization Photo or Default Beachfront Pavilion) */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/coastal-horizon-resort-cover.jpg"
-                alt="Coastal Horizon Seaside Beachfront Pavilion"
+                src={coverPhotoSrc}
+                alt={
+                  hasCustomCover
+                    ? `Foto Sampul ${mainTitle}`
+                    : "Coastal Horizon Seaside Beachfront Pavilion"
+                }
                 className="ch-resort-hero-photo"
+                style={hasCustomCover ? { objectPosition: "center 28%" } : undefined}
               />
 
               {/* Warm Golden-Hour Sunlight Sheen */}
@@ -461,7 +473,7 @@ export default function CoastalHorizonTheme({
 
               {/* Editorial Masthead Framed Naturally Inside the Sunlit Limestone Arch Sky */}
               <section
-                className="ch-arch-masthead"
+                className={`ch-arch-masthead${hasCustomCover ? " is-custom-cover" : ""}`}
                 aria-label="Judul Utama Undangan Coastal Horizon"
               >
                 <span className="ch-arch-kicker">{cohortSubtitle}</span>

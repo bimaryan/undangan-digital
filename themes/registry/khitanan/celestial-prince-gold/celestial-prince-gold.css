@@ -1775,7 +1775,457 @@
   .cpg-particle,
   .cpg-main-card,
   .cpg-star-sheen::after,
-  .cpg-arch-seal-btn::after {
+  .cpg-arch-seal-btn::after,
+  .cpg-astrolabe-orbit {
     animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   3D HD HINGED ROYAL STARLIT PALACE DOUBLE DOORS OVERLAY
+   ========================================================================== */
+.cpg-door-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  display: flex;
+  perspective: 1600px;
+  overflow: hidden;
+  pointer-events: all;
+  opacity: 1;
+  transition: opacity 0.42s ease;
+}
+
+.cpg-door-overlay.is-fadeout {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cpg-door-radiance {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(255, 249, 232, 0.95) 0%,
+    rgba(232, 204, 140, 0.72) 40%,
+    rgba(27, 46, 75, 0.32) 78%,
+    rgba(14, 26, 46, 0.2) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.68s ease;
+}
+
+.cpg-door-overlay.is-opening .cpg-door-radiance {
+  opacity: 1;
+}
+
+.cpg-door-wing {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 1.24s cubic-bezier(0.24, 0.88, 0.28, 1);
+  box-shadow: 0 24px 60px rgba(7, 14, 28, 0.58);
+  will-change: transform;
+}
+
+.cpg-door-wing.is-left {
+  transform-origin: left center;
+}
+
+.cpg-door-wing.is-right {
+  transform-origin: right center;
+}
+
+.cpg-door-overlay.is-opening .cpg-door-wing.is-left {
+  transform: rotateY(-104deg);
+}
+
+.cpg-door-overlay.is-opening .cpg-door-wing.is-right {
+  transform: rotateY(104deg);
+}
+
+.cpg-door-face {
+  position: absolute;
+  inset: 0;
+  background-image: url("/images/celestial-prince-doors-hd.jpg");
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  backface-visibility: hidden;
+}
+
+.cpg-door-wing.is-left .cpg-door-face {
+  background-position: 0% center;
+}
+
+.cpg-door-wing.is-right .cpg-door-face {
+  background-position: 100% center;
+}
+
+.cpg-door-gold-trim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #f3dc9e 0%, #a57d36 50%, #f5e2aa 100%);
+  box-shadow: 0 0 12px rgba(8, 16, 30, 0.55);
+}
+
+.cpg-door-wing.is-left .cpg-door-gold-trim {
+  right: 0;
+}
+
+.cpg-door-wing.is-right .cpg-door-gold-trim {
+  left: 0;
+}
+
+/* ==========================================================================
+   BESPOKE ROYAL MIDNIGHT-VELVET STORYBOOK HARDCOVER COVER
+   ========================================================================== */
+.cpg-storybook-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 468px;
+  transition: transform 0.6s ease, opacity 0.6s ease;
+}
+
+.cpg-storybook-wrap.is-opening {
+  transform: scale(1.028);
+}
+
+.cpg-storybook-frame {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  border-radius: 10px 22px 22px 10px;
+  overflow: hidden;
+  background: radial-gradient(circle at 60% 28%, #243e66 0%, #152743 56%, #0d1a30 100%);
+  border: 1.5px solid rgba(216, 180, 100, 0.62);
+  box-shadow:
+    0 28px 64px rgba(6, 12, 24, 0.58),
+    0 6px 18px rgba(6, 12, 24, 0.34),
+    inset 0 0 0 5px rgba(13, 25, 46, 0.72),
+    inset 0 0 0 6px rgba(216, 180, 100, 0.32);
+  color: #f7f1e3;
+}
+
+.cpg-book-spine {
+  position: relative;
+  background: linear-gradient(180deg, #0d192e 0%, #172b4b 50%, #0b1526 100%);
+  border-right: 1.4px solid rgba(216, 180, 100, 0.56);
+  box-shadow: inset -4px 0 12px rgba(4, 9, 18, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 4px;
+}
+
+.cpg-spine-star {
+  color: #ebd08c;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.cpg-spine-line {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(180deg, transparent, rgba(229, 198, 126, 0.6), transparent);
+}
+
+.cpg-spine-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(235, 208, 140, 0.84);
+  white-space: nowrap;
+}
+
+.cpg-book-face {
+  position: relative;
+  padding: 20px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.cpg-book-topbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cpg-book-pill,
+.cpg-book-edition {
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.cpg-book-pill {
+  background: rgba(122, 143, 115, 0.24);
+  border: 1px solid rgba(183, 199, 177, 0.45);
+  color: #dde8d8;
+}
+
+.cpg-book-edition {
+  background: rgba(216, 180, 100, 0.14);
+  border: 1px solid rgba(216, 180, 100, 0.45);
+  color: #f3dc9e;
+}
+
+/* Circular Golden Astrolabe Moon Porthole */
+.cpg-astrolabe-wrap {
+  position: relative;
+  width: 226px;
+  height: 226px;
+  margin: 18px auto 12px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.cpg-astrolabe-orbit {
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 1px dashed rgba(229, 198, 126, 0.58);
+  animation: cpgSealOrbit 28s linear infinite;
+  pointer-events: none;
+}
+
+.cpg-astrolabe-bezel {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  padding: 6px;
+  background: conic-gradient(from 40deg, #f6e2a8, #ae853a, #f3dc9e, #8a6423, #f6e2a8);
+  box-shadow:
+    0 16px 34px rgba(5, 10, 22, 0.55),
+    0 0 0 4px rgba(17, 32, 54, 0.88),
+    0 0 0 5.5px rgba(216, 180, 100, 0.42);
+}
+
+.cpg-astrolabe-window {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #162844;
+  background: #122138;
+}
+
+.cpg-astrolabe-window .cpg-star-sheen {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.cpg-astrolabe-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.cpg-astrolabe-wrap:hover .cpg-astrolabe-img {
+  transform: scale(1.035);
+}
+
+/* Split Vellum Star Sash & Crown Seal inside Storybook Face */
+.cpg-book-sash-wrap {
+  position: relative;
+  width: calc(100% + 44px);
+  margin: 4px -22px 10px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cpg-storybook-wrap.is-opening .cpg-vellum-half.is-left {
+  transform: translate3d(-44%, 0, 0);
+  opacity: 0;
+}
+
+.cpg-storybook-wrap.is-opening .cpg-vellum-half.is-right {
+  transform: translate3d(44%, 0, 0);
+  opacity: 0;
+}
+
+.cpg-book-copy {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.cpg-book-kicker {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #c8d8c2;
+}
+
+.cpg-book-title {
+  margin: 2px 0 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.16rem, 4.4vw, 1.48rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.05em;
+  color: #f4de9f;
+  text-shadow: 0 3px 10px rgba(6, 12, 24, 0.55);
+}
+
+.cpg-book-parents {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: rgba(246, 241, 230, 0.92);
+}
+
+.cpg-book-divider {
+  width: 170px;
+  height: 22px;
+  margin: 3px auto;
+}
+
+.cpg-book-datetime {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #f3dc9e;
+}
+
+.cpg-book-venue {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.9rem;
+  color: rgba(232, 239, 248, 0.86);
+}
+
+.cpg-book-dress {
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  color: #c6d8bf;
+}
+
+.cpg-book-footer {
+  width: 100%;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.cpg-book-guest {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: rgba(16, 30, 52, 0.72);
+  border: 1px solid rgba(216, 180, 100, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cpg-book-guest-kicker {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #c2d4bc;
+}
+
+.cpg-book-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: #fcf7eb;
+  line-height: 1.2;
+}
+
+.cpg-book-guest-note {
+  font-size: 0.62rem;
+  color: rgba(226, 232, 242, 0.72);
+}
+
+.cpg-book-open-btn {
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 243, 206, 0.86);
+  background: linear-gradient(135deg, #ebd08c 0%, #c59b47 58%, #a67c2e 100%);
+  color: #13213a;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 12px 26px rgba(6, 12, 24, 0.48), inset 0 1px 0 rgba(255, 250, 235, 0.65);
+  transition: transform 0.24s ease, filter 0.24s ease;
+}
+
+.cpg-book-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.cpg-book-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.cpg-book-hint {
+  font-size: 0.66rem;
+  color: rgba(235, 224, 198, 0.8);
+  line-height: 1.4;
+}
+
+@media (max-width: 460px) {
+  .cpg-storybook-frame {
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+
+  .cpg-book-face {
+    padding: 16px 14px 20px;
+  }
+
+  .cpg-book-sash-wrap {
+    width: calc(100% + 28px);
+    margin: 2px -14px 8px;
+  }
+
+  .cpg-astrolabe-wrap {
+    width: 196px;
+    height: 196px;
+    margin: 14px auto 10px;
   }
 }

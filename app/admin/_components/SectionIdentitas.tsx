@@ -13,6 +13,8 @@ import { getCategoryById, THEMES, type CategoryId } from "@/lib/catalog";
 import {
   getCategoryEditorMeta,
   isDefaultOrEmptyCategoryText,
+  SYUKURAN_SUB_PRESETS,
+  type SyukuranSubPreset,
 } from "@/lib/editorCategoryMeta";
 import {
   FEATURE_CATALOG,
@@ -227,6 +229,50 @@ export function SectionIdentitas({
         <div className={styles.subGroupHead}>
           <h3 className={styles.subGroupTitle}>Teks Halaman Sampul (Cover)</h3>
         </div>
+
+        {/* Preset Cepat 1-Klik Khusus Kategori Syukuran (Opsional, 100% Bebas Diedit Manual) */}
+        {activeCategory === "syukuran" ? (
+          <div className={styles.softBox} style={{ marginBottom: 14 }}>
+            <div className={styles.subGroupHead} style={{ marginBottom: 6 }}>
+              <h4 className={styles.subGroupTitle} style={{ fontSize: 13 }}>
+                <span>Preset Cepat Jenis Syukuran</span>
+                <span className={styles.subGroupBadge}>Opsional · 1-Klik</span>
+              </h4>
+            </div>
+            <p className={styles.fieldHint} style={{ marginBottom: 10 }}>
+              Pilih jenis syukuran untuk mengisi otomatis contoh kalimat pembuka, catatan khusus,
+              ayat/doa, dan susunan acara. Semua kolom tetap bebas diubah sesuai kebutuhan pembeli.
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {SYUKURAN_SUB_PRESETS.map((sp: SyukuranSubPreset) => (
+                <button
+                  key={sp.id}
+                  type="button"
+                  onClick={() => {
+                    onUpdate({
+                      judul_sampul: sp.judul_sampul,
+                      label_acara: sp.label_acara,
+                      kata_pembuka: sp.kata_pembuka,
+                      catatan_syukuran: sp.catatan_syukuran,
+                      hiburan: sp.hiburan,
+                      ayat: sp.ayat,
+                      footer_text: sp.footer_text,
+                      timeline: sp.timeline,
+                    });
+                    void toastInfo(
+                      `Preset ${sp.label} diterapkan`,
+                      "Teks pembuka, catatan, doa, dan rundown otomatis diisi. Silakan sesuaikan seperlunya."
+                    );
+                  }}
+                  className={`${styles.btnSecondary} ${styles.btnSmall}`}
+                >
+                  <IconSparkles size={12} />
+                  <span>{sp.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <p className={styles.subGroupNote}>
           Seluruh teks di bawah ini tampil di bagian sampul pembuka saat tamu pertama kali membuka tautan undangan.
         </p>
@@ -347,6 +393,46 @@ export function SectionIdentitas({
               className={styles.input}
             />
             <p className={styles.fieldHint}>Muncul tepat di bawah nama orang tua / penyelenggara.</p>
+          </div>
+
+          <div className={`${styles.field} ${styles.colSpan2}`}>
+            <label htmlFor="field-catatan-syukuran" className={styles.fieldLabel}>
+              {activeCategory === "syukuran"
+                ? "Catatan Khusus / Keterangan Acara (Opsional)"
+                : "Catatan Tambahan di Bawah Judul (Opsional)"}
+            </label>
+            <input
+              id="field-catatan-syukuran"
+              type="text"
+              value={editing.catatan_syukuran || ""}
+              onChange={(e) => onUpdate({ catatan_syukuran: e.target.value })}
+              placeholder={
+                activeCategory === "syukuran"
+                  ? "Contoh Aqiqah: Putri pertama · Lahir 12 Des 2026 · Arti nama: ... | Haji: Berangkat Jan 2027"
+                  : "Opsional: sub-keterangan tambahan bila diperlukan"
+              }
+              className={styles.input}
+            />
+            <p className={styles.fieldHint}>
+              Fleksibel untuk arti nama bayi (Aqiqah), jadwal keberangkatan (Haji/Umrah), usia kehamilan (7 Bulanan), atau pesan singkat. Kosongkan jika tidak diperlukan.
+            </p>
+          </div>
+
+          <div className={`${styles.field} ${styles.colSpan2}`}>
+            <label htmlFor="field-kata-pembuka" className={styles.fieldLabel}>
+              Kalimat Pembuka Undangan (Opsional)
+            </label>
+            <textarea
+              id="field-kata-pembuka"
+              rows={2}
+              value={editing.kata_pembuka || ""}
+              onChange={(e) => onUpdate({ kata_pembuka: e.target.value })}
+              placeholder="Kosongkan untuk memakai kalimat pembuka bawaan tema, atau tulis redaksi pembuka khusus sesuai jenis acara..."
+              className={styles.textarea}
+            />
+            <p className={styles.fieldHint}>
+              Tampil di halaman isi setelah salam pembuka. Berguna bila acara membutuhkan redaksi khusus (Aqiqah, Walimatul Safar, 7 Bulanan, Wisuda, dll.).
+            </p>
           </div>
         </div>
       </div>

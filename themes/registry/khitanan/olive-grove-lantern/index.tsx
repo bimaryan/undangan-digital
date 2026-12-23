@@ -6,6 +6,7 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingOliveLantern } from "@/themes/shared/FallingOliveLantern";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
+import { extractLocationRegion } from "../../reuni/locationMeta";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
 import { OliveGroveGallery } from "./OliveGroveGallery";
 import {
@@ -201,6 +202,8 @@ export default function OliveGroveLanternTheme({
   const lokasi = (
     data?.lokasi || "The Olive Courtyard Pavilion, Jl. Teuku Umar No. 18, Menteng, Jakarta Pusat"
   ).trim();
+  const dynamicRegion = extractLocationRegion(dj.tempat_singkat, data?.lokasi, "OLIVE SANCTUARY");
+  const eventYear = eventDateObj.getFullYear();
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lokasi)}`;
@@ -245,6 +248,9 @@ export default function OliveGroveLanternTheme({
     DEFAULT_DRESSCODE_SWATCHES
   );
 
+  const coverChildPhoto = (data?.foto_cover || "").trim();
+  const coverPhotoSrc = coverChildPhoto || "/images/olive-grove-editorial-cover.jpg";
+  const hasCustomCover = Boolean(coverChildPhoto);
   const childPhoto = (data?.foto_acara || data?.foto_cover || "").trim();
 
   useEffect(() => {
@@ -389,8 +395,99 @@ export default function OliveGroveLanternTheme({
 
   return (
     <div className={`ogl-root${previewMode ? " is-preview" : ""}`}>
-      {/* Full-Bleed Honed Warm Cream Travertine & Draped Sage Linen Backdrop (Zero VIP Pass) */}
-      <div className="ogl-backdrop" aria-hidden="true" />
+      {/* Full-Bleed Atmospheric Twilight Olive Grove & Hanging Lantern Sanctuary Backdrop */}
+      <div className="ogl-backdrop" aria-hidden="true">
+        {/* Left Swaying Antique-Brass Fanoos Lantern Suspended Inside Left Sanctuary Arch */}
+        <div className="ogl-bg-lantern is-left">
+          <span className="ogl-bg-lantern-chain" />
+          <div className="ogl-bg-lantern-halo" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/olive-grove-fanoos-fly.png"
+            alt=""
+            className="ogl-bg-lantern-img"
+          />
+        </div>
+
+        {/* Right Swaying Antique-Brass Fanoos Lantern Suspended Inside Right Sanctuary Arch */}
+        <div className="ogl-bg-lantern is-right">
+          <span className="ogl-bg-lantern-chain" />
+          <div className="ogl-bg-lantern-halo" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/olive-grove-fanoos-fly.png"
+            alt=""
+            className="ogl-bg-lantern-img"
+          />
+        </div>
+
+        {/* Upper-Left & Upper-Right Framing Olive Tree Canopies With Green Olives */}
+        <svg viewBox="0 0 280 220" className="ogl-bg-canopy is-tl" aria-hidden="true">
+          <path
+            d="M-10 18 C 58 26, 126 54, 198 106 C 228 128, 250 148, 266 168"
+            fill="none"
+            stroke="#596E4D"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+          />
+          {[
+            [42, 34, 18],
+            [86, 48, -28],
+            [118, 66, 26],
+            [156, 86, -24],
+            [192, 110, 22],
+            [224, 134, -22],
+          ].map(([cx, cy, rot], idx) => (
+            <ellipse
+              key={idx}
+              cx={cx}
+              cy={cy}
+              rx="22"
+              ry="8.5"
+              transform={`rotate(${rot} ${cx} ${cy})`}
+              fill={idx % 2 === 0 ? "#6C825D" : "#4E6344"}
+              stroke="#C9A55A"
+              strokeWidth="0.9"
+              opacity="0.88"
+            />
+          ))}
+          <circle cx="98" cy="64" r="6.8" fill="#92A670" stroke="#36482F" strokeWidth="1.2" />
+          <circle cx="174" cy="108" r="6.2" fill="#92A670" stroke="#36482F" strokeWidth="1.2" />
+        </svg>
+
+        <svg viewBox="0 0 280 220" className="ogl-bg-canopy is-tr" aria-hidden="true">
+          <path
+            d="M290 18 C 222 26, 154 54, 82 106 C 52 128, 30 148, 14 168"
+            fill="none"
+            stroke="#596E4D"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+          />
+          {[
+            [238, 34, -18],
+            [194, 48, 28],
+            [162, 66, -26],
+            [124, 86, 24],
+            [88, 110, -22],
+            [56, 134, 22],
+          ].map(([cx, cy, rot], idx) => (
+            <ellipse
+              key={idx}
+              cx={cx}
+              cy={cy}
+              rx="22"
+              ry="8.5"
+              transform={`rotate(${rot} ${cx} ${cy})`}
+              fill={idx % 2 === 0 ? "#6C825D" : "#4E6344"}
+              stroke="#C9A55A"
+              strokeWidth="0.9"
+              opacity="0.88"
+            />
+          ))}
+          <circle cx="182" cy="64" r="6.8" fill="#92A670" stroke="#36482F" strokeWidth="1.2" />
+          <circle cx="106" cy="108" r="6.2" fill="#92A670" stroke="#36482F" strokeWidth="1.2" />
+        </svg>
+      </div>
 
       {/* Gently Drifting Olive Leaves, Glowing Lantern Embers & 8-Point Islamic Stars */}
       <FallingOliveLantern />
@@ -421,92 +518,68 @@ export default function OliveGroveLanternTheme({
       ) : null}
 
       {/* ================================================================
-          SECTION 1: SERENE SANCTUARY COURTYARD COVER SPREAD
-          Left: Upright Blind-Embossed Olive-Branch & 8-Point Star Sanctuary Card
-                with 3D Glowing Fanoos Lantern Pointed Arch & Curved Header
-          Right: Open Sage Olive Fanoos Envelope + Interactive Brass Fanoos Seal
-                 & Arched "Doa & Undangan" Card wrapped in Barakallahu Fiikum Vellum Band
-          (NO VIP Pass!)
+          SECTION 1: SCULPTED DEEP-OLIVE DOME PAVILION & LIVE HANGING FANOOS COVER
          ================================================================ */}
       {!effectiveIsOpen ? (
         <main className="ogl-cover-stage">
-          <div className={`ogl-sanctuary-spread${isOpening ? " is-opening" : ""}`}>
-            {/* LEFT COLUMN: Upright Blind-Embossed Sanctuary Card + 3D Lantern Diorama */}
-            <section
-              className="ogl-lantern-card"
-              aria-label="Kartu Utama Undangan Khitanan Olive Grove & Lantern"
+          <div className={`ogl-dome-pavilion-wrap${isOpening ? " is-opening" : ""}`}>
+            <article
+              className="ogl-dome-pavilion"
+              aria-label="Sampul Undangan Khitanan Olive Grove & Lantern"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/olive-grove-card-frame.png"
-                alt=""
-                className="ogl-lantern-card-bg"
-                aria-hidden="true"
-              />
-
-              {/* Curved WALIMATUL KHITAN Header Arching Over the Pointed Islamic Arch */}
-              <svg
-                viewBox="0 0 260 54"
-                className="ogl-curved-kicker-svg"
-                aria-hidden="true"
+              {/* Sculpted Deep Forest-Olive Pointed-Arch Sanctuary Dome Window */}
+              <div
+                className="ogl-dome-viewport"
+                onClick={handleOpenSanctuary}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleOpenSanctuary();
+                  }
+                }}
+                aria-label="Ketuk lentera Fanoos taman zaitun untuk menyalakan cahaya dan membuka undangan"
               >
-                <defs>
-                  <path id="oglHeroArchPath" d="M 22 48 Q 130 2 238 48" />
-                </defs>
-                <text
-                  fill="#9A7431"
-                  fontSize="12.4"
-                  fontWeight="700"
-                  letterSpacing="2.6"
-                  fontFamily='"Cinzel", "Cormorant Garamond", Georgia, serif'
-                >
-                  <textPath href="#oglHeroArchPath" startOffset="50%" textAnchor="middle">
-                    {judulSampul.toUpperCase()}
-                  </textPath>
-                </text>
-              </svg>
+                {/* Admin Child Cover Photo or Crisp Twilight Olive Courtyard & Fanoos Lantern */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={coverPhotoSrc}
+                  alt={
+                    hasCustomCover
+                      ? `Potret ${namaAnak}`
+                      : "Taman Zaitun & Lentera Fanoos Olive Grove & Lantern"
+                  }
+                  className={`ogl-dome-photo${hasCustomCover ? " is-custom" : ""}`}
+                  style={hasCustomCover ? { objectPosition: "center 22%" } : undefined}
+                />
 
-              {/* Soft Pulsing Warm Candlelight Glow Over the Hanging Fanoos Lantern */}
-              <div className="ogl-lantern-glow" aria-hidden="true" />
-
-              {/* Clean Unobstructed Khitanan Copy Inside Blind-Embossed Parchment Frame */}
-              <div className="ogl-lantern-card-copy">
-                <h1 className="ogl-cover-title">{namaAnak}</h1>
-                <div className="ogl-cover-parents">Putra dari {namaOrangTua}</div>
-                <div className="ogl-cover-rule" aria-hidden="true" />
-                <div className="ogl-cover-datetime">
-                  {dateDisplay} | {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
-                </div>
-                <div className="ogl-cover-venue">{tempatSingkat}</div>
-                {showDresscode ? (
-                  <div className="ogl-cover-dress">Dress Code: {dresscodeNote}</div>
+                {/* Living Warm Candlelight Flicker Over the Hanging Brass Fanoos */}
+                {!hasCustomCover ? (
+                  <div
+                    className={`ogl-dome-lantern-halo${isOpening ? " is-kindling" : ""}`}
+                    aria-hidden="true"
+                  />
                 ) : null}
-              </div>
-            </section>
 
-            {/* RIGHT COLUMN: Open Sage Olive Hanging-Lantern Envelope + Arched Doa & Undangan Card */}
-            <div className="ogl-courtyard-right">
-              {/* Top-Right Interactive Open Sage Olive Envelope + Brass Fanoos Wax Seal */}
-              <div className="ogl-envelope-unit">
-                <div className="ogl-envelope-shell" aria-hidden="true">
-                  <div className="ogl-envelope-flap">
-                    <div className="ogl-envelope-liner">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/images/olive-grove-envelope-liner.jpg"
-                        alt=""
-                        className="ogl-envelope-liner-img"
-                      />
-                    </div>
-                  </div>
-                  <div className="ogl-envelope-pocket" />
+                {/* Top Dynamic Sanctuary Location & Year Crown Pill */}
+                <div className="ogl-dome-crown-bar">
+                  <span className="ogl-dome-pill">☪ {dynamicRegion}</span>
+                  <span className="ogl-dome-pill is-gold">{eventYear}</span>
                 </div>
 
-                {/* Clickable Interactive Antique Brass Fanoos Lantern Wax Seal */}
+                <div className="ogl-dome-arch-rim" aria-hidden="true" />
+              </div>
+
+              {/* Frosted Vellum Arabic "Barakallahu Fiikum" Ribbon + Interactive Brass Fanoos Wax Seal */}
+              <div className="ogl-dome-sash-wrap">
+                <div className="ogl-sash-vellum" aria-hidden="true">
+                  <VellumBarakallahuBandSvg className="ogl-sash-vellum-svg" />
+                </div>
                 <button
                   ref={sealBtnRef}
                   type="button"
-                  className={`ogl-fanoos-seal-btn${isOpening ? " is-unsealing" : ""}`}
+                  className={`ogl-folio-seal-btn${isOpening ? " is-unsealing" : ""}`}
                   onClick={handleOpenSanctuary}
                   aria-label="Ketuk segel lilin lentera kuningan untuk membuka undangan"
                 >
@@ -514,45 +587,53 @@ export default function OliveGroveLanternTheme({
                   <img
                     src="/images/olive-grove-wax-seal.png"
                     alt="Segel Lilin Lentera Kuningan Antik"
-                    className="ogl-fanoos-seal-img"
+                    className="ogl-folio-seal-img"
                   />
                 </button>
               </div>
 
-              {/* Bottom-Right Arched "Doa & Undangan" Card with Split Frosted Vellum Barakallahu Fiikum Band */}
-              <aside className="ogl-doa-arch" aria-label="Kartu Penerima Undangan & Doa">
-                <div className="ogl-doa-top">
-                  <span className="ogl-doa-kicker">Doa &amp; Undangan</span>
-                  <span className="ogl-doa-sub">Kepada Yth. Bapak / Ibu / Saudara/i</span>
-                  <strong className="ogl-doa-guest">{guestName}</strong>
+              {/* Deep Forest-Olive & Antique-Gold Sanctuary Pedestal Base */}
+              <section
+                className="ogl-dome-pedestal"
+                aria-label="Informasi Utama Walimatul Khitan Olive Grove & Lantern"
+              >
+                <div className="ogl-dome-kicker">{labelAcara}</div>
+                <h1 className="ogl-dome-title">{namaAnak}</h1>
+                <div className="ogl-dome-parents">Putra dari {namaOrangTua}</div>
+                <OliveLanternDividerSvg className="ogl-dome-divider" />
+                <div className="ogl-dome-datetime">
+                  {dateDisplay} · {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
                 </div>
+                <div className="ogl-dome-venue">{tempatSingkat}</div>
+                {showDresscode ? (
+                  <div className="ogl-dome-dress">Dress Code: {dresscodeNote}</div>
+                ) : null}
 
-                {/* Split Frosted Vellum Belly Band with Arabic Calligraphy "Barakallahu Fiikum" */}
-                <div className="ogl-doa-vellum-wrap" aria-hidden="true">
-                  <div className="ogl-doa-vellum-half is-left">
-                    <VellumBarakallahuBandSvg className="ogl-doa-vellum-svg" />
-                  </div>
-                  <div className="ogl-doa-vellum-half is-right">
-                    <VellumBarakallahuBandSvg className="ogl-doa-vellum-svg" />
-                  </div>
-                </div>
-
-                <div className="ogl-doa-bottom">
-                  <button
-                    type="button"
-                    className="ogl-open-btn"
-                    onClick={handleOpenSanctuary}
-                    disabled={isOpening}
-                  >
-                    <span>{isOpening ? "Membuka Gerbang..." : "Buka Undangan"}</span>
-                    <span aria-hidden="true">→</span>
-                  </button>
-                  <span className="ogl-doa-note">
-                    Ketuk segel lentera atau tombol di atas · Mohon maaf bila ada salah penulisan nama/gelar
+                {/* Warm Cream Parchment High-Contrast Guest Plaque */}
+                <div className="ogl-dome-guest">
+                  <span className="ogl-dome-guest-kicker">Kepada Yth. Bapak / Ibu / Saudara/i</span>
+                  <strong className="ogl-dome-guest-name">{guestName}</strong>
+                  <span className="ogl-dome-guest-note">
+                    Mohon maaf apabila ada kesalahan dalam penulisan nama/gelar
                   </span>
                 </div>
-              </aside>
-            </div>
+
+                <button
+                  type="button"
+                  className="ogl-dome-open-btn"
+                  onClick={handleOpenSanctuary}
+                  disabled={isOpening}
+                >
+                  <span>
+                    {isOpening ? "Menyalakan Lentera Fanoos..." : "Nyalakan Lentera & Buka"}
+                  </span>
+                  <span aria-hidden="true">→</span>
+                </button>
+                <span className="ogl-dome-hint">
+                  Ketuk lentera Fanoos, segel lilin, atau tombol di atas untuk membuka undangan
+                </span>
+              </section>
+            </article>
           </div>
         </main>
       ) : (
@@ -576,9 +657,10 @@ export default function OliveGroveLanternTheme({
                 <div className="ogl-hero-arch-frame">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={childPhoto || "/images/olive-grove-medallion.jpg"}
-                    alt={childPhoto ? `Potret ${namaAnak}` : "Diorama 3D Lentera Fanoos & Taman Zaitun"}
+                    src={childPhoto || "/images/olive-grove-editorial-cover.jpg"}
+                    alt={childPhoto ? `Potret ${namaAnak}` : "Lentera Fanoos & Taman Zaitun"}
                     className="ogl-hero-arch-img"
+                    style={childPhoto ? { objectPosition: "center 22%" } : undefined}
                   />
                 </div>
                 <span className="ogl-kicker">{judulSampul}</span>

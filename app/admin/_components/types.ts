@@ -61,6 +61,8 @@ export type AdminUndangan = {
   timeline?: TimelineItem[];
   dresscode_note?: string;
   dresscode_colors?: string[];
+  catatan_syukuran?: string;
+  kata_pembuka?: string;
   nama_anak: string;
   nama_orang_tua: string;
   tanggal: string;

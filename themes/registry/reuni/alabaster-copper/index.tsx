@@ -234,6 +234,19 @@ export default function AlabasterCopperTheme({
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
 
+  const customCoverPhoto =
+    typeof data?.foto_cover === "string" && data.foto_cover.trim()
+      ? data.foto_cover.trim()
+      : "";
+  const customEventPhoto =
+    typeof data?.foto_acara === "string" && data.foto_acara.trim()
+      ? data.foto_acara.trim()
+      : "";
+  const hasCustomCover = Boolean(customCoverPhoto);
+  const coverPhotoSrc = customCoverPhoto || "/images/alabaster-copper-editorial-cover.jpg";
+  const mastheadPhotoSrc = customEventPhoto || coverPhotoSrc;
+  const hasCustomMasthead = Boolean(customEventPhoto || customCoverPhoto);
+
   const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
 
   const dresscodeNote = (dj.dresscode_note || "Creative Formal & Earth Tones").trim();
@@ -481,14 +494,19 @@ export default function AlabasterCopperTheme({
                     <span className="aac-accession-no">CURATED SOIRÉE</span>
                   </div>
 
-                  {/* Museum Mounted Sculptural Gallery Portal Artwork */}
+                  {/* Museum Mounted Cover Artwork (Admin Group/Organization Photo or Default Gallery Portal) */}
                   <div className="aac-portal-mat">
                     <div className="aac-portal-window">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src="/images/alabaster-copper-medallion.jpg"
-                        alt="Portal Galeri 3D Alabaster & Copper"
+                        src={coverPhotoSrc}
+                        alt={
+                          hasCustomCover
+                            ? `Foto Sampul ${mainTitle}`
+                            : "Portal Galeri Kontemporer Alabaster & Copper"
+                        }
                         className="aac-portal-photo"
+                        style={hasCustomCover ? { objectPosition: "center 28%" } : undefined}
                       />
                       <div className="aac-sun-sheen" aria-hidden="true" />
                     </div>
@@ -589,9 +607,14 @@ export default function AlabasterCopperTheme({
                 <div className="aac-hero-portal-frame">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/alabaster-copper-medallion.jpg"
-                    alt="Portal Galeri 3D Alabaster & Copper"
+                    src={mastheadPhotoSrc}
+                    alt={
+                      hasCustomMasthead
+                        ? `Foto Acara ${mainTitle}`
+                        : "Portal Galeri Kontemporer Alabaster & Copper"
+                    }
                     className="aac-hero-portal-img"
+                    style={hasCustomMasthead ? { objectPosition: "center 28%" } : undefined}
                   />
                 </div>
 

@@ -6,6 +6,7 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingSkywardBrass } from "@/themes/shared/FallingSkywardBrass";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
+import { extractCoordsFromMapsUrl, extractLocationRegion } from "../../reuni/locationMeta";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
 import { SkywardBrassGallery } from "./SkywardBrassGallery";
 import { SkywardCompassOverlay } from "./SkywardCompassOverlay";
@@ -136,6 +137,7 @@ export default function SkywardBrassTheme({
   const [doorsActive, setDoorsActive] = useState(false);
   const [doorsOrigin, setDoorsOrigin] = useState<{ x: number; y: number } | null>(null);
   const sealBtnRef = useRef<HTMLButtonElement | null>(null);
+  const cockpitRef = useRef<HTMLDivElement | null>(null);
   const [activeSection, setActiveSection] = useState<"event" | "family">(
     previewSection === 3 ? "family" : "event"
   );
@@ -201,6 +203,9 @@ export default function SkywardBrassTheme({
   const lokasi = (
     data?.lokasi || "The Hangar Garden Pavilion, Jl. Kemang Raya No. 45, Jakarta Selatan"
   ).trim();
+  const dynamicRegion = extractLocationRegion(dj.tempat_singkat, data?.lokasi, "SKYWARD");
+  const mapsCoords = extractCoordsFromMapsUrl(data?.maps_url);
+  const eventYear = eventDateObj.getFullYear();
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lokasi)}`;
@@ -245,6 +250,9 @@ export default function SkywardBrassTheme({
     DEFAULT_DRESSCODE_SWATCHES
   );
 
+  const coverChildPhoto = (data?.foto_cover || "").trim();
+  const coverPhotoSrc = coverChildPhoto || "/images/skyward-brass-editorial-cover.jpg";
+  const hasCustomCover = Boolean(coverChildPhoto);
   const childPhoto = (data?.foto_acara || data?.foto_cover || "").trim();
 
   useEffect(() => {
@@ -274,8 +282,9 @@ export default function SkywardBrassTheme({
       return;
     }
     if (isOpening || effectiveIsOpen) return;
-    if (sealBtnRef.current) {
-      const rect = sealBtnRef.current.getBoundingClientRect();
+    const targetEl = cockpitRef.current ?? sealBtnRef.current;
+    if (targetEl) {
+      const rect = targetEl.getBoundingClientRect();
       setDoorsOrigin({
         x: rect.left + rect.width / 2,
         y: rect.top + rect.height / 2,
@@ -421,117 +430,131 @@ export default function SkywardBrassTheme({
       ) : null}
 
       {/* ================================================================
-          SECTION 1: DISTINCTIVE ASYMMETRIC EXPEDITION DESK COVER SPREAD
-          Left: Slightly Tilted 3D Biplane & Blind-Embossed World Map Card
-          Right: Open World Map Envelope + Interactive Brass Compass Seal (Top)
-                 & Arched "Flight Plan & Guest Boarding" Vellum Card (Bottom)
+          SECTION 1: COGNAC-LEATHER AVIATOR CASE & PERFORATED BOARDING PASS COVER
          ================================================================ */}
       {!effectiveIsOpen ? (
         <main className="swb-cover-stage">
-          <div className={`swb-expedition-spread${isOpening ? " is-opening" : ""}`}>
-            {/* LEFT COLUMN: Slightly Tilted Blind-Embossed World Map Card + 3D Biplane Diorama */}
-            <section
-              className="swb-biplane-card"
-              aria-label="Kartu Utama Undangan Khitanan Skyward & Brass"
+          <div className={`swb-boarding-wrap${isOpening ? " is-opening" : ""}`}>
+            <article
+              className="swb-leather-case"
+              aria-label="Sampul Undangan Khitanan Skyward & Brass"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/skyward-brass-card-frame.png?v=2"
-                alt=""
-                className="swb-biplane-card-bg"
-                aria-hidden="true"
-              />
+              {/* Brass Corner Rivets */}
+              <span className="swb-rivet is-tl" aria-hidden="true" />
+              <span className="swb-rivet is-tr" aria-hidden="true" />
+              <span className="swb-rivet is-bl" aria-hidden="true" />
+              <span className="swb-rivet is-br" aria-hidden="true" />
 
-              {/* Subtle Golden Horizon Sunlight Sweep Across 3D Biplane Arch */}
-              <div className="swb-sky-sheen" aria-hidden="true" />
+              {/* Inner Perforated Parchment Aviation Boarding Pass */}
+              <div className="swb-pass-sheet">
+                {/* Top Dynamic Route & Flight Index Strip */}
+                <header className="swb-pass-topbar">
+                  <span className="swb-pass-route">✈ {dynamicRegion}</span>
+                  <span className="swb-pass-coords">{mapsCoords || `FLIGHT ${eventYear}`}</span>
+                </header>
 
-              {/* Clean Unobstructed Khitanan Copy Inside World Map Blind-Emboss Border */}
-              <div className="swb-biplane-card-copy">
-                <div className="swb-cover-kicker">{labelAcara}</div>
-                <h1 className="swb-cover-title">{namaAnak}</h1>
-                <div className="swb-cover-parents">Putra dari {namaOrangTua}</div>
-                <div className="swb-cover-rule" aria-hidden="true" />
-                <div className="swb-cover-datetime">
-                  {dateDisplay} | {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
-                </div>
-                <div className="swb-cover-venue">{tempatSingkat}</div>
-                {showDresscode ? (
-                  <div className="swb-cover-dress">Dress Code: {dresscodeNote}</div>
-                ) : null}
-              </div>
-            </section>
-
-            {/* RIGHT COLUMN: Open Sky-Slate World Map Envelope + Arched Flight Plan Guest Boarding Card */}
-            <div className="swb-desk-right">
-              {/* Top-Right Interactive Open Sky-Slate Envelope + Antique Brass World Map Liner & Compass Wax Seal */}
-              <div className="swb-envelope-unit">
-                <div className="swb-envelope-shell" aria-hidden="true">
-                  <div className="swb-envelope-flap">
-                    <div className="swb-envelope-liner">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/images/skyward-brass-envelope-liner.jpg"
-                        alt=""
-                        className="swb-envelope-liner-img"
-                      />
-                    </div>
-                  </div>
-                  <div className="swb-envelope-pocket" />
-                </div>
-
-                {/* Clickable Interactive Antique Brass Compass Wax Seal Right on the Envelope Peak! */}
-                <button
-                  ref={sealBtnRef}
-                  type="button"
-                  className={`swb-compass-seal-btn${isOpening ? " is-unsealing" : ""}`}
+                {/* Wide Brass-Riveted Cockpit Horizon Viewport */}
+                <div
+                  ref={cockpitRef}
+                  className={`swb-cockpit-viewport${isOpening ? " is-igniting" : ""}`}
                   onClick={handleOpenExpedition}
-                  aria-label="Ketuk segel lilin kompas kuningan untuk membuka undangan"
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleOpenExpedition();
+                    }
+                  }}
+                  aria-label="Ketuk jendela penerbangan Skyward & Brass untuk membuka undangan"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/skyward-brass-wax-seal.png"
-                    alt="Segel Lilin Kompas Kuningan Antik"
-                    className="swb-compass-seal-img"
+                    src={coverPhotoSrc}
+                    alt={
+                      hasCustomCover
+                        ? `Potret ${namaAnak}`
+                        : "Pesawat Baling-Baling Klasik & Awan Skyward & Brass"
+                    }
+                    className="swb-cockpit-photo"
+                    style={hasCustomCover ? { objectPosition: "center 22%" } : undefined}
                   />
-                </button>
-              </div>
-
-              {/* Bottom-Right Arched "Flight Plan & Guest Boarding" Card with Frosted Vellum Biplane Belly Band */}
-              <aside className="swb-flightplan-arch" aria-label="Kartu Penerima Undangan & Flight Plan">
-                <div className="swb-fp-inner-border" aria-hidden="true" />
-
-                <div className="swb-fp-top">
-                  <span className="swb-fp-kicker">Flight Plan &amp; Undangan</span>
-                  <span className="swb-fp-sub">Kepada Yth. Bapak / Ibu / Saudara/i</span>
-                  <strong className="swb-fp-guest">{guestName}</strong>
+                  <div className="swb-sky-sheen" aria-hidden="true" />
+                  <span className="swb-cockpit-tag">{judulSampul}</span>
                 </div>
 
-                {/* Split Frosted Vellum Biplane & Compass Belly Band Wrapping Across the Arch Card */}
-                <div className="swb-fp-vellum-wrap" aria-hidden="true">
-                  <div className="swb-fp-vellum-half is-left">
-                    <VellumBiplaneCompassBandSvg className="swb-fp-vellum-svg" />
+                {/* Authentic Perforated Boarding-Pass Tear Line + Vellum Sash + Compass Wax Seal */}
+                <div className="swb-pass-tear-row">
+                  <span className="swb-notch is-left" aria-hidden="true" />
+                  <span className="swb-notch is-right" aria-hidden="true" />
+                  <div className="swb-tear-vellum" aria-hidden="true">
+                    <VellumBiplaneCompassBandSvg className="swb-tear-vellum-svg" />
                   </div>
-                  <div className="swb-fp-vellum-half is-right">
-                    <VellumBiplaneCompassBandSvg className="swb-fp-vellum-svg" />
-                  </div>
+                  <button
+                    ref={sealBtnRef}
+                    type="button"
+                    className={`swb-pass-seal-btn${isOpening ? " is-unsealing" : ""}`}
+                    onClick={handleOpenExpedition}
+                    aria-label="Ketuk segel lilin kompas kuningan untuk membuka undangan"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/skyward-brass-wax-seal.png"
+                      alt="Segel Lilin Kompas Kuningan Antik"
+                      className="swb-pass-seal-img"
+                    />
+                  </button>
                 </div>
 
-                <div className="swb-fp-bottom">
+                {/* Flight Manifest Identity & Passenger Stub */}
+                <section className="swb-pass-body" aria-label="Detail Penerbangan Walimatul Khitan">
+                  <div className="swb-pass-kicker">{labelAcara}</div>
+                  <h1 className="swb-pass-title">{namaAnak}</h1>
+                  <div className="swb-pass-parents">Putra dari {namaOrangTua}</div>
+                  <SkywardCompassDividerSvg className="swb-pass-divider" />
+
+                  <div className="swb-pass-manifest-grid">
+                    <div>
+                      <span className="swb-manifest-lbl">TANGGAL &amp; WAKTU</span>
+                      <strong className="swb-manifest-val">
+                        {dateDisplay} · {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="swb-manifest-lbl">TUJUAN / LOKASI</span>
+                      <strong className="swb-manifest-val">{tempatSingkat}</strong>
+                    </div>
+                  </div>
+                  {showDresscode ? (
+                    <div className="swb-pass-dress">Dress Code: {dresscodeNote}</div>
+                  ) : null}
+
+                  {/* High-Contrast Passenger Boarding Box */}
+                  <div className="swb-pass-guest">
+                    <span className="swb-pass-guest-kicker">
+                      PASSENGER · KEPADA YTH. BAPAK / IBU / SAUDARA/I
+                    </span>
+                    <strong className="swb-pass-guest-name">{guestName}</strong>
+                    <span className="swb-pass-guest-note">
+                      Mohon maaf apabila ada kesalahan dalam penulisan nama/gelar
+                    </span>
+                  </div>
+
                   <button
                     type="button"
-                    className="swb-open-btn"
+                    className="swb-pass-open-btn"
                     onClick={handleOpenExpedition}
                     disabled={isOpening}
                   >
-                    <span>{isOpening ? "Membuka Peta..." : "Buka Undangan"}</span>
+                    <span>{isOpening ? "Pesawat Lepas Landas..." : "Buka Flight Plan"}</span>
                     <span aria-hidden="true">→</span>
                   </button>
-                  <span className="swb-fp-note">
-                    Ketuk segel kompas atau tombol di atas · Mohon maaf bila ada salah penulisan nama/gelar
+                  <span className="swb-pass-hint">
+                    Ketuk segel kompas kuningan atau tombol di atas untuk membuka undangan khitanan
                   </span>
-                </div>
-              </aside>
-            </div>
+                </section>
+              </div>
+            </article>
           </div>
         </main>
       ) : (
@@ -555,9 +578,10 @@ export default function SkywardBrassTheme({
                 <div className="swb-hero-arch-frame">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={childPhoto || "/images/skyward-brass-medallion.jpg?v=2"}
-                    alt={childPhoto ? `Potret ${namaAnak}` : "Diorama 3D Pesawat Klasik & Awan"}
+                    src={childPhoto || "/images/skyward-brass-editorial-cover.jpg"}
+                    alt={childPhoto ? `Potret ${namaAnak}` : "Pesawat Baling-Baling Klasik & Awan"}
                     className="swb-hero-arch-img"
+                    style={childPhoto ? { objectPosition: "center 22%" } : undefined}
                   />
                 </div>
                 <span className="swb-kicker">{judulSampul}</span>

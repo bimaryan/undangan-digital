@@ -101,9 +101,9 @@ export default function MediaSection() {
       {isCoupleProfile ? (
         <div className={styles.grid2}>
           <PhotoFieldCard
-            title="Foto Cover Sampul (Bingkai Lengkung)"
-            badge="Halaman Depan"
-            hint="Disarankan foto berdua portrait untuk halaman sampul depan undangan."
+            title="Foto Cover Sampul (Wajib Diisi)"
+            badge="Wajib · Halaman Depan"
+            hint="Wajib diisi foto berdua mempelai (portrait) untuk sampul depan. Bila kosong pada undangan asli, bingkai sampul akan menampilkan placeholder foto kosong."
             shape="arch"
             value={editing.foto_cover || ""}
             localPreview={localPreviews.foto_cover}
@@ -155,12 +155,18 @@ export default function MediaSection() {
         <div className={styles.grid2}>
           <PhotoFieldCard
             title={
-              gridSpec.allowNoPhoto
-                ? "Foto Cover Sampul (Opsional)"
-                : "Foto Cover (Bingkai Lengkung)"
+              activeCategory === "reuni"
+                ? "Foto Cover Kelompok / Organisasi (Opsional)"
+                : gridSpec.allowNoPhoto
+                  ? "Foto Cover Sampul (Opsional)"
+                  : "Foto Cover (Bingkai Lengkung)"
             }
-            badge="Halaman Depan"
-            hint="Disarankan foto portrait agar subjek berada tepat di tengah bingkai lengkung."
+            badge={activeCategory === "reuni" ? "Opsional · Halaman Depan" : "Halaman Depan"}
+            hint={
+              activeCategory === "reuni"
+                ? "Opsional: unggah foto bersama angkatan, tim kantor, komunitas, atau lokasi acara. Jika tidak diisi, sampul otomatis menggunakan foto bawaan tema pratinjau."
+                : "Disarankan foto portrait agar subjek berada tepat di tengah bingkai lengkung."
+            }
             shape="arch"
             value={editing.foto_cover || ""}
             localPreview={localPreviews.foto_cover}
@@ -176,12 +182,18 @@ export default function MediaSection() {
 
           <PhotoFieldCard
             title={
-              gridSpec.allowNoPhoto
-                ? "Foto Profil Acara (Opsional)"
-                : "Foto Profil Acara (Bingkai Bulat)"
+              activeCategory === "reuni"
+                ? "Foto Header Isi Undangan (Opsional)"
+                : gridSpec.allowNoPhoto
+                  ? "Foto Profil Acara (Opsional)"
+                  : "Foto Profil Acara (Bingkai Bulat)"
             }
             badge="Detail Acara"
-            hint="Disarankan foto rasio 1:1 (persegi) dengan subjek berada di tengah."
+            hint={
+              activeCategory === "reuni"
+                ? "Foto tambahan untuk header halaman isi acara. Jika dikosongkan, otomatis mengikuti Foto Cover."
+                : "Disarankan foto rasio 1:1 (persegi) dengan subjek berada di tengah."
+            }
             shape="circle"
             value={editing.foto_acara || ""}
             localPreview={localPreviews.foto_acara}

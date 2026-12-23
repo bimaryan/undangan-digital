@@ -159,13 +159,13 @@ export default function AlabasterCopperCover({ className }: { className?: string
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/alabaster-copper-medallion.jpg"
-                alt="Portal Lengkung Galeri 3D Alabaster & Copper"
+                src="/images/alabaster-copper-editorial-cover.jpg"
+                alt="Portal Galeri Kontemporer Alabaster & Copper"
                 style={{
                   width: "100%",
                   height: "100%",
                   objectFit: "cover",
-                  objectPosition: "50% 44%",
+                  objectPosition: "50% 46%",
                   display: "block",
                 }}
               />

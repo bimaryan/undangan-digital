@@ -7,6 +7,7 @@ import SkywardBrassCover from "./registry/khitanan/skyward-brass/cover";
 import OliveGroveLanternCover from "./registry/khitanan/olive-grove-lantern/cover";
 import OttomanCourtyardCover from "./registry/khitanan/ottoman-courtyard/cover";
 import MarrakechMosaicCover from "./registry/khitanan/marrakech-mosaic/cover";
+import SisingaanPayungMasCover from "./registry/khitanan/sisingaan-payung-mas/cover";
 import CelestialTideCover from "./registry/pernikahan/celestial-tide/cover";
 import ButtercupGardenCover from "./registry/pernikahan/buttercup-garden/cover";
 import VersaillesGoldCover from "./registry/pernikahan/versailles-gold/cover";
@@ -15,7 +16,6 @@ import KeratonHeritageCover from "./registry/pernikahan/keraton-heritage/cover";
 import VerdantMinimalistCover from "./registry/pernikahan/verdant-minimalist/cover";
 import RoyalAmethystCover from "./registry/pernikahan/royal-amethyst/cover";
 import HeirloomRomanceCover from "./registry/pernikahan/heirloom-romance/cover";
-import BiruTeduhCover from "./registry/aqiqah/biru-teduh/cover";
 import CrimsonSpiderCover from "./registry/ulangtahun/crimson-spider/cover";
 import ManOfSteelJuniorCover from "./registry/ulangtahun/man-of-steel-junior/cover";
 import MauveCoutureCover from "./registry/ulangtahun/mauve-couture/cover";
@@ -24,7 +24,7 @@ import GentlemensHeritageCover from "./registry/ulangtahun/gentlemens-heritage/c
 import CeriaUpinIpinCover from "./registry/ulangtahun/ceria-upin-ipin/cover";
 import PrincessElsaCover from "./registry/ulangtahun/princess-elsa/cover";
 import MashasForestGateCover from "./registry/ulangtahun/mashas-forest-gate/cover";
-import EmasMalamCover from "./registry/syukuran/emas-malam/cover";
+import HarvestHearthCover from "./registry/syukuran/harvest-hearth/cover";
 import CoastalHorizonCover from "./registry/reuni/coastal-horizon/cover";
 import HighlandPineMistCover from "./registry/reuni/highland-pine-mist/cover";
 import NoirGalaSuiteCover from "./registry/reuni/noir-gala-suite/cover";
@@ -47,6 +47,7 @@ const THEME_COVERS: Record<string, ComponentType> = {
   "olive-grove-lantern": OliveGroveLanternCover,
   "ottoman-courtyard": OttomanCourtyardCover,
   "marrakech-mosaic": MarrakechMosaicCover,
+  "sisingaan-payung-mas": SisingaanPayungMasCover,
   "celestial-tide": CelestialTideCover,
   "buttercup-garden": ButtercupGardenCover,
   "versailles-gold": VersaillesGoldCover,
@@ -55,7 +56,6 @@ const THEME_COVERS: Record<string, ComponentType> = {
   "verdant-minimalist": VerdantMinimalistCover,
   "royal-amethyst": RoyalAmethystCover,
   "heirloom-romance": HeirloomRomanceCover,
-  "biru-teduh": BiruTeduhCover,
   "crimson-spider": CrimsonSpiderCover,
   "man-of-steel-junior": ManOfSteelJuniorCover,
   "mauve-couture": MauveCoutureCover,
@@ -64,7 +64,7 @@ const THEME_COVERS: Record<string, ComponentType> = {
   "ceria-upin-ipin": CeriaUpinIpinCover,
   "princess-elsa": PrincessElsaCover,
   "mashas-forest-gate": MashasForestGateCover,
-  "emas-malam": EmasMalamCover,
+  "harvest-hearth": HarvestHearthCover,
   "coastal-horizon": CoastalHorizonCover,
   "highland-pine-mist": HighlandPineMistCover,
   "noir-gala-suite": NoirGalaSuiteCover,

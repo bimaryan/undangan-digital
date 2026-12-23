@@ -1712,3 +1712,387 @@
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   3D HD HINGED ROYAL EMERALD & CARVED TEAK KERATON DOUBLE DOORS OVERLAY
+   ========================================================================== */
+.nrh-door-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  display: flex;
+  perspective: 1600px;
+  overflow: hidden;
+  pointer-events: all;
+  opacity: 1;
+  transition: opacity 0.42s ease;
+}
+
+.nrh-door-overlay.is-fadeout {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nrh-door-radiance {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(255, 249, 234, 0.94) 0%,
+    rgba(222, 186, 108, 0.68) 42%,
+    rgba(24, 75, 65, 0.34) 78%,
+    rgba(16, 46, 40, 0.22) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.68s ease;
+}
+
+.nrh-door-overlay.is-opening .nrh-door-radiance {
+  opacity: 1;
+}
+
+.nrh-door-wing {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 1.24s cubic-bezier(0.24, 0.88, 0.28, 1);
+  box-shadow: 0 24px 60px rgba(8, 22, 18, 0.58);
+  will-change: transform;
+}
+
+.nrh-door-wing.is-left {
+  transform-origin: left center;
+}
+
+.nrh-door-wing.is-right {
+  transform-origin: right center;
+}
+
+.nrh-door-overlay.is-opening .nrh-door-wing.is-left {
+  transform: rotateY(-104deg);
+}
+
+.nrh-door-overlay.is-opening .nrh-door-wing.is-right {
+  transform: rotateY(104deg);
+}
+
+.nrh-door-face {
+  position: absolute;
+  inset: 0;
+  background-image: url("/images/nusantara-royal-doors-hd.jpg");
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  backface-visibility: hidden;
+}
+
+.nrh-door-wing.is-left .nrh-door-face {
+  background-position: 0% center;
+}
+
+.nrh-door-wing.is-right .nrh-door-face {
+  background-position: 100% center;
+}
+
+.nrh-door-gold-trim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #f3dc9a 0%, #9b7028 50%, #f5e2aa 100%);
+  box-shadow: 0 0 12px rgba(10, 24, 20, 0.55);
+}
+
+.nrh-door-wing.is-left .nrh-door-gold-trim {
+  right: 0;
+}
+
+.nrh-door-wing.is-right .nrh-door-gold-trim {
+  left: 0;
+}
+
+/* ==========================================================================
+   BESPOKE ROYAL EMERALD SONGKET & PENDOPO PRASASTI PAVILION COVER
+   ========================================================================== */
+.nrh-pavilion-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 472px;
+  transition: transform 0.6s ease, opacity 0.6s ease;
+}
+
+.nrh-pavilion-wrap.is-opening {
+  transform: scale(1.024);
+}
+
+.nrh-pavilion-card {
+  position: relative;
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 18px 18px 20px;
+  background: linear-gradient(165deg, #16493f 0%, #10352d 52%, #0a241e 100%);
+  border: 1.5px solid rgba(212, 175, 90, 0.68);
+  box-shadow:
+    0 28px 64px rgba(10, 18, 14, 0.56),
+    inset 0 0 0 5px rgba(13, 44, 37, 0.8),
+    inset 0 0 0 6px rgba(212, 175, 90, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.nrh-pavilion-topbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.nrh-pavilion-pill,
+.nrh-pavilion-year {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.nrh-pavilion-pill {
+  background: rgba(212, 175, 90, 0.16);
+  border: 1px solid rgba(212, 175, 90, 0.5);
+  color: #f4df9f;
+}
+
+.nrh-pavilion-year {
+  background: rgba(92, 59, 36, 0.52);
+  border: 1px solid rgba(212, 175, 90, 0.4);
+  color: #f6ede0;
+}
+
+/* Stepped Javanese Pendopo Pavilion Photo Stage */
+.nrh-pendopo-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(252px, 66vw, 324px);
+  cursor: pointer;
+}
+
+.nrh-pendopo-bezel {
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(10% 0%, 90% 0%, 100% 10%, 100% 100%, 0% 100%, 0% 10%);
+  background: linear-gradient(155deg, #e0bd6d 0%, #9b7028 50%, #5a3820 100%);
+  padding: 3.5px;
+  box-shadow: 0 16px 32px rgba(8, 20, 16, 0.5);
+}
+
+.nrh-pendopo-window {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(9.6% 0%, 90.4% 0%, 100% 9.6%, 100% 100%, 0% 100%, 0% 9.6%);
+  overflow: hidden;
+  background: #2b180c;
+}
+
+.nrh-pendopo-window .nrh-pendopo-sheen {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  border-radius: 0;
+}
+
+.nrh-pendopo-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.nrh-pendopo-stage:hover .nrh-pendopo-photo {
+  transform: scale(1.03);
+}
+
+/* Split Vellum Kawung Sash + Gunungan Wax Seal */
+.nrh-pavilion-sash-wrap {
+  position: relative;
+  z-index: 6;
+  width: calc(100% + 36px);
+  margin: -18px -18px -20px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nrh-pavilion-wrap.is-opening .nrh-vellum-half.is-left {
+  transform: translate3d(-44%, 0, 0);
+  opacity: 0;
+}
+
+.nrh-pavilion-wrap.is-opening .nrh-vellum-half.is-right {
+  transform: translate3d(44%, 0, 0);
+  opacity: 0;
+}
+
+/* Parchment Ivory Prasasti Cartouche Plaque */
+.nrh-prasasti-plaque {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  padding: 28px 20px 22px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fdfaf3 0%, #f5eedf 65%, #ede3ce 100%);
+  border: 1.4px solid #c69c48;
+  box-shadow:
+    0 14px 32px rgba(8, 20, 16, 0.36),
+    inset 0 0 0 4px rgba(255, 253, 248, 0.88);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.nrh-prasasti-kicker {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--nrh-emerald);
+}
+
+.nrh-prasasti-title {
+  margin: 4px 0 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(1.18rem, 4.4vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.04em;
+  color: #7c541b;
+}
+
+.nrh-prasasti-parents {
+  margin-top: 3px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--nrh-teak);
+}
+
+.nrh-prasasti-divider {
+  width: 174px;
+  height: 22px;
+  margin: 5px auto;
+}
+
+.nrh-prasasti-datetime {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--nrh-emerald-deep);
+}
+
+.nrh-prasasti-venue {
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--nrh-ink-soft);
+}
+
+.nrh-prasasti-dress {
+  margin-top: 3px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--nrh-teak-soft);
+}
+
+.nrh-prasasti-guest {
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: rgba(24, 75, 65, 0.08);
+  border: 1.2px solid rgba(182, 141, 64, 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nrh-prasasti-guest .nrh-guest-kicker {
+  color: #8a6320;
+  font-weight: 700;
+}
+
+.nrh-prasasti-guest .nrh-guest-name {
+  color: #133b33;
+  font-weight: 700;
+  text-shadow: none;
+}
+
+.nrh-prasasti-guest .nrh-guest-note {
+  color: #543927;
+  font-weight: 500;
+}
+
+.nrh-pavilion-open-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 223, 159, 0.85);
+  background: linear-gradient(135deg, #1d5b4e 0%, #144138 58%, #0e2e27 100%);
+  color: #fbf4e4;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 12px 24px rgba(10, 24, 20, 0.34), inset 0 1px 0 rgba(244, 223, 159, 0.34);
+  transition: transform 0.24s ease, filter 0.24s ease;
+}
+
+.nrh-pavilion-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+}
+
+.nrh-pavilion-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.nrh-pavilion-hint {
+  margin-top: 8px;
+  font-size: 0.66rem;
+  color: var(--nrh-ink-soft);
+  line-height: 1.4;
+}
+
+@media (max-width: 460px) {
+  .nrh-pavilion-card {
+    padding: 14px 12px 16px;
+  }
+
+  .nrh-pavilion-sash-wrap {
+    width: calc(100% + 24px);
+    margin: -16px -12px -18px;
+  }
+
+  .nrh-prasasti-plaque {
+    padding: 24px 14px 18px;
+  }
+}

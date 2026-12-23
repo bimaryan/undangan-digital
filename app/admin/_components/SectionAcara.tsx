@@ -173,7 +173,7 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
           {showHiburan ? (
             <div className={styles.field}>
               <label htmlFor="field-hiburan" className={styles.fieldLabel}>
-                Hiburan Acara
+                {catMeta.hiburanLabel || "Hiburan Acara"}
               </label>
               <input
                 id="field-hiburan"

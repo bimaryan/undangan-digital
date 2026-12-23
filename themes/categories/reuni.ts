@@ -2,7 +2,7 @@ import type { CategoryMeta } from "../types";
 
 export const reuniCategory: CategoryMeta = {
   id: "reuni",
-  no: "06",
+  no: "05",
   label: "Reuni & Kantor",
   desc: "Acara bersama, resmi maupun santai.",
   color: "#8A5A4A",

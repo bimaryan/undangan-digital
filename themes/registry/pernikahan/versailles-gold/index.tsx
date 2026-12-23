@@ -6,8 +6,21 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingVersaillesGold } from "@/themes/shared/FallingVersaillesGold";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import { VersaillesGallery } from "./VersaillesGallery";
+import {
+  resolveWeddingCoverPhoto,
+  WeddingCoverBlank,
+} from "@/themes/shared/WeddingCoverBlank";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
+import { extractCoordsFromMapsUrl, extractLocationRegion } from "../../reuni/locationMeta";
+import { VersaillesGallery } from "./VersaillesGallery";
+import {
+  VersaillesAkadIconSvg,
+  VersaillesBaroqueBandSvg,
+  VersaillesChandelierIconSvg,
+  VersaillesMapPinSvg,
+  VersaillesPalaceCrestSvg,
+} from "./VersaillesOrnamentsSvg";
+import { VersaillesPalaceOverlay } from "./VersaillesPalaceOverlay";
 import "./versailles-gold.css";
 
 const DEFAULT_ACCOUNTS: AccountItem[] = [
@@ -17,6 +30,13 @@ const DEFAULT_ACCOUNTS: AccountItem[] = [
 ];
 
 const DEFAULT_DRESSCODE_SWATCHES = ["#111215", "#d9b258", "#f8f4ea", "#556b4d"];
+
+const SWATCH_NAMES: Record<string, string> = {
+  "#111215": "Jet Black",
+  "#d9b258": "24K Gold",
+  "#f8f4ea": "Pure Ivory",
+  "#556b4d": "Royal Sage",
+};
 
 const DEFAULT_TIMELINE = [
   {
@@ -75,7 +95,6 @@ function BaroqueCartoucheBox({
 
   return (
     <div className="vg-cartouche-box">
-      {/* Crisp 24K Gold Baroque Crest Top */}
       <svg
         className="vg-cart-crest is-top"
         width="104"
@@ -103,15 +122,11 @@ function BaroqueCartoucheBox({
           stroke={`url(#${gradId})`}
           strokeWidth="1.2"
         />
-        <path
-          d="M52 2 L55.5 7.5 L52 11.5 L48.5 7.5 Z"
-          fill={`url(#${gradId})`}
-        />
+        <path d="M52 2 L55.5 7.5 L52 11.5 L48.5 7.5 Z" fill={`url(#${gradId})`} />
         <circle cx="34" cy="12" r="1.7" fill="#f5de9b" />
         <circle cx="70" cy="12" r="1.7" fill="#f5de9b" />
       </svg>
 
-      {/* Crisp 24K Gold Baroque Crest Bottom */}
       <svg
         className="vg-cart-crest is-bottom"
         width="104"
@@ -139,15 +154,11 @@ function BaroqueCartoucheBox({
           stroke={`url(#${gradId}-b)`}
           strokeWidth="1.2"
         />
-        <path
-          d="M52 18 L55.5 12.5 L52 8.5 L48.5 12.5 Z"
-          fill={`url(#${gradId}-b)`}
-        />
+        <path d="M52 18 L55.5 12.5 L52 8.5 L48.5 12.5 Z" fill={`url(#${gradId}-b)`} />
         <circle cx="34" cy="8" r="1.7" fill="#f5de9b" />
         <circle cx="70" cy="8" r="1.7" fill="#f5de9b" />
       </svg>
 
-      {/* 4 Crisp Baroque Scrollwork Corner Finials */}
       {(["tl", "tr", "bl", "br"] as const).map((pos) => (
         <svg
           key={pos}
@@ -207,6 +218,7 @@ function buildCalendarMonth(dateObj: Date) {
 
   return {
     monthYear: `${MONTH_NAMES_ID[month]} ${year}`,
+    year,
     fullDate: `${highlightDay} ${MONTH_NAMES_ID[month].charAt(0)}${MONTH_NAMES_ID[month].slice(1).toLowerCase()} ${year}`,
     highlightDay,
     cells,
@@ -229,10 +241,21 @@ function splitCoupleName(raw?: string): { first: string; second: string } {
   return { first: text || "Ananda", second: "" };
 }
 
+function getSwatchLabel(hex: string, idx: number): string {
+  const hit = SWATCH_NAMES[hex.trim().toLowerCase()];
+  if (hit) return hit;
+  return `Palet ${idx + 1}`;
+}
+
 function BaroqueLaurelMini() {
   return (
     <svg width="34" height="16" viewBox="0 0 34 16" fill="none" aria-hidden="true">
-      <path d="M2 8 C8 12 13 12 17 8 C21 12 26 12 32 8" stroke="#D9B258" strokeWidth="1.1" strokeLinecap="round" />
+      <path
+        d="M2 8 C8 12 13 12 17 8 C21 12 26 12 32 8"
+        stroke="#D9B258"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+      />
       <ellipse cx="9" cy="6.5" rx="3.4" ry="1.5" transform="rotate(-18 9 6.5)" fill="#F5DE9B" opacity="0.82" />
       <ellipse cx="25" cy="6.5" rx="3.4" ry="1.5" transform="rotate(18 25 6.5)" fill="#F5DE9B" opacity="0.82" />
       <circle cx="17" cy="8" r="2.2" fill="#D9B258" />
@@ -316,6 +339,15 @@ export default function VersaillesGoldTheme({
   const resepsiLokasi = dj.resepsi_lokasi || data?.lokasi || "Grand Ballroom, The Ritz-Carlton";
   const mapsUrl = data?.maps_url || "https://maps.google.com/?q=The+Ritz-Carlton+Jakarta";
 
+  // 100% Dynamic location metadata derived strictly from admin inputs
+  const regionLabel = extractLocationRegion(
+    dj.resepsi_lokasi || dj.akad_lokasi,
+    data?.lokasi,
+    "PALAIS ROYAL"
+  );
+  const parsedCoords = extractCoordsFromMapsUrl(data?.maps_url);
+  const palaceMeta = parsedCoords || cal.monthYear;
+
   const parentInfo = data?.nama_orang_tua || "Putra & Putri Keluarga Besar Tercinta";
   const orangBerbahagiaList = Array.isArray(data?.orang_berbahagia)
     ? data.orang_berbahagia.filter((p) => (p?.nama || "").trim() || (p?.keterangan || "").trim())
@@ -359,47 +391,48 @@ export default function VersaillesGoldTheme({
   const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
   const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
   const footerText =
-    dj.footer_text || "Merupakan kehormatan & kebahagiaan bagi kami atas kehadiran dan doa restu Anda.";
+    dj.footer_text ||
+    "Merupakan kehormatan & kebahagiaan bagi kami atas kehadiran dan doa restu Anda.";
 
-  // Envelope choreography: closed -> unsealing -> flap-open -> revealed
-  const [envPhase, setEnvPhase] = useState<"closed" | "unsealing" | "flap-open" | "revealed">(
-    previewMode && previewSection && previewSection > 1 ? "revealed" : "closed"
+  // HD 3D Hinged Palace Doors state
+  const [isOpen, setIsOpen] = useState(
+    Boolean(previewMode && previewSection && previewSection > 1)
   );
+  const [isOpening, setIsOpening] = useState(false);
+  const [doorsActive, setDoorsActive] = useState(false);
   const [activeSection, setActiveSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
   const [goldBurstKey, setGoldBurstKey] = useState(0);
 
-  const effectiveShowCover = previewMode
-    ? (previewSection ?? 1) === 1
-    : envPhase !== "revealed";
+  const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpen;
   const effectiveSection: 2 | 3 = previewMode
     ? previewSection === 3
       ? 3
       : 2
     : activeSection;
 
-  const handleOpenEnvelope = () => {
-    if (envPhase !== "closed" && !(previewMode && effectiveShowCover)) return;
-    setEnvPhase("unsealing");
+  const handleOpenDoors = () => {
+    if (previewMode) {
+      onPreviewSectionChange?.(2);
+      return;
+    }
+    if (isOpening || isOpen) return;
+    setIsOpening(true);
     setGoldBurstKey((k) => k + 1);
-
-    window.setTimeout(() => {
-      setEnvPhase("flap-open");
-    }, 340);
-
-    window.setTimeout(() => {
-      setEnvPhase("revealed");
-      if (previewMode && onPreviewSectionChange) {
-        onPreviewSectionChange(2);
-      } else {
-        setActiveSection(2);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }, 1260);
+    setDoorsActive(true);
   };
 
-  const handleReplayCover = () => {
-    setEnvPhase("closed");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const handleDoorsPeak = () => {
+    setIsOpen(true);
+    setIsOpening(false);
+    setActiveSection(2);
+    onPreviewSectionChange?.(2);
+    if (!previewMode) {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
+  };
+
+  const handleDoorsComplete = () => {
+    setDoorsActive(false);
   };
 
   const handleGoSection = (nextSec: 2 | 3) => {
@@ -411,7 +444,7 @@ export default function VersaillesGoldTheme({
     }
   };
 
-  // Live countdown timer (primitive timestamp dependency prevents loop)
+  // Live countdown timer
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
   useEffect(() => {
     const update = () => {
@@ -443,7 +476,7 @@ export default function VersaillesGoldTheme({
     }
   };
 
-  // RSVP form state (Heirloom Romance format: Nama Tamu + Hadir/Berhalangan radios + Ucapan)
+  // RSVP form state
   const [rsvpName, setRsvpName] = useState(guestName === "Tamu Undangan" ? "" : guestName);
   const [rsvpHadir, setRsvpHadir] = useState<"Hadir" | "Berhalangan">("Hadir");
   const [rsvpMsg, setRsvpMsg] = useState("");
@@ -545,15 +578,6 @@ export default function VersaillesGoldTheme({
     </>
   );
 
-  const coverClass = [
-    "vg-cover",
-    envPhase === "unsealing" ? "is-unsealing" : "",
-    envPhase === "flap-open" ? "is-unsealing is-flap-open" : "",
-    envPhase === "revealed" && !effectiveShowCover ? "is-unsealing is-flap-open is-revealed" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
   return (
     <div className={`theme-versailles-gold${previewMode ? " is-preview" : ""}`}>
       <FallingVersaillesGold
@@ -562,139 +586,197 @@ export default function VersaillesGoldTheme({
         burstKey={goldBurstKey}
       />
 
+      {/* Cinema-Grade HD 3D Hinged Jet-Black & 24K Gold Versailles Palace Double Doors */}
+      <VersaillesPalaceOverlay
+        active={doorsActive}
+        onDoorsPeak={handleDoorsPeak}
+        onComplete={handleDoorsComplete}
+      />
+
       {musikUrl && showMusik && !previewMode && !effectiveShowCover ? (
         <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
       ) : null}
 
       {/* =============================================================
-          COVER: BLACK SUEDE ENVELOPE WITH 24K GOLD DAMASK LINER & ROYAL SEAL
+          SECTION 1: JET-BLACK VELVET & 24K GOLD PALACE CHANCELLERY COVER
           ============================================================= */}
       {effectiveShowCover ? (
-        <section className={coverClass} aria-label="Sampul Amplop Suede Versailles Gold">
-          <div className="vg-cover-heading">
-            <span className="vg-cover-kicker">
-              <span aria-hidden="true">✦</span>
-              {judulSampul}
-              <span aria-hidden="true">✦</span>
-            </span>
-          </div>
-
-          <div className="vg-envelope-stage">
-            <div className="vg-envelope">
-              {/* 1. Shadowed Gold Damask Interior Wall */}
-              <div className="vg-env-back" aria-hidden="true" />
-
-              {/* 2. Inner Jet-Black 24K Gold Foil Card rising out on open */}
-              <div className="vg-env-letter">
-                <div className="vg-env-letter-frame" aria-hidden="true" />
-                <span className="vg-env-letter-monogram">
-                  {firstInitial} &amp; {secondInitial}
-                </span>
-                <span className="vg-env-letter-kicker">{judulSampul}</span>
-                <div className="vg-env-letter-names">{coupleDisplay}</div>
-                <span className="vg-env-letter-date">
-                  {hariAcara}, {tanggalAcara}
-                </span>
-              </div>
-
-              {/* 3. Front Photorealistic Jet-Black Matte Suede Pocket */}
-              <div className="vg-env-pocket" aria-hidden="true">
+        <main className="vg-cover-stage" aria-label="Sampul Undangan Versailles Gold">
+          <div className={`vg-chancellery-wrap${isOpening ? " is-opening" : ""}`}>
+            <section className="vg-chancellery-damask">
+              <div className="vg-chancellery-velvet">
+                {/* 4 Baroque 24K Gold Corner Filigrees */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/versailles-gold-env-pocket.png"
-                  alt=""
-                  className="vg-env-img"
-                />
-              </div>
-
-              {/* 4. Photorealistic 3D Black Suede Euro-Flap with 24K GOLD DAMASK INNER LINER */}
-              <div className="vg-env-flap-wrap" aria-hidden="true">
-                <div className="vg-env-flap-front">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/versailles-gold-env-flap.png"
-                    alt=""
-                    className="vg-env-img"
-                  />
-                </div>
-                <div className="vg-env-flap-back">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/versailles-gold-env-flap-liner.png"
-                    alt=""
-                    className="vg-env-img"
-                  />
-                </div>
-              </div>
-
-              {/* 5. Photorealistic 24K Gold Royal Crest Wax Seal */}
-              <button
-                type="button"
-                className="vg-wax-seal-btn"
-                onClick={handleOpenEnvelope}
-                aria-label="Ketuk segel lilin lambang kerajaan emas untuk membuka undangan"
-              >
+                <img src="/images/versailles-gold-corner.png" alt="" aria-hidden="true" className="vg-cov-corner is-tl" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/versailles-gold-seal.png"
-                  alt="Segel Lilin Emas Lambang Kerajaan"
-                  className="vg-wax-seal-img"
-                />
-              </button>
-            </div>
-          </div>
+                <img src="/images/versailles-gold-corner.png" alt="" aria-hidden="true" className="vg-cov-corner is-tr" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/versailles-gold-corner.png" alt="" aria-hidden="true" className="vg-cov-corner is-bl" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/versailles-gold-corner.png" alt="" aria-hidden="true" className="vg-cov-corner is-br" />
 
-          <div className="vg-cover-meta">
-            <div className="vg-cover-couple-pill">
-              <div className="vg-cover-couple-name">{coupleDisplay}</div>
-              <div className="vg-cover-couple-date">
-                {hariAcara}, {tanggalAcara}
+                {/* Top Dynamic Royal Palace Header */}
+                <div className="vg-chancellery-topbar">
+                  <span className="vg-royal-pill">
+                    <span aria-hidden="true">♛</span>
+                    {regionLabel}
+                  </span>
+                  <span className="vg-royal-meta">{palaceMeta}</span>
+                </div>
+
+                {/* Chamfered Octagonal Royal Mirror Frame: Demo Photo or Admin Couple Photo (Blank if empty on live wedding) */}
+                <div className="vg-mirror-bezel">
+                  <div className="vg-mirror-window">
+                    {(() => {
+                      const coverPhoto = resolveWeddingCoverPhoto({
+                        data,
+                        previewMode,
+                        demoSrc: "/images/versailles-gold-editorial-cover.jpg",
+                      });
+                      if (coverPhoto.src) {
+                        return (
+                          <>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={coverPhoto.src}
+                              alt={
+                                coverPhoto.hasCustomPhoto
+                                  ? `Foto Mempelai ${coupleDisplay}`
+                                  : "Hall of Mirrors Istana Versailles Gold"
+                              }
+                              className="vg-mirror-photo"
+                              style={
+                                coverPhoto.hasCustomPhoto
+                                  ? { objectPosition: "center 24%" }
+                                  : undefined
+                              }
+                            />
+                            <div className="vg-mirror-vignette" aria-hidden="true" />
+                            <div className="vg-mirror-sheen" aria-hidden="true" />
+                          </>
+                        );
+                      }
+                      return (
+                        <WeddingCoverBlank
+                          bg="linear-gradient(160deg, #1B1712 0%, #100D09 100%)"
+                          ink="#F3E5C5"
+                          accent="#D4AF62"
+                        />
+                      );
+                    })()}
+                  </div>
+                </div>
+
+                {/* Split 24K Gold Baroque Damask Ribbon Sash + Royal Crest Wax Seal */}
+                <div className="vg-sash-wrap">
+                  <div className="vg-vellum-half is-left" aria-hidden="true">
+                    <VersaillesBaroqueBandSvg className="vg-vellum-svg" />
+                  </div>
+                  <div className="vg-vellum-half is-right" aria-hidden="true">
+                    <VersaillesBaroqueBandSvg className="vg-vellum-svg" />
+                  </div>
+                  <button
+                    type="button"
+                    className={`vg-seal-btn${isOpening ? " is-unsealing" : ""}`}
+                    onClick={handleOpenDoors}
+                    aria-label="Ketuk segel lilin lambang kerajaan emas untuk membuka gerbang istana"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/versailles-gold-seal.png"
+                      alt="Segel Lilin Emas Lambang Kerajaan"
+                      className="vg-seal-img"
+                    />
+                  </button>
+                </div>
+
+                {/* 24K Gold Foil Wedding Typography & Royal Schedule Strip */}
+                <div className="vg-chancellery-copy">
+                  <div className="vg-cover-kicker">{judulSampul}</div>
+                  <h1 className="vg-cover-couple">{coupleDisplay}</h1>
+                  <div className="vg-cover-date">
+                    {hariAcara}, {tanggalAcara}
+                  </div>
+                  <div className="vg-cover-laurel" aria-hidden="true">
+                    <span />
+                    <BaroqueLaurelMini />
+                    <span />
+                  </div>
+
+                  <div className="vg-cover-sched-strip">
+                    <div className="vg-cover-sched-col">
+                      <span className="vg-cover-sched-lbl">AKAD NIKAH</span>
+                      <span className="vg-cover-sched-time">{akadJam}</span>
+                    </div>
+                    <span className="vg-cover-sched-div" aria-hidden="true" />
+                    <div className="vg-cover-sched-col">
+                      <span className="vg-cover-sched-lbl">RESEPSI</span>
+                      <span className="vg-cover-sched-time">{resepsiJam}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Royal Velvet Guest Plaque & Open Palace Doors CTA */}
+                <div className="vg-cover-footer">
+                  <div className="vg-guest-plaque">
+                    <span className="vg-guest-kicker">Kepada Yth. Bapak / Ibu / Saudara/i</span>
+                    <span className="vg-guest-name">{guestName}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="vg-open-btn"
+                    onClick={handleOpenDoors}
+                    disabled={isOpening}
+                  >
+                    <span>{isOpening ? "Membuka Gerbang Istana..." : "Buka Gerbang Istana"}</span>
+                    <span aria-hidden="true">✦</span>
+                  </button>
+                  <span className="vg-cover-hint">
+                    Ketuk segel lilin kerajaan emas atau tombol di atas untuk memasuki istana
+                  </span>
+                </div>
               </div>
-              <div className="vg-cover-guest-line">
-                <span className="vg-cover-guest-label">Kepada Yth. Bapak/Ibu/Saudara/i</span>
-                <span className="vg-cover-guest-name">{guestName}</span>
-              </div>
-            </div>
-
-            <button type="button" onClick={handleOpenEnvelope} className="vg-open-btn">
-              <span>Buka Amplop Kerajaan</span>
-              <span aria-hidden="true">✦</span>
-            </button>
-            <span className="vg-cover-hint">
-              Ketuk segel lilin emas atau tombol di atas untuk membuka lapisan gold damask
-            </span>
+            </section>
           </div>
-        </section>
-      ) : null}
-
-      {/* =============================================================
-          MAIN INVITATION: ONE UNIFIED JET-BLACK 24K BAROQUE FOLIO
-          ============================================================= */}
-      {!effectiveShowCover ? (
+        </main>
+      ) : (
+        /* =============================================================
+           MAIN INVITATION: UNIFIED JET-BLACK 24K BAROQUE FOLIO
+           ============================================================= */
         <main className="vg-main">
           <div className="vg-folio-stage">
-            {/* Peeking Black Suede Envelope with 24K Gold Damask Liner + Royal Crest Wax Seal */}
-            <div className="vg-peeking-env" aria-hidden="true" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/versailles-gold-seal.png"
-              alt=""
-              aria-hidden="true"
-              className="vg-peeking-seal"
-            />
-
             <article className="vg-folio" aria-label="Lembar Undangan Versailles Gold">
-              {/* Seamless 9-slice 3D Baroque 24K Gold Foil Frame (all 4 corners + 4 continuous rails) */}
+              {/* Seamless 9-slice 3D Baroque 24K Gold Foil Frame */}
               <div className="vg-baroque-frame" aria-hidden="true" />
 
               <div className="vg-folio-inner">
                 {effectiveSection === 2 ? (
                   <>
-                    {/* 1. HERO CHAPTER (1:1 Versailles Palace Foil Reference) */}
+                    {/* 1. ROYAL HALL OF MIRRORS HERO CHAPTER */}
                     <section className="vg-chapter vg-chapter-hero" aria-label="Kartu Utama Versailles">
+                      <div className="vg-hero-topmeta">
+                        <span>{regionLabel}</span>
+                        <span>{palaceMeta}</span>
+                      </div>
+
+                      <VersaillesPalaceCrestSvg className="vg-hero-crest" />
+
+                      <div className="vg-hero-mirror-frame">
+                        <div className="vg-hero-mirror-inner">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src="/images/versailles-gold-editorial-cover.jpg"
+                            alt="Hall of Mirrors Istana Versailles Gold"
+                            className="vg-hero-mirror-img"
+                          />
+                        </div>
+                      </div>
+
                       <RoyalCrestMedallion
                         firstInitial={firstInitial}
                         secondInitial={secondInitial}
+                        compact
                       />
 
                       <p className="vg-hero-kicker">{judulSampul}</p>
@@ -845,7 +927,7 @@ export default function VersaillesGoldTheme({
                       <span />
                     </div>
 
-                    {/* 4. DETAIL ACARA & DRESSCODE */}
+                    {/* 4. DETAIL ACARA & DRESSCODE WITH BESPOKE ROYAL BAROQUE SVG BADGES */}
                     <section className="vg-chapter" aria-label="Detail Acara dan Lokasi">
                       <div className="vg-sec-head">
                         <div className="vg-sec-kicker">Rangkaian Acara</div>
@@ -854,6 +936,9 @@ export default function VersaillesGoldTheme({
 
                       <div className="vg-events-editorial">
                         <div className="vg-event-col">
+                          <span className="vg-event-badge" aria-hidden="true">
+                            <VersaillesAkadIconSvg className="vg-event-svg" />
+                          </span>
                           <div className="vg-event-tag">Ijab Qabul</div>
                           <h3 className="vg-event-title">Akad Nikah</h3>
                           <div className="vg-event-meta">
@@ -866,6 +951,9 @@ export default function VersaillesGoldTheme({
                         <div className="vg-events-vline" aria-hidden="true" />
 
                         <div className="vg-event-col">
+                          <span className="vg-event-badge" aria-hidden="true">
+                            <VersaillesChandelierIconSvg className="vg-event-svg" />
+                          </span>
                           <div className="vg-event-tag">Royal Reception</div>
                           <h3 className="vg-event-title">Resepsi Pernikahan</h3>
                           <div className="vg-event-meta">
@@ -884,7 +972,8 @@ export default function VersaillesGoldTheme({
                             rel="noopener noreferrer"
                             className="vg-btn"
                           >
-                            Lihat Lokasi di Google Maps ↗
+                            <VersaillesMapPinSvg className="vg-btn-pin-svg" />
+                            <span>Lihat Lokasi di Google Maps ↗</span>
                           </a>
                         </div>
                       ) : null}
@@ -894,12 +983,14 @@ export default function VersaillesGoldTheme({
                         <p className="vg-dresscode-text">{dresscodeNote}</p>
                         <div className="vg-swatches" aria-label="Palet warna dresscode">
                           {dresscodeSwatches.map((hex, idx) => (
-                            <span
-                              key={`sw-${idx}`}
-                              className="vg-swatch"
-                              style={{ backgroundColor: hex }}
-                              title={hex}
-                            />
+                            <div key={`sw-${idx}`} className="vg-swatch-chip">
+                              <span
+                                className="vg-swatch"
+                                style={{ backgroundColor: hex }}
+                                title={hex}
+                              />
+                              <span className="vg-swatch-lbl">{getSwatchLabel(hex, idx)}</span>
+                            </div>
                           ))}
                         </div>
                       </div>
@@ -930,7 +1021,7 @@ export default function VersaillesGoldTheme({
                       </div>
                     </section>
 
-                    {/* 6. GALERI PREWEDDING (Jet-Black & 24K Gold SharedGallery) */}
+                    {/* 6. BESPOKE 8-PHOTO VERSAILLES PALACE SALON GALLERY (100% Preserved!) */}
                     {showGaleri && gridSpec.gallerySlotCount > 0 ? (
                       <>
                         <div className="vg-chapter-sep" aria-hidden="true">
@@ -948,14 +1039,18 @@ export default function VersaillesGoldTheme({
                             items={galleryItems}
                             coupleDisplay={coupleDisplay}
                             weddingYear={String(eventDate.getFullYear())}
-                            maxSlots={layoutId === "ringkas" ? Math.min(2, gridSpec.gallerySlotCount || 2) : 8}
+                            maxSlots={
+                              layoutId === "ringkas"
+                                ? Math.min(2, gridSpec.gallerySlotCount || 2)
+                                : 8
+                            }
                             previewMode={previewMode}
                           />
                         </section>
                       </>
                     ) : null}
 
-                    {/* 7. KAMI YANG BERBAHAGIA (Section Keluarga & Doa) */}
+                    {/* 7. KAMI YANG BERBAHAGIA */}
                     {orangBerbahagiaList.length > 0 || alamatKeluarga ? (
                       <>
                         <div className="vg-chapter-sep" aria-hidden="true">
@@ -968,79 +1063,26 @@ export default function VersaillesGoldTheme({
                             <div className="vg-sec-kicker">Keluarga Tuan Rumah</div>
                             <h2 className="vg-sec-title">Kami yang Berbahagia</h2>
                           </div>
-                          <div
-                            style={{
-                              display: "flex",
-                              flexDirection: "column",
-                              gap: 14,
-                              textAlign: "center",
-                              maxWidth: 440,
-                              margin: "0 auto",
-                            }}
-                          >
+                          <div className="vg-family-list">
                             {orangBerbahagiaList.map((p, idx) => (
                               <div key={`host-${idx}`}>
-                                {p.nama ? (
-                                  <div
-                                    style={{
-                                      fontFamily: '"Cormorant Garamond", Georgia, serif',
-                                      fontSize: 23,
-                                      fontWeight: 700,
-                                      color: "var(--vg-gold-bright)",
-                                    }}
-                                  >
-                                    {p.nama}
-                                  </div>
-                                ) : null}
+                                {p.nama ? <div className="vg-family-name">{p.nama}</div> : null}
                                 {p.keterangan ? (
-                                  <div
-                                    style={{
-                                      fontSize: 13,
-                                      color: "var(--vg-muted)",
-                                      marginTop: 2,
-                                      whiteSpace: "pre-line",
-                                      lineHeight: 1.55,
-                                    }}
-                                  >
-                                    {p.keterangan}
-                                  </div>
+                                  <div className="vg-family-desc">{p.keterangan}</div>
                                 ) : null}
                               </div>
                             ))}
                             {sekeluarga ? (
-                              <div
-                                style={{
-                                  fontFamily: '"Cormorant Garamond", Georgia, serif',
-                                  fontStyle: "italic",
-                                  fontSize: 18,
-                                  color: "var(--vg-gold)",
-                                  marginTop: 2,
-                                }}
-                              >
-                                {sekeluarga}
-                              </div>
+                              <div className="vg-family-sub">{sekeluarga}</div>
                             ) : null}
                             {alamatKeluarga ? (
-                              <p
-                                style={{
-                                  marginTop: 8,
-                                  paddingTop: 12,
-                                  borderTop: "1px solid rgba(217, 178, 88, 0.24)",
-                                  fontSize: 12.5,
-                                  color: "var(--vg-muted)",
-                                  whiteSpace: "pre-line",
-                                  lineHeight: 1.6,
-                                }}
-                              >
-                                {alamatKeluarga}
-                              </p>
+                              <p className="vg-family-addr">{alamatKeluarga}</p>
                             ) : null}
                           </div>
                         </section>
                       </>
                     ) : null}
 
-                    {/* PAGINATION CTA TO SECTION 3 */}
                     <div className="vg-chapter-sep" aria-hidden="true">
                       <span />
                       <BaroqueLaurelMini />
@@ -1058,16 +1100,21 @@ export default function VersaillesGoldTheme({
                   </>
                 ) : (
                   <>
-                    {/* SECTION 3 INSIDE THE EXACT SAME UNIFIED JET-BLACK BAROQUE FOLIO */}
-                    <div className="vg-nav-bar-top">
-                      <button
-                        type="button"
-                        onClick={() => handleGoSection(2)}
-                        className="vg-btn vg-btn-outline"
-                      >
-                        ← Kembali ke Detail Acara
-                      </button>
-                    </div>
+                    {/* SECTION 3: ROYAL GUESTBOOK MASTHEAD + TURUT + AMPLOP + RSVP */}
+                    <header className="vg-rsvp-masthead">
+                      <div className="vg-hero-topmeta">
+                        <span>{regionLabel}</span>
+                        <span>ROYAL GUESTBOOK</span>
+                      </div>
+                      <VersaillesPalaceCrestSvg className="vg-hero-crest" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/versailles-gold-seal.png"
+                        alt="Segel Lilin Emas Lambang Kerajaan"
+                        className="vg-rsvp-seal"
+                      />
+                      <h2 className="vg-rsvp-masthead-title">Doa Restu &amp; Tanda Kasih</h2>
+                    </header>
 
                     {/* TURUT MENGUNDANG */}
                     {turutMengundangList.length > 0 ? (
@@ -1077,20 +1124,9 @@ export default function VersaillesGoldTheme({
                             <div className="vg-sec-kicker">Keluarga Besar</div>
                             <h2 className="vg-sec-title">Turut Mengundang</h2>
                           </div>
-                          <ol
-                            style={{
-                              maxWidth: 420,
-                              margin: "0 auto",
-                              paddingLeft: 20,
-                              fontSize: 13.5,
-                              color: "var(--vg-ivory)",
-                              lineHeight: 1.75,
-                            }}
-                          >
+                          <ol className="vg-turut-list">
                             {turutMengundangList.map((item, idx) => (
-                              <li key={`tm-${idx}`} style={{ padding: "2px 0" }}>
-                                {item}
-                              </li>
+                              <li key={`tm-${idx}`}>{item}</li>
                             ))}
                           </ol>
                         </section>
@@ -1102,22 +1138,14 @@ export default function VersaillesGoldTheme({
                       </>
                     ) : null}
 
-                    {/* AMPLOP DIGITAL (Tabbed 24K Gold Damask Card) */}
+                    {/* AMPLOP DIGITAL */}
                     {showAmplop && safeActiveAcc ? (
                       <section className="vg-chapter" aria-label="Amplop Digital">
                         <div className="vg-sec-head">
                           <div className="vg-sec-kicker">Tanda Kasih</div>
                           <h2 className="vg-sec-title">Amplop Digital</h2>
                         </div>
-                        <p
-                          style={{
-                            textAlign: "center",
-                            fontSize: 13,
-                            color: "var(--vg-muted)",
-                            margin: "-10px auto 20px",
-                            maxWidth: 420,
-                          }}
-                        >
+                        <p className="vg-gift-intro">
                           Doa restu Bapak/Ibu/Saudara/i merupakan karunia terindah bagi kami. Namun
                           jika berkenan memberikan tanda kasih, dapat disalurkan melalui rekening
                           berikut:
@@ -1191,7 +1219,7 @@ export default function VersaillesGoldTheme({
                       </div>
                     ) : null}
 
-                    {/* KONFIRMASI KEHADIRAN (Heirloom Romance Format) */}
+                    {/* KONFIRMASI KEHADIRAN */}
                     {showRsvp ? (
                       <section className="vg-chapter" aria-label="Konfirmasi Kehadiran">
                         <div className="vg-sec-head">
@@ -1208,6 +1236,16 @@ export default function VersaillesGoldTheme({
                         )}
                       </section>
                     ) : null}
+
+                    <div className="vg-nav-bar">
+                      <button
+                        type="button"
+                        onClick={() => handleGoSection(2)}
+                        className="vg-btn vg-btn-outline"
+                      >
+                        ← Kembali ke Acara &amp; Kisah
+                      </button>
+                    </div>
 
                     {/* ROYAL CREST CLOSING FOOTER */}
                     <div className="vg-chapter-sep" aria-hidden="true">
@@ -1228,21 +1266,27 @@ export default function VersaillesGoldTheme({
                 )}
               </div>
             </article>
+
+            {/* Sticky Jet-Black & 24K Gold Bottom Navigation (NO Back-to-Cover button!) */}
+            <nav className="vg-bottom-nav" aria-label="Navigasi halaman undangan">
+              <button
+                type="button"
+                className={`vg-nav-tab${effectiveSection === 2 ? " is-active" : ""}`}
+                onClick={() => handleGoSection(2)}
+              >
+                Acara &amp; Kisah
+              </button>
+              <button
+                type="button"
+                className={`vg-nav-tab${effectiveSection === 3 ? " is-active" : ""}`}
+                onClick={() => handleGoSection(3)}
+              >
+                Amplop &amp; RSVP
+              </button>
+            </nav>
           </div>
         </main>
-      ) : null}
-
-      {/* Floating Replay Black Suede Envelope Button */}
-      {!previewMode && !effectiveShowCover ? (
-        <button
-          type="button"
-          className="vg-replay-btn"
-          onClick={handleReplayCover}
-          title="Lihat kembali sampul amplop suede Versailles"
-        >
-          ✦ Sampul Amplop
-        </button>
-      ) : null}
+      )}
     </div>
   );
 }

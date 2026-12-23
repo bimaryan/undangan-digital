@@ -317,6 +317,18 @@ export async function updateUndanganLengkap(id: number, body: Record<string, unk
       : Array.isArray(previousDataJson.dresscode_colors)
         ? previousDataJson.dresscode_colors
         : undefined,
+    catatan_syukuran:
+      typeof body.catatan_syukuran === "string"
+        ? body.catatan_syukuran.trim().slice(0, 360)
+        : typeof previousDataJson.catatan_syukuran === "string"
+          ? previousDataJson.catatan_syukuran
+          : undefined,
+    kata_pembuka:
+      typeof body.kata_pembuka === "string"
+        ? body.kata_pembuka.trim().slice(0, 520)
+        : typeof previousDataJson.kata_pembuka === "string"
+          ? previousDataJson.kata_pembuka
+          : undefined,
     judul_sampul: body.judul_sampul || "UNDANGAN",
     tanggal_sampul: body.tanggal_sampul || "Rabu, 18 November 2026",
     label_acara: body.label_acara || "Khitanan :",

@@ -1,88 +1,54 @@
 import React from "react";
 
-export default function VersaillesGoldCover() {
+/**
+ * Katalog Card Sampul — Versailles Gold (Pernikahan)
+ * Format: Jet-Black Velvet & 24K Gold Damask Palace Chancellery Folio
+ *
+ * - Bingkai luar brokat 24K Gold Damask gelap mengapit papan Jet-Black beludru
+ *   dengan 4 ukiran sudut Baroque emas & jendela cermin oktagonal (chamfered royal mirror)
+ *   berisi foto HD Hall of Mirrors istana Versailles berlilin & anggrek putih.
+ * - Segel lilin lambang kerajaan emas 24K duduk di pangkal cermin menuju kaligrafi emas
+ *   timbul mempelai.
+ * - Pojok kanan atas dijaga bersih untuk lencana katalog "DEMO AKTIF".
+ */
+export default function VersaillesGoldCover({ className }: { className?: string }) {
   return (
     <div
+      className={className}
       style={{
         position: "relative",
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        backgroundColor: "#0D0E10",
-        backgroundImage: "url('/images/versailles-gold-table.jpg')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        padding: "16px 14px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+        backgroundColor: "#0F1013",
+        backgroundImage:
+          "linear-gradient(155deg, rgba(16, 17, 21, 0.72), rgba(28, 23, 14, 0.68)), url('/images/versailles-gold-damask.jpg')",
+        backgroundSize: "cover, 120px 96px",
+        padding: "8px",
+        boxSizing: "border-box",
+        fontFamily: '"Cormorant Garamond", Georgia, serif',
+        userSelect: "none",
       }}
     >
-      {/* Peeking Black Suede Envelope with 24K Gold Damask Liner */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: 8,
-          right: -10,
-          width: "58%",
-          height: "46%",
-          backgroundColor: "#141518",
-          backgroundImage: "url('/images/versailles-gold-damask.jpg')",
-          backgroundSize: "90px 72px",
-          border: "4px solid #141518",
-          transform: "rotate(12deg)",
-          boxShadow: "0 8px 20px rgba(0, 0, 0, 0.7)",
-          zIndex: 1,
-        }}
-      />
-
-      {/* Gold Royal Crest Wax Seal */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/versailles-gold-seal.png"
-        alt=""
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: "44%",
-          right: 4,
-          width: 26,
-          height: 26,
-          objectFit: "contain",
-          zIndex: 4,
-          filter: "drop-shadow(0 3px 6px rgba(0, 0, 0, 0.72))",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* Jet-Black Matte Baroque Card with 24K Gold Foil Corners & Crest */}
+      {/* Inner Jet-Black Velvet Baroque Folio */}
       <div
         style={{
           position: "relative",
-          zIndex: 2,
-          width: "80%",
-          height: "84%",
-          background: "linear-gradient(180deg, #1A1B1F 0%, #121316 100%)",
-          border: "1px solid rgba(217, 178, 88, 0.72)",
-          boxShadow: "0 12px 28px rgba(0, 0, 0, 0.78)",
-          padding: 7,
+          width: "100%",
+          height: "100%",
+          borderRadius: "6px",
+          background: "linear-gradient(170deg, #1A1B1F 0%, #101114 60%, #161410 100%)",
+          border: "1.2px solid rgba(217, 178, 88, 0.8)",
+          boxShadow:
+            "0 12px 28px rgba(0, 0, 0, 0.78), inset 0 0 0 3px #0E0F12, inset 0 0 0 4px rgba(245, 222, 155, 0.25)",
           display: "flex",
           flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          textAlign: "center",
+          padding: "7px 8px 8px",
+          boxSizing: "border-box",
           overflow: "hidden",
         }}
       >
-        {/* 4 Baroque 24K Gold Corner Filigree */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/versailles-gold-corner.png"
-          alt=""
-          aria-hidden="true"
-          style={{ position: "absolute", top: 2, left: 2, width: 34, height: "auto", pointerEvents: "none" }}
-        />
+        {/* 4 Authentic Baroque 24K Gold Corner Filigrees */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/versailles-gold-corner.png"
@@ -91,11 +57,12 @@ export default function VersaillesGoldCover() {
           style={{
             position: "absolute",
             top: 2,
-            right: 2,
-            width: 34,
+            left: 2,
+            width: 24,
             height: "auto",
-            transform: "scaleX(-1)",
+            opacity: 0.78,
             pointerEvents: "none",
+            zIndex: 2,
           }}
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -107,10 +74,12 @@ export default function VersaillesGoldCover() {
             position: "absolute",
             bottom: 2,
             left: 2,
-            width: 34,
+            width: 24,
             height: "auto",
             transform: "scaleY(-1)",
+            opacity: 0.78,
             pointerEvents: "none",
+            zIndex: 2,
           }}
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -122,117 +91,187 @@ export default function VersaillesGoldCover() {
             position: "absolute",
             bottom: 2,
             right: 2,
-            width: 34,
+            width: 24,
             height: "auto",
             transform: "scale(-1, -1)",
+            opacity: 0.78,
             pointerEvents: "none",
+            zIndex: 2,
           }}
         />
 
-        {/* Royal Crest Medallion */}
+        {/* Top-Left Royal Chancellery Pill (Top-Right intentionally kept clear for DEMO AKTIF) */}
         <div
           style={{
-            position: "relative",
-            zIndex: 2,
-            width: 68,
-            height: 46,
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
-            marginBottom: 4,
+            justifyContent: "flex-start",
+            paddingBottom: "5px",
+            position: "relative",
+            zIndex: 3,
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/versailles-gold-crest.png"
-            alt=""
-            aria-hidden="true"
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }}
-          />
           <span
             style={{
-              position: "relative",
-              fontFamily: '"Cormorant Garamond", Georgia, serif',
-              fontSize: 12,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "4px",
+              padding: "2px 7px",
+              borderRadius: "3px",
+              background: "rgba(217, 178, 88, 0.16)",
+              border: "1px solid rgba(217, 178, 88, 0.52)",
+              fontSize: "0.44rem",
               fontWeight: 700,
-              color: "#F3D88E",
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              color: "#F5DE9B",
+              fontFamily: '"Cinzel", Georgia, serif',
             }}
           >
-            A&amp;A
+            <span>♛</span>
+            PALAIS ROYAL
           </span>
         </div>
 
-        <span
-          style={{
-            position: "relative",
-            zIndex: 2,
-            fontSize: 5.5,
-            letterSpacing: "0.22em",
-            textTransform: "uppercase",
-            color: "#D9B258",
-          }}
-        >
-          THE WEDDING OF
-        </span>
-
+        {/* Chamfered Octagonal Royal Mirror Frame (Distinct from Arch & Rectangle!) */}
         <div
           style={{
             position: "relative",
-            zIndex: 2,
-            fontFamily: '"Pinyon Script", "Cormorant Garamond", cursive',
-            fontSize: 19,
-            lineHeight: 1.08,
-            color: "#F6DF9C",
-          }}
-        >
-          Ananda &amp; Amira
-        </div>
-
-        <span
-          style={{
-            position: "relative",
-            zIndex: 2,
-            fontSize: 6.5,
-            fontFamily: '"Cormorant Garamond", Georgia, serif',
-            color: "#D9C38C",
-            marginTop: 2,
-          }}
-        >
-          Minggu, 12 September 2026
-        </span>
-
-        <div
-          style={{
-            position: "relative",
-            zIndex: 2,
-            marginTop: 6,
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: 4,
-            width: "86%",
+            flex: "1 1 auto",
+            minHeight: 0,
+            padding: "2px",
+            background: "linear-gradient(135deg, #F8E5AA 0%, #B98C35 50%, #F5DE9B 100%)",
+            clipPath:
+              "polygon(12% 0%, 88% 0%, 100% 9%, 100% 91%, 88% 100%, 12% 100%, 0% 91%, 0% 9%)",
+            filter: "drop-shadow(0 8px 18px rgba(0, 0, 0, 0.68))",
           }}
         >
           <div
             style={{
-              border: "1px solid rgba(217, 178, 88, 0.58)",
-              padding: "3px 2px",
-              fontSize: 5,
-              color: "#F4D98E",
+              position: "relative",
+              width: "100%",
+              height: "100%",
+              clipPath:
+                "polygon(12% 0%, 88% 0%, 100% 9%, 100% 91%, 88% 100%, 12% 100%, 0% 91%, 0% 9%)",
+              overflow: "hidden",
+              background: "#131418",
             }}
           >
-            <div style={{ fontWeight: 700 }}>AKAD NIKAH</div>
-            <div style={{ opacity: 0.85 }}>17.00 WIB</div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/versailles-gold-editorial-cover.jpg"
+              alt="Hall of Mirrors Istana Versailles Gold"
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: "50% 42%",
+                display: "block",
+              }}
+            />
+            <div
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                inset: 0,
+                background:
+                  "linear-gradient(180deg, rgba(12, 13, 16, 0.04) 0%, rgba(12, 13, 16, 0.02) 66%, rgba(12, 13, 16, 0.48) 100%)",
+                pointerEvents: "none",
+              }}
+            />
+          </div>
+        </div>
+
+        {/* 24K Gold Royal Crest Wax Seal Straddling the Mirror Base */}
+        <div
+          style={{
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            marginTop: "-17px",
+            marginBottom: "2px",
+            zIndex: 4,
+          }}
+        >
+          <div
+            style={{
+              width: "34px",
+              height: "34px",
+              borderRadius: "50%",
+              background: "radial-gradient(circle, #141518 58%, rgba(20, 21, 24, 0) 78%)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              filter: "drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8))",
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/versailles-gold-seal.png"
+              alt="Segel Lilin Emas Lambang Kerajaan"
+              style={{
+                width: "31px",
+                height: "31px",
+                objectFit: "contain",
+                display: "block",
+              }}
+            />
+          </div>
+        </div>
+
+        {/* 24K Gold Foil Wedding Footer */}
+        <div
+          style={{
+            textAlign: "center",
+            padding: "0 3px 1px",
+            position: "relative",
+            zIndex: 3,
+          }}
+        >
+          <div
+            style={{
+              fontSize: "0.43rem",
+              letterSpacing: "0.24em",
+              textTransform: "uppercase",
+              color: "#D9B258",
+              fontFamily: '"Cinzel", Georgia, serif',
+              fontWeight: 700,
+            }}
+          >
+            THE WEDDING OF
           </div>
           <div
             style={{
-              border: "1px solid rgba(217, 178, 88, 0.58)",
-              padding: "3px 2px",
-              fontSize: 5,
-              color: "#F4D98E",
+              fontFamily: '"Pinyon Script", "Cormorant Garamond", cursive',
+              fontSize: "1.2rem",
+              lineHeight: 1.05,
+              color: "#F6DF9C",
+              marginTop: "1px",
             }}
           >
-            <div style={{ fontWeight: 700 }}>RESEPSI</div>
-            <div style={{ opacity: 0.85 }}>19.00 WIB</div>
+            Ananda &amp; Amira
+          </div>
+          <div
+            style={{
+              marginTop: "4px",
+              paddingTop: "4px",
+              borderTop: "1px solid rgba(217, 178, 88, 0.36)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "6px",
+              fontSize: "0.43rem",
+              letterSpacing: "0.15em",
+              textTransform: "uppercase",
+              color: "#D9C38C",
+              fontFamily: '"Cinzel", Georgia, serif',
+              fontWeight: 600,
+            }}
+          >
+            <span>JET BLACK VELVET</span>
+            <span style={{ color: "#D9B258" }}>✦</span>
+            <span>24K BAROQUE</span>
           </div>
         </div>
       </div>
