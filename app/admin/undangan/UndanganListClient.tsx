@@ -4,15 +4,10 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  IconCheckCircle,
-  IconClock,
   IconEdit,
   IconExternalLink,
-  IconMessageSquare,
   IconRefresh,
   IconSearch,
-  IconSectionAcara,
-  IconSectionStatus,
   IconSparkles,
   IconUsers,
 } from "@/components/icons";
@@ -171,12 +166,7 @@ export default function UndanganListClient({ adminEmail }: { adminEmail?: string
       <AdminShell
         eyebrow="Manajemen Undangan"
         title="Daftar Undangan"
-        subtitle="Pilih undangan aktif atau arsip untuk diedit, dikelola tamunya, maupun dilihat publik"
-        status={
-          <span className={`${shellStyles.pill} ${shellStyles.pillSuccess}`}>
-            {counts.active} aktif · {counts.archived} arsip
-          </span>
-        }
+        subtitle="Kelola undangan, tamu, dan halaman publik."
         actions={
           <>
             <button type="button" onClick={() => void loadData()} className={shellStyles.btn}>
@@ -197,65 +187,39 @@ export default function UndanganListClient({ adminEmail }: { adminEmail?: string
         pendingOrdersCount={pendingOrdersCount}
         onLogout={logout}
       >
-        <div className={styles.container}>
-          <div className={styles.statsGrid}>
-            <div className={styles.statCard}>
-              <div className={`${styles.statBar} ${styles.statBarNavy}`} />
-              <span className={styles.statLabel}>Total Undangan</span>
-              <div className={styles.statVal}>{counts.total}</div>
-            </div>
-            <div className={styles.statCard}>
-              <div className={`${styles.statBar} ${styles.statBarSage}`} />
-              <span className={styles.statLabel}>Undangan Aktif</span>
-              <div className={`${styles.statVal} ${styles.statValSage}`}>{counts.active}</div>
-            </div>
-            <div className={styles.statCard}>
-              <div className={`${styles.statBar} ${styles.statBarAmber}`} />
-              <span className={styles.statLabel}>Diarsipkan</span>
-              <div className={`${styles.statVal} ${styles.statValAmber}`}>{counts.archived}</div>
-            </div>
-            <div className={styles.statCard}>
-              <div className={`${styles.statBar} ${styles.statBarRose}`} />
-              <span className={styles.statLabel}>Pesanan Menunggu</span>
-              <div className={`${styles.statVal} ${styles.statValRose}`}>{pendingOrdersCount}</div>
-            </div>
-          </div>
-
-          <div className={styles.mainCard}>
+        <div className={styles.stack}>
+          <div className={styles.panel}>
             <div className={styles.toolbar}>
-              <div className={styles.filterGroup} role="tablist" aria-label="Filter status undangan">
+              <div className={styles.tabs} role="tablist" aria-label="Filter status undangan">
                 <button
                   type="button"
                   role="tab"
                   aria-selected={filter === "active"}
                   onClick={() => setFilter("active")}
-                  className={`${styles.filterPill} ${
-                    filter === "active" ? styles.filterPillActive : ""
-                  }`}
+                  className={`${styles.tab} ${filter === "active" ? styles.tabActive : ""}`}
                 >
-                  Aktif ({counts.active})
+                  Aktif
+                  <span className={styles.tabCount}>{counts.active}</span>
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={filter === "archived"}
                   onClick={() => setFilter("archived")}
-                  className={`${styles.filterPill} ${
-                    filter === "archived" ? styles.filterPillActive : ""
-                  }`}
+                  className={`${styles.tab} ${filter === "archived" ? styles.tabActive : ""}`}
                 >
-                  Arsip ({counts.archived})
+                  Arsip
+                  <span className={styles.tabCount}>{counts.archived}</span>
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={filter === "all"}
                   onClick={() => setFilter("all")}
-                  className={`${styles.filterPill} ${
-                    filter === "all" ? styles.filterPillActive : ""
-                  }`}
+                  className={`${styles.tab} ${filter === "all" ? styles.tabActive : ""}`}
                 >
-                  Semua ({counts.total})
+                  Semua
+                  <span className={styles.tabCount}>{counts.total}</span>
                 </button>
               </div>
 
@@ -281,7 +245,7 @@ export default function UndanganListClient({ adminEmail }: { adminEmail?: string
                 subtitle="Mengambil data terbaru dari basis data PostgreSQL."
               />
             ) : filtered.length === 0 ? (
-              <div className={styles.emptyState}>
+              <div className={styles.empty}>
                 <p className={styles.emptyTitle}>
                   {search
                     ? "Tidak ada undangan yang cocok."
@@ -295,120 +259,118 @@ export default function UndanganListClient({ adminEmail }: { adminEmail?: string
                     : "Coba ubah tab filter atau kata kunci pencarian."}
                 </p>
                 {invitations.length === 0 ? (
-                  <Link href="/admin/pesanan" prefetch={false} className={styles.btnPrimary}>
+                  <Link
+                    href="/admin/pesanan"
+                    prefetch={false}
+                    className={`${shellStyles.btn} ${shellStyles.btnPrimary}`}
+                  >
                     <IconSparkles size={13} />
                     <span>Buka Pesanan Masuk</span>
                   </Link>
                 ) : null}
               </div>
             ) : (
-              <div className={styles.cardGrid}>
-                {filtered.map((inv) => {
-                  const isArchived = inv.status === "archived";
-                  const past = !isArchived && isDatePast(inv.tanggal);
-                  const theme = THEMES.find((t) => t.id === inv.tema_id);
-                  const cat = getCategoryById(
-                    (theme?.category || inv.kategori || "khitanan") as CategoryId
-                  );
+              <>
+                <div className={styles.tableHead}>
+                  <span>Undangan</span>
+                  <span>Acara</span>
+                  <span>Tamu</span>
+                  <span className={styles.headTheme}>Tema</span>
+                  <span>Status</span>
+                  <span className={styles.headActions}>Aksi</span>
+                </div>
+                <ul className={styles.rows}>
+                  {filtered.map((inv) => {
+                    const isArchived = inv.status === "archived";
+                    const past = !isArchived && isDatePast(inv.tanggal);
+                    const theme = THEMES.find((t) => t.id === inv.tema_id);
+                    const cat = getCategoryById(
+                      (theme?.category || inv.kategori || "khitanan") as CategoryId
+                    );
+                    const busy = busySlug === inv.slug;
 
-                  return (
-                    <article
-                      key={inv.id}
-                      className={`${styles.invCard} ${isArchived ? styles.invCardArchived : ""}`}
-                    >
-                      <div className={styles.invTop}>
-                        <div className={styles.badgeRow}>
-                          {isArchived ? (
-                            <span className={`${styles.badge} ${styles.badgeArchived}`}>
-                              <IconSectionStatus size={11} />
-                              <span>Diarsipkan</span>
+                    return (
+                      <li key={inv.id} className={styles.rowItem}>
+                        <article
+                          className={`${styles.row} ${isArchived ? styles.rowArchived : ""}`}
+                        >
+                          <div className={styles.cellMain}>
+                            <h2 className={styles.invTitle}>{inv.nama_anak}</h2>
+                            <p className={styles.invParents}>{inv.nama_orang_tua}</p>
+                            <code className={styles.invSlug}>/u/{inv.slug}</code>
+                          </div>
+
+                          <div className={styles.cellDate}>
+                            <span className={styles.dateMain}>
+                              {formatEventDate(inv.tanggal)}
                             </span>
-                          ) : (
-                            <span className={`${styles.badge} ${styles.badgeActive}`}>
-                              <IconCheckCircle size={11} />
-                              <span>Aktif</span>
+                            {past ? <span className={styles.dateNote}>Tanggal lewat</span> : null}
+                          </div>
+
+                          <div className={styles.cellGuests}>
+                            <span className={styles.guestMain}>{inv.total_tamu ?? 0} tamu</span>
+                            <span className={styles.guestSub}>{inv.total_rsvp ?? 0} RSVP</span>
+                          </div>
+
+                          <div className={styles.cellTheme}>
+                            <span className={styles.themeName}>
+                              {theme?.name || inv.tema_id || "Biru Lavender"}
                             </span>
-                          )}
-                          <span className={`${styles.badge} ${styles.badgeTheme}`}>
-                            {theme?.name || inv.tema_id || "Biru Lavender"} · {cat.label}
-                          </span>
-                          {past ? (
-                            <span className={`${styles.badge} ${styles.badgePast}`}>
-                              <IconClock size={11} />
-                              <span>Tanggal Lewat</span>
+                            <span className={styles.themeCat}>{cat.label}</span>
+                          </div>
+
+                          <div className={styles.cellStatus}>
+                            <span className={`${styles.tag} ${isArchived ? styles.tagMuted : styles.tagOk}`}>
+                              {isArchived ? "Arsip" : "Aktif"}
                             </span>
-                          ) : null}
-                        </div>
+                          </div>
 
-                        <div>
-                          <h2 className={styles.invTitle}>{inv.nama_anak}</h2>
-                          <p className={styles.invParents}>{inv.nama_orang_tua}</p>
-                        </div>
-
-                        <code className={styles.invSlug}>/u/{inv.slug}</code>
-
-                        <div className={styles.metaRow}>
-                          <span className={styles.metaItem}>
-                            <IconSectionAcara size={12} />
-                            <span>{formatEventDate(inv.tanggal)}</span>
-                          </span>
-                          <span className={styles.metaItem}>
-                            <IconUsers size={12} />
-                            <strong>{inv.total_tamu ?? 0}</strong> tamu
-                          </span>
-                          <span className={styles.metaItem}>
-                            <IconMessageSquare size={12} />
-                            <strong>{inv.total_rsvp ?? 0}</strong> ucapan
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className={styles.cardActions}>
-                        <Link
-                          href={`/admin/editor/${encodeURIComponent(inv.slug)}/identitas`}
-                          prefetch={false}
-                          className={styles.btnPrimary}
-                        >
-                          <IconEdit size={13} />
-                          <span>Edit Undangan</span>
-                        </Link>
-                        <Link
-                          href={`/kelola/${encodeURIComponent(inv.slug)}`}
-                          prefetch={false}
-                          className={styles.btnSecondary}
-                        >
-                          <IconUsers size={13} />
-                          <span>Kelola Tamu</span>
-                        </Link>
-                        <a
-                          href={`/u/${inv.slug}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={styles.btnSecondary}
-                        >
-                          <span>Lihat</span>
-                          <IconExternalLink size={12} />
-                        </a>
-                        <button
-                          type="button"
-                          disabled={busySlug === inv.slug}
-                          onClick={() => void handleToggleArchive(inv)}
-                          className={styles.btnAmber}
-                        >
-                          <IconSectionStatus size={12} />
-                          <span>
-                            {busySlug === inv.slug
-                              ? "Memproses..."
-                              : isArchived
-                                ? "Aktifkan"
-                                : "Arsipkan"}
-                          </span>
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+                          <div className={styles.cellActions}>
+                            <Link
+                              href={`/admin/editor/${encodeURIComponent(inv.slug)}/identitas`}
+                              prefetch={false}
+                              className={styles.iconBtn}
+                              title="Edit undangan"
+                              aria-label={`Edit undangan ${inv.nama_anak}`}
+                            >
+                              <IconEdit size={14} />
+                            </Link>
+                            <Link
+                              href={`/kelola/${encodeURIComponent(inv.slug)}`}
+                              prefetch={false}
+                              className={styles.iconBtn}
+                              title="Kelola tamu"
+                              aria-label={`Kelola tamu undangan ${inv.nama_anak}`}
+                            >
+                              <IconUsers size={14} />
+                            </Link>
+                            <a
+                              href={`/u/${inv.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={styles.iconBtn}
+                              title="Lihat halaman publik"
+                              aria-label={`Lihat halaman publik ${inv.nama_anak}`}
+                            >
+                              <IconExternalLink size={14} />
+                            </a>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void handleToggleArchive(inv)}
+                              className={`${styles.archiveBtn} ${
+                                isArchived ? styles.archiveBtnRestore : ""
+                              }`}
+                            >
+                              {busy ? "Memproses..." : isArchived ? "Aktifkan" : "Arsipkan"}
+                            </button>
+                          </div>
+                        </article>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
             )}
           </div>
         </div>

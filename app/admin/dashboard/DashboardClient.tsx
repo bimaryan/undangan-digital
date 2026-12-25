@@ -4,18 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  IconCheck,
-  IconClock,
   IconExternalLink,
   IconInvitations,
-  IconMessageSquare,
   IconSparkles,
-  IconXCircle,
 } from "@/components/icons";
 import AdminShell from "../_components/AdminShell";
 import shellStyles from "../_components/AdminShell.module.css";
 import adminStyles from "../admin.module.css";
-import uStyles from "../undangan/undangan.module.css";
 import dStyles from "./dashboard.module.css";
 import { formatCompactRupiah, getMonthLabel } from "../keuangan/_components/financeUtils";
 import type { OrderStatus } from "@/lib/orders";
@@ -92,49 +87,16 @@ function formatCompactRp(amount: number): string {
   return `${amount < 0 ? "-Rp " : "Rp "}${formatCompactRupiah(Math.abs(amount))}`;
 }
 
-function RsvpDonut({ rate }: { rate: number }) {
-  const size = 168;
-  const stroke = 14;
-  const radius = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const clamped = Math.max(0, Math.min(100, rate));
-  const offset = circumference - (clamped / 100) * circumference;
+function orderTagClass(status: OrderStatus): string {
+  if (status === "pending") return dStyles.tagWarn;
+  if (status === "confirmed") return dStyles.tagOk;
+  return dStyles.tagMuted;
+}
 
-  return (
-    <div className={dStyles.donutWrap}>
-      <svg
-        className={dStyles.donutSvg}
-        viewBox={`0 0 ${size} ${size}`}
-        role="img"
-        aria-label={`Tingkat RSVP ${rate}%`}
-      >
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="var(--line)"
-          strokeWidth={stroke}
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="var(--sage)"
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        />
-      </svg>
-      <div className={dStyles.donutCenter}>
-        <span className={dStyles.donutValue}>{rate}%</span>
-        <span className={dStyles.donutLabel}>Tingkat RSVP</span>
-      </div>
-    </div>
-  );
+function orderTagLabel(status: OrderStatus): string {
+  if (status === "pending") return "Menunggu";
+  if (status === "confirmed") return "Dikonfirmasi";
+  return "Dibatalkan";
 }
 
 export default function DashboardClient({
@@ -159,13 +121,6 @@ export default function DashboardClient({
     { id: "cancelled", label: "Dibatalkan", value: stats.orderCancelled, color: dStyles.segCancelled },
   ];
 
-  const guestChart = recentUndangan.map((inv) => ({
-    id: inv.id,
-    label: inv.nama_anak,
-    tamu: inv.total_tamu ?? 0,
-    rsvp: inv.total_rsvp ?? 0,
-  }));
-  const maxGuests = Math.max(1, ...guestChart.map((item) => item.tamu));
   const maxFinance = Math.max(
     1,
     ...financeChart.map((item) => Math.max(item.income, item.expense))
@@ -191,11 +146,7 @@ export default function DashboardClient({
         }
         actions={
           <>
-            <Link
-              href="/admin/undangan"
-              prefetch={false}
-              className={shellStyles.btn}
-            >
+            <Link href="/admin/undangan" prefetch={false} className={shellStyles.btn}>
               <IconInvitations size={14} />
               <span>Daftar Undangan</span>
             </Link>
@@ -214,503 +165,301 @@ export default function DashboardClient({
         onLogout={logout}
         loggingOut={loggingOut}
       >
-        <div className={uStyles.container}>
-          <div className={uStyles.statsGrid}>
-            <div className={uStyles.statCard}>
-              <div className={`${uStyles.statBar} ${uStyles.statBarNavy}`} />
-              <span className={uStyles.statLabel}>Total Undangan</span>
-              <div className={uStyles.statVal}>{stats.totalUndangan}</div>
-              <span className={uStyles.statSub}>
+        <div className={dStyles.dash}>
+          <section className={dStyles.kpiStrip} aria-label="Ringkasan utama">
+            <div className={dStyles.kpi}>
+              <span className={dStyles.kpiLabel}>Undangan</span>
+              <span className={dStyles.kpiValue}>{stats.totalUndangan}</span>
+              <span className={dStyles.kpiMeta}>
                 {stats.aktif} aktif · {stats.arsip} arsip
               </span>
             </div>
-            <div className={uStyles.statCard}>
-              <div className={`${uStyles.statBar} ${uStyles.statBarSage}`} />
-              <span className={uStyles.statLabel}>Undangan Aktif</span>
-              <div className={`${uStyles.statVal} ${uStyles.statValSage}`}>{stats.aktif}</div>
-              <span className={uStyles.statSub}>
-                dari {stats.totalUndangan} undangan terdaftar
-              </span>
+            <div className={dStyles.kpi}>
+              <span className={dStyles.kpiLabel}>Tamu terdaftar</span>
+              <span className={dStyles.kpiValue}>{stats.totalTamu}</span>
+              <span className={dStyles.kpiMeta}>{averageGuests} tamu per undangan</span>
             </div>
-            <div className={uStyles.statCard}>
-              <div className={`${uStyles.statBar} ${uStyles.statBarAmber}`} />
-              <span className={uStyles.statLabel}>Total Tamu</span>
-              <div className={`${uStyles.statVal} ${uStyles.statValAmber}`}>{stats.totalTamu}</div>
-              <span className={uStyles.statSub}>
-                {stats.totalRsvp} RSVP ({rsvpRate}%) · rata-rata {averageGuests} tamu/undangan
-              </span>
+            <div className={dStyles.kpi}>
+              <span className={dStyles.kpiLabel}>Konfirmasi RSVP</span>
+              <span className={dStyles.kpiValue}>{rsvpRate}%</span>
+              <span className={dStyles.kpiMeta}>{stats.totalRsvp} dari {stats.totalTamu} tamu</span>
             </div>
-            <div className={uStyles.statCard}>
-              <div className={`${uStyles.statBar} ${uStyles.statBarRose}`} />
-              <span className={uStyles.statLabel}>Pesanan Menunggu</span>
-              <div className={`${uStyles.statVal} ${uStyles.statValRose}`}>
+            <div className={dStyles.kpi}>
+              <span className={dStyles.kpiLabel}>Pesanan menunggu</span>
+              <span
+                className={`${dStyles.kpiValue} ${stats.pendingOrders > 0 ? dStyles.kpiValueWarn : ""}`}
+              >
                 {stats.pendingOrders}
-              </div>
-              <span className={uStyles.statSub}>
-                dari {stats.totalOrders} pesanan tercatat
               </span>
+              <span className={dStyles.kpiMeta}>dari {stats.totalOrders} pesanan</span>
             </div>
-          </div>
+          </section>
 
-          <article className={adminStyles.card}>
-            <div className={adminStyles.cardHeader}>
-              <div className={adminStyles.cardHeaderLeft}>
-                <span className={adminStyles.sectionBadge}>QA</span>
-                <div className={adminStyles.cardHeaderText}>
-                  <h2 className={adminStyles.cardTitle}>Aksi Cepat</h2>
-                  <p className={adminStyles.cardDesc}>Pintasan ke halaman yang paling sering dipakai.</p>
-                </div>
+          <div className={dStyles.cols}>
+            <section className={dStyles.panel}>
+              <div className={dStyles.panelHead}>
+                <h2 className={dStyles.panelTitle}>Undangan Terbaru</h2>
+                <Link href="/admin/undangan" prefetch={false} className={dStyles.panelLink}>
+                  Kelola undangan
+                </Link>
               </div>
-            </div>
-            <div className={uStyles.statsGrid}>
-              <Link href="/admin/pesanan" prefetch={false} className={uStyles.statCard} style={{ textDecoration: "none" }}>
-                <div className={`${uStyles.statBar} ${uStyles.statBarRose}`} />
-                <span className={uStyles.statLabel}>Pesanan Masuk</span>
-                <div className={`${uStyles.statVal} ${uStyles.statValRose}`}>{stats.pendingOrders}</div>
-              </Link>
-              <Link href="/admin/undangan" prefetch={false} className={uStyles.statCard} style={{ textDecoration: "none" }}>
-                <div className={`${uStyles.statBar} ${uStyles.statBarNavy}`} />
-                <span className={uStyles.statLabel}>Daftar Undangan</span>
-                <div className={uStyles.statVal}>{stats.totalUndangan}</div>
-              </Link>
-              <Link href="/admin/editor" prefetch={false} className={uStyles.statCard} style={{ textDecoration: "none" }}>
-                <div className={`${uStyles.statBar} ${uStyles.statBarSage}`} />
-                <span className={uStyles.statLabel}>Editor Undangan</span>
-                <div className={`${uStyles.statVal} ${uStyles.statValSage}`}>{stats.aktif}</div>
-              </Link>
-              <Link href="/admin/akun" prefetch={false} className={uStyles.statCard} style={{ textDecoration: "none" }}>
-                <div className={`${uStyles.statBar} ${uStyles.statBarAmber}`} />
-                <span className={uStyles.statLabel}>Akun & Keamanan</span>
-                <div className={`${uStyles.statVal} ${uStyles.statValAmber}`}>⚙</div>
-              </Link>
-            </div>
-          </article>
-
-          <article className={adminStyles.card}>
-            <div className={adminStyles.cardHeader}>
-              <div className={adminStyles.cardHeaderLeft}>
-                <span className={adminStyles.sectionBadge}>GR</span>
-                <div className={adminStyles.cardHeaderText}>
-                  <h2 className={adminStyles.cardTitle}>Grafik Ringkas</h2>
-                  <p className={adminStyles.cardDesc}>
-                    Tingkat konfirmasi RSVP dan sebaran status pesanan dalam satu tampilan.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className={dStyles.chartGrid}>
-              <RsvpDonut rate={rsvpRate} />
-
-              <div className={dStyles.chartPanel}>
-                <span className={dStyles.chartPanelTitle}>Distribusi Status Pesanan</span>
-                {stats.totalOrders === 0 ? (
-                  <p className={dStyles.chartEmpty}>Belum ada pesanan untuk ditampilkan.</p>
-                ) : (
-                  <>
-                    <div
-                      className={dStyles.stackedBar}
-                      role="img"
-                      aria-label="Distribusi status pesanan"
-                    >
-                      {orderSegments
-                        .filter((segment) => segment.value > 0)
-                        .map((segment) => (
-                          <span
-                            key={segment.id}
-                            className={`${dStyles.stackedSegment} ${segment.color}`}
-                            style={{ width: `${(segment.value / stats.totalOrders) * 100}%` }}
-                          />
-                        ))}
-                    </div>
-                    <div className={dStyles.legend}>
-                      {orderSegments.map((segment) => (
-                        <span key={segment.id} className={dStyles.legendItem}>
-                          <span className={`${dStyles.legendDot} ${segment.color}`} />
-                          {segment.label}
-                          <span className={dStyles.legendValue}>{segment.value}</span>
-                        </span>
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className={dStyles.chartDivider} />
-
-            <div className={dStyles.columnPanel}>
-              <div className={dStyles.columnHeader}>
-                <span className={dStyles.chartPanelTitle}>Tamu vs RSVP per Undangan</span>
-                <div className={dStyles.legend}>
-                  <span className={dStyles.legendItem}>
-                    <span className={`${dStyles.legendDot} ${dStyles.columnTamu}`} />
-                    Tamu
-                  </span>
-                  <span className={dStyles.legendItem}>
-                    <span className={`${dStyles.legendDot} ${dStyles.columnRsvp}`} />
-                    RSVP
-                  </span>
-                </div>
-              </div>
-              {guestChart.length === 0 ? (
-                <p className={dStyles.chartEmpty}>Belum ada undangan untuk ditampilkan.</p>
+              {recentUndangan.length === 0 ? (
+                <p className={dStyles.empty}>
+                  Belum ada undangan. Konfirmasi pesanan masuk untuk membuat undangan baru.
+                </p>
               ) : (
-                <div className={dStyles.columnChart}>
-                  {guestChart.map((item) => (
-                    <div key={item.id} className={dStyles.columnGroup}>
-                      <div className={dStyles.columnBars}>
-                        <span
-                          className={`${dStyles.column} ${dStyles.columnTamu}`}
-                          style={{ height: `${(item.tamu / maxGuests) * 100}%` }}
-                          title={`${item.tamu} tamu`}
-                        />
-                        <span
-                          className={`${dStyles.column} ${dStyles.columnRsvp}`}
-                          style={{ height: `${(item.rsvp / maxGuests) * 100}%` }}
-                          title={`${item.rsvp} RSVP`}
-                        />
-                      </div>
-                      <span className={dStyles.columnLabel}>{item.label}</span>
-                    </div>
+                <div className={dStyles.list}>
+                  {recentUndangan.map((inv) => {
+                    const rate =
+                      (inv.total_tamu ?? 0) > 0
+                        ? Math.round(((inv.total_rsvp ?? 0) / (inv.total_tamu ?? 1)) * 100)
+                        : 0;
+                    return (
+                      <Link
+                        key={inv.id}
+                        href={`/admin/editor/${encodeURIComponent(inv.slug)}/identitas`}
+                        prefetch={false}
+                        className={dStyles.row}
+                      >
+                        <span className={dStyles.rowMain}>
+                          <span className={dStyles.rowTitle}>{inv.nama_anak}</span>
+                          <span className={dStyles.rowMeta}>
+                            {inv.nama_orang_tua} · /u/{inv.slug}
+                          </span>
+                        </span>
+                        <span className={dStyles.rowStats}>
+                          <span className={dStyles.rowNum}>{inv.total_tamu ?? 0} tamu</span>
+                          <span className={dStyles.rowSub}>
+                            {inv.total_rsvp ?? 0} RSVP · {rate}%
+                          </span>
+                        </span>
+                        {inv.status === "archived" ? (
+                          <span className={`${dStyles.tag} ${dStyles.tagMuted}`}>Arsip</span>
+                        ) : (
+                          <span className={`${dStyles.tag} ${dStyles.tagOk}`}>Aktif</span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            <section className={dStyles.panel}>
+              <div className={dStyles.panelHead}>
+                <h2 className={dStyles.panelTitle}>Pesanan Terbaru</h2>
+                <Link href="/admin/pesanan" prefetch={false} className={dStyles.panelLink}>
+                  Semua pesanan
+                </Link>
+              </div>
+              {recentOrders.length === 0 ? (
+                <p className={dStyles.empty}>Belum ada pesanan masuk.</p>
+              ) : (
+                <div className={dStyles.list}>
+                  {recentOrders.map((order) => (
+                    <Link
+                      key={order.id}
+                      href="/admin/pesanan"
+                      prefetch={false}
+                      className={dStyles.row}
+                    >
+                      <span className={dStyles.rowMain}>
+                        <span className={dStyles.rowTitle}>
+                          {order.judul_acara || order.nama_pemesan}
+                        </span>
+                        <span className={dStyles.rowMeta}>
+                          {order.kode_pesanan} · {order.nama_tema} · {formatDate(order.created_at)}
+                        </span>
+                      </span>
+                      <span className={`${dStyles.tag} ${orderTagClass(order.status)}`}>
+                        {orderTagLabel(order.status)}
+                      </span>
+                    </Link>
                   ))}
                 </div>
               )}
-            </div>
-          </article>
+            </section>
+          </div>
 
-          <article className={adminStyles.card}>
-            <div className={adminStyles.cardHeader}>
-              <div className={adminStyles.cardHeaderLeft}>
-                <span className={adminStyles.sectionBadge}>FK</span>
-                <div className={adminStyles.cardHeaderText}>
-                  <h2 className={adminStyles.cardTitle}>Grafik Keuangan</h2>
-                  <p className={adminStyles.cardDesc}>
-                    Pemasukan vs pengeluaran enam bulan terakhir.
-                  </p>
-                </div>
+          <div className={dStyles.cols}>
+            <section className={dStyles.panel}>
+              <div className={dStyles.panelHead}>
+                <h2 className={dStyles.panelTitle}>Arus Kas 6 Bulan Terakhir</h2>
+                <Link href="/admin/keuangan" prefetch={false} className={dStyles.panelLink}>
+                  Buka keuangan
+                </Link>
               </div>
-              <Link href="/admin/keuangan" prefetch={false} className={shellStyles.btn}>
-                <span>Buka keuangan</span>
-              </Link>
-            </div>
 
-            {financeSummary ? (
-              <>
-                <div className={dStyles.financeSummary}>
-                  <div className={dStyles.financeMetric}>
-                    <span className={dStyles.financeMetricLabel}>Pemasukan</span>
-                    <strong
-                      className={`${dStyles.financeMetricValue} ${dStyles.financeMetricIncome}`}
-                    >
-                      {formatCompactRp(financeSummary.income)}
-                    </strong>
+              {financeSummary ? (
+                <div className={dStyles.finance}>
+                  <div className={dStyles.metrics}>
+                    <div className={dStyles.metric}>
+                      <span className={dStyles.metricLabel}>Pemasukan</span>
+                      <span className={`${dStyles.metricValue} ${dStyles.metricIncome}`}>
+                        {formatCompactRp(financeSummary.income)}
+                      </span>
+                    </div>
+                    <div className={dStyles.metric}>
+                      <span className={dStyles.metricLabel}>Pengeluaran</span>
+                      <span className={`${dStyles.metricValue} ${dStyles.metricExpense}`}>
+                        {formatCompactRp(financeSummary.expense)}
+                      </span>
+                    </div>
+                    <div className={dStyles.metric}>
+                      <span className={dStyles.metricLabel}>Laba bersih</span>
+                      <span className={`${dStyles.metricValue} ${dStyles.metricNet}`}>
+                        {formatCompactRp(financeSummary.net)}
+                      </span>
+                    </div>
                   </div>
-                  <div className={dStyles.financeMetric}>
-                    <span className={dStyles.financeMetricLabel}>Pengeluaran</span>
-                    <strong
-                      className={`${dStyles.financeMetricValue} ${dStyles.financeMetricExpense}`}
-                    >
-                      {formatCompactRp(financeSummary.expense)}
-                    </strong>
-                  </div>
-                  <div className={dStyles.financeMetric}>
-                    <span className={dStyles.financeMetricLabel}>Laba Bersih</span>
-                    <strong className={`${dStyles.financeMetricValue} ${dStyles.financeMetricNet}`}>
-                      {formatCompactRp(financeSummary.net)}
-                    </strong>
-                  </div>
-                </div>
 
-                {financeChart.length === 0 ? (
-                  <p className={dStyles.chartEmpty}>Belum ada transaksi tercatat.</p>
-                ) : (
-                  <div className={dStyles.columnChart}>
-                    {financeChart.map((item) => (
-                      <div key={item.month} className={dStyles.columnGroup}>
-                        <div className={dStyles.columnBars}>
-                          <span
-                            className={`${dStyles.column} ${dStyles.columnIncome}`}
-                            style={{ height: `${(item.income / maxFinance) * 100}%` }}
-                            title={`Pemasukan ${formatCompactRp(item.income)}`}
-                          />
-                          <span
-                            className={`${dStyles.column} ${dStyles.columnExpense}`}
-                            style={{ height: `${(item.expense / maxFinance) * 100}%` }}
-                            title={`Pengeluaran ${formatCompactRp(item.expense)}`}
-                          />
-                        </div>
-                        <span className={dStyles.columnLabel}>{getMonthLabel(item.month)}</span>
+                  {financeChart.length === 0 ? (
+                    <p className={dStyles.emptyInline}>Belum ada transaksi tercatat.</p>
+                  ) : (
+                    <>
+                      <div
+                        className={dStyles.chart}
+                        role="img"
+                        aria-label="Grafik pemasukan dan pengeluaran per bulan"
+                      >
+                        {financeChart.map((item) => (
+                          <div key={item.month} className={dStyles.chartGroup}>
+                            <div className={dStyles.chartBars}>
+                              <span
+                                className={`${dStyles.bar} ${dStyles.barIncome}`}
+                                style={{ height: `${(item.income / maxFinance) * 100}%` }}
+                                title={`Pemasukan ${formatCompactRp(item.income)}`}
+                              />
+                              <span
+                                className={`${dStyles.bar} ${dStyles.barExpense}`}
+                                style={{ height: `${(item.expense / maxFinance) * 100}%` }}
+                                title={`Pengeluaran ${formatCompactRp(item.expense)}`}
+                              />
+                            </div>
+                            <span className={dStyles.chartLabel}>{getMonthLabel(item.month)}</span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                )}
+                      <div className={dStyles.legend}>
+                        <span className={dStyles.legendItem}>
+                          <span className={`${dStyles.legendDot} ${dStyles.barIncome}`} />
+                          Pemasukan
+                        </span>
+                        <span className={dStyles.legendItem}>
+                          <span className={`${dStyles.legendDot} ${dStyles.barExpense}`} />
+                          Pengeluaran
+                        </span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <p className={dStyles.empty}>Data keuangan belum tersedia.</p>
+              )}
+            </section>
 
-                <div className={dStyles.legend} style={{ marginTop: 12 }}>
-                  <span className={dStyles.legendItem}>
-                    <span className={`${dStyles.legendDot} ${dStyles.columnIncome}`} />
-                    Pemasukan
+            <section className={dStyles.panel}>
+              <div className={dStyles.panelHead}>
+                <h2 className={dStyles.panelTitle}>Ringkasan Aktivitas</h2>
+              </div>
+
+              <div className={dStyles.activity}>
+                <div className={dStyles.activityBlock}>
+                  <div className={dStyles.activityTop}>
+                    <span className={dStyles.blockLabel}>Tingkat konfirmasi RSVP</span>
+                    <span className={dStyles.activityValue}>{rsvpRate}%</span>
+                  </div>
+                  <div className={dStyles.progressTrack}>
+                    <span className={dStyles.progressFill} style={{ width: `${rsvpRate}%` }} />
+                  </div>
+                  <span className={dStyles.blockHint}>
+                    {stats.totalRsvp} dari {stats.totalTamu} tamu sudah mengonfirmasi
                   </span>
-                  <span className={dStyles.legendItem}>
-                    <span className={`${dStyles.legendDot} ${dStyles.columnExpense}`} />
-                    Pengeluaran
-                  </span>
                 </div>
-              </>
-            ) : (
-              <p className={dStyles.chartEmpty}>Data keuangan belum tersedia.</p>
-            )}
-          </article>
 
-          <article className={adminStyles.card}>
-            <div className={adminStyles.cardHeader}>
-              <div className={adminStyles.cardHeaderLeft}>
-                <span className={adminStyles.sectionBadge}>RS</span>
-                <div className={adminStyles.cardHeaderText}>
-                  <h2 className={adminStyles.cardTitle}>Ringkasan Status Pesanan</h2>
-                  <p className={adminStyles.cardDesc}>
-                    Sebaran {stats.totalOrders} pesanan berdasarkan statusnya.
-                  </p>
+                <div className={dStyles.activityBlock}>
+                  <span className={dStyles.blockLabel}>Status pesanan</span>
+                  {stats.totalOrders === 0 ? (
+                    <p className={dStyles.emptyInline}>Belum ada pesanan tercatat.</p>
+                  ) : (
+                    <>
+                      <div className={dStyles.stackedBar}>
+                        {orderSegments
+                          .filter((segment) => segment.value > 0)
+                          .map((segment) => (
+                            <span
+                              key={segment.id}
+                              className={`${dStyles.stackedSegment} ${segment.color}`}
+                              style={{ width: `${(segment.value / stats.totalOrders) * 100}%` }}
+                            />
+                          ))}
+                      </div>
+                      <ul className={dStyles.statusList}>
+                        {orderSegments.map((segment) => (
+                          <li key={segment.id} className={dStyles.statusRow}>
+                            <span className={dStyles.statusName}>
+                              <span className={`${dStyles.legendDot} ${segment.color}`} />
+                              {segment.label}
+                            </span>
+                            <span className={dStyles.statusCount}>{segment.value}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                 </div>
               </div>
-              <Link href="/admin/pesanan" prefetch={false} className={shellStyles.btn}>
-                <span>Kelola pesanan</span>
-              </Link>
+            </section>
+          </div>
+
+          <section className={dStyles.panel}>
+            <div className={dStyles.panelHead}>
+              <h2 className={dStyles.panelTitle}>Undangan Paling Ramai</h2>
+              {recentUndangan.length > 0 ? (
+                <a
+                  href={`/u/${recentUndangan[0].slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={dStyles.panelLink}
+                >
+                  <IconExternalLink size={12} />
+                  Lihat halaman publik
+                </a>
+              ) : null}
             </div>
-
-            {stats.totalOrders === 0 ? (
-              <div className={adminStyles.emptyState}>
-                <p className={adminStyles.emptyStateDesc}>Belum ada pesanan tercatat.</p>
-              </div>
-            ) : (
-              <ul className={shellStyles.navList}>
-                <li>
-                  <div
-                    className={shellStyles.navItem}
-                    style={{ border: "1px solid var(--line)", borderRadius: 12, marginBottom: 8 }}
-                  >
-                    <span className={shellStyles.navIcon}>
-                      <IconClock size={15} />
-                    </span>
-                    <span className={shellStyles.navLabel}>
-                      <strong>Menunggu konfirmasi</strong>
-                    </span>
-                    <span className={`${shellStyles.pill} ${shellStyles.pillWarning}`}>
-                      {stats.pendingOrders}
-                    </span>
-                  </div>
-                </li>
-                <li>
-                  <div
-                    className={shellStyles.navItem}
-                    style={{ border: "1px solid var(--line)", borderRadius: 12, marginBottom: 8 }}
-                  >
-                    <span className={shellStyles.navIcon}>
-                      <IconCheck size={15} />
-                    </span>
-                    <span className={shellStyles.navLabel}>
-                      <strong>Dikonfirmasi</strong>
-                    </span>
-                    <span className={`${shellStyles.pill} ${shellStyles.pillSuccess}`}>
-                      {stats.orderConfirmed}
-                    </span>
-                  </div>
-                </li>
-                <li>
-                  <div
-                    className={shellStyles.navItem}
-                    style={{ border: "1px solid var(--line)", borderRadius: 12, marginBottom: 8 }}
-                  >
-                    <span className={shellStyles.navIcon}>
-                      <IconXCircle size={15} />
-                    </span>
-                    <span className={shellStyles.navLabel}>
-                      <strong>Dibatalkan</strong>
-                    </span>
-                    <span className={`${shellStyles.pill} ${shellStyles.pillDanger}`}>
-                      {stats.orderCancelled}
-                    </span>
-                  </div>
-                </li>
-              </ul>
-            )}
-          </article>
-
-          <article className={adminStyles.card}>
-            <div className={adminStyles.cardHeader}>
-              <div className={adminStyles.cardHeaderLeft}>
-                <span className={adminStyles.sectionBadge}>U</span>
-                <div className={adminStyles.cardHeaderText}>
-                  <h2 className={adminStyles.cardTitle}>Undangan Terbaru</h2>
-                  <p className={adminStyles.cardDesc}>Undangan dibuat terakhir beserta statistik tamu.</p>
-                </div>
-              </div>
-              <Link href="/admin/undangan" prefetch={false} className={shellStyles.btn}>
-                <span>Lihat semua</span>
-              </Link>
-            </div>
-
-            {recentUndangan.length === 0 ? (
-              <div className={adminStyles.emptyState}>
-                <p className={adminStyles.emptyStateDesc}>
-                  Belum ada undangan. Konfirmasi pesanan masuk untuk membuat undangan baru.
-                </p>
-              </div>
-            ) : (
-              <ul className={shellStyles.navList}>
-                {recentUndangan.map((inv) => (
-                  <li key={inv.id}>
-                    <Link
-                      href={`/admin/editor/${encodeURIComponent(inv.slug)}/identitas`}
-                      prefetch={false}
-                      className={shellStyles.navItem}
-                      style={{ border: "1px solid var(--line)", borderRadius: 12, marginBottom: 8 }}
-                    >
-                      <span className={shellStyles.navIcon}>
-                        <IconInvitations size={15} />
-                      </span>
-                      <span className={shellStyles.navLabel}>
-                        <strong>{inv.nama_anak}</strong>
-                        <small style={{ display: "block", color: "var(--ink-muted)" }}>
-                          {inv.nama_orang_tua} · /u/{inv.slug}
-                        </small>
-                      </span>
-                      <span className={shellStyles.navBadge}>
-                        {inv.total_tamu ?? 0} tamu · {inv.total_rsvp ?? 0} RSVP
-                      </span>
-                      {inv.status === "archived" ? (
-                        <span className={shellStyles.pillWarning} style={{ fontSize: 10 }}>Arsip</span>
-                      ) : (
-                        <span className={shellStyles.pillSuccess} style={{ fontSize: 10 }}>Aktif</span>
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <a
-              href={recentUndangan.length > 0 ? `/u/${recentUndangan[0].slug}` : undefined}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={shellStyles.btn}
-              style={{ alignSelf: "flex-start" }}
-              aria-disabled={recentUndangan.length === 0}
-            >
-              <IconExternalLink size={14} />
-              <span>Lihat halaman publik</span>
-            </a>
-          </article>
-
-          <article className={adminStyles.card}>
-            <div className={adminStyles.cardHeader}>
-              <div className={adminStyles.cardHeaderLeft}>
-                <span className={adminStyles.sectionBadge}>TR</span>
-                <div className={adminStyles.cardHeaderText}>
-                  <h2 className={adminStyles.cardTitle}>Undangan Paling Ramai</h2>
-                  <p className={adminStyles.cardDesc}>
-                    Tiga undangan dengan jumlah tamu terbanyak beserta konfirmasi RSVP.
-                  </p>
-                </div>
-              </div>
-            </div>
-
             {topUndangan.length === 0 ? (
-              <div className={adminStyles.emptyState}>
-                <p className={adminStyles.emptyStateDesc}>
-                  Belum ada tamu yang terdaftar di undangan mana pun.
-                </p>
-              </div>
+              <p className={dStyles.empty}>Belum ada tamu yang terdaftar di undangan mana pun.</p>
             ) : (
-              <ul className={shellStyles.navList}>
+              <div className={dStyles.list}>
                 {topUndangan.map((inv, index) => {
                   const rate =
                     inv.total_tamu > 0 ? Math.round((inv.total_rsvp / inv.total_tamu) * 100) : 0;
                   return (
-                    <li key={inv.id}>
-                      <Link
-                        href={`/admin/editor/${encodeURIComponent(inv.slug)}/identitas`}
-                        prefetch={false}
-                        className={shellStyles.navItem}
-                        style={{ border: "1px solid var(--line)", borderRadius: 12, marginBottom: 8 }}
-                      >
-                        <span className={shellStyles.navIcon}>
-                          <IconInvitations size={15} />
+                    <Link
+                      key={inv.id}
+                      href={`/admin/editor/${encodeURIComponent(inv.slug)}/identitas`}
+                      prefetch={false}
+                      className={`${dStyles.row} ${dStyles.rowTop}`}
+                    >
+                      <span className={dStyles.rank}>{index + 1}</span>
+                      <span className={dStyles.rowMain}>
+                        <span className={dStyles.rowTitle}>{inv.nama_anak}</span>
+                        <span className={dStyles.rowMeta}>
+                          {inv.total_tamu} tamu · {inv.total_rsvp} RSVP
                         </span>
-                        <span className={shellStyles.navLabel}>
-                          <strong>
-                            #{index + 1} · {inv.nama_anak}
-                          </strong>
-                          <small style={{ display: "block", color: "var(--ink-muted)" }}>
-                            {inv.total_rsvp} RSVP ({rate}%)
-                          </small>
-                          <span className={dStyles.miniBarTrack}>
-                            <span className={dStyles.miniBarFill} style={{ width: `${rate}%` }} />
-                          </span>
+                      </span>
+                      <span className={dStyles.rateWrap}>
+                        <span className={dStyles.rateTrack}>
+                          <span className={dStyles.rateFill} style={{ width: `${rate}%` }} />
                         </span>
-                        <span className={shellStyles.navBadge}>{inv.total_tamu} tamu</span>
-                      </Link>
-                    </li>
+                        <span className={dStyles.rateValue}>{rate}%</span>
+                      </span>
+                    </Link>
                   );
                 })}
-              </ul>
-            )}
-          </article>
-
-          <article className={adminStyles.card}>
-            <div className={adminStyles.cardHeader}>
-              <div className={adminStyles.cardHeaderLeft}>
-                <span className={adminStyles.sectionBadge}>P</span>
-                <div className={adminStyles.cardHeaderText}>
-                  <h2 className={adminStyles.cardTitle}>Pesanan Terbaru</h2>
-                  <p className={adminStyles.cardDesc}>Pesanan masuk menunggu konfirmasi admin.</p>
-                </div>
               </div>
-              <Link href="/admin/pesanan" prefetch={false} className={shellStyles.btn}>
-                <span>Lihat semua</span>
-              </Link>
-            </div>
-
-            {recentOrders.length === 0 ? (
-              <div className={adminStyles.emptyState}>
-                <p className={adminStyles.emptyStateDesc}>Belum ada pesanan masuk.</p>
-              </div>
-            ) : (
-              <ul className={shellStyles.navList}>
-                {recentOrders.map((order) => (
-                  <li key={order.id}>
-                    <Link
-                      href="/admin/pesanan"
-                      prefetch={false}
-                      className={shellStyles.navItem}
-                      style={{ border: "1px solid var(--line)", borderRadius: 12, marginBottom: 8 }}
-                    >
-                      <span className={shellStyles.navIcon}>
-                        <IconMessageSquare size={15} />
-                      </span>
-                      <span className={shellStyles.navLabel}>
-                        <strong>{order.judul_acara || order.nama_pemesan}</strong>
-                        <small style={{ display: "block", color: "var(--ink-muted)" }}>
-                          {order.kode_pesanan} · {order.nama_tema} · {formatDate(order.created_at)}
-                        </small>
-                      </span>
-                      {order.status === "pending" ? (
-                        <span className={shellStyles.pillWarning} style={{ fontSize: 10 }}>
-                          <IconClock size={10} /> Menunggu
-                        </span>
-                      ) : order.status === "confirmed" ? (
-                        <span className={shellStyles.pillSuccess} style={{ fontSize: 10 }}>Dikonfirmasi</span>
-                      ) : (
-                        <span className={shellStyles.pillWarning} style={{ fontSize: 10 }}>
-                          <IconXCircle size={10} /> Dibatalkan
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
             )}
-          </article>
+          </section>
         </div>
       </AdminShell>
     </div>
