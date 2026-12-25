@@ -15,7 +15,7 @@ export default async function AkunPage() {
   await connection();
   const session = await getAdminSession();
   if (!session) {
-    redirect("/admin/login?next=/admin/akun");
+    redirect("/login?next=/admin/akun");
   }
 
   return <AkunClient email={session.sub} />;

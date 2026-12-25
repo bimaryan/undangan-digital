@@ -17,6 +17,7 @@ import {
   IconSettings,
   IconSparkles,
   IconUsers,
+  IconWhatsApp,
 } from "@/components/icons";
 import s from "./AdminShell.module.css";
 
@@ -150,9 +151,9 @@ export function AdminSidebar({
       icon: <IconFinance size={15} />,
     },
     {
-      label: "Studio Tema",
-      href: "/admin/tema",
-      active: isActive("/admin/tema"),
+      label: "Harga Tema",
+      href: "/admin/harga",
+      active: isActive("/admin/harga"),
       icon: <IconPalette size={15} />,
     },
     {
@@ -160,6 +161,12 @@ export function AdminSidebar({
       href: "/admin/editor",
       active: isActive("/admin/editor"),
       icon: <IconEdit size={15} />,
+    },
+    {
+      label: "Bot WhatsApp",
+      href: "/admin/whatsapp",
+      active: isActive("/admin/whatsapp"),
+      icon: <IconWhatsApp size={15} />,
     },
   ];
 
@@ -390,7 +397,7 @@ export default function AdminShell({
         <div className={s.sidebarFoot}>
           <span className={s.online}>
             <span className={s.onlineDot} />
-            <span className={s.collapseLabel}>ONLINE · v1.0</span>
+            <span className={s.collapseLabel}>InovaInvite · v1.0</span>
           </span>
           <button
             type="button"

@@ -52,8 +52,16 @@ export async function GET(
   const formatUtc = (d: Date) =>
     d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
-  const cleanTitle = `${labelAcara.replace(/:/g, "").trim()} ${namaAnak}`.replace(/,/g, "\\,");
-  const cleanLocation = lokasi.replace(/,/g, "\\,").replace(/\n/g, " ");
+  // Escape nilai teks ICS (RFC 5545): backslash, titik-koma, koma, dan
+  // larang CR/LF mentah agar data acara tidak bisa menyuntikkan baris ICS baru.
+  const icsEscape = (value: string) =>
+    value
+      .replace(/\\/g, "\\\\")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,")
+      .replace(/\r\n|\r|\n/g, " ");
+  const cleanTitle = icsEscape(`${labelAcara.replace(/:/g, "").trim()} ${namaAnak}`);
+  const cleanLocation = icsEscape(lokasi);
   const currentUrl = req.nextUrl.origin + `/u/${slug}`;
   const cleanDescription = (
     `Syukuran ${cleanTitle}\\n\\n` +

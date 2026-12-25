@@ -267,7 +267,7 @@ export function TransactionModal({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className={shellStyles.btn}
+            className={`${shellStyles.btn} ${shellStyles.btnGhost}`}
           >
             Batal
           </button>
@@ -415,7 +415,7 @@ export function OrderPaymentModal({
               type="button"
               onClick={() => onSave(true)}
               disabled={submitting}
-              className={shellStyles.btn}
+              className={`${shellStyles.btn} ${shellStyles.btnGhost}`}
               style={{ marginRight: "auto" }}
             >
               Reset Harga Dasar
@@ -431,11 +431,11 @@ export function OrderPaymentModal({
           </button>
           <button
             type="button"
-            onClick={() => onSave(false)}
+            onClick={onClose}
             disabled={submitting}
-            className={`${shellStyles.btn} ${shellStyles.btnPrimary}`}
+            className={`${shellStyles.btn} ${shellStyles.btnGhost}`}
           >
-            {submitting ? "Menyimpan..." : "Simpan Pembayaran"}
+            Batal
           </button>
         </div>
       </div>

@@ -149,7 +149,7 @@ export async function POST(
     // Tambah banyak tamu sekaligus (Bulk Import)
     if (Array.isArray(body.daftar_nama)) {
       const daftar = body.daftar_nama
-        .map((nama: unknown) => String(nama ?? "").trim())
+        .map((nama: unknown) => String(nama ?? "").trim().slice(0, 255))
         .filter((nama: string) => nama.length > 0)
         .slice(0, 1000);
       const hasil = await tambahBanyakTamu(undanganId, daftar);
@@ -158,7 +158,7 @@ export async function POST(
 
     // Tambah satu tamu
     if (body.nama && typeof body.nama === "string") {
-      const nama = body.nama.trim();
+      const nama = body.nama.trim().slice(0, 255);
       if (!nama) return NextResponse.json({ error: "Nama tamu tidak valid" }, { status: 400 });
       const tamu = await tambahTamu(undanganId, nama);
       return NextResponse.json({ ok: true, tamu });

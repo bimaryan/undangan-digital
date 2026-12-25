@@ -16,7 +16,7 @@ export default async function AdminRiwayatPesananPage() {
   await connection();
   const session = await getAdminSession();
   if (!session) {
-    redirect("/admin/login?next=/admin/riwayat-pesanan");
+    redirect("/login?next=/admin/riwayat-pesanan");
   }
 
   const [orders, pendingOrdersCount] = await Promise.all([

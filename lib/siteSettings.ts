@@ -16,7 +16,7 @@ export type SocialPlatform = "instagram" | "tiktok" | "facebook" | "youtube";
 
 export function getDefaultSiteSettings(): SiteSettings {
   return {
-    whatsapp: process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || "628976632321",
+    whatsapp: process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || "6287892603030",
     email: process.env.NEXT_PUBLIC_ADMIN_EMAIL || "admin@inovainvite.com",
     jam_layanan: "Setiap hari · 08.00 – 21.00 WIB",
     lokasi: "Indramayu — Indonesia",

@@ -79,6 +79,30 @@ export async function getHostAccess(slug: string): Promise<"admin" | "host" | nu
   }
 }
 
+export type HeaderSession = {
+  isAdmin: boolean;
+  hostSlug: string | null;
+};
+
+/**
+ * Session state for the shared site header (Masuk / Dashboard / Panel Tuan Rumah).
+ * Resolved once per request on the server so every page using SiteHeader
+ * renders the same auth buttons. Admin takes precedence over host.
+ */
+export async function getHeaderSession(): Promise<HeaderSession> {
+  const isAdmin = !!(await getAdminSession());
+  if (isAdmin) return { isAdmin, hostSlug: null };
+
+  const host = await getHostSession();
+  if (!host?.slug) return { isAdmin, hostSlug: null };
+
+  const access = await getHostAccess(host.slug);
+  return {
+    isAdmin,
+    hostSlug: access === "host" || access === "admin" ? host.slug : null,
+  };
+}
+
 export async function setAdminSessionCookie(email: string, sessionVersion: number): Promise<void> {
   const expiresAt = Date.now() + ADMIN_SESSION_TTL_SECONDS * 1000;
   const token = signSession({

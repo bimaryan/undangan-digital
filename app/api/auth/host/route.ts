@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
   const targetSlug = result.canonicalSlug || slug;
   const cookie = buildHostSessionCookie(targetSlug, result.tokenVersion);
   const response = jsonResponse(
-    { ok: true, redirect: `/admin/u/${encodeURIComponent(targetSlug)}` },
+    { ok: true, redirect: `/kelola/${encodeURIComponent(targetSlug)}` },
     200
   );
   response.cookies.set(cookie.name, cookie.value, cookie.options);

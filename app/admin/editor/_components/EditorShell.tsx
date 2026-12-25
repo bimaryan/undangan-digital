@@ -192,7 +192,7 @@ export default function EditorShell({
             </a>
             <button
               type="button"
-              onClick={() => router.push(`/admin/u/${slug}`)}
+              onClick={() => router.push(`/kelola/${slug}`)}
               className={shellStyles.btn}
             >
               <IconUsers size={14} />

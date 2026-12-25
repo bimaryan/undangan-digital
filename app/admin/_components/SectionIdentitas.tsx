@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   IconCheck,
   IconCopy,
@@ -30,14 +30,6 @@ import { toastInfo } from "@/lib/swal";
 import type { AdminUndangan } from "./types";
 import styles from "../admin.module.css";
 
-type CustomThemeOption = {
-  id: number;
-  slug: string;
-  name: string;
-  category: CategoryId;
-  status: "draft" | "published";
-};
-
 type SectionIdentitasProps = {
   editing: AdminUndangan;
   slugUnlocked: boolean;
@@ -61,36 +53,13 @@ export function SectionIdentitas({
   onGenerateToken,
   onCopyHostLink,
 }: SectionIdentitasProps) {
-  const [customThemes, setCustomThemes] = useState<CustomThemeOption[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/admin/themes", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data || !Array.isArray(data.themes)) return;
-        setCustomThemes(
-          data.themes.filter((t: CustomThemeOption) => t.status === "published")
-        );
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
   const activeCategory = (editing.kategori || "khitanan") as CategoryId;
   const catMeta = getCategoryEditorMeta(activeCategory);
 
   const handleThemeChange = (nextThemeId: string) => {
     const chosenBuiltIn = THEMES.find((t) => t.id === nextThemeId);
-    const chosenCustom = customThemes.find((t) => t.slug === nextThemeId);
     const nextCategory = (
-      chosenBuiltIn
-        ? chosenBuiltIn.category
-        : chosenCustom
-          ? chosenCustom.category
-          : activeCategory
+      chosenBuiltIn ? chosenBuiltIn.category : activeCategory
     ) as CategoryId;
 
     const patch: Partial<AdminUndangan> = {
@@ -334,18 +303,6 @@ export function SectionIdentitas({
               onChange={(e) => handleThemeChange(e.target.value)}
               className={styles.select}
             >
-              {customThemes.length > 0 ? (
-                <optgroup label="Tema Buatan Studio (Custom)">
-                  {customThemes.map((ct) => {
-                    const cat = getCategoryById(ct.category);
-                    return (
-                      <option key={`custom-${ct.id}`} value={ct.slug}>
-                        ★ {ct.name} — {cat.label} (Studio)
-                      </option>
-                    );
-                  })}
-                </optgroup>
-              ) : null}
               <optgroup label="Tema Bawaan Katalog">
                 {THEMES.map((theme) => {
                   const cat = getCategoryById(theme.category);

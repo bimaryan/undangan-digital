@@ -5,8 +5,10 @@ import { isSameOrigin } from "@/lib/session";
 
 function safeNextPath(value: unknown): string {
   const next = typeof value === "string" ? value : "";
-  if (next.startsWith("/") && !next.startsWith("//")) return next;
-  return "/admin";
+  if (next.startsWith("/") && !next.startsWith("//")) {
+    return next === "/admin" ? "/admin/dashboard" : next;
+  }
+  return "/admin/dashboard";
 }
 
 export async function POST(req: NextRequest) {
@@ -29,6 +31,15 @@ export async function POST(req: NextRequest) {
 
   if (!email || !password) {
     return NextResponse.json({ error: "Email dan password wajib diisi." }, { status: 400 });
+  }
+
+  // Batas tambahan per akun: brute-force dari banyak IP terhadap satu email
+  // tetap mentok di sini walau limit per-IP di atas sudah lewat bergiliran.
+  if (!(await rateLimit(`login-email:${email.toLowerCase()}`, 10, 15 * 60_000))) {
+    return NextResponse.json(
+      { error: "Terlalu banyak percobaan login untuk akun ini. Coba lagi dalam 15 menit." },
+      { status: 429 }
+    );
   }
 
   const result = await authenticateAdmin(email, password);

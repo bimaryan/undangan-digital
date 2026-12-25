@@ -16,7 +16,7 @@ export default async function AdminKeuanganPage() {
   await connection();
   const session = await getAdminSession();
   if (!session) {
-    redirect("/admin/login?next=/admin/keuangan");
+    redirect("/login?next=/admin/keuangan");
   }
 
   let snapshot: FinanceSnapshot = {

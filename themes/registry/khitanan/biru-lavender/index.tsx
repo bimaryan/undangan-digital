@@ -246,7 +246,9 @@ export default function BiruLavenderTheme({
   const lokasi =
     data?.lokasi || "Jl. Melati Indah No. 12, Kec. Indramayu, Kab. Indramayu";
   const dynamicRegion = extractLocationRegion(dj.tempat_singkat, data?.lokasi, "BOTANICAL");
-  const mapsUrl = data?.maps_url || "";
+  const mapsUrl =
+    data?.maps_url?.trim() ||
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lokasi)}`;
   const sekeluarga = dj.sekeluarga || "Sekeluarga";
   const alamatKeluarga =
     dj.alamat_keluarga ||
@@ -401,7 +403,7 @@ export default function BiruLavenderTheme({
   };
 
   const getWaConfirmTransferUrl = () => {
-    if (!selected) return "https://api.whatsapp.com/send?phone=628976632321";
+    if (!selected) return "https://api.whatsapp.com/send?phone=6287892603030";
     const cleanLabelAcara = labelAcara.replace(/:/g, "").trim();
     const bankName = selected.type === "bank" ? `Bank ${selected.label}` : selected.label;
     const pengirim = guest && guest !== "[Nama Tamu]" ? guest : "Tamu Undangan";
@@ -411,7 +413,7 @@ export default function BiruLavenderTheme({
       `Nama Pengirim: ${pengirim}\n` +
       `Tujuan Transfer: ${bankName} (a.n. ${selected.name})\n\n` +
       `Berikut bukti transfer terlampir. Terima kasih.`;
-    return `https://api.whatsapp.com/send?phone=628976632321&text=${encodeURIComponent(msg)}`;
+    return `https://api.whatsapp.com/send?phone=6287892603030&text=${encodeURIComponent(msg)}`;
   };
 
   const turutMengundangList = useMemo(() => {
@@ -802,7 +804,7 @@ export default function BiruLavenderTheme({
                 <div className="stack">
                   <a
                     className="btn"
-                    href={previewMode ? undefined : mapsUrl || "#"}
+                    href={previewMode ? undefined : mapsUrl}
                     target={previewMode ? undefined : "_blank"}
                     rel={previewMode ? undefined : "noopener noreferrer"}
                     onClick={previewMode ? (e) => e.preventDefault() : undefined}
