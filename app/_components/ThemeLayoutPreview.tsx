@@ -201,6 +201,31 @@ const SAMPLE_COPY: Record<
     ],
     footerText: "Mari pererat kembali tali silaturahmi dan kenangan indah kita.",
   },
+  event: {
+    eyebrow: "EVENT INVITATION",
+    title: "Creative Summit 2027",
+    labelAcara: "Special Event :",
+    dateLabel: "14 Februari 2027",
+    dayLabel: "Minggu",
+    timeLabel: "Pkl. 09.00 – 16.00 WIB",
+    placeShort: "Bandung, Februari 2027",
+    location: "Main Convention Hall, Gedung Graha Cipta, Bandung",
+    greeting: "Selamat Datang Peserta & Tamu Kehormatan",
+    opening:
+      "Dengan bangga kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri rangkaian sesi inspiratif, kolaborasi, dan showcase pada :",
+    rundown: [
+      { k: "09.00 · Registrasi & Networking", d: "Check-in peserta, badge akses & welcome coffee." },
+      { k: "10.00 · Keynote & Showcase", d: "Pemaparan utama, panel diskusi, dan sesi interaktif." },
+    ],
+    entertainment: "Keynote Speaker, Panel Diskusi & Live Showcase",
+    committee: [
+      { role: "Event Director", name: "Arif Budiman" },
+      { role: "Program Lead", name: "Nadia Permata" },
+      { role: "Operasional", name: "Fajar Pratama" },
+      { role: "Partnership", name: "Sinta Wulandari" },
+    ],
+    footerText: "Kami menantikan kehadiran dan partisipasi Anda dalam acara ini.",
+  },
 };
 
 function OrnamentIcon({ type, color }: { type?: ThemeVisualProfile["ornament"]; color: string }) {

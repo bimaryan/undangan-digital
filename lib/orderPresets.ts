@@ -248,6 +248,21 @@ export const CATEGORY_PRESETS: Record<CategoryId, CategoryOrderPreset> = {
     defaultLayout: "editorial",
     availableLayouts: ["editorial", "galeri", "ringkas"],
   },
+  event: {
+    category: "event",
+    extraRequired: ["rundown"],
+    recommended: [
+      "profil_utama",
+      "countdown",
+      "hiburan",
+      "dresscode",
+      "susunan_kepanitiaan",
+      "galeri",
+    ],
+    optional: ["musik", "turut_mengundang", "amplop"],
+    defaultLayout: "editorial",
+    availableLayouts: ["editorial", "galeri", "ringkas"],
+  },
 };
 
 const ALL_VALID_FEATURE_IDS = new Set<string>(Object.keys(FEATURE_CATALOG));
@@ -286,7 +301,9 @@ export function getRecommendedLayout(
 
   if (
     preset.availableLayouts.includes("editorial") &&
-    (hasRichSections || (category === "reuni" && hasGallery) || (hasGallery && optionalCount >= 7))
+    (hasRichSections ||
+      ((category === "reuni" || category === "event") && hasGallery) ||
+      (hasGallery && optionalCount >= 7))
   ) {
     return "editorial";
   }
@@ -659,6 +676,65 @@ const CATEGORY_GRID_SPECS: Record<CategoryId, Record<LayoutId, CategoryGridSpec>
         hint: "Foto grup/kenangan mendatar (landscape) dengan caption tahun atau momen.",
         shape: "wide",
         captionPlaceholder: "Contoh: Perpisahan · 2016",
+      }),
+    },
+  },
+  event: {
+    ringkas: {
+      layoutId: "ringkas",
+      label: "Ringkas Info Event",
+      tagline: "Agenda, lokasi & RSVP",
+      desc: "Tampilan praktis dengan 1 poster/banner utama, rundown sesi, pengisi acara, peta lokasi, dan konfirmasi kehadiran.",
+      photoHint: "1 banner / poster event",
+      galleryVariant: "single",
+      gallerySlotCount: 1,
+      galleryTitle: "Sorotan Event",
+      galleryKicker: "Highlight Acara",
+      timelineBeforeGallery: true,
+      slotSpecs: makeSlots(1, {
+        prefix: "Banner Event",
+        badgePrefix: "Banner 16:10",
+        hint: "Poster atau banner utama acara mendatar (landscape).",
+        shape: "wide",
+        captionPlaceholder: "Contoh: Creative Summit 2027",
+      }),
+    },
+    galeri: {
+      layoutId: "galeri",
+      label: "Galeri & Highlight Event",
+      tagline: "4 foto sesi / pembicara",
+      desc: "Rundown & Dresscode tampil di prioritas atas, diikuti 4 foto highlight pembicara, venue, atau dokumentasi event sebelumnya.",
+      photoHint: "4 foto highlight event",
+      galleryVariant: "landscape-nostalgia",
+      gallerySlotCount: 4,
+      galleryTitle: "Highlight & Dokumentasi",
+      galleryKicker: "Preview Event",
+      timelineBeforeGallery: true,
+      slotSpecs: makeSlots(4, {
+        prefix: "Foto Highlight",
+        badgePrefix: "Event 16:10",
+        hint: "Foto pembicara, venue, atau dokumentasi event (mendatar/landscape).",
+        shape: "wide",
+        captionPlaceholder: "Contoh: Keynote Stage / Workshop Session",
+      }),
+    },
+    editorial: {
+      layoutId: "editorial",
+      label: "Editorial Event & Agenda",
+      tagline: "6 foto + rundown lengkap",
+      desc: "Tata letak lengkap untuk seminar, launching, pameran, maupun festival: rundown sesi, daftar pengisi acara, panitia, dan 6 foto galeri.",
+      photoHint: "6 foto + rundown lengkap",
+      galleryVariant: "landscape-nostalgia",
+      gallerySlotCount: 6,
+      galleryTitle: "Galeri & Momen Event",
+      galleryKicker: "Event Showcase",
+      timelineBeforeGallery: true,
+      slotSpecs: makeSlots(6, {
+        prefix: "Foto Event",
+        badgePrefix: "Showcase 16:10",
+        hint: "Foto pembicara, produk, venue, atau dokumentasi acara sebelumnya.",
+        shape: "wide",
+        captionPlaceholder: "Contoh: Main Stage · Session 1",
       }),
     },
   },

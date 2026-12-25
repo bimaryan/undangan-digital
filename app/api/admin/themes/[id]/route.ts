@@ -18,6 +18,7 @@ const VALID_CATEGORIES = new Set<CategoryId>([
   "ulangtahun",
   "syukuran",
   "reuni",
+  "event",
 ]);
 
 export async function GET(

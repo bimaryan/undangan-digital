@@ -271,6 +271,7 @@ export default function HomeClient({
       ulangtahun: 0,
       syukuran: 0,
       reuni: 0,
+      event: 0,
     };
     for (const theme of allThemes) {
       counts[theme.category] = (counts[theme.category] ?? 0) + 1;
@@ -325,14 +326,22 @@ export default function HomeClient({
     setLayoutManualOverride(false);
   };
 
-  const openOrderModal = (themeIdOrName?: string) => {
-    const matched = themeIdOrName
-      ? allThemes.find((t) => t.id === themeIdOrName || t.name === themeIdOrName)
-      : allThemes.find((t) => t.id === orderThemeId) ?? allThemes[0] ?? THEMES[0];
+  const openOrderModal = (themeIdOrName?: string, presetCategory?: CategoryId) => {
+    if (presetCategory) {
+      const categoryThemes = allThemes.filter((t) => t.category === presetCategory);
+      const preferredTheme =
+        categoryThemes.find((t) => t.hasLiveDemo) ?? categoryThemes[0];
+      setOrderThemeId(preferredTheme ? preferredTheme.id : `${presetCategory}-custom`);
+      applyCategoryPreset(presetCategory);
+    } else {
+      const matched = themeIdOrName
+        ? allThemes.find((t) => t.id === themeIdOrName || t.name === themeIdOrName)
+        : allThemes.find((t) => t.id === orderThemeId) ?? allThemes[0] ?? THEMES[0];
 
-    if (matched) {
-      setOrderThemeId(matched.id);
-      applyCategoryPreset(matched.category);
+      if (matched) {
+        setOrderThemeId(matched.id);
+        applyCategoryPreset(matched.category);
+      }
     }
     setOrderStep(1);
     setOrderError("");
@@ -357,6 +366,8 @@ export default function HomeClient({
         categoryThemes.find((t) => t.hasLiveDemo) ?? categoryThemes[0];
       if (preferredTheme) {
         setOrderThemeId(preferredTheme.id);
+      } else {
+        setOrderThemeId(`${nextCategory}-custom`);
       }
     }
   };
@@ -426,8 +437,15 @@ export default function HomeClient({
       return;
     }
 
-    const chosenTheme = allThemes.find((t) => t.id === orderThemeId) ?? allThemes[0] ?? THEMES[0];
     const categoryLabel = getCategoryById(orderCategory).label;
+    const isCustomCategoryOrder = orderThemeId === `${orderCategory}-custom`;
+    const matchedTheme = allThemes.find((t) => t.id === orderThemeId);
+    const resolvedThemeId = isCustomCategoryOrder
+      ? orderThemeId
+      : matchedTheme?.id ?? allThemes[0]?.id ?? THEMES[0].id;
+    const resolvedThemeName = isCustomCategoryOrder
+      ? `Tema ${categoryLabel} (Kustom)`
+      : matchedTheme?.name ?? allThemes[0]?.name ?? THEMES[0].name;
     const layoutLabel = getCategoryLayoutLabel(orderCategory, orderLayoutId);
 
     setOrderError("");
@@ -438,8 +456,8 @@ export default function HomeClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          tema_id: chosenTheme.id,
-          nama_tema: chosenTheme.name,
+          tema_id: resolvedThemeId,
+          nama_tema: resolvedThemeName,
           kategori: orderCategory,
           fitur: orderFeatures,
           layout_id: orderLayoutId,
@@ -461,7 +479,7 @@ export default function HomeClient({
       const message =
         `Halo Admin InovaInvite, saya sudah mengirim pesanan undangan digital:\n\n` +
         `• *Kode Pesanan:* ${kodePesanan}\n` +
-        `• *Tema:* ${chosenTheme.name} (${categoryLabel})\n` +
+        `• *Tema:* ${resolvedThemeName} (${categoryLabel})\n` +
         `• *Tampilan Grid:* ${layoutLabel}\n` +
         `• *Fitur Dipilih:* ${featureLabels}\n` +
         (eventTitle.trim() ? `• *Acara:* ${eventTitle.trim()}\n` : "") +
@@ -476,14 +494,14 @@ export default function HomeClient({
 
       setCreatedOrder({
         kode_pesanan: kodePesanan,
-        nama_tema: chosenTheme.name,
+        nama_tema: resolvedThemeName,
         kategoriLabel: categoryLabel,
         layoutLabel,
         featureCount: orderFeatures.length,
         nama_pemesan: customerName.trim(),
         waUrl,
       });
-      setNotice(`${chosenTheme.name} (${kodePesanan})`);
+      setNotice(`${resolvedThemeName} (${kodePesanan})`);
       setCustomerName("");
       setCustomerWhatsapp("");
       setEventTitle("");
@@ -944,7 +962,7 @@ export default function HomeClient({
                 </em>
               </h2>
             </div>
-            <p className={styles.sectionSubnote}>Lima kategori pilihan untuk berbagai momen</p>
+            <p className={styles.sectionSubnote}>Enam kategori pilihan untuk berbagai momen</p>
           </div>
 
           <div className={styles.categoryGrid}>
@@ -1375,6 +1393,44 @@ export default function HomeClient({
                 </div>
               ) : null}
             </>
+          ) : !searchQuery.trim() &&
+            selectedCategory !== "semua" &&
+            categoryCounts[selectedCategory] === 0 ? (
+            <div className={`${styles.emptyCatalog} ${styles.emptyCatalogCategory}`}>
+              <span className={styles.emptyCatalogBadge}>
+                <span
+                  className={styles.tabDot}
+                  style={{ background: activeCategoryMeta.color ?? "#2C5E6B" }}
+                  aria-hidden="true"
+                />
+                <span>Kategori {activeCategoryMeta.label} · Segera Hadir</span>
+              </span>
+              <h3 className={styles.emptyCatalogTitle}>
+                Koleksi tema {activeCategoryMeta.label} sedang disiapkan
+              </h3>
+              <p className={styles.emptyCatalogDesc}>
+                Sudah memiliki jadwal seminar, workshop, launching, pameran, atau acara komunitas?
+                Anda tetap bisa memilih fitur, melihat pratinjau struktur grid, dan memesan konsep
+                kustom kategori {activeCategoryMeta.label} sekarang.
+              </p>
+              <div className={styles.emptyCatalogActions}>
+                <button
+                  type="button"
+                  onClick={() => openOrderModal(undefined, selectedCategory)}
+                  className={styles.loadMoreBtn}
+                >
+                  <span>Pesan Kategori {activeCategoryMeta.label}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetCatalogFilters}
+                  className={styles.showAllBtn}
+                >
+                  Lihat Semua Tema
+                </button>
+              </div>
+            </div>
           ) : (
             <div className={styles.emptyCatalog}>
               Tidak ada tema yang cocok

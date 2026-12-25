@@ -153,6 +153,7 @@ const VALID_CATEGORIES = new Set<CategoryId>([
   "ulangtahun",
   "syukuran",
   "reuni",
+  "event",
 ]);
 
 export async function createOrder(input: {
@@ -193,14 +194,25 @@ export async function createOrder(input: {
   const recommendedLayout = getRecommendedLayout(kategori, fitur);
   const layoutId = sanitizeLayoutId(input.layout_id, recommendedLayout);
 
+  const rawThemeId = input.tema_id?.trim() || "";
+  const isCustomRequestTheme = rawThemeId.endsWith("-custom");
+
   const temaId = builtInTheme
     ? builtInTheme.id
     : customTheme
       ? customTheme.slug
-      : fallbackTheme.id;
+      : isCustomRequestTheme
+        ? rawThemeId.slice(0, 64)
+        : fallbackTheme.id;
   const namaTema =
     input.nama_tema?.trim() ||
-    (builtInTheme ? builtInTheme.name : customTheme ? customTheme.name : fallbackTheme.name);
+    (builtInTheme
+      ? builtInTheme.name
+      : customTheme
+        ? customTheme.name
+        : isCustomRequestTheme
+          ? `Tema ${getCategoryById(kategori).label} (Kustom)`
+          : fallbackTheme.name);
   const cleanDate =
     input.tanggal_acara && /^\d{4}-\d{2}-\d{2}$/.test(input.tanggal_acara.trim())
       ? input.tanggal_acara.trim()

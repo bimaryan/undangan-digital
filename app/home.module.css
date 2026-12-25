@@ -1706,6 +1706,55 @@
   color: var(--ink-soft);
 }
 
+.emptyCatalogCategory {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 44px 24px;
+  border-radius: 18px;
+}
+
+.emptyCatalogBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(44, 94, 107, 0.09);
+  border: 1px solid rgba(44, 94, 107, 0.24);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #204852;
+}
+
+.emptyCatalogTitle {
+  margin: 14px 0 0;
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--navy);
+}
+
+.emptyCatalogDesc {
+  margin: 10px auto 0;
+  max-width: 520px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.emptyCatalogActions {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 /* =========================================
    FITUR SECTION
    ========================================= */
@@ -2755,6 +2804,20 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.orderCategoryEmptyNote {
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(44, 94, 107, 0.08);
+  border: 1px solid rgba(44, 94, 107, 0.24);
+  font-size: 12px;
+  line-height: 1.55;
+  color: #1f444e;
+}
+
+.orderCategoryEmptyNote strong {
+  color: #132d35;
 }
 
 .shortcutBanner strong {

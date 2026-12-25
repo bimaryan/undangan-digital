@@ -9,7 +9,7 @@ import { extractLocationRegion } from "../../reuni/locationMeta";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
 import { FallingHarvestWheat } from "./FallingHarvestWheat";
 import { HarvestHearthGallery } from "./HarvestHearthGallery";
-import { HarvestHearthOverlay } from "./HarvestHearthOverlay";
+import { HarvestHearthOverlay, type PortalOriginRect } from "./HarvestHearthOverlay";
 import {
   HarvestDateIconSvg,
   HarvestLocationIconSvg,
@@ -131,6 +131,8 @@ export default function HarvestHearthTheme({
   const [isOpen, setIsOpen] = useState(Boolean(previewMode && previewSection && previewSection > 1));
   const [isOpening, setIsOpening] = useState(false);
   const [envActive, setEnvActive] = useState(false);
+  const [portalOriginRect, setPortalOriginRect] = useState<PortalOriginRect | null>(null);
+  const hearthViewportRef = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState<"event" | "family">(
     previewSection === 3 ? "family" : "event"
   );
@@ -277,6 +279,17 @@ export default function HarvestHearthTheme({
       return;
     }
     if (isOpening || effectiveIsOpen) return;
+    const rect = hearthViewportRef.current?.getBoundingClientRect();
+    if (rect && rect.width > 0 && rect.height > 0) {
+      setPortalOriginRect({
+        top: rect.top,
+        left: rect.left,
+        width: rect.width,
+        height: rect.height,
+      });
+    } else {
+      setPortalOriginRect(null);
+    }
     setIsOpening(true);
     setEnvActive(true);
   };
@@ -389,9 +402,13 @@ export default function HarvestHearthTheme({
       {/* Gently Drifting Golden Wheat Grains, Warm Hearth Embers & Moss Leaves */}
       <FallingHarvestWheat density={effectiveIsOpen ? "calm" : "normal"} />
 
-      {/* Signature Opening: 3D Vertical Forest-Moss Wax-Sealed Gratitude Envelope Unfold */}
+      {/* Signature Opening: Cinematic Portal Zoom-In Into the Sunlit Harvest Cover World */}
       <HarvestHearthOverlay
         active={envActive}
+        photoSrc={heroDisplayPhoto}
+        isCustomPhoto={Boolean(coverPhoto)}
+        originRect={portalOriginRect}
+        subtitle={namaUtama}
         onDoorsPeak={handleEnvelopePeak}
         onComplete={handleEnvelopeComplete}
       />
@@ -440,8 +457,21 @@ export default function HarvestHearthTheme({
                 <span className="hvh-year-pill">{eventYear}</span>
               </div>
 
-              {/* Full-Width Symmetric Sunlit Harvest & Hearth Photo Window */}
-              <div className="hvh-hearth-viewport">
+              {/* Full-Width Symmetric Sunlit Harvest & Hearth Photo Window (Clickable Portal) */}
+              <div
+                ref={hearthViewportRef}
+                className="hvh-hearth-viewport"
+                onClick={handleOpenEnvelope}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleOpenEnvelope();
+                  }
+                }}
+                aria-label="Masuk ke dunia Harvest & Hearth untuk membuka undangan"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={heroDisplayPhoto}
@@ -515,7 +545,7 @@ export default function HarvestHearthTheme({
                   <span aria-hidden="true">→</span>
                 </button>
                 <span className="hvh-cta-caption">
-                  Ketuk segel lilin gandum emas atau tombol di atas untuk membuka undangan
+                  Ketuk jendela gambar, segel lilin gandum, atau tombol di atas untuk masuk
                 </span>
               </div>
             </div>

@@ -5,6 +5,7 @@ import { pernikahanThemes } from "./registry/pernikahan";
 import { ulangtahunThemes } from "./registry/ulangtahun";
 import { syukuranThemes } from "./registry/syukuran";
 import { reuniThemes } from "./registry/reuni";
+import { eventThemes } from "./registry/event";
 
 export { CATEGORIES, getCategoryById };
 export type * from "./types";
@@ -17,6 +18,7 @@ const CATEGORY_URL_SLUGS: Record<CategoryId, string> = {
   ulangtahun: "ulang-tahun",
   syukuran: "syukuran",
   reuni: "reuni",
+  event: "event",
 };
 
 const SLUG_TO_CATEGORY_ID: Record<string, CategoryId> = {
@@ -28,10 +30,11 @@ const SLUG_TO_CATEGORY_ID: Record<string, CategoryId> = {
   syukuran: "syukuran",
   reuni: "reuni",
   "reuni-kantor": "reuni",
+  event: "event",
 };
 
 /**
- * Daftar seluruh tema dari 5 kategori.
+ * Daftar seluruh tema dari 6 kategori.
  * Tambahkan tema baru pada folder `themes/registry/<kategori>/` agar otomatis
  * tampil di katalog Home Page, pratinjau `/<kategori>/<tema>`, dan pilihan tema admin.
  */
@@ -41,6 +44,7 @@ export const THEME_LIST: ThemeManifest[] = [
   ...ulangtahunThemes,
   ...syukuranThemes,
   ...reuniThemes,
+  ...eventThemes,
 ];
 
 export function getCategoryUrlSlug(category: CategoryId): string {

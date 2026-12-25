@@ -3,7 +3,8 @@ export type CategoryId =
   | "khitanan"
   | "ulangtahun"
   | "syukuran"
-  | "reuni";
+  | "reuni"
+  | "event";
 
 export type CategoryMeta = {
   id: CategoryId;

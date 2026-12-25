@@ -13,7 +13,7 @@ type SectionKeluargaProps = {
 
 export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
   const catMeta = getCategoryEditorMeta(editing.kategori);
-  const isReuni = editing.kategori === "reuni";
+  const isReuni = editing.kategori === "reuni" || editing.kategori === "event";
   const hasCommitteeFeature =
     !Array.isArray(editing.fitur) ||
     editing.fitur.length === 0 ||

@@ -4,6 +4,7 @@ import { khitananCategory } from "./khitanan";
 import { ulangtahunCategory } from "./ulangtahun";
 import { syukuranCategory } from "./syukuran";
 import { reuniCategory } from "./reuni";
+import { eventCategory } from "./event";
 
 export const CATEGORIES: CategoryMeta[] = [
   pernikahanCategory,
@@ -11,6 +12,7 @@ export const CATEGORIES: CategoryMeta[] = [
   ulangtahunCategory,
   syukuranCategory,
   reuniCategory,
+  eventCategory,
 ];
 
 export function getCategoryById(id: CategoryId | string): CategoryMeta {
