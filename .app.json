@@ -1,9 +1,9 @@
 {
-  "entry": null,
-  "npm_script": "start",
+  "entry": "node_modules/next/dist/bin/next",
+  "npm_script": null,
   "args": [],
-  "port": 3315,
+  "port": 3294,
   "node_env": "production",
   "env_vars": {},
-  "started_at": "2026-12-26T05:38:05.441Z"
+  "started_at": "2026-12-27T07:16:35.007Z"
 }

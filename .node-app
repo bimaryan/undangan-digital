@@ -1,5 +1,5 @@
 {
-  "entry": null,
-  "npm_script": "start",
-  "updated_at": "2026-12-26T05:38:05.441Z"
+  "entry": "node_modules/next/dist/bin/next",
+  "npm_script": null,
+  "updated_at": "2026-12-27T07:16:35.007Z"
 }
