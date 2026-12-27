@@ -1,9 +1,9 @@
 {
-  "entry": "node_modules/next/dist/bin/next",
+  "entry": "start-next.cjs",
   "npm_script": null,
   "args": [],
-  "port": 3294,
+  "port": 3068,
   "node_env": "production",
   "env_vars": {},
-  "started_at": "2026-12-27T07:16:35.007Z"
+  "started_at": "2026-12-27T07:35:57.531Z"
 }
