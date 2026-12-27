@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import ThemeRenderer from "@/themes/ThemeRenderer";
-import { getCustomThemeBySlug } from "@/lib/customThemes";
 import { ArchivedNotice } from "./ArchivedNotice";
 import {
   buildUndanganMetadata,
@@ -44,23 +43,7 @@ async function Loader({
     return <ArchivedNotice data={data} />;
   }
 
-  const themeSlug =
-    data?.tema_id || (typeof data?.data_json?.tema_id === "string" ? data.data_json.tema_id : null);
-  const customTheme = themeSlug
-    ? await getCustomThemeBySlug(themeSlug).catch(() => null)
-    : null;
-  const shouldUseCustomDesign = Boolean(
-    customTheme &&
-      (customTheme.source === "custom" || customTheme.customized || !customTheme.has_live_demo)
-  );
-
-  return (
-    <ThemeRenderer
-      data={data}
-      customDesign={shouldUseCustomDesign ? customTheme?.design_json ?? null : null}
-      guest={to || "[Nama Tamu]"}
-    />
-  );
+  return <ThemeRenderer data={data} guest={to || "[Nama Tamu]"} />;
 }
 
 export default function Page({

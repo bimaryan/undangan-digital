@@ -6,6 +6,7 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingOttomanTulips } from "@/themes/shared/FallingOttomanTulips";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
+import { extractLocationRegion } from "../../reuni/locationMeta";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
 import { OttomanCourtyardGallery } from "./OttomanCourtyardGallery";
 import { OttomanCourtyardOverlay } from "./OttomanCourtyardOverlay";
@@ -246,7 +247,11 @@ export default function OttomanCourtyardTheme({
     DEFAULT_DRESSCODE_SWATCHES
   );
 
-  const childPhoto = (data?.foto_acara || data?.foto_cover || "").trim();
+  const coverPhoto = (data?.foto_cover || "").trim();
+  const childPhoto = (data?.foto_acara || coverPhoto || "").trim();
+  const heroDisplayPhoto = coverPhoto || "/images/ottoman-courtyard-editorial-cover.jpg";
+  const eventYear = String(eventDateObj.getFullYear());
+  const locationBadge = extractLocationRegion(tempatSingkat, lokasi, "IZNIK PALACE");
 
   useEffect(() => {
     const tick = () => {
@@ -390,16 +395,64 @@ export default function OttomanCourtyardTheme({
 
   return (
     <div className={`otc-root${previewMode ? " is-preview" : ""}`}>
-      {/* Full-Bleed Travertine Cream Limestone & Draped Iznik Turquoise Linen Backdrop (Zero VIP Pass) */}
+      {/* Full-Bleed Imperial Iznik Ceramic Tile Palace Wall & Bosphorus Colonnade Backdrop */}
       <div className="otc-backdrop" aria-hidden="true" />
+
+      {/* Desktop Flanking Hanging Iznik Turquoise-Gold Porcelain Medallion Tassels */}
+      <div className="otc-palace-flanks" aria-hidden="true">
+        <div className="otc-flank-tassel is-left">
+          <svg viewBox="0 0 88 260" fill="none" className="otc-tassel-svg">
+            <line x1="44" y1="0" x2="44" y2="74" stroke="#E8CA7E" strokeWidth="1.4" strokeDasharray="3 3" />
+            <circle cx="44" cy="78" r="5" fill="#D25B47" stroke="#F2D488" strokeWidth="1.2" />
+            <g transform="translate(44, 122)">
+              <rect x="-24" y="-24" width="48" height="48" rx="4" fill="rgba(26,56,88,0.86)" stroke="#E8CA7E" strokeWidth="1.5" />
+              <rect x="-24" y="-24" width="48" height="48" rx="4" transform="rotate(45)" fill="rgba(63,127,148,0.72)" stroke="#F2D488" strokeWidth="1.3" />
+              <circle cx="0" cy="0" r="14" fill="#FCFBF7" stroke="#C2973E" strokeWidth="1.2" />
+              <path d="M0 7 C-7 3 -8 -5 -3 -11 C-1 -7 0 -4 0 -2 C0 -4 1 -7 3 -11 C8 -5 7 3 0 7 Z" fill="#D25B47" />
+            </g>
+            <line x1="44" y1="158" x2="44" y2="184" stroke="#E8CA7E" strokeWidth="1.4" />
+            <path d="M36 184 L52 184 L48 238 L44 252 L40 238 Z" fill="url(#otcTasselGradL)" stroke="#E8CA7E" strokeWidth="0.9" />
+            <defs>
+              <linearGradient id="otcTasselGradL" x1="44" y1="184" x2="44" y2="252" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#E8CA7E" />
+                <stop offset="55%" stopColor="#3F7F94" />
+                <stop offset="100%" stopColor="#1B395C" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <div className="otc-flank-tassel is-right">
+          <svg viewBox="0 0 88 260" fill="none" className="otc-tassel-svg">
+            <line x1="44" y1="0" x2="44" y2="88" stroke="#E8CA7E" strokeWidth="1.4" strokeDasharray="3 3" />
+            <circle cx="44" cy="92" r="5" fill="#D25B47" stroke="#F2D488" strokeWidth="1.2" />
+            <g transform="translate(44, 136)">
+              <rect x="-24" y="-24" width="48" height="48" rx="4" fill="rgba(26,56,88,0.86)" stroke="#E8CA7E" strokeWidth="1.5" />
+              <rect x="-24" y="-24" width="48" height="48" rx="4" transform="rotate(45)" fill="rgba(63,127,148,0.72)" stroke="#F2D488" strokeWidth="1.3" />
+              <circle cx="0" cy="0" r="14" fill="#FCFBF7" stroke="#C2973E" strokeWidth="1.2" />
+              <path d="M0 7 C-7 3 -8 -5 -3 -11 C-1 -7 0 -4 0 -2 C0 -4 1 -7 3 -11 C8 -5 7 3 0 7 Z" fill="#D25B47" />
+            </g>
+            <line x1="44" y1="172" x2="44" y2="196" stroke="#E8CA7E" strokeWidth="1.4" />
+            <path d="M36 196 L52 196 L48 244 L44 256 L40 244 Z" fill="url(#otcTasselGradR)" stroke="#E8CA7E" strokeWidth="0.9" />
+            <defs>
+              <linearGradient id="otcTasselGradR" x1="44" y1="196" x2="44" y2="256" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#E8CA7E" />
+                <stop offset="55%" stopColor="#3F7F94" />
+                <stop offset="100%" stopColor="#1B395C" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
 
       {/* Gently Drifting Coral Tulip Petals, Iznik 8-Point Stars & Golden Dawn Motes */}
       <FallingOttomanTulips />
 
-      {/* 60–120fps Iznik Cobalt & Turquoise Ottoman Courtyard Doors Opening Engine */}
+      {/* Living 3D Bosphorus Blue Mosque Dome & Blooming Coral Tulip Opening Sequence */}
       <OttomanCourtyardOverlay
         active={doorsActive}
         origin={doorsOrigin}
+        heroImage={heroDisplayPhoto}
         onDoorsPeak={handleDoorsPeak}
         onComplete={handleDoorsComplete}
       />
@@ -422,91 +475,49 @@ export default function OttomanCourtyardTheme({
       ) : null}
 
       {/* ================================================================
-          SECTION 1: ROYAL OTTOMAN COURTYARD TABLEAU COVER SPREAD
-          Left: Upright Blind-Embossed Tulip & Iznik Geometric Card + 3D Blue Mosque Diorama
-          Right: Open Iznik Cobalt Ceramic-Lined Envelope + Interactive Gold Dome Wax Seal
-                 & Arched "Doa & Undangan" Card wrapped in Mosque Dome Vellum Belly Band
-          (ZERO VIP Pass!)
+          SECTION 1: IMPERIAL IZNIK CERAMIC MOSAIC & BLUE MOSQUE PAVILION COVER
+          Outer Hand-Painted Iznik Ceramic Tile Border framing a crisp Porcelain-White
+          Imperial Pavilion Card with Pointed Ottoman Arch, Mosque Dome Vellum Sash,
+          Gold Dome Wax Seal, High-Contrast Guest Plaque & Living 3D Entrance CTA.
          ================================================================ */}
       {!effectiveIsOpen ? (
         <main className="otc-cover-stage">
-          <div className={`otc-courtyard-spread${isOpening ? " is-opening" : ""}`}>
-            {/* LEFT COLUMN: Upright Blind-Embossed Tulip & Iznik Card + 3D Blue Mosque Diorama */}
-            <section
-              className="otc-mosque-card"
-              aria-label="Kartu Utama Undangan Khitanan Ottoman Courtyard"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/ottoman-courtyard-card-frame.png"
-                alt=""
-                className="otc-mosque-card-bg"
-                aria-hidden="true"
-              />
-
-              {/* Curved WALIMATUL KHITAN Header Arching Over the Pointed Ottoman Arch */}
-              <svg
-                viewBox="0 0 260 54"
-                className="otc-curved-kicker-svg"
-                aria-hidden="true"
-              >
-                <defs>
-                  <path id="otcHeroArchPath" d="M 22 48 Q 130 2 238 48" />
-                </defs>
-                <text
-                  fill="#A57C28"
-                  fontSize="12.4"
-                  fontWeight="700"
-                  letterSpacing="2.6"
-                  fontFamily='"Cinzel", "Cormorant Garamond", Georgia, serif'
-                >
-                  <textPath href="#otcHeroArchPath" startOffset="50%" textAnchor="middle">
-                    {judulSampul.toUpperCase()}
-                  </textPath>
-                </text>
-              </svg>
-
-              {/* Soft Golden Bosphorus Morning Sunlight Sheen Across the 3D Blue Mosque Domes */}
-              <div className="otc-dawn-sheen" aria-hidden="true" />
-
-              {/* Clean Unobstructed Khitanan Copy Inside Blind-Embossed Porcelain Frame */}
-              <div className="otc-mosque-card-copy">
-                <h1 className="otc-cover-title">{namaAnak}</h1>
-                <div className="otc-cover-parents">Putra dari {namaOrangTua}</div>
-                <div className="otc-cover-rule" aria-hidden="true" />
-                <div className="otc-cover-datetime">
-                  {dateDisplay} | {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
-                </div>
-                <div className="otc-cover-venue">{tempatSingkat}</div>
-                {showDresscode ? (
-                  <div className="otc-cover-dress">Dress Code: {dresscodeNote}</div>
-                ) : null}
+          <section
+            className={`otc-mosaic-shell${isOpening ? " is-opening" : ""}`}
+            aria-label="Sampul Undangan Khitanan Ottoman Courtyard"
+          >
+            <div className="otc-pavilion-card">
+              {/* Top Dynamic Location & Year Header Strip (Zero Hardcoded Cities) */}
+              <div className="otc-pavilion-topbar">
+                <span className="otc-loc-pill">
+                  <span className="otc-loc-star" aria-hidden="true">✦</span>
+                  <span>{locationBadge}</span>
+                </span>
+                <span className="otc-year-pill">{eventYear}</span>
               </div>
-            </section>
 
-            {/* RIGHT COLUMN: Open Iznik Cobalt Ceramic-Lined Envelope + Arched Doa & Undangan Card */}
-            <div className="otc-tableau-right">
-              {/* Top-Right Interactive Open Iznik Cobalt Envelope + Gold Dome & Tulip Wax Seal */}
-              <div className="otc-envelope-unit">
-                <div className="otc-envelope-shell" aria-hidden="true">
-                  <div className="otc-envelope-flap">
-                    <div className="otc-envelope-liner">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/images/ottoman-courtyard-envelope-liner.jpg"
-                        alt=""
-                        className="otc-envelope-liner-img"
-                      />
-                    </div>
-                  </div>
-                  <div className="otc-envelope-pocket" />
+              {/* Full-Width Symmetric Pointed Ottoman Arch Window */}
+              <div className="otc-arch-viewport">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={heroDisplayPhoto}
+                  alt={coverPhoto ? `Potret ${namaAnak}` : "Halaman & Kubah Blue Mosque Ottoman Courtyard"}
+                  className="otc-arch-photo"
+                  style={{ objectPosition: coverPhoto ? "center 22%" : "center 58%" }}
+                />
+                <div className="otc-arch-dawn-sheen" aria-hidden="true" />
+                <div className="otc-arch-kicker-badge">{judulSampul}</div>
+              </div>
+
+              {/* Frosted Vellum Mosque Dome & Tulip Sash + Interactive 56px Gold Dome Wax Seal */}
+              <div className="otc-pavilion-sash">
+                <div className="otc-pavilion-sash-art" aria-hidden="true">
+                  <VellumOttomanDomeBandSvg className="otc-pavilion-sash-svg" />
                 </div>
-
-                {/* Clickable Interactive Polished Gold Ottoman Dome & Tulip Wax Seal */}
                 <button
                   ref={sealBtnRef}
                   type="button"
-                  className={`otc-dome-seal-btn${isOpening ? " is-unsealing" : ""}`}
+                  className={`otc-sash-seal-btn${isOpening ? " is-unsealing" : ""}`}
                   onClick={handleOpenCourtyard}
                   aria-label="Ketuk segel lilin kubah emas untuk membuka undangan"
                 >
@@ -514,46 +525,55 @@ export default function OttomanCourtyardTheme({
                   <img
                     src="/images/ottoman-courtyard-wax-seal.png"
                     alt="Segel Lilin Kubah Masjid & Tulip Emas"
-                    className="otc-dome-seal-img"
+                    className="otc-sash-seal-img"
                   />
                 </button>
               </div>
 
-              {/* Bottom-Right Arched "Doa & Undangan" Card with Split Frosted Vellum Mosque Dome Band */}
-              <aside className="otc-doa-arch" aria-label="Kartu Penerima Undangan & Doa">
-                <div className="otc-doa-top">
-                  <span className="otc-doa-kicker">Doa &amp; Undangan</span>
-                  <span className="otc-doa-sub">Kepada Yth. Bapak / Ibu / Saudara/i</span>
-                  <strong className="otc-doa-guest">{guestName}</strong>
+              {/* Crisp Imperial Porcelain Content Area */}
+              <div className="otc-pavilion-body">
+                <h1 className="otc-cover-title">{namaAnak}</h1>
+                <div className="otc-cover-parents">Putra dari {namaOrangTua}</div>
+
+                <div className="otc-cover-ornament" aria-hidden="true">
+                  <span className="otc-orn-line" />
+                  <span className="otc-orn-diamond" />
+                  <span className="otc-orn-line" />
                 </div>
 
-                {/* Split Frosted Vellum Belly Band with Ottoman Mosque Dome & Tulip Linework */}
-                <div className="otc-doa-vellum-wrap" aria-hidden="true">
-                  <div className="otc-doa-vellum-half is-left">
-                    <VellumOttomanDomeBandSvg className="otc-doa-vellum-svg" />
-                  </div>
-                  <div className="otc-doa-vellum-half is-right">
-                    <VellumOttomanDomeBandSvg className="otc-doa-vellum-svg" />
-                  </div>
+                <div className="otc-cover-datetime">
+                  {dateDisplay} · {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
                 </div>
+                <div className="otc-cover-venue">{tempatSingkat}</div>
+                {showDresscode ? (
+                  <div className="otc-cover-dress">Dress Code: {dresscodeNote}</div>
+                ) : null}
 
-                <div className="otc-doa-bottom">
-                  <button
-                    type="button"
-                    className="otc-open-btn"
-                    onClick={handleOpenCourtyard}
-                    disabled={isOpening}
-                  >
-                    <span>{isOpening ? "Membuka Gerbang..." : "Buka Undangan"}</span>
-                    <span aria-hidden="true">→</span>
-                  </button>
-                  <span className="otc-doa-note">
-                    Ketuk segel kubah emas atau tombol di atas · Mohon maaf bila ada salah penulisan nama/gelar
+                {/* High-Contrast Iznik Turquoise-Bordered Porcelain Guest Plaque */}
+                <div className="otc-guest-plaque" aria-label="Penerima Undangan">
+                  <span className="otc-guest-kicker">KEPADA YTH. BAPAK / IBU / SAUDARA/I</span>
+                  <strong className="otc-guest-name">{guestName}</strong>
+                  <span className="otc-guest-hint">
+                    Mohon maaf apabila ada kesalahan dalam penulisan nama/gelar
                   </span>
                 </div>
-              </aside>
+
+                {/* Imperial Cobalt & Gold CTA Button */}
+                <button
+                  type="button"
+                  className="otc-open-btn"
+                  onClick={handleOpenCourtyard}
+                  disabled={isOpening}
+                >
+                  <span>{isOpening ? "Membuka Halaman Istana..." : "Masuki Halaman Istana"}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+                <span className="otc-cta-caption">
+                  Ketuk segel kubah emas atau tombol di atas untuk membuka undangan
+                </span>
+              </div>
             </div>
-          </div>
+          </section>
         </main>
       ) : (
         /* ================================================================
@@ -576,7 +596,7 @@ export default function OttomanCourtyardTheme({
                 <div className="otc-hero-arch-frame">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={childPhoto || "/images/ottoman-courtyard-medallion.jpg"}
+                    src={childPhoto || "/images/ottoman-courtyard-editorial-cover.jpg"}
                     alt={childPhoto ? `Potret ${namaAnak}` : "Diorama 3D Halaman & Kubah Blue Mosque"}
                     className="otc-hero-arch-img"
                   />

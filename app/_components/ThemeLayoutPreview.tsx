@@ -9,7 +9,6 @@ import {
   type LayoutId,
 } from "@/lib/orderPresets";
 import { getCategoryById as getFullCategoryById } from "@/themes";
-import type { CustomThemeDesign } from "@/themes/customThemeTypes";
 import { FallingPetals } from "@/themes/shared/FallingPetals";
 import { SharedGallery } from "@/themes/shared/SharedGallery";
 import ThemeRenderer from "@/themes/ThemeRenderer";
@@ -17,7 +16,8 @@ import type { InvitationData } from "@/themes/types";
 import styles from "../home.module.css";
 
 export type PreviewThemeItem = ThemeItem & {
-  customDesign?: CustomThemeDesign;
+  isActive?: boolean;
+  inactiveReason?: string;
 };
 
 type PreviewSection = 1 | 2 | 3;
@@ -50,57 +50,7 @@ type ThemeVisualProfile = {
   swatches: string[];
 };
 
-const THEME_VISUAL_PROFILES: Record<string, ThemeVisualProfile> = {
-  "biru-teduh": {
-    bgGradient: "linear-gradient(170deg, #ECF5F7 0%, #DFECF0 100%)",
-    altBg: "#E3EFF2",
-    ink: "#1E3A4A",
-    muted: "#4D7486",
-    accent: "#3F6E82",
-    accentInk: "#FFFFFF",
-    cardBg: "rgba(255, 255, 255, 0.84)",
-    cardBorder: "rgba(63, 110, 130, 0.26)",
-    photoBg: "linear-gradient(145deg, #D2E4EA 0%, #B8D2DC 100%)",
-    headingFont: '"Cormorant Garamond", Georgia, serif',
-    scriptFont: '"Pinyon Script", cursive',
-    frameStyle: "circle",
-    cardRadius: 18,
-    photoRadius: "50%",
-    florals: true,
-    floraTop: "tl",
-    floraBottom: "br",
-    floraOpacity: 0.52,
-    petals: true,
-    petalFilter: "hue-rotate(-14deg) saturate(0.85)",
-    petalOpacity: 0.65,
-    ornament: "crescent",
-    swatches: ["#ECF5F7", "#B8D2DC", "#3F6E82", "#1E3A4A"],
-  },
-  "emas-malam": {
-    bgGradient: "linear-gradient(160deg, #171A23 0%, #222634 100%)",
-    altBg: "#1B1F2B",
-    ink: "#F1E6C8",
-    muted: "#CFC4A8",
-    accent: "#C9A86A",
-    accentInk: "#171A23",
-    cardBg: "rgba(255, 255, 255, 0.04)",
-    cardBorder: "rgba(201, 168, 106, 0.42)",
-    photoBg: "linear-gradient(155deg, rgba(201,168,106,0.22) 0%, rgba(28,32,45,0.85) 100%)",
-    headingFont: '"Playfair Display", Georgia, serif',
-    scriptFont: '"Pinyon Script", cursive',
-    frameStyle: "gold-double",
-    cardRadius: 10,
-    photoRadius: "10px",
-    florals: false,
-    floraOpacity: 0,
-    petals: true,
-    petalFilter: "sepia(1) hue-rotate(8deg) saturate(1.8)",
-    petalOpacity: 0.36,
-    glowColor: "rgba(201, 168, 106, 0.16)",
-    ornament: "diamond",
-    swatches: ["#171A23", "#2A3042", "#C9A86A", "#F1E6C8"],
-  },
-};
+const THEME_VISUAL_PROFILES: Record<string, ThemeVisualProfile> = {};
 
 function getProfileForTheme(theme: ThemeItem): ThemeVisualProfile {
   const known = THEME_VISUAL_PROFILES[theme.id];
@@ -188,25 +138,6 @@ const SAMPLE_COPY: Record<
     entertainment: "Hadroh & Hiburan Keluarga",
     footerText: "Terima kasih atas kehadiran dan doa restu Bapak/Ibu/Saudara/i.",
   },
-  aqiqah: {
-    eyebrow: "TASYAKURAN AQIQAH",
-    title: "Aisyah Humaira",
-    labelAcara: "Aqiqah :",
-    dateLabel: "05 Desember 2026",
-    dayLabel: "Sabtu",
-    timeLabel: "Pkl. 09.00 WIB s/d Selesai",
-    placeShort: "Indramayu, Desember 2026",
-    location: "Kediaman Bpk. Dimas & Ibu Aulia, Perum Bumi Asri Blok C4",
-    greeting: "Assalamu'alaikum Wr. Wb.",
-    opening:
-      "Alhamdulillah telah lahir putri kami tercinta. Kami bermaksud menyelenggarakan tasyakuran aqiqah yang insya Allah dilaksanakan pada :",
-    rundown: [
-      { k: "09.00 · Pembukaan & Doa", d: "Pembacaan doa syukur & shalawat bersama." },
-      { k: "10.00 · Cukur Rambut", d: "Prosesi pemotongan rambut bersama sesepuh." },
-    ],
-    entertainment: "Marhaban & Pembacaan Maulid",
-    footerText: "Terima kasih atas doa terbaik untuk buah hati kami.",
-  },
   ulangtahun: {
     eyebrow: "BIRTHDAY CELEBRATION",
     title: "Nayla Putri · 17th",
@@ -269,6 +200,31 @@ const SAMPLE_COPY: Record<
       { role: "Koordinator Acara", name: "Hendra Wijaya" },
     ],
     footerText: "Mari pererat kembali tali silaturahmi dan kenangan indah kita.",
+  },
+  event: {
+    eyebrow: "EVENT INVITATION",
+    title: "Creative Summit 2027",
+    labelAcara: "Special Event :",
+    dateLabel: "14 Februari 2027",
+    dayLabel: "Minggu",
+    timeLabel: "Pkl. 09.00 – 16.00 WIB",
+    placeShort: "Bandung, Februari 2027",
+    location: "Main Convention Hall, Gedung Graha Cipta, Bandung",
+    greeting: "Selamat Datang Peserta & Tamu Kehormatan",
+    opening:
+      "Dengan bangga kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri rangkaian sesi inspiratif, kolaborasi, dan showcase pada :",
+    rundown: [
+      { k: "09.00 · Registrasi & Networking", d: "Check-in peserta, badge akses & welcome coffee." },
+      { k: "10.00 · Keynote & Showcase", d: "Pemaparan utama, panel diskusi, dan sesi interaktif." },
+    ],
+    entertainment: "Keynote Speaker, Panel Diskusi & Live Showcase",
+    committee: [
+      { role: "Event Director", name: "Arif Budiman" },
+      { role: "Program Lead", name: "Nadia Permata" },
+      { role: "Operasional", name: "Fajar Pratama" },
+      { role: "Partnership", name: "Sinta Wulandari" },
+    ],
+    footerText: "Kami menantikan kehadiran dan partisipasi Anda dalam acara ini.",
   },
 };
 
@@ -1383,8 +1339,7 @@ export function ThemeLayoutPreview({
   const [scale, setScale] = useState(0.72);
   const [innerHeight, setInnerHeight] = useState(760);
 
-  const isBuiltInLiveTheme = Boolean(theme.hasLiveDemo) && !theme.customDesign;
-  const hasCustomDesign = Boolean(theme.customDesign && theme.customDesign.pages?.length > 0);
+  const isBuiltInLiveTheme = Boolean(theme.hasLiveDemo);
 
   const sampleMeta = useMemo(() => getFullCategoryById(category), [category]);
   const copy = SAMPLE_COPY[category] ?? SAMPLE_COPY.khitanan;
@@ -1470,30 +1425,28 @@ export function ThemeLayoutPreview({
       </div>
 
       {/* Switcher Halaman Pratinjau */}
-      {!hasCustomDesign ? (
-        <div className={styles.previewTabRow} role="tablist" aria-label="Bagian pratinjau">
-          {(
-            [
-              { id: 1 as const, label: "1. Sampul" },
-              { id: 2 as const, label: "2. Isi & Grid" },
-              { id: 3 as const, label: "3. RSVP" },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={section === tab.id}
-              onClick={() => handleSectionChange(tab.id)}
-              className={`${styles.previewTabBtn} ${
-                section === tab.id ? styles.previewTabBtnActive : ""
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      ) : null}
+      <div className={styles.previewTabRow} role="tablist" aria-label="Bagian pratinjau">
+        {(
+          [
+            { id: 1 as const, label: "1. Sampul" },
+            { id: 2 as const, label: "2. Isi & Grid" },
+            { id: 3 as const, label: "3. RSVP" },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={section === tab.id}
+            onClick={() => handleSectionChange(tab.id)}
+            className={`${styles.previewTabBtn} ${
+              section === tab.id ? styles.previewTabBtnActive : ""
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
       <div className={styles.phoneFrame}>
         <div className={styles.phoneNotch} aria-hidden="true" />
@@ -1502,60 +1455,46 @@ export function ThemeLayoutPreview({
           className={styles.phoneScreenLive}
           style={{ background: theme.bg }}
         >
-          {hasCustomDesign && theme.customDesign ? (
-            <div style={{ width: "100%", height: "100%", position: "relative" }}>
-              <Suspense fallback={null}>
-                <ThemeRenderer
-                  themeId={theme.id}
-                  customDesign={theme.customDesign}
-                  data={liveDemoData}
-                  guest="Tamu Undangan"
-                  previewMode
-                />
-              </Suspense>
-            </div>
-          ) : (
+          <div
+            style={{
+              width: "100%",
+              height: Math.ceil(innerHeight * scale),
+              overflow: "hidden",
+              position: "relative",
+            }}
+          >
             <div
+              ref={innerRef}
               style={{
-                width: "100%",
-                height: Math.ceil(innerHeight * scale),
-                overflow: "hidden",
-                position: "relative",
+                width: 390,
+                transform: `scale(${scale})`,
+                transformOrigin: "top left",
               }}
             >
-              <div
-                ref={innerRef}
-                style={{
-                  width: 390,
-                  transform: `scale(${scale})`,
-                  transformOrigin: "top left",
-                }}
-              >
-                {isBuiltInLiveTheme ? (
-                  <Suspense fallback={null}>
-                    <ThemeRenderer
-                      themeId={theme.id}
-                      data={liveDemoData}
-                      guest="Tamu Undangan"
-                      previewMode
-                      previewSection={section}
-                      onPreviewSectionChange={handleSectionChange}
-                    />
-                  </Suspense>
-                ) : (
-                  <CatalogThemeFullPreview
-                    theme={theme}
-                    category={category}
-                    features={features}
-                    layoutId={layoutId}
-                    eventTitle={eventTitle}
-                    section={section}
-                    onChangeSection={handleSectionChange}
+              {isBuiltInLiveTheme ? (
+                <Suspense fallback={null}>
+                  <ThemeRenderer
+                    themeId={theme.id}
+                    data={liveDemoData}
+                    guest="Tamu Undangan"
+                    previewMode
+                    previewSection={section}
+                    onPreviewSectionChange={handleSectionChange}
                   />
-                )}
-              </div>
+                </Suspense>
+              ) : (
+                <CatalogThemeFullPreview
+                  theme={theme}
+                  category={category}
+                  features={features}
+                  layoutId={layoutId}
+                  eventTitle={eventTitle}
+                  section={section}
+                  onChangeSection={handleSectionChange}
+                />
+              )}
             </div>
-          )}
+          </div>
         </div>
       </div>
 

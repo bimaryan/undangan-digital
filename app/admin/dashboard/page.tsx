@@ -28,7 +28,7 @@ export default async function AdminDashboardPage() {
   await connection();
   const session = await getAdminSession();
   if (!session) {
-    redirect("/admin/login?next=/admin/dashboard");
+    redirect("/login?next=/admin/dashboard");
   }
 
   let undangan: UndanganRow[] = [];

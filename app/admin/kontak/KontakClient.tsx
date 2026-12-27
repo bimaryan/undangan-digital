@@ -78,7 +78,7 @@ export default function KontakClient({
         const data = await res.json().catch(() => ({}));
         if (cancelled) return;
         if (res.status === 401) {
-          router.replace("/admin/login?next=/admin/kontak");
+          router.replace("/login?next=/admin/kontak");
           router.refresh();
           return;
         }
@@ -101,7 +101,7 @@ export default function KontakClient({
       const res = await fetch("/api/admin/qris-statis", { method: "POST", body: formData });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        router.replace("/admin/login?next=/admin/kontak");
+        router.replace("/login?next=/admin/kontak");
         router.refresh();
         return;
       }
@@ -130,7 +130,7 @@ export default function KontakClient({
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        router.replace("/admin/login?next=/admin/kontak");
+        router.replace("/login?next=/admin/kontak");
         router.refresh();
         return;
       }
@@ -158,7 +158,7 @@ export default function KontakClient({
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        router.replace("/admin/login?next=/admin/kontak");
+        router.replace("/login?next=/admin/kontak");
         router.refresh();
         return;
       }
@@ -193,7 +193,7 @@ export default function KontakClient({
       const res = await fetch("/api/admin/qris-statis", { method: "DELETE" });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        router.replace("/admin/login?next=/admin/kontak");
+        router.replace("/login?next=/admin/kontak");
         router.refresh();
         return;
       }
@@ -228,7 +228,7 @@ export default function KontakClient({
     setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      router.replace("/admin/login");
+      router.replace("/login");
       router.refresh();
     } finally {
       setLoggingOut(false);
@@ -248,7 +248,7 @@ export default function KontakClient({
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        router.replace("/admin/login?next=/admin/kontak");
+        router.replace("/login?next=/admin/kontak");
         router.refresh();
         return;
       }

@@ -1,0 +1,1865 @@
+/* ==========================================================================
+   FIG & HEARTH SUITE — Fig Purple, Baked Terracotta, Aged Bronze & Limewash
+   Palette:
+     - Fig Purple & Velvet Plum:      #5A2843, #3E192D, #6E3352, #2B101E
+     - Baked Terracotta & Warm Chalk: #B46042, #984C31, #EDE9E2
+     - Aged Bronze & Antique Brass:   #9C7840, #C49B58, #D5AA64, #F4DFB4
+     - Ivory Cotton & Limewash Grey:  #FBF8F2, #F3EEE4, #E5E1D9
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.fhs-root {
+  --fhs-plum: #5a2843;
+  --fhs-plum-deep: #3e192d;
+  --fhs-terracotta: #b46042;
+  --fhs-terracotta-deep: #984c31;
+  --fhs-bronze: #9c7840;
+  --fhs-bronze-light: #d5aa64;
+  --fhs-bronze-pale: #f4dfb4;
+  --fhs-ivory: #fbf8f2;
+  --fhs-limewash: #e5e1d9;
+  --fhs-ink: #3c1c2c;
+  --fhs-ink-soft: #6a5552;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--fhs-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #dcd7ce;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.fhs-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED LIMEWASH GREY, VELVET PLUM RIBBON, FRESH FIGS & TERRACOTTA FLAT-LAY
+   ========================================================================== */
+.fhs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #dcd7ce;
+  background-image: url("/images/fig-hearth-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.fhs-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(255, 252, 246, 0.08) 0%,
+    rgba(56, 22, 38, 0.2) 100%
+  );
+}
+
+.fhs-root.is-preview .fhs-backdrop {
+  position: absolute;
+}
+
+/* ==========================================================================
+   DRIFTING FIG LEAVES, VELVET PLUM PETALS & AGED-BRONZE MOTES
+   ========================================================================== */
+.fhs-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fhs-root.is-preview .fhs-particles {
+  position: absolute;
+}
+
+.fhs-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: fhsParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes fhsParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.86;
+  }
+  50% {
+    transform: translate3d(var(--fhs-sway, 16px), 52vh, 0) rotate(var(--fhs-rot, 24deg));
+  }
+  86% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(calc(var(--fhs-sway, 16px) * -0.5), 112vh, 0)
+      rotate(calc(var(--fhs-rot, 24deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   SIGNATURE OPENING: 3D IVORY COTTON GATEFOLD ARCHWAY & LIVING COURTYARD
+   Aspect-locked 4:3 HD cinema stage — pure GPU compositor, ZERO blur!
+   ========================================================================== */
+.fhs-living-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.48s cubic-bezier(0.22, 0.72, 0.28, 1);
+  will-change: opacity;
+}
+
+.fhs-living-overlay.is-fadeout {
+  opacity: 0;
+}
+
+.fhs-living-surround {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(78, 32, 54, 0.9) 0%,
+    rgba(30, 12, 20, 0.98) 84%
+  );
+  animation: fhsSurroundIn 0.44s cubic-bezier(0.22, 0.78, 0.28, 1) forwards;
+  will-change: opacity;
+}
+
+@keyframes fhsSurroundIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Aspect-Locked 4:3 Homecoming Courtyard Cinema Frame */
+.fhs-living-camera {
+  position: relative;
+  z-index: 2;
+  width: min(1140px, 98vw, calc(92vh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 32px 84px rgba(24, 10, 16, 0.74);
+  border: 1.5px solid rgba(213, 170, 100, 0.76);
+  transform-origin: 50% 54%;
+  animation: fhsStageExpand 0.66s cubic-bezier(0.22, 0.78, 0.24, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes fhsStageExpand {
+  0% {
+    opacity: 0.36;
+    transform: translate3d(var(--fhs-dx, 0px), var(--fhs-dy, -3vh), 0)
+      scale(var(--fhs-start-scale, 0.52));
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.fhs-living-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #351b16;
+  overflow: hidden;
+}
+
+/* Flat Crisp Courtyard Photo Layer — scales smoothly without preserve-3d blur */
+.fhs-courtyard-motion {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-origin: 50% 56%;
+  transform: scale(1);
+  transition: transform 1.4s cubic-bezier(0.24, 0.68, 0.24, 1);
+  will-change: transform;
+}
+
+.fhs-living-overlay.is-open .fhs-courtyard-motion {
+  transform: scale(1.13);
+}
+
+.fhs-living-overlay.is-enter .fhs-courtyard-motion,
+.fhs-living-overlay.is-fadeout .fhs-courtyard-motion {
+  transform: scale(1.22);
+}
+
+.fhs-courtyard-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Living Lighting: Apricot Sunset Behind Mosque Dome & Crescent */
+.fhs-sunset-glow {
+  position: absolute;
+  left: 34%;
+  top: 16%;
+  width: 38%;
+  height: 28%;
+  z-index: 2;
+  background: radial-gradient(
+    ellipse at 56% 52%,
+    rgba(255, 214, 146, 0.56) 0%,
+    rgba(228, 134, 72, 0.26) 46%,
+    rgba(228, 134, 72, 0) 76%
+  );
+  mix-blend-mode: screen;
+  animation: fhsSunsetWarm 1.5s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+@keyframes fhsSunsetWarm {
+  0% {
+    opacity: 0.36;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0.86;
+    transform: scale(1.06);
+  }
+}
+
+.fhs-crescent-glint {
+  position: absolute;
+  z-index: 2;
+  left: 51%;
+  top: 23%;
+  width: 5.5%;
+  height: 7.5%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 248, 224, 0.72) 0%, rgba(255, 248, 224, 0) 72%);
+  mix-blend-mode: screen;
+}
+
+/* Living Flickering Brass Hanging Lanterns Calibrated to Photo Coordinates */
+.fhs-lantern-glow {
+  position: absolute;
+  z-index: 3;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 232, 168, 0.92) 0%,
+    rgba(242, 162, 66, 0.44) 44%,
+    rgba(242, 162, 66, 0) 74%
+  );
+  mix-blend-mode: screen;
+  animation: fhsLanternFlicker 1.25s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+.fhs-lantern-glow.l1 {
+  left: 29.8%;
+  top: 53.2%;
+  width: 5.2%;
+  height: 7%;
+  animation-delay: 0s;
+}
+
+.fhs-lantern-glow.l2 {
+  left: 50%;
+  top: 54.8%;
+  width: 5.4%;
+  height: 7.2%;
+  animation-delay: 0.28s;
+}
+
+.fhs-lantern-glow.l3 {
+  left: 62.6%;
+  top: 53.8%;
+  width: 4.6%;
+  height: 6.2%;
+  animation-delay: 0.52s;
+}
+
+.fhs-lantern-glow.l4 {
+  left: 66.2%;
+  top: 52.2%;
+  width: 5.8%;
+  height: 7.8%;
+  animation-delay: 0.16s;
+}
+
+.fhs-lantern-glow.l5 {
+  left: 71.8%;
+  top: 49.4%;
+  width: 7.2%;
+  height: 9.6%;
+  animation-delay: 0.4s;
+}
+
+@keyframes fhsLanternFlicker {
+  0% {
+    opacity: 0.48;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  100% {
+    opacity: 0.98;
+    transform: translate(-50%, -50%) scale(1.14);
+  }
+}
+
+/* Warm Candlelight Glow Along the Family Banquet Table Centerpiece */
+.fhs-banquet-candlelight {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 69.5%;
+  width: 18%;
+  height: 12%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 224, 152, 0.72) 0%,
+    rgba(232, 148, 62, 0.28) 50%,
+    rgba(232, 148, 62, 0) 76%
+  );
+  mix-blend-mode: screen;
+  animation: fhsCandleBreathe 1.45s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+@keyframes fhsCandleBreathe {
+  0% {
+    opacity: 0.42;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  100% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+/* 3D Ivory Cotton Gatefold Wings (100% Solid Opaque Cards Swinging Outward) */
+.fhs-gatefold-doors {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  perspective: 1650px;
+  pointer-events: none;
+}
+
+.fhs-gatefold-wing {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: linear-gradient(180deg, #fcf9f2 0%, #f3ece0 52%, #ebe2d2 100%);
+  box-shadow: 0 0 36px rgba(34, 14, 22, 0.46);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 1.18s cubic-bezier(0.28, 0.76, 0.22, 1), opacity 0.35s ease 0.86s;
+  will-change: transform, opacity;
+  overflow: hidden;
+}
+
+.fhs-gatefold-wing.is-left {
+  left: 0;
+  transform-origin: 0% 50%;
+  border-right: 1.5px solid rgba(156, 120, 64, 0.74);
+  transform: rotateY(0deg);
+}
+
+.fhs-gatefold-wing.is-right {
+  right: 0;
+  transform-origin: 100% 50%;
+  border-left: 1.5px solid rgba(156, 120, 64, 0.74);
+  transform: rotateY(0deg);
+}
+
+.fhs-living-overlay.is-open .fhs-gatefold-wing.is-left,
+.fhs-living-overlay.is-enter .fhs-gatefold-wing.is-left,
+.fhs-living-overlay.is-fadeout .fhs-gatefold-wing.is-left {
+  transform: rotateY(-112deg);
+  opacity: 0;
+}
+
+.fhs-living-overlay.is-open .fhs-gatefold-wing.is-right,
+.fhs-living-overlay.is-enter .fhs-gatefold-wing.is-right,
+.fhs-living-overlay.is-fadeout .fhs-gatefold-wing.is-right {
+  transform: rotateY(112deg);
+  opacity: 0;
+}
+
+.fhs-wing-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Center Aged-Bronze Fig Leaf Wax Seal Unsealing Before Wings Open */
+.fhs-gatefold-seal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 7;
+  width: clamp(74px, 12vw, 108px);
+  height: clamp(74px, 12vw, 108px);
+  transform: translate3d(-50%, -50%, 0) scale(1) rotate(0deg);
+  opacity: 1;
+  transition: transform 0.52s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.42s ease;
+  will-change: transform, opacity;
+}
+
+.fhs-living-overlay.is-open .fhs-gatefold-seal,
+.fhs-living-overlay.is-enter .fhs-gatefold-seal,
+.fhs-living-overlay.is-fadeout .fhs-gatefold-seal {
+  transform: translate3d(-50%, -50%, 0) scale(1.26) rotate(14deg);
+  opacity: 0;
+}
+
+.fhs-gatefold-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 10px 22px rgba(42, 16, 26, 0.52));
+}
+
+.fhs-living-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: radial-gradient(
+    ellipse at 50% 52%,
+    rgba(44, 18, 28, 0) 48%,
+    rgba(34, 14, 22, 0.36) 100%
+  );
+  pointer-events: none;
+}
+
+/* Ivory Cotton & Fig Plum Greeting Plaque Rising as Gatefold Opens */
+.fhs-greeting-plaque {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: clamp(24px, 5vh, 52px);
+  width: min(432px, 88vw);
+  padding: 15px 22px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(253, 251, 246, 0.96) 0%, rgba(244, 238, 227, 0.95) 100%);
+  border: 1.4px solid rgba(196, 155, 88, 0.88);
+  box-shadow: 0 22px 48px rgba(34, 14, 22, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  opacity: 0;
+  transform: translate3d(-50%, 18px, 0) scale(0.96);
+  transition: opacity 0.62s ease 0.24s, transform 0.62s cubic-bezier(0.22, 0.8, 0.24, 1) 0.24s;
+}
+
+.fhs-living-overlay.is-open .fhs-greeting-plaque,
+.fhs-living-overlay.is-enter .fhs-greeting-plaque {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.fhs-greeting-arabic {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: #a85639;
+  line-height: 1.25;
+}
+
+.fhs-greeting-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #9c7840;
+  text-transform: uppercase;
+}
+
+.fhs-greeting-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: #3e192d;
+  line-height: 1.18;
+}
+
+.fhs-greeting-host {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #6a5552;
+}
+
+/* Section 2 <-> Section 3 Fig Plum & Baked Terracotta Sweep Veil */
+.fhs-plum-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(90, 40, 67, 0) 0%,
+    rgba(90, 40, 67, 0.58) 44%,
+    rgba(180, 96, 66, 0.68) 56%,
+    rgba(90, 40, 67, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.fhs-plum-veil.is-sweeping {
+  animation: fhsVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes fhsVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: FIG & HEARTH SUITE SYUKURAN KEEPSAKE FOLIO COVER
+   ========================================================================== */
+.fhs-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 16px 34px;
+}
+
+.fhs-root.is-preview .fhs-cover-stage {
+  min-height: 100%;
+  padding: 16px 10px 22px;
+}
+
+.fhs-folio-shell {
+  position: relative;
+  width: min(454px, 95vw);
+  border-radius: 22px;
+  overflow: hidden;
+  padding: 10px 10px 10px 22px;
+  background-color: #9b4e36;
+  background-image:
+    linear-gradient(162deg, rgba(90, 40, 67, 0.24) 0%, rgba(56, 22, 38, 0.52) 100%),
+    url("/images/fig-hearth-velvet-tile.jpg");
+  background-size: cover;
+  background-position: center;
+  border: 1.8px solid rgba(244, 223, 180, 0.86);
+  box-shadow:
+    0 28px 64px rgba(42, 16, 28, 0.44),
+    0 0 0 1px rgba(255, 250, 240, 0.36);
+  animation: fhsCardFloat 8s ease-in-out infinite;
+  transition: transform 0.56s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.44s ease;
+  will-change: transform, opacity;
+}
+
+@keyframes fhsCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.fhs-folio-shell.is-opening {
+  animation: none;
+  transform: scale(1.04);
+  opacity: 0.06;
+}
+
+.fhs-plum-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  background: linear-gradient(180deg, #6e3352 0%, #52233c 52%, #381628 100%);
+  border-right: 1.4px dashed rgba(244, 223, 180, 0.86);
+  box-shadow: 2px 0 10px rgba(34, 14, 22, 0.48);
+}
+
+.fhs-folio-card {
+  position: relative;
+  width: 100%;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #fdfbf6 0%, #f4eee3 100%);
+  border: 1.4px solid rgba(188, 150, 92, 0.84);
+  box-shadow:
+    inset 0 0 0 5px rgba(255, 253, 249, 0.94),
+    inset 0 0 0 6.5px rgba(90, 40, 67, 0.16);
+  padding: 14px 0 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fhs-folio-topbar {
+  width: 100%;
+  padding: 0 18px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fhs-loc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(90, 40, 67, 0.08);
+  border: 1px solid rgba(90, 40, 67, 0.26);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--fhs-plum);
+  text-transform: uppercase;
+  max-width: 72%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fhs-loc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fhs-terracotta);
+  flex-shrink: 0;
+}
+
+.fhs-year-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #5a2843 0%, #3e192d 100%);
+  border: 1px solid rgba(224, 186, 120, 0.8);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #fbf3e2;
+}
+
+.fhs-crest-wrap {
+  width: 152px;
+  margin: 2px auto 6px;
+}
+
+.fhs-crest-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Full-Width Terracotta Brick Fig Archway & Warm Family Banquet Courtyard Window */
+.fhs-arch-viewport {
+  position: relative;
+  width: calc(100% - 28px);
+  height: clamp(238px, 60vw, 296px);
+  margin: 0 auto;
+  padding: 4px;
+  border-radius: 36px 36px 12px 12px;
+  background: linear-gradient(180deg, #d5aa64 0%, #9c7840 56%, #5a2843 100%);
+  box-shadow:
+    0 12px 26px rgba(42, 16, 28, 0.24),
+    inset 0 0 0 1px rgba(255, 251, 242, 0.66);
+  cursor: pointer;
+}
+
+.fhs-arch-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 32px 32px 8px 8px;
+  overflow: hidden;
+  background: #3d2119;
+}
+
+.fhs-arch-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.fhs-arch-viewport:hover .fhs-arch-photo {
+  transform: scale(1.028);
+}
+
+.fhs-arch-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(42, 16, 28, 0.08) 0%,
+    rgba(42, 16, 28, 0) 56%,
+    rgba(38, 15, 24, 0.34) 100%
+  );
+  pointer-events: none;
+}
+
+.fhs-arch-kicker {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(62, 25, 45, 0.9);
+  border: 1px solid rgba(213, 170, 100, 0.84);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #fbf3e2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Frosted Vellum Belly Band + Interactive Aged-Bronze Fig Leaf Wax Seal */
+.fhs-vellum-band {
+  position: relative;
+  width: 100%;
+  margin-top: 12px;
+  padding: 6px 14px;
+  background: linear-gradient(
+    90deg,
+    rgba(235, 227, 214, 0.8) 0%,
+    rgba(255, 253, 248, 0.96) 50%,
+    rgba(235, 227, 214, 0.8) 100%
+  );
+  border-top: 1px solid rgba(180, 134, 72, 0.52);
+  border-bottom: 1px solid rgba(180, 134, 72, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fhs-vellum-art {
+  width: 100%;
+  max-width: 396px;
+}
+
+.fhs-vellum-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.fhs-seal-btn {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.fhs-seal-btn:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+
+.fhs-seal-btn.is-unsealing {
+  transform: translateY(-50%) scale(1.2) rotate(12deg);
+  opacity: 0.35;
+}
+
+.fhs-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(42, 16, 28, 0.4));
+}
+
+/* Cover Text Content */
+.fhs-folio-body {
+  width: 100%;
+  padding: 14px 22px 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fhs-cover-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.38rem, 4.3vw, 1.78rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--fhs-plum-deep);
+}
+
+.fhs-cover-host {
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.94rem, 2.5vw, 1.04rem);
+  font-weight: 600;
+  color: var(--fhs-terracotta-deep);
+  line-height: 1.32;
+}
+
+.fhs-cover-note {
+  margin: 7px auto 0;
+  max-width: 344px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: rgba(90, 40, 67, 0.06);
+  border: 1px solid rgba(180, 134, 72, 0.42);
+  font-size: 0.7rem;
+  line-height: 1.48;
+  color: var(--fhs-plum);
+}
+
+.fhs-divider-svg {
+  width: 176px;
+  height: auto;
+  margin: 9px auto 8px;
+  display: block;
+}
+
+.fhs-cover-datetime {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fhs-plum-deep);
+}
+
+.fhs-cover-venue {
+  margin-top: 3px;
+  font-size: 0.74rem;
+  color: var(--fhs-ink-soft);
+  line-height: 1.4;
+}
+
+.fhs-cover-dress {
+  margin-top: 5px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--fhs-terracotta-deep);
+}
+
+/* High-Contrast Ivory Cotton & Fig Plum Guest Plaque */
+.fhs-guest-plaque {
+  margin-top: 14px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fffdf9 0%, #f4ede2 100%);
+  border: 1.2px solid rgba(90, 40, 67, 0.28);
+  box-shadow: inset 0 0 0 2px rgba(255, 253, 249, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.fhs-guest-kicker {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--fhs-terracotta-deep);
+}
+
+.fhs-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--fhs-plum-deep);
+  line-height: 1.25;
+}
+
+.fhs-guest-note {
+  font-size: 0.63rem;
+  color: var(--fhs-ink-soft);
+}
+
+/* Velvet Fig Plum & Aged Bronze Gatefold Entrance CTA Button */
+.fhs-open-btn {
+  margin-top: 14px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1.2px solid rgba(213, 170, 100, 0.84);
+  background: linear-gradient(135deg, #69304e 0%, #4b2037 56%, #984c31 100%);
+  color: #fffbf4;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow:
+    0 12px 24px rgba(56, 22, 38, 0.34),
+    inset 0 1px 0 rgba(244, 223, 180, 0.42);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.fhs-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+  box-shadow: 0 16px 28px rgba(56, 22, 38, 0.42);
+}
+
+.fhs-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.fhs-cta-caption {
+  margin-top: 8px;
+  font-size: 0.64rem;
+  line-height: 1.4;
+  color: var(--fhs-ink-soft);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHEET (SECTION 2 & SECTION 3)
+   ========================================================================== */
+.fhs-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.fhs-sheet {
+  position: relative;
+  background: linear-gradient(180deg, rgba(253, 251, 246, 0.98) 0%, rgba(244, 238, 227, 0.97) 100%);
+  border-radius: 18px;
+  padding: 34px 26px 32px;
+  border: 1.5px solid rgba(180, 134, 72, 0.72);
+  box-shadow:
+    0 24px 58px rgba(42, 16, 28, 0.26),
+    inset 0 0 0 8px rgba(255, 253, 249, 0.94),
+    inset 0 0 0 9.5px rgba(90, 40, 67, 0.15);
+  animation: fhsSheetEnter 0.52s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  transition: transform 0.26s ease, opacity 0.26s ease;
+}
+
+@keyframes fhsSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.fhs-sheet.is-turn-next {
+  opacity: 0.16;
+  transform: translateX(-20px) scale(0.985);
+}
+
+.fhs-sheet.is-turn-prev {
+  opacity: 0.16;
+  transform: translateX(20px) scale(0.985);
+}
+
+.fhs-sheet-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fhs-sheet-crest {
+  width: 148px;
+  height: auto;
+  margin-bottom: 6px;
+}
+
+.fhs-sheet-arabic {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.54rem;
+  font-weight: 700;
+  color: var(--fhs-terracotta-deep);
+  line-height: 1.4;
+}
+
+.fhs-sheet-eyebrow {
+  margin-top: 2px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--fhs-bronze);
+  text-transform: uppercase;
+}
+
+.fhs-sheet-salam {
+  margin: 12px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--fhs-plum);
+}
+
+.fhs-sheet-intro {
+  margin: 8px auto 0;
+  max-width: 520px;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: var(--fhs-ink-soft);
+}
+
+.fhs-sheet-title {
+  margin: 14px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.62rem, 4.5vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--fhs-plum-deep);
+}
+
+.fhs-sheet-host {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--fhs-terracotta-deep);
+}
+
+.fhs-sheet-note-box {
+  margin: 10px auto 0;
+  max-width: 480px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(90, 40, 67, 0.06);
+  border: 1px solid rgba(180, 134, 72, 0.42);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--fhs-plum);
+}
+
+.fhs-acara-photo-wrap {
+  margin: 12px auto 4px;
+  width: min(360px, 100%);
+  border-radius: 14px;
+  padding: 5px;
+  background: linear-gradient(160deg, #d5aa64 0%, #5a2843 100%);
+  box-shadow: 0 12px 26px rgba(42, 16, 28, 0.22);
+}
+
+.fhs-acara-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+/* Countdown */
+.fhs-countdown {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(380px, 100%);
+}
+
+.fhs-cd-box {
+  padding: 10px 6px;
+  border-radius: 12px;
+  background: linear-gradient(165deg, #5a2843 0%, #3e192d 100%);
+  border: 1px solid rgba(213, 170, 100, 0.68);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.fhs-cd-val {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--fhs-bronze-pale);
+  line-height: 1.1;
+}
+
+.fhs-cd-lbl {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 248, 238, 0.88);
+}
+
+/* Sections */
+.fhs-section {
+  margin-top: 28px;
+}
+
+.fhs-sec-head {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.fhs-sec-kicker {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fhs-terracotta-deep);
+}
+
+.fhs-sec-title {
+  margin: 4px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--fhs-plum-deep);
+}
+
+/* Event Grid & Calendar */
+.fhs-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.fhs-info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fhs-info-card {
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: #fffdf9;
+  border: 1px solid rgba(180, 134, 72, 0.42);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.fhs-info-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(180, 96, 66, 0.1);
+  border: 1px solid rgba(180, 134, 72, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fhs-info-icon-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.fhs-info-lbl {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fhs-terracotta-deep);
+}
+
+.fhs-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--fhs-plum-deep);
+}
+
+.fhs-cal-card {
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: linear-gradient(168deg, #5a2843 0%, #3e192d 100%);
+  border: 1.2px solid rgba(213, 170, 100, 0.7);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.fhs-cal-head {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--fhs-bronze-pale);
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(244, 223, 180, 0.25);
+}
+
+.fhs-cal-dow {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: rgba(244, 223, 180, 0.76);
+}
+
+.fhs-cal-days {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.fhs-cal-cell {
+  height: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  color: rgba(255, 250, 242, 0.92);
+}
+
+.fhs-cal-cell.is-active {
+  background: linear-gradient(135deg, #d5aa64 0%, #b46042 100%);
+  color: #fffdf9;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(213, 170, 100, 0.45);
+}
+
+.fhs-action-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.fhs-btn-primary {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(213, 170, 100, 0.78);
+  background: linear-gradient(135deg, #5a2843 0%, #3e192d 100%);
+  color: #fffbf4;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.fhs-btn-outline {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1.2px solid rgba(90, 40, 67, 0.42);
+  background: #fffdf9;
+  color: var(--fhs-plum);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Optional Highlight, Dresscode, Rundown, Quote */
+.fhs-highlight-box {
+  padding: 14px 18px;
+  border-radius: 13px;
+  background: rgba(90, 40, 67, 0.06);
+  border: 1px solid rgba(180, 96, 66, 0.36);
+  text-align: center;
+}
+
+.fhs-highlight-title {
+  display: block;
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.22rem;
+  color: var(--fhs-plum-deep);
+}
+
+.fhs-dress-box {
+  padding: 14px 18px;
+  border-radius: 13px;
+  background: #fffdf9;
+  border: 1px solid rgba(180, 134, 72, 0.42);
+  text-align: center;
+}
+
+.fhs-swatch-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.fhs-swatch-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(42, 16, 28, 0.24);
+}
+
+.fhs-dress-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--fhs-ink-soft);
+}
+
+.fhs-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fhs-tl-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fffdf9;
+  border: 1px solid rgba(180, 134, 72, 0.4);
+}
+
+.fhs-tl-time {
+  flex-shrink: 0;
+  min-width: 58px;
+  height: fit-content;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #5a2843 0%, #3e192d 100%);
+  color: var(--fhs-bronze-pale);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.fhs-tl-body strong {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--fhs-plum-deep);
+}
+
+.fhs-tl-body p {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--fhs-ink-soft);
+}
+
+.fhs-quote-box {
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(251, 248, 242, 0.96) 0%, rgba(242, 234, 222, 0.92) 100%);
+  border-left: 3.5px solid var(--fhs-terracotta);
+  text-align: center;
+}
+
+.fhs-quote-box p {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--fhs-plum-deep);
+}
+
+/* Section 3: Hosts, Turut Mengundang, Gallery, Bank, RSVP */
+.fhs-hosts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.fhs-host-card {
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: #fffdf9;
+  border: 1px solid rgba(180, 134, 72, 0.44);
+  text-align: center;
+}
+
+.fhs-host-card strong {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.15rem;
+  color: var(--fhs-plum-deep);
+}
+
+.fhs-preline {
+  margin: 5px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--fhs-ink-soft);
+  white-space: pre-line;
+}
+
+.fhs-address-box {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(90, 40, 67, 0.05);
+  border: 1px dashed rgba(180, 134, 72, 0.58);
+  text-align: center;
+}
+
+.fhs-turut-list {
+  margin: 0;
+  padding: 14px 18px;
+  list-style: none;
+  border-radius: 13px;
+  background: #fffdf9;
+  border: 1px solid rgba(180, 134, 72, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--fhs-plum);
+}
+
+/* Gallery */
+.fhs-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fhs-doc-card {
+  margin: 0;
+  padding: 6px;
+  border-radius: 13px;
+  background: #fffdf9;
+  border: 1px solid rgba(180, 134, 72, 0.46);
+}
+
+.fhs-doc-card.is-span2 {
+  grid-column: span 2;
+}
+
+.fhs-doc-frame {
+  aspect-ratio: 4 / 3;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #ece5d9;
+}
+
+.fhs-doc-frame.is-wide {
+  aspect-ratio: 16 / 9;
+}
+
+.fhs-doc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fhs-doc-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px;
+  text-align: center;
+}
+
+.fhs-doc-ph-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fhs-plum);
+}
+
+.fhs-doc-ph-hint {
+  font-size: 0.72rem;
+  color: var(--fhs-ink-soft);
+}
+
+.fhs-doc-caption {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  text-align: center;
+  color: var(--fhs-ink-soft);
+}
+
+/* Bank Cards */
+.fhs-family-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fhs-bank-card {
+  padding: 14px;
+  border-radius: 13px;
+  background: linear-gradient(168deg, #fffdf9 0%, #f3ece0 100%);
+  border: 1px solid rgba(180, 134, 72, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.fhs-bank-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--fhs-plum);
+  color: var(--fhs-bronze-pale);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.fhs-bank-no {
+  margin-top: 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.96rem;
+  color: var(--fhs-plum-deep);
+}
+
+.fhs-bank-name {
+  font-size: 0.76rem;
+  color: var(--fhs-ink-soft);
+}
+
+.fhs-copy-btn {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(90, 40, 67, 0.36);
+  background: #fffdf9;
+  color: var(--fhs-plum);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* RSVP Form */
+.fhs-rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 14px;
+  background: #fffdf9;
+  border: 1px solid rgba(180, 134, 72, 0.44);
+}
+
+.fhs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fhs-field label,
+.fhs-field span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--fhs-plum);
+}
+
+.fhs-field input,
+.fhs-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(90, 40, 67, 0.26);
+  background: #ffffff;
+  color: var(--fhs-plum-deep);
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.fhs-field input:focus,
+.fhs-field textarea:focus {
+  border-color: var(--fhs-terracotta);
+}
+
+.fhs-rsvp-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.fhs-toggle-pill {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(90, 40, 67, 0.26);
+  background: #f6f0e6;
+  color: var(--fhs-plum);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fhs-toggle-pill.is-active {
+  background: linear-gradient(135deg, #5a2843 0%, #3e192d 100%);
+  border-color: var(--fhs-bronze-light);
+  color: var(--fhs-bronze-pale);
+}
+
+.fhs-rsvp-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #a6342c;
+}
+
+.fhs-rsvp-done {
+  padding: 20px;
+  border-radius: 14px;
+  text-align: center;
+  background: rgba(90, 40, 67, 0.08);
+  border: 1px solid rgba(180, 96, 66, 0.36);
+}
+
+.fhs-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.32rem;
+  color: var(--fhs-plum);
+}
+
+.fhs-rsvp-done p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--fhs-ink-soft);
+}
+
+/* Section Nav & Closing */
+.fhs-nav-row {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.fhs-nav-btn {
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(213, 170, 100, 0.76);
+  background: linear-gradient(135deg, #5a2843 0%, #3e192d 100%);
+  color: #fffbf4;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fhs-nav-btn.is-secondary {
+  background: #fffdf9;
+  color: var(--fhs-plum);
+  border-color: rgba(90, 40, 67, 0.42);
+}
+
+.fhs-closing {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(180, 134, 72, 0.42);
+  text-align: center;
+}
+
+.fhs-closing-text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--fhs-ink-soft);
+}
+
+.fhs-closing-host {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--fhs-plum-deep);
+}
+
+/* Sticky Bottom Navigation */
+.fhs-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(62, 25, 45, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(213, 170, 100, 0.64);
+  box-shadow: 0 12px 28px rgba(34, 14, 22, 0.44);
+}
+
+.fhs-root.is-preview .fhs-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.fhs-nav-tab {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 250, 242, 0.88);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.fhs-nav-tab.is-active {
+  background: linear-gradient(135deg, #d5aa64 0%, #b46042 100%);
+  color: #fffdf9;
+}
+
+/* Responsive & Preview Compact Adjustments */
+.fhs-root.is-preview .fhs-folio-shell {
+  width: min(396px, 94%);
+}
+
+.fhs-root.is-preview .fhs-arch-viewport {
+  height: 224px;
+}
+
+@media (max-width: 640px) {
+  .fhs-folio-shell {
+    padding: 8px 8px 8px 18px;
+    border-radius: 20px;
+  }
+
+  .fhs-plum-spine {
+    width: 11px;
+  }
+
+  .fhs-folio-body {
+    padding: 14px 16px 0;
+  }
+
+  .fhs-sheet {
+    padding: 26px 16px 24px;
+  }
+
+  .fhs-event-grid,
+  .fhs-hosts-grid,
+  .fhs-family-cols,
+  .fhs-doc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fhs-doc-card.is-span2 {
+    grid-column: span 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fhs-particle,
+  .fhs-folio-shell,
+  .fhs-living-surround,
+  .fhs-living-camera,
+  .fhs-sunset-glow,
+  .fhs-lantern-glow,
+  .fhs-banquet-candlelight {
+    animation: none !important;
+  }
+}

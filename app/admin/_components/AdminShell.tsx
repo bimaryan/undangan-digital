@@ -151,9 +151,9 @@ export function AdminSidebar({
       icon: <IconFinance size={15} />,
     },
     {
-      label: "Studio Tema",
-      href: "/admin/tema",
-      active: isActive("/admin/tema"),
+      label: "Kelola Tema & Harga",
+      href: "/admin/harga",
+      active: isActive("/admin/harga"),
       icon: <IconPalette size={15} />,
     },
     {
@@ -397,7 +397,7 @@ export default function AdminShell({
         <div className={s.sidebarFoot}>
           <span className={s.online}>
             <span className={s.onlineDot} />
-            <span className={s.collapseLabel}>ONLINE · v1.0</span>
+            <span className={s.collapseLabel}>InovaInvite · v1.0</span>
           </span>
           <button
             type="button"

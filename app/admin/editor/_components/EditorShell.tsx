@@ -99,14 +99,30 @@ export default function EditorShell({
     );
   }
 
-  const currentLabel = NAV_SECTIONS.find((item) => item.id === section)?.label || "Editor";
+  const isEventCategory = editing.kategori === "event";
+  const getSectionLabel = (itemId: string, fallback: string) => {
+    if (isEventCategory) {
+      if (itemId === "keluarga") return "Panitia & Partner";
+      if (itemId === "amplop") return "Tiket & Penutup";
+    }
+    return fallback;
+  };
+  const currentNav = NAV_SECTIONS.find((item) => item.id === section);
+  const currentLabel = currentNav ? getSectionLabel(currentNav.id, currentNav.label) : "Editor";
   const activeFeatureSet = new Set(editing.fitur || []);
   const hasFeatureConfig = Array.isArray(editing.fitur) && editing.fitur.length > 0;
   const isSectionInactive = (sectionId: string) => {
     if (!hasFeatureConfig) return false;
     if (sectionId === "amplop") return !activeFeatureSet.has("amplop");
     if (sectionId === "musik") return !activeFeatureSet.has("musik");
-    if (sectionId === "keluarga") return !activeFeatureSet.has("turut_mengundang");
+    if (sectionId === "keluarga") {
+      if (editing.kategori === "event" || editing.kategori === "reuni") {
+        return (
+          !activeFeatureSet.has("susunan_kepanitiaan") && !activeFeatureSet.has("turut_mengundang")
+        );
+      }
+      return !activeFeatureSet.has("turut_mengundang");
+    }
     return false;
   };
   const layoutLabel = getCategoryLayoutLabel(editing.kategori, editing.layout_id);
@@ -123,6 +139,7 @@ export default function EditorShell({
         <ul className={shellStyles.navList}>
           {NAV_SECTIONS.map((item) => {
             const inactive = isSectionInactive(item.id);
+            const resolvedLabel = getSectionLabel(item.id, item.label);
             return (
               <li key={item.id}>
                 <Link
@@ -142,7 +159,7 @@ export default function EditorShell({
                   <span className={shellStyles.navIcon}>
                     {SECTION_ICONS[item.id] ?? <span className={shellStyles.navBadge}>{item.num}</span>}
                   </span>
-                  <span className={shellStyles.navLabel}>{item.label}</span>
+                  <span className={shellStyles.navLabel}>{resolvedLabel}</span>
                   <span className={shellStyles.navBadge}>{inactive ? "Off" : item.num}</span>
                 </Link>
               </li>
@@ -192,7 +209,7 @@ export default function EditorShell({
             </a>
             <button
               type="button"
-              onClick={() => router.push(`/admin/u/${slug}`)}
+              onClick={() => router.push(`/kelola/${slug}`)}
               className={shellStyles.btn}
             >
               <IconUsers size={14} />

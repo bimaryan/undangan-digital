@@ -231,6 +231,19 @@ export default function NocturneCafePatioTheme({
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
 
+  const customCoverPhoto =
+    typeof data?.foto_cover === "string" && data.foto_cover.trim()
+      ? data.foto_cover.trim()
+      : "";
+  const customEventPhoto =
+    typeof data?.foto_acara === "string" && data.foto_acara.trim()
+      ? data.foto_acara.trim()
+      : "";
+  const hasCustomCover = Boolean(customCoverPhoto);
+  const coverPhotoSrc = customCoverPhoto || "/images/nocturne-cafe-bistro-cover.jpg";
+  const mastheadPhotoSrc = customEventPhoto || coverPhotoSrc;
+  const hasCustomMasthead = Boolean(customEventPhoto || customCoverPhoto);
+
   const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
 
   const dresscodeNote = (dj.dresscode_note || "Smart Casual & Warm Earth Tone").trim();
@@ -472,13 +485,14 @@ export default function NocturneCafePatioTheme({
               <span>{eventYear}</span>
             </header>
 
-            {/* Arched European Candlelit Bistro Courtyard Window */}
+            {/* Arched Cover Window (Admin Group/Organization Photo or Default Bistro Courtyard) */}
             <div className="ncp-bistro-arch">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/nocturne-cafe-bistro-cover.jpg"
-                alt="Nocturne Cafe Patio Courtyard"
+                src={coverPhotoSrc}
+                alt={hasCustomCover ? `Foto Sampul ${mainTitle}` : "Nocturne Cafe Patio Courtyard"}
                 className="ncp-bistro-hero-photo"
+                style={hasCustomCover ? { objectPosition: "center 28%" } : undefined}
               />
               <div className="ncp-sun-sheen" aria-hidden="true" />
               <div className="ncp-bistro-arch-scrim" aria-hidden="true" />
@@ -569,9 +583,10 @@ export default function NocturneCafePatioTheme({
                 <div className="ncp-masthead-bg" aria-hidden="true">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/nocturne-cafe-bistro-cover.jpg"
+                    src={mastheadPhotoSrc}
                     alt=""
                     className="ncp-masthead-img"
+                    style={hasCustomMasthead ? { objectPosition: "center 28%" } : undefined}
                   />
                   <div className="ncp-masthead-scrim" />
                 </div>

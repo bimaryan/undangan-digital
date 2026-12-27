@@ -2,6 +2,7 @@ import pool from "./db";
 import { getCategoryById, getThemeById } from "@/themes";
 import type { CategoryId } from "@/themes/types";
 import { assertDbSchema } from "./orders";
+import { getThemePriceMap } from "./themePrices";
 
 export type FinanceEntryType = "income" | "expense";
 export type FinanceEntrySource = "order" | "manual";
@@ -180,7 +181,7 @@ type BudgetRow = {
 export async function getFinanceSnapshot(): Promise<FinanceSnapshot> {
   await ensureFinanceSchema();
 
-  const [ordersRes, txRes, budgetRes, settingRes] = await Promise.all([
+  const [ordersRes, txRes, budgetRes, settingRes, themePriceMap] = await Promise.all([
     pool.query<OrderFinanceRow>(`
       SELECT
         p.id,
@@ -228,6 +229,7 @@ export async function getFinanceSnapshot(): Promise<FinanceSnapshot> {
       FROM pengaturan_keuangan
       WHERE kunci = 'target_bulanan'
     `),
+    getThemePriceMap(),
   ]);
 
   let pendingOrdersCount = 0;
@@ -242,7 +244,8 @@ export async function getFinanceSnapshot(): Promise<FinanceSnapshot> {
       continue;
     }
 
-    const basePrice = getThemeBasePrice(row.tema_id);
+    const dbThemePrice = themePriceMap.get((row.tema_id || "").toLowerCase())?.nominal;
+    const basePrice = dbThemePrice ?? getThemeBasePrice(row.tema_id);
     const hasCustom =
       typeof row.nominal === "number" && Number.isFinite(row.nominal) && row.nominal >= 0;
     const effectiveNominal = hasCustom ? row.nominal! : basePrice;

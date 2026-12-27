@@ -114,7 +114,7 @@ function LayoutMiniSketch({ variant }: { variant: GalleryVariant }) {
     );
   }
   if (variant === "triptych") {
-    // Aqiqah: 1 besar atas + 2 kecil bawah
+    // Triptych: 1 besar atas + 2 kecil bawah
     return (
       <svg viewBox="0 0 64 78" className={styles.layoutSketchSvg} aria-hidden="true">
         <circle cx="32" cy="14" r="7" fill="#A44B5C" opacity="0.4" />
@@ -202,10 +202,10 @@ const STEP_LABELS: Array<{ num: OrderStep; label: string }> = [
 const ORDER_NOTES_PLACEHOLDER: Record<CategoryId, string> = {
   pernikahan: "Contoh: Mohon siapkan 8 slot foto prewedding dan musik instrumen lembut",
   khitanan: "Contoh: Mohon sertakan jadwal walimatul khitan & info hiburan hadroh",
-  aqiqah: "Contoh: Mohon siapkan 3 foto newborn dan doa kelahiran untuk buah hati",
   ulangtahun: "Contoh: Mohon siapkan 4 foto polaroid, dresscode warna krem-emas, & lagu ceria",
-  syukuran: "Contoh: Mohon buat tampilan bersih khidmat tanpa foto & daftar turut mengundang",
+  syukuran: "Contoh: Mohon buat tampilan bersih khidmat untuk tasyakuran / aqiqah & daftar turut mengundang",
   reuni: "Contoh: Mohon tonjolkan rundown acara reuni & 4 foto kenangan angkatan",
+  event: "Contoh: Mohon tampilkan rundown sesi, daftar pembicara/pengisi acara, dresscode, & info registrasi",
 };
 
 export function OrderModal({
@@ -244,8 +244,33 @@ export function OrderModal({
   const preset = getCategoryOrderPreset(orderCategory);
   const recommendedLayout = getRecommendedLayout(orderCategory, orderFeatures);
   const selectedSet = new Set<FeatureId>(orderFeatures);
-  const chosenTheme = themes.find((t) => t.id === orderThemeId) ?? themes[0] ?? THEMES[0];
-  const categoryLabel = getCategoryById(orderCategory).label;
+  const categoryMeta = getCategoryById(orderCategory);
+  const categoryLabel = categoryMeta.label;
+  const categoryThemes = themes.filter(
+    (t) => t.category === orderCategory && t.isActive !== false
+  );
+  const customCategoryThemeId = `${orderCategory}-custom`;
+  const syntheticCategoryTheme: PreviewThemeItem = {
+    id: customCategoryThemeId,
+    name: `Tema ${categoryLabel} (Kustom)`,
+    category: orderCategory,
+    tags: "Desain Kustom · Segera Hadir",
+    priceLabel: "Mulai Rp 129.000",
+    bg: "#F4F7F8",
+    ink: "#162630",
+    accent: categoryMeta.color || "#2C5E6B",
+    shape: categoryMeta.color || "#2C5E6B",
+    radius: "28px 28px 12px 12px",
+    summary: `Konsep undangan digital khusus kategori ${categoryLabel}.`,
+    hasLiveDemo: false,
+  };
+  const chosenTheme =
+    orderThemeId === customCategoryThemeId
+      ? syntheticCategoryTheme
+      : themes.find((t) => t.id === orderThemeId) ??
+        categoryThemes[0] ??
+        syntheticCategoryTheme;
+  const isCategoryWithoutThemes = categoryThemes.length === 0;
   const catMeta = getCategoryEditorMeta(orderCategory);
   const recommendedDefaults = getDefaultFeaturesForCategory(orderCategory);
 
@@ -531,11 +556,24 @@ export function OrderModal({
                         onChange={(e) => onChangeThemeId(e.target.value)}
                         className={styles.select}
                       >
+                        {isCategoryWithoutThemes ? (
+                          <option value={customCategoryThemeId}>
+                            Tema {categoryLabel} — Request Kustom / Segera Hadir
+                          </option>
+                        ) : null}
                         {themes.map((theme) => {
                           const cat = getCategoryById(theme.category);
+                          const isInactive = theme.isActive === false;
                           return (
-                            <option key={theme.id} value={theme.id}>
+                            <option
+                              key={theme.id}
+                              value={theme.id}
+                              disabled={isInactive}
+                            >
                               {theme.name} — {cat.label}
+                              {isInactive
+                                ? ` (Nonaktif: ${theme.inactiveReason || "Sedang dalam perbaikan"})`
+                                : ""}
                             </option>
                           );
                         })}
@@ -560,6 +598,15 @@ export function OrderModal({
                       </select>
                     </div>
                   </div>
+
+                  {isCategoryWithoutThemes ? (
+                    <div className={styles.orderCategoryEmptyNote} role="note">
+                      <strong>Koleksi tema {categoryLabel} sedang disiapkan.</strong> Anda tetap
+                      bisa memilih fitur, pratinjau struktur grid, dan mengirim pesanan — admin akan
+                      menyiapkan desain kustom atau mengadaptasi tema pilihan Anda sesuai konsep{" "}
+                      {categoryLabel.toLowerCase()}.
+                    </div>
+                  ) : null}
 
                   {/* JALAN PINTAS PAKAI REKOMENDASI */}
                   <div className={styles.shortcutBanner}>

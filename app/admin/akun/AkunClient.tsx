@@ -61,7 +61,7 @@ export default function AkunClient({ email }: { email: string }) {
       const data = await res.json().catch(() => ({}));
 
       if (res.status === 401) {
-        router.replace("/admin/login?next=/admin/akun");
+        router.replace("/login?next=/admin/akun");
         router.refresh();
         return;
       }
@@ -113,7 +113,7 @@ export default function AkunClient({ email }: { email: string }) {
         return;
       }
       void toastSuccess("Semua sesi telah diakhiri");
-      router.replace("/admin/login");
+      router.replace("/login");
       router.refresh();
     } catch {
       const msg = "Tidak dapat terhubung ke server. Coba lagi.";
@@ -126,7 +126,7 @@ export default function AkunClient({ email }: { email: string }) {
 
   const logout = async () => {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
-    router.replace("/admin/login");
+    router.replace("/login");
     router.refresh();
   };
 

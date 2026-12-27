@@ -6,6 +6,7 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingNusantaraRoyal } from "@/themes/shared/FallingNusantaraRoyal";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
+import { extractLocationRegion } from "../../reuni/locationMeta";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
 import {
   NusantaraDateIconSvg,
@@ -204,6 +205,8 @@ export default function NusantaraRoyalHeritageTheme({
   const lokasi = (
     data?.lokasi || "Pendopo Agung Heritage, Jl. Braga No. 28, Kota Bandung"
   ).trim();
+  const dynamicRegion = extractLocationRegion(dj.tempat_singkat, data?.lokasi, "PENDOPO KERATON");
+  const eventYear = eventDateObj.getFullYear();
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lokasi)}`;
@@ -249,6 +252,9 @@ export default function NusantaraRoyalHeritageTheme({
   );
 
   // Optional child portrait photo uploaded by admin/host
+  const coverChildPhoto = (data?.foto_cover || "").trim();
+  const coverPhotoSrc = coverChildPhoto || "/images/nusantara-royal-editorial-cover.jpg";
+  const hasCustomCover = Boolean(coverChildPhoto);
   const childPhoto = (data?.foto_acara || data?.foto_cover || "").trim();
 
   useEffect(() => {
@@ -425,61 +431,55 @@ export default function NusantaraRoyalHeritageTheme({
       ) : null}
 
       {/* ================================================================
-          SECTION 1: NUSANTARA ROYAL HERITAGE FLAT-LAY DIORAMA COVER
+          SECTION 1: ROYAL EMERALD SONGKET & CARVED PENDOPO PRASASTI COVER
          ================================================================ */}
       {!effectiveIsOpen ? (
         <main className="nrh-cover-stage">
-          <div className={`nrh-diorama${isOpening ? " is-opening" : ""}`}>
-            {/* Top-Right Open Matte Royal Emerald Jade Envelope + Gold Gunungan-Kawung Liner */}
-            <aside className="nrh-envelope-wrap" aria-hidden="true">
-              <div className="nrh-envelope-shell">
-                <div className="nrh-envelope-flap">
-                  <div className="nrh-envelope-liner">
+          <div className={`nrh-pavilion-wrap${isOpening ? " is-opening" : ""}`}>
+            <article
+              className="nrh-pavilion-card"
+              aria-label="Sampul Undangan Khitanan Nusantara Royal Heritage"
+            >
+              {/* Top Carved Sogan & Antique-Gold Keraton Cornice Bar */}
+              <header className="nrh-pavilion-topbar">
+                <span className="nrh-pavilion-pill">❖ {dynamicRegion}</span>
+                <span className="nrh-pavilion-year">{eventYear} · KERATON</span>
+              </header>
+
+              {/* Sculpted Stepped Javanese Pendopo Pavilion Photo Stage */}
+              <div
+                className="nrh-pendopo-stage"
+                onClick={handleOpenPendopo}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleOpenPendopo();
+                  }
+                }}
+                aria-label="Ketuk panggung Pendopo Keraton untuk membuka undangan"
+              >
+                <div className="nrh-pendopo-bezel">
+                  <div className="nrh-pendopo-window">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="/images/nusantara-royal-envelope-liner.jpg?v=2"
-                      alt=""
-                      className="nrh-envelope-liner-img"
+                      src={coverPhotoSrc}
+                      alt={
+                        hasCustomCover
+                          ? `Potret ${namaAnak}`
+                          : "Pendopo Kayu Jati, Gunungan Emas & Ronce Melati Nusantara Royal Heritage"
+                      }
+                      className="nrh-pendopo-photo"
+                      style={hasCustomCover ? { objectPosition: "center 22%" } : undefined}
                     />
+                    <div className="nrh-pendopo-sheen" aria-hidden="true" />
                   </div>
                 </div>
-                <div className="nrh-envelope-pocket" />
-                <div className="nrh-env-corner-badge">❖</div>
-              </div>
-            </aside>
-
-            {/* Center Blind-Embossed Kawung Deckle-Edge Card + 3D Pendopo & Gunungan Diorama */}
-            <section
-              className="nrh-main-card"
-              aria-label="Kartu Utama Undangan Khitanan Nusantara Royal Heritage"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/nusantara-royal-card-frame.png?v=2"
-                alt=""
-                className="nrh-main-card-bg"
-                aria-hidden="true"
-              />
-
-              {/* Soft Antique-Gold Lantern Sheen Across Pendopo Arch Diorama */}
-              <div className="nrh-pendopo-sheen" aria-hidden="true" />
-
-              {/* Royal Emerald Jade & Antique-Gold Khitanan Copy Inside Kawung Frame */}
-              <div className="nrh-main-card-copy">
-                <div className="nrh-cover-kicker">{labelAcara}</div>
-                <h1 className="nrh-cover-title">{namaAnak}</h1>
-                <div className="nrh-cover-parents">Putra dari {namaOrangTua}</div>
-                <div className="nrh-cover-datetime">
-                  {dateDisplay} | {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
-                </div>
-                <div className="nrh-cover-venue">{tempatSingkat}</div>
-                {showDresscode ? (
-                  <div className="nrh-cover-dress">Dress Code: {dresscodeNote}</div>
-                ) : null}
               </div>
 
-              {/* Split Frosted Vellum Kawung Sash + Antique-Gold Gunungan Wax Seal */}
-              <div className="nrh-card-sash-wrap">
+              {/* Split Frosted Vellum Kawung Sash + Interactive Antique-Gold Gunungan Wax Seal */}
+              <div className="nrh-pavilion-sash-wrap">
                 <div className="nrh-vellum-half is-left" aria-hidden="true">
                   <VellumKawungGununganBandSvg className="nrh-card-vellum-svg" />
                 </div>
@@ -491,7 +491,7 @@ export default function NusantaraRoyalHeritageTheme({
                   type="button"
                   className={`nrh-arch-seal-btn${isOpening ? " is-unsealing" : ""}`}
                   onClick={handleOpenPendopo}
-                  aria-label="Ketuk segel lilin gunungan emas untuk membuka undangan"
+                  aria-label="Ketuk segel lilin gunungan emas untuk membuka pintu pendopo"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -501,30 +501,47 @@ export default function NusantaraRoyalHeritageTheme({
                   />
                 </button>
               </div>
-            </section>
 
-            {/* Guest Greeting & Open Invitation CTA */}
-            <div className="nrh-cover-cta-bar">
-              <div className="nrh-guest-pill">
-                <span className="nrh-guest-kicker">Kepada Yth. Bapak / Ibu / Saudara/i</span>
-                <span className="nrh-guest-name">{guestName}</span>
-                <span className="nrh-guest-note">
-                  Mohon maaf apabila ada kesalahan dalam penulisan nama/gelar
-                </span>
-              </div>
-              <button
-                type="button"
-                className="nrh-open-btn"
-                onClick={handleOpenPendopo}
-                disabled={isOpening}
+              {/* Overlapping Parchment-Ivory & Antique-Gold Royal Keraton Prasasti Cartouche */}
+              <section
+                className="nrh-prasasti-plaque"
+                aria-label="Informasi Utama Walimatul Khitan Nusantara Royal Heritage"
               >
-                <span>{isOpening ? "Membuka Pintu Pendopo..." : "Buka Undangan"}</span>
-                <span aria-hidden="true">→</span>
-              </button>
-              <span className="nrh-open-hint">
-                Ketuk segel gunungan emas atau tombol di atas untuk membuka undangan khitanan
-              </span>
-            </div>
+                <div className="nrh-prasasti-kicker">{labelAcara}</div>
+                <h1 className="nrh-prasasti-title">{namaAnak}</h1>
+                <div className="nrh-prasasti-parents">Putra dari {namaOrangTua}</div>
+                <NusantaraGununganDividerSvg className="nrh-prasasti-divider" />
+                <div className="nrh-prasasti-datetime">
+                  {dateDisplay} · {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
+                </div>
+                <div className="nrh-prasasti-venue">{tempatSingkat}</div>
+                {showDresscode ? (
+                  <div className="nrh-prasasti-dress">Dress Code: {dresscodeNote}</div>
+                ) : null}
+
+                {/* Guest Greeting Box */}
+                <div className="nrh-prasasti-guest">
+                  <span className="nrh-guest-kicker">Kepada Yth. Bapak / Ibu / Saudara/i</span>
+                  <span className="nrh-guest-name">{guestName}</span>
+                  <span className="nrh-guest-note">
+                    Mohon maaf apabila ada kesalahan dalam penulisan nama/gelar
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  className="nrh-pavilion-open-btn"
+                  onClick={handleOpenPendopo}
+                  disabled={isOpening}
+                >
+                  <span>{isOpening ? "Membuka Pintu Pendopo..." : "Buka Pintu Pendopo"}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+                <span className="nrh-pavilion-hint">
+                  Ketuk segel gunungan emas atau tombol di atas untuk membuka undangan khitanan
+                </span>
+              </section>
+            </article>
           </div>
         </main>
       ) : (
@@ -548,9 +565,10 @@ export default function NusantaraRoyalHeritageTheme({
                 <div className="nrh-hero-arch-frame">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={childPhoto || "/images/nusantara-royal-medallion.jpg?v=2"}
-                    alt={childPhoto ? `Potret ${namaAnak}` : "Diorama 3D Pendopo & Gunungan Emas"}
+                    src={childPhoto || "/images/nusantara-royal-editorial-cover.jpg"}
+                    alt={childPhoto ? `Potret ${namaAnak}` : "Pendopo Kayu Jati & Gunungan Emas"}
                     className="nrh-hero-arch-img"
+                    style={childPhoto ? { objectPosition: "center 22%" } : undefined}
                   />
                 </div>
                 <span className="nrh-kicker">{judulSampul}</span>

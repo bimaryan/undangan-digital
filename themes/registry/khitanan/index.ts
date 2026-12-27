@@ -6,6 +6,7 @@ import { skywardBrassManifest } from "./skyward-brass/manifest";
 import { oliveGroveLanternManifest } from "./olive-grove-lantern/manifest";
 import { ottomanCourtyardManifest } from "./ottoman-courtyard/manifest";
 import { marrakechMosaicManifest } from "./marrakech-mosaic/manifest";
+import { sisingaanPayungMasManifest } from "./sisingaan-payung-mas/manifest";
 
 export const khitananThemes: ThemeManifest[] = [
   biruLavenderManifest,
@@ -15,4 +16,5 @@ export const khitananThemes: ThemeManifest[] = [
   oliveGroveLanternManifest,
   ottomanCourtyardManifest,
   marrakechMosaicManifest,
+  sisingaanPayungMasManifest,
 ];

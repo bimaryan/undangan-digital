@@ -4,14 +4,14 @@ export const nusantaraRoyalHeritageManifest: ThemeManifest = {
   id: "nusantara-royal-heritage",
   name: "Nusantara Royal Heritage",
   category: "khitanan",
-  tags: "Pendopo & Gunungan 3D · Hijau Zamrud · Batik Kawung · Melati",
+  tags: "Songket Zamrud · Pendopo & Gunungan 3D · Pintu Keraton 3D · Melati",
   priceLabel: "Mulai Rp 129.000",
   hasLiveDemo: true,
-  bg: "#F6F1E7",
+  bg: "#16493F",
   ink: "#184B41",
   accent: "#B68D40",
   shape: "#5C3B24",
   radius: "6px",
   summary:
-    "Undangan walimatul khitan bernuansa keraton Nusantara dengan diorama 3D pendopo kayu jati, ronce melati & gunungan emas, bingkai blind-emboss batik kawung, amplop zamrud songket, segel lilin gunungan emas antik, serta animasi pintu pendopo 60fps.",
+    "Undangan walimatul khitan bergaya keraton Nusantara dengan panggung pendopo gebyok kayu jati, gunungan emas & ronce melati, kartus prasasti gading, segel lilin gunungan, serta pintu ganda keraton zamrud 3D HD.",
 };

@@ -232,6 +232,19 @@ export default function AtriumSilverSlateTheme({
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
 
+  const customCoverPhoto =
+    typeof data?.foto_cover === "string" && data.foto_cover.trim()
+      ? data.foto_cover.trim()
+      : "";
+  const customEventPhoto =
+    typeof data?.foto_acara === "string" && data.foto_acara.trim()
+      ? data.foto_acara.trim()
+      : "";
+  const hasCustomCover = Boolean(customCoverPhoto);
+  const coverPhotoSrc = customCoverPhoto || "/images/atrium-silver-editorial-cover.jpg";
+  const mastheadPhotoSrc = customEventPhoto || coverPhotoSrc;
+  const hasCustomMasthead = Boolean(customEventPhoto || customCoverPhoto);
+
   const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
 
   const dresscodeNote = (dj.dresscode_note || "Smart Casual & Light Neutrals").trim();
@@ -473,13 +486,18 @@ export default function AtriumSilverSlateTheme({
               <span>{eventYear}</span>
             </header>
 
-            {/* Bright Sunlit Glass-Ceiling Corporate Atrium Viewport */}
+            {/* Bright Cover Viewport (Admin Group/Organization Photo or Default Glass Corporate Atrium) */}
             <div className="ass-atrium-viewport">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/atrium-silver-editorial-cover.jpg"
-                alt="Atrium & Silver Slate Glass Corporate Lounge"
+                src={coverPhotoSrc}
+                alt={
+                  hasCustomCover
+                    ? `Foto Sampul ${mainTitle}`
+                    : "Atrium & Silver Slate Glass Corporate Lounge"
+                }
                 className="ass-atrium-hero-photo"
+                style={hasCustomCover ? { objectPosition: "center 28%" } : undefined}
               />
               <div className="ass-daylight-sheen" aria-hidden="true" />
               <span className="ass-atrium-tab">{mapsCoords || "ATRIUM DOSSIER"}</span>
@@ -571,9 +589,10 @@ export default function AtriumSilverSlateTheme({
                 <div className="ass-masthead-bg" aria-hidden="true">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/atrium-silver-editorial-cover.jpg"
+                    src={mastheadPhotoSrc}
                     alt=""
                     className="ass-masthead-img"
+                    style={hasCustomMasthead ? { objectPosition: "center 28%" } : undefined}
                   />
                   <div className="ass-masthead-scrim" />
                 </div>

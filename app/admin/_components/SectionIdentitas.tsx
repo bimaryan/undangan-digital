@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   IconCheck,
   IconCopy,
@@ -11,8 +11,12 @@ import {
 } from "@/components/icons";
 import { getCategoryById, THEMES, type CategoryId } from "@/lib/catalog";
 import {
+  EVENT_SUB_PRESETS,
   getCategoryEditorMeta,
   isDefaultOrEmptyCategoryText,
+  SYUKURAN_SUB_PRESETS,
+  type EventSubPreset,
+  type SyukuranSubPreset,
 } from "@/lib/editorCategoryMeta";
 import {
   FEATURE_CATALOG,
@@ -27,17 +31,6 @@ import {
 import { toastInfo } from "@/lib/swal";
 import type { AdminUndangan } from "./types";
 import styles from "../admin.module.css";
-
-type CustomThemeOption = {
-  id: number;
-  slug: string;
-  name: string;
-  category: CategoryId;
-  status: "draft" | "published";
-  source?: "builtin" | "custom";
-  has_live_demo?: boolean;
-  customized?: boolean;
-};
 
 type SectionIdentitasProps = {
   editing: AdminUndangan;
@@ -62,43 +55,13 @@ export function SectionIdentitas({
   onGenerateToken,
   onCopyHostLink,
 }: SectionIdentitasProps) {
-  const [dbThemes, setDbThemes] = useState<CustomThemeOption[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/admin/themes", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data || !Array.isArray(data.themes)) return;
-        setDbThemes(data.themes as CustomThemeOption[]);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const publishedDbThemes = dbThemes.filter((t) => t.status === "published");
-  const studioCustomThemes = publishedDbThemes.filter((t) => t.source !== "builtin");
-  const dbBuiltinThemes = publishedDbThemes.filter((t) => t.source === "builtin");
-  const seenSlugs = new Set(dbThemes.map((t) => t.slug.toLowerCase()));
-  const fallbackBuiltins =
-    dbThemes.length === 0
-      ? THEMES
-      : THEMES.filter((t) => !seenSlugs.has(t.id.toLowerCase()));
-
   const activeCategory = (editing.kategori || "khitanan") as CategoryId;
   const catMeta = getCategoryEditorMeta(activeCategory);
 
   const handleThemeChange = (nextThemeId: string) => {
     const chosenBuiltIn = THEMES.find((t) => t.id === nextThemeId);
-    const chosenCustom = publishedDbThemes.find((t) => t.slug === nextThemeId);
     const nextCategory = (
-      chosenBuiltIn
-        ? chosenBuiltIn.category
-        : chosenCustom
-          ? chosenCustom.category
-          : activeCategory
+      chosenBuiltIn ? chosenBuiltIn.category : activeCategory
     ) as CategoryId;
 
     const patch: Partial<AdminUndangan> = {
@@ -268,6 +231,97 @@ export function SectionIdentitas({
         <div className={styles.subGroupHead}>
           <h3 className={styles.subGroupTitle}>Teks Halaman Sampul (Cover)</h3>
         </div>
+
+        {/* Preset Cepat 1-Klik Khusus Kategori Syukuran (Opsional, 100% Bebas Diedit Manual) */}
+        {activeCategory === "syukuran" ? (
+          <div className={styles.softBox} style={{ marginBottom: 14 }}>
+            <div className={styles.subGroupHead} style={{ marginBottom: 6 }}>
+              <h4 className={styles.subGroupTitle} style={{ fontSize: 13 }}>
+                <span>Preset Cepat Jenis Syukuran</span>
+                <span className={styles.subGroupBadge}>Opsional · 1-Klik</span>
+              </h4>
+            </div>
+            <p className={styles.fieldHint} style={{ marginBottom: 10 }}>
+              Pilih jenis syukuran untuk mengisi otomatis contoh kalimat pembuka, catatan khusus,
+              ayat/doa, dan susunan acara. Semua kolom tetap bebas diubah sesuai kebutuhan pembeli.
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {SYUKURAN_SUB_PRESETS.map((sp: SyukuranSubPreset) => (
+                <button
+                  key={sp.id}
+                  type="button"
+                  onClick={() => {
+                    onUpdate({
+                      judul_sampul: sp.judul_sampul,
+                      label_acara: sp.label_acara,
+                      kata_pembuka: sp.kata_pembuka,
+                      catatan_syukuran: sp.catatan_syukuran,
+                      hiburan: sp.hiburan,
+                      ayat: sp.ayat,
+                      footer_text: sp.footer_text,
+                      timeline: sp.timeline,
+                    });
+                    void toastInfo(
+                      `Preset ${sp.label} diterapkan`,
+                      "Teks pembuka, catatan, doa, dan rundown otomatis diisi. Silakan sesuaikan seperlunya."
+                    );
+                  }}
+                  className={`${styles.btnSecondary} ${styles.btnSmall}`}
+                >
+                  <IconSparkles size={12} />
+                  <span>{sp.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        {/* Preset Cepat 1-Klik Khusus Kategori Event (Opsional, 100% Bebas Diedit Manual) */}
+        {activeCategory === "event" ? (
+          <div className={styles.softBox} style={{ marginBottom: 14 }}>
+            <div className={styles.subGroupHead} style={{ marginBottom: 6 }}>
+              <h4 className={styles.subGroupTitle} style={{ fontSize: 13 }}>
+                <span>Preset Cepat Sub-Jenis Event</span>
+                <span className={styles.subGroupBadge}>Opsional · 1-Klik</span>
+              </h4>
+            </div>
+            <p className={styles.fieldHint} style={{ marginBottom: 10 }}>
+              Pilih karakter acara untuk mengisi otomatis contoh judul, info akses/HTM, sambutan,
+              line-up/pembicara, dress code, dan susunan sesi. Semua kolom tetap 100% bebas diedit
+              atau dikosongkan sesuai kebutuhan pembeli.
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {EVENT_SUB_PRESETS.map((ep: EventSubPreset) => (
+                <button
+                  key={ep.id}
+                  type="button"
+                  onClick={() => {
+                    onUpdate({
+                      judul_sampul: ep.judul_sampul,
+                      label_acara: ep.label_acara,
+                      event_access: ep.event_access,
+                      event_cta_label: ep.event_cta_label,
+                      kata_pembuka: ep.kata_pembuka,
+                      hiburan: ep.hiburan,
+                      event_lineup: ep.event_lineup,
+                      dresscode_note: ep.dresscode_note,
+                      ayat: ep.ayat,
+                      footer_text: ep.footer_text,
+                      timeline: ep.timeline,
+                    });
+                    void toastInfo(
+                      `Preset ${ep.label} diterapkan`,
+                      "Info akses, line-up, rundown, dress code, dan teks sambutan otomatis diisi. Silakan sesuaikan seperlunya."
+                    );
+                  }}
+                  className={`${styles.btnSecondary} ${styles.btnSmall}`}
+                >
+                  <IconSparkles size={12} />
+                  <span>{ep.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <p className={styles.subGroupNote}>
           Seluruh teks di bawah ini tampil di bagian sampul pembuka saat tamu pertama kali membuka tautan undangan.
         </p>
@@ -298,34 +352,8 @@ export function SectionIdentitas({
               onChange={(e) => handleThemeChange(e.target.value)}
               className={styles.select}
             >
-              {studioCustomThemes.length > 0 ? (
-                <optgroup label="Tema Buatan Studio (Custom)">
-                  {studioCustomThemes.map((ct) => {
-                    const cat = getCategoryById(ct.category);
-                    return (
-                      <option key={`custom-${ct.id}`} value={ct.slug}>
-                        ★ {ct.name} — {cat.label} (Studio)
-                      </option>
-                    );
-                  })}
-                </optgroup>
-              ) : null}
               <optgroup label="Tema Bawaan Katalog">
-                {dbBuiltinThemes.map((bt) => {
-                  const cat = getCategoryById(bt.category);
-                  const statusText = bt.customized
-                    ? " (Dikustom Studio)"
-                    : bt.has_live_demo
-                      ? " (Aktif)"
-                      : " (Siap Studio)";
-                  return (
-                    <option key={`builtin-${bt.id}`} value={bt.slug}>
-                      {bt.name} — {cat.label}
-                      {statusText}
-                    </option>
-                  );
-                })}
-                {fallbackBuiltins.map((theme) => {
+                {THEMES.map((theme) => {
                   const cat = getCategoryById(theme.category);
                   return (
                     <option key={theme.id} value={theme.id}>
@@ -415,6 +443,75 @@ export function SectionIdentitas({
             />
             <p className={styles.fieldHint}>Muncul tepat di bawah nama orang tua / penyelenggara.</p>
           </div>
+
+          {activeCategory === "event" ? (
+            <div className={`${styles.field} ${styles.colSpan2}`}>
+              <label htmlFor="field-event-access-cover" className={styles.fieldLabel}>
+                Info Akses / HTM / Kuota Event (Opsional)
+              </label>
+              <input
+                id="field-event-access-cover"
+                type="text"
+                value={editing.event_access || ""}
+                onChange={(e) => onUpdate({ event_access: e.target.value })}
+                placeholder="Contoh: Free Entry · Kuota 150 Tamu | Open Gate 18.45 WIB | HTM Rp 75.000"
+                className={styles.input}
+              />
+              <p className={styles.fieldHint}>
+                Tampil sebagai lencana ringkas di sampul dan pembuka acara (cocok untuk info HTM,
+                syarat undangan VIP, jam open gate, atau kuota kursi). Kosongkan bila tidak perlu.
+              </p>
+            </div>
+          ) : (
+            <div className={`${styles.field} ${styles.colSpan2}`}>
+              <label htmlFor="field-catatan-syukuran" className={styles.fieldLabel}>
+                {activeCategory === "syukuran"
+                  ? "Catatan Khusus / Keterangan Acara (Opsional)"
+                  : "Catatan Tambahan di Bawah Judul (Opsional)"}
+              </label>
+              <input
+                id="field-catatan-syukuran"
+                type="text"
+                value={editing.catatan_syukuran || ""}
+                onChange={(e) => onUpdate({ catatan_syukuran: e.target.value })}
+                placeholder={
+                  activeCategory === "syukuran"
+                    ? "Contoh Aqiqah: Putri pertama · Lahir 12 Des 2026 · Arti nama: ... | Haji: Berangkat Jan 2027"
+                    : "Opsional: sub-keterangan tambahan bila diperlukan"
+                }
+                className={styles.input}
+              />
+              <p className={styles.fieldHint}>
+                Fleksibel untuk arti nama bayi (Aqiqah), jadwal keberangkatan (Haji/Umrah), usia
+                kehamilan (7 Bulanan), atau pesan singkat. Kosongkan jika tidak diperlukan.
+              </p>
+            </div>
+          )}
+
+          <div className={`${styles.field} ${styles.colSpan2}`}>
+            <label htmlFor="field-kata-pembuka" className={styles.fieldLabel}>
+              {activeCategory === "event"
+                ? "Sambutan / Pengantar Singkat Event (Opsional)"
+                : "Kalimat Pembuka Undangan (Opsional)"}
+            </label>
+            <textarea
+              id="field-kata-pembuka"
+              rows={2}
+              value={editing.kata_pembuka || ""}
+              onChange={(e) => onUpdate({ kata_pembuka: e.target.value })}
+              placeholder={
+                activeCategory === "event"
+                  ? "Kosongkan untuk memakai pengantar bawaan tema, atau tulis ringkasan tujuan/konsep event Anda..."
+                  : "Kosongkan untuk memakai kalimat pembuka bawaan tema, atau tulis redaksi pembuka khusus sesuai jenis acara..."
+              }
+              className={styles.textarea}
+            />
+            <p className={styles.fieldHint}>
+              {activeCategory === "event"
+                ? "Tampil di bagian pembuka halaman detail event (fleksibel untuk konser, seminar, lomba, festival, meeting, atau jamuan)."
+                : "Tampil di halaman isi setelah salam pembuka. Berguna bila acara membutuhkan redaksi khusus (Aqiqah, Walimatul Safar, 7 Bulanan, Wisuda, dll.)."}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -466,7 +563,54 @@ export function SectionIdentitas({
                 <span>Reset ke Rekomendasi</span>
               </button>
             </div>
-            <p className={styles.subGroupNote}>
+            {/* Preset Cepat 1-Klik Khusus Kategori Event (Opsional, 100% Bebas Diedit Manual) */}
+        {activeCategory === "event" ? (
+          <div className={styles.softBox} style={{ marginBottom: 14 }}>
+            <div className={styles.subGroupHead} style={{ marginBottom: 6 }}>
+              <h4 className={styles.subGroupTitle} style={{ fontSize: 13 }}>
+                <span>Preset Cepat Sub-Jenis Event</span>
+                <span className={styles.subGroupBadge}>Opsional · 1-Klik</span>
+              </h4>
+            </div>
+            <p className={styles.fieldHint} style={{ marginBottom: 10 }}>
+              Pilih karakter acara untuk mengisi otomatis contoh judul, info akses/HTM, sambutan,
+              line-up/pembicara, dress code, dan susunan sesi. Semua kolom tetap 100% bebas diedit
+              atau dikosongkan sesuai kebutuhan pembeli.
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {EVENT_SUB_PRESETS.map((ep: EventSubPreset) => (
+                <button
+                  key={ep.id}
+                  type="button"
+                  onClick={() => {
+                    onUpdate({
+                      judul_sampul: ep.judul_sampul,
+                      label_acara: ep.label_acara,
+                      event_access: ep.event_access,
+                      event_cta_label: ep.event_cta_label,
+                      kata_pembuka: ep.kata_pembuka,
+                      hiburan: ep.hiburan,
+                      event_lineup: ep.event_lineup,
+                      dresscode_note: ep.dresscode_note,
+                      ayat: ep.ayat,
+                      footer_text: ep.footer_text,
+                      timeline: ep.timeline,
+                    });
+                    void toastInfo(
+                      `Preset ${ep.label} diterapkan`,
+                      "Info akses, line-up, rundown, dress code, dan teks sambutan otomatis diisi. Silakan sesuaikan seperlunya."
+                    );
+                  }}
+                  className={`${styles.btnSecondary} ${styles.btnSmall}`}
+                >
+                  <IconSparkles size={12} />
+                  <span>{ep.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        <p className={styles.subGroupNote}>
               Otomatis disalin dari pilihan pembeli saat memesan. Admin tetap bebas menambah,
               mematikan fitur, atau mengganti preset tampilan grid kapan saja.
             </p>

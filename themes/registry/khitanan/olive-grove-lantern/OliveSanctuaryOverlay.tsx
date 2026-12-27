@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 type OliveSanctuaryOverlayProps = {
   active: boolean;
@@ -9,55 +9,14 @@ type OliveSanctuaryOverlayProps = {
   onComplete?: () => void;
 };
 
-type SanctuaryEmber = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  r: number;
-  phase: number;
-  color: string;
-  isLeaf: boolean;
-};
-
-function clamp01(v: number): number {
-  return v < 0 ? 0 : v > 1 ? 1 : v;
-}
-
-function easeOutCubic(t: number): number {
-  return 1 - Math.pow(1 - clamp01(t), 3);
-}
-
-function easeInOutQuart(t: number): number {
-  const x = clamp01(t);
-  return x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
-}
-
-function seeded(n: number): number {
-  const s = Math.sin(n * 167.3 + 277.1) * 43758.5453123;
-  return s - Math.floor(s);
-}
-
-/**
- * 60–120fps Hardware-Accelerated Sage Olive & Antique-Brass Sanctuary Lantern Doors.
- *
- * Pure Retina Islamic courtyard architecture:
- * - Phase 1 (0.00 - 0.30): Warm candlelight glow radiates from the tapped brass fanoos
- *   wax seal as twin Sage Olive doors carved with Islamic 8-point star (Rub el Hizb)
- *   lattice, hanging glowing brass lanterns, and a central pointed-arch fanoos medallion
- *   glide into frame.
- * - Peak (0.31): Section 2 mounts behind the closed sanctuary courtyard doors.
- * - Phase 2 (0.32 - 1.00): The twin sage-olive doors glide smoothly apart left & right,
- *   streaming warm amber lantern light, drifting olive leaves & golden embers onto the
- *   Warm Cream Parchment khitanan sheet.
- */
-export function OliveSanctuaryOverlay({
-  active,
-  origin,
+function OliveFanoosAwakenInner({
   onDoorsPeak,
   onComplete,
-}: OliveSanctuaryOverlayProps) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+}: {
+  onDoorsPeak?: () => void;
+  onComplete?: () => void;
+}) {
+  const [stage, setStage] = useState<"kindle" | "approach" | "fadeout">("kindle");
   const peakRef = useRef(onDoorsPeak);
   const completeRef = useRef(onComplete);
 
@@ -67,299 +26,157 @@ export function OliveSanctuaryOverlay({
   });
 
   useEffect(() => {
-    if (!active) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d", { alpha: true });
-    if (!ctx) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-
-    const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.max(1, Math.round(width * dpr));
-      canvas.height = Math.max(1, Math.round(height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    const ox = origin ? origin.x : width * 0.56;
-    const oy = origin ? origin.y : height * 0.44;
-    const maxDim = Math.hypot(width, height);
-
-    const embers: SanctuaryEmber[] = Array.from({ length: 42 }, (_, i) => {
-      const ang = seeded(i + 17) * Math.PI * 2;
-      const spd = 22 + seeded(i + 41) * 86;
-      const palette = ["#FFF6DC", "#EED08E", "#C8A052", "#A8BA96"];
-      return {
-        x: width * 0.5 + (seeded(i + 59) - 0.5) * width * 0.36,
-        y: height * (0.18 + seeded(i + 79) * 0.64),
-        vx: Math.cos(ang) * spd * 0.72,
-        vy: -22 - seeded(i + 97) * 62,
-        r: 2.0 + seeded(i + 113) * 3.5,
-        phase: seeded(i + 131) * Math.PI * 2,
-        color: palette[i % palette.length],
-        isLeaf: i % 3 === 0,
-      };
-    });
-
-    const DURATION = 1480;
-    let startTime: number | null = null;
-    let peakFired = false;
-    let rafId = 0;
-
-    const drawEightPointStar = (cx: number, cy: number, s: number) => {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.strokeRect(-s, -s, s * 2, s * 2);
-      ctx.rotate(Math.PI / 4);
-      ctx.strokeRect(-s, -s, s * 2, s * 2);
-      ctx.restore();
-    };
-
-    const drawHangingLantern = (cx: number, topY: number, chainLen: number) => {
-      ctx.save();
-      ctx.strokeStyle = "rgba(228, 196, 126, 0.68)";
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(cx, topY);
-      ctx.lineTo(cx, topY + chainLen);
-      ctx.stroke();
-
-      const ly = topY + chainLen + 14;
-      // Soft candlelight halo
-      const glow = ctx.createRadialGradient(cx, ly, 2, cx, ly, 32);
-      glow.addColorStop(0, "rgba(255, 236, 176, 0.45)");
-      glow.addColorStop(1, "rgba(255, 236, 176, 0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(cx, ly, 32, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Miniature brass fanoos body
-      ctx.strokeStyle = "rgba(232, 200, 128, 0.9)";
-      ctx.fillStyle = "rgba(248, 224, 158, 0.25)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(cx, ly - 15);
-      ctx.lineTo(cx + 8, ly - 7);
-      ctx.lineTo(cx + 7, ly + 8);
-      ctx.lineTo(cx, ly + 15);
-      ctx.lineTo(cx - 7, ly + 8);
-      ctx.lineTo(cx - 8, ly - 7);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#FFF4CE";
-      ctx.beginPath();
-      ctx.arc(cx, ly, 2.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    };
-
-    const drawSanctuaryDoor = (
-      side: "left" | "right",
-      panelX: number,
-      panelW: number,
-      alpha: number,
-      progress: number
-    ) => {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.beginPath();
-      ctx.rect(panelX, 0, panelW + 1, height);
-      ctx.clip();
-
-      // 1. Deep Sage Olive Matte Courtyard Door Surface
-      const doorGrad = ctx.createLinearGradient(panelX, 0, panelX + panelW, height);
-      if (side === "left") {
-        doorGrad.addColorStop(0, "#46563F");
-        doorGrad.addColorStop(0.5, "#5A6C50");
-        doorGrad.addColorStop(1, "#354330");
-      } else {
-        doorGrad.addColorStop(0, "#4B5C43");
-        doorGrad.addColorStop(0.52, "#5E7154");
-        doorGrad.addColorStop(1, "#384632");
-      }
-      ctx.fillStyle = doorGrad;
-      ctx.fillRect(panelX, 0, panelW + 1, height);
-
-      // 2. Subtle Islamic 8-Point Star (Rub el Hizb) Geometric Lattice
-      ctx.strokeStyle = "rgba(220, 188, 118, 0.16)";
-      ctx.lineWidth = 0.85;
-      const cell = Math.max(52, Math.min(76, panelW * 0.2));
-      for (let gy = cell * 0.6; gy < height; gy += cell) {
-        for (let gx = panelX + cell * 0.5; gx < panelX + panelW; gx += cell) {
-          drawEightPointStar(gx, gy, cell * 0.22);
-        }
-      }
-
-      // 3. Antique Brass Architectural Molding & Hanging Glowing Lanterns
-      const pad = Math.max(16, panelW * 0.08);
-      ctx.strokeStyle = "rgba(224, 192, 122, 0.52)";
-      ctx.lineWidth = 1.25;
-      ctx.strokeRect(panelX + pad, pad, Math.max(20, panelW - pad * 2), height - pad * 2);
-
-      drawHangingLantern(
-        panelX + panelW * (side === "left" ? 0.36 : 0.64),
-        pad,
-        Math.min(110, height * 0.14)
-      );
-      drawHangingLantern(
-        panelX + panelW * (side === "left" ? 0.72 : 0.28),
-        pad,
-        Math.min(156, height * 0.20)
-      );
-
-      // 4. Sweeping Warm Amber Candlelight Sheen
-      const sheenShift = progress * panelW * 0.55;
-      const sx0 =
-        side === "left" ? panelX + panelW * 0.22 - sheenShift : panelX + panelW * 0.28 + sheenShift;
-      const sheenGrad = ctx.createLinearGradient(sx0 - 110, 0, sx0 + 170, height * 0.78);
-      sheenGrad.addColorStop(0, "rgba(250, 228, 174, 0)");
-      sheenGrad.addColorStop(0.5, "rgba(250, 228, 174, 0.14)");
-      sheenGrad.addColorStop(1, "rgba(250, 228, 174, 0)");
-      ctx.fillStyle = sheenGrad;
-      ctx.fillRect(panelX, 0, panelW, height);
-
-      // 5. Antique Brass Center Seam & Split Pointed-Arch Fanoos Emblem
-      const seamX = side === "left" ? panelX + panelW : panelX;
-      const trimGrad = ctx.createLinearGradient(seamX - 5, 0, seamX + 5, 0);
-      trimGrad.addColorStop(0, "rgba(146, 112, 48, 0.45)");
-      trimGrad.addColorStop(0.5, "rgba(236, 206, 138, 0.94)");
-      trimGrad.addColorStop(1, "rgba(146, 112, 48, 0.45)");
-      ctx.fillStyle = trimGrad;
-      ctx.fillRect(side === "left" ? seamX - 3.5 : seamX, 0, 3.5, height);
-
-      const medR = Math.min(width, height) * 0.088;
-      const medY = height * 0.49;
-
-      // Outer brass circle & 8-point star halo split cleanly across both doors
-      ctx.strokeStyle = "rgba(232, 200, 128, 0.92)";
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.arc(seamX, medY, medR, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(224, 190, 118, 0.5)";
-      ctx.lineWidth = 1.05;
-      drawEightPointStar(seamX, medY, medR * 0.64);
-
-      // Central golden pointed-arch fanoos silhouette
-      ctx.fillStyle = "rgba(246, 218, 146, 0.26)";
-      ctx.strokeStyle = "rgba(242, 214, 148, 0.96)";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(seamX, medY - medR * 0.56);
-      ctx.quadraticCurveTo(seamX + medR * 0.34, medY - medR * 0.24, seamX + medR * 0.26, medY + medR * 0.30);
-      ctx.lineTo(seamX, medY + medR * 0.52);
-      ctx.lineTo(seamX - medR * 0.26, medY + medR * 0.30);
-      ctx.quadraticCurveTo(seamX - medR * 0.34, medY - medR * 0.24, seamX, medY - medR * 0.56);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.restore();
-    };
-
-    const tick = (now: number) => {
-      if (startTime === null) startTime = now;
-      const elapsed = now - startTime;
-      const p = clamp01(elapsed / DURATION);
-
-      ctx.clearRect(0, 0, width, height);
-
-      if (p < 0.42) {
-        const rp = easeOutCubic(p / 0.42);
-        const radius = Math.max(24, rp * maxDim * 0.84);
-        const glowAlpha = (1 - rp) * 0.44;
-        const grad = ctx.createRadialGradient(ox, oy, 0, ox, oy, radius);
-        grad.addColorStop(0, `rgba(255, 246, 218, ${glowAlpha * 1.15})`);
-        grad.addColorStop(0.42, `rgba(222, 186, 108, ${glowAlpha * 0.72})`);
-        grad.addColorStop(1, "rgba(74, 92, 66, 0)");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, width, height);
-      }
-
-      const halfW = width * 0.5;
-      let doorAlpha = 1;
-      let slide = 0;
-
-      if (p < 0.3) {
-        doorAlpha = easeOutCubic(p / 0.26);
-        slide = 0;
-      } else {
-        if (!peakFired) {
-          peakFired = true;
-          peakRef.current?.();
-        }
-        const openP = clamp01((p - 0.31) / 0.69);
-        slide = easeInOutQuart(openP) * (halfW + 36);
-        doorAlpha = openP > 0.76 ? 1 - (openP - 0.76) / 0.24 : 1;
-      }
-
-      // Warm golden lantern daylight streaming through the opening courtyard doors
-      if (p >= 0.3 && p < 0.94) {
-        const gapP = clamp01((p - 0.3) / 0.58);
-        const beamAlpha = Math.sin(gapP * Math.PI) * 0.4;
-        const beamW = Math.max(46, slide * 2.15);
-        const beamGrad = ctx.createLinearGradient(halfW - beamW * 0.5, 0, halfW + beamW * 0.5, 0);
-        beamGrad.addColorStop(0, "rgba(246, 241, 230, 0)");
-        beamGrad.addColorStop(0.5, `rgba(252, 235, 188, ${beamAlpha})`);
-        beamGrad.addColorStop(1, "rgba(246, 241, 230, 0)");
-        ctx.fillStyle = beamGrad;
-        ctx.fillRect(halfW - beamW * 0.5, 0, beamW, height);
-      }
-
-      if (doorAlpha > 0.01) {
-        drawSanctuaryDoor("left", -slide, halfW, doorAlpha, p);
-        drawSanctuaryDoor("right", halfW + slide, halfW, doorAlpha, p);
-      }
-
-      if (p > 0.22) {
-        const dp = clamp01((p - 0.22) / 0.78);
-        const dustAlpha = dp < 0.2 ? dp / 0.2 : 1 - (dp - 0.2) / 0.8;
-        const dt = (elapsed - DURATION * 0.22) / 1000;
-        ctx.save();
-        for (const e of embers) {
-          const x = e.x + e.vx * dt + Math.sin(dt * 2.6 + e.phase) * 9;
-          const y = e.y + e.vy * dt;
-          const twinkle = 0.55 + 0.45 * Math.sin(dt * 5.8 + e.phase);
-          ctx.globalAlpha = clamp01(dustAlpha * twinkle * 0.9);
-          ctx.fillStyle = e.color;
-          ctx.beginPath();
-          if (e.isLeaf) {
-            ctx.ellipse(x, y, e.r * 1.5, e.r * 0.72, dt * 1.5 + e.phase, 0, Math.PI * 2);
-          } else {
-            ctx.arc(x, y, e.r * 0.72, 0, Math.PI * 2);
-          }
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-
-      if (p < 1) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        ctx.clearRect(0, 0, width, height);
-        completeRef.current?.();
-      }
-    };
-
-    rafId = requestAnimationFrame(tick);
+    // 0–380ms: Lantern sways alive and candlelight flame kindles with Khatam starlight
+    const tApproach = window.setTimeout(() => setStage("approach"), 380);
+    // 1360ms: Glowing Fanoos lantern glides past camera — mount Section 2 cleanly underneath
+    const tPeak = window.setTimeout(() => peakRef.current?.(), 1360);
+    // 1560ms: Golden sanctuary light veil dissolves cleanly
+    const tFade = window.setTimeout(() => setStage("fadeout"), 1560);
+    // 2040ms: Unmount overlay cleanly
+    const tDone = window.setTimeout(() => completeRef.current?.(), 2040);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      window.clearTimeout(tApproach);
+      window.clearTimeout(tPeak);
+      window.clearTimeout(tFade);
+      window.clearTimeout(tDone);
     };
-  }, [active, origin]);
+  }, []);
 
+  return (
+    <div className={`ogl-lantern-overlay is-${stage}`} aria-hidden="true">
+      {/* Twilight Olive-Grove & Warm Dusk Sanctuary Atmosphere */}
+      <div className="ogl-sanctuary-sky" />
+
+      {/* Rotating 8-Point Islamic Geometric Khatam Starlight Mandala Projected by the Lantern */}
+      <div className="ogl-khatam-rays">
+        <svg viewBox="0 0 420 420" className="ogl-khatam-svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="ogl-ray-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#FFF7DC" stopOpacity="0.95" />
+              <stop offset="40%" stopColor="#E4BE6D" stopOpacity="0.48" />
+              <stop offset="100%" stopColor="#B38A42" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="210" cy="210" r="196" fill="url(#ogl-ray-glow)" />
+          <g
+            transform="translate(210 210)"
+            fill="none"
+            stroke="#F6DFA2"
+            strokeWidth="1.2"
+            opacity="0.72"
+          >
+            <rect x="-112" y="-112" width="224" height="224" />
+            <rect x="-112" y="-112" width="224" height="224" transform="rotate(45)" />
+            <rect x="-148" y="-148" width="296" height="296" strokeDasharray="6 6" opacity="0.55" />
+            <rect
+              x="-148"
+              y="-148"
+              width="296"
+              height="296"
+              transform="rotate(45)"
+              strokeDasharray="6 6"
+              opacity="0.55"
+            />
+            <circle cx="0" cy="0" r="82" strokeDasharray="3 5" />
+          </g>
+        </svg>
+      </div>
+
+      {/* Parting Olive Foliage Silhouettes Sweeping Left & Right */}
+      <svg viewBox="0 0 260 420" className="ogl-branch-curtain is-left" aria-hidden="true">
+        <path
+          d="M-10 380 C45 300, 95 210, 155 120 C180 80, 215 48, 245 20"
+          fill="none"
+          stroke="#465A3D"
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+        {[
+          [60, 285, -35],
+          [98, 232, 24],
+          [120, 188, -32],
+          [154, 140, 22],
+          [184, 96, -28],
+          [214, 58, 18],
+        ].map(([cx, cy, rot], idx) => (
+          <ellipse
+            key={idx}
+            cx={cx}
+            cy={cy}
+            rx="28"
+            ry="11"
+            transform={`rotate(${rot} ${cx} ${cy})`}
+            fill={idx % 2 === 0 ? "#6A7F5C" : "#4E6345"}
+            stroke="#B9944A"
+            strokeWidth="1"
+          />
+        ))}
+        <circle cx="108" cy="248" r="9" fill="#8B9E6D" stroke="#3B4E34" strokeWidth="1.5" />
+        <circle cx="164" cy="158" r="8.5" fill="#8B9E6D" stroke="#3B4E34" strokeWidth="1.5" />
+      </svg>
+
+      <svg viewBox="0 0 260 420" className="ogl-branch-curtain is-right" aria-hidden="true">
+        <path
+          d="M270 380 C215 300, 165 210, 105 120 C80 80, 45 48, 15 20"
+          fill="none"
+          stroke="#465A3D"
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+        {[
+          [200, 285, 35],
+          [162, 232, -24],
+          [140, 188, 32],
+          [106, 140, -22],
+          [76, 96, 28],
+          [46, 58, -18],
+        ].map(([cx, cy, rot], idx) => (
+          <ellipse
+            key={idx}
+            cx={cx}
+            cy={cy}
+            rx="28"
+            ry="11"
+            transform={`rotate(${rot} ${cx} ${cy})`}
+            fill={idx % 2 === 0 ? "#6A7F5C" : "#4E6345"}
+            stroke="#B9944A"
+            strokeWidth="1"
+          />
+        ))}
+        <circle cx="152" cy="248" r="9" fill="#8B9E6D" stroke="#3B4E34" strokeWidth="1.5" />
+        <circle cx="96" cy="158" r="8.5" fill="#8B9E6D" stroke="#3B4E34" strokeWidth="1.5" />
+      </svg>
+
+      {/* 3D Perspective Stage for the Living Glowing Brass Fanoos Lantern Approaching Screen */}
+      <div className="ogl-fanoos-stage">
+        <div className="ogl-fanoos-approach-rig">
+          <div className="ogl-fanoos-sway-wrap">
+            {/* Subtle Warm Candlelight Glow Behind the Translucent Glass & Pierced Brass Filigree */}
+            <div className="ogl-fanoos-candle-aura" />
+
+            {/* Razor-Sharp Studio-Photographed Antique-Brass Fanoos Lantern (Zero Overlay Washout) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/olive-grove-fanoos-fly.png"
+              alt=""
+              className="ogl-fanoos-sprite"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Warm Golden Sanctuary Radiance Veil at Peak Approach Before Clean Reveal */}
+      <div className="ogl-sanctuary-veil" />
+    </div>
+  );
+}
+
+export function OliveSanctuaryOverlay({
+  active,
+  onDoorsPeak,
+  onComplete,
+}: OliveSanctuaryOverlayProps) {
   if (!active) return null;
-
-  return <canvas ref={canvasRef} className="ogl-sanctuary-canvas" aria-hidden="true" />;
+  return <OliveFanoosAwakenInner onDoorsPeak={onDoorsPeak} onComplete={onComplete} />;
 }

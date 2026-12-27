@@ -1,10 +1,10 @@
 export type CategoryId =
   | "pernikahan"
   | "khitanan"
-  | "aqiqah"
   | "ulangtahun"
   | "syukuran"
-  | "reuni";
+  | "reuni"
+  | "event";
 
 export type CategoryMeta = {
   id: CategoryId;
@@ -26,6 +26,12 @@ export type AccountItem = {
 export type HostPerson = {
   nama: string;
   keterangan: string;
+};
+
+export type EventLineupItem = {
+  nama: string;
+  peran: string;
+  sesi?: string;
 };
 
 export type InvitationDataJson = {
@@ -58,6 +64,14 @@ export type InvitationDataJson = {
   timeline?: Array<{ time: string; title: string; desc: string }>;
   dresscode_note?: string;
   dresscode_colors?: string[];
+  catatan_syukuran?: string;
+  kata_pembuka?: string;
+  event_access?: string;
+  event_cta_label?: string;
+  event_cta_url?: string;
+  event_contact_name?: string;
+  event_contact_wa?: string;
+  event_lineup?: EventLineupItem[];
   [key: string]: unknown;
 };
 

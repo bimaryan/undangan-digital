@@ -13,7 +13,8 @@ type SectionKeluargaProps = {
 
 export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
   const catMeta = getCategoryEditorMeta(editing.kategori);
-  const isReuni = editing.kategori === "reuni";
+  const isEvent = editing.kategori === "event";
+  const isReuni = editing.kategori === "reuni" || isEvent;
   const hasCommitteeFeature =
     !Array.isArray(editing.fitur) ||
     editing.fitur.length === 0 ||
@@ -29,14 +30,18 @@ export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
           <span className={styles.sectionBadge}>04</span>
           <div>
             <h2 className={styles.cardTitle}>
-              {isReuni
-                ? "Kepanitiaan, Sambutan & Turut Mengundang"
-                : "Keluarga, Do'a & Turut Mengundang"}
+              {isEvent
+                ? "Panitia, Kontak PIC & Partner Event"
+                : isReuni
+                  ? "Kepanitiaan, Sambutan & Turut Mengundang"
+                  : "Keluarga, Do'a & Turut Mengundang"}
             </h2>
             <p className={styles.cardDesc}>
-              {isReuni
-                ? "Daftar susunan kepanitiaan/penyelenggara acara, sekretariat, sambutan panitia, serta pihak yang turut mengundang."
-                : "Daftar tuan rumah yang berbahagia, alamat kediaman, kutipan doa, serta kerabat yang turut mengundang."}
+              {isEvent
+                ? "Daftar susunan kepanitiaan/penyelenggara, kontak narahubung (WhatsApp PIC), deskripsi event, serta partner/sponsor pendukung."
+                : isReuni
+                  ? "Daftar susunan kepanitiaan/penyelenggara acara, sekretariat, sambutan panitia, serta pihak yang turut mengundang."
+                  : "Daftar tuan rumah yang berbahagia, alamat kediaman, kutipan doa, serta kerabat yang turut mengundang."}
             </p>
           </div>
         </div>
@@ -143,13 +148,53 @@ export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
         )}
       </div>
 
-      {/* SUBGROUP B: ALAMAT & AYAT */}
+      {/* SUBGROUP B: ALAMAT & AYAT / SEKRETARIAT, KONTAK PIC & DESKRIPSI EVENT */}
       <div className={`${styles.subGroup} ${styles.subGroupDivider}`}>
-        <h3 className={styles.subGroupTitle}>B. Alamat Kediaman &amp; Kutipan Do&apos;a</h3>
+        <h3 className={styles.subGroupTitle}>
+          {isEvent
+            ? "B. Sekretariat / Venue Desk, Kontak PIC & Deskripsi Event"
+            : "B. Alamat Kediaman & Kutipan Do'a"}
+        </h3>
+
+        {isEvent ? (
+          <div className={styles.grid2} style={{ marginBottom: 14 }}>
+            <div className={styles.field}>
+              <label htmlFor="field-event-contact-name" className={styles.fieldLabel}>
+                Nama Narahubung / PIC Panitia (Opsional)
+              </label>
+              <input
+                id="field-event-contact-name"
+                type="text"
+                value={editing.event_contact_name || ""}
+                onChange={(e) => onUpdate({ event_contact_name: e.target.value })}
+                placeholder="Contoh: Sinta (Desk Registrasi & Informasi)"
+                className={styles.input}
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="field-event-contact-wa" className={styles.fieldLabel}>
+                Nomor WhatsApp PIC Panitia (Opsional)
+              </label>
+              <input
+                id="field-event-contact-wa"
+                type="text"
+                value={editing.event_contact_wa || ""}
+                onChange={(e) => onUpdate({ event_contact_wa: e.target.value })}
+                placeholder="Contoh: 081234567890 atau 6281234567890"
+                className={`${styles.input} ${styles.inputMono}`}
+              />
+              <p className={styles.fieldHint}>
+                Menampilkan tombol cepat &ldquo;Hubungi Panitia via WhatsApp&rdquo; di undangan.
+              </p>
+            </div>
+          </div>
+        ) : null}
+
         <div className={styles.grid2}>
           <div className={styles.field}>
             <label htmlFor="field-alamat-keluarga" className={styles.fieldLabel}>
-              Alamat Keluarga Tuan Rumah
+              {isEvent ? "Alamat Sekretariat / Venue Desk" : "Alamat Keluarga Tuan Rumah"}
             </label>
             <textarea
               id="field-alamat-keluarga"
@@ -160,7 +205,9 @@ export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
               className={styles.textarea}
             />
             <p className={styles.fieldHint}>
-              Ditampilkan di bagian bawah kartu Kami yang Berbahagia. Tekan Enter untuk baris baru.
+              {isEvent
+                ? "Ditampilkan di bawah kartu Susunan Kepanitiaan. Tekan Enter untuk baris baru."
+                : "Ditampilkan di bagian bawah kartu Kami yang Berbahagia. Tekan Enter untuk baris baru."}
             </p>
           </div>
 
@@ -177,17 +224,23 @@ export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
               className={`${styles.textarea} ${styles.textareaSerif}`}
             />
             <p className={styles.fieldHint}>
-              Ditampilkan dengan gaya miring (italic) sebagai pemanis di halaman keluarga.
+              {isEvent
+                ? "Ditampilkan sebagai sambutan atau deskripsi utama di halaman acara."
+                : "Ditampilkan dengan gaya miring (italic) sebagai pemanis di halaman keluarga."}
             </p>
           </div>
         </div>
       </div>
 
-      {/* SUBGROUP C: TURUT MENGUNDANG */}
+      {/* SUBGROUP C: TURUT MENGUNDANG / PARTNER & KOMUNITAS PENDUKUNG */}
       <div className={`${styles.subGroup} ${styles.subGroupDivider}`}>
         <div className={styles.subGroupHead}>
           <h3 className={styles.subGroupTitle}>
-            <span>C. Turut Mengundang</span>
+            <span>
+              {isEvent
+                ? "C. Partner, Sponsor & Komunitas Pendukung"
+                : "C. Turut Mengundang"}
+            </span>
             <span className={styles.subGroupBadge}>
               {editing.turut_mengundang.length} Baris · {hasTurutFeature ? "Aktif" : "Nonaktif"}
             </span>
@@ -202,13 +255,23 @@ export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
             className={`${styles.btnSecondary} ${styles.btnSmall}`}
           >
             <IconPlus />
-            <span>Tambah Kerabat</span>
+            <span>{isEvent ? "Tambah Partner / Pendukung" : "Tambah Kerabat"}</span>
           </button>
         </div>
 
         {editing.turut_mengundang.length === 0 ? (
           <div className={styles.emptyState}>
-            Belum ada daftar turut mengundang. Klik <strong>Tambah Kerabat</strong> bila diperlukan.
+            {isEvent ? (
+              <>
+                Belum ada daftar partner atau pendukung. Klik{" "}
+                <strong>Tambah Partner / Pendukung</strong> bila diperlukan.
+              </>
+            ) : (
+              <>
+                Belum ada daftar turut mengundang. Klik <strong>Tambah Kerabat</strong> bila
+                diperlukan.
+              </>
+            )}
           </div>
         ) : (
           <div className={styles.repeaterList}>
@@ -223,8 +286,16 @@ export function SectionKeluarga({ editing, onUpdate }: SectionKeluargaProps) {
                     arr[i] = e.target.value;
                     onUpdate({ turut_mengundang: arr });
                   }}
-                  placeholder="Nama kerabat yang turut mengundang"
-                  aria-label={`Kerabat turut mengundang ke-${i + 1}`}
+                  placeholder={
+                    isEvent
+                      ? "Nama partner, sponsor, media partner, atau komunitas pendukung"
+                      : "Nama kerabat yang turut mengundang"
+                  }
+                  aria-label={
+                    isEvent
+                      ? `Partner atau pendukung ke-${i + 1}`
+                      : `Kerabat turut mengundang ke-${i + 1}`
+                  }
                   className={styles.input}
                 />
                 <button

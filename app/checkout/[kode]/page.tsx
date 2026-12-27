@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { getThemeBasePrice } from "@/lib/finance";
+import { getThemePrice } from "@/lib/themePrices";
 import { getOrderByCode, getOrderPaymentDeadline } from "@/lib/orders";
 import { renderDynamicQrisDataUri } from "@/lib/qrisDynamic";
 import { getStaticQrisDataUri, getStaticQrisPayload } from "@/lib/qrisStatis";
@@ -39,7 +39,7 @@ async function CheckoutContent({ params }: { params: Promise<{ kode: string }> }
   const amount =
     order.nominal && Number(order.nominal) > 0
       ? Number(order.nominal)
-      : getThemeBasePrice(order.tema_id);
+      : (await getThemePrice(order.tema_id)).nominal;
   // Kolom status_bayar default-nya "paid", jadi penanda lunas yang aman adalah
   // adanya metode_bayar terisi (ditulis admin saat verifikasi manual di
   // Laporan Keuangan, mis. "QRIS"). Baris lama hasil DOKU juga terdeteksi

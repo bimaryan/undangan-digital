@@ -4,7 +4,9 @@ import type { Metadata } from "next";
 import { getCategoryById, getThemeByRoute } from "@/themes";
 import { ThemeCover } from "@/themes/ThemeCover";
 import ThemeRenderer from "@/themes/ThemeRenderer";
-import { getCustomThemeByRoute } from "@/lib/customThemes";
+import { getThemePrice } from "@/lib/themePrices";
+import { incrementThemePreviewView } from "@/lib/featuredTheme";
+import { getDefaultFeaturesForCategory } from "@/lib/orderPresets";
 
 export async function generateMetadata({
   params,
@@ -12,19 +14,6 @@ export async function generateMetadata({
   params: Promise<{ kategori: string; tema: string }>;
 }): Promise<Metadata> {
   const { kategori, tema } = await params;
-  const custom = await withTimeout(
-    getCustomThemeByRoute(kategori, tema).catch(() => null),
-    4000,
-    null
-  );
-  if (custom) {
-    const category = getCategoryById(custom.category);
-    return {
-      title: `Pratinjau ${custom.name} — ${category.label}`,
-      description: custom.summary || `Tema ${custom.name}`,
-    };
-  }
-
   const theme = getThemeByRoute(kategori, tema);
   if (theme) {
     const category = getCategoryById(theme.category);
@@ -83,20 +72,6 @@ function NotFoundPreview() {
   );
 }
 
-async function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([
-      promise,
-      new Promise<T>((resolve) => {
-        timer = setTimeout(() => resolve(fallback), ms);
-      }),
-    ]);
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
-}
-
 async function ThemePreviewLoader({
   params,
   searchParams,
@@ -106,79 +81,61 @@ async function ThemePreviewLoader({
 }) {
   const { kategori, tema } = await params;
   const { to } = await searchParams;
-  const custom = await withTimeout(
-    getCustomThemeByRoute(kategori, tema).catch(() => null),
-    4000,
-    null
-  );
-  const manifest = getThemeByRoute(kategori, tema);
+  const rawTheme = getThemeByRoute(kategori, tema);
 
-  if (!custom && !manifest) {
+  if (!rawTheme) {
     return <NotFoundPreview />;
   }
 
-  // 1. Tema buatan Studio ATAU tema bawaan yang sudah dikustomisasi di Studio
-  if (custom && (custom.source === "custom" || custom.customized)) {
-    const category = getCategoryById(custom.category);
-    const demoData = {
-      ...category.sampleData,
-      kategori: custom.category,
-      tema_id: custom.slug,
-    };
-    return (
-      <ThemeRenderer
-        themeId={custom.slug}
-        customDesign={custom.design_json}
-        data={demoData}
-        guest={to || "Bpk. & Ibu Tamu Undangan"}
-      />
-    );
-  }
+  // Catat kunjungan pratinjau secara ringan untuk mode Tema Unggulan otomatis
+  void incrementThemePreviewView(rawTheme.id);
 
-  const theme = manifest
+  const priceEntry = await getThemePrice(rawTheme.id).catch(() => null);
+  const theme = priceEntry
     ? {
-        ...manifest,
-        name: custom?.name || manifest.name,
-        tags: custom?.tags || manifest.tags,
-        priceLabel: custom?.price_label || manifest.priceLabel,
-        summary: custom?.summary || manifest.summary,
-        bg: custom?.bg || manifest.bg,
-        ink: custom?.ink || manifest.ink,
-        accent: custom?.accent || manifest.accent,
-        hasLiveDemo: custom ? custom.has_live_demo || manifest.hasLiveDemo : manifest.hasLiveDemo,
+        ...rawTheme,
+        name: priceEntry.custom_name || rawTheme.name,
+        tags: priceEntry.custom_tags || rawTheme.tags,
+        priceLabel: priceEntry.price_label,
       }
-    : null;
-
-  if (!theme && custom) {
-    const category = getCategoryById(custom.category);
-    const demoData = {
-      ...category.sampleData,
-      kategori: custom.category,
-      tema_id: custom.slug,
-    };
-    return (
-      <ThemeRenderer
-        themeId={custom.slug}
-        customDesign={custom.design_json}
-        data={demoData}
-        guest={to || "Bpk. & Ibu Tamu Undangan"}
-      />
-    );
-  }
-
-  if (!theme) {
-    return <NotFoundPreview />;
-  }
+    : rawTheme;
 
   const category = getCategoryById(theme.category);
 
   // Jika komponen interaktif tema sudah tersedia (mis. /khitanan/biru-lavender),
   // tampilkan undangan lengkap interaktif secara langsung.
   if (theme.hasLiveDemo) {
+    const previewMusikUrl = priceEntry?.preview_musik_url?.trim() || "";
+    const baseDataJson = category.sampleData.data_json || {};
+    const existingFitur = Array.isArray(baseDataJson.fitur) ? baseDataJson.fitur : [];
+    const demoFitur = previewMusikUrl
+      ? Array.from(
+          new Set([
+            ...existingFitur,
+            ...getDefaultFeaturesForCategory(theme.category),
+            ...(theme.category === "event" ? ["turut_mengundang"] : []),
+            "musik",
+          ])
+        )
+      : existingFitur;
+
     const demoData = {
       ...category.sampleData,
       kategori: theme.category,
       tema_id: theme.id,
+      data_json: {
+        ...baseDataJson,
+        ...(previewMusikUrl
+          ? {
+              fitur: demoFitur,
+              musik_url: previewMusikUrl,
+              musik_judul: priceEntry?.preview_musik_judul?.trim() || `Musik Pratinjau · ${theme.name}`,
+              musik_start: priceEntry?.preview_musik_start?.trim() || "",
+              musik_end: priceEntry?.preview_musik_end?.trim() || "",
+              musik_disabled: false,
+            }
+          : {}),
+      },
     };
 
     return (

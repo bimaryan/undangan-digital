@@ -1,19 +1,7 @@
 "use client";
 
-import { FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  IconClock,
-  IconExternalLink,
-  IconFacebook,
-  IconInstagram,
-  IconMail,
-  IconMapPin,
-  IconTikTok,
-  IconWhatsApp,
-  IconYouTube,
-} from "@/components/icons";
 import {
   CATEGORIES,
   ORDER_STEPS,
@@ -26,6 +14,12 @@ import {
 } from "@/lib/catalog";
 import type { SiteSettings } from "@/lib/siteSettings";
 import {
+  DEFAULT_INACTIVE_REASON,
+  type SerializedThemePriceMap,
+} from "@/lib/themePriceFormat";
+import type { ResolvedFeaturedTheme } from "@/lib/featuredThemeFormat";
+import { themeUnavailableAlert } from "@/lib/swal";
+import {
   getCategoryLayoutLabel,
   getDefaultFeaturesForCategory,
   getFeatureLabel,
@@ -34,184 +28,68 @@ import {
   type LayoutId,
   type OptionalFeatureId,
 } from "@/lib/orderPresets";
-import { getCategoryById as getFullCategoryById } from "@/themes";
 import { ThemeCover } from "@/themes/ThemeCover";
-import {
-  CANVAS_HEIGHT,
-  CANVAS_WIDTH,
-  type CustomThemeDesign,
-  type CustomThemeRecord,
-} from "@/themes/customThemeTypes";
-import { CustomElementVisual, getPagePatternStyle } from "@/themes/CustomElementVisual";
 import {
   OrderModal,
   type CreatedOrderSummary,
   type OrderStep,
 } from "./_components/OrderModal";
+import SiteFooter from "./_components/SiteFooter";
+import SiteHeader from "./_components/SiteHeader";
 import styles from "./home.module.css";
-
-type CatalogEntry = ThemeItem & {
-  customDesign?: CustomThemeDesign;
-};
-
-function CustomThemeThumb({
-  design,
-  category,
-  fallbackBg,
-}: {
-  design: CustomThemeDesign;
-  category: CategoryId;
-  fallbackBg: string;
-}) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.5);
-  const firstPage = design.pages?.[0];
-  const sampleData = useMemo(() => getFullCategoryById(category).sampleData, [category]);
-
-  useEffect(() => {
-    const el = hostRef.current;
-    if (!el) return;
-    const update = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        setScale(Math.min(rect.width / CANVAS_WIDTH, rect.height / CANVAS_HEIGHT));
-      }
-    };
-    update();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  if (!firstPage) return null;
-
-  return (
-    <div
-      ref={hostRef}
-      style={{
-        position: "relative",
-        width: "100%",
-        height: "100%",
-        overflow: "hidden",
-        background: firstPage.background || fallbackBg,
-        ...getPagePatternStyle(firstPage.pattern),
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      {firstPage.backgroundImage ? (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img
-          src={firstPage.backgroundImage}
-          alt=""
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            pointerEvents: "none",
-          }}
-        />
-      ) : null}
-      <div
-        style={{
-          position: "relative",
-          width: CANVAS_WIDTH,
-          height: CANVAS_HEIGHT,
-          transform: `scale(${scale})`,
-          transformOrigin: "center center",
-          flexShrink: 0,
-          pointerEvents: "none",
-        }}
-      >
-        {firstPage.elements
-          .filter((item) => !item.hidden)
-          .map((item) => (
-            <div
-              key={item.id}
-              style={{
-                position: "absolute",
-                left: item.x,
-                top: item.y,
-                width: item.w,
-                height: item.h,
-                transform: item.rotation ? `rotate(${item.rotation}deg)` : undefined,
-                opacity: item.opacity ?? 1,
-              }}
-            >
-              <CustomElementVisual element={item} data={sampleData} />
-            </div>
-          ))}
-      </div>
-    </div>
-  );
-}
 
 type Props = {
   defaultDemoSlug?: string;
   siteSettings: SiteSettings;
+  themePrices?: SerializedThemePriceMap;
+  featuredTheme?: ResolvedFeaturedTheme | null;
   isAdmin?: boolean;
   hostSlug?: string | null;
-  customThemes?: CustomThemeRecord[];
 };
 
 export default function HomeClient({
   siteSettings,
+  themePrices,
+  featuredTheme = null,
   isAdmin = false,
   hostSlug = null,
-  customThemes = [],
 }: Props) {
   const router = useRouter();
   const adminWhatsapp = siteSettings.whatsapp || "6287892603030";
-  const adminEmail = siteSettings.email || "";
-  const allThemes: CatalogEntry[] = useMemo(() => {
-    if (customThemes.length === 0) {
-      return THEMES;
-    }
+  const allThemes: Array<ThemeItem & { isActive: boolean; inactiveReason: string }> = useMemo(() => {
+    return THEMES.flatMap((theme) => {
+      const override = themePrices?.[theme.id];
+      if (!override) {
+        return [{ ...theme, isActive: true, inactiveReason: "" }];
+      }
+      const isActive = override.is_active !== false;
+      const isHidden = !isActive && override.is_hidden === true;
+      if (isHidden) {
+        return [];
+      }
+      return [
+        {
+          ...theme,
+          name: override.custom_name?.trim() || theme.name,
+          tags: override.custom_tags?.trim() || theme.tags,
+          priceLabel: override.price_label,
+          isActive,
+          inactiveReason: !isActive ? override.inactive_reason : "",
+        },
+      ];
+    });
+  }, [themePrices]);
 
-    const builtinMap = new Map(THEMES.map((t) => [t.id.toLowerCase(), t]));
-    const seenSlugs = new Set(customThemes.map((ct) => ct.slug.toLowerCase()));
-
-    const dbEntries: CatalogEntry[] = customThemes
-      .filter((ct) => ct.status === "published")
-      .map((ct) => {
-        const builtin = builtinMap.get((ct.manifest_key || ct.slug).toLowerCase());
-        const useStudioThumb = ct.source === "custom" || ct.customized || !builtin;
-        return {
-          id: ct.slug,
-          name: ct.name,
-          category: ct.category,
-          tags: ct.tags || builtin?.tags || "Custom Studio",
-          priceLabel: ct.price_label || builtin?.priceLabel || "Mulai Rp 129.000",
-          bg: ct.bg || builtin?.bg || "#f7f4ec",
-          ink: ct.ink || builtin?.ink || "#131b2e",
-          accent: ct.accent || builtin?.accent || "#a44b5c",
-          shape: builtin?.shape || ct.accent || "#a44b5c",
-          radius: builtin?.radius || "50% 50% 0 0",
-          coverImage: useStudioThumb ? undefined : builtin?.coverImage,
-          summary: ct.summary || builtin?.summary || `Tema undangan ${ct.name}.`,
-          hasLiveDemo:
-            ct.source === "custom" ||
-            ct.customized ||
-            ct.has_live_demo ||
-            Boolean(builtin?.hasLiveDemo),
-          customDesign: useStudioThumb ? ct.design_json : undefined,
-        };
-      });
-
-    const missingBuiltins = THEMES.filter((t) => !seenSlugs.has(t.id.toLowerCase()));
-    return [...dbEntries, ...missingBuiltins];
-  }, [customThemes]);
+  const INITIAL_VISIBLE_THEMES = 8;
+  const LOAD_MORE_STEP = 8;
 
   const [selectedCategory, setSelectedCategory] = useState<"semua" | CategoryId>("semua");
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_THEMES);
+  const [catDropdownOpen, setCatDropdownOpen] = useState(false);
 
-  const defaultInitialTheme = allThemes[0] ?? THEMES[0];
+  const defaultInitialTheme =
+    allThemes.find((t) => t.isActive) ?? allThemes[0] ?? THEMES[0];
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [orderStep, setOrderStep] = useState<OrderStep>(1);
   const [orderThemeId, setOrderThemeId] = useState<string>(defaultInitialTheme.id);
@@ -238,12 +116,30 @@ export default function HomeClient({
   const [notice, setNotice] = useState("");
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const catDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (searchOpen) {
-      searchInputRef.current?.focus();
-    }
-  }, [searchOpen]);
+    if (!catDropdownOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (
+        catDropdownRef.current &&
+        !catDropdownRef.current.contains(event.target as Node)
+      ) {
+        setCatDropdownOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setCatDropdownOpen(false);
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [catDropdownOpen]);
 
   useEffect(() => {
     if (!orderModalOpen) return;
@@ -256,6 +152,22 @@ export default function HomeClient({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [orderModalOpen]);
 
+  const categoryCounts = useMemo(() => {
+    const counts: Record<"semua" | CategoryId, number> = {
+      semua: allThemes.length,
+      pernikahan: 0,
+      khitanan: 0,
+      ulangtahun: 0,
+      syukuran: 0,
+      reuni: 0,
+      event: 0,
+    };
+    for (const theme of allThemes) {
+      counts[theme.category] = (counts[theme.category] ?? 0) + 1;
+    }
+    return counts;
+  }, [allThemes]);
+
   const filteredThemes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return allThemes.filter((theme) => {
@@ -266,10 +178,34 @@ export default function HomeClient({
       return (
         theme.name.toLowerCase().includes(q) ||
         theme.tags.toLowerCase().includes(q) ||
+        theme.summary.toLowerCase().includes(q) ||
         cat.label.toLowerCase().includes(q)
       );
     });
   }, [allThemes, selectedCategory, searchQuery]);
+
+  const displayedThemes = useMemo(
+    () => filteredThemes.slice(0, visibleCount),
+    [filteredThemes, visibleCount]
+  );
+
+  const remainingThemes = Math.max(0, filteredThemes.length - displayedThemes.length);
+
+  const activeCategoryMeta = useMemo(() => {
+    if (selectedCategory === "semua") {
+      return {
+        label: "Semua Kategori",
+        color: null as string | null,
+        count: categoryCounts.semua,
+      };
+    }
+    const cat = getCategoryById(selectedCategory);
+    return {
+      label: cat.label,
+      color: cat.color,
+      count: categoryCounts[selectedCategory] ?? 0,
+    };
+  }, [selectedCategory, categoryCounts]);
 
   const applyCategoryPreset = (cat: CategoryId) => {
     const defaults = getDefaultFeaturesForCategory(cat);
@@ -279,14 +215,48 @@ export default function HomeClient({
     setLayoutManualOverride(false);
   };
 
-  const openOrderModal = (themeIdOrName?: string) => {
-    const matched = themeIdOrName
-      ? allThemes.find((t) => t.id === themeIdOrName || t.name === themeIdOrName)
-      : allThemes.find((t) => t.id === orderThemeId) ?? allThemes[0] ?? THEMES[0];
+  const showUnavailableAlert = (theme: { name: string; inactiveReason?: string }) => {
+    const reason = theme.inactiveReason?.trim() || DEFAULT_INACTIVE_REASON;
+    const cleanWa = adminWhatsapp.replace(/[^0-9]/g, "");
+    const askMsg =
+      `Halo Admin InovaInvite, saya tertarik dengan tema *${theme.name}* yang saat ini berstatus "${reason}". ` +
+      `Kira-kira kapan tema tersebut tersedia kembali untuk dipesan? Terima kasih.`;
+    const waUrl = `https://api.whatsapp.com/send?phone=${cleanWa}&text=${encodeURIComponent(askMsg)}`;
+    void themeUnavailableAlert({
+      themeName: theme.name,
+      reason,
+      waUrl,
+    });
+  };
 
-    if (matched) {
-      setOrderThemeId(matched.id);
-      applyCategoryPreset(matched.category);
+  const openOrderModal = (themeIdOrName?: string, presetCategory?: CategoryId) => {
+    if (presetCategory) {
+      const categoryThemes = allThemes.filter(
+        (t) => t.category === presetCategory && t.isActive
+      );
+      const preferredTheme =
+        categoryThemes.find((t) => t.hasLiveDemo) ?? categoryThemes[0];
+      setOrderThemeId(preferredTheme ? preferredTheme.id : `${presetCategory}-custom`);
+      applyCategoryPreset(presetCategory);
+    } else if (themeIdOrName) {
+      const matched = allThemes.find(
+        (t) => t.id === themeIdOrName || t.name === themeIdOrName
+      );
+      if (matched && !matched.isActive) {
+        showUnavailableAlert(matched);
+        return;
+      }
+      if (matched) {
+        setOrderThemeId(matched.id);
+        applyCategoryPreset(matched.category);
+      }
+    } else {
+      const current = allThemes.find((t) => t.id === orderThemeId && t.isActive);
+      const fallback = current ?? allThemes.find((t) => t.isActive) ?? allThemes[0] ?? THEMES[0];
+      if (fallback) {
+        setOrderThemeId(fallback.id);
+        applyCategoryPreset(fallback.category);
+      }
     }
     setOrderStep(1);
     setOrderError("");
@@ -295,8 +265,12 @@ export default function HomeClient({
   };
 
   const handleOrderThemeChange = (nextThemeId: string) => {
-    setOrderThemeId(nextThemeId);
     const matched = allThemes.find((t) => t.id === nextThemeId);
+    if (matched && !matched.isActive) {
+      showUnavailableAlert(matched);
+      return;
+    }
+    setOrderThemeId(nextThemeId);
     if (matched) {
       applyCategoryPreset(matched.category);
     }
@@ -305,12 +279,16 @@ export default function HomeClient({
   const handleOrderCategoryChange = (nextCategory: CategoryId) => {
     applyCategoryPreset(nextCategory);
     const currentTheme = allThemes.find((t) => t.id === orderThemeId);
-    if (!currentTheme || currentTheme.category !== nextCategory) {
-      const categoryThemes = allThemes.filter((t) => t.category === nextCategory);
+    if (!currentTheme || currentTheme.category !== nextCategory || !currentTheme.isActive) {
+      const categoryThemes = allThemes.filter(
+        (t) => t.category === nextCategory && t.isActive
+      );
       const preferredTheme =
         categoryThemes.find((t) => t.hasLiveDemo) ?? categoryThemes[0];
       if (preferredTheme) {
         setOrderThemeId(preferredTheme.id);
+      } else {
+        setOrderThemeId(`${nextCategory}-custom`);
       }
     }
   };
@@ -337,15 +315,38 @@ export default function HomeClient({
 
   const handleCategoryPick = (catId: "semua" | CategoryId) => {
     setSelectedCategory(catId);
-    setMobileMenuOpen(false);
+    setVisibleCount(INITIAL_VISIBLE_THEMES);
+    setCatDropdownOpen(false);
   };
 
-  const handleToggleSearch = () => {
-    setSearchOpen((prev) => {
-      const next = !prev;
-      if (!next) setSearchQuery("");
-      return next;
-    });
+  const handleSearchChange = (nextQuery: string, resetCategory = false) => {
+    setSearchQuery(nextQuery);
+    if (resetCategory && selectedCategory !== "semua") {
+      setSelectedCategory("semua");
+    }
+    setVisibleCount(INITIAL_VISIBLE_THEMES);
+  };
+
+  const handleResetCatalogFilters = () => {
+    setSearchQuery("");
+    setSelectedCategory("semua");
+    setVisibleCount(INITIAL_VISIBLE_THEMES);
+    setCatDropdownOpen(false);
+  };
+
+  const handleCollapseCatalog = () => {
+    setVisibleCount(INITIAL_VISIBLE_THEMES);
+    const el = document.getElementById("katalog");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const goToCatalog = () => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .getElementById("katalog")
+      ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
   };
 
   const handleSubmitOrder = async (event: FormEvent<HTMLFormElement>) => {
@@ -355,8 +356,15 @@ export default function HomeClient({
       return;
     }
 
-    const chosenTheme = allThemes.find((t) => t.id === orderThemeId) ?? allThemes[0] ?? THEMES[0];
     const categoryLabel = getCategoryById(orderCategory).label;
+    const isCustomCategoryOrder = orderThemeId === `${orderCategory}-custom`;
+    const matchedTheme = allThemes.find((t) => t.id === orderThemeId);
+    const resolvedThemeId = isCustomCategoryOrder
+      ? orderThemeId
+      : matchedTheme?.id ?? allThemes[0]?.id ?? THEMES[0].id;
+    const resolvedThemeName = isCustomCategoryOrder
+      ? `Tema ${categoryLabel} (Kustom)`
+      : matchedTheme?.name ?? allThemes[0]?.name ?? THEMES[0].name;
     const layoutLabel = getCategoryLayoutLabel(orderCategory, orderLayoutId);
 
     setOrderError("");
@@ -367,8 +375,8 @@ export default function HomeClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          tema_id: chosenTheme.id,
-          nama_tema: chosenTheme.name,
+          tema_id: resolvedThemeId,
+          nama_tema: resolvedThemeName,
           kategori: orderCategory,
           fitur: orderFeatures,
           layout_id: orderLayoutId,
@@ -390,7 +398,7 @@ export default function HomeClient({
       const message =
         `Halo Admin InovaInvite, saya sudah mengirim pesanan undangan digital:\n\n` +
         `• *Kode Pesanan:* ${kodePesanan}\n` +
-        `• *Tema:* ${chosenTheme.name} (${categoryLabel})\n` +
+        `• *Tema:* ${resolvedThemeName} (${categoryLabel})\n` +
         `• *Tampilan Grid:* ${layoutLabel}\n` +
         `• *Fitur Dipilih:* ${featureLabels}\n` +
         (eventTitle.trim() ? `• *Acara:* ${eventTitle.trim()}\n` : "") +
@@ -405,7 +413,7 @@ export default function HomeClient({
 
       setCreatedOrder({
         kode_pesanan: kodePesanan,
-        nama_tema: chosenTheme.name,
+        nama_tema: resolvedThemeName,
         kategoriLabel: categoryLabel,
         layoutLabel,
         featureCount: orderFeatures.length,
@@ -413,7 +421,7 @@ export default function HomeClient({
         waUrl,
         nominal: Number(data.paymentAmount) || 0,
       });
-      setNotice(`${chosenTheme.name} (${kodePesanan})`);
+      setNotice(`${resolvedThemeName} (${kodePesanan})`);
       setCustomerName("");
       setCustomerWhatsapp("");
       setEventTitle("");
@@ -426,69 +434,22 @@ export default function HomeClient({
     }
   };
 
-  const demoHref = getThemePreviewPath(THEMES[0]);
-  const waDigits = adminWhatsapp.replace(/[^0-9]/g, "");
-  const waHref = `https://api.whatsapp.com/send?phone=${waDigits}`;
-  const formattedWaDisplay = waDigits.startsWith("62")
-    ? `+${waDigits.slice(0, 2)} ${waDigits.slice(2, 5)}-${waDigits.slice(5, 9)}-${waDigits.slice(9)}`
-    : adminWhatsapp;
-
-  const extractSocialHandle = (url: string, fallback: string) => {
-    try {
-      const parsed = new URL(url);
-      const seg = parsed.pathname.split("/").filter(Boolean)[0];
-      if (!seg) return fallback;
-      return seg.startsWith("@") ? seg : `@${seg}`;
-    } catch {
-      return fallback;
+  const featuredThemeItem = useMemo(() => {
+    if (featuredTheme?.themeId) {
+      const matched = allThemes.find((t) => t.id === featuredTheme.themeId && t.isActive);
+      if (matched) return matched;
     }
-  };
+    return (
+      allThemes.find((t) => t.isActive && t.hasLiveDemo) ??
+      allThemes.find((t) => t.isActive) ??
+      allThemes[0] ??
+      THEMES[0]
+    );
+  }, [allThemes, featuredTheme]);
 
-  const socialItems = [
-    siteSettings.instagram_url
-      ? {
-          id: "instagram",
-          label: "Instagram",
-          handle: extractSocialHandle(siteSettings.instagram_url, "Instagram"),
-          href: siteSettings.instagram_url,
-          icon: <IconInstagram size={17} />,
-        }
-      : null,
-    siteSettings.tiktok_url
-      ? {
-          id: "tiktok",
-          label: "TikTok",
-          handle: extractSocialHandle(siteSettings.tiktok_url, "TikTok"),
-          href: siteSettings.tiktok_url,
-          icon: <IconTikTok size={16} />,
-        }
-      : null,
-    siteSettings.facebook_url
-      ? {
-          id: "facebook",
-          label: "Facebook",
-          handle: extractSocialHandle(siteSettings.facebook_url, "Facebook"),
-          href: siteSettings.facebook_url,
-          icon: <IconFacebook size={15} />,
-        }
-      : null,
-    siteSettings.youtube_url
-      ? {
-          id: "youtube",
-          label: "YouTube",
-          handle: extractSocialHandle(siteSettings.youtube_url, "YouTube"),
-          href: siteSettings.youtube_url,
-          icon: <IconYouTube size={17} />,
-        }
-      : null,
-  ].filter(Boolean) as Array<{
-    id: string;
-    label: string;
-    handle: string;
-    href: string;
-    icon: ReactNode;
-  }>;
-
+  const featuredCategory = getCategoryById(featuredThemeItem.category);
+  const featuredBadgeLabel = featuredTheme?.badgeLabel || "Tema Unggulan";
+  const demoHref = getThemePreviewPath(featuredThemeItem);
   const handlePayOrder = () => {
     if (!createdOrder) return;
     router.push(`/checkout/${encodeURIComponent(createdOrder.kode_pesanan)}`);
@@ -496,215 +457,15 @@ export default function HomeClient({
 
   return (
     <div className={styles.page}>
-      {/* HEADER NAVIGASI */}
-      <header className={styles.siteHeader}>
-        <div className={styles.headerInner}>
-          <Link href="/" className={styles.brand}>
-            <span className={styles.brandMark} aria-hidden="true">
-              I
-            </span>
-            <span className={styles.brandName}>InovaInvite</span>
-          </Link>
-
-          <nav aria-label="Navigasi utama" className={styles.desktopNav}>
-            <a href="#kategori" className={styles.navLink}>
-              Kategori
-            </a>
-            <a href="#katalog" className={styles.navLink}>
-              Katalog Tema
-            </a>
-            <a href="#fitur" className={styles.navLink}>
-              Fitur
-            </a>
-            <a href="#cara" className={styles.navLink}>
-              Cara Pesan
-            </a>
-            <a href="#bantuan" className={styles.navLink}>
-              Bantuan
-            </a>
-            <Link href="/cek-pembayaran" prefetch={false} className={styles.navLink}>
-              Cek Pembayaran
-            </Link>
-          </nav>
-
-          <div className={styles.headerActions}>
-            <button
-              type="button"
-              onClick={handleToggleSearch}
-              aria-label="Cari tema"
-              aria-expanded={searchOpen}
-              className={styles.iconBtn}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="M20 20l-4-4" />
-              </svg>
-            </button>
-
-            {isAdmin ? (
-              <Link
-                href="/admin/dashboard"
-                prefetch={false}
-                className={styles.headerOrderBtn}
-              >
-                <span>Dashboard</span>
-              </Link>
-            ) : hostSlug ? (
-              <Link
-                href={`/admin/u/${encodeURIComponent(hostSlug)}`}
-                prefetch={false}
-                className={styles.headerOrderBtn}
-              >
-                <span>Panel Tuan Rumah</span>
-              </Link>
-            ) : (
-              <>
-                <Link href="/admin/login" prefetch={false} className={styles.headerAdminLink}>
-                  Masuk
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => openOrderModal()}
-                  className={styles.headerOrderBtn}
-                >
-                  <span>Pesan</span>
-                </button>
-              </>
-            )}
-
-            <button
-              type="button"
-              aria-label="Menu"
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className={`${styles.iconBtn} ${styles.mobileMenuBtn}`}
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {mobileMenuOpen ? (
-          <nav aria-label="Navigasi seluler" className={styles.mobileDrawer}>
-            <a
-              href="#kategori"
-              onClick={() => setMobileMenuOpen(false)}
-              className={styles.mobileDrawerLink}
-            >
-              Kategori
-            </a>
-            <a
-              href="#katalog"
-              onClick={() => setMobileMenuOpen(false)}
-              className={styles.mobileDrawerLink}
-            >
-              Katalog Tema
-            </a>
-            <a
-              href="#fitur"
-              onClick={() => setMobileMenuOpen(false)}
-              className={styles.mobileDrawerLink}
-            >
-              Fitur
-            </a>
-            <a
-              href="#cara"
-              onClick={() => setMobileMenuOpen(false)}
-              className={styles.mobileDrawerLink}
-            >
-              Cara Pesan
-            </a>
-            <a
-              href="#bantuan"
-              onClick={() => setMobileMenuOpen(false)}
-              className={styles.mobileDrawerLink}
-            >
-              Bantuan
-            </a>
-            <Link
-              href="/cek-pembayaran"
-              prefetch={false}
-              onClick={() => setMobileMenuOpen(false)}
-              className={styles.mobileDrawerLink}
-            >
-              Cek Pembayaran
-            </Link>
-            {isAdmin ? (
-              <Link href="/admin/dashboard" prefetch={false} className={styles.mobileDrawerLink}>
-                Dashboard
-              </Link>
-            ) : hostSlug ? (
-              <Link
-                href={`/admin/u/${encodeURIComponent(hostSlug)}`}
-                prefetch={false}
-                className={styles.mobileDrawerLink}
-              >
-                Panel Tuan Rumah
-              </Link>
-            ) : (
-              <Link href="/admin/login" prefetch={false} className={styles.mobileDrawerLink}>
-                Masuk Pengelola
-              </Link>
-            )}
-          </nav>
-        ) : null}
-      </header>
-
-      {/* PANEL PENCARIAN TEMA */}
-      {searchOpen ? (
-        <div className={styles.searchBarWrap}>
-          <div className={styles.searchBarInner}>
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={searchQuery}
-              onChange={(event) => {
-                setSearchQuery(event.target.value);
-                if (selectedCategory !== "semua") setSelectedCategory("semua");
-              }}
-              placeholder="Cari nama tema atau kategori (mis. Biru Lavender, Pernikahan, Khitanan)..."
-              className={styles.searchInput}
-            />
-            {searchQuery ? (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className={styles.searchActionBtn}
-              >
-                Bersihkan
-              </button>
-            ) : null}
-            <a
-              href="#katalog"
-              onClick={() => setSearchOpen(false)}
-              className={styles.searchActionBtn}
-            >
-              Lihat Hasil
-            </a>
-          </div>
-        </div>
-      ) : null}
+      <SiteHeader
+        isAdmin={isAdmin}
+        hostSlug={hostSlug}
+        onOrder={() => openOrderModal()}
+        searchQuery={searchQuery}
+        onSearchQueryChange={(value) => handleSearchChange(value, true)}
+        onSearchSubmit={goToCatalog}
+        searchInputRef={searchInputRef}
+      />
 
       {/* NOTICE KONFIRMASI PESANAN */}
       {notice ? (
@@ -795,41 +556,49 @@ export default function HomeClient({
 
           <figure className={styles.heroFigure}>
             <div className={styles.heroCardFrame}>
-              <div className={styles.heroInviteCard}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/flora-tr.png"
-                  alt=""
-                  aria-hidden="true"
-                  className={styles.inviteFloraCorner}
-                />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/flora-bl.png"
-                  alt=""
-                  aria-hidden="true"
-                  className={styles.inviteFloraBottom}
-                />
-                <span className={styles.inviteEyebrow}>Undangan</span>
-                <div className={styles.inviteArch} aria-hidden="true">
-                  I
+              <a
+                href={demoHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.heroCoverLink}
+                aria-label={`Lihat pratinjau ${featuredBadgeLabel}: ${featuredThemeItem.name}`}
+              >
+                <span className={styles.heroFeaturedPill}>
+                  <span aria-hidden="true">★</span>
+                  <span>{featuredBadgeLabel}</span>
+                </span>
+                <div className={styles.heroCoverInner}>
+                  <ThemeCover theme={featuredThemeItem} />
                 </div>
-                <span className={styles.inviteName}>Nama Acara Anda</span>
-                <span className={styles.inviteDate}>18 · 11 · 2026</span>
-              </div>
+              </a>
 
               <figcaption className={styles.heroCaption}>
-                <span>
-                  Tema unggulan · <strong>Biru Lavender</strong>
-                </span>
-                <a
-                  href={demoHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.captionLink}
-                >
-                  Lihat Demo →
-                </a>
+                <div className={styles.heroCaptionMeta}>
+                  <span className={styles.heroCaptionTitleRow}>
+                    <span>{featuredBadgeLabel} · </span>
+                    <strong>{featuredThemeItem.name}</strong>
+                  </span>
+                  <span className={styles.heroCaptionSub}>
+                    {featuredCategory.label} · {featuredThemeItem.priceLabel}
+                  </span>
+                </div>
+                <div className={styles.heroCaptionActions}>
+                  <a
+                    href={demoHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.captionLink}
+                  >
+                    Lihat Demo →
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => openOrderModal(featuredThemeItem.id)}
+                    className={styles.captionOrderBtn}
+                  >
+                    Pesan
+                  </button>
+                </div>
               </figcaption>
             </div>
           </figure>
@@ -960,101 +729,427 @@ export default function HomeClient({
                 </em>
               </h2>
             </div>
-            <p className={styles.sectionSubnote}>Menampilkan {filteredThemes.length} tema</p>
+            <p className={styles.sectionSubnote}>
+              {filteredThemes.length === 0
+                ? "0 tema ditemukan"
+                : displayedThemes.length < filteredThemes.length
+                  ? `Menampilkan ${displayedThemes.length} dari ${filteredThemes.length} tema`
+                  : `Menampilkan ${filteredThemes.length} tema`}
+            </p>
           </div>
 
-          <div className={styles.tabs} role="tablist" aria-label="Filter kategori tema">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedCategory === "semua"}
-              onClick={() => setSelectedCategory("semua")}
-              className={`${styles.tabBtn} ${selectedCategory === "semua" ? styles.tabBtnActive : ""}`}
-            >
-              Semua
-            </button>
-            {CATEGORIES.map((category) => (
+          <div className={styles.catalogToolbar}>
+            {/* DESKTOP: 1-row category pills with counts */}
+            <div className={styles.tabs} role="tablist" aria-label="Filter kategori tema">
               <button
-                key={category.id}
                 type="button"
                 role="tab"
-                aria-selected={selectedCategory === category.id}
-                onClick={() => setSelectedCategory(category.id)}
-                className={`${styles.tabBtn} ${
-                  selectedCategory === category.id ? styles.tabBtnActive : ""
-                }`}
+                aria-selected={selectedCategory === "semua"}
+                onClick={() => handleCategoryPick("semua")}
+                className={`${styles.tabBtn} ${selectedCategory === "semua" ? styles.tabBtnActive : ""}`}
               >
-                {category.label}
+                <span>Semua</span>
+                <span className={styles.tabCount}>{categoryCounts.semua}</span>
               </button>
-            ))}
+              {CATEGORIES.map((category) => (
+                <button
+                  key={category.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedCategory === category.id}
+                  onClick={() => handleCategoryPick(category.id)}
+                  className={`${styles.tabBtn} ${
+                    selectedCategory === category.id ? styles.tabBtnActive : ""
+                  }`}
+                >
+                  <span
+                    className={styles.tabDot}
+                    style={{ background: category.color }}
+                    aria-hidden="true"
+                  />
+                  <span>{category.label}</span>
+                  <span className={styles.tabCount}>{categoryCounts[category.id] ?? 0}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* MOBILE / TABLET: Compact custom category dropdown */}
+            <div className={styles.catDropdownWrap} ref={catDropdownRef}>
+              <button
+                type="button"
+                className={`${styles.catDropdownTrigger} ${
+                  catDropdownOpen ? styles.catDropdownTriggerOpen : ""
+                }`}
+                onClick={() => setCatDropdownOpen((open) => !open)}
+                aria-haspopup="listbox"
+                aria-expanded={catDropdownOpen}
+                aria-label="Pilih kategori tema"
+              >
+                <span className={styles.catDropdownTriggerLeft}>
+                  {activeCategoryMeta.color ? (
+                    <span
+                      className={styles.catDropdownDot}
+                      style={{ background: activeCategoryMeta.color }}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <span className={styles.catDropdownAllIcon} aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                  )}
+                  <span className={styles.catDropdownTextGroup}>
+                    <span className={styles.catDropdownMiniLabel}>Kategori</span>
+                    <span className={styles.catDropdownValue}>{activeCategoryMeta.label}</span>
+                  </span>
+                </span>
+                <span className={styles.catDropdownTriggerRight}>
+                  <span className={styles.catDropdownBadge}>{activeCategoryMeta.count}</span>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={`${styles.catDropdownChevron} ${
+                      catDropdownOpen ? styles.catDropdownChevronOpen : ""
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </span>
+              </button>
+
+              {catDropdownOpen ? (
+                <div
+                  className={styles.catDropdownMenu}
+                  role="listbox"
+                  aria-label="Daftar kategori tema"
+                >
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={selectedCategory === "semua"}
+                    onClick={() => handleCategoryPick("semua")}
+                    className={`${styles.catDropdownOption} ${
+                      selectedCategory === "semua" ? styles.catDropdownOptionActive : ""
+                    }`}
+                  >
+                    <span className={styles.catDropdownOptionLeft}>
+                      <span className={styles.catDropdownAllIcon} aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                      <span className={styles.catDropdownOptionLabel}>Semua Kategori</span>
+                    </span>
+                    <span className={styles.catDropdownOptionRight}>
+                      <span className={styles.catDropdownOptionCount}>
+                        {categoryCounts.semua}
+                      </span>
+                      {selectedCategory === "semua" ? (
+                        <svg
+                          width="15"
+                          height="15"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.4"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M20 6L9 17l-5-5" />
+                        </svg>
+                      ) : null}
+                    </span>
+                  </button>
+
+                  {CATEGORIES.map((category) => {
+                    const isSelected = selectedCategory === category.id;
+                    return (
+                      <button
+                        key={category.id}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => handleCategoryPick(category.id)}
+                        className={`${styles.catDropdownOption} ${
+                          isSelected ? styles.catDropdownOptionActive : ""
+                        }`}
+                      >
+                        <span className={styles.catDropdownOptionLeft}>
+                          <span
+                            className={styles.catDropdownDot}
+                            style={{ background: category.color }}
+                            aria-hidden="true"
+                          />
+                          <span className={styles.catDropdownOptionLabel}>{category.label}</span>
+                        </span>
+                        <span className={styles.catDropdownOptionRight}>
+                          <span className={styles.catDropdownOptionCount}>
+                            {categoryCounts[category.id] ?? 0}
+                          </span>
+                          {isSelected ? (
+                            <svg
+                              width="15"
+                              height="15"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.4"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M20 6L9 17l-5-5" />
+                            </svg>
+                          ) : null}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+
+            {/* INLINE SEARCH BAR (Desktop & Mobile) */}
+            <div className={styles.catalogSearchWrap}>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                className={styles.catalogSearchIcon}
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-4-4" />
+              </svg>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => handleSearchChange(event.target.value)}
+                placeholder="Cari tema, warna, atau gaya..."
+                aria-label="Cari tema di katalog"
+                className={styles.catalogSearchInput}
+              />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => handleSearchChange("")}
+                  aria-label="Hapus pencarian"
+                  className={styles.catalogSearchClear}
+                >
+                  ×
+                </button>
+              ) : null}
+            </div>
           </div>
 
-          {filteredThemes.length > 0 ? (
-            <div className={styles.themeGrid}>
-              {filteredThemes.map((theme) => {
-                const cat = getCategoryById(theme.category);
-                return (
-                  <article key={theme.id} className={styles.themeCard}>
-                    <a
-                      href={getThemePreviewPath(theme)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.themePreview}
-                      aria-label={`Pratinjau tema ${theme.name}`}
-                    >
-                      {theme.hasLiveDemo ? (
-                        <span className={styles.demoPill}>Demo Aktif</span>
-                      ) : null}
-                      <div className={styles.themeCoverInner}>
-                        {theme.customDesign ? (
-                          <CustomThemeThumb
-                            design={theme.customDesign}
-                            category={theme.category}
-                            fallbackBg={theme.bg}
-                          />
-                        ) : (
-                          <ThemeCover theme={theme} />
-                        )}
-                      </div>
-                    </a>
+          {searchQuery.trim() ? (
+            <div className={styles.catalogFilterMeta}>
+              <span>
+                Hasil pencarian <strong>&ldquo;{searchQuery.trim()}&rdquo;</strong>
+                {selectedCategory !== "semua" ? ` di ${activeCategoryMeta.label}` : ""} ·{" "}
+                <strong>{filteredThemes.length}</strong> tema
+              </span>
+              <button
+                type="button"
+                onClick={handleResetCatalogFilters}
+                className={styles.catalogFilterReset}
+              >
+                Reset filter
+              </button>
+            </div>
+          ) : null}
 
-                    <p className={styles.themeCat} style={{ color: cat.color }}>
-                      {cat.label}
-                    </p>
-                    <h3 className={styles.themeName}>{theme.name}</h3>
-                    <p className={styles.themeTags}>{theme.tags}</p>
-                    <p className={styles.themePrice}>{theme.priceLabel}</p>
-
-                    <div className={styles.themeActions}>
+          {displayedThemes.length > 0 ? (
+            <>
+              <div className={styles.themeGrid}>
+                {displayedThemes.map((theme) => {
+                  const cat = getCategoryById(theme.category);
+                  return (
+                    <article key={theme.id} className={styles.themeCard}>
                       <a
                         href={getThemePreviewPath(theme)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={styles.previewBtn}
+                        className={styles.themePreview}
+                        aria-label={`Pratinjau tema ${theme.name}`}
                       >
-                        Pratinjau
+                        {!theme.isActive ? (
+                          <span className={styles.unavailablePill}>
+                            {/segera hadir|coming soon/i.test(theme.inactiveReason)
+                              ? "Segera Hadir"
+                              : "Dalam Perbaikan"}
+                          </span>
+                        ) : theme.hasLiveDemo ? (
+                          <span className={styles.demoPill}>Demo Aktif</span>
+                        ) : null}
+                        <div className={styles.themeCoverInner}>
+                          <ThemeCover theme={theme} />
+                        </div>
                       </a>
+
+                      <div className={styles.themeCatRow}>
+                        <p className={styles.themeCat} style={{ color: cat.color }}>
+                          {cat.label}
+                        </p>
+                        {theme.id === featuredThemeItem.id && theme.isActive ? (
+                          <span className={styles.catalogFeaturedPill}>
+                            <span aria-hidden="true">★</span>
+                            <span>{featuredBadgeLabel}</span>
+                          </span>
+                        ) : null}
+                      </div>
+                      <h3 className={styles.themeName}>{theme.name}</h3>
+                      <p className={styles.themeTags}>{theme.tags}</p>
+                      <p className={styles.themePrice}>{theme.priceLabel}</p>
+                      {!theme.isActive ? (
+                        <p className={styles.themePausedNotice}>
+                          {theme.inactiveReason || DEFAULT_INACTIVE_REASON}
+                        </p>
+                      ) : null}
+
+                      <div className={styles.themeActions}>
+                        <a
+                          href={getThemePreviewPath(theme)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.previewBtn}
+                        >
+                          Pratinjau
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => openOrderModal(theme.id)}
+                          className={`${styles.orderBtn} ${
+                            !theme.isActive ? styles.orderBtnPaused : ""
+                          }`}
+                        >
+                          Pesan
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              {filteredThemes.length > INITIAL_VISIBLE_THEMES ? (
+                <div className={styles.catalogPagination}>
+                  <div className={styles.catalogProgressWrap}>
+                    <span className={styles.catalogProgressLabel}>
+                      Menampilkan <strong>{displayedThemes.length}</strong> dari{" "}
+                      <strong>{filteredThemes.length}</strong> tema
+                    </span>
+                    <div className={styles.catalogProgressTrack} aria-hidden="true">
+                      <span
+                        className={styles.catalogProgressFill}
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            Math.round((displayedThemes.length / filteredThemes.length) * 100)
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className={styles.catalogPaginationActions}>
+                    {remainingThemes > 0 ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setVisibleCount((prev) =>
+                              Math.min(filteredThemes.length, prev + LOAD_MORE_STEP)
+                            )
+                          }
+                          className={styles.loadMoreBtn}
+                        >
+                          <span>
+                            Muat {Math.min(LOAD_MORE_STEP, remainingThemes)} Tema Lainnya
+                          </span>
+                          <span className={styles.loadMoreMeta}>{remainingThemes} tersisa</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setVisibleCount(filteredThemes.length)}
+                          className={styles.showAllBtn}
+                        >
+                          Tampilkan Semua ({filteredThemes.length})
+                        </button>
+                      </>
+                    ) : (
                       <button
                         type="button"
-                        onClick={() => openOrderModal(theme.id)}
-                        className={styles.orderBtn}
+                        onClick={handleCollapseCatalog}
+                        className={styles.showAllBtn}
                       >
-                        Pesan
+                        Ringkas Tampilan
                       </button>
-                    </div>
-                  </article>
-                );
-              })}
+                    )}
+                  </div>
+                </div>
+              ) : null}
+            </>
+          ) : !searchQuery.trim() &&
+            selectedCategory !== "semua" &&
+            categoryCounts[selectedCategory] === 0 ? (
+            <div className={`${styles.emptyCatalog} ${styles.emptyCatalogCategory}`}>
+              <span className={styles.emptyCatalogBadge}>
+                <span
+                  className={styles.tabDot}
+                  style={{ background: activeCategoryMeta.color ?? "#2C5E6B" }}
+                  aria-hidden="true"
+                />
+                <span>Kategori {activeCategoryMeta.label} · Segera Hadir</span>
+              </span>
+              <h3 className={styles.emptyCatalogTitle}>
+                Koleksi tema {activeCategoryMeta.label} sedang disiapkan
+              </h3>
+              <p className={styles.emptyCatalogDesc}>
+                Sudah memiliki jadwal seminar, workshop, launching, pameran, atau acara komunitas?
+                Anda tetap bisa memilih fitur, melihat pratinjau struktur grid, dan memesan konsep
+                kustom kategori {activeCategoryMeta.label} sekarang.
+              </p>
+              <div className={styles.emptyCatalogActions}>
+                <button
+                  type="button"
+                  onClick={() => openOrderModal(undefined, selectedCategory)}
+                  className={styles.loadMoreBtn}
+                >
+                  <span>Pesan Kategori {activeCategoryMeta.label}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetCatalogFilters}
+                  className={styles.showAllBtn}
+                >
+                  Lihat Semua Tema
+                </button>
+              </div>
             </div>
           ) : (
             <div className={styles.emptyCatalog}>
-              Tidak ada tema yang cocok dengan pencarian &ldquo;{searchQuery}&rdquo;.{" "}
+              Tidak ada tema yang cocok
+              {searchQuery.trim() ? ` dengan pencarian “${searchQuery.trim()}”` : ""}
+              {selectedCategory !== "semua" ? ` di kategori ${activeCategoryMeta.label}` : ""}.{" "}
               <button
                 type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  setSelectedCategory("semua");
-                }}
+                onClick={handleResetCatalogFilters}
                 className={styles.searchActionBtn}
                 style={{ marginLeft: 10 }}
               >
@@ -1236,170 +1331,7 @@ export default function HomeClient({
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer id="bantuan" className={styles.footer}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/flora-bl.png"
-          alt=""
-          aria-hidden="true"
-          className={styles.footerFloraBL}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/flora-tr.png"
-          alt=""
-          aria-hidden="true"
-          className={styles.footerFloraTR}
-        />
-        <div className={styles.footerMain}>
-          <div className={styles.footerBrandCol}>
-            <div className={styles.brand}>
-              <span className={styles.brandMark} aria-hidden="true">
-                I
-              </span>
-              <span className={styles.brandName}>InovaInvite</span>
-            </div>
-            <p className={styles.footerTagline}>
-              Platform undangan digital yang tenang, rapi, dan mudah dibagikan untuk setiap momen
-              yang berarti.
-            </p>
-
-            {/* IKON KONTAK & SOSIAL MEDIA CEPAT */}
-            <div className={styles.footerSocialRow} aria-label="Kontak dan sosial media InovaInvite">
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="WhatsApp InovaInvite"
-                title={`WhatsApp ${formattedWaDisplay}`}
-                className={`${styles.socialIconBtn} ${styles.socialIconWa}`}
-              >
-                <IconWhatsApp size={17} />
-              </a>
-
-              {adminEmail ? (
-                <a
-                  href={`mailto:${adminEmail}`}
-                  aria-label="Email InovaInvite"
-                  title={adminEmail}
-                  className={styles.socialIconBtn}
-                >
-                  <IconMail size={16} />
-                </a>
-              ) : null}
-
-              {socialItems.map((item) => (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${item.label} InovaInvite`}
-                  title={`${item.label} ${item.handle}`}
-                  className={styles.socialIconBtn}
-                >
-                  {item.icon}
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <div className={styles.footerCol}>
-            <span className={styles.footerColHeading}>Jelajah</span>
-            <a href="#kategori" className={styles.footerLink}>
-              Kategori
-            </a>
-            <a href="#katalog" className={styles.footerLink}>
-              Katalog Tema
-            </a>
-            <a href="#fitur" className={styles.footerLink}>
-              Fitur
-            </a>
-            <a href="#cara" className={styles.footerLink}>
-              Cara Pesan
-            </a>
-            <a href="#bantuan" className={styles.footerLink}>
-              Bantuan
-            </a>
-          </div>
-
-          <div className={styles.footerHelpCol}>
-            <span className={styles.footerColHeading}>Bantuan &amp; Kontak</span>
-
-            <div className={styles.helpCardList}>
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.helpContactCard}
-              >
-                <span className={`${styles.helpIconBadge} ${styles.helpIconWa}`}>
-                  <IconWhatsApp size={17} />
-                </span>
-                <span className={styles.helpCardText}>
-                  <strong className={styles.helpCardTitle}>WhatsApp Admin</strong>
-                  <span className={styles.helpCardSub}>{formattedWaDisplay}</span>
-                </span>
-                <IconExternalLink size={13} className={styles.helpCardArrow} />
-              </a>
-
-              {adminEmail ? (
-                <a href={`mailto:${adminEmail}`} className={styles.helpContactCard}>
-                  <span className={`${styles.helpIconBadge} ${styles.helpIconMail}`}>
-                    <IconMail size={16} />
-                  </span>
-                  <span className={styles.helpCardText}>
-                    <strong className={styles.helpCardTitle}>Email Bantuan</strong>
-                    <span className={styles.helpCardSub}>{adminEmail}</span>
-                  </span>
-                  <IconExternalLink size={13} className={styles.helpCardArrow} />
-                </a>
-              ) : null}
-            </div>
-
-            {socialItems.length > 0 ? (
-              <div className={styles.helpSocialPills}>
-                {socialItems.map((item) => (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.helpSocialPill}
-                    title={`${item.label} ${item.handle}`}
-                  >
-                    <span className={styles.helpSocialPillIcon}>{item.icon}</span>
-                    <span className={styles.helpSocialPillLabel}>{item.label}</span>
-                  </a>
-                ))}
-              </div>
-            ) : null}
-
-            {siteSettings.jam_layanan || siteSettings.lokasi ? (
-              <div className={styles.helpMetaList}>
-                {siteSettings.jam_layanan ? (
-                  <span className={styles.helpMetaItem}>
-                    <IconClock size={13} />
-                    <span>{siteSettings.jam_layanan}</span>
-                  </span>
-                ) : null}
-                {siteSettings.lokasi ? (
-                  <span className={styles.helpMetaItem}>
-                    <IconMapPin size={13} />
-                    <span>{siteSettings.lokasi}</span>
-                  </span>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        </div>
-
-        <div className={styles.footerBottom}>
-          <span>InovaInvite</span>
-          <span>{siteSettings.lokasi || "Indramayu — Indonesia"}</span>
-        </div>
-      </footer>
+      <SiteFooter siteSettings={siteSettings} />
 
       <OrderModal
         open={orderModalOpen}

@@ -1,0 +1,2031 @@
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+/* =====================================================================
+   ROOFTOP & FIREWORKS GALA — Event Theme #6 (New Year's Eve Celebration)
+   Palette:
+   - Obsidian Marble & Midnight Navy : #0B101A, #121E34, #1A2B48
+   - Champagne Gold & Burnished Brass: #D4AF6A, #F5E2B3, #9A7432
+   - Warm Ivory & Frosted Vellum     : #FCF9F2, #F4ECDD, rgba(252,249,242,0.82)
+   - Warm Cork & Amber Glow          : #B98752, #F5CB76
+   ===================================================================== */
+
+.rfg-root {
+  --rfg-obsidian: #0b101a;
+  --rfg-navy: #14223b;
+  --rfg-navy-deep: #0e182b;
+  --rfg-gold: #d4af6a;
+  --rfg-gold-bright: #f5e2b3;
+  --rfg-brass: #9a7432;
+  --rfg-ivory: #fcf9f2;
+  --rfg-ivory-warm: #f4ecdd;
+  --rfg-amber: #f5cb76;
+  --rfg-ink: #162033;
+  --rfg-ink-soft: #4e5970;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+  background-color: var(--rfg-obsidian);
+  color: var(--rfg-ink);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.rfg-root.is-preview {
+  min-height: 100%;
+}
+
+/* Full-Bleed Obsidian Marble, Midnight Navy Satin & Champagne Props Backdrop */
+.rfg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--rfg-obsidian);
+  background-image:
+    radial-gradient(circle at 50% 24%, rgba(212, 175, 106, 0.08) 0%, transparent 56%),
+    url("/images/rooftop-fireworks-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.rfg-root.is-preview .rfg-backdrop {
+  position: absolute;
+}
+
+/* =====================================================================
+   FALLING CHAMPAGNE STAR CONFETTI & SPARKLES
+   ===================================================================== */
+.rfg-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.rfg-root.is-preview .rfg-particles {
+  position: absolute;
+}
+
+.rfg-particle {
+  position: absolute;
+  top: -28px;
+  display: block;
+  opacity: 0;
+  animation: rfg-drift linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes rfg-drift {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(var(--rfg-sway, 14px), 48vh, 0) rotate(var(--rfg-rot, 24deg));
+    opacity: 0.65;
+  }
+  88% {
+    opacity: 0.68;
+  }
+  100% {
+    transform: translate3d(calc(var(--rfg-sway, 14px) * -0.5), 104vh, 0)
+      rotate(calc(var(--rfg-rot, 24deg) * 1.6));
+    opacity: 0;
+  }
+}
+
+/* =====================================================================
+   SECTION TURN SWEEP VEIL (MIDNIGHT NAVY & CHAMPAGNE GOLD)
+   ===================================================================== */
+.rfg-midnight-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    rgba(11, 16, 26, 0) 0%,
+    rgba(20, 34, 59, 0.88) 46%,
+    rgba(212, 175, 106, 0.32) 54%,
+    rgba(11, 16, 26, 0) 100%
+  );
+  transform: translateX(-110%);
+}
+
+.rfg-midnight-veil.is-sweeping {
+  animation: rfg-veil-sweep 640ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes rfg-veil-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-105%);
+  }
+  38% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(105%);
+  }
+}
+
+/* =====================================================================
+   SIGNATURE OPENING OVERLAY — MIDNIGHT CHIME & CHAMPAGNE FIREWORKS FINALE
+   ===================================================================== */
+.rfg-living-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 480ms ease;
+}
+
+.rfg-living-overlay.is-fadeout {
+  opacity: 0;
+}
+
+.rfg-living-surround {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    rgba(24, 39, 68, 0.94) 0%,
+    rgba(10, 15, 25, 0.98) 72%,
+    #060a12 100%
+  );
+}
+
+.rfg-living-camera {
+  position: relative;
+  z-index: 2;
+  width: min(1140px, 98vw, calc(92vh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  transform: translate3d(var(--rfg-dx, 0px), var(--rfg-dy, -4vh), 0)
+    scale(var(--rfg-start-scale, 0.52));
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.rfg-living-overlay.is-midnight .rfg-living-camera,
+.rfg-living-overlay.is-enter .rfg-living-camera,
+.rfg-living-overlay.is-fadeout .rfg-living-camera {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.rfg-living-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid rgba(226, 195, 134, 0.72);
+  box-shadow:
+    0 28px 72px rgba(3, 6, 14, 0.85),
+    0 0 0 1px rgba(255, 245, 214, 0.14) inset;
+  background: #0d1526;
+}
+
+/* Flat Razor-Sharp Stage Motion Layer (ZERO preserve-3d blur!) */
+.rfg-stage-motion {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: scale(1);
+  transition: transform 1550ms cubic-bezier(0.2, 0.85, 0.25, 1);
+  will-change: transform;
+}
+
+.rfg-living-overlay.is-midnight .rfg-stage-motion {
+  transform: scale(1.055);
+}
+
+.rfg-living-overlay.is-enter .rfg-stage-motion,
+.rfg-living-overlay.is-fadeout .rfg-stage-motion {
+  transform: scale(1.095);
+}
+
+.rfg-stage-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Grand Central Midnight Champagne Firework Starburst (50%, 26.5%) */
+.rfg-fw-burst.is-center {
+  position: absolute;
+  left: 50%;
+  top: 26.5%;
+  width: 28%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%) scale(0.18);
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.rfg-living-overlay.is-midnight .rfg-fw-burst.is-center,
+.rfg-living-overlay.is-enter .rfg-fw-burst.is-center {
+  animation: rfg-grand-firework 1280ms cubic-bezier(0.16, 1, 0.3, 1) 140ms forwards;
+}
+
+@keyframes rfg-grand-firework {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(0.14) rotate(-8deg);
+  }
+  26% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.92) rotate(0deg);
+  }
+  72% {
+    opacity: 0.96;
+    transform: translate(-50%, -50%) scale(1.16) rotate(4deg);
+  }
+  100% {
+    opacity: 0.42;
+    transform: translate(-50%, -48%) scale(1.26) rotate(7deg);
+  }
+}
+
+.rfg-fw-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 8px rgba(248, 220, 148, 0.85));
+}
+
+/* Flanking Firework Shimmer Glints Aligned to Photo Bursts */
+.rfg-fw-glint {
+  position: absolute;
+  width: 22%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.45);
+  opacity: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle,
+    rgba(255, 250, 226, 0.82) 0%,
+    rgba(244, 206, 126, 0.44) 36%,
+    rgba(212, 175, 106, 0) 72%
+  );
+  pointer-events: none;
+}
+
+.rfg-fw-glint.is-left {
+  left: 36.5%;
+  top: 31.8%;
+}
+
+.rfg-fw-glint.is-right {
+  left: 64.2%;
+  top: 31.2%;
+}
+
+.rfg-living-overlay.is-midnight .rfg-fw-glint.is-left,
+.rfg-living-overlay.is-enter .rfg-fw-glint.is-left {
+  animation: rfg-glint-pulse 1150ms ease-out 260ms forwards;
+}
+
+.rfg-living-overlay.is-midnight .rfg-fw-glint.is-right,
+.rfg-living-overlay.is-enter .rfg-fw-glint.is-right {
+  animation: rfg-glint-pulse 1150ms ease-out 380ms forwards;
+}
+
+@keyframes rfg-glint-pulse {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  35% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  100% {
+    opacity: 0.25;
+    transform: translate(-50%, -50%) scale(1.3);
+  }
+}
+
+/* Ornate Brass Rooftop Wall Clock Chime Halo (90.3%, 36.1%) */
+.rfg-wall-clock-chime {
+  position: absolute;
+  left: 90.3%;
+  top: 36.1%;
+  width: 7.4%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 240, 194, 0.92);
+  box-shadow: 0 0 18px rgba(245, 203, 118, 0.9);
+  transform: translate(-50%, -50%) scale(0.6);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rfg-living-overlay.is-midnight .rfg-wall-clock-chime,
+.rfg-living-overlay.is-enter .rfg-wall-clock-chime {
+  animation: rfg-clock-chime 960ms cubic-bezier(0.16, 1, 0.3, 1) 80ms forwards;
+}
+
+@keyframes rfg-clock-chime {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.15);
+  }
+}
+
+/* Overhead Terrace Festoon String Bulbs Aligned to Top Arc */
+.rfg-festoon-bulb {
+  position: absolute;
+  width: 2.3%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  opacity: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle,
+    #fffdf5 0%,
+    rgba(255, 224, 150, 0.92) 38%,
+    rgba(244, 185, 84, 0) 76%
+  );
+  pointer-events: none;
+}
+
+.rfg-festoon-bulb.b1 { left: 14.5%; top: 7.7%; }
+.rfg-festoon-bulb.b2 { left: 26.0%; top: 11.4%; }
+.rfg-festoon-bulb.b3 { left: 37.5%; top: 14.0%; }
+.rfg-festoon-bulb.b4 { left: 49.8%; top: 14.9%; }
+.rfg-festoon-bulb.b5 { left: 62.2%; top: 14.3%; }
+.rfg-festoon-bulb.b6 { left: 73.9%; top: 12.1%; }
+.rfg-festoon-bulb.b7 { left: 85.1%; top: 8.0%; }
+
+.rfg-living-overlay.is-midnight .rfg-festoon-bulb,
+.rfg-living-overlay.is-enter .rfg-festoon-bulb {
+  animation: rfg-bulb-ignite 820ms ease-out forwards;
+}
+
+.rfg-living-overlay.is-midnight .rfg-festoon-bulb.b1 { animation-delay: 140ms; }
+.rfg-living-overlay.is-midnight .rfg-festoon-bulb.b2 { animation-delay: 210ms; }
+.rfg-living-overlay.is-midnight .rfg-festoon-bulb.b3 { animation-delay: 280ms; }
+.rfg-living-overlay.is-midnight .rfg-festoon-bulb.b4 { animation-delay: 340ms; }
+.rfg-living-overlay.is-midnight .rfg-festoon-bulb.b5 { animation-delay: 280ms; }
+.rfg-living-overlay.is-midnight .rfg-festoon-bulb.b6 { animation-delay: 210ms; }
+.rfg-living-overlay.is-midnight .rfg-festoon-bulb.b7 { animation-delay: 140ms; }
+
+@keyframes rfg-bulb-ignite {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.45);
+  }
+  100% {
+    opacity: 0.72;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+
+.rfg-terrace-glow {
+  position: absolute;
+  inset: 55% 8% 0;
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    rgba(245, 203, 118, 0.22) 0%,
+    rgba(212, 175, 106, 0) 70%
+  );
+  opacity: 0;
+  transition: opacity 900ms ease 240ms;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.rfg-living-overlay.is-midnight .rfg-terrace-glow,
+.rfg-living-overlay.is-enter .rfg-terrace-glow {
+  opacity: 1;
+}
+
+/* Twin Midnight Navy Satin & Champagne-Gold Curtain Wings */
+.rfg-satin-wing {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.4%;
+  z-index: 4;
+  background-color: #101b30;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(255, 240, 198, 0.05) 0%,
+      rgba(12, 20, 36, 0.45) 45%,
+      rgba(26, 44, 76, 0.5) 75%,
+      rgba(12, 20, 36, 0.85) 100%
+    ),
+    url("/images/rooftop-fireworks-navy-tile.jpg");
+  background-size: cover;
+  background-position: center;
+  transition: transform 980ms cubic-bezier(0.65, 0, 0.25, 1);
+  will-change: transform;
+}
+
+.rfg-satin-wing.is-left {
+  left: 0;
+  border-right: 1.8px solid rgba(235, 204, 142, 0.82);
+  box-shadow: 10px 0 32px rgba(4, 8, 16, 0.72);
+}
+
+.rfg-satin-wing.is-right {
+  right: 0;
+  border-left: 1.8px solid rgba(235, 204, 142, 0.82);
+  box-shadow: -10px 0 32px rgba(4, 8, 16, 0.72);
+}
+
+.rfg-living-overlay.is-midnight .rfg-satin-wing.is-left,
+.rfg-living-overlay.is-enter .rfg-satin-wing.is-left,
+.rfg-living-overlay.is-fadeout .rfg-satin-wing.is-left {
+  transform: translateX(-103%);
+}
+
+.rfg-living-overlay.is-midnight .rfg-satin-wing.is-right,
+.rfg-living-overlay.is-enter .rfg-satin-wing.is-right,
+.rfg-living-overlay.is-fadeout .rfg-satin-wing.is-right {
+  transform: translateX(103%);
+}
+
+/* Central Midnight Clock Dial Halo & Burnished-Brass Wax Seal */
+.rfg-seal-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 6;
+  width: 118px;
+  height: 118px;
+  transform: translate(-50%, -50%) scale(1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+}
+
+.rfg-living-overlay.is-midnight .rfg-seal-hub,
+.rfg-living-overlay.is-enter .rfg-seal-hub,
+.rfg-living-overlay.is-fadeout .rfg-seal-hub {
+  transform: translate(-50%, -50%) scale(1.28);
+  opacity: 0;
+}
+
+.rfg-clock-ring-svg {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+}
+
+.rfg-clock-hand-sweep {
+  transform-origin: 66px 66px;
+  animation: rfg-hand-to-midnight 660ms cubic-bezier(0.32, 0.85, 0.25, 1) forwards;
+}
+
+@keyframes rfg-hand-to-midnight {
+  0% {
+    transform: rotate(-72deg);
+  }
+  78% {
+    transform: rotate(-4deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.rfg-chime-wave {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 2px solid rgba(246, 224, 168, 0.92);
+  box-shadow: 0 0 28px rgba(244, 206, 126, 0.78);
+  transform: scale(0.72);
+  opacity: 0;
+}
+
+.rfg-living-overlay.is-midnight .rfg-chime-wave {
+  animation: rfg-chime-expand 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes rfg-chime-expand {
+  0% {
+    opacity: 0.96;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+.rfg-seal-medallion-img {
+  position: relative;
+  z-index: 2;
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 20px rgba(4, 8, 16, 0.72));
+}
+
+.rfg-living-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 56%,
+    rgba(6, 10, 18, 0.42) 100%
+  );
+}
+
+/* Midnight Gala Greeting Plaque */
+.rfg-greeting-plaque {
+  position: absolute;
+  bottom: clamp(22px, 5vh, 48px);
+  left: 50%;
+  z-index: 8;
+  transform: translate(-50%, 20px);
+  opacity: 0;
+  padding: 13px 26px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(16, 28, 48, 0.94) 0%, rgba(10, 17, 31, 0.96) 100%);
+  border: 1px solid rgba(226, 195, 134, 0.78);
+  box-shadow: 0 18px 42px rgba(4, 7, 14, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  max-width: min(520px, 90vw);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease;
+}
+
+.rfg-living-overlay.is-enter .rfg-greeting-plaque {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.rfg-greeting-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--rfg-gold-bright);
+  text-transform: uppercase;
+}
+
+.rfg-greeting-title {
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(15px, 2.6vw, 20px);
+  font-weight: 700;
+  color: #fffdf6;
+  letter-spacing: 0.05em;
+}
+
+.rfg-greeting-venue {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 14px;
+  color: rgba(245, 226, 179, 0.9);
+}
+
+/* =====================================================================
+   SECTION 1: EVENT POCKET-FOLDER COVER — WARM IVORY & MIDNIGHT NAVY
+   Exact standardized Event Pocket-Folder dimensions (matches Sunset Amphitheater)
+   ===================================================================== */
+.rfg-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 16px 34px;
+}
+
+.rfg-root.is-preview .rfg-cover-stage {
+  min-height: 100%;
+  padding: 16px 10px 22px;
+}
+
+.rfg-folder-shell {
+  position: relative;
+  width: min(462px, 95vw);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fdfbf6 0%, #f5eedf 58%, #ece2cf 100%);
+  border: 1.5px solid rgba(212, 175, 106, 0.85);
+  box-shadow:
+    0 28px 66px rgba(2, 5, 12, 0.72),
+    0 0 0 4px rgba(18, 30, 52, 0.28),
+    inset 0 0 0 5px rgba(255, 253, 247, 0.92);
+  padding: 14px 14px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  transition: transform 0.56s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.44s ease;
+  will-change: transform, opacity;
+}
+
+.rfg-folder-shell.is-opening {
+  transform: scale(1.04);
+  opacity: 0.06;
+}
+
+.rfg-folder-topbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 10px;
+}
+
+.rfg-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(20, 34, 59, 0.08);
+  border: 1px solid rgba(180, 142, 74, 0.45);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--rfg-navy);
+  text-transform: uppercase;
+  max-width: 70%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rfg-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rfg-amber);
+  box-shadow: 0 0 7px var(--rfg-amber);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.rfg-pass-code {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #172742 0%, #0e182b 100%);
+  border: 1px solid rgba(226, 195, 134, 0.8);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--rfg-gold-bright);
+  white-space: nowrap;
+}
+
+/* Recessed Widescreen Sky Lounge Rooftop Diorama Window */
+.rfg-stage-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(220px, 56vw, 274px);
+  padding: 4.5px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #f5e2b3 0%, #c89f53 45%, #7e5c24 78%, #1a2b48 100%);
+  box-shadow:
+    0 12px 26px rgba(10, 16, 28, 0.34),
+    inset 0 1px 0 rgba(255, 250, 232, 0.65);
+  cursor: pointer;
+}
+
+.rfg-stage-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0d1628;
+}
+
+.rfg-stage-cover-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.rfg-stage-viewport:hover .rfg-stage-cover-photo {
+  transform: scale(1.03);
+}
+
+.rfg-stage-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 16, 30, 0.08) 0%,
+    transparent 52%,
+    rgba(10, 16, 30, 0.42) 100%
+  );
+  pointer-events: none;
+}
+
+.rfg-stage-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 6px;
+  background: rgba(13, 22, 40, 0.9);
+  border: 1px solid rgba(235, 206, 148, 0.88);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--rfg-gold-bright);
+  text-transform: uppercase;
+  white-space: nowrap;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Middle Gala Headline & Quick Specs */
+.rfg-poster-block {
+  width: 100%;
+  padding: 14px 8px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rfg-cover-title {
+  margin: 0;
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.12rem, 3.7vw, 1.42rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: 0.04em;
+  color: var(--rfg-navy);
+  text-transform: uppercase;
+}
+
+.rfg-cover-sub {
+  margin-top: 5px;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--rfg-brass);
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.rfg-spec-lines {
+  margin-top: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.rfg-spec-primary {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--rfg-navy);
+}
+
+.rfg-spec-venue {
+  font-size: 0.72rem;
+  color: var(--rfg-ink-soft);
+}
+
+.rfg-spec-access {
+  margin-top: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(20, 34, 59, 0.08);
+  border: 1px solid rgba(180, 142, 74, 0.44);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--rfg-navy);
+  line-height: 1.4;
+}
+
+.rfg-spec-dress {
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #6a5634;
+}
+
+/* Lower Slotted Midnight-Navy Pocket-Folder */
+.rfg-pocket-zone {
+  position: relative;
+  width: calc(100% + 28px);
+  margin: 4px -14px 0;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Tucked-in Arch Card Wrapped in Frosted Vellum Fireworks Band */
+.rfg-tucked-card {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 28px);
+  padding: 9px 0 18px;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(180deg, #fffdf9 0%, #f5ecdc 100%);
+  border: 1.2px solid rgba(202, 162, 88, 0.78);
+  border-bottom: none;
+  box-shadow: 0 -6px 18px rgba(12, 20, 36, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.rfg-tucked-kicker {
+  display: block;
+  margin-bottom: 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--rfg-brass);
+}
+
+.rfg-vellum-band {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(244, 236, 221, 0.76) 0%,
+    rgba(255, 253, 248, 0.96) 50%,
+    rgba(244, 236, 221, 0.76) 100%
+  );
+  border-top: 1px solid rgba(202, 162, 88, 0.56);
+  border-bottom: 1px solid rgba(202, 162, 88, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+}
+
+.rfg-vellum-art {
+  width: 100%;
+  max-width: 392px;
+}
+
+.rfg-vellum-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Interactive Burnished-Brass Midnight Clock Wax Seal */
+.rfg-seal-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.rfg-seal-btn:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+
+.rfg-seal-btn.is-unsealing {
+  transform: translateY(-50%) scale(1.22) rotate(12deg);
+  opacity: 0.32;
+}
+
+.rfg-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(4, 8, 16, 0.46));
+}
+
+/* Front Midnight-Navy Pocket Flap with Curved Thumb-Notch */
+.rfg-pocket-front {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  margin-top: -12px;
+  padding: 18px 18px 20px;
+  background-color: var(--rfg-navy);
+  background-image:
+    linear-gradient(180deg, rgba(17, 30, 52, 0.94) 0%, rgba(11, 19, 34, 0.98) 100%),
+    url("/images/rooftop-fireworks-navy-tile.jpg");
+  background-size: cover;
+  background-position: center;
+  border-top: 1.4px solid rgba(226, 195, 134, 0.8);
+  box-shadow: 0 -10px 24px rgba(4, 8, 16, 0.42);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rfg-pocket-notch {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 13px;
+  border-radius: 0 0 999px 999px;
+  background: #f5ecdc;
+  border: 1.2px solid rgba(212, 175, 106, 0.78);
+  border-top: none;
+}
+
+.rfg-pocket-crest-svg {
+  width: 184px;
+  height: auto;
+  margin-top: 4px;
+  display: block;
+}
+
+.rfg-guest-plaque {
+  margin-top: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: rgba(8, 14, 26, 0.62);
+  border: 1.1px solid rgba(226, 195, 134, 0.68);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.rfg-guest-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--rfg-gold);
+}
+
+.rfg-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: #fffdf6;
+  line-height: 1.22;
+}
+
+.rfg-guest-note {
+  font-size: 0.62rem;
+  color: rgba(235, 224, 198, 0.8);
+}
+
+.rfg-open-btn {
+  margin-top: 13px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 20px;
+  border: 1px solid rgba(255, 244, 210, 0.85);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #e5c37b 0%, #c69a49 52%, #a67c32 100%);
+  color: #0e1729;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 12px 24px rgba(5, 8, 16, 0.48);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.rfg-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+}
+
+.rfg-open-btn:disabled {
+  opacity: 0.76;
+  cursor: default;
+}
+
+.rfg-cta-caption {
+  margin-top: 8px;
+  font-size: 0.62rem;
+  line-height: 1.4;
+  color: rgba(235, 224, 198, 0.84);
+}
+
+/* =====================================================================
+   OPENED INVITATION: SECTION 2 & SECTION 3 EDITORIAL SHEETS
+   ===================================================================== */
+.rfg-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: clamp(22px, 4vw, 42px) 14px 96px;
+}
+
+.rfg-sheet {
+  position: relative;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fdfbf6 0%, #f6efe2 100%);
+  border: 1.5px solid rgba(212, 175, 106, 0.82);
+  box-shadow:
+    0 28px 66px rgba(2, 5, 12, 0.7),
+    inset 0 0 0 7px rgba(20, 34, 59, 0.05);
+  padding: clamp(24px, 4.5vw, 46px) clamp(18px, 4vw, 42px);
+  transition: transform 260ms ease, opacity 260ms ease;
+}
+
+.rfg-sheet.is-turn-next {
+  transform: translateX(-18px);
+  opacity: 0.35;
+}
+
+.rfg-sheet.is-turn-prev {
+  transform: translateX(18px);
+  opacity: 0.35;
+}
+
+.rfg-sheet-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rfg-sheet-live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--rfg-navy);
+  border: 1px solid rgba(226, 195, 134, 0.75);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--rfg-gold-bright);
+  text-transform: uppercase;
+}
+
+.rfg-sheet-crest {
+  width: 164px;
+  height: auto;
+  margin-top: 14px;
+}
+
+.rfg-sheet-title {
+  margin: 10px 0 0;
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(22px, 4.6vw, 31px);
+  font-weight: 700;
+  color: var(--rfg-navy);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.rfg-sheet-sub {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--rfg-brass);
+}
+
+.rfg-sheet-org {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--rfg-ink-soft);
+}
+
+.rfg-access-pill {
+  margin-top: 12px;
+  padding: 5px 15px;
+  border-radius: 999px;
+  background: rgba(20, 34, 59, 0.08);
+  border: 1px solid rgba(180, 142, 74, 0.52);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--rfg-navy);
+}
+
+.rfg-sheet-intro {
+  margin: 14px auto 0;
+  max-width: 560px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 17px;
+  line-height: 1.68;
+  color: var(--rfg-ink);
+}
+
+.rfg-divider-svg {
+  width: min(290px, 84%);
+  height: auto;
+  margin: 16px auto 12px;
+}
+
+.rfg-acara-photo-wrap {
+  width: 100%;
+  margin: 10px 0 18px;
+  padding: 5px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #f2dcb0 0%, #b88e42 52%, #182844 100%);
+  box-shadow: 0 12px 28px rgba(10, 16, 28, 0.2);
+}
+
+.rfg-acara-photo {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+
+/* Countdown Grid */
+.rfg-countdown {
+  width: 100%;
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rfg-cd-box {
+  padding: 13px 8px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #162540 0%, #0e182b 100%);
+  border: 1px solid rgba(212, 175, 106, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.rfg-cd-val {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(20px, 4vw, 27px);
+  font-weight: 700;
+  color: var(--rfg-gold-bright);
+  line-height: 1.1;
+}
+
+.rfg-cd-lbl {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 226, 179, 0.78);
+}
+
+/* Generic Section Structure */
+.rfg-section {
+  margin-top: 30px;
+  padding-top: 26px;
+  border-top: 1px solid rgba(180, 142, 74, 0.34);
+}
+
+.rfg-sec-head {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.rfg-sec-kicker {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rfg-brass);
+}
+
+.rfg-sec-title {
+  margin: 5px 0 0;
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(18px, 3.6vw, 23px);
+  font-weight: 700;
+  color: var(--rfg-navy);
+}
+
+/* Event Grid + Calendar */
+.rfg-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.rfg-info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rfg-info-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(196, 158, 86, 0.45);
+}
+
+.rfg-info-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--rfg-navy);
+  color: var(--rfg-gold-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rfg-info-icon-svg {
+  width: 19px;
+  height: 19px;
+}
+
+.rfg-info-lbl {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rfg-brass);
+}
+
+.rfg-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--rfg-ink);
+}
+
+.rfg-cal-card {
+  padding: 14px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #162540 0%, #0e182b 100%);
+  border: 1px solid rgba(212, 175, 106, 0.65);
+  color: #f9f0db;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.rfg-cal-head {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--rfg-gold-bright);
+  padding-bottom: 9px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(212, 175, 106, 0.34);
+}
+
+.rfg-cal-dow,
+.rfg-cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+
+.rfg-cal-dow span {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(245, 226, 179, 0.7);
+  padding-bottom: 4px;
+}
+
+.rfg-cal-cell {
+  font-size: 11.5px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: rgba(252, 249, 242, 0.88);
+}
+
+.rfg-cal-cell.is-active {
+  background: linear-gradient(135deg, #e7c67e 0%, #bf9140 100%);
+  color: #0e182b;
+  font-weight: 800;
+  box-shadow: 0 0 12px rgba(245, 203, 118, 0.55);
+}
+
+/* Action Buttons */
+.rfg-action-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.rfg-btn-primary,
+.rfg-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 200ms ease, filter 200ms ease, background-color 200ms ease;
+}
+
+.rfg-btn-primary {
+  background: linear-gradient(135deg, #192b4a 0%, #0e182b 100%);
+  color: var(--rfg-gold-bright);
+  border: 1px solid rgba(226, 195, 134, 0.85);
+}
+
+.rfg-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+.rfg-btn-outline {
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--rfg-navy);
+  border: 1px solid rgba(180, 142, 74, 0.65);
+}
+
+.rfg-btn-outline.is-accent {
+  background: linear-gradient(135deg, #e8c77f 0%, #c69a49 100%);
+  color: #0e182b;
+  border-color: rgba(154, 116, 50, 0.85);
+}
+
+.rfg-btn-outline:hover {
+  transform: translateY(-1px);
+}
+
+/* Rundown Timeline */
+.rfg-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.rfg-tl-item {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 14px;
+  align-items: start;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(196, 158, 86, 0.42);
+}
+
+.rfg-tl-time {
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--rfg-navy);
+  color: var(--rfg-gold-bright);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+
+.rfg-tl-body strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rfg-navy);
+}
+
+.rfg-tl-body p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--rfg-ink-soft);
+}
+
+/* Lineup Performers Grid */
+.rfg-lineup-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rfg-lineup-card {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #162540 0%, #0f1a2f 100%);
+  border: 1px solid rgba(212, 175, 106, 0.58);
+  color: #fffdf6;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rfg-lineup-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rfg-lineup-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--rfg-gold);
+}
+
+.rfg-lineup-sesi {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(212, 175, 106, 0.16);
+  border: 1px solid rgba(212, 175, 106, 0.45);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--rfg-gold-bright);
+}
+
+.rfg-lineup-card strong {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fffdf6;
+}
+
+.rfg-lineup-role {
+  font-size: 12px;
+  color: rgba(240, 230, 208, 0.8);
+  line-height: 1.45;
+}
+
+/* Dresscode */
+.rfg-dress-box {
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(196, 158, 86, 0.45);
+  text-align: center;
+}
+
+.rfg-swatch-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.rfg-swatch-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 3px 9px rgba(10, 16, 28, 0.25);
+}
+
+.rfg-dress-note {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rfg-navy);
+}
+
+/* Committee, Concierge, Partners */
+.rfg-hosts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.rfg-host-card {
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(196, 158, 86, 0.45);
+  text-align: center;
+}
+
+.rfg-host-card strong {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rfg-navy);
+}
+
+.rfg-preline {
+  margin: 5px 0 0;
+  white-space: pre-line;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--rfg-ink-soft);
+}
+
+.rfg-address-box,
+.rfg-contact-box {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(196, 158, 86, 0.45);
+}
+
+.rfg-contact-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rfg-contact-name {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rfg-navy);
+}
+
+.rfg-turut-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.rfg-turut-list li {
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: rgba(20, 34, 59, 0.06);
+  border: 1px solid rgba(196, 158, 86, 0.44);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--rfg-navy);
+}
+
+/* Gallery */
+.rfg-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rfg-doc-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.rfg-doc-card {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fffdf8;
+  border: 1px solid rgba(196, 158, 86, 0.48);
+}
+
+.rfg-doc-card.is-span2 {
+  grid-column: span 2;
+}
+
+.rfg-doc-grid.is-single .rfg-doc-card.is-span2 {
+  grid-column: span 1;
+}
+
+.rfg-doc-frame {
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(135deg, #16243d 0%, #0d1628 100%);
+  overflow: hidden;
+}
+
+.rfg-doc-frame.is-wide {
+  aspect-ratio: 16 / 9;
+}
+
+.rfg-doc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rfg-doc-placeholder {
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  color: rgba(245, 226, 179, 0.85);
+}
+
+.rfg-doc-ph-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 106, 0.6);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.rfg-doc-ph-hint {
+  font-size: 11.5px;
+  color: rgba(235, 224, 198, 0.72);
+}
+
+.rfg-doc-caption {
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rfg-navy);
+}
+
+/* Accounts / Ticketing */
+.rfg-family-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.rfg-bank-card {
+  padding: 16px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #162540 0%, #0e182b 100%);
+  border: 1px solid rgba(212, 175, 106, 0.65);
+  color: #fffdf6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.rfg-bank-badge {
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: rgba(212, 175, 106, 0.2);
+  color: var(--rfg-gold-bright);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.rfg-bank-no {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+
+.rfg-bank-name {
+  font-size: 12px;
+  color: rgba(240, 230, 208, 0.82);
+}
+
+.rfg-copy-btn {
+  margin-top: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 206, 148, 0.72);
+  background: rgba(212, 175, 106, 0.16);
+  color: var(--rfg-gold-bright);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* RSVP Form */
+.rfg-rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(196, 158, 86, 0.48);
+}
+
+.rfg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rfg-field label,
+.rfg-field > span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rfg-navy);
+}
+
+.rfg-field input,
+.rfg-field textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(180, 142, 74, 0.55);
+  background: #fffdf9;
+  color: var(--rfg-ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.rfg-rsvp-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rfg-toggle-pill {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(180, 142, 74, 0.55);
+  background: #fffdf9;
+  color: var(--rfg-ink-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rfg-toggle-pill.is-active {
+  background: var(--rfg-navy);
+  border-color: var(--rfg-gold);
+  color: var(--rfg-gold-bright);
+}
+
+.rfg-rsvp-error {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #b42318;
+}
+
+.rfg-rsvp-done {
+  padding: 20px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #162540 0%, #0e182b 100%);
+  border: 1px solid rgba(212, 175, 106, 0.72);
+  color: #fffdf6;
+  text-align: center;
+}
+
+.rfg-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 17px;
+  color: var(--rfg-gold-bright);
+}
+
+.rfg-rsvp-done p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(245, 236, 218, 0.88);
+}
+
+/* Closing Footer & Nav */
+.rfg-closing {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(180, 142, 74, 0.34);
+  text-align: center;
+}
+
+.rfg-closing-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--rfg-ink);
+}
+
+.rfg-closing-host {
+  margin-top: 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--rfg-navy);
+  text-transform: uppercase;
+}
+
+.rfg-nav-row {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.rfg-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 195, 134, 0.85);
+  background: linear-gradient(135deg, #192b4a 0%, #0e182b 100%);
+  color: var(--rfg-gold-bright);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.rfg-nav-btn.is-secondary {
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--rfg-navy);
+  border-color: rgba(180, 142, 74, 0.68);
+}
+
+/* Sticky Bottom 2-Tab Navigation */
+.rfg-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(12, 20, 36, 0.92);
+  border: 1px solid rgba(212, 175, 106, 0.68);
+  box-shadow: 0 14px 32px rgba(3, 6, 14, 0.65);
+  backdrop-filter: blur(8px);
+  display: inline-flex;
+  gap: 6px;
+}
+
+.rfg-root.is-preview .rfg-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.rfg-nav-tab {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(245, 226, 179, 0.8);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rfg-nav-tab.is-active {
+  background: linear-gradient(135deg, #e7c67e 0%, #c49644 100%);
+  color: #0d1628;
+}
+
+/* Responsive & Preview Compact Adjustments (Exact Match with Sunset Amphitheater) */
+.rfg-root.is-preview .rfg-folder-shell {
+  width: min(404px, 94%);
+}
+
+.rfg-root.is-preview .rfg-stage-viewport {
+  height: 204px;
+}
+
+@media (max-width: 640px) {
+  .rfg-folder-shell {
+    padding: 12px 12px 0;
+    border-radius: 14px;
+  }
+
+  .rfg-pocket-zone {
+    width: calc(100% + 24px);
+    margin: 4px -12px 0;
+  }
+
+  .rfg-tucked-card {
+    width: calc(100% - 22px);
+  }
+
+  .rfg-pocket-front {
+    padding: 16px 14px 18px;
+  }
+
+  .rfg-sheet {
+    padding: 26px 16px 24px;
+  }
+
+  .rfg-event-grid,
+  .rfg-lineup-grid,
+  .rfg-hosts-grid,
+  .rfg-family-cols,
+  .rfg-doc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rfg-doc-card.is-span2 {
+    grid-column: span 1;
+  }
+
+  .rfg-tl-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .rfg-tl-time {
+    width: fit-content;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rfg-particle,
+  .rfg-fw-burst,
+  .rfg-fw-glint,
+  .rfg-wall-clock-chime,
+  .rfg-festoon-bulb,
+  .rfg-clock-hand-sweep {
+    animation: none !important;
+  }
+}

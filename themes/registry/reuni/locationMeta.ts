@@ -55,14 +55,17 @@ export function extractLocationRegion(
     .map((s) => (typeof s === "string" ? s.trim() : ""))
     .filter(Boolean);
 
+  const monthPattern =
+    /\b(?:januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|january|february|march|may|june|july|august|october|december)\b/i;
+
   for (const raw of candidates) {
     const parts = raw
       .split(/[,•|–-]+/)
       .map((p) => p.trim())
-      .filter((p) => p.length >= 2 && !/^\d{4,5}$/.test(p));
-    if (parts.length >= 2) {
-      const last = parts[parts.length - 1];
-      if (last.length <= 24) return last.toUpperCase();
+      .filter((p) => p.length >= 2 && !/^\d{4,5}$/.test(p) && !monthPattern.test(p));
+    if (parts.length >= 1) {
+      const picked = parts[parts.length - 1];
+      if (picked.length <= 24) return picked.toUpperCase();
     }
   }
 

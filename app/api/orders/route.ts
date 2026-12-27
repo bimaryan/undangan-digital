@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getThemeBasePrice } from "@/lib/finance";
+import { getThemePrice } from "@/lib/themePrices";
 import {
   acquireWhatsappOrderLock,
   countUnpaidPendingOrdersByWhatsapp,
   createOrder,
+  ThemeUnavailableError,
 } from "@/lib/orders";
 import { rateLimit } from "@/lib/rate-limit";
 import { isSameOrigin } from "@/lib/session";
@@ -91,14 +92,19 @@ export async function POST(req: NextRequest) {
         layout_id: layoutId,
       });
 
-      return NextResponse.json(
-        { ok: true, order, paymentAmount: getThemeBasePrice(order.tema_id) },
-        { status: 201 }
-      );
+      const paymentAmount =
+        order.nominal && Number(order.nominal) > 0
+          ? Number(order.nominal)
+          : (await getThemePrice(order.tema_id)).nominal;
+
+      return NextResponse.json({ ok: true, order, paymentAmount }, { status: 201 });
     } finally {
       await releaseWaLock();
     }
   } catch (error) {
+    if (error instanceof ThemeUnavailableError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
     console.error("POST /api/orders error:", error);
     return NextResponse.json(
       { error: "Gagal menyimpan pesanan ke server. Pastikan database aktif dan coba lagi." },

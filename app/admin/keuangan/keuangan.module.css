@@ -1257,36 +1257,81 @@
    MODALS
    ========================================= */
 .modalBackdrop {
+  /* Modal dirender di luar AdminShell, jadi variabel tema --ui-* tidak
+     diwarisi otomatis. Didefinisikan ulang di sini agar tombol (Batal /
+     Simpan) di dalam modal tetap punya warna yang benar. */
+  --ui-navy: #131b2e;
+  --ui-navy-hover: #1e2a45;
+  --ui-cream: #f7f4ec;
+  --ui-cream-soft: #faf8f2;
+  --ui-surface: #ffffff;
+  --ui-border: #e3ddd0;
+  --ui-border-strong: #d4cdbd;
+  --ui-rose: #a44b5c;
+  --ui-rose-bg: rgba(164, 75, 92, 0.08);
+
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(19, 27, 46, 0.56);
+  background: rgba(19, 27, 46, 0.58);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
+  animation: modalFade 0.18s ease-out;
 }
 
 .modalBox {
   width: 100%;
-  max-width: 520px;
+  max-width: 540px;
   max-height: calc(100dvh - 40px);
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 20px;
-  box-shadow: 0 28px 60px rgba(19, 27, 46, 0.25);
+  border-radius: 22px;
+  box-shadow: 0 32px 70px rgba(19, 27, 46, 0.32), 0 2px 8px rgba(19, 27, 46, 0.08);
   display: flex;
   flex-direction: column;
+  animation: modalRise 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .modalHead {
-  padding: 18px 22px 14px;
+  padding: 20px 24px 16px;
   border-bottom: 1px solid var(--line-subtle);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+@keyframes modalFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modalBackdrop,
+  .modalBox {
+    animation: none;
+  }
 }
 
 .modalEyebrow {
@@ -1321,10 +1366,13 @@
 }
 
 .modalBody {
-  padding: 18px 22px;
+  padding: 18px 24px;
   display: flex;
   flex-direction: column;
   gap: 13px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .typeToggle {
@@ -1436,13 +1484,15 @@
 }
 
 .modalFooter {
-  padding: 14px 22px 18px;
+  padding: 14px 24px 18px;
   border-top: 1px solid var(--line-subtle);
   background: var(--cream-soft);
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .printOnlyHeader {

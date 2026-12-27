@@ -39,14 +39,15 @@
 }
 
 /* ==========================================================================
-   FULL-BLEED TRAVERTINE CREAM LIMESTONE & DRAPED IZNIK TURQUOISE LINEN BACKDROP
+   FULL-BLEED IMPERIAL IZNIK CERAMIC TILE PALACE WALL & BOSPHORUS BACKDROP
+   (Shared across Sampul & Isi — 100% distinct from Olive Grove & Travertine)
    ========================================================================== */
 .otc-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background-color: #d1c7b5;
-  background-image: url("/images/ottoman-courtyard-bg-wide.jpg");
+  background-color: #1c3a5e;
+  background-image: url("/images/ottoman-courtyard-iznik-bg.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -58,9 +59,9 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    ellipse at 50% 44%,
-    rgba(255, 253, 248, 0.02) 0%,
-    rgba(18, 34, 56, 0.16) 100%
+    ellipse at 50% 42%,
+    rgba(255, 250, 236, 0.04) 0%,
+    rgba(14, 30, 52, 0.36) 100%
   );
 }
 
@@ -68,10 +69,57 @@
   position: absolute;
 }
 
-@media (max-width: 768px), (orientation: portrait) {
-  .otc-backdrop {
-    background-image: url("/images/ottoman-courtyard-bg-portrait.jpg");
-    background-position: center top;
+/* Desktop Flanking Hanging Iznik Turquoise-Gold Porcelain Medallion Tassels */
+.otc-palace-flanks {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.otc-root.is-preview .otc-palace-flanks {
+  position: absolute;
+}
+
+.otc-flank-tassel {
+  position: absolute;
+  top: -4px;
+  width: 82px;
+  transform-origin: top center;
+  opacity: 0.92;
+  filter: drop-shadow(0 12px 18px rgba(10, 22, 40, 0.44));
+}
+
+.otc-flank-tassel.is-left {
+  left: max(18px, calc(50% - 470px));
+  animation: otcTasselSway 7.2s ease-in-out infinite;
+}
+
+.otc-flank-tassel.is-right {
+  right: max(18px, calc(50% - 470px));
+  animation: otcTasselSway 8.1s ease-in-out infinite reverse;
+}
+
+.otc-tassel-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@keyframes otcTasselSway {
+  0%,
+  100% {
+    transform: rotate(-1.8deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+
+@media (max-width: 920px) {
+  .otc-palace-flanks {
+    display: none;
   }
 }
 
@@ -121,15 +169,234 @@
 }
 
 /* ==========================================================================
-   60–120FPS OTTOMAN COURTYARD DOORS CANVAS & IZNIK VEIL
+   SIGNATURE OTTOMAN OPENING: TRUE 3D HINGED TOPKAPI IMPERIAL WALNUT & IZNIK
+   CERAMIC PALACE DOUBLE DOORS
+   (100% distinct mechanic from Marrakech 4-way Zellige iris & Olive Grove Fanoos)
    ========================================================================== */
-.otc-courtyard-canvas {
+.otc-doors-overlay {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
   z-index: 100;
+  overflow: hidden;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.36s ease;
+}
+
+.otc-doors-overlay.is-latch,
+.otc-doors-overlay.is-swing {
+  opacity: 1;
+}
+
+.otc-doors-overlay.is-fadeout {
+  opacity: 0;
+}
+
+.otc-doors-portal {
+  position: absolute;
+  inset: 0;
+  perspective: 1450px;
+  perspective-origin: 50% 48%;
+  transform-style: preserve-3d;
+}
+
+/* Twin 3D Hinged Imperial Palace Door Leaves */
+.otc-door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.25%;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  will-change: transform;
+  transition: transform 1.18s cubic-bezier(0.28, 0.82, 0.22, 1);
+}
+
+.otc-door-leaf.is-left {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(-12deg) translateZ(-28px);
+}
+
+.otc-door-leaf.is-right {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(12deg) translateZ(-28px);
+}
+
+/* Stage 1 ("latch"): Doors sit solidly closed at 0deg with crisp 50% center rosette */
+.otc-doors-overlay.is-latch .otc-door-leaf {
+  transition: transform 0.38s cubic-bezier(0.2, 0.88, 0.26, 1);
+  transform: rotateY(0deg) translateZ(0px);
+}
+
+/* Stage 2 ("swing"): Twin solid walnut & Iznik doors swing wide open on 3D hinges! */
+.otc-doors-overlay.is-swing .otc-door-leaf.is-left,
+.otc-doors-overlay.is-fadeout .otc-door-leaf.is-left {
+  transform: rotateY(-96deg) translateZ(0px);
+}
+
+.otc-doors-overlay.is-swing .otc-door-leaf.is-right,
+.otc-doors-overlay.is-fadeout .otc-door-leaf.is-right {
+  transform: rotateY(96deg) translateZ(0px);
+}
+
+.otc-door-face {
+  position: absolute;
+  inset: 0;
+  background-color: #3a2414;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.otc-door-face.is-left {
+  background-image: url("/images/ottoman-door-left-hd.jpg");
+  background-position: right center;
+  box-shadow:
+    inset -3px 0 10px rgba(14, 8, 4, 0.56),
+    18px 0 42px rgba(10, 18, 32, 0.54);
+}
+
+.otc-door-face.is-right {
+  background-image: url("/images/ottoman-door-right-hd.jpg");
+  background-position: left center;
+  box-shadow:
+    inset 3px 0 10px rgba(14, 8, 4, 0.56),
+    -18px 0 42px rgba(10, 18, 32, 0.54);
+}
+
+/* Dynamic Directional Shadow Sweeping Across Door Face As It Rotates */
+.otc-door-shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.otc-door-leaf.is-left .otc-door-shade {
+  background: linear-gradient(
+    90deg,
+    rgba(14, 8, 4, 0.64) 0%,
+    rgba(20, 14, 8, 0.32) 55%,
+    rgba(255, 232, 166, 0.16) 100%
+  );
+}
+
+.otc-door-leaf.is-right .otc-door-shade {
+  background: linear-gradient(
+    270deg,
+    rgba(14, 8, 4, 0.64) 0%,
+    rgba(20, 14, 8, 0.32) 55%,
+    rgba(255, 232, 166, 0.16) 100%
+  );
+}
+
+.otc-doors-overlay.is-swing .otc-door-shade,
+.otc-doors-overlay.is-fadeout .otc-door-shade {
+  opacity: 0.92;
+}
+
+/* Visible 3D Solid Carved Walnut & Burnished Brass Edge Slab On Each Swinging Leaf */
+.otc-door-thickness {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 30px;
+  background: linear-gradient(
+    180deg,
+    #52331b 0%,
+    #c69942 18%,
+    #402613 50%,
+    #d4a94e 82%,
+    #4c2f18 100%
+  );
+  box-shadow: inset 0 0 8px rgba(14, 8, 4, 0.72);
+}
+
+.otc-door-thickness.is-left {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+}
+
+.otc-door-thickness.is-right {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+
+/* Sculpted Travertine Limestone Palace Doorjamb Framing Hinges */
+.otc-door-jamb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(10px, 1.8vw, 22px);
+  z-index: 6;
+  background: linear-gradient(90deg, #dfd7c5 0%, #f5efe2 52%, #a89b82 100%);
+  box-shadow: 0 0 22px rgba(14, 24, 40, 0.56);
+  transition: opacity 0.45s ease;
+}
+
+.otc-door-jamb.is-left {
+  left: 0;
+}
+
+.otc-door-jamb.is-right {
+  right: 0;
+  background: linear-gradient(270deg, #dfd7c5 0%, #f5efe2 52%, #a89b82 100%);
+}
+
+/* Warm Golden Bosphorus Dawn Sunlight Beam Pouring Through Opening */
+.otc-doors-dawn-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(255, 248, 222, 0.68) 0%,
+    rgba(232, 202, 126, 0.24) 44%,
+    rgba(24, 48, 79, 0) 76%
+  );
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+
+.otc-doors-overlay.is-swing .otc-doors-dawn-beam {
+  opacity: 0.9;
+}
+
+.otc-doors-overlay.is-fadeout .otc-doors-dawn-beam {
+  opacity: 0;
+}
+
+/* Crisp Vertical Golden Seam Flare Right As Center Rosette Unlatches */
+.otc-doors-seam-flare {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 18px;
+  transform: translateX(-50%);
+  z-index: 8;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 246, 208, 0) 0%,
+    rgba(255, 250, 226, 0.96) 50%,
+    rgba(255, 246, 208, 0) 100%
+  );
+  filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.otc-doors-overlay.is-latch .otc-doors-seam-flare {
+  opacity: 0.92;
+}
+
+.otc-doors-overlay.is-swing .otc-doors-seam-flare,
+.otc-doors-overlay.is-fadeout .otc-doors-seam-flare {
+  opacity: 0;
 }
 
 .otc-iznik-veil {
@@ -168,7 +435,7 @@
 }
 
 /* ==========================================================================
-   SECTION 1: ROYAL OTTOMAN COURTYARD TABLEAU COVER SPREAD
+   SECTION 1: IMPERIAL IZNIK CERAMIC MOSAIC & BLUE MOSQUE PAVILION COVER
    ========================================================================== */
 .otc-cover-stage {
   position: relative;
@@ -178,103 +445,154 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px 20px 36px;
+  padding: 26px 16px 34px;
 }
 
 .otc-root.is-preview .otc-cover-stage {
   min-height: 100%;
-  padding: 18px 12px 24px;
+  padding: 16px 10px 22px;
 }
 
-.otc-courtyard-spread {
+/* Hand-Painted Iznik Ceramic Tile Mosaic Frame */
+.otc-mosaic-shell {
   position: relative;
-  width: 100%;
-  max-width: 824px;
-  display: grid;
-  grid-template-columns: minmax(290px, 372px) minmax(260px, 342px);
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-}
-
-/* --- LEFT COLUMN: Upright Blind-Embossed Tulip & Iznik Card + 3D Blue Mosque Diorama --- */
-.otc-mosque-card {
-  position: relative;
-  z-index: 5;
-  width: 100%;
-  max-width: 370px;
-  aspect-ratio: 800 / 1131;
-  justify-self: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  animation: otcCardFloat 8s ease-in-out infinite;
-  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.5s ease;
+  width: min(444px, 95vw);
+  padding: 11px;
+  border-radius: 28px;
+  background-color: #ece6d8;
+  background-image: url("/images/ottoman-courtyard-iznik-tile.jpg");
+  background-size: 168px 168px;
+  background-position: center;
+  border: 2px solid #d4a94e;
+  box-shadow:
+    0 28px 64px rgba(10, 22, 42, 0.56),
+    0 0 0 1px rgba(255, 245, 214, 0.45),
+    inset 0 0 0 2px rgba(24, 48, 79, 0.22);
+  animation: otcPavilionFloat 8.2s ease-in-out infinite;
+  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.48s ease;
   will-change: transform, opacity;
 }
 
-@keyframes otcCardFloat {
+@keyframes otcPavilionFloat {
   0%,
   100% {
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, -5px, 0);
+    transform: translate3d(0, -4px, 0);
   }
 }
 
-.otc-courtyard-spread.is-opening .otc-mosque-card {
+.otc-mosaic-shell.is-opening {
   animation: none;
-  transform: translate3d(-30px, -10px, 0) scale(1.02);
-  opacity: 0.22;
+  transform: scale(1.04) translateY(-10px);
+  opacity: 0.14;
 }
 
-.otc-mosque-card-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
+/* Inner Crisp Porcelain-White Imperial Pavilion Card */
+.otc-pavilion-card {
+  position: relative;
+  width: 100%;
+  border-radius: 19px;
+  background: linear-gradient(180deg, #fffdf9 0%, #f8f4ea 100%);
+  border: 1.5px solid rgba(194, 151, 62, 0.72);
+  box-shadow:
+    inset 0 0 0 4px rgba(255, 253, 248, 0.92),
+    inset 0 0 0 5.2px rgba(63, 127, 148, 0.28);
+  padding: 14px 0 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Top Dynamic Location & Year Header Strip */
+.otc-pavilion-topbar {
+  width: 100%;
+  padding: 0 18px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.otc-loc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(34, 67, 107, 0.09);
+  border: 1px solid rgba(63, 127, 148, 0.34);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--otc-cobalt);
+  text-transform: uppercase;
+  max-width: 72%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otc-loc-star {
+  color: var(--otc-coral);
+  font-size: 0.68rem;
+}
+
+.otc-year-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #274d7a 0%, #193558 100%);
+  border: 1px solid rgba(232, 202, 126, 0.72);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f9e8bc;
+}
+
+/* Full-Width Symmetric Pointed Ottoman Arch Photo Window (Zero Left-Shrinking!) */
+.otc-arch-viewport {
+  position: relative;
+  width: calc(100% - 28px);
+  height: clamp(244px, 64vw, 312px);
+  margin: 0 auto;
+  border-radius: 50% 50% 12px 12px / 34% 34% 12px 12px;
+  padding: 4px;
+  background: linear-gradient(180deg, #e7c574 0%, #b4862c 100%);
+  box-shadow:
+    0 14px 28px rgba(20, 42, 70, 0.24),
+    inset 0 0 0 1px rgba(255, 250, 232, 0.7);
+  overflow: hidden;
+}
+
+.otc-arch-photo {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  border-radius: 48% 48% 9px 9px / 32% 32% 9px 9px;
   display: block;
-  pointer-events: none;
-  filter: drop-shadow(0 24px 36px rgba(18, 34, 56, 0.34));
 }
 
-.otc-curved-kicker-svg {
+.otc-arch-dawn-sheen {
   position: absolute;
-  top: 5.2%;
-  left: 14%;
-  width: 72%;
-  height: auto;
-  z-index: 4;
-  pointer-events: none;
-  overflow: visible;
-}
-
-/* Soft Golden Bosphorus Dawn Sheen Sweeping Across the 3D Blue Mosque Domes */
-.otc-dawn-sheen {
-  position: absolute;
-  top: 15%;
-  left: 18%;
-  width: 64%;
-  height: 49%;
-  border-radius: 50% 50% 6px 6px / 44% 44% 6px 6px;
+  inset: 4px;
+  border-radius: 48% 48% 9px 9px / 32% 32% 9px 9px;
   overflow: hidden;
   pointer-events: none;
-  z-index: 3;
 }
 
-.otc-dawn-sheen::after {
+.otc-arch-dawn-sheen::after {
   content: "";
   position: absolute;
   inset: -20%;
   background: linear-gradient(
     118deg,
-    transparent 35%,
-    rgba(255, 248, 224, 0.28) 48%,
-    rgba(232, 202, 126, 0.16) 55%,
+    transparent 36%,
+    rgba(255, 249, 228, 0.28) 49%,
+    rgba(232, 202, 126, 0.14) 56%,
     transparent 68%
   );
   transform: translateX(-125%);
@@ -292,173 +610,87 @@
   }
 }
 
-/* Clean Unobstructed Khitanan Copy Inside Blind-Embossed Porcelain Frame */
-.otc-mosque-card-copy {
+.otc-arch-kicker-badge {
   position: absolute;
-  top: 67.4%;
-  bottom: 7.4%;
-  left: 11%;
-  right: 11%;
-  z-index: 5;
-  text-align: center;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(20, 42, 70, 0.84);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(232, 202, 126, 0.72);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #fbf0d2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(12, 26, 44, 0.36);
+}
+
+/* Frosted Vellum Mosque Dome & Tulip Sash + Crisp 56px Gold Dome Wax Seal */
+.otc-pavilion-sash {
+  position: relative;
+  width: 100%;
+  height: 52px;
+  margin-top: 12px;
+  padding: 4px 72px 4px 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 254, 250, 0.94) 0%,
+    rgba(244, 239, 228, 0.9) 100%
+  );
+  border-top: 1px solid rgba(194, 151, 62, 0.56);
+  border-bottom: 1px solid rgba(194, 151, 62, 0.56);
+  box-shadow: 0 4px 12px rgba(24, 48, 79, 0.08);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
 }
 
-.otc-cover-title {
-  margin: 0;
-  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(0.96rem, 2.6vw, 1.24rem);
-  font-weight: 700;
-  line-height: 1.18;
-  letter-spacing: 0.04em;
-  color: var(--otc-gold-deep);
-  text-shadow: 0 1px 0 rgba(255, 253, 248, 0.9);
-}
-
-.otc-cover-parents {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(0.75rem, 1.75vw, 0.88rem);
-  font-weight: 600;
-  color: var(--otc-cobalt);
-  line-height: 1.25;
-}
-
-.otc-cover-rule {
-  width: 56px;
-  height: 1px;
-  margin: 3px 0 2px;
-  background: linear-gradient(90deg, transparent, rgba(194, 151, 62, 0.78), transparent);
-}
-
-.otc-cover-datetime {
-  font-size: clamp(0.58rem, 1.4vw, 0.68rem);
-  font-weight: 600;
-  color: var(--otc-cobalt-deep);
-}
-
-.otc-cover-venue {
-  font-size: clamp(0.56rem, 1.38vw, 0.66rem);
-  color: var(--otc-ink-soft);
-  line-height: 1.32;
-}
-
-.otc-cover-dress {
-  margin-top: 2px;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-size: clamp(0.65rem, 1.5vw, 0.76rem);
-  color: var(--otc-turquoise);
-}
-
-/* --- RIGHT COLUMN: Open Iznik Cobalt Ceramic-Lined Envelope + Arched Doa Card --- */
-.otc-tableau-right {
-  position: relative;
-  z-index: 6;
+.otc-pavilion-sash-art {
+  width: 100%;
+  height: 100%;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 18px;
+  justify-content: center;
 }
 
-.otc-envelope-unit {
-  position: relative;
-  width: 248px;
-  height: 224px;
-  transform: rotate(3.8deg);
-  filter: drop-shadow(0 18px 28px rgba(18, 34, 56, 0.38));
-  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.48s ease;
-  will-change: transform, opacity;
-}
-
-.otc-courtyard-spread.is-opening .otc-envelope-unit {
-  transform: translate3d(42px, -24px, 0) rotate(10deg) scale(0.95);
-  opacity: 0.2;
-}
-
-.otc-envelope-shell {
-  position: relative;
+.otc-pavilion-sash-svg {
   width: 100%;
   height: 100%;
-}
-
-.otc-envelope-flap {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 54%;
-  background: linear-gradient(155deg, #2d5380 0%, #1f3f66 65%, #162e4d 100%);
-  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
-  overflow: hidden;
-}
-
-.otc-envelope-liner {
-  position: absolute;
-  top: 8%;
-  left: 5%;
-  right: 5%;
-  bottom: -24%;
-  clip-path: polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%);
-  overflow: hidden;
-  background: #f4efe4;
-}
-
-.otc-envelope-liner-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 36%;
+  max-height: 44px;
   display: block;
 }
 
-.otc-envelope-pocket {
+.otc-sash-seal-btn {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 49%;
-  background: linear-gradient(165deg, #2a4e7a 0%, #1d3a5e 62%, #152b47 100%);
-  border-radius: 0 0 6px 6px;
-}
-
-.otc-envelope-pocket::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(232, 202, 126, 0.16) 0%, transparent 48%);
-  clip-path: polygon(0% 0%, 50% 58%, 100% 0%, 100% 100%, 0% 100%);
-}
-
-/* Interactive Clickable Polished Gold Ottoman Dome & Tulip Wax Seal */
-.otc-dome-seal-btn {
-  position: absolute;
-  left: 50%;
-  top: 56%;
-  transform: translate(-50%, -50%);
-  z-index: 8;
-  width: 66px;
-  height: 66px;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 56px;
+  height: 56px;
   border: none;
   background: transparent;
   padding: 0;
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
 }
 
-.otc-dome-seal-btn::before {
+.otc-sash-seal-btn::before {
   content: "";
   position: absolute;
   inset: 2px;
   border-radius: 999px;
-  border: 1.5px solid rgba(240, 214, 148, 0.88);
-  box-shadow: 0 0 16px rgba(236, 200, 114, 0.56);
-  animation: otcSealHalo 3.8s ease-in-out infinite;
+  border: 1.5px solid rgba(232, 202, 126, 0.9);
+  box-shadow: 0 0 14px rgba(226, 188, 102, 0.56);
+  animation: otcSealHalo 3.6s ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -466,155 +698,151 @@
   0%,
   100% {
     transform: scale(0.95);
-    opacity: 0.64;
+    opacity: 0.66;
   }
   50% {
-    transform: scale(1.06);
+    transform: scale(1.07);
     opacity: 1;
   }
 }
 
-.otc-dome-seal-btn:hover {
-  transform: translate(-50%, -50%) scale(1.09);
+.otc-sash-seal-btn:hover {
+  transform: translateY(-50%) scale(1.08);
 }
 
-.otc-dome-seal-btn.is-unsealing {
-  transform: translate(-50%, -50%) scale(1.26) rotate(24deg);
+.otc-sash-seal-btn.is-unsealing {
+  transform: translateY(-50%) scale(1.24) rotate(22deg);
   opacity: 0;
 }
 
-.otc-dome-seal-img {
-  width: 60px;
-  height: 60px;
+.otc-sash-seal-img {
+  width: 52px;
+  height: 52px;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 6px 10px rgba(18, 30, 48, 0.46));
+  filter: drop-shadow(0 5px 8px rgba(18, 34, 56, 0.42));
 }
 
-/* --- Bottom-Right Arched "Doa & Undangan" Card with Mosque Dome Vellum Belly Band --- */
-.otc-doa-arch {
-  position: relative;
-  width: min(312px, 88vw);
-  border-radius: 156px 156px 12px 12px;
-  background: linear-gradient(175deg, #fefdfb 0%, #f6f2e8 100%);
-  border: 1.5px solid rgba(194, 151, 62, 0.58);
-  box-shadow:
-    0 20px 36px rgba(18, 34, 56, 0.34),
-    inset 0 0 0 5px rgba(252, 250, 245, 0.92),
-    inset 0 0 0 6.5px rgba(194, 151, 62, 0.4);
-  padding: 28px 0 18px;
-  text-align: center;
-  transform: rotate(1.5deg);
+/* Crisp Imperial Porcelain Body Content */
+.otc-pavilion-body {
+  width: 100%;
+  padding: 16px 22px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 11px;
-  overflow: hidden;
-  transition: transform 0.56s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.46s ease;
+  text-align: center;
 }
 
-.otc-courtyard-spread.is-opening .otc-doa-arch {
-  transform: translate3d(28px, 24px, 0) rotate(5deg) scale(0.96);
-  opacity: 0;
+.otc-cover-title {
+  margin: 0;
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.26rem, 4.4vw, 1.62rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.03em;
+  color: var(--otc-cobalt-deep);
 }
 
-.otc-doa-top {
-  padding: 0 24px;
+.otc-cover-parents {
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.94rem, 2.5vw, 1.06rem);
+  font-weight: 600;
+  color: var(--otc-turquoise);
+  line-height: 1.3;
+}
+
+.otc-cover-ornament {
+  width: 140px;
+  margin: 10px 0 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.otc-orn-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(194, 151, 62, 0.8), transparent);
+}
+
+.otc-orn-diamond {
+  width: 7px;
+  height: 7px;
+  background: var(--otc-coral);
+  border: 1.2px solid var(--otc-gold);
+  transform: rotate(45deg);
+}
+
+.otc-cover-datetime {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--otc-cobalt-deep);
+  letter-spacing: 0.01em;
+}
+
+.otc-cover-venue {
+  margin-top: 3px;
+  font-size: 0.74rem;
+  color: var(--otc-ink-soft);
+  line-height: 1.4;
+}
+
+.otc-cover-dress {
+  margin-top: 5px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--otc-turquoise);
+}
+
+/* High-Contrast Iznik Turquoise-Bordered Porcelain Guest Plaque */
+.otc-guest-plaque {
+  margin-top: 14px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f1f7f9 0%, #e9f2f6 100%);
+  border: 1.2px solid rgba(63, 127, 148, 0.45);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.82);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
 }
 
-.otc-doa-kicker {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.62rem;
+.otc-guest-kicker {
+  font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--otc-gold-deep);
-}
-
-.otc-doa-sub {
-  margin-top: 2px;
-  font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.14em;
   color: var(--otc-turquoise);
+  text-transform: uppercase;
 }
 
-.otc-doa-guest {
+.otc-guest-name {
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.32rem;
+  font-size: 1.38rem;
   font-weight: 700;
-  color: var(--otc-cobalt-deep);
+  color: #142b47;
   line-height: 1.2;
 }
 
-.otc-doa-vellum-wrap {
-  position: relative;
-  width: 100%;
-  height: 58px;
-  display: flex;
-  overflow: hidden;
-}
-
-.otc-doa-vellum-half {
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 253, 249, 0.86) 0%,
-    rgba(247, 242, 232, 0.8) 100%
-  );
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  border-top: 1px solid rgba(255, 255, 255, 0.96);
-  border-bottom: 1px solid rgba(194, 151, 62, 0.58);
-  box-shadow: 0 4px 10px rgba(24, 42, 66, 0.1);
-  overflow: hidden;
-  transition: transform 0.52s cubic-bezier(0.32, 0.78, 0.24, 1), opacity 0.42s ease;
-}
-
-.otc-doa-vellum-half.is-left .otc-doa-vellum-svg {
-  width: 200%;
-  height: 100%;
-  display: block;
-}
-
-.otc-doa-vellum-half.is-right .otc-doa-vellum-svg {
-  width: 200%;
-  height: 100%;
-  margin-left: -100%;
-  display: block;
-}
-
-.otc-courtyard-spread.is-opening .otc-doa-vellum-half.is-left {
-  transform: translate3d(-44px, 0, 0);
-  opacity: 0;
-}
-
-.otc-courtyard-spread.is-opening .otc-doa-vellum-half.is-right {
-  transform: translate3d(44px, 0, 0);
-  opacity: 0;
-}
-
-.otc-doa-bottom {
-  width: 100%;
-  padding: 2px 20px 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
+.otc-guest-hint {
+  font-size: 0.63rem;
+  color: #466076;
+  line-height: 1.35;
 }
 
 .otc-open-btn {
+  margin-top: 14px;
   width: 100%;
-  padding: 12px 18px;
+  padding: 13px 20px;
   border-radius: 999px;
-  border: 1px solid rgba(232, 202, 126, 0.85);
-  background: linear-gradient(135deg, #2c5584 0%, #1f3f66 55%, #162e4d 100%);
-  color: #fcf3de;
+  border: 1.2px solid rgba(232, 202, 126, 0.88);
+  background: linear-gradient(135deg, #2d598a 0%, #1f4169 55%, #152e4d 100%);
+  color: #fdf4df;
   font-family: "Cinzel", Georgia, serif;
   font-size: 0.78rem;
   font-weight: 700;
@@ -624,17 +852,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 10px;
   box-shadow:
-    0 10px 20px rgba(22, 46, 77, 0.32),
-    inset 0 1px 0 rgba(232, 202, 126, 0.45);
+    0 12px 24px rgba(18, 38, 66, 0.34),
+    inset 0 1px 0 rgba(242, 214, 146, 0.48);
   transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
 }
 
 .otc-open-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  filter: brightness(1.06);
-  box-shadow: 0 14px 24px rgba(22, 46, 77, 0.4);
+  filter: brightness(1.07);
+  box-shadow: 0 16px 28px rgba(18, 38, 66, 0.42);
 }
 
 .otc-open-btn:disabled {
@@ -642,11 +870,11 @@
   cursor: default;
 }
 
-.otc-doa-note {
-  font-size: 0.62rem;
+.otc-cta-caption {
+  margin-top: 8px;
+  font-size: 0.64rem;
   line-height: 1.4;
   color: var(--otc-ink-soft);
-  max-width: 240px;
 }
 
 /* ==========================================================================
@@ -1678,44 +1906,29 @@
 /* ==========================================================================
    RESPONSIVE & PREVIEW COMPACT STACKING
    ========================================================================== */
-@media (max-width: 820px) {
-  .otc-courtyard-spread {
-    grid-template-columns: 1fr;
-    max-width: 420px;
-    gap: 16px;
-  }
-
-  .otc-mosque-card {
-    max-width: min(334px, 86vw);
-  }
-
-  .otc-tableau-right {
-    gap: 14px;
-  }
-
-  .otc-envelope-unit {
-    width: 214px;
-    height: 192px;
-    margin-top: -10px;
-  }
-
-  .otc-doa-arch {
-    transform: rotate(0deg);
-  }
+.otc-root.is-preview .otc-mosaic-shell {
+  width: min(396px, 94%);
+  padding: 9px;
 }
 
-.otc-root.is-preview .otc-courtyard-spread {
-  grid-template-columns: 1fr;
-  max-width: 390px;
-  gap: 14px;
-}
-
-.otc-root.is-preview .otc-envelope-unit {
-  width: 198px;
-  height: 178px;
+.otc-root.is-preview .otc-arch-viewport {
+  height: 236px;
 }
 
 @media (max-width: 640px) {
+  .otc-mosaic-shell {
+    padding: 8px;
+    border-radius: 24px;
+  }
+
+  .otc-pavilion-card {
+    border-radius: 17px;
+  }
+
+  .otc-pavilion-body {
+    padding: 14px 16px 0;
+  }
+
   .otc-sheet {
     padding: 26px 16px 24px;
   }
@@ -1734,9 +1947,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .otc-particle,
-  .otc-mosque-card,
-  .otc-dawn-sheen::after,
-  .otc-dome-seal-btn::before {
+  .otc-mosaic-shell,
+  .otc-arch-dawn-sheen::after,
+  .otc-sash-seal-btn::before,
+  .otc-flank-tassel {
     animation: none !important;
   }
 }

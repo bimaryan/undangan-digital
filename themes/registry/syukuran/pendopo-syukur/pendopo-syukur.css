@@ -1,0 +1,1803 @@
+/* ==========================================================================
+   PENDOPO SYUKUR — Royal Marigold, Sogan Batik & Ronce Melati Syukuran Theme
+   Palette:
+     - Royal Marigold & Warm Gold: #D69324, #E5A93B, #B87614, #FCE6A8
+     - Sogan Brown & Tan Leather:  #5C3419, #442510, #7A4824, #A76D3B
+     - Cream Limestone & Ivory:    #F9F4E8, #FCF9F1, #EDE3CE
+     - Jasmine White & Leaf Green: #FAF9F4, #3C6B42, #5A8B5E
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.pds-root {
+  --pds-marigold: #d69324;
+  --pds-marigold-deep: #b37212;
+  --pds-gold-light: #fce6a8;
+  --pds-sogan: #5c3419;
+  --pds-sogan-deep: #3d210e;
+  --pds-tan: #9e6535;
+  --pds-limestone: #f5eee0;
+  --pds-ivory: #fcf9f1;
+  --pds-leaf: #3c6b42;
+  --pds-ink: #3f220f;
+  --pds-ink-soft: #6c5442;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--pds-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #e9dec9;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.pds-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED CREAM LIMESTONE, BATIK SOGAN, MARIGOLD SILK & JASMINE FLAT-LAY
+   ========================================================================== */
+.pds-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #e9dec9;
+  background-image: url("/images/pendopo-syukur-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.pds-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(255, 250, 238, 0.05) 0%,
+    rgba(74, 41, 18, 0.22) 100%
+  );
+}
+
+.pds-root.is-preview .pds-backdrop {
+  position: absolute;
+}
+
+/* ==========================================================================
+   DRIFTING WHITE JASMINE BLOSSOMS (MELATI), LEAF GREEN & GOLD SPARKLES
+   ========================================================================== */
+.pds-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pds-root.is-preview .pds-particles {
+  position: absolute;
+}
+
+.pds-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: pdsParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes pdsParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(var(--pds-sway, 18px), 52vh, 0) rotate(var(--pds-rot, 24deg));
+  }
+  86% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(calc(var(--pds-sway, 18px) * -0.5), 112vh, 0)
+      rotate(calc(var(--pds-rot, 24deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   SIGNATURE OPENING: SOLID CARVED TEAK JOGLO DOUBLE DOORS (SOVEREIGN QUALITY)
+   Exact 4:5 (1200x1500) pixel-aligned facade + 100% solid curved teak doors!
+   ZERO transparent margins, ZERO floating edges, ZERO blur!
+   ========================================================================== */
+.pds-living-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.48s cubic-bezier(0.22, 0.72, 0.28, 1);
+  will-change: opacity;
+}
+
+.pds-living-overlay.is-fadeout {
+  opacity: 0;
+}
+
+.pds-living-surround {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(68, 37, 16, 0.88) 0%,
+    rgba(24, 12, 5, 0.98) 82%
+  );
+  animation: pdsLivingSurroundIn 0.46s cubic-bezier(0.22, 0.78, 0.28, 1) forwards;
+  will-change: opacity;
+}
+
+@keyframes pdsLivingSurroundIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Aspect-Locked 4:5 Architectural Joglo Stage */
+.pds-living-camera {
+  position: relative;
+  z-index: 2;
+  width: min(760px, 96vw, calc(92vh * 4 / 5));
+  aspect-ratio: 4 / 5;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 32px 84px rgba(18, 9, 3, 0.74);
+  border: 1.5px solid rgba(235, 198, 114, 0.62);
+  transform-origin: 50% 67%;
+  animation: pdsStageExpand 0.74s cubic-bezier(0.22, 0.78, 0.24, 1) forwards;
+  transition: transform 1.24s cubic-bezier(0.24, 0.68, 0.24, 1);
+  will-change: transform, opacity;
+}
+
+@keyframes pdsStageExpand {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(var(--pds-dx, 0px), var(--pds-dy, -3vh), 0)
+      scale(var(--pds-start-scale, 0.52));
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.pds-living-overlay.is-open .pds-living-camera {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1.24);
+}
+
+.pds-living-overlay.is-enter .pds-living-camera,
+.pds-living-overlay.is-fadeout .pds-living-camera {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1.4);
+}
+
+.pds-living-stage,
+.pds-living-custom-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #2b180b;
+}
+
+.pds-living-custom-photo,
+.pds-facade-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pds-facade-img {
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Exact Recessed Joglo Doorway Aperture (43.4167%, 59.0000%, 13.1667%, 16.0667%) */
+.pds-door-aperture {
+  position: absolute;
+  left: 43.4167%;
+  top: 59%;
+  width: 13.1667%;
+  height: 16.0667%;
+  z-index: 2;
+  overflow: hidden;
+  perspective: 680px;
+  perspective-origin: 50% 50%;
+  background: #261409;
+}
+
+.pds-door-interior {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+  display: block;
+  transform: scale(1.03);
+  transition: transform 1.2s ease;
+}
+
+.pds-living-overlay.is-open .pds-door-interior,
+.pds-living-overlay.is-enter .pds-door-interior,
+.pds-living-overlay.is-fadeout .pds-door-interior {
+  transform: scale(1.1);
+}
+
+.pds-door-warm-spill {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(255, 226, 156, 0.45) 0%,
+    rgba(218, 158, 56, 0.16) 56%,
+    rgba(22, 11, 4, 0.34) 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.14;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.pds-living-overlay.is-open .pds-door-warm-spill,
+.pds-living-overlay.is-enter .pds-door-warm-spill,
+.pds-living-overlay.is-fadeout .pds-door-warm-spill {
+  opacity: 0.72;
+}
+
+.pds-door-jamb-shadow {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 6px 14px rgba(16, 8, 3, 0.56), inset 0 0 10px rgba(16, 8, 3, 0.38);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* 100% SOLID Curved Carved Teak Double Doors Swinging Inward Flush Inside Jamb */
+.pds-door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 2;
+  overflow: hidden;
+  background: #4e2d15;
+  transform-style: preserve-3d;
+  transition: transform 1.08s cubic-bezier(0.28, 0.76, 0.24, 1);
+  will-change: transform;
+}
+
+/* Progressive wood shading strictly clipped inside each solid curved door leaf */
+.pds-door-leaf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 9, 3, 0.44);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.pds-door-leaf.is-left {
+  left: 0;
+  border-top-left-radius: 95% 21%;
+  transform-origin: 0% 50%;
+  transform: rotateY(0deg);
+}
+
+.pds-door-leaf.is-right {
+  right: 0;
+  border-top-right-radius: 95% 21%;
+  transform-origin: 100% 50%;
+  transform: rotateY(0deg);
+}
+
+.pds-living-overlay.is-open .pds-door-leaf.is-left,
+.pds-living-overlay.is-enter .pds-door-leaf.is-left,
+.pds-living-overlay.is-fadeout .pds-door-leaf.is-left {
+  transform: rotateY(78deg);
+}
+
+.pds-living-overlay.is-open .pds-door-leaf.is-right,
+.pds-living-overlay.is-enter .pds-door-leaf.is-right,
+.pds-living-overlay.is-fadeout .pds-door-leaf.is-right {
+  transform: rotateY(-78deg);
+}
+
+.pds-living-overlay.is-open .pds-door-leaf::after,
+.pds-living-overlay.is-enter .pds-door-leaf::after,
+.pds-living-overlay.is-fadeout .pds-door-leaf::after {
+  opacity: 0.7;
+}
+
+.pds-door-leaf-img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+/* Warm Breathing Glow on the Two Real Hanging Brass Lanterns Flanking the Joglo Veranda */
+.pds-lantern-glow {
+  position: absolute;
+  z-index: 5;
+  width: 11%;
+  height: 10%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 224, 148, 0.85) 0%,
+    rgba(229, 166, 75, 0.34) 48%,
+    rgba(229, 166, 75, 0) 74%
+  );
+  mix-blend-mode: screen;
+  animation: pdsLanternPulse 1.3s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+.pds-lantern-glow.is-left {
+  left: 27.5%;
+  top: 58.2%;
+}
+
+.pds-lantern-glow.is-right {
+  left: 72.5%;
+  top: 58.2%;
+  animation-delay: 0.35s;
+}
+
+@keyframes pdsLanternPulse {
+  0% {
+    opacity: 0.35;
+    transform: translate(-50%, -50%) scale(0.88);
+  }
+  100% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1.16);
+  }
+}
+
+.pds-living-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: radial-gradient(
+    ellipse at 50% 58%,
+    rgba(24, 12, 5, 0) 46%,
+    rgba(20, 10, 4, 0.44) 100%
+  );
+  pointer-events: none;
+}
+
+/* Warm Ivory & Royal Marigold Greeting Plaque Rising as the Joglo Doors Open */
+.pds-greeting-plaque {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: clamp(24px, 5vh, 52px);
+  width: min(420px, 88vw);
+  padding: 15px 22px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(253, 250, 243, 0.96) 0%, rgba(244, 236, 219, 0.95) 100%);
+  border: 1.4px solid rgba(212, 160, 46, 0.86);
+  box-shadow: 0 22px 48px rgba(24, 12, 5, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  opacity: 0;
+  transform: translate3d(-50%, 18px, 0) scale(0.96);
+  transition: opacity 0.62s ease, transform 0.62s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.pds-living-overlay.is-open .pds-greeting-plaque,
+.pds-living-overlay.is-enter .pds-greeting-plaque {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.pds-greeting-arabic {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: #4a2a14;
+  line-height: 1.25;
+}
+
+.pds-greeting-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #b5821e;
+  text-transform: uppercase;
+}
+
+.pds-greeting-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.26rem;
+  font-weight: 700;
+  color: #3a1f0d;
+  line-height: 1.18;
+}
+
+.pds-greeting-host {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #6b4b2a;
+}
+
+/* Section 2 <-> Section 3 Sweep Veil */
+.pds-gold-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(92, 52, 25, 0) 0%,
+    rgba(92, 52, 25, 0.46) 44%,
+    rgba(229, 169, 59, 0.72) 56%,
+    rgba(92, 52, 25, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.pds-gold-veil.is-sweeping {
+  animation: pdsVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes pdsVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: PENDOPO SYUKUR DECKLE-EDGE COTTON & ROYAL MARIGOLD COVER
+   ========================================================================== */
+.pds-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 16px 34px;
+}
+
+.pds-root.is-preview .pds-cover-stage {
+  min-height: 100%;
+  padding: 16px 10px 22px;
+}
+
+/* Authentic Syukuran Keepsake Folio Shell: Batik Sogan Backing + Left Stitched Tan Leather Spine */
+.pds-cover-shell {
+  position: relative;
+  width: min(452px, 95vw);
+  border-radius: 22px;
+  overflow: hidden;
+  padding: 10px 10px 10px 22px;
+  background-color: #4a2912;
+  background-image:
+    linear-gradient(162deg, rgba(217, 150, 35, 0.32) 0%, rgba(92, 52, 25, 0.62) 100%),
+    url("/images/pendopo-syukur-batik-tile.jpg");
+  background-size: cover;
+  background-position: center;
+  border: 1.8px solid rgba(252, 230, 168, 0.86);
+  box-shadow:
+    0 28px 64px rgba(56, 30, 12, 0.44),
+    0 0 0 1px rgba(255, 248, 228, 0.4);
+  animation: pdsCardFloat 8s ease-in-out infinite;
+  transition: transform 0.56s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.44s ease;
+  will-change: transform, opacity;
+}
+
+.pds-leather-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  background: linear-gradient(180deg, #bd773e 0%, #965625 52%, #713d17 100%);
+  border-right: 1.4px dashed rgba(252, 232, 174, 0.78);
+  box-shadow: 2px 0 10px rgba(34, 17, 6, 0.46);
+}
+
+@keyframes pdsCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.pds-cover-shell.is-opening {
+  animation: none;
+  transform: scale(1.04);
+  opacity: 0.08;
+}
+
+/* Warm Ivory Cotton Sheet with Subtle Blind-Emboss Border */
+.pds-cover-card {
+  position: relative;
+  width: 100%;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #fffdf9 0%, #f8f1e2 100%);
+  border: 1.4px solid rgba(212, 142, 31, 0.65);
+  box-shadow:
+    inset 0 0 0 5px rgba(255, 253, 249, 0.94),
+    inset 0 0 0 6.5px rgba(92, 52, 25, 0.22);
+  padding: 14px 0 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pds-cover-topbar {
+  width: 100%;
+  padding: 0 18px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pds-loc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(92, 52, 25, 0.08);
+  border: 1px solid rgba(184, 118, 20, 0.35);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--pds-sogan);
+  text-transform: uppercase;
+  max-width: 72%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pds-loc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pds-leaf);
+  flex-shrink: 0;
+}
+
+.pds-year-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d69324 0%, #a86b11 100%);
+  border: 1px solid rgba(252, 230, 168, 0.72);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #fffdf6;
+}
+
+.pds-joglo-crown-wrap {
+  width: 148px;
+  margin: 2px auto 6px;
+}
+
+.pds-joglo-crown-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Full-Width Symmetric Sunlit Joglo Pendopo Window (Keepsake Folio + Javanese Arch Top) */
+.pds-arch-viewport {
+  position: relative;
+  width: calc(100% - 28px);
+  height: clamp(248px, 65vw, 318px);
+  margin: 0 auto;
+  padding: 4px;
+  border-radius: 36px 36px 12px 12px;
+  background: linear-gradient(180deg, #e5a93b 0%, #b37214 60%, #7d4818 100%);
+  box-shadow:
+    0 12px 26px rgba(68, 37, 16, 0.24),
+    inset 0 0 0 1px rgba(255, 248, 224, 0.6);
+  cursor: pointer;
+}
+
+.pds-arch-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 32px 32px 8px 8px;
+  overflow: hidden;
+  background: #3d210e;
+}
+
+.pds-arch-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.pds-arch-viewport:hover .pds-arch-photo {
+  transform: scale(1.025);
+}
+
+.pds-arch-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(61, 33, 14, 0.12) 0%,
+    rgba(61, 33, 14, 0) 56%,
+    rgba(61, 33, 14, 0.42) 100%
+  );
+  pointer-events: none;
+}
+
+.pds-arch-kicker {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(61, 33, 14, 0.84);
+  border: 1px solid rgba(252, 230, 168, 0.72);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #fce6a8;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Frosted Vellum Belly Band + Interactive Gold Gunungan Wax Seal */
+.pds-vellum-band {
+  position: relative;
+  width: 100%;
+  margin-top: 12px;
+  padding: 6px 14px;
+  background: linear-gradient(
+    90deg,
+    rgba(248, 240, 224, 0.72) 0%,
+    rgba(255, 253, 247, 0.96) 50%,
+    rgba(248, 240, 224, 0.72) 100%
+  );
+  border-top: 1px solid rgba(212, 142, 31, 0.48);
+  border-bottom: 1px solid rgba(212, 142, 31, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pds-vellum-art {
+  width: 100%;
+  max-width: 396px;
+}
+
+.pds-vellum-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.pds-seal-btn {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.pds-seal-btn:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+
+.pds-seal-btn.is-unsealing {
+  transform: translateY(-50%) scale(1.2) rotate(12deg);
+  opacity: 0.35;
+}
+
+.pds-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(61, 33, 14, 0.38));
+}
+
+/* Cover Text Content */
+.pds-cover-body {
+  width: 100%;
+  padding: 14px 22px 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pds-cover-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.5rem, 4.8vw, 1.92rem);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--pds-sogan-deep);
+}
+
+.pds-cover-host {
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.95rem, 2.6vw, 1.08rem);
+  font-weight: 600;
+  color: var(--pds-marigold-deep);
+  line-height: 1.32;
+}
+
+.pds-cover-note {
+  margin: 7px auto 0;
+  max-width: 344px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: rgba(214, 147, 36, 0.1);
+  border: 1px solid rgba(214, 147, 36, 0.36);
+  font-size: 0.7rem;
+  line-height: 1.48;
+  color: var(--pds-sogan);
+}
+
+.pds-divider-svg {
+  width: 176px;
+  height: auto;
+  margin: 9px auto 8px;
+  display: block;
+}
+
+.pds-cover-datetime {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--pds-sogan-deep);
+}
+
+.pds-cover-venue {
+  margin-top: 3px;
+  font-size: 0.74rem;
+  color: var(--pds-ink-soft);
+  line-height: 1.4;
+}
+
+.pds-cover-dress {
+  margin-top: 5px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--pds-leaf);
+}
+
+/* High-Contrast Warm Ivory & Sogan Guest Plaque */
+.pds-guest-plaque {
+  margin-top: 14px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fbf4e4 0%, #f3e6cc 100%);
+  border: 1.2px solid rgba(180, 114, 18, 0.48);
+  box-shadow: inset 0 0 0 2px rgba(255, 253, 248, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.pds-guest-kicker {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--pds-tan);
+}
+
+.pds-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--pds-sogan-deep);
+  line-height: 1.25;
+}
+
+.pds-guest-note {
+  font-size: 0.63rem;
+  color: var(--pds-ink-soft);
+}
+
+/* Royal Marigold & Sogan Entrance CTA Button */
+.pds-open-btn {
+  margin-top: 14px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1.2px solid rgba(252, 230, 168, 0.85);
+  background: linear-gradient(135deg, #5c3419 0%, #3d210e 58%, #7a451d 100%);
+  color: #fff8e6;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow:
+    0 12px 24px rgba(61, 33, 14, 0.32),
+    inset 0 1px 0 rgba(252, 230, 168, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.pds-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 16px 28px rgba(61, 33, 14, 0.4);
+}
+
+.pds-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.pds-cta-caption {
+  margin-top: 8px;
+  font-size: 0.64rem;
+  line-height: 1.4;
+  color: var(--pds-ink-soft);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHEET (SECTION 2 & SECTION 3)
+   ========================================================================== */
+.pds-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.pds-sheet {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 253, 249, 0.98) 0%, rgba(249, 243, 231, 0.97) 100%);
+  border-radius: 18px;
+  padding: 34px 26px 32px;
+  border: 1.5px solid rgba(212, 142, 31, 0.62);
+  box-shadow:
+    0 24px 58px rgba(61, 33, 14, 0.28),
+    inset 0 0 0 8px rgba(252, 248, 239, 0.92),
+    inset 0 0 0 9.5px rgba(92, 52, 25, 0.2);
+  animation: pdsSheetEnter 0.52s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  transition: transform 0.26s ease, opacity 0.26s ease;
+}
+
+@keyframes pdsSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pds-sheet.is-turn-next {
+  opacity: 0.16;
+  transform: translateX(-20px) scale(0.985);
+}
+
+.pds-sheet.is-turn-prev {
+  opacity: 0.16;
+  transform: translateX(20px) scale(0.985);
+}
+
+.pds-sheet-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pds-sheet-crown {
+  width: 144px;
+  height: auto;
+  margin-bottom: 6px;
+}
+
+.pds-sheet-arabic {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--pds-sogan);
+  line-height: 1.4;
+}
+
+.pds-sheet-eyebrow {
+  margin-top: 2px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--pds-marigold-deep);
+  text-transform: uppercase;
+}
+
+.pds-sheet-salam {
+  margin: 12px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--pds-sogan);
+}
+
+.pds-sheet-intro {
+  margin: 8px auto 0;
+  max-width: 520px;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: var(--pds-ink-soft);
+}
+
+.pds-sheet-title {
+  margin: 14px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.75rem, 4.8vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--pds-sogan-deep);
+}
+
+.pds-sheet-host {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--pds-marigold-deep);
+}
+
+.pds-sheet-note-box {
+  margin: 10px auto 0;
+  max-width: 480px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(214, 147, 36, 0.1);
+  border: 1px solid rgba(214, 147, 36, 0.34);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--pds-sogan);
+}
+
+.pds-acara-photo-wrap {
+  margin: 12px auto 4px;
+  width: min(360px, 100%);
+  border-radius: 14px;
+  padding: 5px;
+  background: linear-gradient(160deg, #e5a93b 0%, #9b5d14 100%);
+  box-shadow: 0 12px 26px rgba(61, 33, 14, 0.22);
+}
+
+.pds-acara-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+/* Countdown */
+.pds-countdown {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(380px, 100%);
+}
+
+.pds-cd-box {
+  padding: 10px 6px;
+  border-radius: 12px;
+  background: linear-gradient(165deg, #5c3419 0%, #3d210e 100%);
+  border: 1px solid rgba(229, 169, 59, 0.65);
+  color: #fff8e6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.pds-cd-val {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: #fce6a8;
+  line-height: 1.1;
+}
+
+.pds-cd-lbl {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 248, 230, 0.85);
+}
+
+/* Sections */
+.pds-section {
+  margin-top: 28px;
+}
+
+.pds-sec-head {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.pds-sec-kicker {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pds-marigold-deep);
+}
+
+.pds-sec-title {
+  margin: 4px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--pds-sogan-deep);
+}
+
+/* Event Grid & Calendar */
+.pds-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.pds-info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pds-info-card {
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: #fffdf8;
+  border: 1px solid rgba(212, 142, 31, 0.36);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pds-info-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(214, 147, 36, 0.12);
+  border: 1px solid rgba(214, 147, 36, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pds-info-icon-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.pds-info-lbl {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pds-tan);
+}
+
+.pds-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--pds-sogan-deep);
+}
+
+.pds-cal-card {
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: linear-gradient(168deg, #5c3419 0%, #3d210e 100%);
+  border: 1.2px solid rgba(229, 169, 59, 0.68);
+  color: #fff8e6;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pds-cal-head {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #fce6a8;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(252, 230, 168, 0.25);
+}
+
+.pds-cal-dow {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: rgba(252, 230, 168, 0.72);
+}
+
+.pds-cal-days {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.pds-cal-cell {
+  height: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  color: rgba(255, 248, 230, 0.9);
+}
+
+.pds-cal-cell.is-active {
+  background: linear-gradient(135deg, #e5a93b 0%, #c8871c 100%);
+  color: #2f1708;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(229, 169, 59, 0.45);
+}
+
+.pds-action-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.pds-btn-primary {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(252, 230, 168, 0.72);
+  background: linear-gradient(135deg, #5c3419 0%, #3d210e 100%);
+  color: #fff8e6;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pds-btn-outline {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1.2px solid rgba(184, 118, 20, 0.6);
+  background: #fffdf8;
+  color: var(--pds-sogan);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Optional Highlight, Dresscode, Rundown, Quote */
+.pds-highlight-box {
+  padding: 14px 18px;
+  border-radius: 13px;
+  background: rgba(214, 147, 36, 0.1);
+  border: 1px solid rgba(214, 147, 36, 0.38);
+  text-align: center;
+}
+
+.pds-highlight-title {
+  display: block;
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.22rem;
+  color: var(--pds-sogan-deep);
+}
+
+.pds-dress-box {
+  padding: 14px 18px;
+  border-radius: 13px;
+  background: #fffdf8;
+  border: 1px solid rgba(212, 142, 31, 0.34);
+  text-align: center;
+}
+
+.pds-swatch-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.pds-swatch-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(61, 33, 14, 0.24);
+}
+
+.pds-dress-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--pds-ink-soft);
+}
+
+.pds-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pds-tl-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fffdf8;
+  border: 1px solid rgba(212, 142, 31, 0.32);
+}
+
+.pds-tl-time {
+  flex-shrink: 0;
+  min-width: 58px;
+  height: fit-content;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #d69324 0%, #b37212 100%);
+  color: #fffdf6;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pds-tl-body strong {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--pds-sogan-deep);
+}
+
+.pds-tl-body p {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--pds-ink-soft);
+}
+
+.pds-quote-box {
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(251, 244, 228, 0.92) 0%, rgba(244, 232, 206, 0.88) 100%);
+  border-left: 3.5px solid var(--pds-marigold);
+  text-align: center;
+}
+
+.pds-quote-box p {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--pds-sogan-deep);
+}
+
+/* Section 3: Hosts, Turut Mengundang, Gallery, Bank, RSVP */
+.pds-hosts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.pds-host-card {
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: #fffdf8;
+  border: 1px solid rgba(212, 142, 31, 0.36);
+  text-align: center;
+}
+
+.pds-host-card strong {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.15rem;
+  color: var(--pds-sogan-deep);
+}
+
+.pds-preline {
+  margin: 5px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--pds-ink-soft);
+  white-space: pre-line;
+}
+
+.pds-address-box {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(92, 52, 25, 0.05);
+  border: 1px dashed rgba(184, 118, 20, 0.42);
+  text-align: center;
+}
+
+.pds-turut-list {
+  margin: 0;
+  padding: 14px 18px;
+  list-style: none;
+  border-radius: 13px;
+  background: #fffdf8;
+  border: 1px solid rgba(212, 142, 31, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--pds-sogan);
+}
+
+/* Gallery */
+.pds-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pds-doc-card {
+  margin: 0;
+  padding: 6px;
+  border-radius: 13px;
+  background: #fffdf8;
+  border: 1px solid rgba(212, 142, 31, 0.4);
+}
+
+.pds-doc-card.is-span2 {
+  grid-column: span 2;
+}
+
+.pds-doc-frame {
+  aspect-ratio: 4 / 3;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #f3e8d2;
+}
+
+.pds-doc-frame.is-wide {
+  aspect-ratio: 16 / 9;
+}
+
+.pds-doc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pds-doc-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px;
+  text-align: center;
+}
+
+.pds-doc-ph-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pds-sogan);
+}
+
+.pds-doc-ph-hint {
+  font-size: 0.72rem;
+  color: var(--pds-ink-soft);
+}
+
+.pds-doc-caption {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  text-align: center;
+  color: var(--pds-ink-soft);
+}
+
+/* Bank Cards */
+.pds-family-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pds-bank-card {
+  padding: 14px;
+  border-radius: 13px;
+  background: linear-gradient(168deg, #fffdf8 0%, #f6ecd9 100%);
+  border: 1px solid rgba(212, 142, 31, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.pds-bank-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--pds-sogan);
+  color: #fce6a8;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.pds-bank-no {
+  margin-top: 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.96rem;
+  color: var(--pds-sogan-deep);
+}
+
+.pds-bank-name {
+  font-size: 0.76rem;
+  color: var(--pds-ink-soft);
+}
+
+.pds-copy-btn {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 118, 20, 0.56);
+  background: #ffffff;
+  color: var(--pds-sogan);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* RSVP Form */
+.pds-rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 14px;
+  background: #fffdf8;
+  border: 1px solid rgba(212, 142, 31, 0.36);
+}
+
+.pds-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pds-field label,
+.pds-field span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--pds-sogan);
+}
+
+.pds-field input,
+.pds-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(184, 118, 20, 0.42);
+  background: #ffffff;
+  color: var(--pds-sogan-deep);
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.pds-field input:focus,
+.pds-field textarea:focus {
+  border-color: var(--pds-sogan);
+}
+
+.pds-rsvp-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.pds-toggle-pill {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(184, 118, 20, 0.42);
+  background: #faf5ea;
+  color: var(--pds-sogan);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pds-toggle-pill.is-active {
+  background: linear-gradient(135deg, #5c3419 0%, #3d210e 100%);
+  border-color: var(--pds-marigold);
+  color: #fce6a8;
+}
+
+.pds-rsvp-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #a6342c;
+}
+
+.pds-rsvp-done {
+  padding: 20px;
+  border-radius: 14px;
+  text-align: center;
+  background: rgba(60, 107, 66, 0.1);
+  border: 1px solid rgba(60, 107, 66, 0.3);
+}
+
+.pds-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.32rem;
+  color: var(--pds-leaf);
+}
+
+.pds-rsvp-done p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--pds-ink-soft);
+}
+
+/* Section Nav & Closing */
+.pds-nav-row {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.pds-nav-btn {
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(252, 230, 168, 0.76);
+  background: linear-gradient(135deg, #5c3419 0%, #3d210e 100%);
+  color: #fff8e6;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pds-nav-btn.is-secondary {
+  background: #fffdf8;
+  color: var(--pds-sogan);
+  border-color: rgba(184, 118, 20, 0.56);
+}
+
+.pds-closing {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(212, 142, 31, 0.34);
+  text-align: center;
+}
+
+.pds-closing-text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--pds-ink-soft);
+}
+
+.pds-closing-host {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--pds-sogan-deep);
+}
+
+/* Sticky Bottom Navigation */
+.pds-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(61, 33, 14, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(252, 230, 168, 0.58);
+  box-shadow: 0 12px 28px rgba(42, 20, 6, 0.42);
+}
+
+.pds-root.is-preview .pds-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.pds-nav-tab {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 248, 230, 0.88);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.pds-nav-tab.is-active {
+  background: linear-gradient(135deg, #e5a93b 0%, #c8871c 100%);
+  color: #2f1708;
+}
+
+/* Responsive & Preview Compact Adjustments */
+.pds-root.is-preview .pds-cover-shell {
+  width: min(396px, 94%);
+}
+
+.pds-root.is-preview .pds-arch-viewport {
+  height: 232px;
+}
+
+@media (max-width: 640px) {
+  .pds-cover-shell {
+    padding: 8px 8px 8px 18px;
+    border-radius: 20px;
+  }
+
+  .pds-leather-spine {
+    width: 11px;
+  }
+
+  .pds-cover-body {
+    padding: 14px 16px 0;
+  }
+
+  .pds-sheet {
+    padding: 26px 16px 24px;
+  }
+
+  .pds-event-grid,
+  .pds-hosts-grid,
+  .pds-family-cols,
+  .pds-doc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pds-doc-card.is-span2 {
+    grid-column: span 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pds-particle,
+  .pds-cover-shell,
+  .pds-living-surround,
+  .pds-living-camera,
+  .pds-lantern-glow {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,2069 @@
+/* ==========================================================================
+   INDUSTRIAL OPEN-AIR — Event Category #4 (Outdoor Rock & Electronic Concert)
+   Palette:
+     - Obsidian Charcoal & Raw Concrete: #12151C, #1B1F29, #272D3B, #0B0D12
+     - Electric Cobalt:                  #2563EB, #38BDF8, #7DD3FC
+     - Neon Magenta:                     #EC4899, #DB2777, #F472B6
+     - Brushed Steel & Chrome Silver:    #E2E8F0, #94A3B8, #64748B
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+.ioa-root {
+  --ioa-obsidian: #151821;
+  --ioa-slate: #1e2330;
+  --ioa-cobalt: #2563eb;
+  --ioa-cyan: #38bdf8;
+  --ioa-magenta: #ec4899;
+  --ioa-magenta-deep: #db2777;
+  --ioa-steel: #cbd5e1;
+  --ioa-steel-dim: #94a3b8;
+  --ioa-ink: #f8fafc;
+  --ioa-ink-soft: #b6c2d2;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--ioa-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #14171e;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ioa-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED RAW CONCRETE, DARK LINEN & OBSIDIAN ENVELOPE FLAT-LAY
+   ========================================================================== */
+.ioa-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #14171e;
+  background-image: url("/images/industrial-open-air-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.ioa-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(18, 22, 32, 0.14) 0%,
+    rgba(8, 10, 16, 0.56) 100%
+  );
+}
+
+.ioa-root.is-preview .ioa-backdrop {
+  position: absolute;
+}
+
+/* ==========================================================================
+   DRIFTING DUAL-NEON SPARKS & BRUSHED STEEL SHARDS
+   ========================================================================== */
+.ioa-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ioa-root.is-preview .ioa-particles {
+  position: absolute;
+}
+
+.ioa-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: ioaParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes ioaParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.88;
+  }
+  50% {
+    transform: translate3d(var(--ioa-sway, 14px), 52vh, 0) rotate(var(--ioa-rot, 22deg));
+  }
+  85% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(calc(var(--ioa-sway, 14px) * -0.5), 112vh, 0)
+      rotate(calc(var(--ioa-rot, 22deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   SIGNATURE OPENING: STEEL TRUSS RIG LIFT & DUAL-NEON LASER SWEEP
+   Exact 4:3 HD stage — pure GPU compositor, ZERO preserve-3d blur!
+   ========================================================================== */
+.ioa-living-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.48s cubic-bezier(0.22, 0.72, 0.28, 1);
+  will-change: opacity;
+}
+
+.ioa-living-overlay.is-fadeout {
+  opacity: 0;
+}
+
+.ioa-living-surround {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(24, 28, 42, 0.92) 0%,
+    rgba(6, 8, 14, 0.99) 84%
+  );
+  animation: ioaSurroundIn 0.44s cubic-bezier(0.22, 0.78, 0.28, 1) forwards;
+  will-change: opacity;
+}
+
+@keyframes ioaSurroundIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.ioa-living-camera {
+  position: relative;
+  z-index: 2;
+  width: min(1140px, 98vw, calc(92vh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 32px 92px rgba(0, 0, 0, 0.88);
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  transform-origin: 50% 50%;
+  animation: ioaStageExpand 0.66s cubic-bezier(0.22, 0.78, 0.24, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes ioaStageExpand {
+  0% {
+    opacity: 0.36;
+    transform: translate3d(var(--ioa-dx, 0px), var(--ioa-dy, -3vh), 0)
+      scale(var(--ioa-start-scale, 0.52));
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ioa-living-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #0c0f17;
+  overflow: hidden;
+}
+
+.ioa-stage-motion {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-origin: 50% 62%;
+  transform: scale(1);
+  transition: transform 1.44s cubic-bezier(0.24, 0.68, 0.24, 1);
+  will-change: transform;
+}
+
+.ioa-living-overlay.is-drop .ioa-stage-motion {
+  transform: scale(1.14);
+}
+
+.ioa-living-overlay.is-enter .ioa-stage-motion,
+.ioa-living-overlay.is-fadeout .ioa-stage-motion {
+  transform: scale(1.24);
+}
+
+.ioa-stage-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Crossing Electric-Cobalt & Neon-Magenta Moving-Head Laser Cones */
+.ioa-laser-beam {
+  position: absolute;
+  top: 32%;
+  width: 28%;
+  height: 54%;
+  z-index: 3;
+  clip-path: polygon(45% 0%, 55% 0%, 100% 100%, 0% 100%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform-origin: 50% 0%;
+  transition: opacity 0.6s ease;
+  will-change: transform, opacity;
+}
+
+.ioa-laser-beam.is-cobalt-1 {
+  left: 22%;
+  background: linear-gradient(
+    180deg,
+    rgba(125, 211, 252, 0.72) 0%,
+    rgba(37, 99, 235, 0.34) 44%,
+    rgba(37, 99, 235, 0) 94%
+  );
+  transform: rotate(-18deg);
+}
+
+.ioa-laser-beam.is-cobalt-2 {
+  left: 33%;
+  background: linear-gradient(
+    180deg,
+    rgba(56, 189, 248, 0.65) 0%,
+    rgba(37, 99, 235, 0.28) 46%,
+    rgba(37, 99, 235, 0) 94%
+  );
+  transform: rotate(-6deg);
+}
+
+.ioa-laser-beam.is-magenta-1 {
+  left: 39%;
+  background: linear-gradient(
+    180deg,
+    rgba(244, 114, 182, 0.65) 0%,
+    rgba(236, 72, 153, 0.28) 46%,
+    rgba(236, 72, 153, 0) 94%
+  );
+  transform: rotate(6deg);
+}
+
+.ioa-laser-beam.is-magenta-2 {
+  left: 50%;
+  background: linear-gradient(
+    180deg,
+    rgba(249, 168, 212, 0.72) 0%,
+    rgba(219, 39, 119, 0.34) 44%,
+    rgba(219, 39, 119, 0) 94%
+  );
+  transform: rotate(18deg);
+}
+
+.ioa-living-overlay.is-drop .ioa-laser-beam.is-cobalt-1,
+.ioa-living-overlay.is-enter .ioa-laser-beam.is-cobalt-1 {
+  opacity: 1;
+  animation: ioaLaserSweepLeft 1.35s ease-in-out infinite alternate;
+}
+
+.ioa-living-overlay.is-drop .ioa-laser-beam.is-cobalt-2,
+.ioa-living-overlay.is-enter .ioa-laser-beam.is-cobalt-2 {
+  opacity: 1;
+  animation: ioaLaserSweepLeft 1.15s ease-in-out 0.16s infinite alternate;
+}
+
+.ioa-living-overlay.is-drop .ioa-laser-beam.is-magenta-1,
+.ioa-living-overlay.is-enter .ioa-laser-beam.is-magenta-1 {
+  opacity: 1;
+  animation: ioaLaserSweepRight 1.15s ease-in-out 0.1s infinite alternate;
+}
+
+.ioa-living-overlay.is-drop .ioa-laser-beam.is-magenta-2,
+.ioa-living-overlay.is-enter .ioa-laser-beam.is-magenta-2 {
+  opacity: 1;
+  animation: ioaLaserSweepRight 1.35s ease-in-out 0.22s infinite alternate;
+}
+
+@keyframes ioaLaserSweepLeft {
+  0% {
+    transform: rotate(-22deg);
+  }
+  100% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes ioaLaserSweepRight {
+  0% {
+    transform: rotate(22deg);
+  }
+  100% {
+    transform: rotate(4deg);
+  }
+}
+
+/* Upper Truss Strobe Light Heads */
+.ioa-truss-strobe {
+  position: absolute;
+  top: 35%;
+  width: 5%;
+  height: 6.5%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+  z-index: 4;
+  opacity: 0;
+}
+
+.ioa-truss-strobe.s1 {
+  left: 39%;
+  background: radial-gradient(circle, #e0f2fe 0%, #38bdf8 45%, rgba(56, 189, 248, 0) 75%);
+}
+
+.ioa-truss-strobe.s2 {
+  left: 45.2%;
+  background: radial-gradient(circle, #e0f2fe 0%, #2563eb 45%, rgba(37, 99, 235, 0) 75%);
+}
+
+.ioa-truss-strobe.s3 {
+  left: 54.8%;
+  background: radial-gradient(circle, #fce7f3 0%, #ec4899 45%, rgba(236, 72, 153, 0) 75%);
+}
+
+.ioa-truss-strobe.s4 {
+  left: 61%;
+  background: radial-gradient(circle, #fce7f3 0%, #db2777 45%, rgba(219, 39, 119, 0) 75%);
+}
+
+.ioa-living-overlay.is-drop .ioa-truss-strobe,
+.ioa-living-overlay.is-enter .ioa-truss-strobe {
+  animation: ioaStrobePulse 0.9s ease-in-out infinite alternate;
+}
+
+.ioa-truss-strobe.s2 {
+  animation-delay: 0.18s;
+}
+.ioa-truss-strobe.s3 {
+  animation-delay: 0.32s;
+}
+.ioa-truss-strobe.s4 {
+  animation-delay: 0.12s;
+}
+
+@keyframes ioaStrobePulse {
+  0% {
+    opacity: 0.42;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.22);
+  }
+}
+
+/* Concert Smoke & Dual-Neon Stage Haze */
+.ioa-stage-haze {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 66%;
+  height: 20%;
+  z-index: 3;
+  background: radial-gradient(
+    ellipse at 38% 55%,
+    rgba(56, 189, 248, 0.36) 0%,
+    rgba(236, 72, 153, 0.28) 54%,
+    rgba(236, 72, 153, 0) 80%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.8s ease 0.2s;
+}
+
+.ioa-living-overlay.is-drop .ioa-stage-haze,
+.ioa-living-overlay.is-enter .ioa-stage-haze {
+  opacity: 1;
+}
+
+/* Top Steel Truss Rig Gate & Bottom Concrete Deck Lifting Apart */
+.ioa-rig-gate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  z-index: 5;
+  background-color: #151822;
+  background-image: url("/images/industrial-open-air-truss-tile.jpg");
+  background-size: 360px 360px;
+  box-shadow: 0 0 42px rgba(0, 0, 0, 0.8);
+  transition: transform 1.12s cubic-bezier(0.28, 0.78, 0.22, 1);
+  will-change: transform;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ioa-rig-gate.is-top {
+  top: 0;
+  border-bottom: 2px solid #38bdf8;
+  transform: translate3d(0, 0, 0);
+}
+
+.ioa-rig-gate.is-bottom {
+  bottom: 0;
+  border-top: 2px solid #ec4899;
+  transform: translate3d(0, 0, 0);
+}
+
+.ioa-living-overlay.is-drop .ioa-rig-gate.is-top,
+.ioa-living-overlay.is-enter .ioa-rig-gate.is-top,
+.ioa-living-overlay.is-fadeout .ioa-rig-gate.is-top {
+  transform: translate3d(0, -104%, 0);
+}
+
+.ioa-living-overlay.is-drop .ioa-rig-gate.is-bottom,
+.ioa-living-overlay.is-enter .ioa-rig-gate.is-bottom,
+.ioa-living-overlay.is-fadeout .ioa-rig-gate.is-bottom {
+  transform: translate3d(0, 104%, 0);
+}
+
+.ioa-rig-crossbar {
+  width: 92%;
+  height: 76%;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(203, 213, 225, 0.06) 0px,
+    rgba(203, 213, 225, 0.06) 2px,
+    transparent 2px,
+    transparent 18px
+  );
+}
+
+/* Dual-Neon Pulse Rings + Brushed-Steel Stage Seal */
+.ioa-drop-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 7;
+  width: clamp(82px, 13vw, 114px);
+  height: clamp(82px, 13vw, 114px);
+  transform: translate3d(-50%, -50%, 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ioa-drop-seal {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.78));
+  transition: transform 0.54s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.42s ease;
+  will-change: transform, opacity;
+}
+
+.ioa-living-overlay.is-drop .ioa-drop-seal,
+.ioa-living-overlay.is-enter .ioa-drop-seal,
+.ioa-living-overlay.is-fadeout .ioa-drop-seal {
+  transform: scale(1.26) rotate(12deg);
+  opacity: 0;
+}
+
+.ioa-neon-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.85);
+}
+
+.ioa-living-overlay.is-drop .ioa-neon-ring.r-cobalt {
+  border: 2px solid rgba(56, 189, 248, 0.88);
+  animation: ioaNeonPulse 1.02s cubic-bezier(0.18, 0.76, 0.28, 1) forwards;
+}
+
+.ioa-living-overlay.is-drop .ioa-neon-ring.r-magenta {
+  border: 2px solid rgba(236, 72, 153, 0.85);
+  animation: ioaNeonPulse 1.14s cubic-bezier(0.18, 0.76, 0.28, 1) 0.14s forwards;
+}
+
+.ioa-living-overlay.is-drop .ioa-neon-ring.r-steel {
+  border: 1.5px solid rgba(226, 232, 240, 0.6);
+  animation: ioaNeonPulse 1.24s cubic-bezier(0.18, 0.76, 0.28, 1) 0.26s forwards;
+}
+
+@keyframes ioaNeonPulse {
+  0% {
+    opacity: 0.94;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.5);
+  }
+}
+
+.ioa-living-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: radial-gradient(
+    ellipse at 50% 52%,
+    rgba(8, 10, 16, 0) 48%,
+    rgba(8, 10, 16, 0.42) 100%
+  );
+  pointer-events: none;
+}
+
+/* Obsidian Charcoal & Dual-Neon Live Festival Plaque */
+.ioa-greeting-plaque {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: clamp(24px, 5vh, 52px);
+  width: min(444px, 88vw);
+  padding: 15px 22px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(26, 30, 42, 0.96) 0%, rgba(16, 19, 27, 0.96) 100%);
+  border: 1.4px solid rgba(236, 72, 153, 0.75);
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.78),
+    0 0 24px rgba(56, 189, 248, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  opacity: 0;
+  transform: translate3d(-50%, 18px, 0) scale(0.96);
+  transition: opacity 0.62s ease 0.24s, transform 0.62s cubic-bezier(0.22, 0.8, 0.24, 1) 0.24s;
+}
+
+.ioa-living-overlay.is-drop .ioa-greeting-plaque,
+.ioa-living-overlay.is-enter .ioa-greeting-plaque {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.ioa-greeting-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #7dd3fc;
+  text-transform: uppercase;
+}
+
+.ioa-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ioa-magenta);
+  box-shadow: 0 0 8px var(--ioa-magenta);
+  flex-shrink: 0;
+}
+
+.ioa-greeting-title {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  line-height: 1.22;
+}
+
+.ioa-greeting-venue {
+  font-size: 0.76rem;
+  color: var(--ioa-steel);
+}
+
+/* Section 2 <-> Section 3 Dual-Neon Sweep Veil */
+.ioa-neon-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(16, 19, 27, 0) 0%,
+    rgba(37, 99, 235, 0.64) 44%,
+    rgba(236, 72, 153, 0.64) 56%,
+    rgba(16, 19, 27, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.ioa-neon-veil.is-sweeping {
+  animation: ioaVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes ioaVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: EVENT POCKET-FOLDER COVER — OBSIDIAN & DUAL-NEON TRUSS
+   ========================================================================== */
+.ioa-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 16px 34px;
+}
+
+.ioa-root.is-preview .ioa-cover-stage {
+  min-height: 100%;
+  padding: 16px 10px 22px;
+}
+
+.ioa-folder-shell {
+  position: relative;
+  width: min(462px, 95vw);
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #161922;
+  background-image:
+    linear-gradient(180deg, rgba(28, 32, 44, 0.95) 0%, rgba(19, 22, 30, 0.98) 56%, #13161f 100%),
+    url("/images/industrial-open-air-truss-tile.jpg");
+  background-size: cover;
+  border: 1.5px solid rgba(148, 163, 184, 0.36);
+  box-shadow:
+    0 30px 72px rgba(0, 0, 0, 0.76),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  padding: 14px 14px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: ioaFolderFloat 8s ease-in-out infinite;
+  transition: transform 0.56s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.44s ease;
+  will-change: transform, opacity;
+}
+
+@keyframes ioaFolderFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.ioa-folder-shell.is-opening {
+  animation: none;
+  transform: scale(1.04);
+  opacity: 0.06;
+}
+
+.ioa-corner-bracket {
+  position: absolute;
+  top: 8px;
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.ioa-corner-bracket.tl {
+  left: 8px;
+  border-top: 2.5px solid var(--ioa-cyan);
+  border-left: 2.5px solid var(--ioa-cyan);
+}
+
+.ioa-corner-bracket.tr {
+  right: 8px;
+  border-top: 2.5px solid var(--ioa-magenta);
+  border-right: 2.5px solid var(--ioa-magenta);
+}
+
+.ioa-folder-topbar {
+  width: 100%;
+  padding: 2px 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ioa-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(12, 15, 22, 0.86);
+  border: 1px solid rgba(236, 72, 153, 0.55);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f8fafc;
+  text-transform: uppercase;
+  max-width: 70%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ioa-pass-code {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(37, 99, 235, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #bae6fd;
+}
+
+/* Upper Recessed Widescreen Industrial Open-Air Stage Window */
+.ioa-stage-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(220px, 56vw, 274px);
+  padding: 4.5px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #38bdf8 0%, #94a3b8 36%, #1e2433 64%, #ec4899 100%);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.62);
+  cursor: pointer;
+}
+
+.ioa-stage-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #0d1018;
+}
+
+.ioa-stage-cover-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.ioa-stage-viewport:hover .ioa-stage-cover-photo {
+  transform: scale(1.03);
+}
+
+.ioa-stage-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 12, 20, 0.12) 0%,
+    rgba(10, 12, 20, 0) 50%,
+    rgba(10, 12, 20, 0.54) 100%
+  );
+  pointer-events: none;
+}
+
+.ioa-stage-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 4px 13px;
+  border-radius: 5px;
+  background: rgba(14, 17, 26, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.78);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #f8fafc;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Middle Concert Headline & Quick Specs */
+.ioa-poster-block {
+  width: 100%;
+  padding: 14px 8px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ioa-cover-title {
+  margin: 0;
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(1.12rem, 3.7vw, 1.44rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.22;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.ioa-cover-sub {
+  margin-top: 5px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #7dd3fc;
+  text-transform: uppercase;
+  line-height: 1.45;
+}
+
+.ioa-spec-lines {
+  margin-top: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ioa-spec-primary {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.ioa-spec-venue {
+  font-size: 0.72rem;
+  color: var(--ioa-ink-soft);
+}
+
+.ioa-spec-access {
+  margin-top: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(236, 72, 153, 0.14);
+  border: 1px solid rgba(236, 72, 153, 0.42);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #fbcfe8;
+  line-height: 1.4;
+}
+
+.ioa-spec-dress {
+  margin-top: 4px;
+  font-size: 0.69rem;
+  color: #bae6fd;
+}
+
+/* Lower Slotted Obsidian Pocket-Folder Zone */
+.ioa-pocket-zone {
+  position: relative;
+  width: calc(100% + 28px);
+  margin: 4px -14px 0;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ioa-tucked-card {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 28px);
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(180deg, #252b39 0%, #1a1e29 100%);
+  border: 1.2px solid rgba(236, 72, 153, 0.46);
+  border-bottom: none;
+  padding: 9px 0 18px;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.44);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ioa-tucked-kicker {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #e2e8f0;
+  margin-bottom: 6px;
+}
+
+.ioa-vellum-band {
+  position: relative;
+  width: 100%;
+  padding: 5px 12px;
+  background: linear-gradient(
+    90deg,
+    rgba(220, 228, 238, 0.84) 0%,
+    rgba(248, 250, 252, 0.96) 50%,
+    rgba(220, 228, 238, 0.84) 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ioa-vellum-art {
+  width: 100%;
+  max-width: 392px;
+}
+
+.ioa-vellum-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ioa-seal-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.ioa-seal-btn:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+
+.ioa-seal-btn.is-unsealing {
+  transform: translateY(-50%) scale(1.22) rotate(12deg);
+  opacity: 0.32;
+}
+
+.ioa-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+}
+
+/* Front Obsidian Industrial Pocket Flap with Curved Center Thumb-Notch */
+.ioa-pocket-front {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  margin-top: -12px;
+  padding: 18px 18px 20px;
+  background-color: #141720;
+  background-image:
+    linear-gradient(180deg, rgba(28, 32, 44, 0.96) 0%, rgba(16, 19, 27, 0.99) 100%),
+    url("/images/industrial-open-air-truss-tile.jpg");
+  background-size: cover;
+  border-top: 1.5px solid rgba(56, 189, 248, 0.62);
+  box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ioa-pocket-notch {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 13px;
+  border-radius: 0 0 999px 999px;
+  background: #1f2431;
+  border: 1.2px solid rgba(236, 72, 153, 0.58);
+  border-top: none;
+}
+
+.ioa-pocket-crest-svg {
+  width: 184px;
+  height: auto;
+  margin-top: 4px;
+  display: block;
+}
+
+/* Guest Access Plaque Inside Pocket Front */
+.ioa-guest-plaque {
+  margin-top: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(32, 37, 50, 0.88) 0%, rgba(20, 23, 32, 0.94) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ioa-guest-kicker {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #7dd3fc;
+}
+
+.ioa-guest-name {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.ioa-guest-note {
+  font-size: 0.62rem;
+  color: var(--ioa-ink-soft);
+}
+
+/* Dual-Neon Electric Cobalt & Magenta Open Arena CTA */
+.ioa-open-btn {
+  margin-top: 13px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(248, 250, 252, 0.56);
+  background: linear-gradient(135deg, #2563eb 0%, #9333ea 52%, #db2777 100%);
+  color: #ffffff;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.54);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.ioa-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.ioa-open-btn:disabled {
+  opacity: 0.76;
+  cursor: default;
+}
+
+.ioa-cta-caption {
+  margin-top: 8px;
+  font-size: 0.62rem;
+  line-height: 1.4;
+  color: var(--ioa-steel-dim);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHEET (SECTION 2 & SECTION 3)
+   ========================================================================== */
+.ioa-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 736px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.ioa-sheet {
+  position: relative;
+  background: linear-gradient(180deg, rgba(26, 30, 42, 0.97) 0%, rgba(16, 19, 27, 0.98) 100%);
+  border-radius: 14px;
+  padding: 34px 26px 32px;
+  border: 1.4px solid rgba(148, 163, 184, 0.34);
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.72),
+    inset 0 3px 0 0 rgba(56, 189, 248, 0.8);
+  animation: ioaSheetEnter 0.52s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  transition: transform 0.26s ease, opacity 0.26s ease;
+}
+
+@keyframes ioaSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ioa-sheet.is-turn-next {
+  opacity: 0.16;
+  transform: translateX(-20px) scale(0.985);
+}
+
+.ioa-sheet.is-turn-prev {
+  opacity: 0.16;
+  transform: translateX(20px) scale(0.985);
+}
+
+.ioa-sheet-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ioa-sheet-live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: rgba(12, 15, 22, 0.86);
+  border: 1px solid rgba(236, 72, 153, 0.6);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #f8fafc;
+  text-transform: uppercase;
+}
+
+.ioa-sheet-crest {
+  width: 184px;
+  height: auto;
+  margin: 10px 0 6px;
+}
+
+.ioa-sheet-title {
+  margin: 4px 0 0;
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(1.5rem, 4.4vw, 2.06rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.18;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.ioa-sheet-sub {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #7dd3fc;
+  text-transform: uppercase;
+}
+
+.ioa-sheet-org {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: var(--ioa-steel);
+}
+
+.ioa-access-pill {
+  margin-top: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(236, 72, 153, 0.14);
+  border: 1px solid rgba(236, 72, 153, 0.46);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #fbcfe8;
+  line-height: 1.4;
+}
+
+.ioa-sheet-intro {
+  margin: 12px auto 0;
+  max-width: 540px;
+  font-size: 0.84rem;
+  line-height: 1.68;
+  color: var(--ioa-ink-soft);
+}
+
+.ioa-divider-svg {
+  width: 184px;
+  height: auto;
+  margin: 14px auto 10px;
+  display: block;
+}
+
+.ioa-acara-photo-wrap {
+  margin: 10px auto 6px;
+  width: min(440px, 100%);
+  border-radius: 10px;
+  padding: 4px;
+  background: linear-gradient(135deg, #38bdf8 0%, #64748b 50%, #ec4899 100%);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.56);
+}
+
+.ioa-acara-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+
+/* Countdown */
+.ioa-countdown {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(400px, 100%);
+}
+
+.ioa-cd-box {
+  padding: 11px 6px;
+  border-radius: 8px;
+  background: linear-gradient(165deg, #222736 0%, #141722 100%);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ioa-cd-val {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.ioa-cd-lbl {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f472b6;
+}
+
+/* Sections */
+.ioa-section {
+  margin-top: 30px;
+}
+
+.ioa-sec-head {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.ioa-sec-kicker {
+  display: block;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+.ioa-sec-title {
+  margin: 4px 0 0;
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.36rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Event Grid & Calendar */
+.ioa-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.ioa-info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ioa-info-card {
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: rgba(18, 21, 30, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ioa-info-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ioa-info-icon-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.ioa-info-lbl {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f472b6;
+}
+
+.ioa-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #f8fafc;
+}
+
+.ioa-cal-card {
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: linear-gradient(168deg, #212636 0%, #131620 100%);
+  border: 1.2px solid rgba(236, 72, 153, 0.5);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ioa-cal-head {
+  text-align: center;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #bae6fd;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.ioa-cal-dow {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--ioa-steel-dim);
+}
+
+.ioa-cal-days {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.ioa-cal-cell {
+  height: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  color: #e2e8f0;
+}
+
+.ioa-cal-cell.is-active {
+  background: linear-gradient(135deg, #2563eb 0%, #db2777 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(236, 72, 153, 0.5);
+}
+
+.ioa-action-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ioa-btn-primary {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(248, 250, 252, 0.56);
+  background: linear-gradient(135deg, #2563eb 0%, #9333ea 52%, #db2777 100%);
+  color: #ffffff;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ioa-btn-outline {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  background: rgba(24, 28, 40, 0.9);
+  color: var(--ioa-steel);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ioa-btn-outline.is-accent {
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #bae6fd;
+  background: rgba(37, 99, 235, 0.16);
+}
+
+/* Rundown Timeline */
+.ioa-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ioa-tl-item {
+  display: flex;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 9px;
+  background: rgba(18, 21, 30, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-left: 3px solid var(--ioa-magenta);
+}
+
+.ioa-tl-time {
+  flex-shrink: 0;
+  min-width: 60px;
+  height: fit-content;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #2563eb 0%, #db2777 100%);
+  color: #ffffff;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ioa-tl-body strong {
+  display: block;
+  font-size: 0.88rem;
+  color: #ffffff;
+}
+
+.ioa-tl-body p {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.52;
+  color: var(--ioa-ink-soft);
+}
+
+/* Line-Up Grid */
+.ioa-lineup-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ioa-lineup-card {
+  padding: 13px 14px;
+  border-radius: 9px;
+  background: linear-gradient(155deg, rgba(32, 37, 50, 0.9) 0%, rgba(18, 21, 30, 0.94) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ioa-lineup-card.is-rich {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.ioa-lineup-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ioa-lineup-num {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #ffffff;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #2563eb 0%, #db2777 100%);
+  flex-shrink: 0;
+}
+
+.ioa-lineup-sesi {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fbcfe8;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(236, 72, 153, 0.18);
+}
+
+.ioa-lineup-card strong {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.ioa-lineup-role {
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--ioa-ink-soft);
+}
+
+/* Dress Code */
+.ioa-dress-box {
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: rgba(18, 21, 30, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  text-align: center;
+}
+
+.ioa-swatch-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.ioa-swatch-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(248, 250, 252, 0.84);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.ioa-dress-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ioa-steel);
+}
+
+/* Section 3: Committee, Contact PIC, Partners, Gallery, Accounts, RSVP */
+.ioa-hosts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 12px;
+}
+
+.ioa-host-card {
+  padding: 14px 16px;
+  border-radius: 9px;
+  background: rgba(18, 21, 30, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  text-align: center;
+}
+
+.ioa-host-card strong {
+  display: block;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.96rem;
+  color: #bae6fd;
+}
+
+.ioa-preline {
+  margin: 5px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--ioa-ink-soft);
+  white-space: pre-line;
+}
+
+.ioa-address-box {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  background: rgba(37, 99, 235, 0.1);
+  border: 1px dashed rgba(56, 189, 248, 0.45);
+  text-align: center;
+}
+
+.ioa-contact-box {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 9px;
+  background: rgba(18, 21, 30, 0.9);
+  border: 1px solid rgba(236, 72, 153, 0.48);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ioa-contact-name {
+  display: block;
+  margin-top: 2px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.94rem;
+  color: #ffffff;
+}
+
+.ioa-turut-list {
+  margin: 0;
+  padding: 14px 18px;
+  list-style: none;
+  border-radius: 9px;
+  background: rgba(18, 21, 30, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--ioa-steel);
+}
+
+/* Gallery */
+.ioa-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ioa-doc-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.ioa-doc-card {
+  margin: 0;
+  padding: 6px;
+  border-radius: 9px;
+  background: rgba(18, 21, 30, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+}
+
+.ioa-doc-card.is-span2 {
+  grid-column: span 2;
+}
+
+.ioa-doc-grid.is-single .ioa-doc-card.is-span2 {
+  grid-column: span 1;
+}
+
+.ioa-doc-frame {
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #10131c;
+}
+
+.ioa-doc-frame.is-wide {
+  aspect-ratio: 16 / 9;
+}
+
+.ioa-doc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ioa-doc-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px;
+  text-align: center;
+}
+
+.ioa-doc-ph-badge {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+.ioa-doc-ph-hint {
+  font-size: 0.72rem;
+  color: var(--ioa-ink-soft);
+}
+
+.ioa-doc-caption {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  text-align: center;
+  color: var(--ioa-steel);
+}
+
+/* Bank / Ticketing Cards */
+.ioa-family-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ioa-bank-card {
+  padding: 14px;
+  border-radius: 9px;
+  background: rgba(18, 21, 30, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.ioa-bank-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2563eb 0%, #db2777 100%);
+  color: #ffffff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.ioa-bank-no {
+  margin-top: 4px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.96rem;
+  color: #ffffff;
+}
+
+.ioa-bank-name {
+  font-size: 0.76rem;
+  color: var(--ioa-ink-soft);
+}
+
+.ioa-copy-btn {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  background: rgba(32, 37, 50, 0.9);
+  color: var(--ioa-steel);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* RSVP Form */
+.ioa-rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 10px;
+  background: rgba(18, 21, 30, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.ioa-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ioa-field label,
+.ioa-field span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ioa-steel);
+}
+
+.ioa-field input,
+.ioa-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: #11141d;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.ioa-field input:focus,
+.ioa-field textarea:focus {
+  border-color: var(--ioa-cyan);
+}
+
+.ioa-rsvp-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.ioa-toggle-pill {
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: #191d29;
+  color: var(--ioa-steel);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ioa-toggle-pill.is-active {
+  background: linear-gradient(135deg, #2563eb 0%, #db2777 100%);
+  border-color: rgba(248, 250, 252, 0.65);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.ioa-rsvp-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #fda4af;
+}
+
+.ioa-rsvp-done {
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  background: rgba(37, 99, 235, 0.14);
+  border: 1px solid rgba(236, 72, 153, 0.5);
+}
+
+.ioa-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.18rem;
+  color: #fbcfe8;
+}
+
+.ioa-rsvp-done p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--ioa-steel);
+}
+
+/* Section Nav & Closing */
+.ioa-nav-row {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.ioa-nav-btn {
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: 1px solid rgba(248, 250, 252, 0.56);
+  background: linear-gradient(135deg, #2563eb 0%, #db2777 100%);
+  color: #ffffff;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ioa-nav-btn.is-secondary {
+  background: rgba(24, 28, 40, 0.92);
+  color: var(--ioa-steel);
+  border-color: rgba(148, 163, 184, 0.38);
+}
+
+.ioa-closing {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  text-align: center;
+}
+
+.ioa-closing-text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--ioa-ink-soft);
+}
+
+.ioa-closing-host {
+  margin-top: 6px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #bae6fd;
+}
+
+/* Sticky Bottom Navigation */
+.ioa-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(14, 17, 25, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(236, 72, 153, 0.58);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+}
+
+.ioa-root.is-preview .ioa-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.ioa-nav-tab {
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--ioa-steel);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.ioa-nav-tab.is-active {
+  background: linear-gradient(135deg, #2563eb 0%, #db2777 100%);
+  color: #ffffff;
+}
+
+/* Responsive & Preview Compact Adjustments */
+.ioa-root.is-preview .ioa-folder-shell {
+  width: min(404px, 94%);
+}
+
+.ioa-root.is-preview .ioa-stage-viewport {
+  height: 204px;
+}
+
+@media (max-width: 640px) {
+  .ioa-folder-shell {
+    padding: 12px 12px 0;
+    border-radius: 10px;
+  }
+
+  .ioa-pocket-zone {
+    width: calc(100% + 24px);
+    margin: 4px -12px 0;
+  }
+
+  .ioa-tucked-card {
+    width: calc(100% - 22px);
+  }
+
+  .ioa-pocket-front {
+    padding: 16px 14px 18px;
+  }
+
+  .ioa-sheet {
+    padding: 26px 16px 24px;
+  }
+
+  .ioa-event-grid,
+  .ioa-lineup-grid,
+  .ioa-hosts-grid,
+  .ioa-family-cols,
+  .ioa-doc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ioa-doc-card.is-span2 {
+    grid-column: span 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ioa-particle,
+  .ioa-folder-shell,
+  .ioa-living-surround,
+  .ioa-living-camera,
+  .ioa-laser-beam,
+  .ioa-truss-strobe,
+  .ioa-neon-ring {
+    animation: none !important;
+  }
+}

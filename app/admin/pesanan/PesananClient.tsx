@@ -11,6 +11,7 @@ import {
   IconEdit,
   IconExternalLink,
   IconRefresh,
+  IconReceipt,
   IconSearch,
   IconSparkles,
   IconTrash,
@@ -21,6 +22,7 @@ import { getCategoryById } from "@/lib/catalog";
 import { getCategoryLayoutLabel, getFeatureLabel } from "@/lib/orderPresets";
 import { confirmDialog, toastError, toastSuccess } from "@/lib/swal";
 import type { CategoryId } from "@/themes/types";
+import type { PaymentStatus } from "@/lib/finance";
 import AdminLoading from "../_components/AdminLoading";
 import AdminShell from "../_components/AdminShell";
 import shellStyles from "../_components/AdminShell.module.css";
@@ -47,6 +49,9 @@ type OrderItem = {
   undangan_akses_token?: string | null;
   undangan_nama_anak?: string | null;
   undangan_status?: "active" | "archived" | null;
+  nominal?: number | null;
+  metode_bayar?: string | null;
+  status_bayar?: string | null;
 };
 
 function slugifySuggestion(input: string): string {
@@ -73,6 +78,20 @@ function normalizeWaPhone(raw: string): string {
   return digits;
 }
 
+function payStatusLabel(status?: string | null): string {
+  if (status === "partial") return "DP / Sebagian";
+  if (status === "unpaid") return "Belum Lunas";
+  return "Lunas";
+}
+
+function formatRupiahCompact(amount: number): string {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(Number.isFinite(amount) ? amount : 0);
+}
+
 export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
   const router = useRouter();
   const [orders, setOrders] = useState<OrderItem[]>([]);
@@ -95,11 +114,18 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
   const [customToken, setCustomToken] = useState("");
   const [submittingConfirm, setSubmittingConfirm] = useState(false);
 
+  // Payment verification modal state
+  const [payingOrder, setPayingOrder] = useState<OrderItem | null>(null);
+  const [payNominal, setPayNominal] = useState("");
+  const [payMetode, setPayMetode] = useState("QRIS");
+  const [payStatus, setPayStatus] = useState<PaymentStatus>("paid");
+  const [submittingPay, setSubmittingPay] = useState(false);
+
   const loadOrders = async () => {
     try {
       const res = await fetch("/api/admin/orders");
       if (res.status === 401) {
-        router.replace("/admin/login?next=/admin/pesanan");
+        router.replace("/login?next=/admin/pesanan");
         return;
       }
       const data = await res.json().catch(() => ({}));
@@ -120,7 +146,7 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
 
   const logout = async () => {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
-    router.replace("/admin/login");
+    router.replace("/login");
     router.refresh();
   };
 
@@ -130,7 +156,7 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
       .then(async (res) => {
         if (!mounted) return;
         if (res.status === 401) {
-          router.replace("/admin/login?next=/admin/pesanan");
+          router.replace("/login?next=/admin/pesanan");
           return;
         }
         const data = await res.json().catch(() => ({}));
@@ -187,6 +213,51 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
     );
     setCustomSlug(suggestedSlug || `${order.kategori}-${order.id}`);
     setCustomToken(generateClientToken());
+  };
+
+  const openPayModal = (order: OrderItem) => {
+    setPayingOrder(order);
+    setPayNominal(order.nominal ? String(order.nominal) : "");
+    setPayMetode(order.metode_bayar || "QRIS");
+    setPayStatus(
+      order.status_bayar === "partial" || order.status_bayar === "unpaid"
+        ? order.status_bayar
+        : "paid",
+    );
+  };
+
+  const handleSavePayment = async () => {
+    if (!payingOrder) return;
+    const parsed = Number(payNominal.replace(/[^0-9]/g, ""));
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      void toastError("Nominal tidak valid", "Masukkan nominal pembayaran yang benar.");
+      return;
+    }
+    setSubmittingPay(true);
+    try {
+      const res = await fetch("/api/admin/finance/order-nominal", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: payingOrder.id,
+          nominal: parsed,
+          metode_bayar: payMetode,
+          status_bayar: payStatus,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        void toastError("Gagal menyimpan", data.error || "Terjadi kesalahan.");
+        return;
+      }
+      setPayingOrder(null);
+      void toastSuccess("Pembayaran diverifikasi", `Pesanan ${payingOrder.kode_pesanan} diperbarui.`);
+      await loadOrders();
+    } catch {
+      void toastError("Gagal menyimpan", "Koneksi ke server bermasalah.");
+    } finally {
+      setSubmittingPay(false);
+    }
   };
 
   const handleConfirmSubmit = async () => {
@@ -291,7 +362,7 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
   const copyHostLink = (order: OrderItem) => {
     if (!order.undangan_slug || !order.undangan_akses_token) return;
     const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const url = `${origin}/admin/u/${order.undangan_slug}/masuk#token=${order.undangan_akses_token}`;
+    const url = `${origin}/kelola/${order.undangan_slug}/masuk#token=${order.undangan_akses_token}`;
     navigator.clipboard.writeText(url);
     setCopiedId(order.id);
     setTimeout(() => setCopiedId(null), 2200);
@@ -306,7 +377,7 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
     if (!order.undangan_slug || !order.undangan_akses_token) return;
     const origin = typeof window !== "undefined" ? window.location.origin : "";
     const publicUrl = `${origin}/u/${order.undangan_slug}`;
-    const hostUrl = `${origin}/admin/u/${order.undangan_slug}/masuk#token=${order.undangan_akses_token}`;
+    const hostUrl = `${origin}/kelola/${order.undangan_slug}/masuk#token=${order.undangan_akses_token}`;
     const phone = normalizeWaPhone(order.whatsapp);
     const msg =
       `Halo Bapak/Ibu *${order.nama_pemesan}*,\n\n` +
@@ -606,6 +677,17 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                               : ""}
                           </div>
                         </div>
+                        <div>
+                          <span className={styles.infoLabel}>
+                            Pembayaran
+                          </span>
+                          <div className={styles.infoVal}>
+                            {payStatusLabel(order.status_bayar)}
+                            {order.nominal
+                              ? ` · ${formatRupiahCompact(order.nominal)}`
+                              : ""}
+                          </div>
+                        </div>
                       </div>
 
                       {Array.isArray(order.fitur) && order.fitur.length > 0 ? (
@@ -637,7 +719,7 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                                 Tautan Panel Tuan Rumah
                               </span>
                               <span className={styles.linkCode}>
-                                /admin/u/{order.undangan_slug}/masuk#token=
+                                /kelola/{order.undangan_slug}/masuk#token=
                                 {order.undangan_akses_token}
                               </span>
                             </div>
@@ -648,6 +730,14 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                       <div className={styles.orderActions}>
                         {order.status === "pending" ? (
                           <>
+                            <button
+                              type="button"
+                              onClick={() => openPayModal(order)}
+                              className={styles.btnSage}
+                            >
+                              <IconReceipt size={14} />
+                              <span>Verifikasi Pembayaran</span>
+                            </button>
                             <button
                               type="button"
                               onClick={() => openConfirmModal(order)}
@@ -875,6 +965,140 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                     {submittingConfirm
                       ? "Membuat Undangan..."
                       : "Konfirmasi & Aktifkan"}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        {/* MODAL VERIFIKASI PEMBAYARAN QRIS */}
+        {payingOrder ? (
+          <div
+            className={styles.modalBackdrop}
+            onClick={() => !submittingPay && setPayingOrder(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pay-order-title"
+          >
+            <div
+              className={styles.modalCard}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className={styles.modalHeader}>
+                <div>
+                  <p className={styles.modalEyebrow}>{payingOrder.kode_pesanan}</p>
+                  <h2 id="pay-order-title" className={styles.modalTitle}>
+                    Verifikasi Pembayaran
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPayingOrder(null)}
+                  disabled={submittingPay}
+                  className={styles.modalClose}
+                  aria-label="Tutup modal"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className={styles.payMeta}>
+                <div>
+                  <span className={styles.infoLabel}>Pemesan</span>
+                  <div className={styles.infoVal}>{payingOrder.nama_pemesan}</div>
+                </div>
+                <div>
+                  <span className={styles.infoLabel}>Tema</span>
+                  <div className={styles.infoVal}>{payingOrder.nama_tema}</div>
+                </div>
+              </div>
+
+              <div className={styles.modalFields}>
+                <div>
+                  <label htmlFor="pay-nominal" className={styles.fieldLabel}>
+                    Nominal Diterima (Rp)
+                  </label>
+                  <input
+                    id="pay-nominal"
+                    type="text"
+                    inputMode="numeric"
+                    value={payNominal}
+                    onChange={(e) =>
+                      setPayNominal(e.target.value.replace(/[^0-9]/g, ""))
+                    }
+                    placeholder="Contoh: 150000"
+                    className={`${styles.input} ${styles.inputMono}`}
+                  />
+                  <p className={styles.fieldHint}>
+                    Pratinjau:{" "}
+                    <strong>
+                      {formatRupiahCompact(
+                        Number(payNominal.replace(/[^0-9]/g, "")) || 0,
+                      )}
+                    </strong>
+                  </p>
+                </div>
+
+                <div>
+                  <label htmlFor="pay-metode" className={styles.fieldLabel}>
+                    Metode Pembayaran
+                  </label>
+                  <select
+                    id="pay-metode"
+                    value={payMetode}
+                    onChange={(e) => setPayMetode(e.target.value)}
+                    className={styles.select}
+                  >
+                    {["QRIS", "Transfer Bank", "E-Wallet", "Tunai", "Lainnya"].map(
+                      (m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ),
+                    )}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="pay-status" className={styles.fieldLabel}>
+                    Status Pembayaran
+                  </label>
+                  <select
+                    id="pay-status"
+                    value={payStatus}
+                    onChange={(e) =>
+                      setPayStatus(e.target.value as PaymentStatus)
+                    }
+                    className={styles.select}
+                  >
+                    <option value="paid">Lunas</option>
+                    <option value="partial">DP / Sebagian</option>
+                    <option value="unpaid">Belum Lunas</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className={styles.modalActions}>
+                <button
+                  type="button"
+                  onClick={() => setPayingOrder(null)}
+                  disabled={submittingPay}
+                  className={styles.btnSecondary}
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSavePayment}
+                  disabled={
+                    submittingPay || payNominal.replace(/[^0-9]/g, "").length === 0
+                  }
+                  className={styles.btnPrimary}
+                >
+                  <IconCheckCircle size={14} />
+                  <span>
+                    {submittingPay ? "Menyimpan..." : "Simpan Pembayaran"}
                   </span>
                 </button>
               </div>

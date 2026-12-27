@@ -18,8 +18,16 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Halaman login admin harus tetap dapat diakses tanpa sesi.
-  if (pathname === "/admin/login") {
+  if (pathname === "/login") {
     return NextResponse.next();
+  }
+
+  // URL login lama: arahkan ke halaman login baru tanpa prefix admin.
+  if (pathname === "/admin/login") {
+    const target = new URL("/login", request.url);
+    const next = request.nextUrl.searchParams.get("next");
+    if (next) target.searchParams.set("next", next);
+    return NextResponse.redirect(target);
   }
 
   const admin = verifySession<AdminSession>(
@@ -30,9 +38,17 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Panel tuan rumah: /admin/u/<slug>
+  // URL lama panel tuan rumah: /admin/u/<slug> -> /kelola/<slug>
   if (pathname === "/admin/u" || pathname.startsWith("/admin/u/")) {
-    const rest = pathname.slice("/admin/u/".length);
+    const rest = pathname.slice("/admin/u".length);
+    return NextResponse.redirect(
+      new URL(`/kelola${rest}${request.nextUrl.search}`, request.url)
+    );
+  }
+
+  // Panel tuan rumah: /kelola/<slug>
+  if (pathname === "/kelola" || pathname.startsWith("/kelola/")) {
+    const rest = pathname.slice("/kelola/".length);
     const rawSlug = rest.split("/")[0] || "";
     const slug = decodeURIComponent(rawSlug);
     const isAccessPage =
@@ -58,19 +74,19 @@ export function proxy(request: NextRequest) {
     }
 
     if (!slug) {
-      return NextResponse.redirect(new URL("/admin/login", request.url));
+      return NextResponse.redirect(new URL("/login", request.url));
     }
 
     return NextResponse.redirect(
-      new URL(`/admin/u/${encodeURIComponent(slug)}/akses`, request.url)
+      new URL(`/kelola/${encodeURIComponent(slug)}/akses`, request.url)
     );
   }
 
-  const loginUrl = new URL("/admin/login", request.url);
+  const loginUrl = new URL("/login", request.url);
   loginUrl.searchParams.set("next", pathname === "/admin" ? "/admin/dashboard" : pathname);
   return NextResponse.redirect(loginUrl);
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*"],
+  matcher: ["/admin", "/admin/:path*", "/kelola", "/kelola/:path*"],
 };

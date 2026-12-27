@@ -40,6 +40,8 @@
 
   html {
     scroll-behavior: smooth;
+    /* Anchor targets land below the 74px sticky header */
+    scroll-padding-top: 84px;
     overflow-x: clip;
   }
 
@@ -54,6 +56,12 @@
     min-height: 100vh;
   }
 
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 /* SweetAlert2 & Top-Right Toast Theme (InovaInvite editorial landing-page theme) */
@@ -136,8 +144,17 @@
   line-height: 1.6 !important;
 }
 
+.swal-flat-popup .swal2-actions {
+  gap: 12px !important;
+  margin-top: 22px !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+}
+
 .swal-flat-confirm,
 .swal-flat-cancel {
+  margin: 0 !important;
+  cursor: pointer !important;
   border-radius: 999px !important;
   font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif !important;
   font-size: 12px !important;

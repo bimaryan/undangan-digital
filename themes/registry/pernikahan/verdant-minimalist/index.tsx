@@ -1,12 +1,36 @@
 "use client";
 
-import React, { FormEvent, useEffect, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingBotanicalLeaves } from "@/themes/shared/FallingBotanicalLeaves";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
+import {
+  resolveWeddingCoverPhoto,
+  WeddingCoverBlank,
+} from "@/themes/shared/WeddingCoverBlank";
+import {
+  extractCoordsFromMapsUrl,
+  extractLocationRegion,
+} from "../../reuni/locationMeta";
 import { VerdantGallery } from "./VerdantGallery";
+import { VerdantGlasshouseOverlay } from "./VerdantGlasshouseOverlay";
+import {
+  VerdantArrowIcon,
+  VerdantCalendarIcon,
+  VerdantCheckIcon,
+  VerdantClockIcon,
+  VerdantCopyIcon,
+  VerdantGiftIcon,
+  VerdantLeafDivider,
+  VerdantMonogramCrest,
+  VerdantPavilionIcon,
+  VerdantPinIcon,
+  VerdantQuillIcon,
+  VerdantRegistrationMark,
+  VerdantRingsIcon,
+} from "./VerdantOrnamentsSvg";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
 import "./verdant-minimalist.css";
 
@@ -16,7 +40,8 @@ const DEFAULT_ACCOUNTS: AccountItem[] = [
   { id: "dana", type: "wallet", label: "DANA", no: "0812 3456 7890", name: "Ananda & Amira" },
 ];
 
-const DEFAULT_DRESSCODE_SWATCHES = ["#faf7f0", "#8da997", "#2c5449", "#c5aa74"];
+const DEFAULT_DRESSCODE_SWATCHES = ["#FAF7F0", "#86A391", "#1B3831", "#B89B67"];
+const DEFAULT_SWATCH_LABELS = ["Alabaster", "Sage", "Emerald", "Champagne"];
 
 const DEFAULT_TIMELINE = [
   {
@@ -65,7 +90,6 @@ function buildCalendarMonth(dateObj: Date) {
   const year = dateObj.getFullYear();
   const month = dateObj.getMonth();
   const highlightDay = dateObj.getDate();
-  // Sunday = 0 (matching reference S M T W T F S header)
   const firstDow = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
@@ -96,75 +120,6 @@ function splitCoupleName(raw?: string): { first: string; second: string } {
     return { first: words[0], second: words.slice(1).join(" ") };
   }
   return { first: text || "Ananda", second: "" };
-}
-
-function OliveWreathMonogram({
-  firstInitial,
-  secondInitial,
-}: {
-  firstInitial: string;
-  secondInitial: string;
-}) {
-  return (
-    <div className="vm-monogram-wrap" aria-label={`Monogram ${firstInitial} & ${secondInitial}`}>
-      {/* Left Champagne-Gold Olive Branch */}
-      <svg width="46" height="72" viewBox="0 0 46 72" fill="none" aria-hidden="true">
-        <path
-          d="M36 66 C14 52 12 24 30 6"
-          stroke="#B89B67"
-          strokeWidth="1.25"
-          strokeLinecap="round"
-        />
-        <ellipse cx="22" cy="15" rx="7" ry="2.7" transform="rotate(-48 22 15)" stroke="#B89B67" strokeWidth="1" fill="rgba(184,155,103,0.12)" />
-        <ellipse cx="32" cy="18" rx="6.5" ry="2.5" transform="rotate(24 32 18)" stroke="#B89B67" strokeWidth="1" fill="rgba(184,155,103,0.12)" />
-        <ellipse cx="14" cy="28" rx="7.5" ry="2.8" transform="rotate(-24 14 28)" stroke="#B89B67" strokeWidth="1" fill="rgba(184,155,103,0.12)" />
-        <ellipse cx="26" cy="34" rx="7" ry="2.6" transform="rotate(35 26 34)" stroke="#B89B67" strokeWidth="1" fill="rgba(184,155,103,0.12)" />
-        <ellipse cx="14" cy="44" rx="7.5" ry="2.8" transform="rotate(8 14 44)" stroke="#B89B67" strokeWidth="1" fill="rgba(184,155,103,0.12)" />
-        <ellipse cx="25" cy="52" rx="7" ry="2.6" transform="rotate(42 25 52)" stroke="#B89B67" strokeWidth="1" fill="rgba(184,155,103,0.12)" />
-        <ellipse cx="20" cy="60" rx="6.5" ry="2.5" transform="rotate(22 20 60)" stroke="#B89B67" strokeWidth="1" fill="rgba(184,155,103,0.12)" />
-      </svg>
-
-      <div className="vm-monogram-letters">
-        <span className="vm-monogram-top">{firstInitial}</span>
-        <span className="vm-monogram-amp">&amp;</span>
-        <span className="vm-monogram-bot">{secondInitial}</span>
-      </div>
-
-      {/* Right Champagne-Gold Olive Branch (mirrored) */}
-      <svg
-        width="46"
-        height="72"
-        viewBox="0 0 46 72"
-        fill="none"
-        style={{ transform: "scaleX(-1)" }}
-        aria-hidden="true"
-      >
-        <path
-          d="M36 66 C14 52 12 24 30 6"
-          stroke="#B89B67"
-          strokeWidth="1.25"
-          strokeLinecap="round"
-        />
-        <ellipse cx="22" cy="15" rx="7" ry="2.7" transform="rotate(-48 22 15)" stroke="#B89B67" strokeWidth="1" fill="rgba(184,155,103,0.12)" />
-        <ellipse cx="32" cy="18" rx="6.5" ry="2.5" transform="rotate(24 32 18)" stroke="#B89B67" strokeWidth="1" fill="rgba(184,155,103,0.12)" />
-        <ellipse cx="14" cy="28" rx="7.5" ry="2.8" transform="rotate(-24 14 28)" stroke="#B89B67" strokeWidth="1" fill="rgba(184,155,103,0.12)" />
-        <ellipse cx="26" cy="34" rx="7" ry="2.6" transform="rotate(35 26 34)" stroke="#B89B67" strokeWidth="1" fill="rgba(184,155,103,0.12)" />
-        <ellipse cx="14" cy="44" rx="7.5" ry="2.8" transform="rotate(8 14 44)" stroke="#B89B67" strokeWidth="1" fill="rgba(184,155,103,0.12)" />
-        <ellipse cx="25" cy="52" rx="7" ry="2.6" transform="rotate(42 25 52)" stroke="#B89B67" strokeWidth="1" fill="rgba(184,155,103,0.12)" />
-        <ellipse cx="20" cy="60" rx="6.5" ry="2.5" transform="rotate(22 20 60)" stroke="#B89B67" strokeWidth="1" fill="rgba(184,155,103,0.12)" />
-      </svg>
-    </div>
-  );
-}
-
-function OliveSprigMini() {
-  return (
-    <svg width="24" height="14" viewBox="0 0 24 14" fill="none" aria-hidden="true">
-      <path d="M2 7 H22" stroke="#B89B67" strokeWidth="1" strokeLinecap="round" />
-      <ellipse cx="9" cy="4" rx="3.4" ry="1.6" transform="rotate(-22 9 4)" fill="#B89B67" opacity="0.7" />
-      <ellipse cx="15" cy="10" rx="3.4" ry="1.6" transform="rotate(-22 15 10)" fill="#B89B67" opacity="0.7" />
-    </svg>
-  );
 }
 
 export default function VerdantMinimalistTheme({
@@ -202,6 +157,7 @@ export default function VerdantMinimalistTheme({
   const eventDate = parseEventDateObj(data?.tanggal);
   const eventTargetMs = eventDate.getTime();
   const cal = buildCalendarMonth(eventDate);
+  const weddingYear = String(eventDate.getFullYear());
 
   const judulSampul = dj.judul_sampul || "The Wedding of";
   const hariAcara = dj.hari_acara || "Minggu";
@@ -209,9 +165,17 @@ export default function VerdantMinimalistTheme({
   const akadJam = dj.akad_jam || "09.00 WIB";
   const akadLokasi = dj.akad_lokasi || data?.lokasi || "Masjid Agung Al-Barkah";
   const resepsiJam = dj.resepsi_jam || data?.jam || "11.00 - 14.00 WIB";
-  const resepsiLokasi = dj.resepsi_lokasi || data?.lokasi || "Grand Ballroom Glasshouse, Jakarta";
-  const mapsUrl = data?.maps_url || "https://maps.google.com/?q=Jakarta";
+  const resepsiLokasi = dj.resepsi_lokasi || data?.lokasi || "Grand Ballroom Glasshouse";
+  const mapsUrl = data?.maps_url || "https://maps.google.com/?q=Glasshouse";
   const parentInfo = data?.nama_orang_tua || "Putra & Putri Keluarga Tercinta";
+
+  // 100% Dynamic Location Region & Coordinates derived from Admin input (ZERO hardcoded city/GPS!)
+  const dynamicRegion = extractLocationRegion(
+    resepsiLokasi || data?.lokasi || akadLokasi,
+    "BOTANICAL PAVILION"
+  );
+  const dynamicCoords = extractCoordsFromMapsUrl(data?.maps_url);
+
   const orangBerbahagiaList = Array.isArray(data?.orang_berbahagia)
     ? data.orang_berbahagia.filter((p) => (p?.nama || "").trim() || (p?.keterangan || "").trim())
     : [];
@@ -237,7 +201,7 @@ export default function VerdantMinimalistTheme({
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_TIMELINE;
 
   const dresscodeNote =
-    dj.dresscode_note || "Nuansa Putih Gading, Hijau Sage, Emerald & Champagne Gold";
+    dj.dresscode_note || "Nuansa Putih Alabaster, Hijau Sage, Forest Emerald & Champagne Gold";
   const dresscodeSwatches = resolveDresscodeColors(
     dj.dresscode_colors,
     dresscodeNote,
@@ -253,51 +217,47 @@ export default function VerdantMinimalistTheme({
   const musikJudul = typeof dj.musik_judul === "string" ? dj.musik_judul : "Botanical Serenade";
   const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
   const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
-  const footerText = dj.footer_text || "Merupakan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.";
+  const footerText =
+    dj.footer_text ||
+    "Merupakan suatu kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.";
 
-  // Cover opening choreography: closed -> unsealing -> flap-open -> revealed
-  const [envPhase, setEnvPhase] = useState<"closed" | "unsealing" | "flap-open" | "revealed">(
-    previewMode && previewSection && previewSection > 1 ? "revealed" : "closed"
+  // Cover & 3D Architectural Double-Door Opening State
+  const [isOpened, setIsOpened] = useState(
+    Boolean(previewMode && previewSection && previewSection > 1)
   );
-  const [activeSection, setActiveSection] = useState<2 | 3>(
-    previewSection === 3 ? 3 : 2
-  );
+  const [doorOpen, setDoorOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
   const [leafBurstKey, setLeafBurstKey] = useState(0);
 
-  // Sync with previewSection tab switches in Step 2 preview
   const effectiveShowCover = previewMode
     ? (previewSection ?? 1) === 1
-    : envPhase !== "revealed";
+    : !isOpened;
   const effectiveSection: 2 | 3 = previewMode
     ? previewSection === 3
       ? 3
       : 2
     : activeSection;
 
-  const handleOpenEnvelope = () => {
-    if (envPhase !== "closed" && !(previewMode && effectiveShowCover)) return;
-    setEnvPhase("unsealing");
+  const handleOpenInvitation = () => {
+    if (doorOpen) return;
     setLeafBurstKey((k) => k + 1);
+    setDoorOpen(true);
 
+    // Reveal the invitation underneath mid-swing so it shines through the parting glasshouse doors
     window.setTimeout(() => {
-      setEnvPhase("flap-open");
-    }, 340);
-
-    window.setTimeout(() => {
-      setEnvPhase("revealed");
+      setIsOpened(true);
       if (previewMode && onPreviewSectionChange) {
         onPreviewSectionChange(2);
       } else {
         setActiveSection(2);
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
-    }, 1220);
+    }, 640);
   };
 
-  const handleReplayCover = () => {
-    setEnvPhase("closed");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const handleDoorComplete = useCallback(() => {
+    setDoorOpen(false);
+  }, []);
 
   const handleGoSection = (nextSec: 2 | 3) => {
     if (previewMode && onPreviewSectionChange) {
@@ -308,7 +268,7 @@ export default function VerdantMinimalistTheme({
     }
   };
 
-  // Live countdown timer (depends on primitive timestamp so Date identity never triggers loops)
+  // Live countdown timer
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
   useEffect(() => {
     const update = () => {
@@ -324,7 +284,7 @@ export default function VerdantMinimalistTheme({
     return () => window.clearInterval(timer);
   }, [eventTargetMs]);
 
-  // Copy bank account feedback & active digital envelope tab
+  // Digital gift copy state
   const [activeAccIdx, setActiveAccIdx] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const safeActiveAcc = accounts[Math.min(activeAccIdx, accounts.length - 1)] || accounts[0];
@@ -339,7 +299,7 @@ export default function VerdantMinimalistTheme({
     }
   };
 
-  // RSVP state (identical to Heirloom Romance: Nama Tamu + Hadir/Berhalangan radios + Ucapan)
+  // RSVP state
   const [rsvpName, setRsvpName] = useState(guestName === "Tamu Undangan" ? "" : guestName);
   const [rsvpHadir, setRsvpHadir] = useState<"Hadir" | "Berhalangan">("Hadir");
   const [rsvpMsg, setRsvpMsg] = useState("");
@@ -435,212 +395,201 @@ export default function VerdantMinimalistTheme({
         className="vm-btn"
         style={{ width: "100%" }}
       >
-        {rsvpSending ? "Mengirim..." : "Kirim Ucapan ✦"}
+        <span>{rsvpSending ? "Mengirim..." : "Kirim Ucapan & Doa"}</span>
+        <VerdantArrowIcon size={14} />
       </button>
       {rsvpFeedback ? <div className="vm-rsvp-status">{rsvpFeedback}</div> : null}
     </>
   );
 
-  const coverClass = [
-    "vm-cover",
-    envPhase === "unsealing" ? "is-unsealing" : "",
-    envPhase === "flap-open" ? "is-unsealing is-flap-open" : "",
-    envPhase === "revealed" && !effectiveShowCover ? "is-unsealing is-flap-open is-revealed" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
   return (
     <div className={`theme-verdant-minimalist${previewMode ? " is-preview" : ""}`}>
-      {/* Gentle drifting botanical leaves + breeze burst when envelope opens */}
+      {/* Drifting sage & champagne-gold botanical leaves */}
       <FallingBotanicalLeaves
         contained={previewMode}
         count={previewMode ? 12 : 18}
         burstKey={leafBurstKey}
       />
 
+      {/* Cinema-Grade HD 3D Hinged Emerald Glasshouse Double-Door Overlay */}
+      <VerdantGlasshouseOverlay
+        open={doorOpen}
+        contained={previewMode}
+        onComplete={handleDoorComplete}
+      />
+
       {musikUrl && showMusik && !previewMode && !effectiveShowCover ? (
         <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
       ) : null}
 
-      {/* =============================================================
-          COVER: EMERALD ENVELOPE ON WOODEN TABLE WITH BOTANICAL LEAVES
-          ============================================================= */}
+      {/* =================================================================
+          SECTION 1: SWISS-BOTANICAL ARCHITECTURAL PAVILION BOOKLET COVER
+          ================================================================= */}
       {effectiveShowCover ? (
-        <section className={coverClass} aria-label="Sampul Amplop Emerald Verdant Minimalist">
-          <div className="vm-cover-heading">
-            <span className="vm-cover-kicker">
-              <span aria-hidden="true">✦</span>
-              {judulSampul}
-              <span aria-hidden="true">✦</span>
-            </span>
-          </div>
+        <section className="vm-cover" aria-label="Sampul Undangan Verdant Minimalist">
+          <div className="vm-cover-grid-bg" aria-hidden="true" />
 
-          {/* Interactive 3D Photorealistic Matte Emerald Cotton Envelope */}
-          <div className="vm-envelope-stage">
-            <div className="vm-envelope">
-              {/* 1. Envelope Back Interior Wall (real shadowed emerald cotton) */}
-              <div className="vm-env-back" aria-hidden="true" />
+          <article className="vm-booklet" aria-label="Kartu Sampul Paviliun Botani">
+            {/* Matte Deep Forest-Emerald Vertical Spine Rail */}
+            <aside className="vm-booklet-spine" aria-hidden="true">
+              <VerdantRegistrationMark size={18} color="#D7C093" />
+              <span className="vm-spine-text">
+                {dynamicRegion} · EDITION {weddingYear}
+              </span>
+              <span className="vm-spine-rule" />
+            </aside>
 
-              {/* 2. Inner Handmade Deckled Cream Card (rises out of real cotton pocket) */}
-              <div className="vm-env-letter">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/verdant-minimalist-tr.png"
-                  alt=""
-                  aria-hidden="true"
-                  className="vm-env-letter-tr"
-                />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/verdant-minimalist-bl.png"
-                  alt=""
-                  aria-hidden="true"
-                  className="vm-env-letter-bl"
-                />
-                <span className="vm-env-letter-monogram">
-                  {firstInitial} &amp; {secondInitial}
+            {/* Warm Alabaster Cotton Face */}
+            <div className="vm-booklet-face">
+              {/* Top Swiss Editorial Index Strip */}
+              <div className="vm-booklet-topbar">
+                <span className="vm-topbar-kicker">
+                  <span className="vm-topbar-dot" aria-hidden="true" />
+                  {judulSampul}
                 </span>
-                <span className="vm-env-letter-kicker">{judulSampul}</span>
-                <div className="vm-env-letter-names">
-                  {coupleParts.first} &amp; {coupleParts.second}
-                </div>
-                <span className="vm-env-letter-date">
-                  {hariAcara}, {tanggalAcara}
+                <span className="vm-topbar-meta">
+                  {dynamicCoords || `${firstInitial} · ${secondInitial} / ${weddingYear}`}
                 </span>
               </div>
 
-              {/* 3. Front Photorealistic Emerald Matte Cotton Pocket */}
-              <div className="vm-env-pocket" aria-hidden="true">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/verdant-minimalist-env-pocket.png"
-                  alt=""
-                  className="vm-env-img"
-                />
-              </div>
-
-              {/* 4. Photorealistic 3D Euro-Flap with Handmade Cream Inner Liner */}
-              <div className="vm-env-flap-wrap" aria-hidden="true">
-                <div className="vm-env-flap-front">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/verdant-minimalist-env-flap.png"
-                    alt=""
-                    className="vm-env-img"
-                  />
-                </div>
-                <div className="vm-env-flap-back">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/verdant-minimalist-env-flap-liner.png"
-                    alt=""
-                    className="vm-env-img"
-                  />
-                </div>
-              </div>
-
-              {/* 5. Photorealistic Sage Green Wax Seal with Olive Branch */}
-              <button
-                type="button"
-                className="vm-wax-seal-btn"
-                onClick={handleOpenEnvelope}
-                aria-label="Buka segel lilin hijau sage untuk membuka undangan"
+              {/* Sculptural Asymmetric Leaf-Cut Architectural Photo Aperture */}
+              <div
+                className="vm-aperture-wrap"
+                onClick={handleOpenInvitation}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleOpenInvitation();
+                  }
+                }}
+                aria-label="Ketuk jendela paviliun botani untuk membuka undangan"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/verdant-minimalist-seal.png"
-                  alt="Segel Lilin Hijau Sage Ranting Zaitun"
-                  className="vm-wax-seal-img"
-                />
-              </button>
-            </div>
-          </div>
+                <div className="vm-aperture-offset" aria-hidden="true" />
+                <div className="vm-aperture-frame">
+                  {(() => {
+                    const coverPhoto = resolveWeddingCoverPhoto({
+                      data,
+                      previewMode,
+                      demoSrc: "/images/verdant-minimalist-editorial-cover.jpg",
+                    });
+                    if (coverPhoto.src) {
+                      return (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={coverPhoto.src}
+                          alt={
+                            coverPhoto.hasCustomPhoto
+                              ? `Foto Mempelai ${coupleDisplay}`
+                              : "Paviliun Pernikahan Botani Minimalis"
+                          }
+                          className="vm-aperture-photo"
+                          style={
+                            coverPhoto.hasCustomPhoto
+                              ? { objectPosition: "center 24%" }
+                              : undefined
+                          }
+                        />
+                      );
+                    }
+                    return (
+                      <WeddingCoverBlank
+                        bg="linear-gradient(160deg, #F6F4EC 0%, #E7E5D9 100%)"
+                        ink="#1E3E36"
+                        accent="#B89B67"
+                      />
+                    );
+                  })()}
+                  <div className="vm-aperture-tag">
+                    <span>{dynamicRegion}</span>
+                  </div>
+                </div>
+              </div>
 
-          <div className="vm-cover-meta">
-            <div className="vm-cover-couple-pill">
-              <div className="vm-cover-couple-name">
-                {coupleParts.first} &amp; {coupleParts.second}
+              {/* Couple Typography & Date */}
+              <div className="vm-booklet-title-block">
+                <div className="vm-booklet-monogram">
+                  {firstInitial} &amp; {secondInitial}
+                </div>
+                <h1 className="vm-booklet-couple">
+                  {coupleParts.first}{" "}
+                  <span className="vm-booklet-amp">&amp;</span>{" "}
+                  {coupleParts.second}
+                </h1>
+                <div className="vm-booklet-date">
+                  <span>{hariAcara}, {tanggalAcara}</span>
+                </div>
               </div>
-              <div className="vm-cover-couple-date">
-                {hariAcara}, {tanggalAcara}
+
+              {/* Minimalist Guest Invitation Slip */}
+              <div className="vm-booklet-guest">
+                <span className="vm-booklet-guest-label">Kepada Yth. Bapak/Ibu/Saudara/i</span>
+                <span className="vm-booklet-guest-name">{guestName}</span>
               </div>
-              <div className="vm-cover-guest-line">
-                <span className="vm-cover-guest-label">Kepada Yth. Bapak/Ibu/Saudara/i</span>
-                <span className="vm-cover-guest-name">{guestName}</span>
+
+              {/* Primary CTA */}
+              <div className="vm-booklet-cta">
+                <button
+                  type="button"
+                  onClick={handleOpenInvitation}
+                  className="vm-open-btn"
+                  disabled={doorOpen}
+                >
+                  <span>Buka Undangan</span>
+                  <VerdantArrowIcon size={14} />
+                </button>
               </div>
             </div>
-
-            <button type="button" onClick={handleOpenEnvelope} className="vm-open-btn">
-              <span>Buka Amplop Undangan</span>
-              <span aria-hidden="true">↗</span>
-            </button>
-            <span className="vm-cover-hint">
-              Ketuk segel lilin hijau sage atau tombol di atas untuk membuka
-            </span>
-          </div>
+          </article>
         </section>
       ) : null}
 
-      {/* =============================================================
-          MAIN INVITATION: ONE UNIFIED CONTINUOUS HANDMADE BOTANICAL FOLIO
-          ============================================================= */}
+      {/* =================================================================
+          SECTION 2 & 3: SWISS BOTANICAL PAVILION MONOGRAPH FOLIO
+          ================================================================= */}
       {!effectiveShowCover ? (
         <main className="vm-main">
           <div className="vm-folio-stage">
-            {/* Tilted real emerald cotton envelope + sage wax seal peeking behind the upper-right of the folio */}
-            <div className="vm-folio-peeking-env" aria-hidden="true" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/verdant-minimalist-seal.png"
-              alt=""
-              aria-hidden="true"
-              className="vm-folio-peeking-seal"
-            />
-
             <article className="vm-folio" aria-label="Lembar Undangan Verdant Minimalist">
               <div className="vm-folio-frame">
-                {/* Botanical watercolor corners framing the unified handmade stationery sheet */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/verdant-minimalist-tr.png"
-                  alt=""
-                  aria-hidden="true"
-                  className="vm-botanical-tr"
-                />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/verdant-minimalist-tr.png"
-                  alt=""
-                  aria-hidden="true"
-                  className="vm-botanical-mid-left"
-                />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/verdant-minimalist-bl.png"
-                  alt=""
-                  aria-hidden="true"
-                  className="vm-botanical-bl"
-                />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/verdant-minimalist-tr.png"
-                  alt=""
-                  aria-hidden="true"
-                  className="vm-botanical-br"
-                />
+                {/* Architectural Corner Hairline Ticks */}
+                <span className="vm-corner-tick is-tl" aria-hidden="true" />
+                <span className="vm-corner-tick is-tr" aria-hidden="true" />
+                <span className="vm-corner-tick is-bl" aria-hidden="true" />
+                <span className="vm-corner-tick is-br" aria-hidden="true" />
 
                 <div className="vm-folio-body">
                   {effectiveSection === 2 ? (
                     <>
-                      {/* 1. HERO CHAPTER (Reference-Faithful Botanical Stationery) */}
+                      {/* 1. HERO CHAPTER: SWISS BOTANICAL PAVILION MASTHEAD */}
                       <section className="vm-chapter vm-chapter-hero" aria-label="Kartu Utama Undangan">
-                        <OliveWreathMonogram
+                        <div className="vm-masthead-bar">
+                          <span className="vm-masthead-region">{dynamicRegion}</span>
+                          <span className="vm-masthead-rule" aria-hidden="true" />
+                          <span className="vm-masthead-coords">
+                            {dynamicCoords || `EDITION ${weddingYear}`}
+                          </span>
+                        </div>
+
+                        {/* Crisp Architectural Glasshouse Vignette */}
+                        <div className="vm-hero-vignette">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src="/images/verdant-minimalist-editorial-cover.jpg"
+                            alt="Suasana Paviliun Botani"
+                            className="vm-hero-vignette-img"
+                          />
+                          <div className="vm-hero-vignette-badge">
+                            <VerdantRegistrationMark size={13} color="#D7C093" />
+                            <span>{judulSampul}</span>
+                          </div>
+                        </div>
+
+                        <VerdantMonogramCrest
                           firstInitial={firstInitial}
                           secondInitial={secondInitial}
                         />
-
-                        <p className="vm-hero-kicker">{judulSampul}</p>
 
                         <h1 className="vm-hero-couple">
                           <div>{coupleParts.first}</div>
@@ -659,7 +608,7 @@ export default function VerdantMinimalistTheme({
                             "Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i pada perayaan pernikahan kami:"}
                         </p>
 
-                        {/* Minimalist Akad & Resepsi Summary */}
+                        {/* Minimalist Akad & Resepsi Summary Strip */}
                         <div className="vm-hero-schedule">
                           <div className="vm-hero-sched-item">
                             <div className="vm-hero-sched-title">AKAD NIKAH • {akadJam}</div>
@@ -671,7 +620,7 @@ export default function VerdantMinimalistTheme({
                           </div>
                         </div>
 
-                        {/* Minimalist Monthly Calendar with Champagne-Gold Olive Ring */}
+                        {/* Minimalist Monthly Calendar with Champagne-Gold Ring */}
                         <div className="vm-mini-cal">
                           <div className="vm-mini-cal-month">{cal.monthYear}</div>
                           <div className="vm-mini-cal-grid">
@@ -724,13 +673,11 @@ export default function VerdantMinimalistTheme({
                         </section>
                       ) : (
                         <div className="vm-chapter-sep" aria-hidden="true">
-                          <span />
-                          <OliveSprigMini />
-                          <span />
+                          <VerdantLeafDivider />
                         </div>
                       )}
 
-                      {/* 3. PROFIL MEMPELAI (Sculptural Botanical Arch Portraits) */}
+                      {/* 3. PROFIL MEMPELAI */}
                       <section className="vm-chapter" aria-label="Profil Mempelai">
                         <div className="vm-sec-head">
                           <div className="vm-sec-kicker">Assalamu&apos;alaikum Wr. Wb.</div>
@@ -781,12 +728,10 @@ export default function VerdantMinimalistTheme({
                       </section>
 
                       <div className="vm-chapter-sep" aria-hidden="true">
-                        <span />
-                        <OliveSprigMini />
-                        <span />
+                        <VerdantLeafDivider />
                       </div>
 
-                      {/* 4. DETAIL ACARA & DRESSCODE (Editorial Split Columns) */}
+                      {/* 4. DETAIL ACARA & LABELED DRESSCODE PALETTE */}
                       <section className="vm-chapter" aria-label="Detail Acara dan Lokasi">
                         <div className="vm-sec-head">
                           <div className="vm-sec-kicker">Rangkaian Acara</div>
@@ -795,25 +740,45 @@ export default function VerdantMinimalistTheme({
 
                         <div className="vm-events-editorial">
                           <div className="vm-event-col">
+                            <div className="vm-event-icon-badge">
+                              <VerdantRingsIcon size={22} />
+                            </div>
                             <div className="vm-event-tag">Ijab Qabul</div>
                             <h3 className="vm-event-title">Akad Nikah</h3>
-                            <div className="vm-event-meta">
-                              {hariAcara}, {tanggalAcara}
+                            <div className="vm-event-meta-row">
+                              <VerdantCalendarIcon size={14} />
+                              <span>{hariAcara}, {tanggalAcara}</span>
                             </div>
-                            <div className="vm-event-meta">Pukul {akadJam}</div>
-                            <p className="vm-event-addr">{akadLokasi}</p>
+                            <div className="vm-event-meta-row">
+                              <VerdantClockIcon size={14} />
+                              <span>Pukul {akadJam}</span>
+                            </div>
+                            <div className="vm-event-addr-row">
+                              <VerdantPinIcon size={14} />
+                              <p className="vm-event-addr">{akadLokasi}</p>
+                            </div>
                           </div>
 
                           <div className="vm-events-vline" aria-hidden="true" />
 
                           <div className="vm-event-col">
+                            <div className="vm-event-icon-badge">
+                              <VerdantPavilionIcon size={22} />
+                            </div>
                             <div className="vm-event-tag">Walimatul Ursy</div>
                             <h3 className="vm-event-title">Resepsi Pernikahan</h3>
-                            <div className="vm-event-meta">
-                              {hariAcara}, {tanggalAcara}
+                            <div className="vm-event-meta-row">
+                              <VerdantCalendarIcon size={14} />
+                              <span>{hariAcara}, {tanggalAcara}</span>
                             </div>
-                            <div className="vm-event-meta">Pukul {resepsiJam}</div>
-                            <p className="vm-event-addr">{resepsiLokasi}</p>
+                            <div className="vm-event-meta-row">
+                              <VerdantClockIcon size={14} />
+                              <span>Pukul {resepsiJam}</span>
+                            </div>
+                            <div className="vm-event-addr-row">
+                              <VerdantPinIcon size={14} />
+                              <p className="vm-event-addr">{resepsiLokasi}</p>
+                            </div>
                           </div>
                         </div>
 
@@ -825,31 +790,34 @@ export default function VerdantMinimalistTheme({
                               rel="noopener noreferrer"
                               className="vm-btn"
                             >
-                              Lihat Lokasi di Google Maps ↗
+                              <VerdantPinIcon size={14} />
+                              <span>Petunjuk Arah Google Maps</span>
                             </a>
                           </div>
                         ) : null}
 
                         <div className="vm-dresscode-strip">
-                          <div className="vm-dresscode-title">Dresscode</div>
+                          <div className="vm-dresscode-title">Panduan Busana &amp; Palet Warna</div>
                           <p className="vm-dresscode-text">{dresscodeNote}</p>
                           <div className="vm-swatches" aria-label="Palet warna dresscode">
                             {dresscodeSwatches.map((hex, idx) => (
-                              <span
-                                key={`sw-${idx}`}
-                                className="vm-swatch"
-                                style={{ backgroundColor: hex }}
-                                title={hex}
-                              />
+                              <div key={`sw-${idx}`} className="vm-swatch-pill">
+                                <span
+                                  className="vm-swatch"
+                                  style={{ backgroundColor: hex }}
+                                  title={hex}
+                                />
+                                <span className="vm-swatch-label">
+                                  {DEFAULT_SWATCH_LABELS[idx] || hex}
+                                </span>
+                              </div>
                             ))}
                           </div>
                         </div>
                       </section>
 
                       <div className="vm-chapter-sep" aria-hidden="true">
-                        <span />
-                        <OliveSprigMini />
-                        <span />
+                        <VerdantLeafDivider />
                       </div>
 
                       {/* 5. KISAH CINTA (Vertical Olive-Stem Timeline) */}
@@ -871,13 +839,11 @@ export default function VerdantMinimalistTheme({
                         </div>
                       </section>
 
-                      {/* 6. GALERI PREWEDDING (Embedded seamlessly into the unified folio) */}
+                      {/* 6. GALERI PREWEDDING (8-Photo Herbarium Gallery Preserved 100%) */}
                       {showGaleri && gridSpec.gallerySlotCount > 0 ? (
                         <>
                           <div className="vm-chapter-sep" aria-hidden="true">
-                            <span />
-                            <OliveSprigMini />
-                            <span />
+                            <VerdantLeafDivider />
                           </div>
 
                           <section className="vm-chapter" aria-label="Galeri Foto Prewedding">
@@ -890,93 +856,43 @@ export default function VerdantMinimalistTheme({
                               items={galleryItems}
                               coupleDisplay={coupleDisplay}
                               monogram={`${firstInitial} · ${secondInitial}`}
-                              weddingYear={String(eventDate.getFullYear())}
-                              maxSlots={layoutId === "ringkas" ? Math.min(2, gridSpec.gallerySlotCount || 2) : 8}
+                              weddingYear={weddingYear}
+                              maxSlots={
+                                layoutId === "ringkas"
+                                  ? Math.min(2, gridSpec.gallerySlotCount || 2)
+                                  : 8
+                              }
                               previewMode={previewMode}
                             />
                           </section>
                         </>
                       ) : null}
 
-                      {/* KAMI YANG BERBAHAGIA (Section Keluarga & Doa) */}
+                      {/* KAMI YANG BERBAHAGIA */}
                       {orangBerbahagiaList.length > 0 || alamatKeluarga ? (
                         <>
                           <div className="vm-chapter-sep" aria-hidden="true">
-                            <span />
-                            <OliveSprigMini />
-                            <span />
+                            <VerdantLeafDivider />
                           </div>
                           <section className="vm-chapter" aria-label="Kami yang Berbahagia">
                             <div className="vm-sec-head">
                               <div className="vm-sec-kicker">Keluarga Tuan Rumah</div>
                               <h2 className="vm-sec-title">Kami yang Berbahagia</h2>
                             </div>
-                            <div
-                              style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: 14,
-                                textAlign: "center",
-                                maxWidth: 440,
-                                margin: "0 auto",
-                              }}
-                            >
+                            <div className="vm-host-list">
                               {orangBerbahagiaList.map((p, idx) => (
                                 <div key={`host-${idx}`}>
-                                  {p.nama ? (
-                                    <div
-                                      style={{
-                                        fontFamily: '"Cormorant Garamond", Georgia, serif',
-                                        fontSize: 22,
-                                        fontWeight: 600,
-                                        color: "var(--vm-emerald)",
-                                      }}
-                                    >
-                                      {p.nama}
-                                    </div>
-                                  ) : null}
+                                  {p.nama ? <div className="vm-host-name">{p.nama}</div> : null}
                                   {p.keterangan ? (
-                                    <div
-                                      style={{
-                                        fontSize: 13,
-                                        color: "var(--vm-muted)",
-                                        marginTop: 2,
-                                        whiteSpace: "pre-line",
-                                        lineHeight: 1.55,
-                                      }}
-                                    >
-                                      {p.keterangan}
-                                    </div>
+                                    <div className="vm-host-note">{p.keterangan}</div>
                                   ) : null}
                                 </div>
                               ))}
                               {sekeluarga ? (
-                                <div
-                                  style={{
-                                    fontFamily: '"Cormorant Garamond", Georgia, serif',
-                                    fontStyle: "italic",
-                                    fontSize: 18,
-                                    color: "var(--vm-gold)",
-                                    marginTop: 2,
-                                  }}
-                                >
-                                  {sekeluarga}
-                                </div>
+                                <div className="vm-host-sekeluarga">{sekeluarga}</div>
                               ) : null}
                               {alamatKeluarga ? (
-                                <p
-                                  style={{
-                                    marginTop: 8,
-                                    paddingTop: 12,
-                                    borderTop: "1px solid rgba(38, 74, 65, 0.14)",
-                                    fontSize: 12.5,
-                                    color: "var(--vm-muted)",
-                                    whiteSpace: "pre-line",
-                                    lineHeight: 1.6,
-                                  }}
-                                >
-                                  {alamatKeluarga}
-                                </p>
+                                <p className="vm-host-address">{alamatKeluarga}</p>
                               ) : null}
                             </div>
                           </section>
@@ -985,9 +901,7 @@ export default function VerdantMinimalistTheme({
 
                       {/* PAGINATION CTA TO SECTION 3 */}
                       <div className="vm-chapter-sep" aria-hidden="true">
-                        <span />
-                        <OliveSprigMini />
-                        <span />
+                        <VerdantLeafDivider />
                       </div>
                       <div className="vm-nav-bar">
                         <button
@@ -995,24 +909,32 @@ export default function VerdantMinimalistTheme({
                           onClick={() => handleGoSection(3)}
                           className="vm-btn"
                         >
-                          Lanjut ke RSVP &amp; Amplop →
+                          <span>Lanjut ke Amplop &amp; RSVP</span>
+                          <VerdantArrowIcon size={14} />
                         </button>
                       </div>
                     </>
                   ) : (
                     <>
-                      {/* SECTION 3 INSIDE THE EXACT SAME UNIFIED BOTANICAL FOLIO */}
-                      <div className="vm-nav-bar-top">
-                        <button
-                          type="button"
-                          onClick={() => handleGoSection(2)}
-                          className="vm-btn vm-btn-outline"
-                        >
-                          ← Kembali ke Detail Acara
-                        </button>
+                      {/* SECTION 3: BOTANICAL PAVILION GUESTBOOK & GIFT MASTHEAD */}
+                      <div className="vm-s3-masthead">
+                        <div className="vm-s3-badge">
+                          <VerdantQuillIcon size={18} />
+                        </div>
+                        <div className="vm-sec-kicker">Buku Tamu &amp; Tanda Kasih</div>
+                        <h2 className="vm-s3-title">
+                          {coupleParts.first} &amp; {coupleParts.second}
+                        </h2>
+                        <p className="vm-s3-sub">
+                          {dynamicRegion} · {hariAcara}, {tanggalAcara}
+                        </p>
                       </div>
 
-                      {/* TURUT MENGUNDANG (Section Keluarga & Doa) */}
+                      <div className="vm-chapter-sep" aria-hidden="true">
+                        <VerdantLeafDivider />
+                      </div>
+
+                      {/* TURUT MENGUNDANG */}
                       {turutMengundangList.length > 0 ? (
                         <>
                           <section className="vm-chapter" aria-label="Turut Mengundang">
@@ -1020,47 +942,29 @@ export default function VerdantMinimalistTheme({
                               <div className="vm-sec-kicker">Keluarga Besar</div>
                               <h2 className="vm-sec-title">Turut Mengundang</h2>
                             </div>
-                            <ol
-                              style={{
-                                maxWidth: 420,
-                                margin: "0 auto",
-                                paddingLeft: 20,
-                                fontSize: 13.5,
-                                color: "var(--vm-ink)",
-                                lineHeight: 1.75,
-                              }}
-                            >
+                            <ol className="vm-turut-list">
                               {turutMengundangList.map((item, idx) => (
-                                <li key={`tm-${idx}`} style={{ padding: "2px 0" }}>
-                                  {item}
-                                </li>
+                                <li key={`tm-${idx}`}>{item}</li>
                               ))}
                             </ol>
                           </section>
                           <div className="vm-chapter-sep" aria-hidden="true">
-                            <span />
-                            <OliveSprigMini />
-                            <span />
+                            <VerdantLeafDivider />
                           </div>
                         </>
                       ) : null}
 
-                      {/* 7. AMPLOP DIGITAL (Single Luxury Tabbed Emerald Cotton Card) */}
+                      {/* 7. AMPLOP DIGITAL */}
                       {showAmplop && safeActiveAcc ? (
                         <section className="vm-chapter" aria-label="Amplop Digital">
                           <div className="vm-sec-head">
+                            <div className="vm-sec-icon-row">
+                              <VerdantGiftIcon size={20} />
+                            </div>
                             <div className="vm-sec-kicker">Tanda Kasih</div>
                             <h2 className="vm-sec-title">Amplop Digital</h2>
                           </div>
-                          <p
-                            style={{
-                              textAlign: "center",
-                              fontSize: 13,
-                              color: "var(--vm-muted)",
-                              margin: "-10px auto 20px",
-                              maxWidth: 420,
-                            }}
-                          >
+                          <p className="vm-gift-intro">
                             Doa restu Bapak/Ibu/Saudara/i merupakan karunia terindah bagi kami. Namun
                             jika berkenan memberikan tanda kasih, dapat disalurkan melalui rekening
                             berikut:
@@ -1107,9 +1011,17 @@ export default function VerdantMinimalistTheme({
                                 style={{ width: "100%" }}
                               >
                                 {copiedId ===
-                                (safeActiveAcc.id || `${safeActiveAcc.label}-${activeAccIdx}`)
-                                  ? "Nomor Tersalin ✓"
-                                  : "Salin Nomor Rekening"}
+                                (safeActiveAcc.id || `${safeActiveAcc.label}-${activeAccIdx}`) ? (
+                                  <>
+                                    <VerdantCheckIcon size={14} />
+                                    <span>Nomor Tersalin</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <VerdantCopyIcon size={14} />
+                                    <span>Salin Nomor Rekening</span>
+                                  </>
+                                )}
                               </button>
                               <a
                                 href={`https://wa.me/?text=${encodeURIComponent(
@@ -1119,7 +1031,7 @@ export default function VerdantMinimalistTheme({
                                 rel="noopener noreferrer"
                                 className="vm-gift-wa"
                               >
-                                Konfirmasi Bukti Transfer via WhatsApp ↗
+                                Konfirmasi Bukti Transfer via WhatsApp
                               </a>
                             </div>
                           </div>
@@ -1128,13 +1040,11 @@ export default function VerdantMinimalistTheme({
 
                       {showAmplop && showRsvp ? (
                         <div className="vm-chapter-sep" aria-hidden="true">
-                          <span />
-                          <OliveSprigMini />
-                          <span />
+                          <VerdantLeafDivider />
                         </div>
                       ) : null}
 
-                      {/* 8. RSVP & UCAPAN DOA (Ink-on-Paper Stationery Style) */}
+                      {/* 8. RSVP & DOA RESTU */}
                       {showRsvp ? (
                         <section className="vm-chapter" aria-label="Konfirmasi Kehadiran dan Ucapan">
                           <div className="vm-sec-head">
@@ -1154,14 +1064,13 @@ export default function VerdantMinimalistTheme({
 
                       {/* EDITORIAL FOOTER INSIDE FOLIO */}
                       <div className="vm-chapter-sep" aria-hidden="true">
-                        <span />
-                        <OliveSprigMini />
-                        <span />
+                        <VerdantLeafDivider />
                       </div>
                       <footer className="vm-folio-footer">
-                        <OliveWreathMonogram
+                        <VerdantMonogramCrest
                           firstInitial={firstInitial}
                           secondInitial={secondInitial}
+                          compact
                         />
                         <div className="vm-footer-couple">
                           {coupleParts.first} &amp; {coupleParts.second}
@@ -1174,19 +1083,28 @@ export default function VerdantMinimalistTheme({
               </div>
             </article>
           </div>
-        </main>
-      ) : null}
 
-      {/* Replay Emerald Envelope button on live view */}
-      {!previewMode && !effectiveShowCover ? (
-        <button
-          type="button"
-          className="vm-replay-btn"
-          onClick={handleReplayCover}
-          title="Lihat kembali sampul amplop emerald"
-        >
-          ✉ Sampul Amplop
-        </button>
+          {/* Sleek Sticky Bottom Navigation (NO Back-to-Cover button!) */}
+          <nav
+            className={`vm-sticky-nav${previewMode ? " is-preview" : ""}`}
+            aria-label="Navigasi Halaman Undangan"
+          >
+            <button
+              type="button"
+              onClick={() => handleGoSection(2)}
+              className={`vm-sticky-tab${effectiveSection === 2 ? " is-active" : ""}`}
+            >
+              Acara &amp; Kisah
+            </button>
+            <button
+              type="button"
+              onClick={() => handleGoSection(3)}
+              className={`vm-sticky-tab${effectiveSection === 3 ? " is-active" : ""}`}
+            >
+              Amplop &amp; RSVP
+            </button>
+          </nav>
+        </main>
       ) : null}
     </div>
   );

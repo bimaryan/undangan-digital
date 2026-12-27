@@ -2,9 +2,9 @@ import type { CategoryMeta } from "../types";
 
 export const syukuranCategory: CategoryMeta = {
   id: "syukuran",
-  no: "05",
+  no: "04",
   label: "Syukuran",
-  desc: "Rumah baru, haji, dan lainnya.",
+  desc: "Aqiqah, rumah baru, haji, dan lainnya.",
   color: "#6C5675",
   sampleData: {
     slug: "demo-syukuran",

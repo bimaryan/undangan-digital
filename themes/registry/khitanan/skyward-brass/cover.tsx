@@ -1,336 +1,231 @@
 import React from "react";
-import { VellumBiplaneCompassBandSvg } from "./SkywardOrnamentsSvg";
 
-/**
- * Distinctive Asymmetric Expedition Desk Mini Cover for the Theme Catalog:
- * Left: Slightly tilted Blind-Embossed World Map Card + 3D Vintage Biplane Diorama
- *       with complete, crisp aviation khitanan typography inside the lower cotton frame.
- * Right: Staggered Open Sky-Slate World Map Envelope (top-right) + Arched Flight Plan
- *        Vellum Card (bottom-right). Zero VIP Pass!
- */
-export default function SkywardBrassCover() {
+export default function SkywardBrassCover({ className }: { className?: string }) {
   return (
     <div
+      className={className}
       style={{
         position: "relative",
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        background: "#7E5134",
+        background: "linear-gradient(155deg, #8B5B3B 0%, #6B4227 56%, #4E2E19 100%)",
+        padding: "11px 10px",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: "12px 8px",
       }}
     >
-      {/* Cognac Trunk Leather & Sky Slate Linen Flat-Lay Backdrop (Zero VIP Pass) */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/skyward-brass-bg-portrait.jpg"
-        alt=""
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          objectPosition: "center 12%",
-        }}
-      />
-
-      {/* Top-Right Prominent Open Sky-Slate Envelope with Antique Brass World Map Liner & Compass Wax Seal */}
+      {/* Subtle Stitched Cognac Leather Perimeter & Corner Brass Rivets */}
       <div
         aria-hidden="true"
         style={{
           position: "absolute",
-          top: "5%",
-          right: "3.5%",
-          width: "45%",
-          maxWidth: 118,
-          aspectRatio: "108 / 126",
-          transform: "rotate(7deg)",
-          zIndex: 2,
-          filter: "drop-shadow(0 8px 14px rgba(32, 20, 12, 0.36))",
+          inset: 5,
+          borderRadius: 8,
+          border: "1px dashed rgba(244, 214, 158, 0.42)",
+          pointerEvents: "none",
         }}
-      >
-        <div
+      />
+      {[
+        { top: 8, left: 8 },
+        { top: 8, right: 8 },
+        { bottom: 8, left: 8 },
+        { bottom: 8, right: 8 },
+      ].map((pos, idx) => (
+        <span
+          key={idx}
+          aria-hidden="true"
           style={{
             position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "52%",
-            background: "linear-gradient(155deg, #6E8BA3, #4F6B82)",
-            clipPath: "polygon(0% 100%, 50% 0%, 100% 100%)",
-          }}
-        >
-          <div
-            style={{
-              position: "absolute",
-              top: "8%",
-              left: "5%",
-              right: "5%",
-              bottom: "-24%",
-              clipPath: "polygon(0% 72%, 50% 0%, 100% 72%, 100% 100%, 0% 100%)",
-              overflow: "hidden",
-              background: "#C6A469",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/skyward-brass-envelope-liner.jpg"
-              alt=""
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: "center 34%",
-                display: "block",
-              }}
-            />
-          </div>
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: "50%",
-            background: "linear-gradient(165deg, #6A879E, #4E6A82)",
-            borderRadius: "0 0 4px 4px",
+            ...pos,
+            width: 6,
+            height: 6,
+            borderRadius: "50%",
+            background: "radial-gradient(circle at 35% 30%, #F7DF9F, #9D7129)",
+            boxShadow: "0 1px 2px rgba(24, 14, 6, 0.65)",
+            pointerEvents: "none",
           }}
         />
-        {/* Compass Wax Seal centered on envelope pocket peak */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/skyward-brass-wax-seal.png"
-          alt=""
-          style={{
-            position: "absolute",
-            left: "50%",
-            top: "52%",
-            transform: "translate(-50%, -50%)",
-            width: "24%",
-            height: "24%",
-            objectFit: "contain",
-            zIndex: 4,
-            filter: "drop-shadow(0 3px 4px rgba(32,20,12,0.4))",
-          }}
-        />
-      </div>
+      ))}
 
-      {/* Left-Offset Slightly Tilted Blind-Embossed World Map Card + 3D Biplane Diorama */}
+      {/* UNIQUE PERFORATED VINTAGE AVIATION BOARDING PASS & COCKPIT WINDOW */}
       <div
         style={{
           position: "relative",
-          zIndex: 4,
-          marginLeft: "-22%",
-          marginTop: "3%",
-          width: "60%",
-          maxWidth: 168,
-          aspectRatio: "800 / 1136",
-          transform: "rotate(-2.8deg)",
+          zIndex: 2,
+          width: "92%",
+          height: "94%",
+          borderRadius: 10,
+          background: "linear-gradient(180deg, #FCF8EF 0%, #F4ECE0 100%)",
+          border: "1.2px solid rgba(182, 138, 62, 0.72)",
+          boxShadow: "0 12px 24px rgba(26, 14, 6, 0.48)",
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+          color: "#2C4256",
         }}
       >
-        {/* Drop shadow applied ONLY to the card image so foreground typography stays 100% vector-sharp */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/skyward-brass-card-frame.png?v=2"
-          alt="Skyward & Brass"
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 1,
-            width: "100%",
-            height: "100%",
-            objectFit: "contain",
-            display: "block",
-            filter: "drop-shadow(0 12px 18px rgba(32, 20, 12, 0.38))",
-          }}
-        />
-
-        {/* Crisp Editorial Khitanan Copy Positioned Strictly Inside the Lower Parchment Frame */}
+        {/* Top Cockpit Panoramic Viewport (Rounded-Top Aviator Glass Bezel) */}
         <div
           style={{
-            position: "absolute",
-            top: "54.5%",
-            bottom: "7.5%",
-            left: "12%",
-            right: "12%",
-            zIndex: 5,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            textAlign: "center",
-            gap: 2,
-            pointerEvents: "none",
+            position: "relative",
+            flex: "1 1 0",
+            minHeight: 0,
+            margin: "7px 7px 0",
+            borderRadius: "14px 14px 5px 5px",
+            overflow: "hidden",
+            border: "1.5px solid #B0853B",
+            background: "#4A6780",
+            boxShadow: "inset 0 2px 6px rgba(24, 38, 52, 0.35)",
           }}
         >
-          <div
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/skyward-brass-editorial-cover.jpg"
+            alt="Pesawat Klasik & Awan Skyward & Brass"
             style={{
-              fontSize: 5.4,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center 42%",
+              display: "block",
+            }}
+          />
+
+          {/* Top-left tiny Aviation Route Pill (Keeps top-right clear for DEMO AKTIF) */}
+          <span
+            style={{
+              position: "absolute",
+              top: 5,
+              left: 5,
+              padding: "2px 6px",
+              borderRadius: 999,
+              background: "rgba(38, 58, 76, 0.84)",
+              border: "0.7px solid rgba(235, 202, 134, 0.7)",
+              fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+              fontSize: 4.8,
               fontWeight: 700,
-              letterSpacing: "0.16em",
-              color: "#3B5368",
+              letterSpacing: "0.14em",
               textTransform: "uppercase",
-              lineHeight: 1.15,
+              color: "#F8E7BD",
+              whiteSpace: "nowrap",
             }}
           >
-            WALIMATUL KHITAN
-          </div>
-          <div
+            ✈ FLIGHT 09
+          </span>
+        </div>
+
+        {/* Authentic Perforated Boarding-Pass Tear Line with Left & Right Semicircle Notches */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "relative",
+            height: 16,
+            flexShrink: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            marginTop: 2,
+          }}
+        >
+          <span
             style={{
-              fontFamily: '"Cormorant Garamond", Georgia, serif',
-              fontSize: 10.2,
-              fontWeight: 700,
-              lineHeight: 1.08,
-              letterSpacing: "0.03em",
-              color: "#9A7026",
-              marginTop: 1,
+              position: "absolute",
+              left: -7,
+              width: 12,
+              height: 12,
+              borderRadius: "50%",
+              background: "#6A4227",
+              border: "1px solid rgba(182, 138, 62, 0.7)",
             }}
-          >
-            KAISAR ALVARO
-            <br />
-            PRADIPTA
-          </div>
-          <div
+          />
+          <span
             style={{
-              width: "46%",
-              height: 0.8,
-              margin: "2.5px 0 1.5px",
-              background:
-                "linear-gradient(90deg, transparent, rgba(176,133,59,0.75), transparent)",
+              position: "absolute",
+              right: -7,
+              width: 12,
+              height: 12,
+              borderRadius: "50%",
+              background: "#6A4227",
+              border: "1px solid rgba(182, 138, 62, 0.7)",
             }}
           />
           <div
             style={{
-              fontFamily: '"Cormorant Garamond", Georgia, serif',
-              fontStyle: "italic",
-              fontSize: 5.8,
-              fontWeight: 600,
-              color: "#6B4226",
-              lineHeight: 1.15,
+              width: "84%",
+              borderTop: "1.2px dashed rgba(154, 112, 38, 0.65)",
             }}
-          >
-            Putra dari Bpk. Dimas &amp; Ibu Clara
-          </div>
-          <div
+          />
+          {/* Miniature Brass Compass Wax Seal Riding the Flight Tear Line */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/skyward-brass-wax-seal.png"
+            alt=""
             style={{
-              fontSize: 4.8,
-              fontWeight: 600,
-              color: "#2E4356",
-              lineHeight: 1.2,
-              marginTop: 1,
+              position: "absolute",
+              right: 12,
+              width: 24,
+              height: 24,
+              objectFit: "contain",
+              filter: "drop-shadow(0 2px 4px rgba(32, 20, 12, 0.35))",
             }}
-          >
-            Sabtu, 19 Sep 2026 · 10.00 WIB
-          </div>
-          <div
-            style={{
-              fontSize: 4.5,
-              color: "#5A6773",
-              lineHeight: 1.15,
-            }}
-          >
-            The Hangar Pavilion, Jakarta
-          </div>
+          />
         </div>
-      </div>
 
-      {/* Bottom-Right Arched Flight Plan & RSVP Mini Card with Frosted Vellum Sash */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          right: "5%",
-          bottom: "6%",
-          width: "33%",
-          maxWidth: 94,
-          aspectRatio: "72 / 94",
-          transform: "rotate(4.8deg)",
-          zIndex: 5,
-          borderRadius: "48px 48px 5px 5px",
-          background: "#FAF6EE",
-          border: "1px solid rgba(176,133,59,0.56)",
-          boxShadow: "0 10px 18px rgba(24, 18, 12, 0.34)",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "13% 0 9%",
-          overflow: "hidden",
-        }}
-      >
-        {/* Subtle inner brass arch hairline */}
+        {/* Crisp Aviation Flight Manifest Stub Footer (Single-Line Anti-Clip) */}
         <div
           style={{
-            position: "absolute",
-            inset: 3,
-            borderRadius: "45px 45px 3px 3px",
-            border: "0.7px solid rgba(176,133,59,0.38)",
-            pointerEvents: "none",
-          }}
-        />
-        <div
-          style={{
-            position: "relative",
-            zIndex: 2,
-            fontFamily: '"Cormorant Garamond", Georgia, serif',
-            fontSize: 8.2,
-            fontWeight: 700,
-            lineHeight: 1.12,
-            color: "#3B5368",
-            textAlign: "center",
-          }}
-        >
-          Flight Plan
-          <br />
-          &amp; RSVP
-        </div>
-        <div
-          style={{
-            position: "relative",
-            zIndex: 2,
-            width: "100%",
-            height: "28%",
-            background: "rgba(252,249,242,0.88)",
-            borderTop: "0.7px solid rgba(255,255,255,0.95)",
-            borderBottom: "0.7px solid rgba(176,133,59,0.56)",
-            overflow: "hidden",
-          }}
-        >
-          <VellumBiplaneCompassBandSvg />
-        </div>
-        <div
-          style={{
-            position: "relative",
-            zIndex: 2,
-            textAlign: "center",
-            lineHeight: 1.2,
+            flexShrink: 0,
+            padding: "1px 9px 7px",
+            textAlign: "left",
           }}
         >
           <div
             style={{
-              fontSize: 4.4,
+              fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+              fontSize: 4.8,
               fontWeight: 700,
-              letterSpacing: "0.14em",
-              color: "#9A7026",
+              letterSpacing: "0.18em",
+              textTransform: "uppercase",
+              color: "#5D7D97",
             }}
           >
-            19 · 09 · 2026
+            BOARDING PASS · KHITANAN
           </div>
           <div
             style={{
-              fontSize: 4.0,
-              letterSpacing: "0.12em",
-              color: "#586A7A",
-              marginTop: 1,
+              marginTop: 1.5,
+              fontFamily: '"Cinzel", "Cormorant Garamond", Georgia, serif',
+              fontSize: 10.8,
+              fontWeight: 700,
+              lineHeight: 1.12,
+              letterSpacing: "0.04em",
+              color: "#2B4053",
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
             }}
           >
-            JAKARTA
+            KAISAR ALVARO
+          </div>
+          <div
+            style={{
+              marginTop: 2.5,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+              fontSize: 4.9,
+              fontWeight: 700,
+              letterSpacing: "0.12em",
+              textTransform: "uppercase",
+              color: "#9A7026",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <span>19 SEP 2026</span>
+            <span>SKYWARD &amp; BRASS</span>
           </div>
         </div>
       </div>

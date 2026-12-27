@@ -1,9 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Cinzel:wght@400;500;600&display=swap");
 
 .theme-verdant-minimalist {
-  --vm-emerald-deep: #1b3831;
-  --vm-emerald: #264a41;
-  --vm-emerald-mid: #345f55;
+  --vm-emerald-deep: #152e28;
+  --vm-emerald: #1e3e36;
+  --vm-emerald-mid: #2f5b50;
   --vm-tosca: #4e8074;
   --vm-sage: #86a391;
   --vm-sage-soft: #d8e5df;
@@ -11,36 +11,37 @@
   --vm-cream-2: #f3eee2;
   --vm-gold: #b89b67;
   --vm-gold-soft: #d7c093;
-  --vm-ink: #24423a;
+  --vm-ink: #1e3a32;
   --vm-muted: #567067;
-  --vm-line: rgba(38, 74, 65, 0.18);
+  --vm-line: rgba(30, 62, 54, 0.16);
   --vm-gold-line: rgba(184, 155, 103, 0.42);
 
-  /* SharedGallery theme tokens */
+  /* SharedGallery tokens */
   --bg: #faf7f0;
   --card: #fdfbf6;
-  --ink: #24423a;
+  --ink: #1e3a32;
   --muted: #567067;
   --accent: #2d5a4f;
-  --border: rgba(38, 74, 65, 0.16);
+  --border: rgba(30, 62, 54, 0.16);
 
   position: relative;
   min-height: 100vh;
   color: var(--vm-ink);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  background-color: #42594c;
+  background-color: #364a3f;
   background-image:
-    radial-gradient(circle at 50% 12%, rgba(255, 250, 236, 0.08) 0%, transparent 56%),
-    linear-gradient(180deg, rgba(24, 42, 34, 0.24) 0%, rgba(24, 42, 34, 0.46) 100%),
-    url("/images/verdant-minimalist-linen.jpg");
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: auto, auto, 240px 260px;
+    radial-gradient(ellipse at 50% 35%, rgba(24, 48, 39, 0.16) 0%, rgba(14, 28, 22, 0.44) 100%),
+    url("/images/verdant-minimalist-table.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
   overflow-x: clip;
   line-height: 1.65;
 }
 
 .theme-verdant-minimalist.is-preview {
   min-height: 100%;
+  background-attachment: scroll;
 }
 
 .theme-verdant-minimalist * {
@@ -57,25 +58,237 @@
 }
 
 /* =====================================================================
-   COVER: EMERALD ENVELOPE ON NATURAL OAK WOODEN TABLE WITH BOTANICALS
+   CINEMA-GRADE 3D HINGED EMERALD GLASSHOUSE DOUBLE-DOOR OVERLAY
+   ===================================================================== */
+.theme-verdant-minimalist .vm-door-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgba(13, 28, 24, 0.42);
+  transition: opacity 0.42s ease;
+}
+
+.theme-verdant-minimalist .vm-door-overlay.is-contained {
+  position: absolute;
+}
+
+.theme-verdant-minimalist .vm-door-overlay.is-fade {
+  opacity: 0;
+}
+
+.theme-verdant-minimalist .vm-door-lightspill {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(255, 251, 239, 0.92) 0%,
+    rgba(220, 236, 226, 0.52) 34%,
+    rgba(26, 56, 48, 0.16) 72%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: scaleX(0.18);
+  transition: opacity 0.72s ease 0.14s, transform 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+
+.theme-verdant-minimalist .vm-door-overlay.is-swing .vm-door-lightspill {
+  opacity: 1;
+  transform: scaleX(1.25);
+}
+
+.theme-verdant-minimalist .vm-door-seam-gleam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(242, 224, 182, 0.95) 35%,
+    #ffffff 50%,
+    rgba(242, 224, 182, 0.95) 65%,
+    transparent 100%
+  );
+  box-shadow: 0 0 22px 5px rgba(215, 192, 147, 0.75);
+  z-index: 4;
+  opacity: 0.95;
+  transition: opacity 0.35s ease 0.12s;
+}
+
+.theme-verdant-minimalist .vm-door-overlay.is-swing .vm-door-seam-gleam {
+  opacity: 0;
+}
+
+.theme-verdant-minimalist .vm-door-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  perspective: 1700px;
+  perspective-origin: 50% 48%;
+}
+
+.theme-verdant-minimalist .vm-door-leaf {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 1.18s cubic-bezier(0.24, 0.84, 0.28, 1);
+}
+
+.theme-verdant-minimalist .vm-door-leaf-left {
+  transform-origin: left center;
+}
+
+.theme-verdant-minimalist .vm-door-leaf-right {
+  transform-origin: right center;
+}
+
+.theme-verdant-minimalist .vm-door-overlay.is-swing .vm-door-leaf-left {
+  transform: rotateY(108deg);
+}
+
+.theme-verdant-minimalist .vm-door-overlay.is-swing .vm-door-leaf-right {
+  transform: rotateY(-108deg);
+}
+
+.theme-verdant-minimalist .vm-door-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1a3830;
+  backface-visibility: visible;
+  box-shadow: 0 0 36px rgba(7, 16, 14, 0.65);
+}
+
+/* Mathematically exact 50%/50% split of 1:1 edge-to-edge architectural doors photo */
+.theme-verdant-minimalist .vm-door-photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.theme-verdant-minimalist .vm-door-photo-left {
+  transform: translateX(0);
+}
+
+.theme-verdant-minimalist .vm-door-photo-right {
+  transform: translateX(-50%);
+}
+
+.theme-verdant-minimalist .vm-door-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(10, 24, 20, 0.35), rgba(10, 24, 20, 0.06));
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.theme-verdant-minimalist .vm-door-overlay.is-swing .vm-door-shade {
+  opacity: 1;
+}
+
+/* 3D brushed champagne-brass door stile thickness along center seam */
+.theme-verdant-minimalist .vm-door-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background: linear-gradient(
+    90deg,
+    #1b3b33 0%,
+    #9c804c 35%,
+    #dfca98 55%,
+    #876d3f 85%,
+    #152e28 100%
+  );
+}
+
+.theme-verdant-minimalist .vm-door-edge-left {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+}
+
+.theme-verdant-minimalist .vm-door-edge-right {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+}
+
+/* Drifting Botanical Leaf Flecks during 3D Door Reveal */
+.theme-verdant-minimalist .vm-door-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.theme-verdant-minimalist .vm-door-particle {
+  position: absolute;
+  border-radius: 0 75% 0 75%;
+  opacity: 0;
+}
+
+.theme-verdant-minimalist .vm-door-particle.is-sage {
+  background: linear-gradient(135deg, #9fc0ad, #5e8c78);
+}
+
+.theme-verdant-minimalist .vm-door-particle.is-emerald {
+  background: linear-gradient(135deg, #3c7063, #1e4239);
+}
+
+.theme-verdant-minimalist .vm-door-particle.is-gold {
+  background: linear-gradient(135deg, #ebd7a8, #b89b67);
+}
+
+.theme-verdant-minimalist .vm-door-overlay.is-swing .vm-door-particle {
+  animation: vmDoorLeafFloat 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes vmDoorLeafFloat {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scale(0.4);
+  }
+  24% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1.15);
+  }
+}
+
+/* =====================================================================
+   SECTION 1: SWISS-BOTANICAL ARCHITECTURAL PAVILION BOOKLET COVER
    ===================================================================== */
 .theme-verdant-minimalist .vm-cover {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 50;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 26px 18px 28px;
-  background-color: #8b6a48;
+  padding: 20px 16px;
+  background-color: #364a3f;
   background-image:
-    radial-gradient(ellipse at 50% 42%, rgba(255, 246, 228, 0.12) 0%, rgba(36, 22, 10, 0.34) 100%),
+    radial-gradient(ellipse at 50% 45%, rgba(20, 44, 36, 0.14) 0%, rgba(12, 26, 21, 0.44) 100%),
     url("/images/verdant-minimalist-table.jpg");
   background-size: cover;
   background-position: center;
-  overflow: hidden;
-  transition: opacity 0.65s ease, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
 }
 
 .theme-verdant-minimalist.is-preview .vm-cover {
@@ -83,418 +296,314 @@
   inset: auto;
   min-height: 670px;
   z-index: 10;
-  border-radius: 0;
+  padding: 18px 14px;
 }
 
-.theme-verdant-minimalist .vm-cover.is-revealed {
-  opacity: 0;
-  transform: scale(1.04);
-  pointer-events: none;
-}
-
-/* Editorial wooden-table header caption */
-.theme-verdant-minimalist .vm-cover-heading {
-  position: relative;
-  z-index: 4;
-  text-align: center;
-  margin-bottom: 20px;
-  transition: opacity 0.45s ease, transform 0.45s ease;
-}
-
-.theme-verdant-minimalist .vm-cover.is-flap-open .vm-cover-heading {
-  opacity: 0.25;
-  transform: translateY(-10px);
-}
-
-.theme-verdant-minimalist .vm-cover-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: rgba(25, 52, 45, 0.74);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(215, 192, 147, 0.45);
-  color: #f6efe0;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  box-shadow: 0 6px 18px rgba(20, 14, 7, 0.28);
-}
-
-/* 3D Emerald Envelope Stage */
-.theme-verdant-minimalist .vm-envelope-stage {
-  position: relative;
-  z-index: 5;
-  width: min(404px, 90vw);
-  perspective: 1450px;
-  margin: 6px auto 16px;
-}
-
-.theme-verdant-minimalist.is-preview .vm-envelope-stage {
-  width: min(340px, 88%);
-}
-
-/* Envelope body container (exact 900x661 native ratio of real emerald cotton envelope) */
-.theme-verdant-minimalist .vm-envelope {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 900 / 661;
-  transform-style: preserve-3d;
-  box-shadow:
-    0 30px 54px rgba(24, 14, 5, 0.54),
-    0 12px 22px rgba(18, 12, 6, 0.34),
-    0 2px 6px rgba(12, 8, 4, 0.22);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.theme-verdant-minimalist .vm-envelope:hover {
-  transform: translateY(-2px);
-}
-
-.theme-verdant-minimalist .vm-cover.is-flap-open .vm-envelope {
-  transform: translateY(28px);
-}
-
-.theme-verdant-minimalist .vm-env-img {
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  display: block;
-  pointer-events: none;
-  user-select: none;
-}
-
-/* 1. Envelope Back Interior Wall (real shadowed emerald cotton texture) */
-.theme-verdant-minimalist .vm-env-back {
+.theme-verdant-minimalist .vm-cover-grid-bg {
   position: absolute;
   inset: 0;
-  background-color: #1c3a32;
-  background-image: url("/images/verdant-minimalist-env-back.jpg");
-  background-size: cover;
-  background-position: center;
-  overflow: hidden;
-  z-index: 1;
+  background: radial-gradient(
+    circle at 50% 16%,
+    rgba(255, 250, 236, 0.14) 0%,
+    transparent 56%
+  );
+  pointer-events: none;
 }
 
-/* 2. Inner Handmade Deckled Cream Invitation Card (glides up out of real cotton pocket!) */
-.theme-verdant-minimalist .vm-env-letter {
-  position: absolute;
-  left: 7%;
-  right: 7%;
-  top: 9%;
-  bottom: 10%;
+/* Asymmetric Architectural Booklet Card (Emerald Left Spine + Alabaster Face) */
+.theme-verdant-minimalist .vm-booklet {
+  position: relative;
   z-index: 2;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #fcf9f2 0%, #f4efe3 100%);
-  border: 1px solid rgba(184, 155, 103, 0.32);
-  box-shadow: 0 8px 24px rgba(10, 24, 18, 0.34);
-  padding: 16px 18px;
+  width: min(444px, 100%);
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #faf7f0;
+  box-shadow:
+    0 32px 68px rgba(5, 14, 11, 0.62),
+    0 12px 26px rgba(5, 14, 11, 0.36),
+    0 0 0 1px rgba(215, 192, 147, 0.32);
+  animation: vmFadeRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.theme-verdant-minimalist.is-preview .vm-booklet {
+  grid-template-columns: 38px 1fr;
+}
+
+.theme-verdant-minimalist .vm-booklet-spine {
+  background: linear-gradient(180deg, #1f4139 0%, #142c26 100%);
+  border-right: 1px solid rgba(184, 155, 103, 0.45);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  text-align: center;
-  overflow: hidden;
-  transform: translateY(0) scale(0.96);
-  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.16s, box-shadow 0.8s ease;
+  justify-content: space-between;
+  padding: 20px 6px;
+  color: #d7c093;
 }
 
-.theme-verdant-minimalist .vm-cover.is-flap-open .vm-env-letter {
-  transform: translateY(-56%) scale(1.03);
-  box-shadow: 0 22px 44px rgba(12, 26, 20, 0.45);
-  z-index: 4;
+.theme-verdant-minimalist .vm-spine-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(250, 247, 240, 0.78);
+  white-space: nowrap;
 }
 
-.theme-verdant-minimalist .vm-env-letter-tr {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 72px;
-  height: 94px;
-  object-fit: contain;
-  opacity: 0.92;
-  pointer-events: none;
+.theme-verdant-minimalist .vm-spine-rule {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(180deg, #d7c093, transparent);
 }
 
-.theme-verdant-minimalist .vm-env-letter-bl {
-  position: absolute;
-  bottom: -6px;
-  left: -6px;
-  width: 80px;
-  height: 120px;
-  object-fit: contain;
-  opacity: 0.88;
-  pointer-events: none;
+.theme-verdant-minimalist .vm-booklet-face {
+  padding: 20px 22px 22px;
+  background: linear-gradient(180deg, #fdfbf6 0%, #f5f0e4 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.theme-verdant-minimalist .vm-env-letter-monogram {
-  position: relative;
-  z-index: 2;
-  font-family: "Cinzel", "Cormorant Garamond", serif;
-  font-size: 15px;
+.theme-verdant-minimalist.is-preview .vm-booklet-face {
+  padding: 16px 16px 18px;
+  gap: 12px;
+}
+
+.theme-verdant-minimalist .vm-booklet-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(30, 62, 54, 0.14);
+}
+
+.theme-verdant-minimalist .vm-topbar-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--vm-emerald);
+}
+
+.theme-verdant-minimalist .vm-topbar-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--vm-gold);
+}
+
+.theme-verdant-minimalist .vm-topbar-meta {
+  font-size: 9px;
+  font-weight: 600;
   letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vm-muted);
+  text-align: right;
+}
+
+/* Sculptural Asymmetric Leaf-Cut Architectural Photo Window */
+.theme-verdant-minimalist .vm-aperture-wrap {
+  position: relative;
+  padding: 0 7px 7px 0;
+  cursor: pointer;
+}
+
+.theme-verdant-minimalist .vm-aperture-offset {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  right: 0;
+  bottom: 0;
+  border-radius: 48px 4px 48px 4px;
+  border: 1.25px solid rgba(184, 155, 103, 0.78);
+  pointer-events: none;
+  transition: transform 0.35s ease;
+}
+
+.theme-verdant-minimalist .vm-aperture-wrap:hover .vm-aperture-offset {
+  transform: translate(2px, 2px);
+}
+
+.theme-verdant-minimalist .vm-aperture-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.25;
+  border-radius: 48px 4px 48px 4px;
+  overflow: hidden;
+  border: 1px solid rgba(30, 62, 54, 0.24);
+  background: var(--vm-sage-soft);
+  box-shadow: 0 12px 26px rgba(17, 36, 31, 0.18);
+}
+
+.theme-verdant-minimalist.is-preview .vm-aperture-frame {
+  aspect-ratio: 4 / 3.75;
+  border-radius: 40px 4px 40px 4px;
+}
+
+.theme-verdant-minimalist.is-preview .vm-aperture-offset {
+  border-radius: 40px 4px 40px 4px;
+}
+
+.theme-verdant-minimalist .vm-aperture-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-verdant-minimalist .vm-aperture-wrap:hover .vm-aperture-photo {
+  transform: scale(1.03);
+}
+
+.theme-verdant-minimalist .vm-aperture-tag {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(21, 46, 40, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(215, 192, 147, 0.45);
+  color: #faf7f0;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Cover Title & Metadata Block */
+.theme-verdant-minimalist .vm-booklet-title-block {
+  text-align: center;
+  padding: 2px 0;
+}
+
+.theme-verdant-minimalist .vm-booklet-monogram {
+  font-family: "Cinzel", "Cormorant Garamond", serif;
+  font-size: 12px;
+  letter-spacing: 0.22em;
   color: var(--vm-gold);
   margin-bottom: 4px;
 }
 
-.theme-verdant-minimalist .vm-env-letter-kicker {
-  position: relative;
-  z-index: 2;
-  font-size: 9px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--vm-muted);
-}
-
-.theme-verdant-minimalist .vm-env-letter-names {
-  position: relative;
-  z-index: 2;
+.theme-verdant-minimalist .vm-booklet-couple {
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 26px;
+  font-size: clamp(29px, 6.4vw, 37px);
   font-weight: 600;
-  line-height: 1.12;
-  color: var(--vm-emerald);
-  margin: 4px 0 3px;
-}
-
-.theme-verdant-minimalist .vm-env-letter-date {
-  position: relative;
-  z-index: 2;
-  font-size: 11px;
-  color: var(--vm-muted);
-  font-family: "Cormorant Garamond", Georgia, serif;
-}
-
-/* 3. Front Photorealistic Emerald Matte Cotton Pocket (transparent open V-throat) */
-.theme-verdant-minimalist .vm-env-pocket {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-}
-
-/* 4. Photorealistic 3D Euro-Flap (rotates open smoothly at top crease!) */
-.theme-verdant-minimalist .vm-env-flap-wrap {
-  position: absolute;
-  inset: 0;
-  z-index: 7;
-  transform-origin: top center;
-  transform-style: preserve-3d;
-  transition: transform 0.76s cubic-bezier(0.32, 0.08, 0.24, 1), z-index 0s linear 0.32s;
-  pointer-events: none;
-}
-
-.theme-verdant-minimalist .vm-cover.is-flap-open .vm-env-flap-wrap {
-  transform: rotateX(176deg);
-  z-index: 1;
-}
-
-.theme-verdant-minimalist .vm-env-flap-front {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  filter: drop-shadow(0 8px 14px rgba(8, 22, 17, 0.44));
-}
-
-.theme-verdant-minimalist .vm-env-flap-back {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  transform: rotateX(180deg);
-  filter: drop-shadow(0 -6px 12px rgba(10, 22, 16, 0.28));
-}
-
-/* 5. Photorealistic Sage Green Wax Seal seated cleanly on the pointed Euro-flap tip */
-.theme-verdant-minimalist .vm-wax-seal-btn {
-  position: absolute;
-  left: 50%;
-  top: 71%;
-  transform: translate(-50%, -50%);
-  z-index: 9;
-  width: 78px;
-  height: 78px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
-  animation: vmSealBreath 3.2s ease-in-out infinite;
-}
-
-.theme-verdant-minimalist .vm-wax-seal-btn::before {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 1px dashed rgba(226, 206, 166, 0.52);
-  opacity: 0.65;
-  transition: transform 0.4s ease, opacity 0.4s ease;
-}
-
-.theme-verdant-minimalist .vm-wax-seal-btn:hover {
-  transform: translate(-50%, -50%) scale(1.07);
-}
-
-.theme-verdant-minimalist .vm-wax-seal-btn:hover::before {
-  transform: scale(1.12);
-  opacity: 1;
-}
-
-.theme-verdant-minimalist .vm-wax-seal-img {
-  width: 74px;
-  height: 74px;
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 8px 14px rgba(10, 22, 17, 0.56));
-  pointer-events: none;
-}
-
-.theme-verdant-minimalist .vm-cover.is-unsealing .vm-wax-seal-btn,
-.theme-verdant-minimalist .vm-cover.is-flap-open .vm-wax-seal-btn {
-  animation: none;
-  transform: translate(-50%, -95%) scale(1.18) rotate(-18deg);
-  opacity: 0;
-  pointer-events: none;
-}
-
-@keyframes vmSealBreath {
-  0%, 100% {
-    transform: translate(-50%, -50%) scale(1);
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.045);
-  }
-}
-
-/* Cover Title, Guest Slip & Action Button below Envelope */
-.theme-verdant-minimalist .vm-cover-meta {
-  position: relative;
-  z-index: 6;
-  text-align: center;
-  margin-top: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  transition: opacity 0.45s ease, transform 0.45s ease;
-}
-
-.theme-verdant-minimalist .vm-cover.is-flap-open .vm-cover-meta {
-  opacity: 0;
-  transform: translateY(12px);
-}
-
-.theme-verdant-minimalist .vm-cover-couple-pill {
-  padding: 10px 24px;
-  border-radius: 6px;
-  background: rgba(251, 248, 241, 0.92);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(184, 155, 103, 0.45);
-  box-shadow: 0 12px 28px rgba(24, 14, 5, 0.3);
-  min-width: min(300px, 84vw);
-}
-
-.theme-verdant-minimalist .vm-cover-couple-name {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 26px;
-  font-weight: 600;
-  color: var(--vm-emerald);
+  line-height: 1.06;
   letter-spacing: 0.04em;
-  line-height: 1.1;
+  color: var(--vm-emerald);
+  text-transform: uppercase;
 }
 
-.theme-verdant-minimalist .vm-cover-couple-date {
+.theme-verdant-minimalist .vm-booklet-amp {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--vm-gold);
+  text-transform: none;
+}
+
+.theme-verdant-minimalist .vm-booklet-date {
+  margin-top: 6px;
   font-size: 11px;
-  letter-spacing: 0.14em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--vm-muted);
-  margin-top: 2px;
 }
 
-.theme-verdant-minimalist .vm-cover-guest-line {
-  margin-top: 7px;
-  padding-top: 7px;
-  border-top: 1px solid rgba(38, 74, 65, 0.16);
+/* Guest Slip */
+.theme-verdant-minimalist .vm-booklet-guest {
+  padding: 10px 14px;
+  border-top: 1px solid rgba(30, 62, 54, 0.14);
+  border-bottom: 1px solid rgba(30, 62, 54, 0.14);
+  background: rgba(134, 163, 145, 0.08);
+  text-align: center;
 }
 
-.theme-verdant-minimalist .vm-cover-guest-label {
+.theme-verdant-minimalist .vm-booklet-guest-label {
   display: block;
   font-size: 9px;
+  font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--vm-muted);
 }
 
-.theme-verdant-minimalist .vm-cover-guest-name {
+.theme-verdant-minimalist .vm-booklet-guest-name {
   display: block;
+  margin-top: 2px;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 700;
   color: var(--vm-emerald-deep);
 }
 
+.theme-verdant-minimalist .vm-booklet-cta {
+  display: flex;
+  justify-content: center;
+}
+
 .theme-verdant-minimalist .vm-open-btn {
+  width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  padding: 12px 28px;
-  border-radius: 999px;
-  border: 1px solid rgba(215, 192, 147, 0.65);
-  background: linear-gradient(135deg, #2b574d 0%, #1c3d35 100%);
+  gap: 10px;
+  padding: 12px 24px;
+  border-radius: 4px;
+  border: 1px solid rgba(184, 155, 103, 0.65);
+  background: linear-gradient(135deg, #234940 0%, #16322b 100%);
   color: #faf7f0;
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow:
-    0 12px 26px rgba(15, 28, 22, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  box-shadow: 0 12px 24px rgba(13, 30, 25, 0.28);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
 }
 
 .theme-verdant-minimalist .vm-open-btn:hover {
-  transform: translateY(-2px);
-  background: linear-gradient(135deg, #326459 0%, #224a40 100%);
-  box-shadow: 0 16px 32px rgba(15, 28, 22, 0.5);
+  transform: translateY(-1.5px);
+  background: linear-gradient(135deg, #2a574d 0%, #1d3f37 100%);
+  box-shadow: 0 16px 30px rgba(13, 30, 25, 0.36);
 }
 
-.theme-verdant-minimalist .vm-cover-hint {
-  font-size: 11px;
-  color: #f8f2e4;
-  text-shadow: 0 1px 4px rgba(16, 10, 4, 0.65);
-  opacity: 0.92;
+.theme-verdant-minimalist .vm-open-btn:disabled {
+  opacity: 0.72;
+  cursor: default;
 }
 
 /* =====================================================================
-   MAIN INVITATION: ONE UNIFIED CONTINUOUS HANDMADE BOTANICAL FOLIO
-   (Zero chopped-up card boxes — continuous stationery sheet on linen!)
+   MAIN INVITATION: SWISS BOTANICAL PAVILION MONOGRAPH FOLIO
    ===================================================================== */
 .theme-verdant-minimalist .vm-main {
   position: relative;
   z-index: 2;
   max-width: 720px;
   margin: 0 auto;
-  padding: 40px 18px 72px;
+  padding: 36px 18px 104px;
   animation: vmFadeRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .theme-verdant-minimalist.is-preview .vm-main {
-  padding: 20px 12px 44px;
+  padding: 18px 12px 86px;
 }
 
 @keyframes vmFadeRise {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -502,172 +611,169 @@
   }
 }
 
-/* Outer stage holding the tilted emerald cotton envelope & sage wax seal behind the folio */
 .theme-verdant-minimalist .vm-folio-stage {
   position: relative;
-  padding: 16px 6px 0;
 }
 
-.theme-verdant-minimalist .vm-folio-peeking-env {
-  position: absolute;
-  top: -2px;
-  right: -4px;
-  width: min(320px, 56%);
-  height: 290px;
-  background-color: #254a42;
-  background-image: url("/images/verdant-minimalist-env-back.jpg");
-  background-size: cover;
-  border-radius: 2px;
-  transform: rotate(9deg);
-  box-shadow: 0 18px 36px rgba(10, 22, 16, 0.42);
-  z-index: 1;
-  pointer-events: none;
-}
-
-.theme-verdant-minimalist .vm-folio-peeking-env::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, transparent 48%);
-  clip-path: polygon(0 0, 100% 0, 50% 42%);
-}
-
-.theme-verdant-minimalist .vm-folio-peeking-seal {
-  position: absolute;
-  top: 210px;
-  right: -8px;
-  width: 68px;
-  height: 68px;
-  object-fit: contain;
-  z-index: 4;
-  filter: drop-shadow(0 8px 14px rgba(10, 22, 16, 0.44));
-  pointer-events: none;
-}
-
-.theme-verdant-minimalist.is-preview .vm-folio-peeking-seal {
-  top: 158px;
-  width: 54px;
-  height: 54px;
-}
-
-/* THE SINGLE UNIFIED HANDMADE COTTON STATIONERY SHEET */
 .theme-verdant-minimalist .vm-folio {
   position: relative;
   z-index: 2;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 254, 250, 0.94) 0%, transparent 45%),
-    linear-gradient(180deg, #fcf9f2 0%, #f8f4ea 48%, #f4efe3 100%);
-  border-radius: 3px;
+    radial-gradient(ellipse at 50% 0%, rgba(255, 254, 250, 0.96) 0%, transparent 45%),
+    linear-gradient(180deg, #fcf9f2 0%, #f8f4ea 50%, #f3eee2 100%);
+  border-radius: 5px;
   padding: 12px;
   box-shadow:
-    0 28px 60px rgba(10, 24, 18, 0.44),
-    0 8px 20px rgba(10, 24, 18, 0.24),
-    0 0 0 1px rgba(255, 252, 244, 0.45);
+    0 28px 64px rgba(6, 16, 13, 0.48),
+    0 8px 22px rgba(6, 16, 13, 0.26),
+    0 0 0 1px rgba(215, 192, 147, 0.36);
   overflow: hidden;
 }
 
-/* Subtle fine champagne-gold editorial border framing the continuous sheet */
 .theme-verdant-minimalist .vm-folio-frame {
   position: relative;
-  border: 1px solid rgba(184, 155, 103, 0.34);
-  padding: 40px 32px 44px;
+  border: 1px solid rgba(184, 155, 103, 0.38);
+  padding: 32px 32px 40px;
 }
 
 .theme-verdant-minimalist.is-preview .vm-folio-frame {
-  padding: 28px 16px 32px;
+  padding: 22px 16px 28px;
 }
 
-/* Botanical watercolor corner & margin accents anchored seamlessly to the paper */
-.theme-verdant-minimalist .vm-botanical-tr {
+/* Architectural Swiss Hairline Corner Ticks */
+.theme-verdant-minimalist .vm-corner-tick {
   position: absolute;
-  top: -6px;
-  right: -6px;
-  width: clamp(128px, 28%, 190px);
-  height: auto;
+  width: 14px;
+  height: 14px;
+  border-color: var(--vm-emerald);
+  border-style: solid;
+  border-width: 0;
+  opacity: 0.45;
   pointer-events: none;
-  z-index: 1;
 }
 
-.theme-verdant-minimalist .vm-botanical-bl {
-  position: absolute;
-  bottom: -6px;
-  left: -6px;
-  width: clamp(154px, 34%, 224px);
-  height: auto;
-  pointer-events: none;
-  z-index: 1;
+.theme-verdant-minimalist .vm-corner-tick.is-tl {
+  top: 6px;
+  left: 6px;
+  border-top-width: 1.4px;
+  border-left-width: 1.4px;
 }
 
-.theme-verdant-minimalist .vm-botanical-mid-left {
-  position: absolute;
-  top: 42%;
-  left: -14px;
-  width: clamp(92px, 20%, 134px);
-  height: auto;
-  opacity: 0.48;
-  transform: scaleX(-1) rotate(10deg);
-  pointer-events: none;
-  z-index: 1;
+.theme-verdant-minimalist .vm-corner-tick.is-tr {
+  top: 6px;
+  right: 6px;
+  border-top-width: 1.4px;
+  border-right-width: 1.4px;
 }
 
-.theme-verdant-minimalist .vm-botanical-br {
-  position: absolute;
-  bottom: -6px;
-  right: -8px;
-  width: clamp(104px, 22%, 146px);
-  height: auto;
-  opacity: 0.72;
-  transform: scaleY(-1);
-  pointer-events: none;
-  z-index: 1;
+.theme-verdant-minimalist .vm-corner-tick.is-bl {
+  bottom: 6px;
+  left: 6px;
+  border-bottom-width: 1.4px;
+  border-left-width: 1.4px;
 }
 
-/* Content layer sitting cleanly above delicate botanical watercolors */
+.theme-verdant-minimalist .vm-corner-tick.is-br {
+  bottom: 6px;
+  right: 6px;
+  border-bottom-width: 1.4px;
+  border-right-width: 1.4px;
+}
+
 .theme-verdant-minimalist .vm-folio-body {
   position: relative;
   z-index: 2;
 }
 
-/* Continuous Chapter rhythm (separated by botanical dividers, NEVER boxy cards!) */
+/* Section 2 Masthead Header Bar + Architectural Vignette */
+.theme-verdant-minimalist .vm-masthead-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--vm-muted);
+}
+
+.theme-verdant-minimalist .vm-masthead-region {
+  color: var(--vm-emerald);
+}
+
+.theme-verdant-minimalist .vm-masthead-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(184, 155, 103, 0.55), rgba(30, 62, 54, 0.16));
+}
+
+.theme-verdant-minimalist .vm-masthead-coords {
+  color: var(--vm-gold);
+}
+
+.theme-verdant-minimalist .vm-hero-vignette {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9.2;
+  border-radius: 30px 4px 30px 4px;
+  overflow: hidden;
+  border: 1px solid rgba(30, 62, 54, 0.2);
+  box-shadow: 0 12px 26px rgba(17, 36, 31, 0.14);
+  margin-bottom: 24px;
+}
+
+.theme-verdant-minimalist .vm-hero-vignette-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  display: block;
+}
+
+.theme-verdant-minimalist .vm-hero-vignette-badge {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(21, 46, 40, 0.8);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(215, 192, 147, 0.45);
+  color: #faf7f0;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Continuous Chapter rhythm */
 .theme-verdant-minimalist .vm-chapter {
-  padding: 26px 0;
+  padding: 24px 0;
 }
 
 .theme-verdant-minimalist .vm-chapter-hero {
-  padding: 4px 0 30px;
+  padding: 0 0 28px;
 }
 
 .theme-verdant-minimalist .vm-chapter-sep {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
   margin: 4px auto;
-  max-width: 260px;
 }
 
-.theme-verdant-minimalist .vm-chapter-sep span {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(184, 155, 103, 0.55) 50%,
-    transparent 100%
-  );
-}
-
-/* Monogram Olive Wreath */
-.theme-verdant-minimalist .vm-monogram-wrap {
+/* Monogram Crest */
+.theme-verdant-minimalist .vm-crest-monogram {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
-.theme-verdant-minimalist .vm-monogram-letters {
-  position: relative;
+.theme-verdant-minimalist .vm-crest-letters {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -676,41 +782,36 @@
   color: var(--vm-gold);
 }
 
-.theme-verdant-minimalist .vm-monogram-top {
-  font-size: 34px;
+.theme-verdant-minimalist .vm-crest-first {
+  font-size: 30px;
   font-weight: 500;
-  transform: translateX(-8px);
+  transform: translateX(-7px);
 }
 
-.theme-verdant-minimalist .vm-monogram-amp {
+.theme-verdant-minimalist .vm-crest-amp {
   font-family: "Cormorant Garamond", Georgia, serif;
   font-style: italic;
-  font-size: 21px;
-  margin: -5px 0;
+  font-size: 19px;
+  margin: -4px 0;
   color: var(--vm-gold);
-  opacity: 0.92;
 }
 
-.theme-verdant-minimalist .vm-monogram-bot {
-  font-size: 34px;
+.theme-verdant-minimalist .vm-crest-second {
+  font-size: 30px;
   font-weight: 500;
-  transform: translateX(8px);
+  transform: translateX(7px);
 }
 
-/* Hero Typography matching reference */
-.theme-verdant-minimalist .vm-hero-kicker {
-  text-align: center;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 16.5px;
-  letter-spacing: 0.09em;
-  color: var(--vm-muted);
-  margin-bottom: 6px;
+.theme-verdant-minimalist .vm-crest-monogram.is-compact .vm-crest-first,
+.theme-verdant-minimalist .vm-crest-monogram.is-compact .vm-crest-second {
+  font-size: 22px;
 }
 
+/* Hero Typography */
 .theme-verdant-minimalist .vm-hero-couple {
   text-align: center;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(36px, 8.2vw, 52px);
+  font-size: clamp(35px, 8vw, 50px);
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: 0.06em;
@@ -728,7 +829,7 @@
 
 .theme-verdant-minimalist .vm-hero-date {
   text-align: center;
-  margin-top: 12px;
+  margin-top: 10px;
   font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 19px;
   font-weight: 500;
@@ -737,16 +838,16 @@
 
 .theme-verdant-minimalist .vm-hero-intro {
   max-width: 440px;
-  margin: 14px auto 18px;
+  margin: 12px auto 18px;
   text-align: center;
   font-size: 13px;
   line-height: 1.72;
   color: var(--vm-muted);
 }
 
-/* Reference-faithful minimalist Akad & Resepsi summary strip */
+/* Minimalist Akad & Resepsi summary strip */
 .theme-verdant-minimalist .vm-hero-schedule {
-  max-width: 340px;
+  max-width: 350px;
   margin: 0 auto 20px;
   text-align: center;
   padding: 6px 8px;
@@ -757,12 +858,12 @@
 }
 
 .theme-verdant-minimalist .vm-hero-sched-item + .vm-hero-sched-item {
-  border-top: 1px solid rgba(38, 74, 65, 0.22);
+  border-top: 1px solid rgba(30, 62, 54, 0.18);
 }
 
 .theme-verdant-minimalist .vm-hero-sched-title {
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -775,7 +876,7 @@
   margin-top: 2px;
 }
 
-/* Minimalist Monthly Calendar with Champagne-Gold Olive Ring */
+/* Minimalist Monthly Calendar */
 .theme-verdant-minimalist .vm-mini-cal {
   max-width: 248px;
   margin: 4px auto 18px;
@@ -821,7 +922,7 @@
   position: relative;
   font-weight: 700;
   color: var(--vm-emerald-deep);
-  background: rgba(184, 155, 103, 0.2);
+  background: rgba(184, 155, 103, 0.22);
   box-shadow: 0 0 0 1.4px var(--vm-gold);
 }
 
@@ -840,10 +941,23 @@
   font-weight: 600;
 }
 
-/* Section Headers (pure ink-on-paper editorial elegance) */
+/* Section Headers */
 .theme-verdant-minimalist .vm-sec-head {
   text-align: center;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
+}
+
+.theme-verdant-minimalist .vm-sec-icon-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(184, 155, 103, 0.48);
+  background: rgba(134, 163, 145, 0.1);
+  color: var(--vm-emerald);
+  margin-bottom: 8px;
 }
 
 .theme-verdant-minimalist .vm-sec-kicker {
@@ -863,18 +977,18 @@
   letter-spacing: 0.02em;
 }
 
-/* Seamless Full-Bleed Sage Mist Countdown Band inside the folio */
+/* Countdown Band */
 .theme-verdant-minimalist .vm-countdown-band {
   margin: 6px -32px;
   padding: 24px 28px;
   background: linear-gradient(
     90deg,
-    rgba(134, 163, 145, 0.05) 0%,
-    rgba(134, 163, 145, 0.15) 50%,
-    rgba(134, 163, 145, 0.05) 100%
+    rgba(134, 163, 145, 0.06) 0%,
+    rgba(134, 163, 145, 0.16) 50%,
+    rgba(134, 163, 145, 0.06) 100%
   );
-  border-top: 1px solid rgba(184, 155, 103, 0.32);
-  border-bottom: 1px solid rgba(184, 155, 103, 0.32);
+  border-top: 1px solid rgba(184, 155, 103, 0.34);
+  border-bottom: 1px solid rgba(184, 155, 103, 0.34);
   text-align: center;
 }
 
@@ -923,7 +1037,7 @@
   margin-top: 5px;
 }
 
-/* Editorial Arch Mempelai Spread (No boxes — airy sculptural arch portraits!) */
+/* Mempelai Spread */
 .theme-verdant-minimalist .vm-couple-spread {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -978,7 +1092,7 @@
   position: absolute;
   inset: -5px;
   border-radius: 126px 126px 14px 14px;
-  border: 1px solid rgba(38, 74, 65, 0.14);
+  border: 1px solid rgba(30, 62, 54, 0.14);
   pointer-events: none;
 }
 
@@ -1029,7 +1143,7 @@
   max-width: 220px;
 }
 
-/* Editorial Split Columns for Akad & Resepsi (hairline divider, zero heavy boxes) */
+/* Detail Acara Columns with Bespoke Architectural Icons */
 .theme-verdant-minimalist .vm-events-editorial {
   display: grid;
   grid-template-columns: 1fr 1px 1fr;
@@ -1075,6 +1189,21 @@
 .theme-verdant-minimalist .vm-event-col {
   text-align: center;
   padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.theme-verdant-minimalist .vm-event-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px 3px 14px 3px;
+  border: 1px solid rgba(184, 155, 103, 0.52);
+  background: rgba(134, 163, 145, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
 }
 
 .theme-verdant-minimalist .vm-event-tag {
@@ -1083,28 +1212,46 @@
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--vm-gold);
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .theme-verdant-minimalist .vm-event-title {
   font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 27px;
   color: var(--vm-emerald);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
-.theme-verdant-minimalist .vm-event-meta {
+.theme-verdant-minimalist .vm-event-meta-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   font-size: 13px;
   color: var(--vm-ink);
   font-weight: 600;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
+}
+
+.theme-verdant-minimalist .vm-event-addr-row {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 6px;
+  color: var(--vm-muted);
+}
+
+.theme-verdant-minimalist .vm-event-addr-row svg {
+  flex-shrink: 0;
+  margin-top: 3px;
 }
 
 .theme-verdant-minimalist .vm-event-addr {
+  margin: 0;
   font-size: 12.5px;
   color: var(--vm-muted);
   line-height: 1.6;
-  margin-top: 6px;
 }
 
 .theme-verdant-minimalist .vm-map-action {
@@ -1112,11 +1259,11 @@
   text-align: center;
 }
 
-/* Airy Minimalist Dresscode Palette Strip */
+/* Labeled Dresscode Swatches */
 .theme-verdant-minimalist .vm-dresscode-strip {
   margin-top: 26px;
   padding-top: 20px;
-  border-top: 1px solid rgba(38, 74, 65, 0.14);
+  border-top: 1px solid rgba(30, 62, 54, 0.14);
   text-align: center;
 }
 
@@ -1132,26 +1279,43 @@
 .theme-verdant-minimalist .vm-dresscode-text {
   font-size: 13px;
   color: var(--vm-muted);
-  margin: 0 auto 12px;
-  max-width: 380px;
+  margin: 0 auto 14px;
+  max-width: 400px;
 }
 
 .theme-verdant-minimalist .vm-swatches {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
+}
+
+.theme-verdant-minimalist .vm-swatch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 62, 54, 0.16);
+  background: rgba(255, 253, 248, 0.85);
 }
 
 .theme-verdant-minimalist .vm-swatch {
-  width: 30px;
-  height: 30px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  border: 2px solid #fcf9f2;
-  box-shadow: 0 0 0 1px rgba(38, 74, 65, 0.22), 0 4px 10px rgba(20, 44, 36, 0.16);
+  border: 1.5px solid #fcf9f2;
+  box-shadow: 0 0 0 1px rgba(30, 62, 54, 0.24);
 }
 
-/* Vertical Olive-Stem Botanical Timeline (No cards — organic stem on paper!) */
+.theme-verdant-minimalist .vm-swatch-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vm-emerald);
+  letter-spacing: 0.04em;
+}
+
+/* Vertical Olive-Stem Timeline */
 .theme-verdant-minimalist .vm-story-stem {
   position: relative;
   max-width: 480px;
@@ -1220,7 +1384,99 @@
   line-height: 1.65;
 }
 
-/* Buttons (high-contrast guaranteed!) */
+/* Host & Turut Mengundang Lists */
+.theme-verdant-minimalist .vm-host-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.theme-verdant-minimalist .vm-host-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--vm-emerald);
+}
+
+.theme-verdant-minimalist .vm-host-note {
+  font-size: 13px;
+  color: var(--vm-muted);
+  margin-top: 2px;
+  white-space: pre-line;
+  line-height: 1.55;
+}
+
+.theme-verdant-minimalist .vm-host-sekeluarga {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--vm-gold);
+  margin-top: 2px;
+}
+
+.theme-verdant-minimalist .vm-host-address {
+  margin: 8px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(30, 62, 54, 0.14);
+  font-size: 12.5px;
+  color: var(--vm-muted);
+  white-space: pre-line;
+  line-height: 1.6;
+}
+
+.theme-verdant-minimalist .vm-turut-list {
+  max-width: 420px;
+  margin: 0 auto;
+  padding-left: 20px;
+  font-size: 13.5px;
+  color: var(--vm-ink);
+  line-height: 1.75;
+}
+
+.theme-verdant-minimalist .vm-turut-list li {
+  padding: 2px 0;
+}
+
+/* Section 3 Botanical Pavilion Guestbook Masthead */
+.theme-verdant-minimalist .vm-s3-masthead {
+  text-align: center;
+  padding: 8px 12px 22px;
+}
+
+.theme-verdant-minimalist .vm-s3-badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 16px 4px 16px 4px;
+  border: 1px solid rgba(184, 155, 103, 0.55);
+  background: rgba(134, 163, 145, 0.14);
+  color: var(--vm-emerald);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.theme-verdant-minimalist .vm-s3-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(28px, 6vw, 38px);
+  color: var(--vm-emerald);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.theme-verdant-minimalist .vm-s3-sub {
+  margin: 6px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--vm-muted);
+}
+
+/* Buttons */
 .theme-verdant-minimalist .vm-btn,
 .theme-verdant-minimalist a.vm-btn {
   display: inline-flex;
@@ -1228,55 +1484,50 @@
   justify-content: center;
   gap: 8px;
   padding: 11px 24px;
-  border-radius: 999px;
-  border: 1px solid rgba(38, 74, 65, 0.25);
-  background: linear-gradient(135deg, #2b574d 0%, #1d3f37 100%);
+  border-radius: 4px;
+  border: 1px solid rgba(184, 155, 103, 0.55);
+  background: linear-gradient(135deg, #234940 0%, #16322b 100%);
   color: #faf7f0 !important;
   text-decoration: none;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-  box-shadow: 0 8px 20px rgba(20, 46, 38, 0.22);
+  box-shadow: 0 8px 20px rgba(17, 36, 31, 0.22);
 }
 
 .theme-verdant-minimalist .vm-btn:hover,
 .theme-verdant-minimalist a.vm-btn:hover {
   transform: translateY(-1px);
-  background: linear-gradient(135deg, #33665b 0%, #244d43 100%);
+  background: linear-gradient(135deg, #2b584d 0%, #1e4239 100%);
   color: #faf7f0 !important;
-}
-
-.theme-verdant-minimalist .vm-btn-outline,
-.theme-verdant-minimalist a.vm-btn-outline {
-  background: transparent;
-  color: var(--vm-emerald) !important;
-  border: 1px solid rgba(38, 74, 65, 0.36);
-  box-shadow: none;
-}
-
-.theme-verdant-minimalist .vm-btn-outline:hover,
-.theme-verdant-minimalist a.vm-btn-outline:hover {
-  background: rgba(38, 74, 65, 0.07);
-  color: var(--vm-emerald-deep) !important;
 }
 
 .theme-verdant-minimalist .vm-btn-gold,
 .theme-verdant-minimalist a.vm-btn-gold {
-  background: linear-gradient(135deg, #c6ab76 0%, #a98b54 100%);
-  border-color: rgba(255, 250, 238, 0.35);
-  color: #16302a !important;
+  background: linear-gradient(135deg, #cbb17d 0%, #ac8e57 100%);
+  border-color: rgba(255, 250, 238, 0.38);
+  color: #152e28 !important;
   box-shadow: 0 8px 20px rgba(10, 24, 18, 0.3);
 }
 
 .theme-verdant-minimalist .vm-btn-gold:hover,
 .theme-verdant-minimalist a.vm-btn-gold:hover {
-  background: linear-gradient(135deg, #d2b884 0%, #b5975f 100%);
-  color: #16302a !important;
+  background: linear-gradient(135deg, #d6be8b 0%, #b99a62 100%);
+  color: #152e28 !important;
 }
 
-/* Section 3: Luxury Tabbed Emerald Cotton Gift Card */
+/* Section 3: Luxury Tabbed Emerald Architectural Gift Card */
+.theme-verdant-minimalist .vm-gift-intro {
+  text-align: center;
+  font-size: 13px;
+  color: var(--vm-muted);
+  margin: -10px auto 20px;
+  max-width: 420px;
+}
+
 .theme-verdant-minimalist .vm-acc-tabs {
   display: flex;
   justify-content: center;
@@ -1287,13 +1538,14 @@
 
 .theme-verdant-minimalist .vm-acc-tab {
   padding: 7px 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(38, 74, 65, 0.25);
+  border-radius: 4px;
+  border: 1px solid rgba(30, 62, 54, 0.25);
   background: transparent;
   color: var(--vm-emerald);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1307,13 +1559,11 @@
 .theme-verdant-minimalist .vm-gift-card {
   max-width: 420px;
   margin: 0 auto;
-  border-radius: 10px;
+  border-radius: 22px 4px 22px 4px;
   padding: 26px 22px;
-  background-color: #1f4139;
-  background-image:
-    radial-gradient(circle at 88% 12%, rgba(215, 192, 147, 0.16) 0%, transparent 50%),
-    url("/images/verdant-minimalist-env-back.jpg");
-  background-size: cover;
+  background:
+    radial-gradient(circle at 86% 14%, rgba(215, 192, 147, 0.2) 0%, transparent 48%),
+    linear-gradient(155deg, #1f4139 0%, #142c26 100%);
   color: #faf7f0;
   border: 1px solid rgba(215, 192, 147, 0.45);
   box-shadow: 0 18px 34px rgba(14, 32, 26, 0.3);
@@ -1360,19 +1610,19 @@
 
 .theme-verdant-minimalist a.vm-gift-wa {
   padding: 10px 18px;
-  border-radius: 999px;
-  border: 1px solid rgba(250, 247, 240, 0.42);
-  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  border: 1px solid rgba(250, 247, 240, 0.4);
+  background: rgba(255, 255, 255, 0.08);
   color: #faf7f0 !important;
   text-decoration: none;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.06em;
   transition: background 0.2s ease;
 }
 
 .theme-verdant-minimalist a.vm-gift-wa:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.18);
   color: #faf7f0 !important;
 }
 
@@ -1401,7 +1651,7 @@
   width: 100%;
   padding: 9px 2px;
   border: none;
-  border-bottom: 1px solid rgba(38, 74, 65, 0.28);
+  border-bottom: 1px solid rgba(30, 62, 54, 0.28);
   border-radius: 0;
   background: transparent;
   color: var(--vm-ink);
@@ -1451,27 +1701,19 @@
   border-radius: 6px;
   background: rgba(134, 163, 145, 0.18);
   color: var(--vm-emerald);
-  border: 1px solid rgba(38, 74, 65, 0.22);
+  border: 1px solid rgba(30, 62, 54, 0.22);
   text-align: center;
 }
 
-/* Navigation Bar inside the folio */
 .theme-verdant-minimalist .vm-nav-bar {
   display: flex;
   justify-content: center;
   padding: 18px 0 4px;
 }
 
-.theme-verdant-minimalist .vm-nav-bar-top {
-  display: flex;
-  justify-content: center;
-  padding: 0 0 18px;
-}
-
-/* Closing Editorial Footer inside the bottom of the folio */
 .theme-verdant-minimalist .vm-folio-footer {
   text-align: center;
-  padding: 24px 10px 6px;
+  padding: 22px 10px 6px;
 }
 
 .theme-verdant-minimalist .vm-footer-couple {
@@ -1480,7 +1722,7 @@
   font-weight: 600;
   color: var(--vm-emerald);
   letter-spacing: 0.05em;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .theme-verdant-minimalist .vm-footer-sub {
@@ -1490,31 +1732,56 @@
   max-width: 380px;
 }
 
-/* Floating Re-seal / Replay button on live page */
-.theme-verdant-minimalist .vm-replay-btn {
+/* Sleek Sticky Bottom Navigation (NO Back-to-Cover button!) */
+.theme-verdant-minimalist .vm-sticky-nav {
   position: fixed;
-  left: 16px;
+  left: 50%;
   bottom: 18px;
-  z-index: 40;
-  padding: 8px 14px;
+  transform: translateX(-50%);
+  z-index: 42;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
   border-radius: 999px;
-  border: 1px solid rgba(215, 192, 147, 0.55);
-  background: rgba(27, 56, 49, 0.88);
-  backdrop-filter: blur(6px);
-  color: #faf7f0;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  box-shadow: 0 8px 20px rgba(10, 22, 16, 0.35);
+  background: rgba(21, 46, 40, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(215, 192, 147, 0.45);
+  box-shadow: 0 14px 32px rgba(6, 16, 13, 0.48);
 }
 
-.theme-verdant-minimalist .vm-replay-btn:hover {
-  background: rgba(38, 74, 65, 0.96);
+.theme-verdant-minimalist .vm-sticky-nav.is-preview {
+  position: sticky;
+  left: auto;
+  transform: none;
+  margin: 18px auto 0;
+  display: flex;
+  width: fit-content;
+}
+
+.theme-verdant-minimalist .vm-sticky-tab {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(250, 247, 240, 0.78);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.theme-verdant-minimalist .vm-sticky-tab.is-active {
+  background: linear-gradient(135deg, #cbb17d 0%, #ad8f58 100%);
+  color: #152e28;
 }
 
 /* =====================================================================
-   BESPOKE VERDANT MINIMALIST HERBARIUM GALLERY (8 FOTO)
+   BESPOKE VERDANT MINIMALIST HERBARIUM GALLERY (8 FOTO) — PRESERVED 100%
    ===================================================================== */
 .theme-verdant-minimalist .vm-gallery {
   margin-top: 10px;

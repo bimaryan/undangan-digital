@@ -237,6 +237,19 @@ export default function ColonialGardenReunionTheme({
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
 
+  const customCoverPhoto =
+    typeof data?.foto_cover === "string" && data.foto_cover.trim()
+      ? data.foto_cover.trim()
+      : "";
+  const customEventPhoto =
+    typeof data?.foto_acara === "string" && data.foto_acara.trim()
+      ? data.foto_acara.trim()
+      : "";
+  const hasCustomCover = Boolean(customCoverPhoto);
+  const coverPhotoSrc = customCoverPhoto || "/images/colonial-garden-editorial-cover.jpg";
+  const mastheadPhotoSrc = customEventPhoto || coverPhotoSrc;
+  const hasCustomMasthead = Boolean(customEventPhoto || customCoverPhoto);
+
   const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
 
   const dresscodeNote = (dj.dresscode_note || "Resort Classic & Earth Neutrals").trim();
@@ -480,13 +493,18 @@ export default function ColonialGardenReunionTheme({
                   <span className="cgr-almanac-edition">{calendarData.year} EDITION</span>
                 </div>
 
-                {/* Keyed Colonial Veranda Archway Framing HD Villa Photograph */}
+                {/* Keyed Colonial Veranda Archway Framing Admin Group Photo or Default HD Villa Photo */}
                 <div className="cgr-arch-window">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/colonial-garden-editorial-cover.jpg"
-                    alt="Beranda Villa Kolonial, Pilar Putih, Lantai Tegel & Bunga Bougenville"
+                    src={coverPhotoSrc}
+                    alt={
+                      hasCustomCover
+                        ? `Foto Sampul ${mainTitle}`
+                        : "Beranda Villa Kolonial, Pilar Putih, Lantai Tegel & Bunga Bougenville"
+                    }
                     className="cgr-arch-photo"
+                    style={hasCustomCover ? { objectPosition: "center 28%" } : undefined}
                   />
                   <div className="cgr-arch-vignette" aria-hidden="true" />
                   <div className="cgr-arch-filigree" aria-hidden="true" />
@@ -589,9 +607,14 @@ export default function ColonialGardenReunionTheme({
                 <div className="cgr-hero-arch-frame">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/colonial-garden-editorial-cover.jpg"
-                    alt="Beranda Halaman Villa Kolonial"
+                    src={mastheadPhotoSrc}
+                    alt={
+                      hasCustomMasthead
+                        ? `Foto Acara ${mainTitle}`
+                        : "Beranda Halaman Villa Kolonial"
+                    }
                     className="cgr-hero-arch-img"
+                    style={hasCustomMasthead ? { objectPosition: "center 28%" } : undefined}
                   />
                 </div>
 

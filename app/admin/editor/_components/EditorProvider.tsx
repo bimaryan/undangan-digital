@@ -20,6 +20,7 @@ import { confirmDialog, toastError, toastInfo, toastSuccess } from "@/lib/swal";
 import type { CategoryId } from "@/themes/types";
 import {
   type AdminUndangan,
+  type EventLineupItem,
   type FeedbackMessage,
   type GalleryItem,
   type InvitationSummary,
@@ -245,6 +246,13 @@ export function EditorProvider({
               desc: typeof item?.desc === "string" ? item.desc : "",
             }))
           : [];
+        const resolvedEventLineup: EventLineupItem[] = Array.isArray(dj.event_lineup)
+          ? (dj.event_lineup as EventLineupItem[]).map((item) => ({
+              nama: typeof item?.nama === "string" ? item.nama : "",
+              peran: typeof item?.peran === "string" ? item.peran : "",
+              sesi: typeof item?.sesi === "string" ? item.sesi : "",
+            }))
+          : [];
         const catMeta = getCategoryEditorMeta(resolvedKategori);
         const isKhitanan = resolvedKategori === "khitanan";
         const normalized: AdminUndangan = {
@@ -269,6 +277,16 @@ export function EditorProvider({
           dresscode_colors: Array.isArray(dj.dresscode_colors)
             ? dj.dresscode_colors.filter((c: unknown): c is string => typeof c === "string")
             : [],
+          catatan_syukuran:
+            typeof dj.catatan_syukuran === "string" ? dj.catatan_syukuran : "",
+          kata_pembuka: typeof dj.kata_pembuka === "string" ? dj.kata_pembuka : "",
+          event_access: typeof dj.event_access === "string" ? dj.event_access : "",
+          event_cta_label: typeof dj.event_cta_label === "string" ? dj.event_cta_label : "",
+          event_cta_url: typeof dj.event_cta_url === "string" ? dj.event_cta_url : "",
+          event_contact_name:
+            typeof dj.event_contact_name === "string" ? dj.event_contact_name : "",
+          event_contact_wa: typeof dj.event_contact_wa === "string" ? dj.event_contact_wa : "",
+          event_lineup: resolvedEventLineup,
           judul_sampul: dj.judul_sampul || catMeta.judulSampulDefault,
           tanggal_sampul:
             dj.tanggal_sampul || (isKhitanan ? "Rabu, 18 November 2026" : ""),
@@ -508,7 +526,7 @@ export function EditorProvider({
     setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      router.replace("/admin/login");
+      router.replace("/login");
       router.refresh();
     } finally {
       setLoggingOut(false);
@@ -807,7 +825,7 @@ export function EditorProvider({
       void toastError("Token belum diisi", "Isi atau buat token terlebih dahulu.");
       return;
     }
-    const hostUrl = `${window.location.origin}/admin/u/${editing.slug}/masuk#token=${token}`;
+    const hostUrl = `${window.location.origin}/kelola/${editing.slug}/masuk#token=${token}`;
     void navigator.clipboard.writeText(hostUrl);
     setCopiedHostLink(true);
     setTimeout(() => setCopiedHostLink(false), 2000);
@@ -816,8 +834,8 @@ export function EditorProvider({
   }, [editing]);
 
   const hostAccessPath = editing?.akses_token
-    ? `/admin/u/${editing.slug}/masuk#token=${editing.akses_token}`
-    : `/admin/u/${editing?.slug || slug}/akses`;
+    ? `/kelola/${editing.slug}/masuk#token=${editing.akses_token}`
+    : `/kelola/${editing?.slug || slug}/akses`;
   const tokenUnsaved = Boolean(editing && (editing.akses_token || "") !== savedToken);
   const currentSummary = useMemo(
     () => invitations.find((inv) => inv.slug === (editing?.slug || slug)),

@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import SiteFooter from "../_components/SiteFooter";
+import SiteHeader from "../_components/SiteHeader";
+import type { SiteSettings } from "@/lib/siteSettings";
 import styles from "./cek-pembayaran.module.css";
 
 type LookupResult = {
@@ -26,7 +29,15 @@ function formatRupiah(amount: number): string {
   }).format(Number.isFinite(amount) ? amount : 0);
 }
 
-export default function CekPembayaranClient() {
+export default function CekPembayaranClient({
+  siteSettings,
+  isAdmin = false,
+  hostSlug = null,
+}: {
+  siteSettings: SiteSettings;
+  isAdmin?: boolean;
+  hostSlug?: string | null;
+}) {
   const [kode, setKode] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [loading, setLoading] = useState(false);
@@ -67,10 +78,10 @@ export default function CekPembayaranClient() {
 
   return (
     <main className={styles.page}>
+      <SiteHeader basePath="/" isAdmin={isAdmin} hostSlug={hostSlug} />
+
       <div className={styles.container}>
-        <Link href="/" className={styles.brand}>
-          InovaInvite
-        </Link>
+        <p className={styles.eyebrow}>Pembayaran</p>
         <h1 className={styles.title}>Cek Pembayaran</h1>
         <p className={styles.lead}>
           Lupa sudah membayar atau tautan pembayarannya hilang? Masukkan kode pesanan dan
@@ -165,12 +176,9 @@ export default function CekPembayaranClient() {
           </section>
         ) : null}
 
-        <p className={styles.footerNote}>
-          <Link href="/" className={styles.footerLink}>
-            ← Kembali ke beranda
-          </Link>
-        </p>
       </div>
+
+      <SiteFooter siteSettings={siteSettings} basePath="/" />
     </main>
   );
 }

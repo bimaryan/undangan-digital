@@ -29,7 +29,7 @@ export default async function EditorSlugLayout({
   const session = await getAdminSession();
   if (!session) {
     redirect(
-      `/admin/login?next=${encodeURIComponent(
+      `/login?next=${encodeURIComponent(
         `/admin/editor/${encodeURIComponent(slug)}/identitas`
       )}`
     );

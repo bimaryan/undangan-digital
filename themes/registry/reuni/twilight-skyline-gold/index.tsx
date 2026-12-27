@@ -231,6 +231,19 @@ export default function TwilightSkylineGoldTheme({
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
 
+  const customCoverPhoto =
+    typeof data?.foto_cover === "string" && data.foto_cover.trim()
+      ? data.foto_cover.trim()
+      : "";
+  const customEventPhoto =
+    typeof data?.foto_acara === "string" && data.foto_acara.trim()
+      ? data.foto_acara.trim()
+      : "";
+  const hasCustomCover = Boolean(customCoverPhoto);
+  const coverPhotoSrc = customCoverPhoto || "/images/twilight-skyline-rooftop-cover.jpg";
+  const mastheadPhotoSrc = customEventPhoto || coverPhotoSrc;
+  const hasCustomMasthead = Boolean(customEventPhoto || customCoverPhoto);
+
   const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
 
   const dresscodeNote = (dj.dresscode_note || "Urban Chic & Cocktail Attire").trim();
@@ -459,12 +472,13 @@ export default function TwilightSkylineGoldTheme({
       {!effectiveIsOpen ? (
         <main className="tsg-cover-stage">
           <div className={`tsg-magazine-frame${isOpening ? " is-opening" : ""}`}>
-            {/* Full-Bleed Blue-Hour Rooftop Penthouse Terrace Photo */}
+            {/* Full-Bleed Cover Photo (Admin Group/Organization Photo or Default Rooftop Terrace) */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/twilight-skyline-rooftop-cover.jpg"
-              alt="Twilight Skyline Rooftop Lounge"
+              src={coverPhotoSrc}
+              alt={hasCustomCover ? `Foto Sampul ${mainTitle}` : "Twilight Skyline Rooftop Lounge"}
               className="tsg-magazine-photo"
+              style={hasCustomCover ? { objectPosition: "center 26%" } : undefined}
             />
             <div className="tsg-sun-sheen" aria-hidden="true" />
             <div className="tsg-magazine-top-scrim" aria-hidden="true" />
@@ -569,9 +583,10 @@ export default function TwilightSkylineGoldTheme({
                 <div className="tsg-masthead-bg" aria-hidden="true">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/twilight-skyline-rooftop-cover.jpg"
+                    src={mastheadPhotoSrc}
                     alt=""
                     className="tsg-masthead-img"
+                    style={hasCustomMasthead ? { objectPosition: "center 28%" } : undefined}
                   />
                   <div className="tsg-masthead-scrim" />
                 </div>

@@ -6,6 +6,7 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingCelestialPrince } from "@/themes/shared/FallingCelestialPrince";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
+import { extractLocationRegion } from "../../reuni/locationMeta";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
 import {
   CelestialCrownDividerSvg,
@@ -204,6 +205,8 @@ export default function CelestialPrinceGoldTheme({
   const lokasi = (
     data?.lokasi || "The Glasshouse Garden, Jl. Teuku Umar No. 18, Menteng, Jakarta Pusat"
   ).trim();
+  const dynamicRegion = extractLocationRegion(dj.tempat_singkat, data?.lokasi, "STARLIT GARDEN");
+  const eventYear = eventDateObj.getFullYear();
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lokasi)}`;
@@ -248,7 +251,10 @@ export default function CelestialPrinceGoldTheme({
     DEFAULT_DRESSCODE_SWATCHES
   );
 
-  // Optional child portrait photo uploaded by admin/host (shown cleanly in Section 2 hero if present)
+  // Optional child portrait photo uploaded by admin/host
+  const coverChildPhoto = (data?.foto_cover || "").trim();
+  const coverPhotoSrc = coverChildPhoto || "/images/celestial-prince-editorial-cover.jpg";
+  const hasCustomCover = Boolean(coverChildPhoto);
   const childPhoto = (data?.foto_acara || data?.foto_cover || "").trim();
 
   useEffect(() => {
@@ -425,103 +431,128 @@ export default function CelestialPrinceGoldTheme({
       ) : null}
 
       {/* ================================================================
-          SECTION 1: CELESTIAL PRINCE & GOLD ROYAL FLAT-LAY DIORAMA COVER
+          SECTION 1: ROYAL MIDNIGHT-VELVET STORYBOOK & ASTROLABE PORTAL COVER
          ================================================================ */}
       {!effectiveIsOpen ? (
         <main className="cpg-cover-stage">
-          <div className={`cpg-diorama${isOpening ? " is-opening" : ""}`}>
-            {/* Top-Right Matte Royal Midnight Blue Envelope + Gold Constellation Liner */}
-            <aside className="cpg-envelope-wrap" aria-hidden="true">
-              <div className="cpg-envelope-shell">
-                <div className="cpg-envelope-flap">
-                  <div className="cpg-envelope-liner">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/celestial-prince-envelope-liner.jpg?v=2"
-                      alt=""
-                      className="cpg-envelope-liner-img"
-                    />
+          <div className={`cpg-storybook-wrap${isOpening ? " is-opening" : ""}`}>
+            <article
+              className="cpg-storybook-frame"
+              aria-label="Sampul Undangan Khitanan Celestial Prince & Gold"
+            >
+              {/* Left Stitched Royal Midnight-Velvet Book Spine with Gold Star Studs */}
+              <aside className="cpg-book-spine" aria-hidden="true">
+                <span className="cpg-spine-star">✦</span>
+                <span className="cpg-spine-line" />
+                <span className="cpg-spine-label">ROYAL STARLIT TALE · {eventYear}</span>
+                <span className="cpg-spine-line" />
+                <span className="cpg-spine-star">✦</span>
+              </aside>
+
+              {/* Main Starlit Midnight Velvet Hardcover Face */}
+              <div className="cpg-book-face">
+                {/* Top Dynamic Location & Edition Bar */}
+                <header className="cpg-book-topbar">
+                  <span className="cpg-book-pill">☽ {dynamicRegion}</span>
+                  <span className="cpg-book-edition">{judulSampul}</span>
+                </header>
+
+                {/* Sculpted Circular Golden Astrolabe Moon Porthole (Unique Round Silhouette) */}
+                <div
+                  className="cpg-astrolabe-wrap"
+                  onClick={handleOpenCelestial}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleOpenCelestial();
+                    }
+                  }}
+                  aria-label="Ketuk portal bintang emas untuk membuka undangan"
+                >
+                  <div className="cpg-astrolabe-orbit" aria-hidden="true" />
+                  <div className="cpg-astrolabe-bezel">
+                    <div className="cpg-astrolabe-window">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={coverPhotoSrc}
+                        alt={
+                          hasCustomCover
+                            ? `Potret ${namaAnak}`
+                            : "Diorama 3D Taman Langit & Mahkota Pangeran Celestial Prince & Gold"
+                        }
+                        className="cpg-astrolabe-img"
+                        style={hasCustomCover ? { objectPosition: "center 22%" } : undefined}
+                      />
+                      <div className="cpg-star-sheen" aria-hidden="true" />
+                    </div>
                   </div>
                 </div>
-                <div className="cpg-envelope-pocket" />
-                <div className="cpg-env-corner-badge">✦</div>
-              </div>
-            </aside>
 
-            {/* Center Cream Ivory Deckle-Edge Card + 3D Celestial Prince Arch Diorama */}
-            <section className="cpg-main-card" aria-label="Kartu Utama Undangan Khitanan Celestial Prince">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/celestial-prince-card-frame.png?v=2"
-                alt=""
-                className="cpg-main-card-bg"
-                aria-hidden="true"
-              />
-
-              {/* Soft Starlight Shimmer Sweep Across Celestial Arch Diorama */}
-              <div className="cpg-star-sheen" aria-hidden="true" />
-
-              {/* Royal Midnight Blue & Champagne-Gold Khitanan Copy Below Diorama */}
-              <div className="cpg-main-card-copy">
-                <div className="cpg-cover-kicker">{labelAcara}</div>
-                <h1 className="cpg-cover-title">{namaAnak}</h1>
-                <div className="cpg-cover-parents">Putra dari {namaOrangTua}</div>
-                <div className="cpg-cover-datetime">
-                  {dateDisplay} | {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
+                {/* Split Frosted Vellum Celestial Star & Olive Sash + Golden Crown Wax Seal */}
+                <div className="cpg-book-sash-wrap">
+                  <div className="cpg-vellum-half is-left" aria-hidden="true">
+                    <VellumCelestialBandSvg className="cpg-card-vellum-svg" />
+                  </div>
+                  <div className="cpg-vellum-half is-right" aria-hidden="true">
+                    <VellumCelestialBandSvg className="cpg-card-vellum-svg" />
+                  </div>
+                  <button
+                    ref={sealBtnRef}
+                    type="button"
+                    className={`cpg-arch-seal-btn${isOpening ? " is-unsealing" : ""}`}
+                    onClick={handleOpenCelestial}
+                    aria-label="Ketuk segel lilin mahkota emas untuk membuka undangan"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/celestial-prince-wax-seal.png?v=2"
+                      alt="Segel Lilin Mahkota Pangeran Emas"
+                      className="cpg-arch-seal-img"
+                    />
+                  </button>
                 </div>
-                <div className="cpg-cover-venue">{tempatSingkat}</div>
-                {showDresscode ? (
-                  <div className="cpg-cover-dress">Dress Code: {dresscodeNote}</div>
-                ) : null}
-              </div>
 
-              {/* Split Frosted Vellum Celestial Star & Olive Sash + Golden Crown Wax Seal */}
-              <div className="cpg-card-sash-wrap">
-                <div className="cpg-vellum-half is-left" aria-hidden="true">
-                  <VellumCelestialBandSvg className="cpg-card-vellum-svg" />
-                </div>
-                <div className="cpg-vellum-half is-right" aria-hidden="true">
-                  <VellumCelestialBandSvg className="cpg-card-vellum-svg" />
-                </div>
-                <button
-                  ref={sealBtnRef}
-                  type="button"
-                  className={`cpg-arch-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                  onClick={handleOpenCelestial}
-                  aria-label="Ketuk segel lilin mahkota emas untuk membuka undangan"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/celestial-prince-wax-seal.png?v=2"
-                    alt="Segel Lilin Mahkota Pangeran Emas"
-                    className="cpg-arch-seal-img"
-                  />
-                </button>
-              </div>
-            </section>
+                {/* Embossed Champagne-Gold Storybook Identity */}
+                <section className="cpg-book-copy" aria-label="Informasi Utama Walimatul Khitan">
+                  <div className="cpg-book-kicker">{labelAcara}</div>
+                  <h1 className="cpg-book-title">{namaAnak}</h1>
+                  <div className="cpg-book-parents">Putra dari {namaOrangTua}</div>
+                  <CelestialCrownDividerSvg className="cpg-book-divider" />
+                  <div className="cpg-book-datetime">
+                    {dateDisplay} · {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
+                  </div>
+                  <div className="cpg-book-venue">{tempatSingkat}</div>
+                  {showDresscode ? (
+                    <div className="cpg-book-dress">Dress Code: {dresscodeNote}</div>
+                  ) : null}
+                </section>
 
-            {/* Guest Greeting & Open Invitation CTA */}
-            <div className="cpg-cover-cta-bar">
-              <div className="cpg-guest-pill">
-                <span className="cpg-guest-kicker">Kepada Yth. Bapak / Ibu / Saudara/i</span>
-                <span className="cpg-guest-name">{guestName}</span>
-                <span className="cpg-guest-note">
-                  Mohon maaf apabila ada kesalahan dalam penulisan nama/gelar
-                </span>
+                {/* Sage-Velvet & Gold Framed Guest Plaque + Open Starlit Palace Doors CTA */}
+                <div className="cpg-book-footer">
+                  <div className="cpg-book-guest">
+                    <span className="cpg-book-guest-kicker">Kepada Yth. Bapak / Ibu / Saudara/i</span>
+                    <span className="cpg-book-guest-name">{guestName}</span>
+                    <span className="cpg-book-guest-note">
+                      Mohon maaf apabila ada kesalahan dalam penulisan nama/gelar
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="cpg-book-open-btn"
+                    onClick={handleOpenCelestial}
+                    disabled={isOpening}
+                  >
+                    <span>{isOpening ? "Membuka Gerbang Bintang..." : "Buka Gerbang Bintang"}</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                  <span className="cpg-book-hint">
+                    Ketuk segel mahkota emas atau tombol di atas untuk membuka undangan khitanan
+                  </span>
+                </div>
               </div>
-              <button
-                type="button"
-                className="cpg-open-btn"
-                onClick={handleOpenCelestial}
-                disabled={isOpening}
-              >
-                <span>{isOpening ? "Membuka Gerbang Langit..." : "Buka Undangan"}</span>
-                <span aria-hidden="true">→</span>
-              </button>
-              <span className="cpg-open-hint">
-                Ketuk segel mahkota emas atau tombol di atas untuk membuka undangan khitanan
-              </span>
-            </div>
+            </article>
           </div>
         </main>
       ) : (
@@ -545,9 +576,14 @@ export default function CelestialPrinceGoldTheme({
                 <div className="cpg-hero-arch-frame">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={childPhoto || "/images/celestial-prince-medallion.jpg?v=2"}
-                    alt={childPhoto ? `Potret ${namaAnak}` : "Diorama 3D Taman Langit & Mahkota Pangeran"}
+                    src={childPhoto || "/images/celestial-prince-editorial-cover.jpg"}
+                    alt={
+                      childPhoto
+                        ? `Potret ${namaAnak}`
+                        : "Diorama 3D Taman Langit & Mahkota Pangeran"
+                    }
                     className="cpg-hero-arch-img"
+                    style={childPhoto ? { objectPosition: "center 22%" } : undefined}
                   />
                 </div>
                 <span className="cpg-kicker">{judulSampul}</span>

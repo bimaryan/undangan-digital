@@ -6,8 +6,21 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingTulipPetals } from "@/themes/shared/FallingTulipPetals";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import { VelvetTulipGallery } from "./VelvetTulipGallery";
+import {
+  resolveWeddingCoverPhoto,
+  WeddingCoverBlank,
+} from "@/themes/shared/WeddingCoverBlank";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
+import { extractCoordsFromMapsUrl, extractLocationRegion } from "../../reuni/locationMeta";
+import { VelvetTulipGallery } from "./VelvetTulipGallery";
+import {
+  VelvetTulipAkadIconSvg,
+  VelvetTulipBandSvg,
+  VelvetTulipMapPinSvg,
+  VelvetTulipReceptionIconSvg,
+  VelvetTulipSalonCrestSvg,
+} from "./VelvetTulipOrnamentsSvg";
+import { VelvetTulipSalonOverlay } from "./VelvetTulipSalonOverlay";
 import "./velvet-tulip.css";
 
 const DEFAULT_ACCOUNTS: AccountItem[] = [
@@ -17,6 +30,14 @@ const DEFAULT_ACCOUNTS: AccountItem[] = [
 ];
 
 const DEFAULT_DRESSCODE_SWATCHES = ["#fbf8f1", "#dfb4bc", "#c2a064", "#738b67", "#d8d0c3"];
+
+const SWATCH_NAMES: Record<string, string> = {
+  "#fbf8f1": "Warm Ivory",
+  "#dfb4bc": "Dusty Pink",
+  "#c2a064": "Champagne",
+  "#738b67": "Sage Green",
+  "#d8d0c3": "Warm Taupe",
+};
 
 const DEFAULT_TIMELINE = [
   {
@@ -75,6 +96,7 @@ function buildCalendarMonth(dateObj: Date) {
 
   return {
     monthYear: `${MONTH_NAMES_ID[month]} ${year}`,
+    year,
     fullDate: `${highlightDay} ${MONTH_NAMES_ID[month].charAt(0)}${MONTH_NAMES_ID[month].slice(1).toLowerCase()} ${year}`,
     highlightDay,
     cells,
@@ -97,6 +119,12 @@ function splitCoupleName(raw?: string): { first: string; second: string } {
   return { first: text || "Ananda", second: "" };
 }
 
+function getSwatchLabel(hex: string, idx: number): string {
+  const hit = SWATCH_NAMES[hex.trim().toLowerCase()];
+  if (hit) return hit;
+  return `Palet ${idx + 1}`;
+}
+
 function TulipWreathMonogram({
   firstInitial,
   secondInitial,
@@ -106,10 +134,8 @@ function TulipWreathMonogram({
 }) {
   return (
     <div className="vt-monogram-wrap" aria-label={`Monogram ${firstInitial} & ${secondInitial}`}>
-      {/* Left Champagne-Gold Tulip Leaf Wreath */}
       <svg width="46" height="72" viewBox="0 0 46 72" fill="none" aria-hidden="true">
         <path d="M38 66 C13 54 10 24 28 8" stroke="#C2A064" strokeWidth="1.25" strokeLinecap="round" />
-        {/* Tiny champagne-gold tulip bud at top */}
         <path
           d="M27 8 C23 4 24 1 28 3 C30 1 33 4 29 8 Z"
           stroke="#C2A064"
@@ -129,7 +155,6 @@ function TulipWreathMonogram({
         <span className="vt-monogram-b">{secondInitial}</span>
       </div>
 
-      {/* Right Champagne-Gold Tulip Leaf Wreath */}
       <svg
         width="46"
         height="72"
@@ -216,6 +241,15 @@ export default function VelvetTulipTheme({
   const resepsiLokasi = dj.resepsi_lokasi || data?.lokasi || "Glasshouse Pavilion Garden";
   const mapsUrl = data?.maps_url || "https://maps.google.com/?q=Jakarta";
 
+  // 100% Dynamic location metadata derived strictly from admin inputs
+  const regionLabel = extractLocationRegion(
+    dj.resepsi_lokasi || dj.akad_lokasi,
+    data?.lokasi,
+    "ATELIER TULIPE"
+  );
+  const parsedCoords = extractCoordsFromMapsUrl(data?.maps_url);
+  const salonMeta = parsedCoords || cal.monthYear;
+
   const parentInfo = data?.nama_orang_tua || "Putra & Putri Keluarga Tercinta";
   const orangBerbahagiaList = Array.isArray(data?.orang_berbahagia)
     ? data.orang_berbahagia.filter((p) => (p?.nama || "").trim() || (p?.keterangan || "").trim())
@@ -259,47 +293,48 @@ export default function VelvetTulipTheme({
   const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
   const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
   const footerText =
-    dj.footer_text || "Merupakan kehormatan & kebahagiaan bagi kami atas kehadiran dan doa restu Anda.";
+    dj.footer_text ||
+    "Merupakan kehormatan & kebahagiaan bagi kami atas kehadiran dan doa restu Anda.";
 
-  // Envelope choreography: closed -> unsealing -> flap-open -> revealed
-  const [envPhase, setEnvPhase] = useState<"closed" | "unsealing" | "flap-open" | "revealed">(
-    previewMode && previewSection && previewSection > 1 ? "revealed" : "closed"
+  // HD 3D Hinged Parisian Salon Doors state
+  const [isOpen, setIsOpen] = useState(
+    Boolean(previewMode && previewSection && previewSection > 1)
   );
+  const [isOpening, setIsOpening] = useState(false);
+  const [doorsActive, setDoorsActive] = useState(false);
   const [activeSection, setActiveSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
   const [petalBurstKey, setPetalBurstKey] = useState(0);
 
-  const effectiveShowCover = previewMode
-    ? (previewSection ?? 1) === 1
-    : envPhase !== "revealed";
+  const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpen;
   const effectiveSection: 2 | 3 = previewMode
     ? previewSection === 3
       ? 3
       : 2
     : activeSection;
 
-  const handleOpenEnvelope = () => {
-    if (envPhase !== "closed" && !(previewMode && effectiveShowCover)) return;
-    setEnvPhase("unsealing");
+  const handleOpenDoors = () => {
+    if (previewMode) {
+      onPreviewSectionChange?.(2);
+      return;
+    }
+    if (isOpening || isOpen) return;
+    setIsOpening(true);
     setPetalBurstKey((k) => k + 1);
-
-    window.setTimeout(() => {
-      setEnvPhase("flap-open");
-    }, 340);
-
-    window.setTimeout(() => {
-      setEnvPhase("revealed");
-      if (previewMode && onPreviewSectionChange) {
-        onPreviewSectionChange(2);
-      } else {
-        setActiveSection(2);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }, 1220);
+    setDoorsActive(true);
   };
 
-  const handleReplayCover = () => {
-    setEnvPhase("closed");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const handleDoorsPeak = () => {
+    setIsOpen(true);
+    setIsOpening(false);
+    setActiveSection(2);
+    onPreviewSectionChange?.(2);
+    if (!previewMode) {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
+  };
+
+  const handleDoorsComplete = () => {
+    setDoorsActive(false);
   };
 
   const handleGoSection = (nextSec: 2 | 3) => {
@@ -311,7 +346,7 @@ export default function VelvetTulipTheme({
     }
   };
 
-  // Live countdown timer (primitive timestamp dependency prevents render loops)
+  // Live countdown timer
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
   useEffect(() => {
     const update = () => {
@@ -343,7 +378,7 @@ export default function VelvetTulipTheme({
     }
   };
 
-  // RSVP form state (identical to Heirloom Romance: Nama Tamu + Hadir/Berhalangan radios + Ucapan)
+  // RSVP form state
   const [rsvpName, setRsvpName] = useState(guestName === "Tamu Undangan" ? "" : guestName);
   const [rsvpHadir, setRsvpHadir] = useState<"Hadir" | "Berhalangan">("Hadir");
   const [rsvpMsg, setRsvpMsg] = useState("");
@@ -445,15 +480,6 @@ export default function VelvetTulipTheme({
     </>
   );
 
-  const coverClass = [
-    "vt-cover",
-    envPhase === "unsealing" ? "is-unsealing" : "",
-    envPhase === "flap-open" ? "is-unsealing is-flap-open" : "",
-    envPhase === "revealed" && !effectiveShowCover ? "is-unsealing is-flap-open is-revealed" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
   return (
     <div className={`theme-velvet-tulip${previewMode ? " is-preview" : ""}`}>
       <FallingTulipPetals
@@ -462,126 +488,165 @@ export default function VelvetTulipTheme({
         burstKey={petalBurstKey}
       />
 
+      {/* Cinema-Grade HD 3D Hinged Parisian Dusty-Rose Salon French Double Doors */}
+      <VelvetTulipSalonOverlay
+        active={doorsActive}
+        onDoorsPeak={handleDoorsPeak}
+        onComplete={handleDoorsComplete}
+      />
+
       {musikUrl && showMusik && !previewMode && !effectiveShowCover ? (
         <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
       ) : null}
 
       {/* =============================================================
-          COVER: DUSTY PINK COTTON ENVELOPE & GOLD TULIP WAX SEAL
+          SECTION 1: PARISIAN COUTURE DUSTY-ROSE OVAL CAMEO SALON COVER
           ============================================================= */}
       {effectiveShowCover ? (
-        <section className={coverClass} aria-label="Sampul Amplop Dusty Pink Velvet Tulip">
-          <div className="vt-cover-heading">
-            <span className="vt-cover-kicker">
-              <span aria-hidden="true">✦</span>
-              {judulSampul}
-              <span aria-hidden="true">✦</span>
-            </span>
-          </div>
-
-          <div className="vt-envelope-stage">
-            <div className="vt-envelope">
-              {/* 1. Shadowed Dusty Pink Cotton Interior */}
-              <div className="vt-env-back" aria-hidden="true" />
-
-              {/* 2. Inner Ivory Deckle-Edge Card (glides up when flap opens) */}
-              <div className="vt-env-letter">
-                <div className="vt-env-letter-frame" aria-hidden="true" />
-                <span className="vt-env-letter-monogram">
-                  {firstInitial} &amp; {secondInitial}
-                </span>
-                <span className="vt-env-letter-kicker">{judulSampul}</span>
-                <div className="vt-env-letter-names">{coupleDisplay}</div>
-                <span className="vt-env-letter-date">
-                  {hariAcara}, {tanggalAcara}
-                </span>
-              </div>
-
-              {/* 3. Front Photorealistic Dusty Pink Matte Cotton Pocket */}
-              <div className="vt-env-pocket" aria-hidden="true">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/velvet-tulip-env-pocket.png"
-                  alt=""
-                  className="vt-env-img"
-                />
-              </div>
-
-              {/* 4. Photorealistic 3D Dusty Pink Euro-Flap with Ivory Inner Liner */}
-              <div className="vt-env-flap-wrap" aria-hidden="true">
-                <div className="vt-env-flap-front">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/velvet-tulip-env-flap.png"
-                    alt=""
-                    className="vt-env-img"
-                  />
+        <main className="vt-cover-stage" aria-label="Sampul Undangan Velvet Tulip">
+          <div className={`vt-atelier-wrap${isOpening ? " is-opening" : ""}`}>
+            <section className="vt-atelier-velvet">
+              <div className="vt-atelier-card">
+                {/* Top Dynamic Parisian Salon Ribbon Header */}
+                <div className="vt-atelier-topbar">
+                  <span className="vt-atelier-pill">
+                    <span className="vt-atelier-dot" aria-hidden="true">
+                      ❀
+                    </span>
+                    {regionLabel}
+                  </span>
+                  <span className="vt-atelier-meta">{salonMeta}</span>
                 </div>
-                <div className="vt-env-flap-back">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/velvet-tulip-env-flap-liner.png"
-                    alt=""
-                    className="vt-env-img"
-                  />
+
+                {/* Romantic Oval Cameo Medallion: Demo Photo or Admin Couple Photo (Blank if empty on live wedding) */}
+                <div className="vt-cameo-outer">
+                  <div className="vt-cameo-window">
+                    {(() => {
+                      const coverPhoto = resolveWeddingCoverPhoto({
+                        data,
+                        previewMode,
+                        demoSrc: "/images/velvet-tulip-editorial-cover.jpg",
+                      });
+                      if (coverPhoto.src) {
+                        return (
+                          <>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={coverPhoto.src}
+                              alt={
+                                coverPhoto.hasCustomPhoto
+                                  ? `Foto Mempelai ${coupleDisplay}`
+                                  : "Salon Pernikahan Paris & Bunga Tulip Beludru Velvet Tulip"
+                              }
+                              className="vt-cameo-photo"
+                              style={
+                                coverPhoto.hasCustomPhoto
+                                  ? { objectPosition: "center 24%" }
+                                  : undefined
+                              }
+                            />
+                            <div className="vt-cameo-vignette" aria-hidden="true" />
+                            <div className="vt-cameo-sheen" aria-hidden="true" />
+                          </>
+                        );
+                      }
+                      return (
+                        <WeddingCoverBlank
+                          bg="linear-gradient(160deg, #FBF2F2 0%, #EFE0E2 100%)"
+                          ink="#5A2834"
+                          accent="#B68B57"
+                        />
+                      );
+                    })()}
+                  </div>
+                </div>
+
+                {/* Split Frosted Vellum Tulip & Champagne Sash + Gold Tulip Wax Seal */}
+                <div className="vt-sash-wrap">
+                  <div className="vt-vellum-half is-left" aria-hidden="true">
+                    <VelvetTulipBandSvg className="vt-vellum-svg" />
+                  </div>
+                  <div className="vt-vellum-half is-right" aria-hidden="true">
+                    <VelvetTulipBandSvg className="vt-vellum-svg" />
+                  </div>
+                  <button
+                    type="button"
+                    className={`vt-seal-btn${isOpening ? " is-unsealing" : ""}`}
+                    onClick={handleOpenDoors}
+                    aria-label="Ketuk segel lilin emas motif tulip untuk membuka pintu salon"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/velvet-tulip-seal.png"
+                      alt="Segel Lilin Emas Motif Tulip"
+                      className="vt-seal-img"
+                    />
+                  </button>
+                </div>
+
+                {/* Mauve Rose & Champagne Gold Salon Typography */}
+                <div className="vt-atelier-copy">
+                  <div className="vt-cover-kicker">{judulSampul}</div>
+                  <h1 className="vt-cover-couple">
+                    {coupleParts.first}
+                    {coupleParts.second ? (
+                      <>
+                        <span className="vt-cover-amp">&amp;</span>
+                        {coupleParts.second}
+                      </>
+                    ) : null}
+                  </h1>
+                  <div className="vt-cover-date">
+                    {hariAcara}, {tanggalAcara}
+                  </div>
+                  <div className="vt-cover-sprig" aria-hidden="true">
+                    <span />
+                    <TulipSprigMini />
+                    <span />
+                  </div>
+
+                  <div className="vt-cover-sched-grid">
+                    <div className="vt-cover-sched-box">
+                      <span className="vt-cover-sched-lbl">AKAD NIKAH</span>
+                      <span className="vt-cover-sched-time">{akadJam}</span>
+                    </div>
+                    <div className="vt-cover-sched-box">
+                      <span className="vt-cover-sched-lbl">RESEPSI</span>
+                      <span className="vt-cover-sched-time">{resepsiJam}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Dusty Rose Linen Guest Plaque & Open Salon Doors CTA */}
+                <div className="vt-cover-footer">
+                  <div className="vt-guest-plaque">
+                    <span className="vt-guest-kicker">Kepada Yth. Bapak / Ibu / Saudara/i</span>
+                    <span className="vt-guest-name">{guestName}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="vt-open-btn"
+                    onClick={handleOpenDoors}
+                    disabled={isOpening}
+                  >
+                    <span>{isOpening ? "Membuka Pintu Salon..." : "Buka Undangan"}</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                  <span className="vt-cover-hint">
+                    Ketuk segel lilin tulip emas atau tombol di atas untuk memasuki salon pernikahan
+                  </span>
                 </div>
               </div>
-
-              {/* 5. Photorealistic Gold Wax Seal with Embossed Tulip */}
-              <button
-                type="button"
-                className="vt-wax-seal-btn"
-                onClick={handleOpenEnvelope}
-                aria-label="Ketuk segel lilin emas motif tulip untuk membuka undangan"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/velvet-tulip-seal.png"
-                  alt="Segel Lilin Emas Motif Tulip"
-                  className="vt-wax-seal-img"
-                />
-              </button>
-            </div>
+            </section>
           </div>
-
-          <div className="vt-cover-meta">
-            <div className="vt-cover-couple-pill">
-              <div className="vt-cover-couple-name">{coupleDisplay}</div>
-              <div className="vt-cover-couple-date">
-                {hariAcara}, {tanggalAcara}
-              </div>
-              <div className="vt-cover-guest-line">
-                <span className="vt-cover-guest-label">Kepada Yth. Bapak/Ibu/Saudara/i</span>
-                <span className="vt-cover-guest-name">{guestName}</span>
-              </div>
-            </div>
-
-            <button type="button" onClick={handleOpenEnvelope} className="vt-open-btn">
-              <span>Buka Amplop Undangan</span>
-              <span aria-hidden="true">↗</span>
-            </button>
-            <span className="vt-cover-hint">
-              Ketuk segel lilin emas motif tulip atau tombol di atas untuk membuka
-            </span>
-          </div>
-        </section>
-      ) : null}
-
-      {/* =============================================================
-          MAIN INVITATION: ONE UNIFIED IVORY COTTON FOLIO ON BEIGE LINEN
-          ============================================================= */}
-      {!effectiveShowCover ? (
+        </main>
+      ) : (
+        /* =============================================================
+           MAIN INVITATION: UNIFIED IVORY COTTON VELVET TULIP FOLIO
+           ============================================================= */
         <main className="vt-main">
           <div className="vt-folio-stage">
-            <div className="vt-peeking-env" aria-hidden="true" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/velvet-tulip-seal.png"
-              alt=""
-              aria-hidden="true"
-              className="vt-peeking-seal"
-            />
-
             <article className="vt-folio" aria-label="Lembar Undangan Velvet Tulip">
               <div className="vt-gold-outer">
                 <span className="vt-notch vt-notch-tl" aria-hidden="true" />
@@ -592,8 +657,26 @@ export default function VelvetTulipTheme({
                 <div className="vt-gold-inner">
                   {effectiveSection === 2 ? (
                     <>
-                      {/* 1. HERO CHAPTER (1:1 Reference Layout) */}
+                      {/* 1. HERO CHAPTER WITH PARISIAN OVAL CAMEO SALON VIGNETTE */}
                       <section className="vt-chapter vt-chapter-hero" aria-label="Kartu Utama Undangan">
+                        <div className="vt-hero-topmeta">
+                          <span>{regionLabel}</span>
+                          <span>{salonMeta}</span>
+                        </div>
+
+                        <VelvetTulipSalonCrestSvg className="vt-hero-crest" />
+
+                        <div className="vt-hero-cameo-frame">
+                          <div className="vt-hero-cameo-inner">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src="/images/velvet-tulip-editorial-cover.jpg"
+                              alt="Salon Pernikahan Paris & Bunga Tulip Beludru"
+                              className="vt-hero-cameo-img"
+                            />
+                          </div>
+                        </div>
+
                         <TulipWreathMonogram
                           firstInitial={firstInitial}
                           secondInitial={secondInitial}
@@ -749,7 +832,7 @@ export default function VelvetTulipTheme({
                         <span />
                       </div>
 
-                      {/* 4. DETAIL ACARA & DRESSCODE */}
+                      {/* 4. DETAIL ACARA & DRESSCODE WITH BESPOKE MAUVE-GOLD SVG BADGES */}
                       <section className="vt-chapter" aria-label="Detail Acara dan Lokasi">
                         <div className="vt-sec-head">
                           <div className="vt-sec-kicker">Rangkaian Acara</div>
@@ -758,6 +841,9 @@ export default function VelvetTulipTheme({
 
                         <div className="vt-events-editorial">
                           <div className="vt-event-col">
+                            <span className="vt-event-badge" aria-hidden="true">
+                              <VelvetTulipAkadIconSvg className="vt-event-svg" />
+                            </span>
                             <div className="vt-event-tag">Ijab Qabul</div>
                             <h3 className="vt-event-title">Akad Nikah</h3>
                             <div className="vt-event-meta">
@@ -770,6 +856,9 @@ export default function VelvetTulipTheme({
                           <div className="vt-events-vline" aria-hidden="true" />
 
                           <div className="vt-event-col">
+                            <span className="vt-event-badge" aria-hidden="true">
+                              <VelvetTulipReceptionIconSvg className="vt-event-svg" />
+                            </span>
                             <div className="vt-event-tag">Walimatul Ursy</div>
                             <h3 className="vt-event-title">Resepsi Pernikahan</h3>
                             <div className="vt-event-meta">
@@ -788,7 +877,8 @@ export default function VelvetTulipTheme({
                               rel="noopener noreferrer"
                               className="vt-btn"
                             >
-                              Lihat Lokasi di Google Maps ↗
+                              <VelvetTulipMapPinSvg className="vt-btn-pin-svg" />
+                              <span>Lihat Lokasi di Google Maps ↗</span>
                             </a>
                           </div>
                         ) : null}
@@ -798,12 +888,14 @@ export default function VelvetTulipTheme({
                           <p className="vt-dresscode-text">{dresscodeNote}</p>
                           <div className="vt-swatches" aria-label="Palet warna dresscode">
                             {dresscodeSwatches.map((hex, idx) => (
-                              <span
-                                key={`sw-${idx}`}
-                                className="vt-swatch"
-                                style={{ backgroundColor: hex }}
-                                title={hex}
-                              />
+                              <div key={`sw-${idx}`} className="vt-swatch-chip">
+                                <span
+                                  className="vt-swatch"
+                                  style={{ backgroundColor: hex }}
+                                  title={hex}
+                                />
+                                <span className="vt-swatch-lbl">{getSwatchLabel(hex, idx)}</span>
+                              </div>
                             ))}
                           </div>
                         </div>
@@ -834,7 +926,7 @@ export default function VelvetTulipTheme({
                         </div>
                       </section>
 
-                      {/* 6. GALERI PREWEDDING */}
+                      {/* 6. BESPOKE 8-PHOTO VELVET TULIP FILMSTRIP & DECKLE GALLERY (100% Preserved!) */}
                       {showGaleri && gridSpec.gallerySlotCount > 0 ? (
                         <>
                           <div className="vt-chapter-sep" aria-hidden="true">
@@ -852,14 +944,18 @@ export default function VelvetTulipTheme({
                               items={galleryItems}
                               coupleDisplay={coupleDisplay}
                               weddingYear={String(eventDate.getFullYear())}
-                              maxSlots={layoutId === "ringkas" ? Math.min(2, gridSpec.gallerySlotCount || 2) : 8}
+                              maxSlots={
+                                layoutId === "ringkas"
+                                  ? Math.min(2, gridSpec.gallerySlotCount || 2)
+                                  : 8
+                              }
                               previewMode={previewMode}
                             />
                           </section>
                         </>
                       ) : null}
 
-                      {/* 7. KAMI YANG BERBAHAGIA (Section Keluarga & Doa) */}
+                      {/* 7. KAMI YANG BERBAHAGIA */}
                       {orangBerbahagiaList.length > 0 || alamatKeluarga ? (
                         <>
                           <div className="vt-chapter-sep" aria-hidden="true">
@@ -872,79 +968,26 @@ export default function VelvetTulipTheme({
                               <div className="vt-sec-kicker">Keluarga Tuan Rumah</div>
                               <h2 className="vt-sec-title">Kami yang Berbahagia</h2>
                             </div>
-                            <div
-                              style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: 14,
-                                textAlign: "center",
-                                maxWidth: 440,
-                                margin: "0 auto",
-                              }}
-                            >
+                            <div className="vt-family-list">
                               {orangBerbahagiaList.map((p, idx) => (
                                 <div key={`host-${idx}`}>
-                                  {p.nama ? (
-                                    <div
-                                      style={{
-                                        fontFamily: '"Cormorant Garamond", Georgia, serif',
-                                        fontSize: 22,
-                                        fontWeight: 600,
-                                        color: "var(--vt-rose)",
-                                      }}
-                                    >
-                                      {p.nama}
-                                    </div>
-                                  ) : null}
+                                  {p.nama ? <div className="vt-family-name">{p.nama}</div> : null}
                                   {p.keterangan ? (
-                                    <div
-                                      style={{
-                                        fontSize: 13,
-                                        color: "var(--vt-muted)",
-                                        marginTop: 2,
-                                        whiteSpace: "pre-line",
-                                        lineHeight: 1.55,
-                                      }}
-                                    >
-                                      {p.keterangan}
-                                    </div>
+                                    <div className="vt-family-desc">{p.keterangan}</div>
                                   ) : null}
                                 </div>
                               ))}
                               {sekeluarga ? (
-                                <div
-                                  style={{
-                                    fontFamily: '"Cormorant Garamond", Georgia, serif',
-                                    fontStyle: "italic",
-                                    fontSize: 18,
-                                    color: "var(--vt-gold-deep)",
-                                    marginTop: 2,
-                                  }}
-                                >
-                                  {sekeluarga}
-                                </div>
+                                <div className="vt-family-sub">{sekeluarga}</div>
                               ) : null}
                               {alamatKeluarga ? (
-                                <p
-                                  style={{
-                                    marginTop: 8,
-                                    paddingTop: 12,
-                                    borderTop: "1px solid rgba(194, 160, 100, 0.3)",
-                                    fontSize: 12.5,
-                                    color: "var(--vt-muted)",
-                                    whiteSpace: "pre-line",
-                                    lineHeight: 1.6,
-                                  }}
-                                >
-                                  {alamatKeluarga}
-                                </p>
+                                <p className="vt-family-addr">{alamatKeluarga}</p>
                               ) : null}
                             </div>
                           </section>
                         </>
                       ) : null}
 
-                      {/* PAGINATION CTA TO SECTION 3 */}
                       <div className="vt-chapter-sep" aria-hidden="true">
                         <span />
                         <TulipSprigMini />
@@ -962,16 +1005,21 @@ export default function VelvetTulipTheme({
                     </>
                   ) : (
                     <>
-                      {/* SECTION 3 INSIDE THE EXACT SAME UNIFIED IVORY FOLIO */}
-                      <div className="vt-nav-bar-top">
-                        <button
-                          type="button"
-                          onClick={() => handleGoSection(2)}
-                          className="vt-btn vt-btn-outline"
-                        >
-                          ← Kembali ke Detail Acara
-                        </button>
-                      </div>
+                      {/* SECTION 3: PARISIAN SALON GUESTBOOK MASTHEAD + TURUT + AMPLOP + RSVP */}
+                      <header className="vt-rsvp-masthead">
+                        <div className="vt-hero-topmeta">
+                          <span>{regionLabel}</span>
+                          <span>SALON GUESTBOOK</span>
+                        </div>
+                        <VelvetTulipSalonCrestSvg className="vt-hero-crest" />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/velvet-tulip-seal.png"
+                          alt="Segel Lilin Emas Motif Tulip"
+                          className="vt-rsvp-seal"
+                        />
+                        <h2 className="vt-rsvp-masthead-title">Doa Restu &amp; Tanda Kasih</h2>
+                      </header>
 
                       {/* TURUT MENGUNDANG */}
                       {turutMengundangList.length > 0 ? (
@@ -981,20 +1029,9 @@ export default function VelvetTulipTheme({
                               <div className="vt-sec-kicker">Keluarga Besar</div>
                               <h2 className="vt-sec-title">Turut Mengundang</h2>
                             </div>
-                            <ol
-                              style={{
-                                maxWidth: 420,
-                                margin: "0 auto",
-                                paddingLeft: 20,
-                                fontSize: 13.5,
-                                color: "var(--vt-ink)",
-                                lineHeight: 1.75,
-                              }}
-                            >
+                            <ol className="vt-turut-list">
                               {turutMengundangList.map((item, idx) => (
-                                <li key={`tm-${idx}`} style={{ padding: "2px 0" }}>
-                                  {item}
-                                </li>
+                                <li key={`tm-${idx}`}>{item}</li>
                               ))}
                             </ol>
                           </section>
@@ -1006,22 +1043,14 @@ export default function VelvetTulipTheme({
                         </>
                       ) : null}
 
-                      {/* AMPLOP DIGITAL (Tabbed Dusty Pink Gift Card) */}
+                      {/* AMPLOP DIGITAL */}
                       {showAmplop && safeActiveAcc ? (
                         <section className="vt-chapter" aria-label="Amplop Digital">
                           <div className="vt-sec-head">
                             <div className="vt-sec-kicker">Tanda Kasih</div>
                             <h2 className="vt-sec-title">Amplop Digital</h2>
                           </div>
-                          <p
-                            style={{
-                              textAlign: "center",
-                              fontSize: 13,
-                              color: "var(--vt-muted)",
-                              margin: "-10px auto 20px",
-                              maxWidth: 420,
-                            }}
-                          >
+                          <p className="vt-gift-intro">
                             Doa restu Bapak/Ibu/Saudara/i merupakan karunia terindah bagi kami. Namun
                             jika berkenan memberikan tanda kasih, dapat disalurkan melalui rekening
                             berikut:
@@ -1095,7 +1124,7 @@ export default function VelvetTulipTheme({
                         </div>
                       ) : null}
 
-                      {/* KONFIRMASI KEHADIRAN (Heirloom Romance Format) */}
+                      {/* KONFIRMASI KEHADIRAN */}
                       {showRsvp ? (
                         <section className="vt-chapter" aria-label="Konfirmasi Kehadiran">
                           <div className="vt-sec-head">
@@ -1113,7 +1142,17 @@ export default function VelvetTulipTheme({
                         </section>
                       ) : null}
 
-                      {/* CLOSING FOOTER INSIDE FOLIO */}
+                      <div className="vt-nav-bar">
+                        <button
+                          type="button"
+                          onClick={() => handleGoSection(2)}
+                          className="vt-btn vt-btn-outline"
+                        >
+                          ← Kembali ke Acara &amp; Kisah
+                        </button>
+                      </div>
+
+                      {/* CLOSING FOOTER */}
                       <div className="vt-chapter-sep" aria-hidden="true">
                         <span />
                         <TulipSprigMini />
@@ -1132,21 +1171,27 @@ export default function VelvetTulipTheme({
                 </div>
               </div>
             </article>
+
+            {/* Sticky Mauve Rose & Champagne Gold Bottom Navigation (NO Back-to-Cover button!) */}
+            <nav className="vt-bottom-nav" aria-label="Navigasi halaman undangan">
+              <button
+                type="button"
+                className={`vt-nav-tab${effectiveSection === 2 ? " is-active" : ""}`}
+                onClick={() => handleGoSection(2)}
+              >
+                Acara &amp; Kisah
+              </button>
+              <button
+                type="button"
+                className={`vt-nav-tab${effectiveSection === 3 ? " is-active" : ""}`}
+                onClick={() => handleGoSection(3)}
+              >
+                Amplop &amp; RSVP
+              </button>
+            </nav>
           </div>
         </main>
-      ) : null}
-
-      {/* Floating Replay Dusty Pink Envelope Button */}
-      {!previewMode && !effectiveShowCover ? (
-        <button
-          type="button"
-          className="vt-replay-btn"
-          onClick={handleReplayCover}
-          title="Lihat kembali sampul amplop dusty pink"
-        >
-          ✉ Sampul Amplop
-        </button>
-      ) : null}
+      )}
     </div>
   );
 }

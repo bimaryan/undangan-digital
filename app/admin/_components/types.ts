@@ -42,6 +42,12 @@ export type TimelineItem = {
   desc: string;
 };
 
+export type EventLineupItem = {
+  nama: string;
+  peran: string;
+  sesi?: string;
+};
+
 export type AdminUndangan = {
   id: number;
   slug: string;
@@ -61,6 +67,14 @@ export type AdminUndangan = {
   timeline?: TimelineItem[];
   dresscode_note?: string;
   dresscode_colors?: string[];
+  catatan_syukuran?: string;
+  kata_pembuka?: string;
+  event_access?: string;
+  event_cta_label?: string;
+  event_cta_url?: string;
+  event_contact_name?: string;
+  event_contact_wa?: string;
+  event_lineup?: EventLineupItem[];
   nama_anak: string;
   nama_orang_tua: string;
   tanggal: string;

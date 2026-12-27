@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getThemeBasePrice } from "@/lib/finance";
+import { getThemePrice } from "@/lib/themePrices";
 import {
   findOrderByCodeAndWhatsapp,
   getOrderPaymentDeadline,
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
     const amount =
       order.nominal && Number(order.nominal) > 0
         ? Number(order.nominal)
-        : getThemeBasePrice(order.tema_id);
+        : (await getThemePrice(order.tema_id)).nominal;
     const paid = order.status_bayar === "paid" && Boolean(order.metode_bayar?.trim());
     const cancelled = order.status === "cancelled";
     const deadline = getOrderPaymentDeadline(order.created_at);

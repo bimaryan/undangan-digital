@@ -233,6 +233,13 @@ export default function HighlandPineMistTheme({
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
 
+  const customCoverPhoto =
+    typeof data?.foto_cover === "string" && data.foto_cover.trim()
+      ? data.foto_cover.trim()
+      : "";
+  const hasCustomCover = Boolean(customCoverPhoto);
+  const coverPhotoSrc = customCoverPhoto || "/images/highland-pine-lodge-cover.jpg";
+
   const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
 
   const dresscodeNote = (dj.dresscode_note || "Smart Earth Tone & Knitwear").trim();
@@ -474,13 +481,14 @@ export default function HighlandPineMistTheme({
 
             {/* Main Front Cover: Upper Misty A-Frame Lodge Window + Lower Deep-Pine Bookcloth */}
             <div className="hpm-book-front">
-              {/* Upper Panoramic Misty Highland Pine Forest & Glowing Timber A-Frame Lodge */}
+              {/* Upper Panoramic Cover Window (Admin Group/Organization Photo or Default Highland Lodge) */}
               <div className="hpm-book-photo-window">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/highland-pine-lodge-cover.jpg"
-                  alt="Highland Pine Lodge"
+                  src={coverPhotoSrc}
+                  alt={hasCustomCover ? `Foto Sampul ${mainTitle}` : "Highland Pine Lodge"}
                   className="hpm-book-hero-photo"
+                  style={hasCustomCover ? { objectPosition: "center 28%" } : undefined}
                 />
 
                 {/* Top Dynamic Location & Maps Coordinate / Date Strip */}

@@ -231,7 +231,7 @@ export function SharedGallery({
     </div>
   );
 
-  // 1. SINGLE (1 foto sorotan — Khitanan / Aqiqah / Ultah Ringkas / Reuni Banner)
+  // 1. SINGLE (1 foto sorotan — Khitanan / Ultah Ringkas / Reuni Banner)
   if (spec.galleryVariant === "single") {
     const first = visibleItems[0];
     if (!first) return null;
@@ -272,7 +272,7 @@ export function SharedGallery({
     );
   }
 
-  // 3. TRIPTYCH (3 foto lembut — Aqiqah Album Newborn)
+  // 3. TRIPTYCH (3 foto lembut — 1 lebar atas + 2 sejajar bawah)
   if (spec.galleryVariant === "triptych") {
     return (
       <div style={{ marginTop: 28 }}>

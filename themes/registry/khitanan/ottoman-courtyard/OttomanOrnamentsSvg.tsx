@@ -13,7 +13,7 @@ export function VellumOttomanDomeBandSvg({ className }: { className?: string }) 
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
-      preserveAspectRatio="xMidYMid slice"
+      preserveAspectRatio="xMidYMid meet"
     >
       <line x1="0" y1="5" x2="360" y2="5" stroke="#C2973E" strokeWidth="0.72" strokeOpacity="0.62" />
       <line x1="0" y1="61" x2="360" y2="61" stroke="#C2973E" strokeWidth="0.72" strokeOpacity="0.62" />

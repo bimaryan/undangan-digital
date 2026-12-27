@@ -17,7 +17,7 @@ export default async function AdminKontakPage() {
   await connection();
   const session = await getAdminSession();
   if (!session) {
-    redirect("/admin/login?next=/admin/kontak");
+    redirect("/login?next=/admin/kontak");
   }
 
   const [initialSettings, pendingOrdersCount] = await Promise.all([

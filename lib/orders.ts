@@ -2,7 +2,6 @@ import { randomBytes, timingSafeEqual } from "crypto";
 import pool from "./db";
 import { getCategoryById, getThemeById, DEFAULT_THEME_ID } from "@/themes";
 import type { CategoryId } from "@/themes/types";
-import { getCustomThemeBySlug } from "./customThemes";
 import {
   getRecommendedLayout,
   sanitizeFeatures,
@@ -11,7 +10,15 @@ import {
   type LayoutId,
 } from "./orderPresets";
 import { isValidHostToken, normalizeHostToken } from "./session";
+import { getThemePrice } from "./themePrices";
 import { normalizeWaNumber } from "./waBot";
+
+export class ThemeUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ThemeUnavailableError";
+  }
+}
 
 export type OrderStatus = "pending" | "confirmed" | "cancelled";
 
@@ -154,10 +161,10 @@ async function ensureOrderPresetColumns(): Promise<void> {
 const VALID_CATEGORIES = new Set<CategoryId>([
   "pernikahan",
   "khitanan",
-  "aqiqah",
   "ulangtahun",
   "syukuran",
   "reuni",
+  "event",
 ]);
 
 export async function createOrder(input: {
@@ -175,21 +182,16 @@ export async function createOrder(input: {
   await assertDbSchema();
   await ensureOrderPresetColumns();
 
-  const customTheme =
-    (await getCustomThemeBySlug(input.tema_id).catch(() => null)) ||
-    (await getCustomThemeBySlug(slugifyText(input.nama_tema || "")).catch(() => null));
-  const builtInTheme = customTheme
-    ? null
-    : getThemeById(input.tema_id) || getThemeById(slugifyText(input.nama_tema || ""));
+  const builtInTheme =
+    getThemeById(input.tema_id) || getThemeById(slugifyText(input.nama_tema || ""));
   const fallbackTheme = getThemeById(DEFAULT_THEME_ID)!;
 
-  const themeCategory: CategoryId = customTheme
-    ? customTheme.category
-    : builtInTheme
-      ? builtInTheme.category
-      : fallbackTheme.category;
+  const themeCategory: CategoryId = builtInTheme
+    ? builtInTheme.category
+    : fallbackTheme.category;
 
-  const requestedCat = input.kategori?.trim().toLowerCase() as CategoryId | undefined;
+  const rawCat = input.kategori?.trim().toLowerCase();
+  const requestedCat = (rawCat === "aqiqah" ? "syukuran" : rawCat) as CategoryId | undefined;
   const kategori: CategoryId =
     requestedCat && VALID_CATEGORIES.has(requestedCat) ? requestedCat : themeCategory;
 
@@ -197,18 +199,35 @@ export async function createOrder(input: {
   const recommendedLayout = getRecommendedLayout(kategori, fitur);
   const layoutId = sanitizeLayoutId(input.layout_id, recommendedLayout);
 
-  const temaId = customTheme
-    ? customTheme.slug
-    : builtInTheme
-      ? builtInTheme.id
+  const rawThemeId = input.tema_id?.trim() || "";
+  const isCustomRequestTheme = rawThemeId.endsWith("-custom");
+
+  const temaId = builtInTheme
+    ? builtInTheme.id
+    : isCustomRequestTheme
+      ? rawThemeId.slice(0, 64)
       : fallbackTheme.id;
-  const namaTema =
-    input.nama_tema?.trim() ||
-    (customTheme ? customTheme.name : builtInTheme ? builtInTheme.name : fallbackTheme.name);
+
+  // Simpan snapshot harga & nama tampil tema dari database pada saat pesanan dibuat
+  // agar perubahan harga / nama tema di masa depan tidak mengubah tagihan pesanan lama.
+  const themePrice = await getThemePrice(temaId);
+  const resolvedBuiltInName =
+    themePrice.custom_name || (builtInTheme ? builtInTheme.name : fallbackTheme.name);
+
+  const namaTema = isCustomRequestTheme
+    ? input.nama_tema?.trim() || `Tema ${getCategoryById(kategori).label} (Kustom)`
+    : resolvedBuiltInName;
   const cleanDate =
     input.tanggal_acara && /^\d{4}-\d{2}-\d{2}$/.test(input.tanggal_acara.trim())
       ? input.tanggal_acara.trim()
       : null;
+
+  if (!isCustomRequestTheme && builtInTheme && themePrice.is_active === false) {
+    const reason = themePrice.inactive_reason || "Sedang dalam perbaikan";
+    throw new ThemeUnavailableError(
+      `Tema "${resolvedBuiltInName}" sementara tidak dapat dipesan (${reason}). Anda tetap dapat melihat pratinjau tema atau memilih tema lain yang tersedia.`
+    );
+  }
 
   // Kode pesanan acak bisa saja bertabrakan dengan yang sudah ada saat dua
   // pembuatan order berlangsung bersamaan — ulangi dengan kode baru khusus
@@ -219,13 +238,13 @@ export async function createOrder(input: {
       const res = await pool.query<OrderRecord>(
         `INSERT INTO pesanan (
           kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
-          judul_acara, tanggal_acara, catatan, fitur, layout_id, status
+          judul_acara, tanggal_acara, catatan, fitur, layout_id, nominal, status
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, 'pending')
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, $12, 'pending')
         RETURNING
           id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
           judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id,
-          status, undangan_id, confirmed_at, created_at`,
+          nominal, status, undangan_id, confirmed_at, created_at`,
         [
           kode,
           kategori,
@@ -238,6 +257,7 @@ export async function createOrder(input: {
           input.catatan?.trim().slice(0, 2000) || null,
           JSON.stringify(fitur),
           layoutId,
+          themePrice.nominal,
         ]
       );
       return res.rows[0];
@@ -257,6 +277,7 @@ export async function listOrders(): Promise<OrderRecord[]> {
        p.nama_pemesan, p.whatsapp, p.judul_acara,
        p.tanggal_acara::text AS tanggal_acara,
        p.catatan, p.fitur, p.layout_id, p.status, p.undangan_id, p.confirmed_at, p.created_at,
+       p.nominal, p.metode_bayar, p.status_bayar,
        u.slug AS undangan_slug,
        u.akses_token AS undangan_akses_token,
        u.nama_anak AS undangan_nama_anak,

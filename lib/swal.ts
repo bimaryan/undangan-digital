@@ -104,3 +104,35 @@ export async function alertDialog({
     buttonsStyling: false,
   });
 }
+
+export async function themeUnavailableAlert({
+  themeName,
+  reason,
+  waUrl,
+}: {
+  themeName: string;
+  reason: string;
+  waUrl: string;
+}) {
+  const result = await Swal.fire({
+    icon: "info",
+    title: `Tema "${themeName}" Sementara Tidak Tersedia`,
+    text: `Alasan: ${reason}.\n\nAnda tetap dapat melihat pratinjau tampilan terakhir tema ini, memilih tema lain yang aktif, atau menghubungi admin via WhatsApp untuk menanyakan jadwal kesiapannya.`,
+    showCancelButton: true,
+    confirmButtonText: "Pilih Tema Lain",
+    cancelButtonText: "Tanya Admin via WhatsApp",
+    reverseButtons: true,
+    customClass: {
+      popup: "swal-flat-popup",
+      title: "swal-flat-title",
+      htmlContainer: "swal-flat-html",
+      confirmButton: "swal-flat-confirm",
+      cancelButton: "swal-flat-cancel",
+    },
+    buttonsStyling: false,
+  });
+
+  if (result.dismiss === Swal.DismissReason.cancel && typeof window !== "undefined") {
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+  }
+}
