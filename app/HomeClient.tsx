@@ -13,7 +13,12 @@ import {
   getThemePreviewPath,
 } from "@/lib/catalog";
 import type { SiteSettings } from "@/lib/siteSettings";
-import type { SerializedThemePriceMap } from "@/lib/themePriceFormat";
+import {
+  DEFAULT_INACTIVE_REASON,
+  type SerializedThemePriceMap,
+} from "@/lib/themePriceFormat";
+import type { ResolvedFeaturedTheme } from "@/lib/featuredThemeFormat";
+import { themeUnavailableAlert } from "@/lib/swal";
 import {
   getCategoryLayoutLabel,
   getDefaultFeaturesForCategory,
@@ -37,6 +42,7 @@ type Props = {
   defaultDemoSlug?: string;
   siteSettings: SiteSettings;
   themePrices?: SerializedThemePriceMap;
+  featuredTheme?: ResolvedFeaturedTheme | null;
   isAdmin?: boolean;
   hostSlug?: string | null;
 };
@@ -44,16 +50,33 @@ type Props = {
 export default function HomeClient({
   siteSettings,
   themePrices,
+  featuredTheme = null,
   isAdmin = false,
   hostSlug = null,
 }: Props) {
   const router = useRouter();
   const adminWhatsapp = siteSettings.whatsapp || "6287892603030";
-  const allThemes: ThemeItem[] = useMemo(() => {
-    if (!themePrices) return THEMES;
-    return THEMES.map((theme) => {
-      const override = themePrices[theme.id];
-      return override ? { ...theme, priceLabel: override.price_label } : theme;
+  const allThemes: Array<ThemeItem & { isActive: boolean; inactiveReason: string }> = useMemo(() => {
+    return THEMES.flatMap((theme) => {
+      const override = themePrices?.[theme.id];
+      if (!override) {
+        return [{ ...theme, isActive: true, inactiveReason: "" }];
+      }
+      const isActive = override.is_active !== false;
+      const isHidden = !isActive && override.is_hidden === true;
+      if (isHidden) {
+        return [];
+      }
+      return [
+        {
+          ...theme,
+          name: override.custom_name?.trim() || theme.name,
+          tags: override.custom_tags?.trim() || theme.tags,
+          priceLabel: override.price_label,
+          isActive,
+          inactiveReason: !isActive ? override.inactive_reason : "",
+        },
+      ];
     });
   }, [themePrices]);
 
@@ -65,7 +88,8 @@ export default function HomeClient({
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_THEMES);
   const [catDropdownOpen, setCatDropdownOpen] = useState(false);
 
-  const defaultInitialTheme = allThemes[0] ?? THEMES[0];
+  const defaultInitialTheme =
+    allThemes.find((t) => t.isActive) ?? allThemes[0] ?? THEMES[0];
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [orderStep, setOrderStep] = useState<OrderStep>(1);
   const [orderThemeId, setOrderThemeId] = useState<string>(defaultInitialTheme.id);
@@ -191,21 +215,47 @@ export default function HomeClient({
     setLayoutManualOverride(false);
   };
 
+  const showUnavailableAlert = (theme: { name: string; inactiveReason?: string }) => {
+    const reason = theme.inactiveReason?.trim() || DEFAULT_INACTIVE_REASON;
+    const cleanWa = adminWhatsapp.replace(/[^0-9]/g, "");
+    const askMsg =
+      `Halo Admin InovaInvite, saya tertarik dengan tema *${theme.name}* yang saat ini berstatus "${reason}". ` +
+      `Kira-kira kapan tema tersebut tersedia kembali untuk dipesan? Terima kasih.`;
+    const waUrl = `https://api.whatsapp.com/send?phone=${cleanWa}&text=${encodeURIComponent(askMsg)}`;
+    void themeUnavailableAlert({
+      themeName: theme.name,
+      reason,
+      waUrl,
+    });
+  };
+
   const openOrderModal = (themeIdOrName?: string, presetCategory?: CategoryId) => {
     if (presetCategory) {
-      const categoryThemes = allThemes.filter((t) => t.category === presetCategory);
+      const categoryThemes = allThemes.filter(
+        (t) => t.category === presetCategory && t.isActive
+      );
       const preferredTheme =
         categoryThemes.find((t) => t.hasLiveDemo) ?? categoryThemes[0];
       setOrderThemeId(preferredTheme ? preferredTheme.id : `${presetCategory}-custom`);
       applyCategoryPreset(presetCategory);
-    } else {
-      const matched = themeIdOrName
-        ? allThemes.find((t) => t.id === themeIdOrName || t.name === themeIdOrName)
-        : allThemes.find((t) => t.id === orderThemeId) ?? allThemes[0] ?? THEMES[0];
-
+    } else if (themeIdOrName) {
+      const matched = allThemes.find(
+        (t) => t.id === themeIdOrName || t.name === themeIdOrName
+      );
+      if (matched && !matched.isActive) {
+        showUnavailableAlert(matched);
+        return;
+      }
       if (matched) {
         setOrderThemeId(matched.id);
         applyCategoryPreset(matched.category);
+      }
+    } else {
+      const current = allThemes.find((t) => t.id === orderThemeId && t.isActive);
+      const fallback = current ?? allThemes.find((t) => t.isActive) ?? allThemes[0] ?? THEMES[0];
+      if (fallback) {
+        setOrderThemeId(fallback.id);
+        applyCategoryPreset(fallback.category);
       }
     }
     setOrderStep(1);
@@ -215,8 +265,12 @@ export default function HomeClient({
   };
 
   const handleOrderThemeChange = (nextThemeId: string) => {
-    setOrderThemeId(nextThemeId);
     const matched = allThemes.find((t) => t.id === nextThemeId);
+    if (matched && !matched.isActive) {
+      showUnavailableAlert(matched);
+      return;
+    }
+    setOrderThemeId(nextThemeId);
     if (matched) {
       applyCategoryPreset(matched.category);
     }
@@ -225,8 +279,10 @@ export default function HomeClient({
   const handleOrderCategoryChange = (nextCategory: CategoryId) => {
     applyCategoryPreset(nextCategory);
     const currentTheme = allThemes.find((t) => t.id === orderThemeId);
-    if (!currentTheme || currentTheme.category !== nextCategory) {
-      const categoryThemes = allThemes.filter((t) => t.category === nextCategory);
+    if (!currentTheme || currentTheme.category !== nextCategory || !currentTheme.isActive) {
+      const categoryThemes = allThemes.filter(
+        (t) => t.category === nextCategory && t.isActive
+      );
       const preferredTheme =
         categoryThemes.find((t) => t.hasLiveDemo) ?? categoryThemes[0];
       if (preferredTheme) {
@@ -378,7 +434,22 @@ export default function HomeClient({
     }
   };
 
-  const demoHref = getThemePreviewPath(THEMES[0]);
+  const featuredThemeItem = useMemo(() => {
+    if (featuredTheme?.themeId) {
+      const matched = allThemes.find((t) => t.id === featuredTheme.themeId && t.isActive);
+      if (matched) return matched;
+    }
+    return (
+      allThemes.find((t) => t.isActive && t.hasLiveDemo) ??
+      allThemes.find((t) => t.isActive) ??
+      allThemes[0] ??
+      THEMES[0]
+    );
+  }, [allThemes, featuredTheme]);
+
+  const featuredCategory = getCategoryById(featuredThemeItem.category);
+  const featuredBadgeLabel = featuredTheme?.badgeLabel || "Tema Unggulan";
+  const demoHref = getThemePreviewPath(featuredThemeItem);
   const handlePayOrder = () => {
     if (!createdOrder) return;
     router.push(`/checkout/${encodeURIComponent(createdOrder.kode_pesanan)}`);
@@ -485,41 +556,49 @@ export default function HomeClient({
 
           <figure className={styles.heroFigure}>
             <div className={styles.heroCardFrame}>
-              <div className={styles.heroInviteCard}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/flora-tr.png"
-                  alt=""
-                  aria-hidden="true"
-                  className={styles.inviteFloraCorner}
-                />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/flora-bl.png"
-                  alt=""
-                  aria-hidden="true"
-                  className={styles.inviteFloraBottom}
-                />
-                <span className={styles.inviteEyebrow}>Undangan</span>
-                <div className={styles.inviteArch} aria-hidden="true">
-                  I
+              <a
+                href={demoHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.heroCoverLink}
+                aria-label={`Lihat pratinjau ${featuredBadgeLabel}: ${featuredThemeItem.name}`}
+              >
+                <span className={styles.heroFeaturedPill}>
+                  <span aria-hidden="true">★</span>
+                  <span>{featuredBadgeLabel}</span>
+                </span>
+                <div className={styles.heroCoverInner}>
+                  <ThemeCover theme={featuredThemeItem} />
                 </div>
-                <span className={styles.inviteName}>Nama Acara Anda</span>
-                <span className={styles.inviteDate}>18 · 11 · 2026</span>
-              </div>
+              </a>
 
               <figcaption className={styles.heroCaption}>
-                <span>
-                  Tema unggulan · <strong>Biru Lavender</strong>
-                </span>
-                <a
-                  href={demoHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.captionLink}
-                >
-                  Lihat Demo →
-                </a>
+                <div className={styles.heroCaptionMeta}>
+                  <span className={styles.heroCaptionTitleRow}>
+                    <span>{featuredBadgeLabel} · </span>
+                    <strong>{featuredThemeItem.name}</strong>
+                  </span>
+                  <span className={styles.heroCaptionSub}>
+                    {featuredCategory.label} · {featuredThemeItem.priceLabel}
+                  </span>
+                </div>
+                <div className={styles.heroCaptionActions}>
+                  <a
+                    href={demoHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.captionLink}
+                  >
+                    Lihat Demo →
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => openOrderModal(featuredThemeItem.id)}
+                    className={styles.captionOrderBtn}
+                  >
+                    Pesan
+                  </button>
+                </div>
               </figcaption>
             </div>
           </figure>
@@ -909,7 +988,13 @@ export default function HomeClient({
                         className={styles.themePreview}
                         aria-label={`Pratinjau tema ${theme.name}`}
                       >
-                        {theme.hasLiveDemo ? (
+                        {!theme.isActive ? (
+                          <span className={styles.unavailablePill}>
+                            {/segera hadir|coming soon/i.test(theme.inactiveReason)
+                              ? "Segera Hadir"
+                              : "Dalam Perbaikan"}
+                          </span>
+                        ) : theme.hasLiveDemo ? (
                           <span className={styles.demoPill}>Demo Aktif</span>
                         ) : null}
                         <div className={styles.themeCoverInner}>
@@ -917,12 +1002,25 @@ export default function HomeClient({
                         </div>
                       </a>
 
-                      <p className={styles.themeCat} style={{ color: cat.color }}>
-                        {cat.label}
-                      </p>
+                      <div className={styles.themeCatRow}>
+                        <p className={styles.themeCat} style={{ color: cat.color }}>
+                          {cat.label}
+                        </p>
+                        {theme.id === featuredThemeItem.id && theme.isActive ? (
+                          <span className={styles.catalogFeaturedPill}>
+                            <span aria-hidden="true">★</span>
+                            <span>{featuredBadgeLabel}</span>
+                          </span>
+                        ) : null}
+                      </div>
                       <h3 className={styles.themeName}>{theme.name}</h3>
                       <p className={styles.themeTags}>{theme.tags}</p>
                       <p className={styles.themePrice}>{theme.priceLabel}</p>
+                      {!theme.isActive ? (
+                        <p className={styles.themePausedNotice}>
+                          {theme.inactiveReason || DEFAULT_INACTIVE_REASON}
+                        </p>
+                      ) : null}
 
                       <div className={styles.themeActions}>
                         <a
@@ -936,7 +1034,9 @@ export default function HomeClient({
                         <button
                           type="button"
                           onClick={() => openOrderModal(theme.id)}
-                          className={styles.orderBtn}
+                          className={`${styles.orderBtn} ${
+                            !theme.isActive ? styles.orderBtnPaused : ""
+                          }`}
                         >
                           Pesan
                         </button>

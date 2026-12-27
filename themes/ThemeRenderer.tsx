@@ -1,9 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { ComponentType } from "react";
+import { useEffect, type ComponentType } from "react";
 import type { ThemeProps } from "./types";
 import { DEFAULT_THEME_ID } from "./index";
+import { disposeUnclaimedWarmMusic, warmMusicSource } from "./shared/musicPreload";
 
 function ThemeFallback() {
   return (
@@ -177,6 +178,75 @@ const HarvestHearthTheme = dynamic(() => import("./registry/syukuran/harvest-hea
   loading: () => <ThemeFallback />,
 });
 
+const PendopoSyukurTheme = dynamic(() => import("./registry/syukuran/pendopo-syukur"), {
+  loading: () => <ThemeFallback />,
+});
+
+const ScholarsSanctuaryTheme = dynamic(() => import("./registry/syukuran/scholars-sanctuary"), {
+  loading: () => <ThemeFallback />,
+});
+
+const CeladonPavilionTheme = dynamic(() => import("./registry/syukuran/celadon-pavilion"), {
+  loading: () => <ThemeFallback />,
+});
+
+const SovereignSlateTheme = dynamic(() => import("./registry/syukuran/sovereign-slate"), {
+  loading: () => <ThemeFallback />,
+});
+
+const BurgundyVelvetTheme = dynamic(() => import("./registry/syukuran/burgundy-velvet"), {
+  loading: () => <ThemeFallback />,
+});
+
+const CobaltSaffronSuiteTheme = dynamic(() => import("./registry/syukuran/cobalt-saffron-suite"), {
+  loading: () => <ThemeFallback />,
+});
+
+const FigHearthSuiteTheme = dynamic(() => import("./registry/syukuran/fig-hearth-suite"), {
+  loading: () => <ThemeFallback />,
+});
+
+const AcousticSlateTheme = dynamic(() => import("./registry/event/acoustic-slate"), {
+  loading: () => <ThemeFallback />,
+});
+
+const AlabasterRibbonTheme = dynamic(() => import("./registry/event/alabaster-ribbon"), {
+  loading: () => <ThemeFallback />,
+});
+
+const ModernAuditoriumTheme = dynamic(() => import("./registry/event/modern-auditorium"), {
+  loading: () => <ThemeFallback />,
+});
+
+const IndustrialOpenAirTheme = dynamic(() => import("./registry/event/industrial-open-air"), {
+  loading: () => <ThemeFallback />,
+});
+
+const SunsetAmphitheaterTheme = dynamic(() => import("./registry/event/sunset-amphitheater"), {
+  loading: () => <ThemeFallback />,
+});
+
+const RooftopFireworksGalaTheme = dynamic(
+  () => import("./registry/event/rooftop-fireworks-gala"),
+  {
+    loading: () => <ThemeFallback />,
+  }
+);
+
+const SunlitCourtyardVelvetRoseTheme = dynamic(
+  () => import("./registry/event/sunlit-courtyard-velvet-rose"),
+  {
+    loading: () => <ThemeFallback />,
+  }
+);
+
+const MorningWellnessTheme = dynamic(
+  () => import("./registry/event/morning-wellness"),
+  {
+    loading: () => <ThemeFallback />,
+  }
+);
+
 /**
  * Pemetaan lazy loader untuk setiap tema yang sudah memiliki komponen halaman.
  * Saat tema baru dibuat, cukup daftarkan 1 baris dynamic import di sini.
@@ -215,6 +285,21 @@ const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
   "colonial-garden-reunion": ColonialGardenReunionTheme,
   "alabaster-copper": AlabasterCopperTheme,
   "harvest-hearth": HarvestHearthTheme,
+  "pendopo-syukur": PendopoSyukurTheme,
+  "scholars-sanctuary": ScholarsSanctuaryTheme,
+  "celadon-pavilion": CeladonPavilionTheme,
+  "sovereign-slate": SovereignSlateTheme,
+  "burgundy-velvet": BurgundyVelvetTheme,
+  "cobalt-saffron-suite": CobaltSaffronSuiteTheme,
+  "fig-hearth-suite": FigHearthSuiteTheme,
+  "acoustic-slate": AcousticSlateTheme,
+  "alabaster-ribbon": AlabasterRibbonTheme,
+  "modern-auditorium": ModernAuditoriumTheme,
+  "industrial-open-air": IndustrialOpenAirTheme,
+  "sunset-amphitheater": SunsetAmphitheaterTheme,
+  "rooftop-fireworks-gala": RooftopFireworksGalaTheme,
+  "sunlit-courtyard-velvet-rose": SunlitCourtyardVelvetRoseTheme,
+  "morning-wellness": MorningWellnessTheme,
 };
 
 export default function ThemeRenderer({
@@ -227,6 +312,20 @@ export default function ThemeRenderer({
 }: ThemeProps & {
   themeId?: string | null;
 }) {
+  const musikUrl =
+    !previewMode && data?.data_json?.musik_disabled !== true
+      ? (data?.data_json?.musik_url || "").trim()
+      : "";
+  const musikStart = !previewMode ? data?.data_json?.musik_start : undefined;
+
+  useEffect(() => {
+    if (!musikUrl) return;
+    warmMusicSource(musikUrl, musikStart);
+    return () => {
+      disposeUnclaimedWarmMusic();
+    };
+  }, [musikUrl, musikStart]);
+
   const resolvedId =
     themeId ||
     data?.tema_id ||

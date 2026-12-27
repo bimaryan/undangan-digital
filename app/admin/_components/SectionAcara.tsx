@@ -8,7 +8,7 @@ import {
   resolveDresscodeColors,
 } from "@/lib/dresscodeColors";
 import { getCategoryEditorMeta } from "@/lib/editorCategoryMeta";
-import type { AdminUndangan, TimelineItem } from "./types";
+import type { AdminUndangan, EventLineupItem, TimelineItem } from "./types";
 import styles from "../admin.module.css";
 
 type SectionAcaraProps = {
@@ -35,6 +35,27 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
   const showRundown = isOn("rundown", false);
   const showTimeline = showLoveStory || showRundown;
   const showDresscode = isOn("dresscode", false);
+  const isEventCategory = editing.kategori === "event";
+  const lineupItems: EventLineupItem[] = Array.isArray(editing.event_lineup)
+    ? editing.event_lineup
+    : [];
+
+  const updateLineupItem = (idx: number, patch: Partial<EventLineupItem>) => {
+    const next = lineupItems.map((item, i) => (i === idx ? { ...item, ...patch } : item));
+    onUpdate({ event_lineup: next });
+  };
+
+  const addLineupItem = () => {
+    onUpdate({
+      event_lineup: [...lineupItems, { nama: "", peran: "", sesi: "" }],
+    });
+  };
+
+  const removeLineupItem = (idx: number) => {
+    onUpdate({
+      event_lineup: lineupItems.filter((_, i) => i !== idx),
+    });
+  };
 
   const timelineItems: TimelineItem[] =
     Array.isArray(editing.timeline) && editing.timeline.length > 0
@@ -327,6 +348,150 @@ export function SectionAcara({ editing, onUpdate }: SectionAcaraProps) {
           </div>
         </div>
       </div>
+
+      {/* SUBGROUP DINAMIS KHUSUS EVENT: TAUTAN EKSTERNAL & LINE-UP / PEMBICARA TERSTRUKTUR */}
+      {isEventCategory ? (
+        <div className={`${styles.subGroup} ${styles.subGroupDivider}`}>
+          <div className={styles.subGroupHead}>
+            <h3 className={styles.subGroupTitle}>
+              <span>Tautan Aksi Event &amp; Daftar Pengisi Acara / Pembicara</span>
+              <span className={styles.subGroupBadge}>Opsional · Fleksibel</span>
+            </h3>
+          </div>
+          <p className={styles.subGroupNote}>
+            Tambahkan tombol aksi eksternal (pendaftaran lomba, beli tiket, link Zoom/streaming,
+            atau guidebook PDF) serta daftar pembicara / guest star / dewan juri terstruktur.
+            Kosongkan jika tidak diperlukan — sistem akan tetap memakai kolom ringkas secara otomatis.
+          </p>
+
+          <div className={styles.grid2}>
+            <div className={styles.field}>
+              <label htmlFor="field-event-cta-label" className={styles.fieldLabel}>
+                Label Tombol Aksi Eksternal (Opsional)
+              </label>
+              <input
+                id="field-event-cta-label"
+                type="text"
+                value={editing.event_cta_label || ""}
+                onChange={(e) => onUpdate({ event_cta_label: e.target.value })}
+                placeholder="Contoh: Daftar Lomba / Beli Tiket / Link Zoom / Unduh Guidebook"
+                className={styles.input}
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="field-event-cta-url" className={styles.fieldLabel}>
+                URL Tautan Aksi Eksternal (Opsional)
+              </label>
+              <div className={styles.inputWithBtn}>
+                <input
+                  id="field-event-cta-url"
+                  type="url"
+                  value={editing.event_cta_url || ""}
+                  onChange={(e) => onUpdate({ event_cta_url: e.target.value })}
+                  placeholder="https://..."
+                  className={`${styles.input} ${styles.inputMono}`}
+                />
+                {editing.event_cta_url ? (
+                  <a
+                    href={editing.event_cta_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.btnSecondary}
+                  >
+                    <span>Uji Link</span>
+                    <IconExternalLink />
+                  </a>
+                ) : null}
+              </div>
+              <p className={styles.fieldHint}>
+                Tombol hanya tampil di undangan jika URL ini diisi.
+              </p>
+            </div>
+          </div>
+
+          {showHiburan ? (
+            <div style={{ marginTop: 14 }}>
+              <div className={styles.subGroupHead} style={{ marginBottom: 8 }}>
+                <h4 className={styles.subGroupTitle} style={{ fontSize: 13 }}>
+                  <span>Line-Up / Pembicara / Dewan Juri Terstruktur</span>
+                  <span className={styles.subGroupBadge}>{lineupItems.length} item</span>
+                </h4>
+                <button
+                  type="button"
+                  onClick={addLineupItem}
+                  className={`${styles.btnSecondary} ${styles.btnSmall}`}
+                >
+                  <IconPlus size={13} />
+                  <span>Tambah Pengisi Acara</span>
+                </button>
+              </div>
+
+              {lineupItems.length === 0 ? (
+                <div className={styles.emptyState}>
+                  Belum ada daftar terstruktur (undangan akan otomatis memakai kolom{" "}
+                  <strong>{catMeta.hiburanLabel || "Pembicara / Guest Star"}</strong> di atas).
+                  Klik <strong>Tambah Pengisi Acara</strong> bila ingin menampilkan kartu nama +
+                  peran/topik + jam sesi.
+                </div>
+              ) : (
+                <div className={styles.repeaterList}>
+                  {lineupItems.map((item, idx) => (
+                    <div key={idx} className={styles.repeaterItem}>
+                      <div className={styles.repeaterItemHead}>
+                        <span className={styles.repeaterIndex}>
+                          <span className={styles.repeaterPill}>#{idx + 1}</span>
+                          <span>{item.nama || "Pengisi Acara / Pembicara"}</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeLineupItem(idx)}
+                          className={styles.btnDangerGhost}
+                        >
+                          <IconTrash />
+                          <span>Hapus</span>
+                        </button>
+                      </div>
+                      <div className={styles.grid2}>
+                        <div className={styles.field}>
+                          <label className={styles.fieldLabel}>Nama / Band / Narasumber</label>
+                          <input
+                            type="text"
+                            value={item.nama}
+                            onChange={(e) => updateLineupItem(idx, { nama: e.target.value })}
+                            placeholder="Contoh: Dr. Aditya / Acoustic Quartet / Dewan Juri"
+                            className={styles.input}
+                          />
+                        </div>
+                        <div className={styles.field}>
+                          <label className={styles.fieldLabel}>Sesi / Jam (Opsional)</label>
+                          <input
+                            type="text"
+                            value={item.sesi || ""}
+                            onChange={(e) => updateLineupItem(idx, { sesi: e.target.value })}
+                            placeholder="Contoh: 19.30 WIB / Sesi 1"
+                            className={styles.input}
+                          />
+                        </div>
+                        <div className={`${styles.field} ${styles.colSpan2}`}>
+                          <label className={styles.fieldLabel}>Peran / Topik / Keterangan</label>
+                          <input
+                            type="text"
+                            value={item.peran}
+                            onChange={(e) => updateLineupItem(idx, { peran: e.target.value })}
+                            placeholder="Contoh: Keynote Speaker — Strategi Inovasi / Main Acoustic Set"
+                            className={styles.input}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* SUBGROUP DINAMIS: KISAH CINTA / RUNDOWN ACARA */}
       {showTimeline ? (

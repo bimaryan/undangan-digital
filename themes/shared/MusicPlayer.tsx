@@ -1,51 +1,22 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef } from "react";
-import { loadYouTubeIframeApi, YT_STATE, type YTPlayer } from "./youtubeIframeApi";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import {
+  isYouTubeUrl,
+  loadYouTubeIframeApi,
+  parseTimeToSeconds,
+  parseYouTubeId,
+  preconnectYouTube,
+  YT_STATE,
+  type YTPlayer,
+} from "./youtubeIframeApi";
+import {
+  claimWarmAudio,
+  claimWarmYouTube,
+  type WarmYouTubeHandle,
+} from "./musicPreload";
 
-export function parseTimeToSeconds(val?: string | number): number {
-  if (val === undefined || val === null || val === "") return 0;
-  if (typeof val === "number") return val >= 0 ? val : 0;
-  const s = String(val).trim();
-  if (!s) return 0;
-  if (s.includes(":")) {
-    const parts = s.split(":");
-    if (parts.length === 2) {
-      const min = parseFloat(parts[0]) || 0;
-      const sec = parseFloat(parts[1]) || 0;
-      return Math.max(0, min * 60 + sec);
-    }
-    if (parts.length === 3) {
-      const hr = parseFloat(parts[0]) || 0;
-      const min = parseFloat(parts[1]) || 0;
-      const sec = parseFloat(parts[2]) || 0;
-      return Math.max(0, hr * 3600 + min * 60 + sec);
-    }
-  }
-  const num = parseFloat(s);
-  return !isNaN(num) && num >= 0 ? num : 0;
-}
-
-export function parseYouTubeId(url?: string): string | null {
-  if (!url) return null;
-  const clean = url.trim();
-  if (!clean) return null;
-
-  let match = clean.match(/youtu\.be\/([A-Za-z0-9_-]{11})/);
-  if (match) return match[1];
-
-  match = clean.match(/[?&]v=([A-Za-z0-9_-]{11})/);
-  if (match) return match[1];
-
-  match = clean.match(/youtube(?:-nocookie)?\.com\/(?:embed|shorts|live|v)\/([A-Za-z0-9_-]{11})/);
-  if (match) return match[1];
-
-  return null;
-}
-
-export function isYouTubeUrl(url?: string): boolean {
-  return parseYouTubeId(url) !== null;
-}
+export { isYouTubeUrl, parseTimeToSeconds, parseYouTubeId };
 
 function YouTubeMusicPlayer({
   videoId,
@@ -58,6 +29,7 @@ function YouTubeMusicPlayer({
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayer | null>(null);
+  const warmHandleRef = useRef<WarmYouTubeHandle | null>(null);
   const readyRef = useRef(false);
   const rangeRef = useRef({ startSec, endSec });
 
@@ -95,14 +67,31 @@ function YouTubeMusicPlayer({
     let pollId: number | null = null;
     readyRef.current = false;
 
-    const mountEl = document.createElement("div");
-    container.innerHTML = "";
-    container.appendChild(mountEl);
-
     const getClampedStart = (player: YTPlayer) => {
       const { startSec: rawStart } = rangeRef.current;
       const dur = player.getDuration();
       return Number.isFinite(dur) && dur > 1 ? Math.min(rawStart, Math.max(0, dur - 0.5)) : rawStart;
+    };
+
+    const startPlayback = (player: YTPlayer, allowSeek: boolean) => {
+      try {
+        if (allowSeek) {
+          const start = getClampedStart(player);
+          const { endSec: end } = rangeRef.current;
+          const cur = player.getCurrentTime();
+          if (
+            (start > 0 && (!Number.isFinite(cur) || cur < start - 0.5)) ||
+            (end > start && Number.isFinite(cur) && cur >= end)
+          ) {
+            player.seekTo(start, true);
+          }
+        }
+        player.unMute();
+        player.setVolume(100);
+        player.playVideo();
+      } catch {
+        // Ignore playback gesture errors
+      }
     };
 
     const ensurePlaying = () => {
@@ -111,17 +100,7 @@ function YouTubeMusicPlayer({
       try {
         const state = player.getPlayerState();
         if (state === YT_STATE.PLAYING) return;
-        const start = getClampedStart(player);
-        const { endSec: end } = rangeRef.current;
-        const cur = player.getCurrentTime();
-        if (
-          !Number.isFinite(cur) ||
-          cur < start - 0.5 ||
-          (end > start && cur >= end)
-        ) {
-          player.seekTo(start, true);
-        }
-        player.playVideo();
+        startPlayback(player, true);
       } catch {
         // Ignore playback gesture errors
       }
@@ -135,84 +114,99 @@ function YouTubeMusicPlayer({
     document.addEventListener("touchstart", onFirstGesture, { capture: true });
     document.addEventListener("keydown", onFirstGesture, { capture: true });
 
-    void loadYouTubeIframeApi()
-      .then((YT) => {
-        if (cancelled) return;
-        const initialStart = Math.floor(rangeRef.current.startSec);
+    const handleReady = (target: YTPlayer) => {
+      if (cancelled) return;
+      readyRef.current = true;
+      playerRef.current = target;
+      startPlayback(target, true);
+    };
 
-        const player = new YT.Player(mountEl, {
-          host: "https://www.youtube-nocookie.com",
-          videoId,
-          width: "1",
-          height: "1",
-          playerVars: {
-            autoplay: 1,
-            controls: 0,
-            disablekb: 1,
-            fs: 0,
-            modestbranding: 1,
-            playsinline: 1,
-            rel: 0,
-            iv_load_policy: 3,
-            enablejsapi: 1,
-            origin: window.location.origin,
-            ...(initialStart > 0 ? { start: initialStart } : {}),
-          },
-          events: {
-            onReady: (event) => {
-              if (cancelled) return;
-              readyRef.current = true;
-              const target = event.target;
-              const start = getClampedStart(target);
-              if (start > 0) {
-                try {
-                  const cur = target.getCurrentTime();
-                  if (!Number.isFinite(cur) || Math.abs(cur - start) > 1) {
-                    target.seekTo(start, true);
-                  }
-                } catch {}
-              }
-              try {
-                target.playVideo();
-              } catch {}
-            },
-            onStateChange: (event) => {
-              if (cancelled) return;
-              if (event.data === YT_STATE.ENDED) {
-                const start = getClampedStart(event.target);
-                try {
-                  event.target.seekTo(start, true);
-                  event.target.playVideo();
-                } catch {}
-              }
-            },
-          },
-        });
+    const handleStateChange = (target: YTPlayer, data?: number) => {
+      if (cancelled) return;
+      if (data === YT_STATE.ENDED) {
+        const start = getClampedStart(target);
+        try {
+          target.seekTo(start, true);
+          target.playVideo();
+        } catch {}
+      }
+    };
 
-        playerRef.current = player;
-
-        pollId = window.setInterval(() => {
-          if (!readyRef.current || !playerRef.current) return;
-          try {
-            const state = playerRef.current.getPlayerState();
-            if (state !== YT_STATE.PLAYING) return;
-            const start = getClampedStart(playerRef.current);
-            const { endSec: end } = rangeRef.current;
-            if (end > start) {
-              const cur = playerRef.current.getCurrentTime();
-              if (Number.isFinite(cur) && cur >= end) {
-                playerRef.current.seekTo(start, true);
-                playerRef.current.playVideo();
-              }
+    const startLoopPoller = () => {
+      if (pollId !== null) return;
+      pollId = window.setInterval(() => {
+        if (!readyRef.current || !playerRef.current) return;
+        try {
+          const state = playerRef.current.getPlayerState();
+          if (state !== YT_STATE.PLAYING) return;
+          const start = getClampedStart(playerRef.current);
+          const { endSec: end } = rangeRef.current;
+          if (end > start) {
+            const cur = playerRef.current.getCurrentTime();
+            if (Number.isFinite(cur) && cur >= end) {
+              playerRef.current.seekTo(start, true);
+              playerRef.current.playVideo();
             }
-          } catch {
-            // Ignore transient polling errors
           }
-        }, 250);
-      })
-      .catch(() => {
-        // Ignore API script load failure gracefully
+        } catch {
+          // Ignore transient polling errors
+        }
+      }, 250);
+    };
+
+    // 1. Adopsi player yang sudah dipanaskan sejak halaman sampul tampil
+    const warm = claimWarmYouTube(videoId);
+    if (warm) {
+      warmHandleRef.current = warm;
+      playerRef.current = warm.player;
+      warm.setHandlers({
+        onReady: (event) => handleReady(event.target),
+        onStateChange: (event) => handleStateChange(event.target, event.data),
       });
+      startLoopPoller();
+    } else {
+      // 2. Fallback: buat player baru (mis. saat ganti lagu di admin)
+      preconnectYouTube();
+      const mountEl = document.createElement("div");
+      container.innerHTML = "";
+      container.appendChild(mountEl);
+
+      void loadYouTubeIframeApi()
+        .then((YT) => {
+          if (cancelled) return;
+          const initialStart = Math.floor(rangeRef.current.startSec);
+
+          const player = new YT.Player(mountEl, {
+            host: "https://www.youtube-nocookie.com",
+            videoId,
+            width: "1",
+            height: "1",
+            playerVars: {
+              autoplay: 1,
+              controls: 0,
+              disablekb: 1,
+              fs: 0,
+              modestbranding: 1,
+              playsinline: 1,
+              rel: 0,
+              iv_load_policy: 3,
+              enablejsapi: 1,
+              origin: window.location.origin,
+              ...(initialStart > 0 ? { start: initialStart } : {}),
+            },
+            events: {
+              onReady: (event) => handleReady(event.target),
+              onStateChange: (event) => handleStateChange(event.target, event.data),
+            },
+          });
+
+          playerRef.current = player;
+          startLoopPoller();
+        })
+        .catch(() => {
+          // Ignore API script load failure gracefully
+        });
+    }
 
     return () => {
       cancelled = true;
@@ -221,7 +215,11 @@ function YouTubeMusicPlayer({
       document.removeEventListener("click", onFirstGesture, { capture: true });
       document.removeEventListener("touchstart", onFirstGesture, { capture: true });
       document.removeEventListener("keydown", onFirstGesture, { capture: true });
-      if (playerRef.current) {
+      if (warmHandleRef.current) {
+        warmHandleRef.current.destroy();
+        warmHandleRef.current = null;
+        playerRef.current = null;
+      } else if (playerRef.current) {
         try {
           playerRef.current.destroy();
         } catch {}
@@ -251,7 +249,6 @@ function YouTubeMusicPlayer({
 
 export function MusicPlayer({
   src,
-  title,
   startTime,
   endTime,
 }: {
@@ -265,10 +262,24 @@ export function MusicPlayer({
   const youtubeId = useMemo(() => parseYouTubeId(src), [src]);
 
   if (youtubeId) {
-    return <YouTubeMusicPlayer videoId={youtubeId} startSec={startSec} endSec={endSec} />;
+    return (
+      <YouTubeMusicPlayer
+        key={youtubeId}
+        videoId={youtubeId}
+        startSec={startSec}
+        endSec={endSec}
+      />
+    );
   }
 
-  return <AudioMusicPlayer src={src} title={title} startSec={startSec} endSec={endSec} />;
+  return (
+    <AudioMusicPlayer
+      key={src}
+      src={src}
+      startSec={startSec}
+      endSec={endSec}
+    />
+  );
 }
 
 function AudioMusicPlayer({
@@ -277,33 +288,88 @@ function AudioMusicPlayer({
   endSec,
 }: {
   src: string;
-  title?: string;
   startSec: number;
   endSec: number;
 }) {
-  const audioRef = useRef<HTMLAudioElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const fadeRafRef = useRef<number | null>(null);
   const startedRef = useRef(false);
+  const rangeRef = useRef({ startSec, endSec });
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
+    rangeRef.current = { startSec, endSec };
+  }, [startSec, endSec]);
+
+  const cancelFade = useCallback(() => {
+    if (fadeRafRef.current !== null) {
+      window.cancelAnimationFrame(fadeRafRef.current);
+      fadeRafRef.current = null;
+    }
+  }, []);
+
+  const rampVolume = useCallback(
+    (audio: HTMLAudioElement, from: number, to: number, durationMs: number) => {
+      cancelFade();
+      const clampedFrom = Math.max(0, Math.min(1, from));
+      const clampedTo = Math.max(0, Math.min(1, to));
+      try {
+        audio.volume = clampedFrom;
+      } catch {
+        return;
+      }
+      const startTs = performance.now();
+      const step = (now: number) => {
+        const progress = Math.min(1, (now - startTs) / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 2);
+        try {
+          audio.volume = clampedFrom + (clampedTo - clampedFrom) * eased;
+        } catch {}
+        if (progress < 1) {
+          fadeRafRef.current = window.requestAnimationFrame(step);
+        } else {
+          fadeRafRef.current = null;
+        }
+      };
+      fadeRafRef.current = window.requestAnimationFrame(step);
+    },
+    [cancelFade]
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    startedRef.current = false;
+
+    const audio = claimWarmAudio(src) ?? new Audio(src);
+    audio.preload = "auto";
+    audio.loop = rangeRef.current.endSec <= rangeRef.current.startSec;
+    audioRef.current = audio;
 
     const setStartPos = () => {
-      if (startSec > 0 && Math.abs(audio.currentTime - startSec) > 1) {
+      const { startSec: start } = rangeRef.current;
+      if (start > 0 && Math.abs(audio.currentTime - start) > 1) {
         try {
-          audio.currentTime = startSec;
+          audio.currentTime = start;
         } catch {}
       }
     };
 
     const tryPlay = () => {
-      if (startedRef.current) return;
+      if (cancelled || startedRef.current) return;
       setStartPos();
+      cancelFade();
+      try {
+        audio.volume = 0.25;
+      } catch {}
       audio
         .play()
         .then(() => {
+          if (cancelled) {
+            audio.pause();
+            return;
+          }
           startedRef.current = true;
           setStartPos();
+          rampVolume(audio, 0.25, 1, 140);
         })
         .catch(() => {
           // Autoplay diblokir browser — menunggu interaksi pertama tamu
@@ -315,14 +381,16 @@ function AudioMusicPlayer({
     };
 
     const onTimeUpdate = () => {
-      if (endSec > startSec && audio.currentTime >= endSec) {
-        audio.currentTime = startSec;
+      const { startSec: start, endSec: end } = rangeRef.current;
+      if (end > start && audio.currentTime >= end) {
+        audio.currentTime = start;
         audio.play().catch(() => {});
       }
     };
 
     const onEnded = () => {
-      audio.currentTime = startSec;
+      const { startSec: start } = rangeRef.current;
+      audio.currentTime = start;
       audio.play().catch(() => {});
     };
 
@@ -330,21 +398,26 @@ function AudioMusicPlayer({
       setStartPos();
     }
 
-    if (audio.readyState >= 3) {
+    if (audio.readyState >= 2) {
       tryPlay();
     } else {
       audio.addEventListener("loadedmetadata", setStartPos, { once: true });
       audio.addEventListener("canplay", tryPlay, { once: true });
+      try {
+        audio.load();
+      } catch {}
     }
 
     audio.addEventListener("timeupdate", onTimeUpdate);
     audio.addEventListener("ended", onEnded);
 
-    document.addEventListener("click", onFirstGesture, { once: true, capture: true });
-    document.addEventListener("touchstart", onFirstGesture, { once: true, capture: true });
-    document.addEventListener("keydown", onFirstGesture, { once: true, capture: true });
+    document.addEventListener("click", onFirstGesture, { capture: true });
+    document.addEventListener("touchstart", onFirstGesture, { capture: true });
+    document.addEventListener("keydown", onFirstGesture, { capture: true });
 
     return () => {
+      cancelled = true;
+      cancelFade();
       audio.removeEventListener("loadedmetadata", setStartPos);
       audio.removeEventListener("canplay", tryPlay);
       audio.removeEventListener("timeupdate", onTimeUpdate);
@@ -352,17 +425,18 @@ function AudioMusicPlayer({
       document.removeEventListener("click", onFirstGesture, { capture: true });
       document.removeEventListener("touchstart", onFirstGesture, { capture: true });
       document.removeEventListener("keydown", onFirstGesture, { capture: true });
+      try {
+        audio.pause();
+      } catch {}
+      audioRef.current = null;
     };
-  }, [src, startSec, endSec]);
+  }, [src, cancelFade, rampVolume]);
 
-  return (
-    <audio
-      ref={audioRef}
-      src={src}
-      loop={endSec <= startSec}
-      preload="auto"
-      style={{ display: "none" }}
-      aria-hidden="true"
-    />
-  );
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.loop = endSec <= startSec;
+  }, [startSec, endSec]);
+
+  return null;
 }

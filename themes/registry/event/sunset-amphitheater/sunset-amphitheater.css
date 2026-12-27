@@ -1,0 +1,1969 @@
+/* ==========================================================================
+   SUNSET AMPHITHEATER — Event Category #5 (Golden Hour Outdoor Music Fest)
+   Palette:
+     - Terracotta & Warm Amber:  #C06747, #A14D30, #E89643, #F6BE6A
+     - Sand Gold & Brushed Brass:#CFA256, #E7C47E, #9E7632, #FBF1DA
+     - Sand Cream & Limestone:   #FBF7EE, #F3E9D8, #E4D8C5
+     - Twilight Indigo:          #3B3F66, #2A2D4D, #535884
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.sat-root {
+  --sat-terracotta: #c06747;
+  --sat-terracotta-deep: #9f4c2f;
+  --sat-amber: #e89643;
+  --sat-amber-bright: #f6be6a;
+  --sat-gold: #cfa256;
+  --sat-gold-pale: #fbf1da;
+  --sat-cream: #fbf7ee;
+  --sat-indigo: #3b3f66;
+  --sat-indigo-deep: #292c4b;
+  --sat-ink: #2b2740;
+  --sat-ink-soft: #6a5a52;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--sat-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #dfd4c2;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sat-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED SAND LIMESTONE, TERRACOTTA LINEN & TWILIGHT ENVELOPE FLAT-LAY
+   ========================================================================== */
+.sat-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #dfd4c2;
+  background-image: url("/images/sunset-amphitheater-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.sat-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(255, 250, 240, 0.08) 0%,
+    rgba(42, 34, 52, 0.2) 100%
+  );
+}
+
+.sat-root.is-preview .sat-backdrop {
+  position: absolute;
+}
+
+/* ==========================================================================
+   DRIFTING AMBER FIREFLIES, GOLD RAYS & TERRACOTTA PETALS
+   ========================================================================== */
+.sat-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sat-root.is-preview .sat-particles {
+  position: absolute;
+}
+
+.sat-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: satParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes satParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.88;
+  }
+  50% {
+    transform: translate3d(var(--sat-sway, 16px), 52vh, 0) rotate(var(--sat-rot, 22deg));
+  }
+  85% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(calc(var(--sat-sway, 16px) * -0.5), 112vh, 0)
+      rotate(calc(var(--sat-rot, 22deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   SIGNATURE OPENING: GOLDEN HOUR HORIZON BLOOM & FESTOON LIGHTS IGNITION
+   Exact 4:3 HD stage — pure GPU compositor, ZERO preserve-3d blur!
+   ========================================================================== */
+.sat-living-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.48s cubic-bezier(0.22, 0.72, 0.28, 1);
+  will-change: opacity;
+}
+
+.sat-living-overlay.is-fadeout {
+  opacity: 0;
+}
+
+.sat-living-surround {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(68, 58, 92, 0.9) 0%,
+    rgba(30, 24, 42, 0.98) 84%
+  );
+  animation: satSurroundIn 0.44s cubic-bezier(0.22, 0.78, 0.28, 1) forwards;
+  will-change: opacity;
+}
+
+@keyframes satSurroundIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.sat-living-camera {
+  position: relative;
+  z-index: 2;
+  width: min(1140px, 98vw, calc(92vh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 32px 86px rgba(24, 18, 34, 0.76);
+  border: 1.5px solid rgba(231, 196, 126, 0.8);
+  transform-origin: 50% 50%;
+  animation: satStageExpand 0.66s cubic-bezier(0.22, 0.78, 0.24, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes satStageExpand {
+  0% {
+    opacity: 0.36;
+    transform: translate3d(var(--sat-dx, 0px), var(--sat-dy, -3vh), 0)
+      scale(var(--sat-start-scale, 0.52));
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.sat-living-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #2b2940;
+  overflow: hidden;
+}
+
+.sat-stage-motion {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-origin: 50% 58%;
+  transform: scale(1);
+  transition: transform 1.44s cubic-bezier(0.24, 0.68, 0.24, 1);
+  will-change: transform;
+}
+
+.sat-living-overlay.is-goldenhour .sat-stage-motion {
+  transform: scale(1.13);
+}
+
+.sat-living-overlay.is-enter .sat-stage-motion,
+.sat-living-overlay.is-fadeout .sat-stage-motion {
+  transform: scale(1.22);
+}
+
+.sat-stage-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Setting Sun Horizon Bloom Calibrated Exactly to (50%, 41.2%) */
+.sat-sun-horizon-bloom {
+  position: absolute;
+  left: 50%;
+  top: 41.2%;
+  width: 48%;
+  height: 44%;
+  z-index: 2;
+  transform: translate(-50%, -50%) scale(0.85);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 240, 190, 0.85) 0%,
+    rgba(246, 174, 82, 0.42) 34%,
+    rgba(208, 108, 68, 0.16) 58%,
+    rgba(208, 108, 68, 0) 78%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.85s ease 0.1s, transform 1.2s ease 0.1s;
+}
+
+.sat-living-overlay.is-goldenhour .sat-sun-horizon-bloom,
+.sat-living-overlay.is-enter .sat-sun-horizon-bloom {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+/* Warm Wooden Stage Canopy & Deck Lighting Wash */
+.sat-stage-warm-wash {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  width: 34%;
+  height: 22%;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 224, 152, 0.56) 0%,
+    rgba(232, 150, 67, 0.22) 52%,
+    rgba(232, 150, 67, 0) 78%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.8s ease 0.25s;
+}
+
+.sat-living-overlay.is-goldenhour .sat-stage-warm-wash,
+.sat-living-overlay.is-enter .sat-stage-warm-wash {
+  opacity: 1;
+}
+
+/* 8 Festoon Edison String Bulbs Calibrated Along Left & Right Arcs */
+.sat-festoon-bulb {
+  position: absolute;
+  z-index: 3;
+  width: 4.4%;
+  height: 5.8%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.75);
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 212, 0.96) 0%,
+    rgba(246, 190, 106, 0.52) 44%,
+    rgba(246, 190, 106, 0) 74%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+.sat-festoon-bulb.b1 {
+  left: 10%;
+  top: 47.2%;
+}
+.sat-festoon-bulb.b2 {
+  left: 20%;
+  top: 54.5%;
+}
+.sat-festoon-bulb.b3 {
+  left: 28%;
+  top: 56.5%;
+}
+.sat-festoon-bulb.b4 {
+  left: 35%;
+  top: 56%;
+}
+.sat-festoon-bulb.b5 {
+  left: 65%;
+  top: 56%;
+}
+.sat-festoon-bulb.b6 {
+  left: 72%;
+  top: 56.5%;
+}
+.sat-festoon-bulb.b7 {
+  left: 80%;
+  top: 54.5%;
+}
+.sat-festoon-bulb.b8 {
+  left: 90%;
+  top: 47.2%;
+}
+
+.sat-living-overlay.is-goldenhour .sat-festoon-bulb,
+.sat-living-overlay.is-enter .sat-festoon-bulb {
+  animation: satFestoonTwinkle 1.15s ease-in-out infinite alternate;
+}
+
+.sat-festoon-bulb.b2,
+.sat-festoon-bulb.b7 {
+  animation-delay: 0.14s;
+}
+.sat-festoon-bulb.b3,
+.sat-festoon-bulb.b6 {
+  animation-delay: 0.28s;
+}
+.sat-festoon-bulb.b4,
+.sat-festoon-bulb.b5 {
+  animation-delay: 0.42s;
+}
+
+@keyframes satFestoonTwinkle {
+  0% {
+    opacity: 0.46;
+    transform: translate(-50%, -50%) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+}
+
+/* Twin Twilight Indigo & Sand-Gold Horizon Curtains Opening Outward */
+.sat-dusk-wing {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 5;
+  background-color: #34385d;
+  background-image: url("/images/sunset-amphitheater-indigo-tile.jpg");
+  background-size: 380px 380px;
+  box-shadow: 0 0 40px rgba(24, 18, 36, 0.72);
+  transition: transform 1.14s cubic-bezier(0.28, 0.78, 0.22, 1);
+  will-change: transform;
+}
+
+.sat-dusk-wing.is-left {
+  left: 0;
+  border-right: 2px solid #e7c47e;
+  transform: translate3d(0, 0, 0);
+}
+
+.sat-dusk-wing.is-right {
+  right: 0;
+  border-left: 2px solid #e7c47e;
+  transform: translate3d(0, 0, 0);
+}
+
+.sat-living-overlay.is-goldenhour .sat-dusk-wing.is-left,
+.sat-living-overlay.is-enter .sat-dusk-wing.is-left,
+.sat-living-overlay.is-fadeout .sat-dusk-wing.is-left {
+  transform: translate3d(-103%, 0, 0);
+}
+
+.sat-living-overlay.is-goldenhour .sat-dusk-wing.is-right,
+.sat-living-overlay.is-enter .sat-dusk-wing.is-right,
+.sat-living-overlay.is-fadeout .sat-dusk-wing.is-right {
+  transform: translate3d(103%, 0, 0);
+}
+
+/* Golden Sunburst Pulse + Antique-Bronze Sunset Stage Wax Seal */
+.sat-seal-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 7;
+  width: clamp(78px, 12vw, 110px);
+  height: clamp(78px, 12vw, 110px);
+  transform: translate3d(-50%, -50%, 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sat-seal-medallion-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 10px 24px rgba(26, 20, 34, 0.62));
+  transition: transform 0.54s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.42s ease;
+  will-change: transform, opacity;
+}
+
+.sat-living-overlay.is-goldenhour .sat-seal-medallion-img,
+.sat-living-overlay.is-enter .sat-seal-medallion-img,
+.sat-living-overlay.is-fadeout .sat-seal-medallion-img {
+  transform: scale(1.25) rotate(12deg);
+  opacity: 0;
+}
+
+.sat-sunburst-burst {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(246, 190, 106, 0.9) 0%,
+    rgba(232, 150, 67, 0.35) 48%,
+    rgba(232, 150, 67, 0) 74%
+  );
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.sat-living-overlay.is-goldenhour .sat-sunburst-burst {
+  animation: satSunburstOut 0.95s cubic-bezier(0.18, 0.76, 0.28, 1) forwards;
+}
+
+@keyframes satSunburstOut {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+
+.sat-living-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: radial-gradient(
+    ellipse at 50% 52%,
+    rgba(32, 26, 46, 0) 50%,
+    rgba(32, 26, 46, 0.32) 100%
+  );
+  pointer-events: none;
+}
+
+/* Sand Cream, Terracotta & Twilight Indigo Festival Plaque */
+.sat-greeting-plaque {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: clamp(24px, 5vh, 52px);
+  width: min(444px, 88vw);
+  padding: 15px 22px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(253, 249, 241, 0.96) 0%, rgba(243, 233, 216, 0.96) 100%);
+  border: 1.4px solid rgba(207, 162, 86, 0.88);
+  box-shadow: 0 22px 48px rgba(28, 22, 38, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  opacity: 0;
+  transform: translate3d(-50%, 18px, 0) scale(0.96);
+  transition: opacity 0.62s ease 0.24s, transform 0.62s cubic-bezier(0.22, 0.8, 0.24, 1) 0.24s;
+}
+
+.sat-living-overlay.is-goldenhour .sat-greeting-plaque,
+.sat-living-overlay.is-enter .sat-greeting-plaque {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.sat-greeting-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--sat-terracotta-deep);
+  text-transform: uppercase;
+}
+
+.sat-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sat-amber);
+  box-shadow: 0 0 6px var(--sat-amber);
+  flex-shrink: 0;
+}
+
+.sat-greeting-title {
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--sat-indigo-deep);
+  line-height: 1.22;
+}
+
+.sat-greeting-venue {
+  font-size: 0.76rem;
+  color: var(--sat-ink-soft);
+}
+
+/* Section 2 <-> Section 3 Terracotta & Twilight Indigo Sweep Veil */
+.sat-dusk-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(59, 63, 102, 0) 0%,
+    rgba(59, 63, 102, 0.58) 44%,
+    rgba(192, 103, 71, 0.64) 56%,
+    rgba(59, 63, 102, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.sat-dusk-veil.is-sweeping {
+  animation: satVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes satVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: EVENT POCKET-FOLDER COVER — SAND CREAM, TERRACOTTA & INDIGO
+   ========================================================================== */
+.sat-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 16px 34px;
+}
+
+.sat-root.is-preview .sat-cover-stage {
+  min-height: 100%;
+  padding: 16px 10px 22px;
+}
+
+.sat-folder-shell {
+  position: relative;
+  width: min(462px, 95vw);
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fdfaf2 0%, #f5ecdc 58%, #ece0cc 100%);
+  border: 1.5px solid rgba(207, 162, 86, 0.8);
+  box-shadow:
+    0 28px 66px rgba(42, 30, 36, 0.36),
+    inset 0 0 0 5px rgba(255, 252, 245, 0.92);
+  padding: 14px 14px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: satFolderFloat 8s ease-in-out infinite;
+  transition: transform 0.56s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.44s ease;
+  will-change: transform, opacity;
+}
+
+@keyframes satFolderFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.sat-folder-shell.is-opening {
+  animation: none;
+  transform: scale(1.04);
+  opacity: 0.06;
+}
+
+.sat-folder-topbar {
+  width: 100%;
+  padding: 0 2px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sat-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(192, 103, 71, 0.12);
+  border: 1px solid rgba(192, 103, 71, 0.34);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--sat-terracotta-deep);
+  text-transform: uppercase;
+  max-width: 70%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sat-pass-code {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #3b3f66 0%, #292c4b 100%);
+  border: 1px solid rgba(231, 196, 126, 0.8);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--sat-gold-pale);
+}
+
+/* Upper Recessed Widescreen Ubud Sunset Amphitheater Window */
+.sat-stage-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(220px, 56vw, 274px);
+  padding: 4.5px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #f6be6a 0%, #c06747 48%, #3b3f66 100%);
+  box-shadow: 0 12px 26px rgba(42, 30, 36, 0.28);
+  cursor: pointer;
+}
+
+.sat-stage-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #2c2a42;
+}
+
+.sat-stage-cover-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.sat-stage-viewport:hover .sat-stage-cover-photo {
+  transform: scale(1.03);
+}
+
+.sat-stage-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(36, 38, 68, 0.06) 0%,
+    rgba(36, 38, 68, 0) 52%,
+    rgba(44, 24, 20, 0.38) 100%
+  );
+  pointer-events: none;
+}
+
+.sat-stage-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 6px;
+  background: rgba(41, 44, 75, 0.9);
+  border: 1px solid rgba(246, 190, 106, 0.88);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--sat-gold-pale);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Middle Sunset Festival Headline & Quick Specs */
+.sat-poster-block {
+  width: 100%;
+  padding: 14px 8px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sat-cover-title {
+  margin: 0;
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.12rem, 3.7vw, 1.42rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.24;
+  color: var(--sat-indigo-deep);
+  text-transform: uppercase;
+}
+
+.sat-cover-sub {
+  margin-top: 5px;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--sat-terracotta-deep);
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.sat-spec-lines {
+  margin-top: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.sat-spec-primary {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--sat-indigo-deep);
+}
+
+.sat-spec-venue {
+  font-size: 0.72rem;
+  color: var(--sat-ink-soft);
+}
+
+.sat-spec-access {
+  margin-top: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(192, 103, 71, 0.12);
+  border: 1px solid rgba(192, 103, 71, 0.32);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--sat-terracotta-deep);
+  line-height: 1.4;
+}
+
+.sat-spec-dress {
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--sat-indigo);
+}
+
+/* Lower Slotted Twilight-Indigo Pocket-Folder Zone */
+.sat-pocket-zone {
+  position: relative;
+  width: calc(100% + 28px);
+  margin: 4px -14px 0;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sat-tucked-card {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 28px);
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(180deg, #fffdf8 0%, #f4ead8 100%);
+  border: 1.2px solid rgba(207, 162, 86, 0.78);
+  border-bottom: none;
+  padding: 9px 0 18px;
+  box-shadow: 0 -6px 18px rgba(42, 30, 36, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sat-tucked-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--sat-terracotta-deep);
+  margin-bottom: 6px;
+}
+
+.sat-vellum-band {
+  position: relative;
+  width: 100%;
+  padding: 5px 12px;
+  background: linear-gradient(
+    90deg,
+    rgba(240, 230, 212, 0.76) 0%,
+    rgba(255, 252, 245, 0.96) 50%,
+    rgba(240, 230, 212, 0.76) 100%
+  );
+  border-top: 1px solid rgba(207, 162, 86, 0.56);
+  border-bottom: 1px solid rgba(207, 162, 86, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sat-vellum-art {
+  width: 100%;
+  max-width: 392px;
+}
+
+.sat-vellum-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.sat-seal-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.sat-seal-btn:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+
+.sat-seal-btn.is-unsealing {
+  transform: translateY(-50%) scale(1.22) rotate(12deg);
+  opacity: 0.32;
+}
+
+.sat-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(42, 26, 20, 0.42));
+}
+
+/* Front Twilight-Indigo Pocket Flap with Curved Center Thumb-Notch */
+.sat-pocket-front {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  margin-top: -12px;
+  padding: 18px 18px 20px;
+  background-color: #34385d;
+  background-image:
+    linear-gradient(180deg, rgba(59, 63, 102, 0.92) 0%, rgba(41, 44, 75, 0.97) 100%),
+    url("/images/sunset-amphitheater-indigo-tile.jpg");
+  background-size: cover;
+  border-top: 1.4px solid rgba(231, 196, 126, 0.8);
+  box-shadow: 0 -10px 24px rgba(26, 22, 40, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.sat-pocket-notch {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 13px;
+  border-radius: 0 0 999px 999px;
+  background: #f4ead8;
+  border: 1.2px solid rgba(207, 162, 86, 0.78);
+  border-top: none;
+}
+
+.sat-pocket-crest-svg {
+  width: 184px;
+  height: auto;
+  margin-top: 4px;
+  display: block;
+}
+
+/* Guest Access Plaque Inside Twilight-Indigo Pocket Front */
+.sat-guest-plaque {
+  margin-top: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: rgba(253, 249, 241, 0.96);
+  border: 1.1px solid rgba(231, 196, 126, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.sat-guest-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--sat-terracotta-deep);
+}
+
+.sat-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--sat-indigo-deep);
+  line-height: 1.22;
+}
+
+.sat-guest-note {
+  font-size: 0.62rem;
+  color: var(--sat-ink-soft);
+}
+
+/* Terracotta & Sand-Gold Open Amphitheater CTA */
+.sat-open-btn {
+  margin-top: 13px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 241, 218, 0.84);
+  background: linear-gradient(135deg, #d87a4d 0%, #c06747 52%, #9f4c2f 100%);
+  color: #fffbf4;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 12px 24px rgba(24, 18, 36, 0.44);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.sat-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+}
+
+.sat-open-btn:disabled {
+  opacity: 0.76;
+  cursor: default;
+}
+
+.sat-cta-caption {
+  margin-top: 8px;
+  font-size: 0.62rem;
+  line-height: 1.4;
+  color: rgba(251, 241, 218, 0.86);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHEET (SECTION 2 & SECTION 3)
+   ========================================================================== */
+.sat-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 736px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.sat-sheet {
+  position: relative;
+  background: linear-gradient(180deg, rgba(253, 249, 241, 0.98) 0%, rgba(244, 235, 220, 0.97) 100%);
+  border-radius: 16px;
+  padding: 34px 26px 32px;
+  border: 1.5px solid rgba(207, 162, 86, 0.76);
+  box-shadow:
+    0 24px 58px rgba(42, 30, 36, 0.26),
+    inset 0 0 0 8px rgba(255, 252, 245, 0.94),
+    inset 0 0 0 9.5px rgba(192, 103, 71, 0.16);
+  animation: satSheetEnter 0.52s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  transition: transform 0.26s ease, opacity 0.26s ease;
+}
+
+@keyframes satSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sat-sheet.is-turn-next {
+  opacity: 0.16;
+  transform: translateX(-20px) scale(0.985);
+}
+
+.sat-sheet.is-turn-prev {
+  opacity: 0.16;
+  transform: translateX(20px) scale(0.985);
+}
+
+.sat-sheet-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sat-sheet-live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(192, 103, 71, 0.12);
+  border: 1px solid rgba(192, 103, 71, 0.34);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--sat-terracotta-deep);
+  text-transform: uppercase;
+}
+
+.sat-sheet-crest {
+  width: 184px;
+  height: auto;
+  margin: 8px 0 4px;
+}
+
+.sat-sheet-title {
+  margin: 4px 0 0;
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.46rem, 4.2vw, 2.02rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  color: var(--sat-indigo-deep);
+  text-transform: uppercase;
+}
+
+.sat-sheet-sub {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--sat-terracotta-deep);
+  text-transform: uppercase;
+}
+
+.sat-sheet-org {
+  margin-top: 5px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--sat-indigo);
+}
+
+.sat-access-pill {
+  margin-top: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(192, 103, 71, 0.12);
+  border: 1px solid rgba(192, 103, 71, 0.34);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--sat-terracotta-deep);
+  line-height: 1.4;
+}
+
+.sat-sheet-intro {
+  margin: 12px auto 0;
+  max-width: 540px;
+  font-size: 0.84rem;
+  line-height: 1.68;
+  color: var(--sat-ink-soft);
+}
+
+.sat-divider-svg {
+  width: 184px;
+  height: auto;
+  margin: 14px auto 10px;
+  display: block;
+}
+
+.sat-acara-photo-wrap {
+  margin: 10px auto 6px;
+  width: min(440px, 100%);
+  border-radius: 12px;
+  padding: 4px;
+  background: linear-gradient(145deg, #f6be6a 0%, #c06747 52%, #3b3f66 100%);
+  box-shadow: 0 12px 26px rgba(42, 30, 36, 0.24);
+}
+
+.sat-acara-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+/* Countdown */
+.sat-countdown {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(400px, 100%);
+}
+
+.sat-cd-box {
+  padding: 11px 6px;
+  border-radius: 10px;
+  background: linear-gradient(165deg, #3b3f66 0%, #292c4b 100%);
+  border: 1px solid rgba(231, 196, 126, 0.74);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.sat-cd-val {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.26rem;
+  font-weight: 700;
+  color: var(--sat-amber-bright);
+  line-height: 1.1;
+}
+
+.sat-cd-lbl {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sat-gold-pale);
+}
+
+/* Sections */
+.sat-section {
+  margin-top: 30px;
+}
+
+.sat-sec-head {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.sat-sec-kicker {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sat-terracotta-deep);
+}
+
+.sat-sec-title {
+  margin: 4px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--sat-indigo-deep);
+}
+
+/* Event Grid & Calendar */
+.sat-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.sat-info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sat-info-card {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #fffdf8;
+  border: 1px solid rgba(207, 162, 86, 0.48);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sat-info-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: rgba(192, 103, 71, 0.1);
+  border: 1px solid rgba(207, 162, 86, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sat-info-icon-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.sat-info-lbl {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sat-terracotta-deep);
+}
+
+.sat-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--sat-indigo-deep);
+}
+
+.sat-cal-card {
+  padding: 14px 12px;
+  border-radius: 12px;
+  background: linear-gradient(168deg, #3b3f66 0%, #292c4b 100%);
+  border: 1.2px solid rgba(231, 196, 126, 0.74);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.sat-cal-head {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--sat-gold-pale);
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(251, 241, 218, 0.22);
+}
+
+.sat-cal-dow {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: rgba(251, 241, 218, 0.78);
+}
+
+.sat-cal-days {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.sat-cal-cell {
+  height: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  color: rgba(251, 247, 238, 0.92);
+}
+
+.sat-cal-cell.is-active {
+  background: linear-gradient(135deg, #e89643 0%, #c06747 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(232, 150, 67, 0.5);
+}
+
+.sat-action-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.sat-btn-primary {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 241, 218, 0.8);
+  background: linear-gradient(135deg, #c06747 0%, #9f4c2f 100%);
+  color: #fffbf4;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sat-btn-outline {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1.2px solid rgba(59, 63, 102, 0.4);
+  background: #fffdf8;
+  color: var(--sat-indigo);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sat-btn-outline.is-accent {
+  border-color: rgba(192, 103, 71, 0.65);
+  color: var(--sat-terracotta-deep);
+  background: rgba(232, 150, 67, 0.14);
+}
+
+/* Rundown Timeline */
+.sat-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sat-tl-item {
+  display: flex;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 11px;
+  background: #fffdf8;
+  border: 1px solid rgba(207, 162, 86, 0.45);
+  border-left: 3px solid var(--sat-terracotta);
+}
+
+.sat-tl-time {
+  flex-shrink: 0;
+  min-width: 60px;
+  height: fit-content;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #3b3f66 0%, #292c4b 100%);
+  color: var(--sat-amber-bright);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sat-tl-body strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--sat-indigo-deep);
+}
+
+.sat-tl-body p {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.52;
+  color: var(--sat-ink-soft);
+}
+
+/* Line-Up Grid */
+.sat-lineup-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sat-lineup-card {
+  padding: 13px 14px;
+  border-radius: 11px;
+  background: #fffdf8;
+  border: 1px solid rgba(207, 162, 86, 0.56);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sat-lineup-card.is-rich {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.sat-lineup-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sat-lineup-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--sat-gold-pale);
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--sat-terracotta);
+  flex-shrink: 0;
+}
+
+.sat-lineup-sesi {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--sat-indigo);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(59, 63, 102, 0.1);
+}
+
+.sat-lineup-card strong {
+  font-size: 0.86rem;
+  line-height: 1.38;
+  color: var(--sat-indigo-deep);
+}
+
+.sat-lineup-role {
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--sat-ink-soft);
+}
+
+/* Dress Code */
+.sat-dress-box {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #fffdf8;
+  border: 1px solid rgba(207, 162, 86, 0.48);
+  text-align: center;
+}
+
+.sat-swatch-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.sat-swatch-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(42, 30, 36, 0.26);
+}
+
+.sat-dress-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--sat-ink-soft);
+}
+
+/* Section 3: Committee, Contact PIC, Partners, Gallery, Accounts, RSVP */
+.sat-hosts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 12px;
+}
+
+.sat-host-card {
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: #fffdf8;
+  border: 1px solid rgba(207, 162, 86, 0.48);
+  text-align: center;
+}
+
+.sat-host-card strong {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.15rem;
+  color: var(--sat-indigo-deep);
+}
+
+.sat-preline {
+  margin: 5px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--sat-ink-soft);
+  white-space: pre-line;
+}
+
+.sat-address-box {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 11px;
+  background: rgba(192, 103, 71, 0.08);
+  border: 1px dashed rgba(192, 103, 71, 0.45);
+  text-align: center;
+}
+
+.sat-contact-box {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: #fffdf8;
+  border: 1px solid rgba(207, 162, 86, 0.62);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sat-contact-name {
+  display: block;
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  color: var(--sat-indigo-deep);
+}
+
+.sat-turut-list {
+  margin: 0;
+  padding: 14px 18px;
+  list-style: none;
+  border-radius: 11px;
+  background: #fffdf8;
+  border: 1px solid rgba(207, 162, 86, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--sat-indigo);
+}
+
+/* Gallery */
+.sat-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sat-doc-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.sat-doc-card {
+  margin: 0;
+  padding: 6px;
+  border-radius: 11px;
+  background: #fffdf8;
+  border: 1px solid rgba(207, 162, 86, 0.52);
+}
+
+.sat-doc-card.is-span2 {
+  grid-column: span 2;
+}
+
+.sat-doc-grid.is-single .sat-doc-card.is-span2 {
+  grid-column: span 1;
+}
+
+.sat-doc-frame {
+  aspect-ratio: 16 / 10;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #ece3d2;
+}
+
+.sat-doc-frame.is-wide {
+  aspect-ratio: 16 / 9;
+}
+
+.sat-doc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sat-doc-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px;
+  text-align: center;
+}
+
+.sat-doc-ph-badge {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sat-terracotta-deep);
+}
+
+.sat-doc-ph-hint {
+  font-size: 0.72rem;
+  color: var(--sat-ink-soft);
+}
+
+.sat-doc-caption {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  text-align: center;
+  color: var(--sat-ink-soft);
+}
+
+/* Bank / Ticketing Cards */
+.sat-family-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sat-bank-card {
+  padding: 14px;
+  border-radius: 11px;
+  background: linear-gradient(168deg, #fffdf8 0%, #f4ead8 100%);
+  border: 1px solid rgba(207, 162, 86, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.sat-bank-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--sat-indigo);
+  color: var(--sat-gold-pale);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.sat-bank-no {
+  margin-top: 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.96rem;
+  color: var(--sat-indigo-deep);
+}
+
+.sat-bank-name {
+  font-size: 0.76rem;
+  color: var(--sat-ink-soft);
+}
+
+.sat-copy-btn {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(59, 63, 102, 0.36);
+  background: #fffdf8;
+  color: var(--sat-indigo);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* RSVP Form */
+.sat-rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 12px;
+  background: #fffdf8;
+  border: 1px solid rgba(207, 162, 86, 0.48);
+}
+
+.sat-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sat-field label,
+.sat-field span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--sat-indigo);
+}
+
+.sat-field input,
+.sat-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(207, 162, 86, 0.5);
+  background: #ffffff;
+  color: var(--sat-indigo-deep);
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.sat-field input:focus,
+.sat-field textarea:focus {
+  border-color: var(--sat-terracotta);
+}
+
+.sat-rsvp-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.sat-toggle-pill {
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(207, 162, 86, 0.5);
+  background: #f8f0e2;
+  color: var(--sat-indigo);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sat-toggle-pill.is-active {
+  background: linear-gradient(135deg, #c06747 0%, #9f4c2f 100%);
+  border-color: var(--sat-amber-bright);
+  color: #fffbf4;
+  font-weight: 700;
+}
+
+.sat-rsvp-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #b91c1c;
+}
+
+.sat-rsvp-done {
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  background: rgba(192, 103, 71, 0.1);
+  border: 1px solid rgba(207, 162, 86, 0.56);
+}
+
+.sat-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.32rem;
+  color: var(--sat-terracotta-deep);
+}
+
+.sat-rsvp-done p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--sat-ink-soft);
+}
+
+/* Section Nav & Closing */
+.sat-nav-row {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.sat-nav-btn {
+  padding: 12px 24px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 241, 218, 0.8);
+  background: linear-gradient(135deg, #c06747 0%, #9f4c2f 100%);
+  color: #fffbf4;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sat-nav-btn.is-secondary {
+  background: #fffdf8;
+  color: var(--sat-indigo);
+  border-color: rgba(59, 63, 102, 0.4);
+}
+
+.sat-closing {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(207, 162, 86, 0.42);
+  text-align: center;
+}
+
+.sat-closing-text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--sat-ink-soft);
+}
+
+.sat-closing-host {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.14rem;
+  font-weight: 700;
+  color: var(--sat-indigo-deep);
+}
+
+/* Sticky Bottom Navigation */
+.sat-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(41, 44, 75, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(231, 196, 126, 0.68);
+  box-shadow: 0 12px 28px rgba(24, 18, 36, 0.46);
+}
+
+.sat-root.is-preview .sat-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.sat-nav-tab {
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: rgba(251, 241, 218, 0.9);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.sat-nav-tab.is-active {
+  background: linear-gradient(135deg, #e89643 0%, #c06747 100%);
+  color: #fffbf4;
+}
+
+/* Responsive & Preview Compact Adjustments */
+.sat-root.is-preview .sat-folder-shell {
+  width: min(404px, 94%);
+}
+
+.sat-root.is-preview .sat-stage-viewport {
+  height: 204px;
+}
+
+@media (max-width: 640px) {
+  .sat-folder-shell {
+    padding: 12px 12px 0;
+    border-radius: 14px;
+  }
+
+  .sat-pocket-zone {
+    width: calc(100% + 24px);
+    margin: 4px -12px 0;
+  }
+
+  .sat-tucked-card {
+    width: calc(100% - 22px);
+  }
+
+  .sat-pocket-front {
+    padding: 16px 14px 18px;
+  }
+
+  .sat-sheet {
+    padding: 26px 16px 24px;
+  }
+
+  .sat-event-grid,
+  .sat-lineup-grid,
+  .sat-hosts-grid,
+  .sat-family-cols,
+  .sat-doc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sat-doc-card.is-span2 {
+    grid-column: span 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sat-particle,
+  .sat-folder-shell,
+  .sat-living-surround,
+  .sat-living-camera,
+  .sat-festoon-bulb,
+  .sat-sunburst-burst {
+    animation: none !important;
+  }
+}

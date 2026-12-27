@@ -5,6 +5,8 @@ import { getCategoryById, getThemeByRoute } from "@/themes";
 import { ThemeCover } from "@/themes/ThemeCover";
 import ThemeRenderer from "@/themes/ThemeRenderer";
 import { getThemePrice } from "@/lib/themePrices";
+import { incrementThemePreviewView } from "@/lib/featuredTheme";
+import { getDefaultFeaturesForCategory } from "@/lib/orderPresets";
 
 export async function generateMetadata({
   params,
@@ -85,18 +87,55 @@ async function ThemePreviewLoader({
     return <NotFoundPreview />;
   }
 
+  // Catat kunjungan pratinjau secara ringan untuk mode Tema Unggulan otomatis
+  void incrementThemePreviewView(rawTheme.id);
+
   const priceEntry = await getThemePrice(rawTheme.id).catch(() => null);
-  const theme = priceEntry ? { ...rawTheme, priceLabel: priceEntry.price_label } : rawTheme;
+  const theme = priceEntry
+    ? {
+        ...rawTheme,
+        name: priceEntry.custom_name || rawTheme.name,
+        tags: priceEntry.custom_tags || rawTheme.tags,
+        priceLabel: priceEntry.price_label,
+      }
+    : rawTheme;
 
   const category = getCategoryById(theme.category);
 
   // Jika komponen interaktif tema sudah tersedia (mis. /khitanan/biru-lavender),
   // tampilkan undangan lengkap interaktif secara langsung.
   if (theme.hasLiveDemo) {
+    const previewMusikUrl = priceEntry?.preview_musik_url?.trim() || "";
+    const baseDataJson = category.sampleData.data_json || {};
+    const existingFitur = Array.isArray(baseDataJson.fitur) ? baseDataJson.fitur : [];
+    const demoFitur = previewMusikUrl
+      ? Array.from(
+          new Set([
+            ...existingFitur,
+            ...getDefaultFeaturesForCategory(theme.category),
+            ...(theme.category === "event" ? ["turut_mengundang"] : []),
+            "musik",
+          ])
+        )
+      : existingFitur;
+
     const demoData = {
       ...category.sampleData,
       kategori: theme.category,
       tema_id: theme.id,
+      data_json: {
+        ...baseDataJson,
+        ...(previewMusikUrl
+          ? {
+              fitur: demoFitur,
+              musik_url: previewMusikUrl,
+              musik_judul: priceEntry?.preview_musik_judul?.trim() || `Musik Pratinjau · ${theme.name}`,
+              musik_start: priceEntry?.preview_musik_start?.trim() || "",
+              musik_end: priceEntry?.preview_musik_end?.trim() || "",
+              musik_disabled: false,
+            }
+          : {}),
+      },
     };
 
     return (

@@ -1,0 +1,1802 @@
+/* ==========================================================================
+   BURGUNDY VELVET — Deep Wine Burgundy, Antique Gold, Parchment & Mahogany
+   Palette:
+     - Deep Burgundy & Wine Velvet:   #5B1826, #3E0D17, #772133, #2B0810
+     - Antique Gold & Burnished Brass:#B89042, #DFB86B, #967028, #F7E8C4
+     - Parchment Cream & Warm Stone:  #FAF5EC, #F3EBDC, #D6CFC3
+     - Espresso Brown & Botanical:    #3C2419, #7D644B
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.bgv-root {
+  --bgv-wine: #5b1826;
+  --bgv-wine-deep: #3d0e18;
+  --bgv-wine-soft: #7b2537;
+  --bgv-gold: #b89042;
+  --bgv-gold-bright: #dfb86b;
+  --bgv-gold-deep: #8f6a24;
+  --bgv-gold-light: #f7e8c4;
+  --bgv-espresso: #3c2419;
+  --bgv-ivory: #faf5ec;
+  --bgv-ink: #38141c;
+  --bgv-ink-soft: #63534b;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--bgv-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #cfc6b8;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bgv-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED WARM STONE, DEEP BURGUNDY VELVET & POCKET WATCH FLAT-LAY
+   ========================================================================== */
+.bgv-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #cfc6b8;
+  background-image: url("/images/burgundy-velvet-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.bgv-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(255, 250, 240, 0.04) 0%,
+    rgba(40, 14, 18, 0.24) 100%
+  );
+}
+
+.bgv-root.is-preview .bgv-backdrop {
+  position: absolute;
+}
+
+/* ==========================================================================
+   DRIFTING DRIED BOTANICALS, WINE PETALS & ANTIQUE-GOLD MOTES
+   ========================================================================== */
+.bgv-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bgv-root.is-preview .bgv-particles {
+  position: absolute;
+}
+
+.bgv-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: bgvParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes bgvParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.86;
+  }
+  50% {
+    transform: translate3d(var(--bgv-sway, 16px), 52vh, 0) rotate(var(--bgv-rot, 24deg));
+  }
+  86% {
+    opacity: 0.74;
+  }
+  100% {
+    transform: translate3d(calc(var(--bgv-sway, 16px) * -0.5), 112vh, 0)
+      rotate(calc(var(--bgv-rot, 24deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   SIGNATURE OPENING: LIVING MAHOGANY STUDY & 100% SOLID FRENCH DOUBLE DOORS
+   Exact 4:3 (1600x1200) pixel-aligned facade + solid doors swinging inward!
+   ZERO transparent margins, ZERO floating edges, ZERO blur!
+   ========================================================================== */
+.bgv-living-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.48s cubic-bezier(0.22, 0.72, 0.28, 1);
+  will-change: opacity;
+}
+
+.bgv-living-overlay.is-fadeout {
+  opacity: 0;
+}
+
+.bgv-living-surround {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(66, 18, 28, 0.9) 0%,
+    rgba(24, 6, 10, 0.99) 82%
+  );
+  animation: bgvSurroundIn 0.46s cubic-bezier(0.22, 0.78, 0.28, 1) forwards;
+  will-change: opacity;
+}
+
+@keyframes bgvSurroundIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Aspect-Locked 4:3 Heritage Study Stage */
+.bgv-living-camera {
+  position: relative;
+  z-index: 2;
+  width: min(1140px, 98vw, calc(92vh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 32px 84px rgba(18, 4, 8, 0.76);
+  border: 1.5px solid rgba(223, 184, 107, 0.6);
+  transform-origin: 50% 54%;
+  animation: bgvStageExpand 0.74s cubic-bezier(0.22, 0.78, 0.24, 1) forwards;
+  transition: transform 1.24s cubic-bezier(0.24, 0.68, 0.24, 1);
+  will-change: transform, opacity;
+}
+
+@keyframes bgvStageExpand {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(var(--bgv-dx, 0px), var(--bgv-dy, -3vh), 0)
+      scale(var(--bgv-start-scale, 0.52));
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.bgv-living-overlay.is-open .bgv-living-camera {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1.22);
+}
+
+.bgv-living-overlay.is-enter .bgv-living-camera,
+.bgv-living-overlay.is-fadeout .bgv-living-camera {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1.38);
+}
+
+.bgv-living-stage,
+.bgv-living-custom-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #22100b;
+}
+
+.bgv-living-custom-photo,
+.bgv-facade-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bgv-facade-img {
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Exact Recessed French Doorway Aperture (38.94..60.98%, 31.51..78.87%) */
+.bgv-door-aperture {
+  position: absolute;
+  left: 38.94%;
+  top: 31.51%;
+  width: 22.04%;
+  height: 47.36%;
+  z-index: 2;
+  overflow: hidden;
+  perspective: 780px;
+  perspective-origin: 50% 50%;
+  background: #2b180e;
+}
+
+.bgv-door-garden {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.03);
+  transition: transform 1.25s ease;
+}
+
+.bgv-living-overlay.is-open .bgv-door-garden,
+.bgv-living-overlay.is-enter .bgv-door-garden,
+.bgv-living-overlay.is-fadeout .bgv-door-garden {
+  transform: scale(1.1);
+}
+
+.bgv-door-sunset-spill {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 54% 34%,
+    rgba(255, 236, 180, 0.65) 0%,
+    rgba(235, 178, 86, 0.24) 54%,
+    rgba(30, 14, 8, 0.26) 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.16;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.bgv-living-overlay.is-open .bgv-door-sunset-spill,
+.bgv-living-overlay.is-enter .bgv-door-sunset-spill,
+.bgv-living-overlay.is-fadeout .bgv-door-sunset-spill {
+  opacity: 0.82;
+}
+
+.bgv-door-jamb-shadow {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 8px 16px rgba(24, 10, 6, 0.56), inset 0 0 12px rgba(24, 10, 6, 0.36);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* 100% SOLID Mahogany French Double Doors Swinging Inward Flush Inside Jamb */
+.bgv-door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 2;
+  overflow: hidden;
+  background: #3b2013;
+  transform-style: preserve-3d;
+  transition: transform 1.08s cubic-bezier(0.28, 0.76, 0.24, 1);
+  will-change: transform;
+}
+
+.bgv-door-leaf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 10, 6, 0.44);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.bgv-door-leaf.is-left {
+  left: 0;
+  transform-origin: 0% 50%;
+  transform: rotateY(0deg);
+}
+
+.bgv-door-leaf.is-right {
+  right: 0;
+  transform-origin: 100% 50%;
+  transform: rotateY(0deg);
+}
+
+.bgv-living-overlay.is-open .bgv-door-leaf.is-left,
+.bgv-living-overlay.is-enter .bgv-door-leaf.is-left,
+.bgv-living-overlay.is-fadeout .bgv-door-leaf.is-left {
+  transform: rotateY(78deg);
+}
+
+.bgv-living-overlay.is-open .bgv-door-leaf.is-right,
+.bgv-living-overlay.is-enter .bgv-door-leaf.is-right,
+.bgv-living-overlay.is-fadeout .bgv-door-leaf.is-right {
+  transform: rotateY(-78deg);
+}
+
+.bgv-living-overlay.is-open .bgv-door-leaf::after,
+.bgv-living-overlay.is-enter .bgv-door-leaf::after,
+.bgv-living-overlay.is-fadeout .bgv-door-leaf::after {
+  opacity: 0.72;
+}
+
+.bgv-door-leaf-img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+/* Warm Breathing Glow on the Real Antique Brass Table Lamp (76.9%, 53.2%) */
+.bgv-lamp-glow {
+  position: absolute;
+  z-index: 5;
+  left: 76.9%;
+  top: 53.2%;
+  width: 20%;
+  height: 24%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 232, 168, 0.78) 0%,
+    rgba(232, 174, 82, 0.32) 48%,
+    rgba(232, 174, 82, 0) 76%
+  );
+  mix-blend-mode: screen;
+  animation: bgvLampWarmth 1.35s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+@keyframes bgvLampWarmth {
+  0% {
+    opacity: 0.36;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  100% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1.16);
+  }
+}
+
+.bgv-crescent-glint {
+  position: absolute;
+  z-index: 5;
+  left: 53%;
+  top: 21%;
+  width: 5.5%;
+  height: 7%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 246, 214, 0.72) 0%, rgba(255, 246, 214, 0) 70%);
+  mix-blend-mode: screen;
+  opacity: 0.65;
+}
+
+.bgv-living-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: radial-gradient(
+    ellipse at 50% 54%,
+    rgba(24, 6, 10, 0) 46%,
+    rgba(20, 5, 9, 0.48) 100%
+  );
+  pointer-events: none;
+}
+
+/* Parchment Cream & Deep Burgundy Greeting Plaque Rising as the French Doors Open */
+.bgv-greeting-plaque {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: clamp(24px, 5vh, 52px);
+  width: min(420px, 88vw);
+  padding: 15px 22px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(252, 248, 240, 0.96) 0%, rgba(244, 236, 220, 0.95) 100%);
+  border: 1.4px solid rgba(184, 144, 66, 0.86);
+  box-shadow: 0 22px 48px rgba(24, 6, 10, 0.62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  opacity: 0;
+  transform: translate3d(-50%, 18px, 0) scale(0.96);
+  transition: opacity 0.62s ease, transform 0.62s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.bgv-living-overlay.is-open .bgv-greeting-plaque,
+.bgv-living-overlay.is-enter .bgv-greeting-plaque {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.bgv-greeting-arabic {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: #4b1420;
+  line-height: 1.25;
+}
+
+.bgv-greeting-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #967028;
+  text-transform: uppercase;
+}
+
+.bgv-greeting-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.26rem;
+  font-weight: 700;
+  color: #38141c;
+  line-height: 1.18;
+}
+
+.bgv-greeting-host {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #6b4e3c;
+}
+
+/* Section 2 <-> Section 3 Deep Burgundy & Antique Gold Sweep Veil */
+.bgv-wine-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(91, 24, 38, 0) 0%,
+    rgba(91, 24, 38, 0.58) 44%,
+    rgba(184, 144, 66, 0.7) 56%,
+    rgba(91, 24, 38, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.bgv-wine-veil.is-sweeping {
+  animation: bgvVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes bgvVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: BURGUNDY VELVET SYUKURAN KEEPSAKE FOLIO COVER
+   ========================================================================== */
+.bgv-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 16px 34px;
+}
+
+.bgv-root.is-preview .bgv-cover-stage {
+  min-height: 100%;
+  padding: 16px 10px 22px;
+}
+
+.bgv-folio-shell {
+  position: relative;
+  width: min(454px, 95vw);
+  border-radius: 22px;
+  overflow: hidden;
+  padding: 10px 10px 10px 22px;
+  background-color: #4a121e;
+  background-image:
+    linear-gradient(162deg, rgba(91, 24, 38, 0.26) 0%, rgba(44, 9, 17, 0.58) 100%),
+    url("/images/burgundy-velvet-damask-tile.jpg");
+  background-size: cover;
+  background-position: center;
+  border: 1.8px solid rgba(247, 232, 196, 0.84);
+  box-shadow:
+    0 28px 64px rgba(34, 8, 14, 0.54),
+    0 0 0 1px rgba(255, 250, 238, 0.34);
+  animation: bgvCardFloat 8s ease-in-out infinite;
+  transition: transform 0.56s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.44s ease;
+  will-change: transform, opacity;
+}
+
+@keyframes bgvCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.bgv-folio-shell.is-opening {
+  animation: none;
+  transform: scale(1.04);
+  opacity: 0.06;
+}
+
+.bgv-velvet-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  background: linear-gradient(180deg, #731f30 0%, #521422 52%, #340b14 100%);
+  border-right: 1.4px dashed rgba(247, 232, 196, 0.8);
+  box-shadow: 2px 0 10px rgba(24, 5, 10, 0.52);
+}
+
+.bgv-folio-card {
+  position: relative;
+  width: 100%;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #fffdf9 0%, #f5eee0 100%);
+  border: 1.4px solid rgba(184, 144, 66, 0.68);
+  box-shadow:
+    inset 0 0 0 5px rgba(255, 253, 248, 0.94),
+    inset 0 0 0 6.5px rgba(91, 24, 38, 0.18);
+  padding: 14px 0 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bgv-folio-topbar {
+  width: 100%;
+  padding: 0 18px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bgv-loc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(91, 24, 38, 0.08);
+  border: 1px solid rgba(91, 24, 38, 0.28);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--bgv-wine);
+  text-transform: uppercase;
+  max-width: 72%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bgv-loc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bgv-gold);
+  flex-shrink: 0;
+}
+
+.bgv-year-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #5b1826 0%, #3d0e18 100%);
+  border: 1px solid rgba(247, 232, 196, 0.74);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f9ebc8;
+}
+
+.bgv-crest-wrap {
+  width: 152px;
+  margin: 2px auto 6px;
+}
+
+.bgv-crest-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Full-Width Classic Mahogany Study & Sunset Garden Arch Window */
+.bgv-arch-viewport {
+  position: relative;
+  width: calc(100% - 28px);
+  height: clamp(238px, 60vw, 296px);
+  margin: 0 auto;
+  padding: 4px;
+  border-radius: 36px 36px 12px 12px;
+  background: linear-gradient(180deg, #dfb86b 0%, #967028 62%, #4a121e 100%);
+  box-shadow:
+    0 12px 26px rgba(38, 10, 16, 0.28),
+    inset 0 0 0 1px rgba(255, 248, 224, 0.56);
+  cursor: pointer;
+}
+
+.bgv-arch-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 32px 32px 8px 8px;
+  overflow: hidden;
+  background: #22100b;
+}
+
+.bgv-arch-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.bgv-arch-viewport:hover .bgv-arch-photo {
+  transform: scale(1.028);
+}
+
+.bgv-arch-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(32, 8, 12, 0.1) 0%,
+    rgba(32, 8, 12, 0) 56%,
+    rgba(32, 8, 12, 0.44) 100%
+  );
+  pointer-events: none;
+}
+
+.bgv-arch-kicker {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(61, 14, 24, 0.88);
+  border: 1px solid rgba(247, 232, 196, 0.78);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #f9ebc8;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Frosted Vellum Belly Band + Interactive Pocket Watch Wax Seal */
+.bgv-vellum-band {
+  position: relative;
+  width: 100%;
+  margin-top: 12px;
+  padding: 6px 14px;
+  background: linear-gradient(
+    90deg,
+    rgba(243, 235, 220, 0.78) 0%,
+    rgba(255, 253, 248, 0.96) 50%,
+    rgba(243, 235, 220, 0.78) 100%
+  );
+  border-top: 1px solid rgba(184, 144, 66, 0.52);
+  border-bottom: 1px solid rgba(184, 144, 66, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bgv-vellum-art {
+  width: 100%;
+  max-width: 396px;
+}
+
+.bgv-vellum-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.bgv-seal-btn {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.bgv-seal-btn:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+
+.bgv-seal-btn.is-unsealing {
+  transform: translateY(-50%) scale(1.2) rotate(12deg);
+  opacity: 0.35;
+}
+
+.bgv-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(38, 10, 16, 0.42));
+}
+
+/* Cover Text Content */
+.bgv-folio-body {
+  width: 100%;
+  padding: 14px 22px 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bgv-cover-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.5rem, 4.7vw, 1.92rem);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--bgv-wine-deep);
+}
+
+.bgv-cover-host {
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.94rem, 2.5vw, 1.06rem);
+  font-weight: 600;
+  color: var(--bgv-gold-deep);
+  line-height: 1.32;
+}
+
+.bgv-cover-note {
+  margin: 7px auto 0;
+  max-width: 344px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: rgba(91, 24, 38, 0.06);
+  border: 1px solid rgba(184, 144, 66, 0.38);
+  font-size: 0.7rem;
+  line-height: 1.48;
+  color: var(--bgv-wine);
+}
+
+.bgv-divider-svg {
+  width: 176px;
+  height: auto;
+  margin: 9px auto 8px;
+  display: block;
+}
+
+.bgv-cover-datetime {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--bgv-wine-deep);
+}
+
+.bgv-cover-venue {
+  margin-top: 3px;
+  font-size: 0.74rem;
+  color: var(--bgv-ink-soft);
+  line-height: 1.4;
+}
+
+.bgv-cover-dress {
+  margin-top: 5px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--bgv-espresso);
+}
+
+/* High-Contrast Parchment Cream & Deep Burgundy Guest Plaque */
+.bgv-guest-plaque {
+  margin-top: 14px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #faf4e8 0%, #f1e6d2 100%);
+  border: 1.2px solid rgba(91, 24, 38, 0.34);
+  box-shadow: inset 0 0 0 2px rgba(255, 253, 248, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.bgv-guest-kicker {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--bgv-gold-deep);
+}
+
+.bgv-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--bgv-wine-deep);
+  line-height: 1.25;
+}
+
+.bgv-guest-note {
+  font-size: 0.63rem;
+  color: var(--bgv-ink-soft);
+}
+
+/* Deep Burgundy Velvet & Antique Gold Entrance CTA Button */
+.bgv-open-btn {
+  margin-top: 14px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1.2px solid rgba(247, 232, 196, 0.82);
+  background: linear-gradient(135deg, #631929 0%, #3d0e18 58%, #772133 100%);
+  color: #fff8ea;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow:
+    0 12px 24px rgba(38, 8, 14, 0.36),
+    inset 0 1px 0 rgba(247, 232, 196, 0.42);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.bgv-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 16px 28px rgba(38, 8, 14, 0.44);
+}
+
+.bgv-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.bgv-cta-caption {
+  margin-top: 8px;
+  font-size: 0.64rem;
+  line-height: 1.4;
+  color: var(--bgv-ink-soft);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHEET (SECTION 2 & SECTION 3)
+   ========================================================================== */
+.bgv-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.bgv-sheet {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 253, 249, 0.98) 0%, rgba(246, 239, 226, 0.97) 100%);
+  border-radius: 18px;
+  padding: 34px 26px 32px;
+  border: 1.5px solid rgba(184, 144, 66, 0.66);
+  box-shadow:
+    0 24px 58px rgba(34, 8, 14, 0.34),
+    inset 0 0 0 8px rgba(253, 250, 242, 0.94),
+    inset 0 0 0 9.5px rgba(91, 24, 38, 0.18);
+  animation: bgvSheetEnter 0.52s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  transition: transform 0.26s ease, opacity 0.26s ease;
+}
+
+@keyframes bgvSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.bgv-sheet.is-turn-next {
+  opacity: 0.16;
+  transform: translateX(-20px) scale(0.985);
+}
+
+.bgv-sheet.is-turn-prev {
+  opacity: 0.16;
+  transform: translateX(20px) scale(0.985);
+}
+
+.bgv-sheet-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bgv-sheet-crest {
+  width: 148px;
+  height: auto;
+  margin-bottom: 6px;
+}
+
+.bgv-sheet-arabic {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.54rem;
+  font-weight: 700;
+  color: var(--bgv-wine);
+  line-height: 1.4;
+}
+
+.bgv-sheet-eyebrow {
+  margin-top: 2px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--bgv-gold-deep);
+  text-transform: uppercase;
+}
+
+.bgv-sheet-salam {
+  margin: 12px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--bgv-wine);
+}
+
+.bgv-sheet-intro {
+  margin: 8px auto 0;
+  max-width: 520px;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: var(--bgv-ink-soft);
+}
+
+.bgv-sheet-title {
+  margin: 14px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.75rem, 4.8vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--bgv-wine-deep);
+}
+
+.bgv-sheet-host {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--bgv-gold-deep);
+}
+
+.bgv-sheet-note-box {
+  margin: 10px auto 0;
+  max-width: 480px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(91, 24, 38, 0.06);
+  border: 1px solid rgba(184, 144, 66, 0.36);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--bgv-wine);
+}
+
+.bgv-acara-photo-wrap {
+  margin: 12px auto 4px;
+  width: min(360px, 100%);
+  border-radius: 14px;
+  padding: 5px;
+  background: linear-gradient(160deg, #dfb86b 0%, #5b1826 100%);
+  box-shadow: 0 12px 26px rgba(34, 8, 14, 0.24);
+}
+
+.bgv-acara-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+/* Countdown */
+.bgv-countdown {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(380px, 100%);
+}
+
+.bgv-cd-box {
+  padding: 10px 6px;
+  border-radius: 12px;
+  background: linear-gradient(165deg, #5b1826 0%, #3d0e18 100%);
+  border: 1px solid rgba(223, 184, 107, 0.65);
+  color: #fff8ea;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.bgv-cd-val {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: #f7e8c4;
+  line-height: 1.1;
+}
+
+.bgv-cd-lbl {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 248, 234, 0.85);
+}
+
+/* Sections */
+.bgv-section {
+  margin-top: 28px;
+}
+
+.bgv-sec-head {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.bgv-sec-kicker {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bgv-gold-deep);
+}
+
+.bgv-sec-title {
+  margin: 4px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--bgv-wine-deep);
+}
+
+/* Event Grid & Calendar */
+.bgv-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.bgv-info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bgv-info-card {
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: #fffdf9;
+  border: 1px solid rgba(184, 144, 66, 0.38);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.bgv-info-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(91, 24, 38, 0.08);
+  border: 1px solid rgba(184, 144, 66, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bgv-info-icon-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.bgv-info-lbl {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bgv-gold-deep);
+}
+
+.bgv-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--bgv-wine-deep);
+}
+
+.bgv-cal-card {
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: linear-gradient(168deg, #5b1826 0%, #3d0e18 100%);
+  border: 1.2px solid rgba(223, 184, 107, 0.66);
+  color: #fff8ea;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.bgv-cal-head {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #f7e8c4;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(247, 232, 196, 0.25);
+}
+
+.bgv-cal-dow {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: rgba(247, 232, 196, 0.74);
+}
+
+.bgv-cal-days {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.bgv-cal-cell {
+  height: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  color: rgba(255, 248, 234, 0.9);
+}
+
+.bgv-cal-cell.is-active {
+  background: linear-gradient(135deg, #dfb86b 0%, #b08535 100%);
+  color: #2b0810;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(223, 184, 107, 0.45);
+}
+
+.bgv-action-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.bgv-btn-primary {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(247, 232, 196, 0.74);
+  background: linear-gradient(135deg, #5b1826 0%, #3d0e18 100%);
+  color: #fff8ea;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bgv-btn-outline {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1.2px solid rgba(91, 24, 38, 0.42);
+  background: #fffdf9;
+  color: var(--bgv-wine);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Optional Highlight, Dresscode, Rundown, Quote */
+.bgv-highlight-box {
+  padding: 14px 18px;
+  border-radius: 13px;
+  background: rgba(91, 24, 38, 0.06);
+  border: 1px solid rgba(184, 144, 66, 0.38);
+  text-align: center;
+}
+
+.bgv-highlight-title {
+  display: block;
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.22rem;
+  color: var(--bgv-wine-deep);
+}
+
+.bgv-dress-box {
+  padding: 14px 18px;
+  border-radius: 13px;
+  background: #fffdf9;
+  border: 1px solid rgba(184, 144, 66, 0.34);
+  text-align: center;
+}
+
+.bgv-swatch-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.bgv-swatch-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(34, 8, 14, 0.24);
+}
+
+.bgv-dress-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--bgv-ink-soft);
+}
+
+.bgv-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bgv-tl-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fffdf9;
+  border: 1px solid rgba(184, 144, 66, 0.34);
+}
+
+.bgv-tl-time {
+  flex-shrink: 0;
+  min-width: 58px;
+  height: fit-content;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #5b1826 0%, #3d0e18 100%);
+  color: #f7e8c4;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.bgv-tl-body strong {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--bgv-wine-deep);
+}
+
+.bgv-tl-body p {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--bgv-ink-soft);
+}
+
+.bgv-quote-box {
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(248, 241, 229, 0.94) 0%, rgba(238, 228, 210, 0.9) 100%);
+  border-left: 3.5px solid var(--bgv-gold);
+  text-align: center;
+}
+
+.bgv-quote-box p {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--bgv-wine-deep);
+}
+
+/* Section 3: Hosts, Turut Mengundang, Gallery, Bank, RSVP */
+.bgv-hosts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.bgv-host-card {
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: #fffdf9;
+  border: 1px solid rgba(184, 144, 66, 0.38);
+  text-align: center;
+}
+
+.bgv-host-card strong {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.15rem;
+  color: var(--bgv-wine-deep);
+}
+
+.bgv-preline {
+  margin: 5px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--bgv-ink-soft);
+  white-space: pre-line;
+}
+
+.bgv-address-box {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(91, 24, 38, 0.05);
+  border: 1px dashed rgba(184, 144, 66, 0.44);
+  text-align: center;
+}
+
+.bgv-turut-list {
+  margin: 0;
+  padding: 14px 18px;
+  list-style: none;
+  border-radius: 13px;
+  background: #fffdf9;
+  border: 1px solid rgba(184, 144, 66, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--bgv-wine);
+}
+
+/* Gallery */
+.bgv-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bgv-doc-card {
+  margin: 0;
+  padding: 6px;
+  border-radius: 13px;
+  background: #fffdf9;
+  border: 1px solid rgba(184, 144, 66, 0.4);
+}
+
+.bgv-doc-card.is-span2 {
+  grid-column: span 2;
+}
+
+.bgv-doc-frame {
+  aspect-ratio: 4 / 3;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #ece3d3;
+}
+
+.bgv-doc-frame.is-wide {
+  aspect-ratio: 16 / 9;
+}
+
+.bgv-doc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bgv-doc-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px;
+  text-align: center;
+}
+
+.bgv-doc-ph-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bgv-wine);
+}
+
+.bgv-doc-ph-hint {
+  font-size: 0.72rem;
+  color: var(--bgv-ink-soft);
+}
+
+.bgv-doc-caption {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  text-align: center;
+  color: var(--bgv-ink-soft);
+}
+
+/* Bank Cards */
+.bgv-family-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bgv-bank-card {
+  padding: 14px;
+  border-radius: 13px;
+  background: linear-gradient(168deg, #fffdf9 0%, #f1e8d8 100%);
+  border: 1px solid rgba(184, 144, 66, 0.46);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.bgv-bank-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bgv-wine);
+  color: #f7e8c4;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.bgv-bank-no {
+  margin-top: 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.96rem;
+  color: var(--bgv-wine-deep);
+}
+
+.bgv-bank-name {
+  font-size: 0.76rem;
+  color: var(--bgv-ink-soft);
+}
+
+.bgv-copy-btn {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(91, 24, 38, 0.36);
+  background: #ffffff;
+  color: var(--bgv-wine);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* RSVP Form */
+.bgv-rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 14px;
+  background: #fffdf9;
+  border: 1px solid rgba(184, 144, 66, 0.36);
+}
+
+.bgv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bgv-field label,
+.bgv-field span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--bgv-wine);
+}
+
+.bgv-field input,
+.bgv-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(91, 24, 38, 0.28);
+  background: #ffffff;
+  color: var(--bgv-wine-deep);
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.bgv-field input:focus,
+.bgv-field textarea:focus {
+  border-color: var(--bgv-wine);
+}
+
+.bgv-rsvp-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.bgv-toggle-pill {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(91, 24, 38, 0.28);
+  background: #f5efe3;
+  color: var(--bgv-wine);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bgv-toggle-pill.is-active {
+  background: linear-gradient(135deg, #5b1826 0%, #3d0e18 100%);
+  border-color: var(--bgv-gold);
+  color: #f7e8c4;
+}
+
+.bgv-rsvp-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #a6342c;
+}
+
+.bgv-rsvp-done {
+  padding: 20px;
+  border-radius: 14px;
+  text-align: center;
+  background: rgba(91, 24, 38, 0.08);
+  border: 1px solid rgba(184, 144, 66, 0.36);
+}
+
+.bgv-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.32rem;
+  color: var(--bgv-wine);
+}
+
+.bgv-rsvp-done p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--bgv-ink-soft);
+}
+
+/* Section Nav & Closing */
+.bgv-nav-row {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.bgv-nav-btn {
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(247, 232, 196, 0.78);
+  background: linear-gradient(135deg, #5b1826 0%, #3d0e18 100%);
+  color: #fff8ea;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bgv-nav-btn.is-secondary {
+  background: #fffdf9;
+  color: var(--bgv-wine);
+  border-color: rgba(91, 24, 38, 0.42);
+}
+
+.bgv-closing {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(184, 144, 66, 0.36);
+  text-align: center;
+}
+
+.bgv-closing-text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--bgv-ink-soft);
+}
+
+.bgv-closing-host {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--bgv-wine-deep);
+}
+
+/* Sticky Bottom Navigation */
+.bgv-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(61, 14, 24, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(247, 232, 196, 0.6);
+  box-shadow: 0 12px 28px rgba(24, 5, 10, 0.48);
+}
+
+.bgv-root.is-preview .bgv-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.bgv-nav-tab {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 248, 234, 0.88);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.bgv-nav-tab.is-active {
+  background: linear-gradient(135deg, #dfb86b 0%, #b08535 100%);
+  color: #2b0810;
+}
+
+/* Responsive & Preview Compact Adjustments */
+.bgv-root.is-preview .bgv-folio-shell {
+  width: min(396px, 94%);
+}
+
+.bgv-root.is-preview .bgv-arch-viewport {
+  height: 224px;
+}
+
+@media (max-width: 640px) {
+  .bgv-folio-shell {
+    padding: 8px 8px 8px 18px;
+    border-radius: 20px;
+  }
+
+  .bgv-velvet-spine {
+    width: 11px;
+  }
+
+  .bgv-folio-body {
+    padding: 14px 16px 0;
+  }
+
+  .bgv-sheet {
+    padding: 26px 16px 24px;
+  }
+
+  .bgv-event-grid,
+  .bgv-hosts-grid,
+  .bgv-family-cols,
+  .bgv-doc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bgv-doc-card.is-span2 {
+    grid-column: span 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bgv-particle,
+  .bgv-folio-shell,
+  .bgv-living-surround,
+  .bgv-living-camera,
+  .bgv-lamp-glow {
+    animation: none !important;
+  }
+}

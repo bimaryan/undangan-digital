@@ -13,15 +13,22 @@ type SectionAmplopProps = {
 
 export function SectionAmplop({ editing, onUpdate }: SectionAmplopProps) {
   const catMeta = getCategoryEditorMeta(editing.kategori);
+  const isEvent = editing.kategori === "event";
   return (
     <article className={styles.card}>
       <div className={styles.cardHeader}>
         <div className={styles.cardHeaderLeft}>
           <span className={styles.sectionBadge}>05</span>
           <div>
-            <h2 className={styles.cardTitle}>Amplop Digital &amp; Penutup Halaman</h2>
+            <h2 className={styles.cardTitle}>
+              {isEvent
+                ? "Pembayaran Tiket / Kontribusi Event & Penutup"
+                : "Amplop Digital & Penutup Halaman"}
+            </h2>
             <p className={styles.cardDesc}>
-              Daftar rekening bank atau e-wallet tanda kasih serta ucapan footer paling bawah.
+              {isEvent
+                ? "Opsional untuk rekening pembayaran tiket/HTM, biaya registrasi, donasi acara, atau dukungan sponsor, serta ucapan penutup halaman."
+                : "Daftar rekening bank atau e-wallet tanda kasih serta ucapan footer paling bawah."}
             </p>
           </div>
         </div>

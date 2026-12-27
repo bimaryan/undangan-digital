@@ -4,6 +4,7 @@ import {
   acquireWhatsappOrderLock,
   countUnpaidPendingOrdersByWhatsapp,
   createOrder,
+  ThemeUnavailableError,
 } from "@/lib/orders";
 import { rateLimit } from "@/lib/rate-limit";
 import { isSameOrigin } from "@/lib/session";
@@ -101,6 +102,9 @@ export async function POST(req: NextRequest) {
       await releaseWaLock();
     }
   } catch (error) {
+    if (error instanceof ThemeUnavailableError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
     console.error("POST /api/orders error:", error);
     return NextResponse.json(
       { error: "Gagal menyimpan pesanan ke server. Pastikan database aktif dan coba lagi." },

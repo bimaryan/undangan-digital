@@ -1,0 +1,2008 @@
+/* ==========================================================================
+   MODERN AUDITORIUM — Event Category #3 (Seminar, Konferensi & Talkshow)
+   Palette:
+     - Charcoal Slate:             #262B34, #1C2028, #333A46, #0F172A
+     - Electric Cobalt:            #2563EB, #1D4ED8, #3B82F6, #DBEAFE
+     - Brushed Aluminum & White:   #FFFFFF, #F8FAFC, #CBD5E1, #94A3B8
+     - Natural Oak Accent:         #C29562, #9A6F40
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+.mad-root {
+  --mad-charcoal: #262b34;
+  --mad-charcoal-deep: #181c23;
+  --mad-cobalt: #2563eb;
+  --mad-cobalt-deep: #1d4ed8;
+  --mad-cobalt-glow: #3b82f6;
+  --mad-cobalt-pale: #dbeafe;
+  --mad-silver: #cbd5e1;
+  --mad-silver-dim: #94a3b8;
+  --mad-oak: #b88b58;
+  --mad-ink: #0f172a;
+  --mad-ink-soft: #475569;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--mad-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #252a32;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mad-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED CHARCOAL SLATE, STRUCTURED LINEN & ELECTRIC COBALT FLAT-LAY
+   ========================================================================== */
+.mad-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #252a32;
+  background-image: url("/images/modern-auditorium-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.mad-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(24, 28, 36, 0.1) 0%,
+    rgba(12, 16, 24, 0.42) 100%
+  );
+}
+
+.mad-root.is-preview .mad-backdrop {
+  position: absolute;
+}
+
+/* ==========================================================================
+   CRISP SUBTLE ELECTRIC COBALT & BRUSHED ALUMINUM MOTES
+   ========================================================================== */
+.mad-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mad-root.is-preview .mad-particles {
+  position: absolute;
+}
+
+.mad-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: madParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes madParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(var(--mad-sway, 12px), 52vh, 0) rotate(var(--mad-rot, 18deg));
+  }
+  85% {
+    opacity: 0.68;
+  }
+  100% {
+    transform: translate3d(calc(var(--mad-sway, 12px) * -0.5), 112vh, 0)
+      rotate(calc(var(--mad-rot, 18deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   SIGNATURE OPENING: ARCHITECTURAL LOUVER PARTING & ELECTRIC COBALT POWER-UP
+   Exact 4:3 HD stage — pure GPU compositor, ZERO preserve-3d blur!
+   ========================================================================== */
+.mad-living-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.48s cubic-bezier(0.22, 0.72, 0.28, 1);
+  will-change: opacity;
+}
+
+.mad-living-overlay.is-fadeout {
+  opacity: 0;
+}
+
+.mad-living-surround {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(30, 41, 59, 0.9) 0%,
+    rgba(11, 15, 24, 0.98) 84%
+  );
+  animation: madSurroundIn 0.44s cubic-bezier(0.22, 0.78, 0.28, 1) forwards;
+  will-change: opacity;
+}
+
+@keyframes madSurroundIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.mad-living-camera {
+  position: relative;
+  z-index: 2;
+  width: min(1140px, 98vw, calc(92vh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 32px 88px rgba(0, 0, 0, 0.8);
+  border: 1.5px solid rgba(59, 130, 246, 0.72);
+  transform-origin: 50% 50%;
+  animation: madStageExpand 0.66s cubic-bezier(0.22, 0.78, 0.24, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes madStageExpand {
+  0% {
+    opacity: 0.36;
+    transform: translate3d(var(--mad-dx, 0px), var(--mad-dy, -3vh), 0)
+      scale(var(--mad-start-scale, 0.52));
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.mad-living-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #181c24;
+  overflow: hidden;
+}
+
+.mad-stage-motion {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-origin: 50% 54%;
+  transform: scale(1);
+  transition: transform 1.44s cubic-bezier(0.24, 0.68, 0.24, 1);
+  will-change: transform;
+}
+
+.mad-living-overlay.is-powerup .mad-stage-motion {
+  transform: scale(1.13);
+}
+
+.mad-living-overlay.is-enter .mad-stage-motion,
+.mad-living-overlay.is-fadeout .mad-stage-motion {
+  transform: scale(1.22);
+}
+
+.mad-stage-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Warm-White Ceiling Linear LED Beams */
+.mad-ceiling-led-glow {
+  position: absolute;
+  top: -4%;
+  left: 12%;
+  right: 12%;
+  height: 30%;
+  z-index: 2;
+  background: radial-gradient(
+    ellipse at 50% 24%,
+    rgba(255, 244, 224, 0.52) 0%,
+    rgba(224, 194, 152, 0.18) 52%,
+    rgba(224, 194, 152, 0) 78%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.72s ease 0.12s;
+}
+
+.mad-living-overlay.is-powerup .mad-ceiling-led-glow,
+.mad-living-overlay.is-enter .mad-ceiling-led-glow {
+  opacity: 1;
+}
+
+/* Electric Cobalt Left & Right Balcony Linear LED Strips */
+.mad-balcony-cobalt {
+  position: absolute;
+  top: 43%;
+  width: 33%;
+  height: 9%;
+  z-index: 3;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(96, 165, 250, 0.78) 0%,
+    rgba(37, 99, 235, 0.36) 48%,
+    rgba(37, 99, 235, 0) 76%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.68s ease 0.22s;
+}
+
+.mad-balcony-cobalt.is-left {
+  left: 0;
+  transform: rotate(7deg);
+}
+
+.mad-balcony-cobalt.is-right {
+  right: 0;
+  transform: rotate(-7deg);
+}
+
+.mad-living-overlay.is-powerup .mad-balcony-cobalt,
+.mad-living-overlay.is-enter .mad-balcony-cobalt {
+  opacity: 1;
+  animation: madCobaltPulse 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes madCobaltPulse {
+  0% {
+    opacity: 0.56;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Electric Cobalt Vertical Stage Backdrop Bars */
+.mad-stage-cobalt-bar {
+  position: absolute;
+  top: 35%;
+  width: 5%;
+  height: 32%;
+  z-index: 3;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(147, 197, 253, 0.85) 0%,
+    rgba(37, 99, 235, 0.38) 46%,
+    rgba(37, 99, 235, 0) 76%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.68s ease 0.28s;
+}
+
+.mad-stage-cobalt-bar.b-left {
+  left: 43.8%;
+}
+
+.mad-stage-cobalt-bar.b-right {
+  left: 56.2%;
+}
+
+.mad-living-overlay.is-powerup .mad-stage-cobalt-bar,
+.mad-living-overlay.is-enter .mad-stage-cobalt-bar {
+  opacity: 1;
+}
+
+/* Overhead Keynote Podium Spotlight Beam */
+.mad-podium-spotlight {
+  position: absolute;
+  left: 38%;
+  top: 34%;
+  width: 24%;
+  height: 44%;
+  z-index: 3;
+  clip-path: polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 252, 245, 0.55) 0%,
+    rgba(191, 219, 254, 0.24) 46%,
+    rgba(191, 219, 254, 0) 94%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.72s ease 0.34s;
+}
+
+.mad-living-overlay.is-powerup .mad-podium-spotlight,
+.mad-living-overlay.is-enter .mad-podium-spotlight {
+  opacity: 1;
+}
+
+/* Twin Solid Architectural Acoustic Louver Panels Sliding Open */
+.mad-louver {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 5;
+  background-color: #20252e;
+  background-image: url("/images/modern-auditorium-grid-tile.jpg");
+  background-size: 380px 380px;
+  box-shadow: 0 0 38px rgba(0, 0, 0, 0.72);
+  transition: transform 1.12s cubic-bezier(0.28, 0.78, 0.22, 1);
+  will-change: transform;
+  padding: 14px;
+  display: flex;
+}
+
+.mad-louver.is-left {
+  left: 0;
+  border-right: 2px solid #3b82f6;
+  transform: translate3d(0, 0, 0);
+}
+
+.mad-louver.is-right {
+  right: 0;
+  border-left: 2px solid #3b82f6;
+  transform: translate3d(0, 0, 0);
+}
+
+.mad-living-overlay.is-powerup .mad-louver.is-left,
+.mad-living-overlay.is-enter .mad-louver.is-left,
+.mad-living-overlay.is-fadeout .mad-louver.is-left {
+  transform: translate3d(-103%, 0, 0);
+}
+
+.mad-living-overlay.is-powerup .mad-louver.is-right,
+.mad-living-overlay.is-enter .mad-louver.is-right,
+.mad-living-overlay.is-fadeout .mad-louver.is-right {
+  transform: translate3d(103%, 0, 0);
+}
+
+.mad-louver-slats {
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(203, 213, 225, 0.34);
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(203, 213, 225, 0.08) 0px,
+    rgba(203, 213, 225, 0.08) 2px,
+    transparent 2px,
+    transparent 16px
+  );
+}
+
+/* Electric Cobalt Horizontal Architectural Scanline Flash */
+.mad-cobalt-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  z-index: 6;
+  transform: translateY(-50%) scaleX(0);
+  background: linear-gradient(
+    90deg,
+    rgba(59, 130, 246, 0) 0%,
+    rgba(147, 197, 253, 0.96) 50%,
+    rgba(59, 130, 246, 0) 100%
+  );
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.9);
+  opacity: 0;
+}
+
+.mad-living-overlay.is-powerup .mad-cobalt-scan {
+  animation: madScanFlash 0.72s cubic-bezier(0.22, 0.8, 0.24, 1) forwards;
+}
+
+@keyframes madScanFlash {
+  0% {
+    opacity: 0.95;
+    transform: translateY(-50%) scaleX(0.08);
+  }
+  55% {
+    opacity: 0.95;
+    transform: translateY(-50%) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50%) scaleX(1.1);
+  }
+}
+
+/* Centered Brushed-Aluminum Amphitheater Wax Seal */
+.mad-seal-medallion {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 7;
+  width: clamp(78px, 12vw, 110px);
+  height: clamp(78px, 12vw, 110px);
+  transform: translate3d(-50%, -50%, 0) scale(1) rotate(0deg);
+  opacity: 1;
+  transition: transform 0.52s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.42s ease;
+  will-change: transform, opacity;
+}
+
+.mad-living-overlay.is-powerup .mad-seal-medallion,
+.mad-living-overlay.is-enter .mad-seal-medallion,
+.mad-living-overlay.is-fadeout .mad-seal-medallion {
+  transform: translate3d(-50%, -50%, 0) scale(1.24) rotate(12deg);
+  opacity: 0;
+}
+
+.mad-seal-medallion-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.6));
+}
+
+.mad-living-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: radial-gradient(
+    ellipse at 50% 52%,
+    rgba(15, 23, 42, 0) 50%,
+    rgba(15, 23, 42, 0.34) 100%
+  );
+  pointer-events: none;
+}
+
+/* Crisp White & Electric Cobalt Keynote Conference Plaque */
+.mad-greeting-plaque {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: clamp(24px, 5vh, 52px);
+  width: min(444px, 88vw);
+  padding: 15px 22px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.4px solid rgba(37, 99, 235, 0.72);
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  opacity: 0;
+  transform: translate3d(-50%, 18px, 0) scale(0.96);
+  transition: opacity 0.62s ease 0.24s, transform 0.62s cubic-bezier(0.22, 0.8, 0.24, 1) 0.24s;
+}
+
+.mad-living-overlay.is-powerup .mad-greeting-plaque,
+.mad-living-overlay.is-enter .mad-greeting-plaque {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.mad-greeting-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--mad-cobalt-deep);
+  text-transform: uppercase;
+}
+
+.mad-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mad-cobalt);
+  box-shadow: 0 0 6px rgba(59, 130, 246, 0.85);
+  flex-shrink: 0;
+}
+
+.mad-greeting-title {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--mad-ink);
+  line-height: 1.22;
+}
+
+.mad-greeting-venue {
+  font-size: 0.76rem;
+  color: var(--mad-ink-soft);
+}
+
+/* Section 2 <-> Section 3 Charcoal & Electric Cobalt Sweep Veil */
+.mad-cobalt-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(24, 28, 36, 0) 0%,
+    rgba(30, 41, 59, 0.6) 44%,
+    rgba(37, 99, 235, 0.64) 56%,
+    rgba(24, 28, 36, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.mad-cobalt-veil.is-sweeping {
+  animation: madVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes madVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: EVENT POCKET-FOLDER COVER — CRISP WHITE, CHARCOAL & COBALT
+   ========================================================================== */
+.mad-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 16px 34px;
+}
+
+.mad-root.is-preview .mad-cover-stage {
+  min-height: 100%;
+  padding: 16px 10px 22px;
+}
+
+.mad-folder-shell {
+  position: relative;
+  width: min(462px, 95vw);
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 60%, #eef2f6 100%);
+  border: 1.5px solid rgba(148, 163, 184, 0.72);
+  box-shadow:
+    0 28px 66px rgba(10, 14, 22, 0.52),
+    inset 0 0 0 5px rgba(255, 255, 255, 0.94);
+  padding: 14px 14px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: madFolderFloat 8s ease-in-out infinite;
+  transition: transform 0.56s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.44s ease;
+  will-change: transform, opacity;
+}
+
+@keyframes madFolderFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.mad-folder-shell.is-opening {
+  animation: none;
+  transform: scale(1.04);
+  opacity: 0.06;
+}
+
+/* Crisp Electric Cobalt Architectural Corner Accents */
+.mad-corner-bracket {
+  position: absolute;
+  top: 8px;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.mad-corner-bracket.tl {
+  left: 8px;
+  border-top: 2.5px solid var(--mad-cobalt);
+  border-left: 2.5px solid var(--mad-cobalt);
+}
+
+.mad-corner-bracket.tr {
+  right: 8px;
+  border-top: 2.5px solid var(--mad-cobalt);
+  border-right: 2.5px solid var(--mad-cobalt);
+}
+
+.mad-folder-topbar {
+  width: 100%;
+  padding: 2px 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mad-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--mad-cobalt-deep);
+  text-transform: uppercase;
+  max-width: 70%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mad-pass-code {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--mad-charcoal);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f8fafc;
+}
+
+/* Upper Recessed Widescreen Modern Oak & Electric Cobalt Auditorium Window */
+.mad-stage-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(220px, 56vw, 274px);
+  padding: 4.5px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #cbd5e1 0%, #64748b 42%, #1e293b 72%, #2563eb 100%);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.22);
+  cursor: pointer;
+}
+
+.mad-stage-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #1a1f28;
+}
+
+.mad-stage-cover-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.mad-stage-viewport:hover .mad-stage-cover-photo {
+  transform: scale(1.03);
+}
+
+.mad-stage-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.08) 0%,
+    rgba(15, 23, 42, 0) 54%,
+    rgba(15, 23, 42, 0.44) 100%
+  );
+  pointer-events: none;
+}
+
+.mad-stage-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 4px 13px;
+  border-radius: 5px;
+  background: rgba(24, 28, 36, 0.9);
+  border: 1px solid rgba(59, 130, 246, 0.85);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #f8fafc;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Middle Seminar Poster Headline & Quick Specs */
+.mad-poster-block {
+  width: 100%;
+  padding: 14px 8px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mad-cover-title {
+  margin: 0;
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(1.12rem, 3.7vw, 1.42rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.24;
+  color: var(--mad-ink);
+  text-transform: uppercase;
+}
+
+.mad-cover-sub {
+  margin-top: 5px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--mad-cobalt-deep);
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.mad-spec-lines {
+  margin-top: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.mad-spec-primary {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--mad-ink);
+}
+
+.mad-spec-venue {
+  font-size: 0.72rem;
+  color: var(--mad-ink-soft);
+}
+
+.mad-spec-access {
+  margin-top: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--mad-cobalt-deep);
+  line-height: 1.4;
+}
+
+.mad-spec-dress {
+  margin-top: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--mad-ink-soft);
+}
+
+/* Lower Slotted Charcoal Slate Pocket-Folder Zone */
+.mad-pocket-zone {
+  position: relative;
+  width: calc(100% + 28px);
+  margin: 4px -14px 0;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mad-tucked-card {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 28px);
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border: 1.2px solid rgba(148, 163, 184, 0.65);
+  border-bottom: none;
+  padding: 9px 0 18px;
+  box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mad-tucked-kicker {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--mad-ink);
+  margin-bottom: 6px;
+}
+
+.mad-vellum-band {
+  position: relative;
+  width: 100%;
+  padding: 5px 12px;
+  background: linear-gradient(
+    90deg,
+    rgba(226, 232, 240, 0.76) 0%,
+    rgba(255, 255, 255, 0.96) 50%,
+    rgba(226, 232, 240, 0.76) 100%
+  );
+  border-top: 1px solid rgba(148, 163, 184, 0.56);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mad-vellum-art {
+  width: 100%;
+  max-width: 392px;
+}
+
+.mad-vellum-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.mad-seal-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.mad-seal-btn:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+
+.mad-seal-btn.is-unsealing {
+  transform: translateY(-50%) scale(1.22) rotate(12deg);
+  opacity: 0.32;
+}
+
+.mad-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.42));
+}
+
+/* Front Charcoal Slate Architectural Pocket Flap with Curved Center Thumb-Notch */
+.mad-pocket-front {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  margin-top: -12px;
+  padding: 18px 18px 20px;
+  background-color: #242933;
+  background-image:
+    linear-gradient(180deg, rgba(38, 43, 52, 0.94) 0%, rgba(24, 28, 35, 0.98) 100%),
+    url("/images/modern-auditorium-grid-tile.jpg");
+  background-size: cover;
+  border-top: 1.5px solid rgba(59, 130, 246, 0.72);
+  box-shadow: 0 -10px 24px rgba(10, 14, 22, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.mad-pocket-notch {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 13px;
+  border-radius: 0 0 999px 999px;
+  background: #f1f5f9;
+  border: 1.2px solid rgba(59, 130, 246, 0.6);
+  border-top: none;
+}
+
+.mad-pocket-crest-svg {
+  width: 176px;
+  height: auto;
+  margin-top: 4px;
+  display: block;
+}
+
+/* Delegate Guest Access Plaque Inside Pocket Front */
+.mad-guest-plaque {
+  margin-top: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1.1px solid rgba(59, 130, 246, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.mad-guest-kicker {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--mad-cobalt-deep);
+}
+
+.mad-guest-name {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--mad-ink);
+  line-height: 1.25;
+}
+
+.mad-guest-note {
+  font-size: 0.62rem;
+  color: var(--mad-ink-soft);
+}
+
+/* Electric Cobalt & Brushed Aluminum Open Auditorium CTA */
+.mad-open-btn {
+  margin-top: 13px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(191, 219, 254, 0.8);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 58%, #1e40af 100%);
+  color: #ffffff;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.45);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.mad-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.mad-open-btn:disabled {
+  opacity: 0.76;
+  cursor: default;
+}
+
+.mad-cta-caption {
+  margin-top: 8px;
+  font-size: 0.62rem;
+  line-height: 1.4;
+  color: rgba(226, 232, 240, 0.84);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHEET (SECTION 2 & SECTION 3)
+   ========================================================================== */
+.mad-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 736px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.mad-sheet {
+  position: relative;
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 12px;
+  padding: 34px 26px 32px;
+  border: 1.5px solid rgba(148, 163, 184, 0.68);
+  box-shadow:
+    0 24px 58px rgba(10, 14, 22, 0.42),
+    inset 0 4px 0 0 var(--mad-cobalt);
+  animation: madSheetEnter 0.52s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  transition: transform 0.26s ease, opacity 0.26s ease;
+}
+
+@keyframes madSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mad-sheet.is-turn-next {
+  opacity: 0.16;
+  transform: translateX(-20px) scale(0.985);
+}
+
+.mad-sheet.is-turn-prev {
+  opacity: 0.16;
+  transform: translateX(20px) scale(0.985);
+}
+
+.mad-sheet-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mad-sheet-live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--mad-cobalt-deep);
+  text-transform: uppercase;
+}
+
+.mad-sheet-crest {
+  width: 170px;
+  height: auto;
+  margin: 10px 0 6px;
+}
+
+.mad-sheet-title {
+  margin: 4px 0 0;
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(1.48rem, 4.3vw, 2.04rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  color: var(--mad-ink);
+  text-transform: uppercase;
+}
+
+.mad-sheet-sub {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--mad-cobalt-deep);
+  text-transform: uppercase;
+}
+
+.mad-sheet-org {
+  margin-top: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--mad-ink-soft);
+}
+
+.mad-access-pill {
+  margin-top: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--mad-cobalt-deep);
+  line-height: 1.4;
+}
+
+.mad-sheet-intro {
+  margin: 12px auto 0;
+  max-width: 540px;
+  font-size: 0.84rem;
+  line-height: 1.68;
+  color: var(--mad-ink-soft);
+}
+
+.mad-divider-svg {
+  width: 184px;
+  height: auto;
+  margin: 14px auto 10px;
+  display: block;
+}
+
+.mad-acara-photo-wrap {
+  margin: 10px auto 6px;
+  width: min(440px, 100%);
+  border-radius: 10px;
+  padding: 4px;
+  background: linear-gradient(145deg, #cbd5e1 0%, #334155 52%, #2563eb 100%);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.2);
+}
+
+.mad-acara-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+
+/* Countdown */
+.mad-countdown {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(400px, 100%);
+}
+
+.mad-cd-box {
+  padding: 11px 6px;
+  border-radius: 8px;
+  background: linear-gradient(165deg, #262b34 0%, #161a21 100%);
+  border: 1px solid rgba(59, 130, 246, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.mad-cd-val {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.mad-cd-lbl {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #93c5fd;
+}
+
+/* Sections */
+.mad-section {
+  margin-top: 30px;
+}
+
+.mad-sec-head {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.mad-sec-kicker {
+  display: block;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mad-cobalt-deep);
+}
+
+.mad-sec-title {
+  margin: 4px 0 0;
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: 1.36rem;
+  font-weight: 700;
+  color: var(--mad-ink);
+}
+
+/* Event Grid & Calendar */
+.mad-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.mad-info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mad-info-card {
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.mad-info-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.26);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mad-info-icon-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.mad-info-lbl {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mad-cobalt-deep);
+}
+
+.mad-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--mad-ink);
+}
+
+.mad-cal-card {
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: linear-gradient(168deg, #262b34 0%, #161a21 100%);
+  border: 1.2px solid rgba(59, 130, 246, 0.56);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.mad-cal-head {
+  text-align: center;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #dbeafe;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.mad-cal-dow {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.mad-cal-days {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.mad-cal-cell {
+  height: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  color: #e2e8f0;
+}
+
+.mad-cal-cell.is-active {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.5);
+}
+
+.mad-action-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mad-btn-primary {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(191, 219, 254, 0.72);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mad-btn-outline {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1.2px solid #94a3b8;
+  background: #ffffff;
+  color: var(--mad-ink);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mad-btn-outline.is-accent {
+  border-color: var(--mad-cobalt);
+  color: var(--mad-cobalt-deep);
+  background: rgba(37, 99, 235, 0.07);
+}
+
+/* Rundown Timeline */
+.mad-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mad-tl-item {
+  display: flex;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-left: 3px solid var(--mad-cobalt);
+}
+
+.mad-tl-time {
+  flex-shrink: 0;
+  min-width: 60px;
+  height: fit-content;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--mad-charcoal);
+  color: #dbeafe;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mad-tl-body strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--mad-ink);
+}
+
+.mad-tl-body p {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.52;
+  color: var(--mad-ink-soft);
+}
+
+/* Speakers / Line-Up Grid */
+.mad-lineup-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mad-lineup-card {
+  padding: 13px 14px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mad-lineup-card.is-rich {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.mad-lineup-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mad-lineup-num {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #ffffff;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--mad-cobalt);
+  flex-shrink: 0;
+}
+
+.mad-lineup-sesi {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--mad-cobalt-deep);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mad-cobalt-pale);
+}
+
+.mad-lineup-card strong {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: var(--mad-ink);
+}
+
+.mad-lineup-role {
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--mad-ink-soft);
+}
+
+/* Dress Code */
+.mad-dress-box {
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  text-align: center;
+}
+
+.mad-swatch-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.mad-swatch-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+}
+
+.mad-dress-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--mad-ink-soft);
+}
+
+/* Section 3: Committee, Contact PIC, Partners, Gallery, Accounts, RSVP */
+.mad-hosts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 12px;
+}
+
+.mad-host-card {
+  padding: 14px 16px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  text-align: center;
+}
+
+.mad-host-card strong {
+  display: block;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.96rem;
+  color: var(--mad-ink);
+}
+
+.mad-preline {
+  margin: 5px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--mad-ink-soft);
+  white-space: pre-line;
+}
+
+.mad-address-box {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  background: rgba(37, 99, 235, 0.05);
+  border: 1px dashed rgba(37, 99, 235, 0.36);
+  text-align: center;
+}
+
+.mad-contact-box {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid rgba(37, 99, 235, 0.42);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mad-contact-name {
+  display: block;
+  margin-top: 2px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.94rem;
+  color: var(--mad-ink);
+}
+
+.mad-turut-list {
+  margin: 0;
+  padding: 14px 18px;
+  list-style: none;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--mad-ink);
+}
+
+/* Gallery */
+.mad-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mad-doc-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.mad-doc-card {
+  margin: 0;
+  padding: 6px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+}
+
+.mad-doc-card.is-span2 {
+  grid-column: span 2;
+}
+
+.mad-doc-grid.is-single .mad-doc-card.is-span2 {
+  grid-column: span 1;
+}
+
+.mad-doc-frame {
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+
+.mad-doc-frame.is-wide {
+  aspect-ratio: 16 / 9;
+}
+
+.mad-doc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mad-doc-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px;
+  text-align: center;
+}
+
+.mad-doc-ph-badge {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mad-cobalt-deep);
+}
+
+.mad-doc-ph-hint {
+  font-size: 0.72rem;
+  color: var(--mad-ink-soft);
+}
+
+.mad-doc-caption {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  text-align: center;
+  color: var(--mad-ink-soft);
+}
+
+/* Bank / Registration Cards */
+.mad-family-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mad-bank-card {
+  padding: 14px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.mad-bank-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--mad-charcoal);
+  color: #dbeafe;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.mad-bank-no {
+  margin-top: 4px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.96rem;
+  color: var(--mad-ink);
+}
+
+.mad-bank-name {
+  font-size: 0.76rem;
+  color: var(--mad-ink-soft);
+}
+
+.mad-copy-btn {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border-radius: 7px;
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+  color: var(--mad-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* RSVP Form */
+.mad-rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+}
+
+.mad-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mad-field label,
+.mad-field span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--mad-ink);
+}
+
+.mad-field input,
+.mad-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--mad-ink);
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.mad-field input:focus,
+.mad-field textarea:focus {
+  border-color: var(--mad-cobalt);
+}
+
+.mad-rsvp-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.mad-toggle-pill {
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--mad-ink);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mad-toggle-pill.is-active {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: var(--mad-cobalt-deep);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.mad-rsvp-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #b91c1c;
+}
+
+.mad-rsvp-done {
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.36);
+}
+
+.mad-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.16rem;
+  color: var(--mad-cobalt-deep);
+}
+
+.mad-rsvp-done p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--mad-ink-soft);
+}
+
+/* Section Nav & Closing */
+.mad-nav-row {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.mad-nav-btn {
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: 1px solid rgba(191, 219, 254, 0.72);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mad-nav-btn.is-secondary {
+  background: #ffffff;
+  color: var(--mad-ink);
+  border-color: #94a3b8;
+}
+
+.mad-closing {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+}
+
+.mad-closing-text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--mad-ink-soft);
+}
+
+.mad-closing-host {
+  margin-top: 6px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--mad-ink);
+}
+
+/* Sticky Bottom Navigation */
+.mad-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(24, 28, 35, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(59, 130, 246, 0.62);
+  box-shadow: 0 12px 28px rgba(10, 14, 22, 0.56);
+}
+
+.mad-root.is-preview .mad-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.mad-nav-tab {
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.mad-nav-tab.is-active {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+}
+
+/* Responsive & Preview Compact Adjustments */
+.mad-root.is-preview .mad-folder-shell {
+  width: min(404px, 94%);
+}
+
+.mad-root.is-preview .mad-stage-viewport {
+  height: 204px;
+}
+
+@media (max-width: 640px) {
+  .mad-folder-shell {
+    padding: 12px 12px 0;
+    border-radius: 10px;
+  }
+
+  .mad-pocket-zone {
+    width: calc(100% + 24px);
+    margin: 4px -12px 0;
+  }
+
+  .mad-tucked-card {
+    width: calc(100% - 22px);
+  }
+
+  .mad-pocket-front {
+    padding: 16px 14px 18px;
+  }
+
+  .mad-sheet {
+    padding: 26px 16px 24px;
+  }
+
+  .mad-event-grid,
+  .mad-lineup-grid,
+  .mad-hosts-grid,
+  .mad-family-cols,
+  .mad-doc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mad-doc-card.is-span2 {
+    grid-column: span 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mad-particle,
+  .mad-folder-shell,
+  .mad-living-surround,
+  .mad-living-camera,
+  .mad-balcony-cobalt,
+  .mad-cobalt-scan {
+    animation: none !important;
+  }
+}

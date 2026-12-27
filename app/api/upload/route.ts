@@ -176,12 +176,26 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "File tidak ditemukan." }, { status: 400 });
     }
 
-    const invitation = await canUpload(slug);
-    if (!invitation) {
-      return NextResponse.json(
-        { error: "Sesi admin tidak valid. Silakan login ulang lalu coba lagi." },
-        { status: 401 }
-      );
+    const isGlobalPreviewAudio = field === "preview_musik";
+    let invitationId: number | null = null;
+
+    if (isGlobalPreviewAudio) {
+      const admin = await getAdminSession();
+      if (!admin) {
+        return NextResponse.json(
+          { error: "Sesi admin tidak valid. Silakan login ulang lalu coba lagi." },
+          { status: 401 }
+        );
+      }
+    } else {
+      const invitation = await canUpload(slug);
+      if (!invitation) {
+        return NextResponse.json(
+          { error: "Sesi admin tidak valid. Silakan login ulang lalu coba lagi." },
+          { status: 401 }
+        );
+      }
+      invitationId = invitation.id;
     }
 
     if (rawFile.size === 0) {
@@ -214,7 +228,7 @@ export async function POST(req: NextRequest) {
     const validField =
       (fileType.category === "image" &&
         (field === "foto_cover" || field === "foto_acara" || field === "gallery")) ||
-      (fileType.category === "audio" && field === "musik");
+      (fileType.category === "audio" && (field === "musik" || field === "preview_musik"));
     if (!validField) {
       return NextResponse.json({ error: "Tujuan file upload tidak valid." }, { status: 400 });
     }
@@ -232,7 +246,7 @@ export async function POST(req: NextRequest) {
     const id = randomUUID();
     await saveUploadedMedia({
       id,
-      undangan_id: invitation.id,
+      undangan_id: invitationId,
       filename: (rawFile.name || `media-${id}`).slice(0, 255),
       content_type: fileType.mime,
       size: buffer.length,
@@ -240,8 +254,8 @@ export async function POST(req: NextRequest) {
     });
 
     const url = `/api/media/${id}`;
-    if (field === "foto_cover" || field === "foto_acara" || field === "musik") {
-      await attachUploadedMedia(invitation.id, field, url);
+    if (invitationId !== null && (field === "foto_cover" || field === "foto_acara" || field === "musik")) {
+      await attachUploadedMedia(invitationId, field, url);
     }
 
     return NextResponse.json({

@@ -13,6 +13,13 @@ import { isValidHostToken, normalizeHostToken } from "./session";
 import { getThemePrice } from "./themePrices";
 import { normalizeWaNumber } from "./waBot";
 
+export class ThemeUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ThemeUnavailableError";
+  }
+}
+
 export type OrderStatus = "pending" | "confirmed" | "cancelled";
 
 export type OrderRecord = {
@@ -200,21 +207,27 @@ export async function createOrder(input: {
     : isCustomRequestTheme
       ? rawThemeId.slice(0, 64)
       : fallbackTheme.id;
-  const namaTema =
-    input.nama_tema?.trim() ||
-    (builtInTheme
-      ? builtInTheme.name
-      : isCustomRequestTheme
-        ? `Tema ${getCategoryById(kategori).label} (Kustom)`
-        : fallbackTheme.name);
+
+  // Simpan snapshot harga & nama tampil tema dari database pada saat pesanan dibuat
+  // agar perubahan harga / nama tema di masa depan tidak mengubah tagihan pesanan lama.
+  const themePrice = await getThemePrice(temaId);
+  const resolvedBuiltInName =
+    themePrice.custom_name || (builtInTheme ? builtInTheme.name : fallbackTheme.name);
+
+  const namaTema = isCustomRequestTheme
+    ? input.nama_tema?.trim() || `Tema ${getCategoryById(kategori).label} (Kustom)`
+    : resolvedBuiltInName;
   const cleanDate =
     input.tanggal_acara && /^\d{4}-\d{2}-\d{2}$/.test(input.tanggal_acara.trim())
       ? input.tanggal_acara.trim()
       : null;
 
-  // Simpan snapshot harga tema dari database pada saat pesanan dibuat
-  // agar perubahan harga tema di masa depan tidak mengubah tagihan pesanan lama.
-  const themePrice = await getThemePrice(temaId);
+  if (!isCustomRequestTheme && builtInTheme && themePrice.is_active === false) {
+    const reason = themePrice.inactive_reason || "Sedang dalam perbaikan";
+    throw new ThemeUnavailableError(
+      `Tema "${resolvedBuiltInName}" sementara tidak dapat dipesan (${reason}). Anda tetap dapat melihat pratinjau tema atau memilih tema lain yang tersedia.`
+    );
+  }
 
   // Kode pesanan acak bisa saja bertabrakan dengan yang sudah ada saat dua
   // pembuatan order berlangsung bersamaan — ulangi dengan kode baru khusus

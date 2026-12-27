@@ -246,7 +246,9 @@ export function OrderModal({
   const selectedSet = new Set<FeatureId>(orderFeatures);
   const categoryMeta = getCategoryById(orderCategory);
   const categoryLabel = categoryMeta.label;
-  const categoryThemes = themes.filter((t) => t.category === orderCategory);
+  const categoryThemes = themes.filter(
+    (t) => t.category === orderCategory && t.isActive !== false
+  );
   const customCategoryThemeId = `${orderCategory}-custom`;
   const syntheticCategoryTheme: PreviewThemeItem = {
     id: customCategoryThemeId,
@@ -561,9 +563,17 @@ export function OrderModal({
                         ) : null}
                         {themes.map((theme) => {
                           const cat = getCategoryById(theme.category);
+                          const isInactive = theme.isActive === false;
                           return (
-                            <option key={theme.id} value={theme.id}>
+                            <option
+                              key={theme.id}
+                              value={theme.id}
+                              disabled={isInactive}
+                            >
                               {theme.name} — {cat.label}
+                              {isInactive
+                                ? ` (Nonaktif: ${theme.inactiveReason || "Sedang dalam perbaikan"})`
+                                : ""}
                             </option>
                           );
                         })}

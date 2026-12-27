@@ -1,0 +1,2067 @@
+/* ==========================================================================
+   CELADON PAVILION — Celadon Jade, Mist Grey, Pale Gold & Soft Peach Blush
+   Palette:
+     - Celadon Jade & Mist Grey:   #4B6A5C, #6E8D7F, #9DB8AA, #354C42, #E6E4DE
+     - Pale Gold & Warm Brass:     #C5A25A, #DEC388, #9C7B37, #F6E9C9
+     - Soft Peach Blush & Ivory:   #EED2C3, #E3B8A2, #FBF9F4, #F3EFE7
+     - Lotus White & Leaf Green:   #FFFFFF, #6D8974
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.cdp-root {
+  --cdp-jade: #4b6a5c;
+  --cdp-jade-deep: #354c42;
+  --cdp-jade-soft: #7b998b;
+  --cdp-gold: #c5a25a;
+  --cdp-gold-deep: #987734;
+  --cdp-gold-light: #f4e5c0;
+  --cdp-peach: #eed2c3;
+  --cdp-peach-deep: #c9947b;
+  --cdp-ivory: #fbf9f4;
+  --cdp-mist: #dcdad3;
+  --cdp-ink: #32463d;
+  --cdp-ink-soft: #5f6f68;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--cdp-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #d7d5ce;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cdp-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED MIST-GREY PORCELAIN, CELADON SILK RUNNER & LOTUS FLAT-LAY
+   ========================================================================== */
+.cdp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #d7d5ce;
+  background-image: url("/images/celadon-pavilion-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.cdp-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    rgba(255, 253, 248, 0.08) 0%,
+    rgba(53, 76, 66, 0.16) 100%
+  );
+}
+
+.cdp-root.is-preview .cdp-backdrop {
+  position: absolute;
+}
+
+/* ==========================================================================
+   DRIFTING LOTUS WHITE & PEACH-BLUSH PETALS + CELADON WILLOW LEAVES
+   ========================================================================== */
+.cdp-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cdp-root.is-preview .cdp-particles {
+  position: absolute;
+}
+
+.cdp-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: cdpParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes cdpParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(var(--cdp-sway, 16px), 52vh, 0) rotate(var(--cdp-rot, 24deg));
+  }
+  86% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(calc(var(--cdp-sway, 16px) * -0.5), 112vh, 0)
+      rotate(calc(var(--cdp-rot, 24deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   SIGNATURE OPENING: 3D TRI-FOLD COTTON FOLIO + LIVING PAVILION LOTUS POND
+   Pure GPU Compositor (transform, opacity) — ZERO upscaling blur!
+   ========================================================================== */
+.cdp-trifold-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.48s cubic-bezier(0.22, 0.72, 0.28, 1);
+  will-change: opacity;
+}
+
+.cdp-trifold-overlay.is-fadeout {
+  opacity: 0;
+}
+
+.cdp-trifold-surround {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(229, 232, 226, 0.9) 0%,
+    rgba(75, 106, 92, 0.92) 86%
+  );
+  animation: cdpSurroundIn 0.48s cubic-bezier(0.22, 0.78, 0.28, 1) forwards;
+  will-change: opacity;
+}
+
+@keyframes cdpSurroundIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.cdp-trifold-perspective {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  perspective: 1750px;
+  perspective-origin: 50% 48%;
+}
+
+/* Authentic Horizontal Tri-Fold Ivory Cotton Folio */
+.cdp-trifold-folio {
+  position: relative;
+  width: min(860px, 95vw);
+  aspect-ratio: 1.98 / 1;
+  display: grid;
+  grid-template-columns: 0.56fr 1.12fr 0.56fr;
+  transform-style: preserve-3d;
+  animation: cdpFolioLift 0.94s cubic-bezier(0.22, 0.78, 0.24, 1) forwards;
+  transition: transform 0.54s cubic-bezier(0.24, 0.74, 0.24, 1);
+  will-change: transform, opacity;
+}
+
+@keyframes cdpFolioLift {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(var(--cdp-dx, 0px), var(--cdp-dy, -3vh), -40px)
+      scale(var(--cdp-start-scale, 0.62));
+  }
+  26% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cdp-trifold-overlay.is-enter .cdp-trifold-folio,
+.cdp-trifold-overlay.is-fadeout .cdp-trifold-folio {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, -6px, 0) scale(1);
+}
+
+/* Center Panel (Fixed Spine Center Holding the Living Pavilion & Lotus Pond Diorama) */
+.cdp-center-panel {
+  position: relative;
+  z-index: 3;
+  background: linear-gradient(180deg, #fcfaf5 0%, #f3eee4 100%);
+  border-top: 1.5px solid rgba(197, 162, 90, 0.58);
+  border-bottom: 1.5px solid rgba(197, 162, 90, 0.58);
+  box-shadow: 0 28px 64px rgba(34, 52, 44, 0.36);
+  padding: clamp(10px, 1.8vw, 18px) clamp(10px, 1.8vw, 18px) clamp(10px, 1.6vw, 16px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(6px, 1.2vw, 10px);
+}
+
+.cdp-living-diorama {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 18px 18px 6px 6px;
+  overflow: hidden;
+  border: 1.4px solid rgba(197, 162, 90, 0.72);
+  box-shadow: inset 0 0 0 2px rgba(255, 253, 248, 0.78);
+  background: #dce3dc;
+}
+
+.cdp-living-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform-origin: 48% 55%;
+  animation: cdpLivingGlide 2.2s cubic-bezier(0.22, 0.64, 0.28, 1) forwards;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.cdp-living-photo.is-custom {
+  transform-origin: 50% 34%;
+}
+
+@keyframes cdpLivingGlide {
+  0% {
+    transform: translateZ(0) scale(1);
+  }
+  100% {
+    transform: translateZ(0) scale(1.055);
+  }
+}
+
+/* Living Dawn Radiance Behind Mosque Dome & Crescent Moon */
+.cdp-living-dawn-glow {
+  position: absolute;
+  left: 38%;
+  top: 6%;
+  width: 48%;
+  height: 50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 52% 52%,
+    rgba(255, 236, 186, 0.56) 0%,
+    rgba(246, 224, 174, 0.22) 48%,
+    rgba(246, 224, 174, 0) 76%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.24;
+  animation: cdpDawnBreathe 1.9s ease-in-out forwards;
+  will-change: opacity, transform;
+}
+
+@keyframes cdpDawnBreathe {
+  0% {
+    opacity: 0.1;
+    transform: scale(0.88);
+  }
+  55% {
+    opacity: 0.66;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0.5;
+    transform: scale(1.1);
+  }
+}
+
+/* 3 Warm Candlelit Brass Lanterns Aligned to the Real Hanging Lanterns in the Pavilion */
+.cdp-pavilion-lantern {
+  position: absolute;
+  width: 9%;
+  height: 14%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 232, 162, 0.88) 0%,
+    rgba(235, 185, 92, 0.38) 46%,
+    rgba(235, 185, 92, 0) 74%
+  );
+  mix-blend-mode: screen;
+  animation: cdpLanternPulse 1.35s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+.cdp-pavilion-lantern.is-left {
+  left: 19%;
+  top: 56%;
+}
+
+.cdp-pavilion-lantern.is-center {
+  left: 30%;
+  top: 54%;
+  width: 10.5%;
+  height: 16%;
+  animation-delay: 0.25s;
+}
+
+.cdp-pavilion-lantern.is-right {
+  left: 41%;
+  top: 56%;
+  animation-delay: 0.5s;
+}
+
+@keyframes cdpLanternPulse {
+  0% {
+    opacity: 0.38;
+    transform: translate(-50%, -50%) scale(0.88);
+  }
+  100% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1.16);
+  }
+}
+
+/* Gentle Horizontal Specular Shimmer Ripples Under the Arched Bridge Across the Lotus Pond */
+.cdp-pond-shimmer {
+  position: absolute;
+  left: 42%;
+  right: 12%;
+  bottom: 8%;
+  height: 24%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cdp-ripple {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 250, 232, 0) 0%,
+    rgba(255, 248, 222, 0.65) 50%,
+    rgba(255, 250, 232, 0) 100%
+  );
+  mix-blend-mode: screen;
+  animation: cdpPondRipple 1.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.cdp-ripple.r1 {
+  top: 22%;
+  animation-delay: 0s;
+}
+
+.cdp-ripple.r2 {
+  top: 52%;
+  animation-delay: 0.55s;
+}
+
+.cdp-ripple.r3 {
+  top: 80%;
+  animation-delay: 1.05s;
+}
+
+@keyframes cdpPondRipple {
+  0% {
+    opacity: 0.12;
+    transform: translate3d(-14%, 0, 0) scaleX(0.76);
+  }
+  50% {
+    opacity: 0.68;
+    transform: translate3d(8%, 0, 0) scaleX(1.06);
+  }
+  100% {
+    opacity: 0.14;
+    transform: translate3d(20%, 0, 0) scaleX(0.82);
+  }
+}
+
+/* Floating Lotus-White & Soft Peach-Blush Petals Rising Across the Arch */
+.cdp-living-petals {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cdp-lp {
+  position: absolute;
+  bottom: -6%;
+  width: 10px;
+  height: 15px;
+  border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%;
+  background: linear-gradient(180deg, #ffffff 0%, #f4d9ca 100%);
+  box-shadow: 0 2px 6px rgba(53, 76, 66, 0.2);
+  animation: cdpPetalRise 2.2s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+.cdp-lp.lp1 {
+  left: 18%;
+  animation-delay: 0.12s;
+}
+
+.cdp-lp.lp2 {
+  left: 46%;
+  width: 8px;
+  height: 12px;
+  animation-delay: 0.34s;
+}
+
+.cdp-lp.lp3 {
+  left: 72%;
+  animation-delay: 0.2s;
+}
+
+.cdp-lp.lp4 {
+  left: 84%;
+  width: 9px;
+  height: 13px;
+  animation-delay: 0.48s;
+}
+
+@keyframes cdpPetalRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) rotate(-18deg) scale(0.72);
+  }
+  25% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(18px, -170px, 0) rotate(36deg) scale(1.06);
+  }
+}
+
+.cdp-diorama-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 24px rgba(53, 76, 66, 0.22);
+  pointer-events: none;
+}
+
+/* Center Ivory Cotton Plaque Illuminating Below Living Diorama */
+.cdp-center-plaque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 2px 6px 0;
+  opacity: 0.72;
+  transform: translateY(4px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.cdp-trifold-overlay.is-bloom .cdp-center-plaque,
+.cdp-trifold-overlay.is-enter .cdp-center-plaque,
+.cdp-trifold-overlay.is-fadeout .cdp-center-plaque {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cdp-center-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(0.5rem, 1.25vw, 0.72rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #4b6a5c;
+  text-transform: uppercase;
+}
+
+.cdp-center-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.86rem, 2.15vw, 1.32rem);
+  font-weight: 700;
+  line-height: 1.16;
+  color: #354c42;
+}
+
+.cdp-center-host {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(0.6rem, 1.35vw, 0.84rem);
+  font-weight: 600;
+  color: #987734;
+}
+
+.cdp-center-date {
+  margin-top: 2px;
+  font-size: clamp(0.52rem, 1.15vw, 0.68rem);
+  font-weight: 600;
+  color: #5f6f68;
+}
+
+/* Left & Right 3D Unfolding Wings */
+.cdp-wing {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.cdp-wing-left {
+  transform-origin: 100% 50%;
+  animation: cdpUnfoldLeft 1.02s cubic-bezier(0.26, 0.76, 0.24, 1) 0.14s both;
+}
+
+.cdp-wing-right {
+  transform-origin: 0% 50%;
+  animation: cdpUnfoldRight 1.02s cubic-bezier(0.26, 0.76, 0.24, 1) 0.14s both;
+}
+
+@keyframes cdpUnfoldLeft {
+  0% {
+    transform: rotateY(108deg);
+  }
+  100% {
+    transform: rotateY(0deg);
+  }
+}
+
+@keyframes cdpUnfoldRight {
+  0% {
+    transform: rotateY(-108deg);
+  }
+  100% {
+    transform: rotateY(0deg);
+  }
+}
+
+.cdp-wing-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  background: linear-gradient(180deg, #faf7f0 0%, #f1ece2 100%);
+  border: 1.5px solid rgba(197, 162, 90, 0.56);
+  box-shadow: 0 20px 44px rgba(34, 52, 44, 0.24);
+}
+
+.cdp-wing-left-inner {
+  border-radius: 6px 0 0 6px;
+  border-right: 1px solid rgba(152, 119, 52, 0.26);
+}
+
+.cdp-wing-right-inner {
+  border-radius: 0 6px 6px 0;
+  border-left: 1px solid rgba(152, 119, 52, 0.26);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 1.8vw, 18px) clamp(8px, 1.4vw, 14px);
+}
+
+.cdp-wing-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(160deg, #6b8a7c 0%, #4e6c5e 100%);
+  padding: 12px;
+  display: flex;
+}
+
+.cdp-wing-back-frame {
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(246, 233, 201, 0.6);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cdp-wing-back-monogram {
+  color: #f6e9c9;
+  font-size: 1.3rem;
+}
+
+.cdp-wing-back-seal {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.cdp-emboss-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cdp-crease-shadow-left {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 22px;
+  background: linear-gradient(90deg, rgba(46, 66, 56, 0) 0%, rgba(46, 66, 56, 0.16) 100%);
+  pointer-events: none;
+}
+
+.cdp-crease-shadow-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 22px;
+  background: linear-gradient(270deg, rgba(46, 66, 56, 0) 0%, rgba(46, 66, 56, 0.16) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Right Wing Insert Card, Vertical Frosted Vellum Band & Diagonal Cotton Pocket */
+.cdp-insert-card {
+  position: relative;
+  width: 84%;
+  height: 78%;
+  background: #fffdf9;
+  border: 1px solid rgba(197, 162, 90, 0.44);
+  border-radius: 3px;
+  box-shadow: 0 4px 12px rgba(46, 66, 56, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: clamp(4px, 0.8vw, 10px);
+}
+
+.cdp-insert-side-lbl {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.54rem, 1.3vw, 0.82rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #4b6a5c;
+}
+
+.cdp-vertical-vellum {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 52%;
+  transform: translateX(-50%);
+  width: 34%;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 253, 248, 0.62) 0%,
+    rgba(255, 253, 248, 0.88) 50%,
+    rgba(255, 253, 248, 0.62) 100%
+  );
+  border-left: 1px solid rgba(197, 162, 90, 0.34);
+  border-right: 1px solid rgba(197, 162, 90, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  padding: 6px 2px;
+}
+
+.cdp-vv-lotus {
+  width: clamp(24px, 4.4vw, 42px);
+  height: auto;
+  display: block;
+}
+
+.cdp-vv-arabic {
+  font-family: "Amiri", Georgia, serif;
+  font-size: clamp(0.68rem, 1.6vw, 1.04rem);
+  font-weight: 700;
+  color: #8f6e2f;
+  line-height: 1.25;
+}
+
+.cdp-vv-sub {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.42rem, 0.9vw, 0.58rem);
+  font-weight: 600;
+  color: #5f6f68;
+  line-height: 1.15;
+}
+
+.cdp-diagonal-pocket {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44%;
+  z-index: 3;
+  background: linear-gradient(180deg, rgba(251, 248, 241, 0.96) 0%, rgba(240, 234, 223, 0.98) 100%);
+  clip-path: polygon(0 46%, 100% 0, 100% 100%, 0 100%);
+  border-top: 1px solid rgba(197, 162, 90, 0.45);
+  box-shadow: 0 -4px 12px rgba(46, 66, 56, 0.12);
+  pointer-events: none;
+}
+
+/* Section 2 <-> Section 3 Celadon Jade Sweep Veil */
+.cdp-jade-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(75, 106, 92, 0) 0%,
+    rgba(110, 141, 127, 0.56) 44%,
+    rgba(238, 210, 195, 0.72) 56%,
+    rgba(75, 106, 92, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.cdp-jade-veil.is-sweeping {
+  animation: cdpVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes cdpVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: CELADON PAVILION SYUKURAN KEEPSAKE FOLIO COVER
+   ========================================================================== */
+.cdp-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 16px 34px;
+}
+
+.cdp-root.is-preview .cdp-cover-stage {
+  min-height: 100%;
+  padding: 16px 10px 22px;
+}
+
+.cdp-folio-shell {
+  position: relative;
+  width: min(454px, 95vw);
+  border-radius: 22px;
+  overflow: hidden;
+  padding: 10px 10px 10px 22px;
+  background-color: #6b897b;
+  background-image:
+    linear-gradient(162deg, rgba(94, 124, 111, 0.22) 0%, rgba(53, 76, 66, 0.42) 100%),
+    url("/images/celadon-pavilion-silk-tile.jpg");
+  background-size: cover;
+  background-position: center;
+  border: 1.8px solid rgba(246, 233, 201, 0.92);
+  box-shadow:
+    0 28px 64px rgba(42, 60, 52, 0.34),
+    0 0 0 1px rgba(255, 253, 248, 0.45);
+  animation: cdpCardFloat 8s ease-in-out infinite;
+  transition: transform 0.56s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.44s ease;
+  will-change: transform, opacity;
+}
+
+@keyframes cdpCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.cdp-folio-shell.is-opening {
+  animation: none;
+  transform: scale(1.04);
+  opacity: 0.06;
+}
+
+.cdp-jade-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  background: linear-gradient(180deg, #628274 0%, #4b6a5c 52%, #354c42 100%);
+  border-right: 1.4px dashed rgba(247, 232, 195, 0.85);
+  box-shadow: 2px 0 10px rgba(34, 52, 44, 0.34);
+}
+
+.cdp-folio-card {
+  position: relative;
+  width: 100%;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #fffefb 0%, #f6f2ea 100%);
+  border: 1.4px solid rgba(197, 162, 90, 0.64);
+  box-shadow:
+    inset 0 0 0 5px rgba(255, 254, 250, 0.95),
+    inset 0 0 0 6.5px rgba(75, 106, 92, 0.18);
+  padding: 14px 0 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cdp-folio-topbar {
+  width: 100%;
+  padding: 0 18px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cdp-loc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(110, 141, 127, 0.12);
+  border: 1px solid rgba(110, 141, 127, 0.32);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--cdp-jade-deep);
+  text-transform: uppercase;
+  max-width: 72%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cdp-loc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cdp-peach-deep);
+  flex-shrink: 0;
+}
+
+.cdp-year-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #4b6a5c 0%, #354c42 100%);
+  border: 1px solid rgba(244, 229, 192, 0.78);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #faf2df;
+}
+
+.cdp-crest-wrap {
+  width: 152px;
+  margin: 2px auto 6px;
+}
+
+.cdp-crest-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Full-Width Wooden Pavilion, Arched Footbridge & Lotus Pond Window */
+.cdp-arch-viewport {
+  position: relative;
+  width: calc(100% - 28px);
+  height: clamp(238px, 60vw, 296px);
+  margin: 0 auto;
+  padding: 4px;
+  border-radius: 34px 34px 12px 12px;
+  background: linear-gradient(180deg, #e5cea0 0%, #b89552 62%, #6e8d7f 100%);
+  box-shadow:
+    0 12px 26px rgba(42, 60, 52, 0.2),
+    inset 0 0 0 1px rgba(255, 252, 242, 0.68);
+  cursor: pointer;
+}
+
+.cdp-arch-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 30px 30px 8px 8px;
+  overflow: hidden;
+  background: #dce3dc;
+}
+
+.cdp-arch-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.cdp-arch-viewport:hover .cdp-arch-photo {
+  transform: scale(1.028);
+}
+
+.cdp-arch-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(53, 76, 66, 0.08) 0%,
+    rgba(53, 76, 66, 0) 56%,
+    rgba(53, 76, 66, 0.34) 100%
+  );
+  pointer-events: none;
+}
+
+.cdp-arch-kicker {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(53, 76, 66, 0.88);
+  border: 1px solid rgba(244, 229, 192, 0.82);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #faf2df;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Frosted Vellum Belly Band + Interactive Lotus Wax Seal */
+.cdp-vellum-band {
+  position: relative;
+  width: 100%;
+  margin-top: 12px;
+  padding: 6px 14px;
+  background: linear-gradient(
+    90deg,
+    rgba(243, 238, 229, 0.78) 0%,
+    rgba(255, 254, 250, 0.96) 50%,
+    rgba(243, 238, 229, 0.78) 100%
+  );
+  border-top: 1px solid rgba(197, 162, 90, 0.48);
+  border-bottom: 1px solid rgba(197, 162, 90, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cdp-vellum-art {
+  width: 100%;
+  max-width: 396px;
+}
+
+.cdp-vellum-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.cdp-seal-btn {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.cdp-seal-btn:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+
+.cdp-seal-btn.is-unsealing {
+  transform: translateY(-50%) scale(1.2) rotate(12deg);
+  opacity: 0.35;
+}
+
+.cdp-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(42, 60, 52, 0.34));
+}
+
+/* Cover Text Content */
+.cdp-folio-body {
+  width: 100%;
+  padding: 14px 22px 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cdp-cover-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.42rem, 4.4vw, 1.84rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--cdp-jade-deep);
+}
+
+.cdp-cover-host {
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.94rem, 2.5vw, 1.05rem);
+  font-weight: 600;
+  color: var(--cdp-gold-deep);
+  line-height: 1.32;
+}
+
+.cdp-cover-note {
+  margin: 7px auto 0;
+  max-width: 344px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: rgba(110, 141, 127, 0.09);
+  border: 1px solid rgba(197, 162, 90, 0.36);
+  font-size: 0.7rem;
+  line-height: 1.48;
+  color: var(--cdp-jade-deep);
+}
+
+.cdp-divider-svg {
+  width: 176px;
+  height: auto;
+  margin: 9px auto 8px;
+  display: block;
+}
+
+.cdp-cover-datetime {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cdp-jade-deep);
+}
+
+.cdp-cover-venue {
+  margin-top: 3px;
+  font-size: 0.74rem;
+  color: var(--cdp-ink-soft);
+  line-height: 1.4;
+}
+
+.cdp-cover-dress {
+  margin-top: 5px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--cdp-jade);
+}
+
+/* High-Contrast Soft Peach Blush & Ivory Cotton Guest Plaque */
+.cdp-guest-plaque {
+  margin-top: 14px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fcf6f2 0%, #f5e7de 100%);
+  border: 1.2px solid rgba(197, 162, 90, 0.56);
+  box-shadow: inset 0 0 0 2px rgba(255, 253, 250, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.cdp-guest-kicker {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--cdp-gold-deep);
+}
+
+.cdp-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--cdp-jade-deep);
+  line-height: 1.25;
+}
+
+.cdp-guest-note {
+  font-size: 0.63rem;
+  color: var(--cdp-ink-soft);
+}
+
+/* Celadon Jade & Pale Gold Entrance CTA Button */
+.cdp-open-btn {
+  margin-top: 14px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1.2px solid rgba(244, 229, 192, 0.85);
+  background: linear-gradient(135deg, #4b6a5c 0%, #354c42 58%, #5b7c6d 100%);
+  color: #fffbf2;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow:
+    0 12px 24px rgba(42, 60, 52, 0.28),
+    inset 0 1px 0 rgba(244, 229, 192, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.cdp-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 16px 28px rgba(42, 60, 52, 0.34);
+}
+
+.cdp-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.cdp-cta-caption {
+  margin-top: 8px;
+  font-size: 0.64rem;
+  line-height: 1.4;
+  color: var(--cdp-ink-soft);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHEET (SECTION 2 & SECTION 3)
+   ========================================================================== */
+.cdp-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.cdp-sheet {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 254, 251, 0.98) 0%, rgba(246, 242, 234, 0.97) 100%);
+  border-radius: 18px;
+  padding: 34px 26px 32px;
+  border: 1.5px solid rgba(197, 162, 90, 0.62);
+  box-shadow:
+    0 24px 58px rgba(42, 60, 52, 0.26),
+    inset 0 0 0 8px rgba(253, 251, 246, 0.94),
+    inset 0 0 0 9.5px rgba(75, 106, 92, 0.18);
+  animation: cdpSheetEnter 0.52s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  transition: transform 0.26s ease, opacity 0.26s ease;
+}
+
+@keyframes cdpSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cdp-sheet.is-turn-next {
+  opacity: 0.16;
+  transform: translateX(-20px) scale(0.985);
+}
+
+.cdp-sheet.is-turn-prev {
+  opacity: 0.16;
+  transform: translateX(20px) scale(0.985);
+}
+
+.cdp-sheet-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cdp-sheet-crest {
+  width: 148px;
+  height: auto;
+  margin-bottom: 6px;
+}
+
+.cdp-sheet-arabic {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.54rem;
+  font-weight: 700;
+  color: var(--cdp-jade);
+  line-height: 1.4;
+}
+
+.cdp-sheet-eyebrow {
+  margin-top: 2px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--cdp-gold-deep);
+  text-transform: uppercase;
+}
+
+.cdp-sheet-salam {
+  margin: 12px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--cdp-jade);
+}
+
+.cdp-sheet-intro {
+  margin: 8px auto 0;
+  max-width: 520px;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: var(--cdp-ink-soft);
+}
+
+.cdp-sheet-title {
+  margin: 14px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.65rem, 4.6vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--cdp-jade-deep);
+}
+
+.cdp-sheet-host {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--cdp-gold-deep);
+}
+
+.cdp-sheet-note-box {
+  margin: 10px auto 0;
+  max-width: 480px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(110, 141, 127, 0.09);
+  border: 1px solid rgba(197, 162, 90, 0.34);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--cdp-jade-deep);
+}
+
+.cdp-acara-photo-wrap {
+  margin: 12px auto 4px;
+  width: min(360px, 100%);
+  border-radius: 14px;
+  padding: 5px;
+  background: linear-gradient(160deg, #dec388 0%, #5b7b6c 100%);
+  box-shadow: 0 12px 26px rgba(42, 60, 52, 0.2);
+}
+
+.cdp-acara-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+/* Countdown */
+.cdp-countdown {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(380px, 100%);
+}
+
+.cdp-cd-box {
+  padding: 10px 6px;
+  border-radius: 12px;
+  background: linear-gradient(165deg, #4b6a5c 0%, #354c42 100%);
+  border: 1px solid rgba(244, 229, 192, 0.65);
+  color: #fffbf2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.cdp-cd-val {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: #f4e5c0;
+  line-height: 1.1;
+}
+
+.cdp-cd-lbl {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 251, 242, 0.86);
+}
+
+/* Sections */
+.cdp-section {
+  margin-top: 28px;
+}
+
+.cdp-sec-head {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.cdp-sec-kicker {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cdp-gold-deep);
+}
+
+.cdp-sec-title {
+  margin: 4px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--cdp-jade-deep);
+}
+
+/* Event Grid & Calendar */
+.cdp-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.cdp-info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cdp-info-card {
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: #fffefb;
+  border: 1px solid rgba(197, 162, 90, 0.36);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cdp-info-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(110, 141, 127, 0.1);
+  border: 1px solid rgba(197, 162, 90, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cdp-info-icon-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.cdp-info-lbl {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cdp-gold-deep);
+}
+
+.cdp-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--cdp-jade-deep);
+}
+
+.cdp-cal-card {
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: linear-gradient(168deg, #4b6a5c 0%, #354c42 100%);
+  border: 1.2px solid rgba(244, 229, 192, 0.68);
+  color: #fffbf2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cdp-cal-head {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #f4e5c0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(244, 229, 192, 0.25);
+}
+
+.cdp-cal-dow {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: rgba(244, 229, 192, 0.76);
+}
+
+.cdp-cal-days {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.cdp-cal-cell {
+  height: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  color: rgba(255, 251, 242, 0.92);
+}
+
+.cdp-cal-cell.is-active {
+  background: linear-gradient(135deg, #f0d4c4 0%, #dec388 100%);
+  color: #2b3f36;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(238, 210, 195, 0.45);
+}
+
+.cdp-action-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.cdp-btn-primary {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 229, 192, 0.76);
+  background: linear-gradient(135deg, #4b6a5c 0%, #354c42 100%);
+  color: #fffbf2;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cdp-btn-outline {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1.2px solid rgba(75, 106, 92, 0.44);
+  background: #fffefb;
+  color: var(--cdp-jade-deep);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Optional Highlight, Dresscode, Rundown, Quote */
+.cdp-highlight-box {
+  padding: 14px 18px;
+  border-radius: 13px;
+  background: rgba(238, 210, 195, 0.24);
+  border: 1px solid rgba(197, 162, 90, 0.36);
+  text-align: center;
+}
+
+.cdp-highlight-title {
+  display: block;
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.22rem;
+  color: var(--cdp-jade-deep);
+}
+
+.cdp-dress-box {
+  padding: 14px 18px;
+  border-radius: 13px;
+  background: #fffefb;
+  border: 1px solid rgba(197, 162, 90, 0.34);
+  text-align: center;
+}
+
+.cdp-swatch-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.cdp-swatch-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(42, 60, 52, 0.2);
+}
+
+.cdp-dress-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--cdp-ink-soft);
+}
+
+.cdp-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cdp-tl-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fffefb;
+  border: 1px solid rgba(197, 162, 90, 0.32);
+}
+
+.cdp-tl-time {
+  flex-shrink: 0;
+  min-width: 58px;
+  height: fit-content;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #4b6a5c 0%, #354c42 100%);
+  color: #f4e5c0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.cdp-tl-body strong {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--cdp-jade-deep);
+}
+
+.cdp-tl-body p {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--cdp-ink-soft);
+}
+
+.cdp-quote-box {
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(252, 246, 242, 0.94) 0%, rgba(243, 236, 226, 0.9) 100%);
+  border-left: 3.5px solid var(--cdp-gold);
+  text-align: center;
+}
+
+.cdp-quote-box p {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--cdp-jade-deep);
+}
+
+/* Section 3: Hosts, Turut Mengundang, Gallery, Bank, RSVP */
+.cdp-hosts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.cdp-host-card {
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: #fffefb;
+  border: 1px solid rgba(197, 162, 90, 0.36);
+  text-align: center;
+}
+
+.cdp-host-card strong {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.15rem;
+  color: var(--cdp-jade-deep);
+}
+
+.cdp-preline {
+  margin: 5px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--cdp-ink-soft);
+  white-space: pre-line;
+}
+
+.cdp-address-box {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(110, 141, 127, 0.08);
+  border: 1px dashed rgba(197, 162, 90, 0.44);
+  text-align: center;
+}
+
+.cdp-turut-list {
+  margin: 0;
+  padding: 14px 18px;
+  list-style: none;
+  border-radius: 13px;
+  background: #fffefb;
+  border: 1px solid rgba(197, 162, 90, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--cdp-jade-deep);
+}
+
+/* Gallery */
+.cdp-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cdp-doc-card {
+  margin: 0;
+  padding: 6px;
+  border-radius: 13px;
+  background: #fffefb;
+  border: 1px solid rgba(197, 162, 90, 0.4);
+}
+
+.cdp-doc-card.is-span2 {
+  grid-column: span 2;
+}
+
+.cdp-doc-frame {
+  aspect-ratio: 4 / 3;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #eceae3;
+}
+
+.cdp-doc-frame.is-wide {
+  aspect-ratio: 16 / 9;
+}
+
+.cdp-doc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cdp-doc-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px;
+  text-align: center;
+}
+
+.cdp-doc-ph-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cdp-jade);
+}
+
+.cdp-doc-ph-hint {
+  font-size: 0.72rem;
+  color: var(--cdp-ink-soft);
+}
+
+.cdp-doc-caption {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  text-align: center;
+  color: var(--cdp-ink-soft);
+}
+
+/* Bank Cards */
+.cdp-family-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cdp-bank-card {
+  padding: 14px;
+  border-radius: 13px;
+  background: linear-gradient(168deg, #fffefb 0%, #f4ede4 100%);
+  border: 1px solid rgba(197, 162, 90, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.cdp-bank-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--cdp-jade);
+  color: #f4e5c0;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.cdp-bank-no {
+  margin-top: 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.96rem;
+  color: var(--cdp-jade-deep);
+}
+
+.cdp-bank-name {
+  font-size: 0.76rem;
+  color: var(--cdp-ink-soft);
+}
+
+.cdp-copy-btn {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(75, 106, 92, 0.36);
+  background: #ffffff;
+  color: var(--cdp-jade-deep);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* RSVP Form */
+.cdp-rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 14px;
+  background: #fffefb;
+  border: 1px solid rgba(197, 162, 90, 0.36);
+}
+
+.cdp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cdp-field label,
+.cdp-field span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--cdp-jade-deep);
+}
+
+.cdp-field input,
+.cdp-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(75, 106, 92, 0.28);
+  background: #ffffff;
+  color: var(--cdp-jade-deep);
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.cdp-field input:focus,
+.cdp-field textarea:focus {
+  border-color: var(--cdp-jade);
+}
+
+.cdp-rsvp-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.cdp-toggle-pill {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(75, 106, 92, 0.28);
+  background: #f5f2eb;
+  color: var(--cdp-jade-deep);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cdp-toggle-pill.is-active {
+  background: linear-gradient(135deg, #4b6a5c 0%, #354c42 100%);
+  border-color: var(--cdp-gold);
+  color: #f4e5c0;
+}
+
+.cdp-rsvp-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #a6342c;
+}
+
+.cdp-rsvp-done {
+  padding: 20px;
+  border-radius: 14px;
+  text-align: center;
+  background: rgba(110, 141, 127, 0.14);
+  border: 1px solid rgba(110, 141, 127, 0.34);
+}
+
+.cdp-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.32rem;
+  color: var(--cdp-jade-deep);
+}
+
+.cdp-rsvp-done p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--cdp-ink-soft);
+}
+
+/* Section Nav & Closing */
+.cdp-nav-row {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.cdp-nav-btn {
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 229, 192, 0.78);
+  background: linear-gradient(135deg, #4b6a5c 0%, #354c42 100%);
+  color: #fffbf2;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cdp-nav-btn.is-secondary {
+  background: #fffefb;
+  color: var(--cdp-jade-deep);
+  border-color: rgba(75, 106, 92, 0.42);
+}
+
+.cdp-closing {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(197, 162, 90, 0.34);
+  text-align: center;
+}
+
+.cdp-closing-text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--cdp-ink-soft);
+}
+
+.cdp-closing-host {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--cdp-jade-deep);
+}
+
+/* Sticky Bottom Navigation */
+.cdp-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(53, 76, 66, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(244, 229, 192, 0.62);
+  box-shadow: 0 12px 28px rgba(34, 52, 44, 0.34);
+}
+
+.cdp-root.is-preview .cdp-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.cdp-nav-tab {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 251, 242, 0.9);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.cdp-nav-tab.is-active {
+  background: linear-gradient(135deg, #f0d4c4 0%, #dec388 100%);
+  color: #2b3f36;
+}
+
+/* Responsive & Preview Compact Adjustments */
+.cdp-root.is-preview .cdp-folio-shell {
+  width: min(396px, 94%);
+}
+
+.cdp-root.is-preview .cdp-arch-viewport {
+  height: 224px;
+}
+
+@media (max-width: 640px) {
+  .cdp-trifold-folio {
+    width: 97vw;
+    aspect-ratio: 1.54 / 1;
+    grid-template-columns: 0.42fr 1.24fr 0.42fr;
+  }
+
+  .cdp-folio-shell {
+    padding: 8px 8px 8px 18px;
+    border-radius: 20px;
+  }
+
+  .cdp-jade-spine {
+    width: 11px;
+  }
+
+  .cdp-folio-body {
+    padding: 14px 16px 0;
+  }
+
+  .cdp-sheet {
+    padding: 26px 16px 24px;
+  }
+
+  .cdp-event-grid,
+  .cdp-hosts-grid,
+  .cdp-family-cols,
+  .cdp-doc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cdp-doc-card.is-span2 {
+    grid-column: span 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdp-particle,
+  .cdp-folio-shell,
+  .cdp-trifold-surround,
+  .cdp-trifold-folio,
+  .cdp-wing-left,
+  .cdp-wing-right,
+  .cdp-living-photo,
+  .cdp-living-dawn-glow,
+  .cdp-pavilion-lantern,
+  .cdp-ripple,
+  .cdp-lp {
+    animation: none !important;
+  }
+}

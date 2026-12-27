@@ -25,6 +25,13 @@ import CeriaUpinIpinCover from "./registry/ulangtahun/ceria-upin-ipin/cover";
 import PrincessElsaCover from "./registry/ulangtahun/princess-elsa/cover";
 import MashasForestGateCover from "./registry/ulangtahun/mashas-forest-gate/cover";
 import HarvestHearthCover from "./registry/syukuran/harvest-hearth/cover";
+import PendopoSyukurCover from "./registry/syukuran/pendopo-syukur/cover";
+import ScholarsSanctuaryCover from "./registry/syukuran/scholars-sanctuary/cover";
+import CeladonPavilionCover from "./registry/syukuran/celadon-pavilion/cover";
+import SovereignSlateCover from "./registry/syukuran/sovereign-slate/cover";
+import BurgundyVelvetCover from "./registry/syukuran/burgundy-velvet/cover";
+import CobaltSaffronSuiteCover from "./registry/syukuran/cobalt-saffron-suite/cover";
+import FigHearthSuiteCover from "./registry/syukuran/fig-hearth-suite/cover";
 import CoastalHorizonCover from "./registry/reuni/coastal-horizon/cover";
 import HighlandPineMistCover from "./registry/reuni/highland-pine-mist/cover";
 import NoirGalaSuiteCover from "./registry/reuni/noir-gala-suite/cover";
@@ -33,6 +40,14 @@ import NocturneCafePatioCover from "./registry/reuni/nocturne-cafe-patio/cover";
 import AtriumSilverSlateCover from "./registry/reuni/atrium-silver-slate/cover";
 import ColonialGardenReunionCover from "./registry/reuni/colonial-garden-reunion/cover";
 import AlabasterCopperCover from "./registry/reuni/alabaster-copper/cover";
+import AcousticSlateCover from "./registry/event/acoustic-slate/cover";
+import AlabasterRibbonCover from "./registry/event/alabaster-ribbon/cover";
+import ModernAuditoriumCover from "./registry/event/modern-auditorium/cover";
+import IndustrialOpenAirCover from "./registry/event/industrial-open-air/cover";
+import SunsetAmphitheaterCover from "./registry/event/sunset-amphitheater/cover";
+import RooftopFireworksGalaCover from "./registry/event/rooftop-fireworks-gala/cover";
+import SunlitCourtyardVelvetRoseCover from "./registry/event/sunlit-courtyard-velvet-rose/cover";
+import MorningWellnessCover from "./registry/event/morning-wellness/cover";
 
 /**
  * Pemetaan cover mini untuk kartu katalog Home Page dan pratinjau konsep tema.
@@ -65,6 +80,13 @@ const THEME_COVERS: Record<string, ComponentType> = {
   "princess-elsa": PrincessElsaCover,
   "mashas-forest-gate": MashasForestGateCover,
   "harvest-hearth": HarvestHearthCover,
+  "pendopo-syukur": PendopoSyukurCover,
+  "scholars-sanctuary": ScholarsSanctuaryCover,
+  "celadon-pavilion": CeladonPavilionCover,
+  "sovereign-slate": SovereignSlateCover,
+  "burgundy-velvet": BurgundyVelvetCover,
+  "cobalt-saffron-suite": CobaltSaffronSuiteCover,
+  "fig-hearth-suite": FigHearthSuiteCover,
   "coastal-horizon": CoastalHorizonCover,
   "highland-pine-mist": HighlandPineMistCover,
   "noir-gala-suite": NoirGalaSuiteCover,
@@ -73,6 +95,14 @@ const THEME_COVERS: Record<string, ComponentType> = {
   "atrium-silver-slate": AtriumSilverSlateCover,
   "colonial-garden-reunion": ColonialGardenReunionCover,
   "alabaster-copper": AlabasterCopperCover,
+  "acoustic-slate": AcousticSlateCover,
+  "alabaster-ribbon": AlabasterRibbonCover,
+  "modern-auditorium": ModernAuditoriumCover,
+  "industrial-open-air": IndustrialOpenAirCover,
+  "sunset-amphitheater": SunsetAmphitheaterCover,
+  "rooftop-fireworks-gala": RooftopFireworksGalaCover,
+  "sunlit-courtyard-velvet-rose": SunlitCourtyardVelvetRoseCover,
+  "morning-wellness": MorningWellnessCover,
 };
 
 export function ThemeCover({ theme }: { theme: ThemeManifest }) {

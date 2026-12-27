@@ -1,0 +1,1806 @@
+/* ==========================================================================
+   COBALT & SAFFRON SUITE — Cobalt Blue, Saffron Amber, Brushed Silver & Terrazzo
+   Palette:
+     - Cobalt Blue & Deep Navy:     #1D447A, #122C52, #2B5B9E, #0D203D
+     - Saffron Amber & Warm Gold:   #DC9626, #F2B94B, #B57614, #FBE4AD
+     - Brushed Silver & Pewter:     #9EA8B8, #CBD2DC, #788394
+     - Crisp Chalk Ivory & Terrazzo:#F9F9F6, #F1F2EE, #DCDFE2
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.css-root {
+  --css-cobalt: #1d447a;
+  --css-navy: #122c52;
+  --css-saffron: #dc9626;
+  --css-saffron-deep: #b57614;
+  --css-saffron-light: #fbe4ad;
+  --css-silver: #9ea8b8;
+  --css-silver-light: #dbe1ea;
+  --css-ivory: #f9f9f6;
+  --css-ink: #152d52;
+  --css-ink-soft: #526075;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--css-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #d8dce0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.css-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED COBALT-FLECKED TERRAZZO GREY, IVORY LINEN & COBALT ENVELOPE
+   ========================================================================== */
+.css-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #d8dce0;
+  background-image: url("/images/cobalt-saffron-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.css-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(18, 44, 82, 0.16) 100%
+  );
+}
+
+.css-root.is-preview .css-backdrop {
+  position: absolute;
+}
+
+/* ==========================================================================
+   DRIFTING BRUSHED-SILVER STARS, SAFFRON SPARKS & COBALT CHIPS
+   ========================================================================== */
+.css-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.css-root.is-preview .css-particles {
+  position: absolute;
+}
+
+.css-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: cssParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes cssParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.88;
+  }
+  50% {
+    transform: translate3d(var(--css-sway, 16px), 52vh, 0) rotate(var(--css-rot, 24deg));
+  }
+  86% {
+    opacity: 0.74;
+  }
+  100% {
+    transform: translate3d(calc(var(--css-sway, 16px) * -0.5), 112vh, 0)
+      rotate(calc(var(--css-rot, 24deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   SIGNATURE OPENING: LIVING SAFFRON SKYLIGHT, MASHRABIYA & REFLECTING POOL
+   Exact 4:3 HD stage — 100% pure GPU compositor, ZERO blur!
+   ========================================================================== */
+.css-living-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.48s cubic-bezier(0.22, 0.72, 0.28, 1);
+  will-change: opacity;
+}
+
+.css-living-overlay.is-fadeout {
+  opacity: 0;
+}
+
+.css-living-surround {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(29, 68, 122, 0.88) 0%,
+    rgba(11, 26, 50, 0.98) 82%
+  );
+  animation: cssSurroundIn 0.46s cubic-bezier(0.22, 0.78, 0.28, 1) forwards;
+  will-change: opacity;
+}
+
+@keyframes cssSurroundIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Aspect-Locked 4:3 Sunlit Courtyard Stage */
+.css-living-camera {
+  position: relative;
+  z-index: 2;
+  width: min(1140px, 98vw, calc(92vh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 32px 84px rgba(10, 22, 44, 0.7);
+  border: 1.5px solid rgba(242, 185, 75, 0.72);
+  transform-origin: 50% 58%;
+  animation: cssStageExpand 0.7s cubic-bezier(0.22, 0.78, 0.24, 1) forwards;
+  transition: transform 1.24s cubic-bezier(0.24, 0.68, 0.24, 1);
+  will-change: transform, opacity;
+}
+
+@keyframes cssStageExpand {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(var(--css-dx, 0px), var(--css-dy, -3vh), 0)
+      scale(var(--css-start-scale, 0.52));
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.css-living-overlay.is-part .css-living-camera {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1.16);
+}
+
+.css-living-overlay.is-enter .css-living-camera,
+.css-living-overlay.is-fadeout .css-living-camera {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1.28);
+}
+
+.css-living-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #142c52;
+  overflow: hidden;
+}
+
+.css-courtyard-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Living Saffron Stained-Glass Skylight Overhead Glow & Angled Volumetric Sunbeams */
+.css-skylight-glow {
+  position: absolute;
+  top: -6%;
+  left: 10%;
+  right: 10%;
+  height: 36%;
+  z-index: 2;
+  background: radial-gradient(
+    ellipse at 68% 34%,
+    rgba(255, 224, 130, 0.72) 0%,
+    rgba(235, 162, 42, 0.32) 48%,
+    rgba(235, 162, 42, 0) 78%
+  );
+  mix-blend-mode: screen;
+  animation: cssSkylightBreathe 1.4s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+@keyframes cssSkylightBreathe {
+  0% {
+    opacity: 0.34;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0.88;
+    transform: scale(1.06);
+  }
+}
+
+.css-saffron-rays {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    148deg,
+    rgba(255, 224, 138, 0.34) 0%,
+    rgba(242, 185, 75, 0.16) 34%,
+    rgba(242, 185, 75, 0) 64%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.28;
+  transition: opacity 0.9s ease;
+}
+
+.css-living-overlay.is-part .css-saffron-rays,
+.css-living-overlay.is-enter .css-saffron-rays {
+  opacity: 0.85;
+}
+
+.css-crescent-glint {
+  position: absolute;
+  z-index: 3;
+  left: 61%;
+  top: 26%;
+  width: 6%;
+  height: 8%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 248, 220, 0.72) 0%, rgba(255, 248, 220, 0) 72%);
+  mix-blend-mode: screen;
+}
+
+/* Living Shimmering Water Ripples Across the Trapezoidal Cobalt Reflecting Pool */
+.css-pool-shimmer {
+  position: absolute;
+  left: 28%;
+  right: 28%;
+  bottom: 7%;
+  height: 17%;
+  z-index: 3;
+  clip-path: polygon(16% 0%, 84% 0%, 100% 100%, 0% 100%);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.css-pool-ripple {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  height: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 244, 210, 0) 0%,
+    rgba(255, 244, 210, 0.68) 48%,
+    rgba(198, 224, 255, 0.45) 68%,
+    rgba(255, 244, 210, 0) 100%
+  );
+  mix-blend-mode: screen;
+  animation: cssPoolGlide 1.65s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.css-pool-ripple.r1 {
+  top: 18%;
+  animation-delay: 0s;
+}
+
+.css-pool-ripple.r2 {
+  top: 42%;
+  animation-delay: 0.4s;
+}
+
+.css-pool-ripple.r3 {
+  top: 66%;
+  animation-delay: 0.8s;
+}
+
+.css-pool-ripple.r4 {
+  top: 86%;
+  animation-delay: 1.15s;
+}
+
+@keyframes cssPoolGlide {
+  0% {
+    opacity: 0.14;
+    transform: translate3d(-12%, 0, 0) scaleX(0.76);
+  }
+  50% {
+    opacity: 0.78;
+    transform: translate3d(8%, 0, 0) scaleX(1.08);
+  }
+  100% {
+    opacity: 0.14;
+    transform: translate3d(18%, 0, 0) scaleX(0.8);
+  }
+}
+
+/* Twin Solid Cobalt & Brushed-Silver Architectural Mashrabiya Sliding Screens */
+.css-mashrabiya-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 5;
+  background-color: #163666;
+  background-image: url("/images/cobalt-saffron-lattice-tile.jpg");
+  background-size: 420px 420px;
+  box-shadow: 0 0 38px rgba(10, 22, 44, 0.65);
+  transition: transform 1.12s cubic-bezier(0.28, 0.78, 0.24, 1);
+  will-change: transform;
+  display: flex;
+  padding: 14px;
+}
+
+.css-mashrabiya-panel.is-left {
+  left: 0;
+  border-right: 2px solid #e5b34b;
+  transform: translate3d(0%, 0, 0);
+}
+
+.css-mashrabiya-panel.is-right {
+  right: 0;
+  border-left: 2px solid #e5b34b;
+  transform: translate3d(0%, 0, 0);
+}
+
+.css-living-overlay.is-part .css-mashrabiya-panel.is-left,
+.css-living-overlay.is-enter .css-mashrabiya-panel.is-left,
+.css-living-overlay.is-fadeout .css-mashrabiya-panel.is-left {
+  transform: translate3d(-102%, 0, 0);
+}
+
+.css-living-overlay.is-part .css-mashrabiya-panel.is-right,
+.css-living-overlay.is-enter .css-mashrabiya-panel.is-right,
+.css-living-overlay.is-fadeout .css-mashrabiya-panel.is-right {
+  transform: translate3d(102%, 0, 0);
+}
+
+.css-mashrabiya-inner {
+  width: 100%;
+  height: 100%;
+  border: 1.2px solid rgba(218, 226, 238, 0.56);
+  box-shadow: inset 0 0 0 5px rgba(20, 48, 90, 0.52), inset 0 0 0 6px rgba(240, 184, 74, 0.42);
+  border-radius: 6px;
+}
+
+.css-living-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: radial-gradient(
+    ellipse at 50% 52%,
+    rgba(16, 38, 72, 0) 48%,
+    rgba(12, 28, 54, 0.36) 100%
+  );
+  pointer-events: none;
+}
+
+/* Crisp Chalk Ivory & Cobalt Blue Greeting Plaque Rising as Mashrabiya Opens */
+.css-greeting-plaque {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: clamp(24px, 5vh, 52px);
+  width: min(420px, 88vw);
+  padding: 15px 22px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(252, 252, 249, 0.96) 0%, rgba(242, 243, 239, 0.95) 100%);
+  border: 1.4px solid rgba(220, 150, 38, 0.86);
+  box-shadow: 0 22px 48px rgba(10, 22, 44, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  opacity: 0;
+  transform: translate3d(-50%, 18px, 0) scale(0.96);
+  transition: opacity 0.62s ease, transform 0.62s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.css-living-overlay.is-part .css-greeting-plaque,
+.css-living-overlay.is-enter .css-greeting-plaque {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.css-greeting-arabic {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: #163563;
+  line-height: 1.25;
+}
+
+.css-greeting-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #c4821d;
+  text-transform: uppercase;
+}
+
+.css-greeting-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: #122c52;
+  line-height: 1.18;
+}
+
+.css-greeting-host {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #526075;
+}
+
+/* Section 2 <-> Section 3 Cobalt Blue & Saffron Sweep Veil */
+.css-cobalt-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(29, 68, 122, 0) 0%,
+    rgba(29, 68, 122, 0.56) 44%,
+    rgba(220, 150, 38, 0.7) 56%,
+    rgba(29, 68, 122, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.css-cobalt-veil.is-sweeping {
+  animation: cssVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes cssVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: COBALT & SAFFRON SUITE SYUKURAN KEEPSAKE FOLIO COVER
+   ========================================================================== */
+.css-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 16px 34px;
+}
+
+.css-root.is-preview .css-cover-stage {
+  min-height: 100%;
+  padding: 16px 10px 22px;
+}
+
+.css-folio-shell {
+  position: relative;
+  width: min(454px, 95vw);
+  border-radius: 22px;
+  overflow: hidden;
+  padding: 10px 10px 10px 22px;
+  background-color: #193a6b;
+  background-image:
+    linear-gradient(162deg, rgba(29, 68, 122, 0.26) 0%, rgba(16, 38, 72, 0.58) 100%),
+    url("/images/cobalt-saffron-lattice-tile.jpg");
+  background-size: cover;
+  background-position: center;
+  border: 1.8px solid rgba(219, 225, 234, 0.86);
+  box-shadow:
+    0 28px 64px rgba(14, 30, 56, 0.44),
+    0 0 0 1px rgba(255, 255, 255, 0.36);
+  animation: cssCardFloat 8s ease-in-out infinite;
+  transition: transform 0.56s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.44s ease;
+  will-change: transform, opacity;
+}
+
+@keyframes cssCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.css-folio-shell.is-opening {
+  animation: none;
+  transform: scale(1.04);
+  opacity: 0.06;
+}
+
+.css-cobalt-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  background: linear-gradient(180deg, #27589b 0%, #1b4075 52%, #112a4f 100%);
+  border-right: 1.4px dashed rgba(219, 225, 234, 0.84);
+  box-shadow: 2px 0 10px rgba(10, 22, 42, 0.46);
+}
+
+.css-folio-card {
+  position: relative;
+  width: 100%;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f5f2 100%);
+  border: 1.4px solid rgba(188, 196, 208, 0.86);
+  box-shadow:
+    inset 0 0 0 5px rgba(255, 255, 255, 0.94),
+    inset 0 0 0 6.5px rgba(29, 68, 122, 0.16);
+  padding: 14px 0 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.css-folio-topbar {
+  width: 100%;
+  padding: 0 18px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.css-loc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(29, 68, 122, 0.08);
+  border: 1px solid rgba(29, 68, 122, 0.26);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--css-cobalt);
+  text-transform: uppercase;
+  max-width: 72%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.css-loc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--css-saffron);
+  flex-shrink: 0;
+}
+
+.css-year-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1d447a 0%, #122c52 100%);
+  border: 1px solid rgba(219, 225, 234, 0.76);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f8f8f5;
+}
+
+.css-crest-wrap {
+  width: 152px;
+  margin: 2px auto 6px;
+}
+
+.css-crest-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Full-Width Sunlit Courtyard, Saffron Skylight & Cobalt Pool Arch Window */
+.css-arch-viewport {
+  position: relative;
+  width: calc(100% - 28px);
+  height: clamp(238px, 60vw, 296px);
+  margin: 0 auto;
+  padding: 4px;
+  border-radius: 36px 36px 12px 12px;
+  background: linear-gradient(180deg, #f2b94b 0%, #c7841e 58%, #9ea8b8 100%);
+  box-shadow:
+    0 12px 26px rgba(18, 44, 82, 0.22),
+    inset 0 0 0 1px rgba(255, 253, 245, 0.66);
+  cursor: pointer;
+}
+
+.css-arch-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 32px 32px 8px 8px;
+  overflow: hidden;
+  background: #e8e6df;
+}
+
+.css-arch-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.css-arch-viewport:hover .css-arch-photo {
+  transform: scale(1.028);
+}
+
+.css-arch-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(18, 44, 82, 0.08) 0%,
+    rgba(18, 44, 82, 0) 56%,
+    rgba(14, 34, 64, 0.34) 100%
+  );
+  pointer-events: none;
+}
+
+.css-arch-kicker {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(18, 44, 82, 0.88);
+  border: 1px solid rgba(242, 185, 75, 0.82);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #f9f9f6;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Frosted Vellum Belly Band + Interactive Brushed-Silver Wax Seal */
+.css-vellum-band {
+  position: relative;
+  width: 100%;
+  margin-top: 12px;
+  padding: 6px 14px;
+  background: linear-gradient(
+    90deg,
+    rgba(235, 238, 242, 0.78) 0%,
+    rgba(255, 255, 255, 0.96) 50%,
+    rgba(235, 238, 242, 0.78) 100%
+  );
+  border-top: 1px solid rgba(158, 168, 184, 0.56);
+  border-bottom: 1px solid rgba(158, 168, 184, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.css-vellum-art {
+  width: 100%;
+  max-width: 396px;
+}
+
+.css-vellum-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.css-seal-btn {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.css-seal-btn:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+
+.css-seal-btn.is-unsealing {
+  transform: translateY(-50%) scale(1.2) rotate(12deg);
+  opacity: 0.35;
+}
+
+.css-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(14, 30, 56, 0.38));
+}
+
+/* Cover Text Content */
+.css-folio-body {
+  width: 100%;
+  padding: 14px 22px 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.css-cover-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.42rem, 4.4vw, 1.84rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--css-navy);
+}
+
+.css-cover-host {
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(0.94rem, 2.5vw, 1.05rem);
+  font-weight: 600;
+  color: var(--css-saffron-deep);
+  line-height: 1.32;
+}
+
+.css-cover-note {
+  margin: 7px auto 0;
+  max-width: 344px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: rgba(29, 68, 122, 0.06);
+  border: 1px solid rgba(158, 168, 184, 0.44);
+  font-size: 0.7rem;
+  line-height: 1.48;
+  color: var(--css-cobalt);
+}
+
+.css-divider-svg {
+  width: 176px;
+  height: auto;
+  margin: 9px auto 8px;
+  display: block;
+}
+
+.css-cover-datetime {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--css-navy);
+}
+
+.css-cover-venue {
+  margin-top: 3px;
+  font-size: 0.74rem;
+  color: var(--css-ink-soft);
+  line-height: 1.4;
+}
+
+.css-cover-dress {
+  margin-top: 5px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--css-cobalt);
+}
+
+/* High-Contrast Chalk Ivory & Cobalt Blue Guest Plaque */
+.css-guest-plaque {
+  margin-top: 14px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fafbfe 0%, #eff2f7 100%);
+  border: 1.2px solid rgba(29, 68, 122, 0.3);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.css-guest-kicker {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--css-saffron-deep);
+}
+
+.css-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--css-navy);
+  line-height: 1.25;
+}
+
+.css-guest-note {
+  font-size: 0.63rem;
+  color: var(--css-ink-soft);
+}
+
+/* Cobalt Blue & Saffron Amber Entrance CTA Button */
+.css-open-btn {
+  margin-top: 14px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1.2px solid rgba(242, 185, 75, 0.82);
+  background: linear-gradient(135deg, #1d447a 0%, #122c52 58%, #265494 100%);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow:
+    0 12px 24px rgba(18, 44, 82, 0.32),
+    inset 0 1px 0 rgba(251, 228, 173, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.css-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 16px 28px rgba(18, 44, 82, 0.4);
+}
+
+.css-open-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.css-cta-caption {
+  margin-top: 8px;
+  font-size: 0.64rem;
+  line-height: 1.4;
+  color: var(--css-ink-soft);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHEET (SECTION 2 & SECTION 3)
+   ========================================================================== */
+.css-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.css-sheet {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 245, 242, 0.97) 100%);
+  border-radius: 18px;
+  padding: 34px 26px 32px;
+  border: 1.5px solid rgba(158, 168, 184, 0.72);
+  box-shadow:
+    0 24px 58px rgba(18, 44, 82, 0.26),
+    inset 0 0 0 8px rgba(255, 255, 255, 0.94),
+    inset 0 0 0 9.5px rgba(29, 68, 122, 0.16);
+  animation: cssSheetEnter 0.52s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  transition: transform 0.26s ease, opacity 0.26s ease;
+}
+
+@keyframes cssSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.css-sheet.is-turn-next {
+  opacity: 0.16;
+  transform: translateX(-20px) scale(0.985);
+}
+
+.css-sheet.is-turn-prev {
+  opacity: 0.16;
+  transform: translateX(20px) scale(0.985);
+}
+
+.css-sheet-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.css-sheet-crest {
+  width: 148px;
+  height: auto;
+  margin-bottom: 6px;
+}
+
+.css-sheet-arabic {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.54rem;
+  font-weight: 700;
+  color: var(--css-cobalt);
+  line-height: 1.4;
+}
+
+.css-sheet-eyebrow {
+  margin-top: 2px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--css-saffron-deep);
+  text-transform: uppercase;
+}
+
+.css-sheet-salam {
+  margin: 12px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--css-cobalt);
+}
+
+.css-sheet-intro {
+  margin: 8px auto 0;
+  max-width: 520px;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: var(--css-ink-soft);
+}
+
+.css-sheet-title {
+  margin: 14px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.65rem, 4.6vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--css-navy);
+}
+
+.css-sheet-host {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--css-saffron-deep);
+}
+
+.css-sheet-note-box {
+  margin: 10px auto 0;
+  max-width: 480px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(29, 68, 122, 0.06);
+  border: 1px solid rgba(158, 168, 184, 0.44);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--css-cobalt);
+}
+
+.css-acara-photo-wrap {
+  margin: 12px auto 4px;
+  width: min(360px, 100%);
+  border-radius: 14px;
+  padding: 5px;
+  background: linear-gradient(160deg, #f2b94b 0%, #1d447a 100%);
+  box-shadow: 0 12px 26px rgba(18, 44, 82, 0.22);
+}
+
+.css-acara-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+/* Countdown */
+.css-countdown {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(380px, 100%);
+}
+
+.css-cd-box {
+  padding: 10px 6px;
+  border-radius: 12px;
+  background: linear-gradient(165deg, #1d447a 0%, #122c52 100%);
+  border: 1px solid rgba(242, 185, 75, 0.66);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.css-cd-val {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: #fbe4ad;
+  line-height: 1.1;
+}
+
+.css-cd-lbl {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* Sections */
+.css-section {
+  margin-top: 28px;
+}
+
+.css-sec-head {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.css-sec-kicker {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--css-saffron-deep);
+}
+
+.css-sec-title {
+  margin: 4px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--css-navy);
+}
+
+/* Event Grid & Calendar */
+.css-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.css-info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.css-info-card {
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1px solid rgba(158, 168, 184, 0.44);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.css-info-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(29, 68, 122, 0.08);
+  border: 1px solid rgba(158, 168, 184, 0.44);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.css-info-icon-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.css-info-lbl {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--css-saffron-deep);
+}
+
+.css-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--css-navy);
+}
+
+.css-cal-card {
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: linear-gradient(168deg, #1d447a 0%, #122c52 100%);
+  border: 1.2px solid rgba(242, 185, 75, 0.68);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.css-cal-head {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #fbe4ad;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(251, 228, 173, 0.25);
+}
+
+.css-cal-dow {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: rgba(251, 228, 173, 0.76);
+}
+
+.css-cal-days {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.css-cal-cell {
+  height: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.css-cal-cell.is-active {
+  background: linear-gradient(135deg, #f2b94b 0%, #d49022 100%);
+  color: #102546;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(242, 185, 75, 0.45);
+}
+
+.css-action-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.css-btn-primary {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 185, 75, 0.74);
+  background: linear-gradient(135deg, #1d447a 0%, #122c52 100%);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.css-btn-outline {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1.2px solid rgba(29, 68, 122, 0.42);
+  background: #ffffff;
+  color: var(--css-cobalt);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Optional Highlight, Dresscode, Rundown, Quote */
+.css-highlight-box {
+  padding: 14px 18px;
+  border-radius: 13px;
+  background: rgba(29, 68, 122, 0.06);
+  border: 1px solid rgba(220, 150, 38, 0.36);
+  text-align: center;
+}
+
+.css-highlight-title {
+  display: block;
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.22rem;
+  color: var(--css-navy);
+}
+
+.css-dress-box {
+  padding: 14px 18px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1px solid rgba(158, 168, 184, 0.42);
+  text-align: center;
+}
+
+.css-swatch-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.css-swatch-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(18, 44, 82, 0.24);
+}
+
+.css-dress-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--css-ink-soft);
+}
+
+.css-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.css-tl-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(158, 168, 184, 0.4);
+}
+
+.css-tl-time {
+  flex-shrink: 0;
+  min-width: 58px;
+  height: fit-content;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #1d447a 0%, #122c52 100%);
+  color: #fbe4ad;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.css-tl-body strong {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--css-navy);
+}
+
+.css-tl-body p {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--css-ink-soft);
+}
+
+.css-quote-box {
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(246, 248, 252, 0.94) 0%, rgba(236, 240, 246, 0.9) 100%);
+  border-left: 3.5px solid var(--css-saffron);
+  text-align: center;
+}
+
+.css-quote-box p {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--css-navy);
+}
+
+/* Section 3: Hosts, Turut Mengundang, Gallery, Bank, RSVP */
+.css-hosts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.css-host-card {
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1px solid rgba(158, 168, 184, 0.44);
+  text-align: center;
+}
+
+.css-host-card strong {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.15rem;
+  color: var(--css-navy);
+}
+
+.css-preline {
+  margin: 5px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--css-ink-soft);
+  white-space: pre-line;
+}
+
+.css-address-box {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(29, 68, 122, 0.05);
+  border: 1px dashed rgba(158, 168, 184, 0.56);
+  text-align: center;
+}
+
+.css-turut-list {
+  margin: 0;
+  padding: 14px 18px;
+  list-style: none;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1px solid rgba(158, 168, 184, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--css-cobalt);
+}
+
+/* Gallery */
+.css-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.css-doc-card {
+  margin: 0;
+  padding: 6px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1px solid rgba(158, 168, 184, 0.46);
+}
+
+.css-doc-card.is-span2 {
+  grid-column: span 2;
+}
+
+.css-doc-frame {
+  aspect-ratio: 4 / 3;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #eaecef;
+}
+
+.css-doc-frame.is-wide {
+  aspect-ratio: 16 / 9;
+}
+
+.css-doc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.css-doc-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px;
+  text-align: center;
+}
+
+.css-doc-ph-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--css-cobalt);
+}
+
+.css-doc-ph-hint {
+  font-size: 0.72rem;
+  color: var(--css-ink-soft);
+}
+
+.css-doc-caption {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  text-align: center;
+  color: var(--css-ink-soft);
+}
+
+/* Bank Cards */
+.css-family-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.css-bank-card {
+  padding: 14px;
+  border-radius: 13px;
+  background: linear-gradient(168deg, #ffffff 0%, #eff2f6 100%);
+  border: 1px solid rgba(158, 168, 184, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.css-bank-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--css-cobalt);
+  color: #fbe4ad;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.css-bank-no {
+  margin-top: 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.96rem;
+  color: var(--css-navy);
+}
+
+.css-bank-name {
+  font-size: 0.76rem;
+  color: var(--css-ink-soft);
+}
+
+.css-copy-btn {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(29, 68, 122, 0.36);
+  background: #ffffff;
+  color: var(--css-cobalt);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* RSVP Form */
+.css-rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(158, 168, 184, 0.44);
+}
+
+.css-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.css-field label,
+.css-field span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--css-cobalt);
+}
+
+.css-field input,
+.css-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(29, 68, 122, 0.26);
+  background: #ffffff;
+  color: var(--css-navy);
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.css-field input:focus,
+.css-field textarea:focus {
+  border-color: var(--css-cobalt);
+}
+
+.css-rsvp-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.css-toggle-pill {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(29, 68, 122, 0.26);
+  background: #f2f4f8;
+  color: var(--css-cobalt);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.css-toggle-pill.is-active {
+  background: linear-gradient(135deg, #1d447a 0%, #122c52 100%);
+  border-color: var(--css-saffron);
+  color: #fbe4ad;
+}
+
+.css-rsvp-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #a6342c;
+}
+
+.css-rsvp-done {
+  padding: 20px;
+  border-radius: 14px;
+  text-align: center;
+  background: rgba(29, 68, 122, 0.08);
+  border: 1px solid rgba(220, 150, 38, 0.36);
+}
+
+.css-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.32rem;
+  color: var(--css-cobalt);
+}
+
+.css-rsvp-done p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--css-ink-soft);
+}
+
+/* Section Nav & Closing */
+.css-nav-row {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.css-nav-btn {
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 185, 75, 0.76);
+  background: linear-gradient(135deg, #1d447a 0%, #122c52 100%);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.css-nav-btn.is-secondary {
+  background: #ffffff;
+  color: var(--css-cobalt);
+  border-color: rgba(29, 68, 122, 0.42);
+}
+
+.css-closing {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(158, 168, 184, 0.42);
+  text-align: center;
+}
+
+.css-closing-text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--css-ink-soft);
+}
+
+.css-closing-host {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--css-navy);
+}
+
+/* Sticky Bottom Navigation */
+.css-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(18, 44, 82, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(242, 185, 75, 0.62);
+  box-shadow: 0 12px 28px rgba(10, 22, 44, 0.44);
+}
+
+.css-root.is-preview .css-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.css-nav-tab {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.css-nav-tab.is-active {
+  background: linear-gradient(135deg, #f2b94b 0%, #d49022 100%);
+  color: #102546;
+}
+
+/* Responsive & Preview Compact Adjustments */
+.css-root.is-preview .css-folio-shell {
+  width: min(396px, 94%);
+}
+
+.css-root.is-preview .css-arch-viewport {
+  height: 224px;
+}
+
+@media (max-width: 640px) {
+  .css-folio-shell {
+    padding: 8px 8px 8px 18px;
+    border-radius: 20px;
+  }
+
+  .css-cobalt-spine {
+    width: 11px;
+  }
+
+  .css-folio-body {
+    padding: 14px 16px 0;
+  }
+
+  .css-sheet {
+    padding: 26px 16px 24px;
+  }
+
+  .css-event-grid,
+  .css-hosts-grid,
+  .css-family-cols,
+  .css-doc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .css-doc-card.is-span2 {
+    grid-column: span 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .css-particle,
+  .css-folio-shell,
+  .css-living-surround,
+  .css-living-camera,
+  .css-skylight-glow,
+  .css-pool-ripple {
+    animation: none !important;
+  }
+}

@@ -151,7 +151,7 @@ export function AdminSidebar({
       icon: <IconFinance size={15} />,
     },
     {
-      label: "Harga Tema",
+      label: "Kelola Tema & Harga",
       href: "/admin/harga",
       active: isActive("/admin/harga"),
       icon: <IconPalette size={15} />,

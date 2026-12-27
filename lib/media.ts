@@ -8,12 +8,26 @@ export class MediaQuotaError extends Error {}
 
 export type UploadedMedia = {
   id: string;
-  undangan_id: number;
+  undangan_id: number | null;
   filename: string;
   content_type: string;
   size: number;
   content: Buffer;
 };
+
+let previewMediaColumnReady: Promise<void> | undefined;
+
+async function ensureNullableUndanganId() {
+  if (!previewMediaColumnReady) {
+    previewMediaColumnReady = pool
+      .query(`ALTER TABLE uploaded_media ALTER COLUMN undangan_id DROP NOT NULL`)
+      .then(() => undefined)
+      .catch(() => {
+        // Ignore if already nullable
+      });
+  }
+  await previewMediaColumnReady;
+}
 
 export type UploadedMediaReference = Pick<
   UploadedMedia,
@@ -22,23 +36,45 @@ export type UploadedMediaReference = Pick<
 
 export async function saveUploadedMedia(media: UploadedMedia) {
   await assertDbSchema();
-  const usage = await pool.query<{ count: string; total: string }>(
-    `SELECT COUNT(*)::text AS count, COALESCE(SUM(size), 0)::text AS total
-     FROM uploaded_media WHERE undangan_id = $1`,
-    [media.undangan_id]
-  );
-  const count = Number(usage.rows[0]?.count ?? 0);
-  const total = Number(usage.rows[0]?.total ?? 0);
 
-  if (count >= MAX_FILES_PER_UNDANGAN) {
-    throw new MediaQuotaError(
-      `Batas ${MAX_FILES_PER_UNDANGAN} berkas per undangan sudah tercapai. Hapus berkas lama terlebih dahulu.`
+  if (media.undangan_id === null) {
+    await ensureNullableUndanganId();
+    const usage = await pool.query<{ count: string; total: string }>(
+      `SELECT COUNT(*)::text AS count, COALESCE(SUM(size), 0)::text AS total
+       FROM uploaded_media WHERE undangan_id IS NULL`
     );
-  }
-  if (total + media.size > MAX_BYTES_PER_UNDANGAN) {
-    throw new MediaQuotaError(
-      `Total penyimpanan undangan maksimal ${MAX_BYTES_PER_UNDANGAN / (1024 * 1024)} MB. Hapus berkas lama terlebih dahulu.`
+    const count = Number(usage.rows[0]?.count ?? 0);
+    const total = Number(usage.rows[0]?.total ?? 0);
+
+    if (count >= 80) {
+      throw new MediaQuotaError(
+        "Batas 80 file audio pratinjau global tercapai. Hapus file lama terlebih dahulu."
+      );
+    }
+    if (total + media.size > 400 * 1024 * 1024) {
+      throw new MediaQuotaError(
+        "Total penyimpanan audio pratinjau maksimal 400 MB."
+      );
+    }
+  } else {
+    const usage = await pool.query<{ count: string; total: string }>(
+      `SELECT COUNT(*)::text AS count, COALESCE(SUM(size), 0)::text AS total
+       FROM uploaded_media WHERE undangan_id = $1`,
+      [media.undangan_id]
     );
+    const count = Number(usage.rows[0]?.count ?? 0);
+    const total = Number(usage.rows[0]?.total ?? 0);
+
+    if (count >= MAX_FILES_PER_UNDANGAN) {
+      throw new MediaQuotaError(
+        `Batas ${MAX_FILES_PER_UNDANGAN} berkas per undangan sudah tercapai. Hapus berkas lama terlebih dahulu.`
+      );
+    }
+    if (total + media.size > MAX_BYTES_PER_UNDANGAN) {
+      throw new MediaQuotaError(
+        `Total penyimpanan undangan maksimal ${MAX_BYTES_PER_UNDANGAN / (1024 * 1024)} MB. Hapus berkas lama terlebih dahulu.`
+      );
+    }
   }
 
   await pool.query(
@@ -117,6 +153,10 @@ export async function deleteUploadedMedia(
   if (!deleted) return null;
 
   const mediaUrl = `/api/media/${deleted.id}`;
+  if (deleted.undangan_id === null) {
+    return { deleted, uploadedImages: [] };
+  }
+
   const invRes = await pool.query<{
     foto_cover: string | null;
     foto_acara: string | null;

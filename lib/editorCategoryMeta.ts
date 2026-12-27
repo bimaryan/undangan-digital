@@ -1,5 +1,5 @@
 import type { CategoryId } from "@/themes/types";
-import type { TimelineItem } from "@/app/admin/_components/types";
+import type { EventLineupItem, TimelineItem } from "@/app/admin/_components/types";
 
 export type CategoryEditorMeta = {
   mainNameLabel: string;
@@ -381,6 +381,180 @@ export const SYUKURAN_SUB_PRESETS: SyukuranSubPreset[] = [
       { time: "10.00", title: "Pembukaan & Doa Syukur", desc: "Penyambutan tamu & pembacaan doa syukur bersama." },
       { time: "10.45", title: "Sambutan & Tausiyah", desc: "Ucapan syukur tuan rumah & doa penutup." },
       { time: "11.30", title: "Ramah Tamah", desc: "Santap bersama keluarga, kerabat, dan sahabat." },
+    ],
+  },
+];
+
+export type EventSubPreset = {
+  id: "musik" | "seminar" | "perlombaan" | "festival" | "meeting" | "jamuan";
+  label: string;
+  judul_sampul: string;
+  label_acara: string;
+  event_access: string;
+  event_cta_label: string;
+  kata_pembuka: string;
+  hiburan: string;
+  event_lineup: EventLineupItem[];
+  dresscode_note: string;
+  ayat: string;
+  footer_text: string;
+  timeline: TimelineItem[];
+};
+
+/**
+ * Preset cepat 1-klik khusus kategori Event (Musik/Konser, Seminar/Workshop,
+ * Perlombaan, Festival/Launching, Meeting/Forum Bisnis, dan Jamuan/Gala Dinner).
+ * Semua hasil preset tetap 100% opsional dan bebas diubah manual oleh admin/pembeli.
+ */
+export const EVENT_SUB_PRESETS: EventSubPreset[] = [
+  {
+    id: "musik",
+    label: "Musik / Konser / Showcase",
+    judul_sampul: "LIVE EVENT · STAGE PASS",
+    label_acara: "Modern Music Showcase · Listening Party · Konser Intim",
+    event_access: "Open Gate 18.45 WIB · Khusus Pemegang Undangan & Tamu VIP",
+    event_cta_label: "Reservasi Kursi / Beli Tiket",
+    kata_pembuka:
+      "Sebuah malam panggung intim yang mempertemukan kehangatan instrumen akustik, pengalaman dengar berkualitas, dan apresiasi karya bersama.",
+    hiburan: "Intimate Acoustic Quartet, Analog Vinyl Set & Artist Talk",
+    event_lineup: [
+      { nama: "Acoustic Quartet", peran: "Opening Live Set", sesi: "19.30 WIB" },
+      { nama: "Guest Artist & Kurator", peran: "Main Showcase & Artist Talk", sesi: "20.30 WIB" },
+      { nama: "Vinyl Selector", peran: "Analog Lounge & Encore", sesi: "21.45 WIB" },
+    ],
+    dresscode_note: "Noir, Charcoal & Metallic Accents",
+    ayat: "Musik mempertemukan rasa, ruang, dan cerita dalam satu panggung yang hangat.",
+    footer_text: "Kehadiran Anda adalah energi terbaik di ruang panggung malam ini.",
+    timeline: [
+      { time: "18.45", title: "Open Gate & Lounge Check-In", desc: "Registrasi tamu & vinyl lounge warm-up." },
+      { time: "19.30", title: "Opening Acoustic Set", desc: "Penampilan pembuka live akustik." },
+      { time: "20.30", title: "Main Showcase & Artist Talk", desc: "Penampilan utama & bincang karya." },
+      { time: "21.45", title: "Encore & Networking", desc: "Sesi penutup dan ramah tamah bersama musisi." },
+    ],
+  },
+  {
+    id: "seminar",
+    label: "Seminar / Workshop",
+    judul_sampul: "SEMINAR & WORKSHOP",
+    label_acara: "National Seminar · Interactive Workshop · Talkshow",
+    event_access: "Free Entry / E-Certificate · Kuota Terbatas 200 Peserta",
+    event_cta_label: "Daftar Peserta / Link Zoom",
+    kata_pembuka:
+      "Kami mengundang Bapak/Ibu dan rekan profesional untuk bergabung dalam sesi pemaparan wawasan, diskusi panel, serta workshop praktis bersama para praktisi.",
+    hiburan: "Keynote Speech, Panel Diskusi & Sesi Tanya Jawab",
+    event_lineup: [
+      { nama: "Dr. Aditya Pratama", peran: "Keynote Speaker — Strategi & Inovasi", sesi: "10.00 WIB" },
+      { nama: "Rina Kartika, M.Sc.", peran: "Panelis & Praktisi Industri", sesi: "11.15 WIB" },
+      { nama: "Budi Santoso", peran: "Moderator & Fasilitator Workshop", sesi: "13.30 WIB" },
+    ],
+    dresscode_note: "Smart Casual / Business Casual",
+    ayat: "Ruang bertumbuh melalui pertukaran gagasan, kolaborasi, dan pembelajaran berkelanjutan.",
+    footer_text: "Kami menantikan partisipasi aktif Anda dalam seminar dan workshop ini.",
+    timeline: [
+      { time: "08.30", title: "Registrasi & Welcome Coffee", desc: "Pengambilan seminar kit dan verifikasi kehadiran." },
+      { time: "09.30", title: "Pembukaan & Keynote Session", desc: "Sambutan penyelenggara & pemaparan pembicara utama." },
+      { time: "11.15", title: "Panel Diskusi & Q&A", desc: "Diskusi mendalam dan tanya jawab interaktif." },
+      { time: "13.30", title: "Workshop & Penyerahan Sertifikat", desc: "Praktik langsung, foto bersama, dan penutupan." },
+    ],
+  },
+  {
+    id: "perlombaan",
+    label: "Perlombaan / Turnamen",
+    judul_sampul: "OFFICIAL COMPETITION",
+    label_acara: "Kompetisi & Turnamen · Babak Final & Penganugerahan",
+    event_access: "Peserta & Suporter Terdaftar · Technical Check-In 07.30 WIB",
+    event_cta_label: "Form Pendaftaran & Guidebook",
+    kata_pembuka:
+      "Dengan semangat sportivitas dan kreativitas, kami mengundang seluruh peserta, pembina, dewan juri, serta pendukung untuk hadir menyemarakkan ajang kompetisi ini.",
+    hiburan: "Babak Penyisihan, Grand Final & Awarding Ceremony",
+    event_lineup: [
+      { nama: "Dewan Juri Independen", peran: "Penilaian & Kurasi Karya / Pertandingan", sesi: "09.00 WIB" },
+      { nama: "Finalis Terbaik", peran: "Babak Grand Final & Presentasi", sesi: "13.00 WIB" },
+      { nama: "Panitia Pelaksana", peran: "Awarding & Penyerahan Piala", sesi: "15.30 WIB" },
+    ],
+    dresscode_note: "Jersey Tim / Pakaian Rapi & Nyaman",
+    ayat: "Tunjukkan karya dan performa terbaik dengan menjunjung tinggi sportivitas.",
+    footer_text: "Selamat bertanding dan sampai jumpa di arena kompetisi!",
+    timeline: [
+      { time: "07.30", title: "Daftar Ulang & Briefing Teknis", desc: "Verifikasi peserta dan pengambilan nomor urut." },
+      { time: "09.00", title: "Opening Ceremony & Babak Penyisihan", desc: "Pembukaan resmi dan pelaksanaan sesi lomba." },
+      { time: "13.00", title: "Babak Final & Penilaian Juri", desc: "Penampilan finalis dan rekapitulasi nilai." },
+      { time: "15.30", title: "Pengumuman Juara & Awarding", desc: "Penyerahan piala, sertifikat, dan sesi foto." },
+    ],
+  },
+  {
+    id: "festival",
+    label: "Festival / Pameran / Launching",
+    judul_sampul: "FESTIVAL & SHOWCASE",
+    label_acara: "Creative Festival · Exhibition · Product Launch",
+    event_access: "Terbuka untuk Umum & Undangan Media · 10.00 – 21.00 WIB",
+    event_cta_label: "Klaim Tiket Masuk / Katalog",
+    kata_pembuka:
+      "Mari rayakan kreativitas, peluncuran karya terbaru, serta pameran kurasi bersama komunitas, mitra brand, dan pengunjung dalam suasana festival yang meriah.",
+    hiburan: "Product Reveal, Exhibition Tour, Live Performance & Tenant Market",
+    event_lineup: [
+      { nama: "Brand & Creative Lead", peran: "Official Product Launching & Demo", sesi: "11.00 WIB" },
+      { nama: "Kurator Pameran", peran: "Guided Exhibition Walkthrough", sesi: "14.00 WIB" },
+      { nama: "Featured Performers", peran: "Evening Festival Stage", sesi: "18.30 WIB" },
+    ],
+    dresscode_note: "Creative Casual / Expressive Outfit",
+    ayat: "Merayakan inovasi, seni, dan kolaborasi dalam satu ruang festival yang hidup.",
+    footer_text: "Ajak rekan Anda dan nikmati setiap sudut pameran & panggung festival.",
+    timeline: [
+      { time: "10.00", title: "Open Gate & Exhibition Preview", desc: "Pembukaan area pameran, booth, dan instalasi." },
+      { time: "11.00", title: "Main Launching Ceremony", desc: "Peluncuran resmi produk/karya & sesi media." },
+      { time: "14.00", title: "Community Talk & Demo", desc: "Interaksi kreator, workshop mini, dan doorprize." },
+      { time: "18.30", title: "Evening Stage & Closing", desc: "Hiburan musik malam dan penutupan festival." },
+    ],
+  },
+  {
+    id: "meeting",
+    label: "Meeting / Forum Bisnis",
+    judul_sampul: "EXECUTIVE MEETING",
+    label_acara: "Annual Meeting · Business Forum · Rapat Koordinasi",
+    event_access: "Khusus Undangan & Delegasi Terdaftar · Registrasi 08.30 WIB",
+    event_cta_label: "Unduh Agenda / Materi Rapat",
+    kata_pembuka:
+      "Dengan hormat, kami mengundang Bapak/Ibu pimpinan, delegasi, serta mitra strategis untuk menghadiri forum rapat koordinasi dan penyelarasan program kerja.",
+    hiburan: "Executive Briefing, Diskusi Strategis & Business Networking",
+    event_lineup: [
+      { nama: "Pimpinan / Direktur Utama", peran: "Opening Remarks & Arah Kebijakan", sesi: "09.00 WIB" },
+      { nama: "Kepala Divisi / Komite", peran: "Paparan Kinerja & Rencana Strategis", sesi: "10.00 WIB" },
+      { nama: "Seluruh Delegasi", peran: "Forum Diskusi & Penetapan Keputusan", sesi: "11.30 WIB" },
+    ],
+    dresscode_note: "Business Formal / Batik Rapi",
+    ayat: "Sinergi langkah dan keselarasan visi untuk pencapaian bersama yang lebih kuat.",
+    footer_text: "Atas perhatian dan kehadiran Bapak/Ibu tepat waktu, kami ucapkan terima kasih.",
+    timeline: [
+      { time: "08.30", title: "Registrasi Delegasi & Coffee Morning", desc: "Pengisian daftar hadir dan distribusi materi rapat." },
+      { time: "09.00", title: "Pembukaan & Executive Briefing", desc: "Arahan pimpinan dan pemaparan agenda utama." },
+      { time: "10.30", title: "Diskusi & Pengambilan Keputusan", desc: "Pembahasan program kerja dan sesi masukan." },
+      { time: "12.30", title: "Penutupan & Ramah Tamah Siang", desc: "Kesimpulan rapat, foto bersama, dan makan siang." },
+    ],
+  },
+  {
+    id: "jamuan",
+    label: "Jamuan / Gala Dinner",
+    judul_sampul: "GALA INVITATION",
+    label_acara: "Formal Banquet · Gala Dinner · Malam Apresiasi",
+    event_access: "Seated Dinner · Khusus Tamu Undangan · RSVP Wajib",
+    event_cta_label: "Konfirmasi Meja / Menu Khusus",
+    kata_pembuka:
+      "Dengan penuh kehormatan, kami mengundang Bapak/Ibu untuk menghadiri malam jamuan resmi dan apresiasi dalam suasana hangat nan berkelas.",
+    hiburan: "Chamber Live Music, Welcoming Toast & Appreciation Award",
+    event_lineup: [
+      { nama: "Host & Pimpinan Acara", peran: "Welcoming Address & Appreciation", sesi: "19.00 WIB" },
+      { nama: "Chamber Ensemble", peran: "Live Dinner Accompaniment", sesi: "19.45 WIB" },
+      { nama: "Guest of Honor", peran: "Malam Apresiasi & Foto Bersama", sesi: "20.45 WIB" },
+    ],
+    dresscode_note: "Evening Formal / Lounge Suit / Batik Eksklusif",
+    ayat: "Sebuah jamuan malam untuk merayakan kebersamaan, apresiasi, dan persahabatan.",
+    footer_text: "Merupakan kehormatan besar bagi kami dapat menjamu kehadiran Bapak/Ibu.",
+    timeline: [
+      { time: "18.30", title: "Arrival & Welcome Reception", desc: "Penyambutan tamu, welcome drink, dan sesi foto." },
+      { time: "19.15", title: "Sambutan Pembuka & Jamuan Utama", desc: "Hidangan jamuan malam diiringi musik akustik." },
+      { time: "20.30", title: "Sesi Apresiasi & Ramah Tamah", desc: "Pemberian penghargaan dan bincang santai." },
+      { time: "21.30", title: "Closing & Foto Bersama", desc: "Penutupan malam jamuan dan pembagian suvenir." },
     ],
   },
 ];

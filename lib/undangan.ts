@@ -329,6 +329,51 @@ export async function updateUndanganLengkap(id: number, body: Record<string, unk
         : typeof previousDataJson.kata_pembuka === "string"
           ? previousDataJson.kata_pembuka
           : undefined,
+    event_access:
+      typeof body.event_access === "string"
+        ? body.event_access.trim().slice(0, 260)
+        : typeof previousDataJson.event_access === "string"
+          ? previousDataJson.event_access
+          : undefined,
+    event_cta_label:
+      typeof body.event_cta_label === "string"
+        ? body.event_cta_label.trim().slice(0, 80)
+        : typeof previousDataJson.event_cta_label === "string"
+          ? previousDataJson.event_cta_label
+          : undefined,
+    event_cta_url:
+      typeof body.event_cta_url === "string"
+        ? body.event_cta_url.trim().slice(0, 500)
+        : typeof previousDataJson.event_cta_url === "string"
+          ? previousDataJson.event_cta_url
+          : undefined,
+    event_contact_name:
+      typeof body.event_contact_name === "string"
+        ? body.event_contact_name.trim().slice(0, 120)
+        : typeof previousDataJson.event_contact_name === "string"
+          ? previousDataJson.event_contact_name
+          : undefined,
+    event_contact_wa:
+      typeof body.event_contact_wa === "string"
+        ? body.event_contact_wa.trim().slice(0, 40)
+        : typeof previousDataJson.event_contact_wa === "string"
+          ? previousDataJson.event_contact_wa
+          : undefined,
+    event_lineup: Array.isArray(body.event_lineup)
+      ? body.event_lineup
+          .slice(0, 12)
+          .map((item: unknown) => {
+            const obj = item && typeof item === "object" ? (item as Record<string, unknown>) : {};
+            return {
+              nama: typeof obj.nama === "string" ? obj.nama.trim().slice(0, 100) : "",
+              peran: typeof obj.peran === "string" ? obj.peran.trim().slice(0, 160) : "",
+              sesi: typeof obj.sesi === "string" ? obj.sesi.trim().slice(0, 60) : "",
+            };
+          })
+          .filter((entry: { nama: string; peran: string; sesi: string }) => entry.nama || entry.peran)
+      : Array.isArray(previousDataJson.event_lineup)
+        ? previousDataJson.event_lineup
+        : undefined,
     judul_sampul: body.judul_sampul || "UNDANGAN",
     tanggal_sampul: body.tanggal_sampul || "Rabu, 18 November 2026",
     label_acara: body.label_acara || "Khitanan :",

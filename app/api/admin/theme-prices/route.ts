@@ -9,6 +9,7 @@ import {
   MIN_THEME_PRICE,
   type ThemePriceUpdateInput,
 } from "@/lib/themePrices";
+import { getFeaturedThemeBundle } from "@/lib/featuredTheme";
 
 export async function GET() {
   try {
@@ -82,21 +83,61 @@ export async function PUT(req: NextRequest) {
 
       const rawPrefix = (entry as Record<string, unknown>).label_prefix;
       const labelPrefix = typeof rawPrefix === "string" ? rawPrefix.trim().slice(0, 40) : "Mulai";
+      const rawIsActive = (entry as Record<string, unknown>).is_active;
+      const isActive = typeof rawIsActive === "boolean" ? rawIsActive : true;
+      const rawReason = (entry as Record<string, unknown>).inactive_reason;
+      const inactiveReason =
+        typeof rawReason === "string" ? rawReason.trim().slice(0, 160) : "";
+      const rawIsHidden = (entry as Record<string, unknown>).is_hidden;
+      const isHidden = !isActive && rawIsHidden === true;
+      const rawCustomName = (entry as Record<string, unknown>).custom_name;
+      const customName =
+        typeof rawCustomName === "string" ? rawCustomName.trim().slice(0, 120) : "";
+      const rawCustomTags = (entry as Record<string, unknown>).custom_tags;
+      const customTags =
+        typeof rawCustomTags === "string" ? rawCustomTags.trim().slice(0, 160) : "";
+      const rawPreviewMusikUrl = (entry as Record<string, unknown>).preview_musik_url;
+      const previewMusikUrl =
+        typeof rawPreviewMusikUrl === "string" ? rawPreviewMusikUrl.trim().slice(0, 500) : "";
+      const rawPreviewMusikJudul = (entry as Record<string, unknown>).preview_musik_judul;
+      const previewMusikJudul =
+        typeof rawPreviewMusikJudul === "string" ? rawPreviewMusikJudul.trim().slice(0, 160) : "";
+      const rawPreviewMusikStart = (entry as Record<string, unknown>).preview_musik_start;
+      const previewMusikStart =
+        typeof rawPreviewMusikStart === "string" ? rawPreviewMusikStart.trim().slice(0, 20) : "";
+      const rawPreviewMusikEnd = (entry as Record<string, unknown>).preview_musik_end;
+      const previewMusikEnd =
+        typeof rawPreviewMusikEnd === "string" ? rawPreviewMusikEnd.trim().slice(0, 20) : "";
 
       updates.push({
         tema_id: temaId,
         nominal: Math.round(nominal),
         label_prefix: labelPrefix,
+        is_active: isActive,
+        inactive_reason: inactiveReason,
+        is_hidden: isHidden,
+        custom_name: customName,
+        custom_tags: customTags,
+        preview_musik_url: previewMusikUrl,
+        preview_musik_judul: previewMusikJudul,
+        preview_musik_start: previewMusikStart,
+        preview_musik_end: previewMusikEnd,
       });
     }
 
     const items = await bulkUpdateThemePrices(updates);
+    const featuredBundle = await getFeaturedThemeBundle().catch(() => null);
 
     revalidatePath("/");
     revalidatePath("/admin/harga");
     revalidatePath("/admin/keuangan");
 
-    return NextResponse.json({ ok: true, items });
+    return NextResponse.json({
+      ok: true,
+      items,
+      featured: featuredBundle?.featured ?? null,
+      metrics: featuredBundle?.metrics ?? null,
+    });
   } catch (error) {
     console.error("PUT /api/admin/theme-prices error:", error);
     const message =

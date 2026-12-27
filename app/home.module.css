@@ -453,92 +453,52 @@
 
 .heroCardFrame {
   position: relative;
-  padding: 24px;
+  padding: 20px;
   border: 1px solid var(--line-dark);
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.03);
 }
 
-.heroInviteCard {
+.heroCoverLink {
   position: relative;
+  display: block;
   overflow: hidden;
   aspect-ratio: 4 / 5;
   border-radius: 14px;
   background: var(--cream);
-  color: var(--navy);
-  padding: 28px 24px;
-  display: flex;
-  flex-direction: column;
+  border: 1px solid rgba(247, 244, 236, 0.16);
+  box-shadow: 0 22px 46px rgba(5, 9, 18, 0.36);
+  text-decoration: none;
+}
+
+.heroCoverInner {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.42s cubic-bezier(0.22, 0.78, 0.26, 1);
+}
+
+.heroCoverLink:hover .heroCoverInner {
+  transform: scale(1.03);
+}
+
+.heroFeaturedPill {
+  position: absolute;
+  z-index: 6;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  text-align: center;
-}
-
-.inviteFloraCorner {
-  position: absolute;
-  top: -14px;
-  right: -14px;
-  width: 112px;
-  height: 112px;
-  object-fit: contain;
-  opacity: 0.48;
-  pointer-events: none;
-}
-
-.inviteFloraBottom {
-  position: absolute;
-  bottom: -14px;
-  left: -14px;
-  width: 106px;
-  height: 106px;
-  object-fit: contain;
-  opacity: 0.42;
-  pointer-events: none;
-}
-
-.inviteEyebrow {
-  position: relative;
-  font-size: 10px;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(19, 27, 46, 0.9);
+  border: 1px solid rgba(235, 206, 146, 0.65);
+  color: #f9ebc9;
+  font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #6d7589;
-}
-
-.inviteArch {
-  position: relative;
-  width: 118px;
-  height: 150px;
-  border-radius: 999px 999px 10px 10px;
-  border: 1px solid #d7cfc0;
-  background: linear-gradient(180deg, #ece6d9 0%, #e1d8c8 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: "Playfair Display", Georgia, serif;
-  font-style: italic;
-  font-size: 28px;
-  color: rgba(19, 27, 46, 0.42);
-}
-
-.inviteName {
-  position: relative;
-  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-weight: 500;
-  font-size: 30px;
-  line-height: 1.1;
-  color: var(--navy);
-}
-
-.inviteDate {
-  position: relative;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--rose);
+  box-shadow: 0 6px 16px rgba(8, 12, 24, 0.36);
 }
 
 .heroCaption {
@@ -547,14 +507,37 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
+  gap: 10px 14px;
   font-size: 12px;
+  color: #9ba5bc;
+}
+
+.heroCaptionMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.heroCaptionTitleRow {
   color: #9ba5bc;
 }
 
 .heroCaption strong {
   color: var(--cream);
-  font-weight: 500;
+  font-weight: 600;
+}
+
+.heroCaptionSub {
+  font-size: 11px;
+  color: #8490aa;
+}
+
+.heroCaptionActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .captionLink {
@@ -568,6 +551,27 @@
 
 .captionLink:hover {
   text-decoration: underline;
+}
+
+.captionOrderBtn {
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(247, 244, 236, 0.28);
+  background: rgba(247, 244, 236, 0.1);
+  color: var(--cream);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.captionOrderBtn:hover {
+  background: var(--cream);
+  border-color: var(--cream);
+  color: var(--navy);
 }
 
 /* =========================================
@@ -1376,6 +1380,46 @@
   box-shadow: 0 4px 12px rgba(19, 27, 46, 0.2);
 }
 
+.unavailablePill {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(146, 64, 14, 0.92);
+  color: #fffbeb;
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(120, 53, 15, 0.28);
+}
+
+.themePausedNotice {
+  margin: 6px 0 0;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgba(217, 119, 6, 0.1);
+  border: 1px solid rgba(217, 119, 6, 0.28);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #92400e;
+}
+
+.orderBtnPaused {
+  background: #6b7280;
+  border-color: #6b7280;
+  color: #f9fafb;
+}
+
+.orderBtnPaused:hover {
+  background: #4b5563;
+  border-color: #4b5563;
+}
+
 .previewKicker {
   font-size: 9px;
   font-weight: 600;
@@ -1400,12 +1444,36 @@
   letter-spacing: 0.2em;
 }
 
-.themeCat {
+.themeCatRow {
   margin: 14px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.themeCat {
+  margin: 0;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+}
+
+.catalogFeaturedPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(197, 152, 62, 0.14);
+  border: 1px solid rgba(197, 152, 62, 0.42);
+  color: #8c6419;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .themeName {

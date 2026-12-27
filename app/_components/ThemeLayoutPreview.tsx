@@ -15,7 +15,10 @@ import ThemeRenderer from "@/themes/ThemeRenderer";
 import type { InvitationData } from "@/themes/types";
 import styles from "../home.module.css";
 
-export type PreviewThemeItem = ThemeItem;
+export type PreviewThemeItem = ThemeItem & {
+  isActive?: boolean;
+  inactiveReason?: string;
+};
 
 type PreviewSection = 1 | 2 | 3;
 

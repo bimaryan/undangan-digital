@@ -28,6 +28,12 @@ export type HostPerson = {
   keterangan: string;
 };
 
+export type EventLineupItem = {
+  nama: string;
+  peran: string;
+  sesi?: string;
+};
+
 export type InvitationDataJson = {
   kategori?: CategoryId;
   tema_id?: string;
@@ -60,6 +66,12 @@ export type InvitationDataJson = {
   dresscode_colors?: string[];
   catatan_syukuran?: string;
   kata_pembuka?: string;
+  event_access?: string;
+  event_cta_label?: string;
+  event_cta_url?: string;
+  event_contact_name?: string;
+  event_contact_wa?: string;
+  event_lineup?: EventLineupItem[];
   [key: string]: unknown;
 };
 

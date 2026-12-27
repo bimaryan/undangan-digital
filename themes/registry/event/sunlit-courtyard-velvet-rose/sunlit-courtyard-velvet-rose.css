@@ -1,0 +1,2028 @@
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+/* ==========================================================================
+   SUNLIT COURTYARD & VELVET ROSE — Event Category #7 (Daytime School Farewell)
+   Palette:
+     - Warm Sunlit Travertine & Soft Pearl : #EFE5D8, #FFFBF8, #F5ECE6
+     - Sunlit Velvet Rose & Dusty Rose     : #7D4454, #5E2B3A, #A85568
+     - Deep Crimson Rose                   : #8F253E
+     - Champagne Rose Gold                 : #DFAF96, #FBE6D9, #A66B58
+   Locked to 100% EXACT Standardized Event Pocket-Folder Cover Metrics!
+   ========================================================================== */
+
+.scv-root {
+  --scv-travertine: #ece2d4;
+  --scv-velvet: #7a4152;
+  --scv-velvet-deep: #552635;
+  --scv-dustyrose: #a55367;
+  --scv-crimson: #8f253e;
+  --scv-rosegold: #dfaf96;
+  --scv-rosegold-pale: #fdf0e8;
+  --scv-rosegold-deep: #9c624d;
+  --scv-pearl: #fffbf8;
+  --scv-ink: #472130;
+  --scv-ink-soft: #755864;
+
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  color: var(--scv-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: var(--scv-travertine);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.scv-root.is-preview {
+  min-height: 100%;
+}
+
+/* ==========================================================================
+   FULL-BLEED SUNLIT WARM TRAVERTINE, VELVET ROSE & ROSE PETALS FLAT-LAY
+   ========================================================================== */
+.scv-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--scv-travertine);
+  background-image: url("/images/sunlit-courtyard-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.scv-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(255, 251, 246, 0.08) 0%,
+    rgba(88, 42, 56, 0.14) 100%
+  );
+}
+
+.scv-root.is-preview .scv-backdrop {
+  position: absolute;
+}
+
+/* ==========================================================================
+   DRIFTING FRESH CRIMSON & BLUSH ROSE PETALS & MORNING SUN-MOTES
+   ========================================================================== */
+.scv-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.scv-root.is-preview .scv-particles {
+  position: absolute;
+}
+
+.scv-particle {
+  position: absolute;
+  top: -8%;
+  display: block;
+  will-change: transform, opacity;
+  animation-name: scvParticleDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes scvParticleDrift {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(var(--scv-sway, 15px), 50vh, 0) rotate(var(--scv-rot, 24deg));
+  }
+  86% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(calc(var(--scv-sway, 15px) * -0.5), 112vh, 0)
+      rotate(calc(var(--scv-rot, 24deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   SIGNATURE OPENING: SUNLIT VELVET DRAPES, MORNING SUNBEAMS & ROSE PETALS
+   Exact 4:3 HD stage — pure GPU compositor, ZERO preserve-3d blur!
+   ========================================================================== */
+.scv-living-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.48s cubic-bezier(0.22, 0.72, 0.28, 1);
+  will-change: opacity;
+}
+
+.scv-living-overlay.is-fadeout {
+  opacity: 0;
+}
+
+.scv-living-surround {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(242, 228, 218, 0.92) 0%,
+    rgba(116, 62, 78, 0.94) 84%
+  );
+  animation: scvSurroundIn 0.44s cubic-bezier(0.22, 0.78, 0.28, 1) forwards;
+}
+
+@keyframes scvSurroundIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.scv-living-camera {
+  position: relative;
+  z-index: 2;
+  width: min(1140px, 98vw, calc(92vh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 32px 86px rgba(68, 28, 42, 0.56);
+  border: 1.5px solid rgba(246, 221, 208, 0.88);
+  transform-origin: 50% 50%;
+  animation: scvStageExpand 0.66s cubic-bezier(0.22, 0.78, 0.24, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes scvStageExpand {
+  0% {
+    opacity: 0.36;
+    transform: translate3d(var(--scv-dx, 0px), var(--scv-dy, -3vh), 0)
+      scale(var(--scv-start-scale, 0.52));
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.scv-living-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #e6dbd0;
+  overflow: hidden;
+}
+
+/* Flat Native-HD Camera Glide Toward Sunlit Floral Stage Arch (ZERO blur) */
+.scv-stage-motion {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-origin: 50% 60%;
+  transform: scale(1);
+  transition: transform 1.48s cubic-bezier(0.24, 0.68, 0.24, 1);
+  will-change: transform;
+}
+
+.scv-living-overlay.is-sunlit .scv-stage-motion {
+  transform: scale(1.11);
+}
+
+.scv-living-overlay.is-enter .scv-stage-motion,
+.scv-living-overlay.is-fadeout .scv-stage-motion {
+  transform: scale(1.18);
+}
+
+.scv-stage-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Diagonal Golden Morning Sunbeams Streaming Across the Courtyard */
+.scv-sunbeam-sweep {
+  position: absolute;
+  top: -22%;
+  bottom: -22%;
+  width: 28%;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 248, 232, 0) 0%,
+    rgba(255, 246, 224, 0.34) 48%,
+    rgba(255, 248, 232, 0) 100%
+  );
+  transform: rotate(22deg) translateX(-40%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scv-sunbeam-sweep.is-beam1 {
+  left: 16%;
+}
+
+.scv-sunbeam-sweep.is-beam2 {
+  left: 44%;
+  width: 20%;
+}
+
+.scv-living-overlay.is-sunlit .scv-sunbeam-sweep,
+.scv-living-overlay.is-enter .scv-sunbeam-sweep {
+  animation: scvSunbeamGlide 1.45s ease-out forwards;
+}
+
+.scv-sunbeam-sweep.is-beam2 {
+  animation-delay: 0.16s;
+}
+
+@keyframes scvSunbeamGlide {
+  0% {
+    opacity: 0;
+    transform: rotate(22deg) translateX(-30%);
+  }
+  35% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0.56;
+    transform: rotate(22deg) translateX(28%);
+  }
+}
+
+/* 3 Crystal Chandeliers Catching Morning Daylight Glints (28.5%, 43.2%, 49.5%) */
+.scv-crystal-glint {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.6);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(255, 242, 222, 0.56) 36%,
+    rgba(248, 220, 200, 0) 74%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.scv-crystal-glint.c1 {
+  top: 28.5%;
+  width: 14%;
+  aspect-ratio: 1 / 1;
+}
+
+.scv-crystal-glint.c2 {
+  top: 43.2%;
+  width: 10%;
+  aspect-ratio: 1 / 1;
+}
+
+.scv-crystal-glint.c3 {
+  top: 49.5%;
+  width: 7.4%;
+  aspect-ratio: 1 / 1;
+}
+
+.scv-living-overlay.is-sunlit .scv-crystal-glint,
+.scv-living-overlay.is-enter .scv-crystal-glint {
+  animation: scvCrystalGlint 1.05s ease-in-out infinite alternate;
+}
+
+.scv-crystal-glint.c1 { animation-delay: 0.1s; }
+.scv-crystal-glint.c2 { animation-delay: 0.26s; }
+.scv-crystal-glint.c3 { animation-delay: 0.42s; }
+
+@keyframes scvCrystalGlint {
+  0% {
+    opacity: 0.44;
+    transform: translate(-50%, -50%) scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+}
+
+/* Soft Warm Sunlight Bloom on Floral Graduation Stage Arch */
+.scv-stage-arch-glow {
+  position: absolute;
+  left: 50%;
+  top: 60.5%;
+  width: 25%;
+  height: 22%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 246, 234, 0.54) 0%,
+    rgba(242, 206, 192, 0.22) 52%,
+    rgba(242, 206, 192, 0) 78%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.85s ease 0.22s;
+  z-index: 2;
+}
+
+.scv-living-overlay.is-sunlit .scv-stage-arch-glow,
+.scv-living-overlay.is-enter .scv-stage-arch-glow {
+  opacity: 1;
+}
+
+/* Floating Fresh Crimson & Blush Rose Petals Drifting in Daylight */
+.scv-stage-petal {
+  position: absolute;
+  top: -6%;
+  width: 14px;
+  height: 18px;
+  border-radius: 65% 35% 60% 40% / 55% 60% 40% 45%;
+  background: linear-gradient(145deg, #d2627b 0%, #98213e 78%, #6d162c 100%);
+  box-shadow: 0 2px 6px rgba(68, 22, 34, 0.26);
+  opacity: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.scv-stage-petal.p1 { left: 17%; }
+.scv-stage-petal.p2 { left: 31%; width: 12px; height: 15px; background: linear-gradient(145deg, #f6ccd5 0%, #d48999 100%); }
+.scv-stage-petal.p3 { left: 45%; }
+.scv-stage-petal.p4 { left: 59%; width: 12px; height: 15px; background: linear-gradient(145deg, #f6ccd5 0%, #d48999 100%); }
+.scv-stage-petal.p5 { left: 72%; }
+.scv-stage-petal.p6 { left: 84%; width: 11px; height: 14px; }
+
+.scv-living-overlay.is-sunlit .scv-stage-petal,
+.scv-living-overlay.is-enter .scv-stage-petal {
+  animation: scvStagePetalFall 1.55s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.scv-stage-petal.p2 { animation-delay: 0.14s; }
+.scv-stage-petal.p3 { animation-delay: 0.24s; }
+.scv-stage-petal.p4 { animation-delay: 0.18s; }
+.scv-stage-petal.p5 { animation-delay: 0.3s; }
+.scv-stage-petal.p6 { animation-delay: 0.1s; }
+
+@keyframes scvStagePetalFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  18% {
+    opacity: 0.94;
+  }
+  80% {
+    opacity: 0.86;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(28px, 68vh, 0) rotate(145deg);
+  }
+}
+
+/* Twin Sunlit Velvet Rose Drapes Parting Outward */
+.scv-velvet-wing {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.2%;
+  z-index: 5;
+  background-color: #784151;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(255, 244, 236, 0.12) 0%,
+      rgba(120, 65, 81, 0.22) 48%,
+      rgba(146, 82, 98, 0.28) 76%,
+      rgba(86, 40, 54, 0.56) 100%
+    ),
+    url("/images/sunlit-courtyard-velvet-tile.jpg");
+  background-size: 380px 380px;
+  box-shadow: 0 0 38px rgba(64, 28, 40, 0.52);
+  transition: transform 1.14s cubic-bezier(0.28, 0.78, 0.22, 1);
+  will-change: transform;
+}
+
+.scv-velvet-wing.is-left {
+  left: 0;
+  border-right: 2px solid #f6dbd0;
+  transform: translate3d(0, 0, 0);
+}
+
+.scv-velvet-wing.is-right {
+  right: 0;
+  border-left: 2px solid #f6dbd0;
+  transform: translate3d(0, 0, 0);
+}
+
+.scv-living-overlay.is-sunlit .scv-velvet-wing.is-left,
+.scv-living-overlay.is-enter .scv-velvet-wing.is-left,
+.scv-living-overlay.is-fadeout .scv-velvet-wing.is-left {
+  transform: translate3d(-103%, 0, 0);
+}
+
+.scv-living-overlay.is-sunlit .scv-velvet-wing.is-right,
+.scv-living-overlay.is-enter .scv-velvet-wing.is-right,
+.scv-living-overlay.is-fadeout .scv-velvet-wing.is-right {
+  transform: translate3d(103%, 0, 0);
+}
+
+/* Champagne Rose-Gold Morning Sunflare + Blooming Rose Wax Seal */
+.scv-seal-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 7;
+  width: clamp(78px, 12vw, 110px);
+  height: clamp(78px, 12vw, 110px);
+  transform: translate3d(-50%, -50%, 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scv-seal-medallion-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 10px 22px rgba(68, 28, 40, 0.48));
+  transition: transform 0.54s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.42s ease;
+}
+
+.scv-living-overlay.is-sunlit .scv-seal-medallion-img,
+.scv-living-overlay.is-enter .scv-seal-medallion-img,
+.scv-living-overlay.is-fadeout .scv-seal-medallion-img {
+  transform: scale(1.24) rotate(12deg);
+  opacity: 0;
+}
+
+.scv-rose-burst {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 248, 240, 0.94) 0%,
+    rgba(243, 213, 197, 0.48) 48%,
+    rgba(198, 125, 138, 0) 76%
+  );
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.scv-living-overlay.is-sunlit .scv-rose-burst {
+  animation: scvRoseBurstOut 0.95s cubic-bezier(0.18, 0.76, 0.28, 1) forwards;
+}
+
+@keyframes scvRoseBurstOut {
+  0% {
+    opacity: 0.96;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+
+.scv-living-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: radial-gradient(
+    ellipse at 50% 52%,
+    rgba(88, 42, 56, 0) 56%,
+    rgba(88, 42, 56, 0.2) 100%
+  );
+  pointer-events: none;
+}
+
+/* Soft Pearl, Velvet Rose & Rose-Gold Daytime Graduation Plaque */
+.scv-greeting-plaque {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: clamp(24px, 5vh, 52px);
+  width: min(444px, 88vw);
+  padding: 15px 22px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 252, 249, 0.97) 0%, rgba(246, 236, 230, 0.97) 100%);
+  border: 1.4px solid rgba(216, 164, 140, 0.9);
+  box-shadow: 0 22px 46px rgba(68, 28, 40, 0.36);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  opacity: 0;
+  transform: translate3d(-50%, 18px, 0) scale(0.96);
+  transition: opacity 0.62s ease 0.24s, transform 0.62s cubic-bezier(0.22, 0.8, 0.24, 1) 0.24s;
+}
+
+.scv-living-overlay.is-sunlit .scv-greeting-plaque,
+.scv-living-overlay.is-enter .scv-greeting-plaque {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.scv-greeting-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--scv-crimson);
+  text-transform: uppercase;
+}
+
+.scv-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--scv-rosegold);
+  box-shadow: 0 0 7px var(--scv-rosegold);
+  flex-shrink: 0;
+}
+
+.scv-greeting-title {
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--scv-velvet-deep);
+  line-height: 1.22;
+}
+
+.scv-greeting-venue {
+  font-size: 0.76rem;
+  color: var(--scv-ink-soft);
+}
+
+/* Section 2 <-> Section 3 Sunlit Velvet Rose Sweep Veil */
+.scv-rose-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(122, 65, 82, 0) 0%,
+    rgba(122, 65, 82, 0.56) 44%,
+    rgba(223, 175, 150, 0.54) 56%,
+    rgba(122, 65, 82, 0) 100%
+  );
+  transform: translate3d(-110%, 0, 0);
+}
+
+.scv-rose-veil.is-sweeping {
+  animation: scvVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
+}
+
+@keyframes scvVeilSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-105%, 0, 0);
+  }
+  45% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   SECTION 1: EVENT POCKET-FOLDER COVER — SOFT PEARL, VELVET ROSE & ROSE GOLD
+   100% EXACT Standardized Event Pocket-Folder Metrics (Locked!)
+   ========================================================================== */
+.scv-cover-stage {
+  position: relative;
+  z-index: 4;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 16px 34px;
+}
+
+.scv-root.is-preview .scv-cover-stage {
+  min-height: 100%;
+  padding: 16px 10px 22px;
+}
+
+.scv-folder-shell {
+  position: relative;
+  width: min(462px, 95vw);
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fffdfb 0%, #f8efe9 58%, #efe3db 100%);
+  border: 1.5px solid rgba(216, 164, 140, 0.86);
+  box-shadow:
+    0 28px 64px rgba(84, 38, 52, 0.28),
+    inset 0 0 0 5px rgba(255, 253, 250, 0.94);
+  padding: 14px 14px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: scvFolderFloat 8s ease-in-out infinite;
+  transition: transform 0.56s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.44s ease;
+  will-change: transform, opacity;
+}
+
+@keyframes scvFolderFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.scv-folder-shell.is-opening {
+  animation: none;
+  transform: scale(1.04);
+  opacity: 0.06;
+}
+
+.scv-folder-topbar {
+  width: 100%;
+  padding: 0 2px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scv-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(165, 83, 103, 0.12);
+  border: 1px solid rgba(165, 83, 103, 0.34);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--scv-crimson);
+  text-transform: uppercase;
+  max-width: 70%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scv-pass-code {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #864557 0%, #5e2a3a 100%);
+  border: 1px solid rgba(246, 221, 208, 0.85);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--scv-rosegold-pale);
+  white-space: nowrap;
+}
+
+/* Upper Recessed Widescreen Sunlit Indonesian High School Courtyard Window */
+.scv-stage-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(220px, 56vw, 274px);
+  padding: 4.5px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #fff0e6 0%, #d8a38c 48%, #7a4152 100%);
+  box-shadow: 0 12px 24px rgba(72, 30, 42, 0.24);
+  cursor: pointer;
+}
+
+.scv-stage-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #dfd5ca;
+}
+
+.scv-stage-cover-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.scv-stage-viewport:hover .scv-stage-cover-photo {
+  transform: scale(1.03);
+}
+
+.scv-stage-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 250, 244, 0.05) 0%,
+    rgba(255, 250, 244, 0) 56%,
+    rgba(72, 30, 42, 0.28) 100%
+  );
+  pointer-events: none;
+}
+
+.scv-stage-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 6px;
+  background: rgba(94, 42, 58, 0.9);
+  border: 1px solid rgba(250, 232, 222, 0.9);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--scv-rosegold-pale);
+  text-transform: uppercase;
+  white-space: nowrap;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Middle Graduation Headline & Quick Specs */
+.scv-poster-block {
+  width: 100%;
+  padding: 14px 8px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.scv-cover-title {
+  margin: 0;
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.12rem, 3.7vw, 1.42rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.24;
+  color: var(--scv-velvet-deep);
+  text-transform: uppercase;
+}
+
+.scv-cover-sub {
+  margin-top: 5px;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--scv-dustyrose);
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.scv-spec-lines {
+  margin-top: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.scv-spec-primary {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--scv-velvet-deep);
+}
+
+.scv-spec-venue {
+  font-size: 0.72rem;
+  color: var(--scv-ink-soft);
+}
+
+.scv-spec-access {
+  margin-top: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(165, 83, 103, 0.11);
+  border: 1px solid rgba(165, 83, 103, 0.34);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--scv-crimson);
+  line-height: 1.4;
+}
+
+.scv-spec-dress {
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--scv-velvet);
+}
+
+/* Lower Slotted Velvet-Rose Pocket-Folder Zone */
+.scv-pocket-zone {
+  position: relative;
+  width: calc(100% + 28px);
+  margin: 4px -14px 0;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.scv-tucked-card {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 28px);
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(180deg, #fffdfb 0%, #f6ece6 100%);
+  border: 1.2px solid rgba(216, 164, 140, 0.8);
+  border-bottom: none;
+  padding: 9px 0 18px;
+  box-shadow: 0 -6px 18px rgba(72, 30, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.scv-tucked-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--scv-crimson);
+  margin-bottom: 6px;
+}
+
+.scv-vellum-band {
+  position: relative;
+  width: 100%;
+  padding: 5px 12px;
+  background: linear-gradient(
+    90deg,
+    rgba(244, 232, 224, 0.78) 0%,
+    rgba(255, 253, 251, 0.96) 50%,
+    rgba(244, 232, 224, 0.78) 100%
+  );
+  border-top: 1px solid rgba(216, 164, 140, 0.58);
+  border-bottom: 1px solid rgba(216, 164, 140, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scv-vellum-art {
+  width: 100%;
+  max-width: 392px;
+}
+
+.scv-vellum-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.scv-seal-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.scv-seal-btn:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+
+.scv-seal-btn.is-unsealing {
+  transform: translateY(-50%) scale(1.22) rotate(12deg);
+  opacity: 0.32;
+}
+
+.scv-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(72, 30, 42, 0.36));
+}
+
+/* Front Sunlit Velvet-Rose Pocket Flap with Curved Center Thumb-Notch */
+.scv-pocket-front {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  margin-top: -12px;
+  padding: 18px 18px 20px;
+  background-color: #784151;
+  background-image:
+    linear-gradient(180deg, rgba(132, 70, 88, 0.9) 0%, rgba(92, 42, 58, 0.96) 100%),
+    url("/images/sunlit-courtyard-velvet-tile.jpg");
+  background-size: cover;
+  border-top: 1.4px solid rgba(246, 221, 208, 0.86);
+  box-shadow: 0 -10px 24px rgba(68, 28, 40, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.scv-pocket-notch {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 13px;
+  border-radius: 0 0 999px 999px;
+  background: #f6ece6;
+  border: 1.2px solid rgba(216, 164, 140, 0.8);
+  border-top: none;
+}
+
+.scv-pocket-crest-svg {
+  width: 184px;
+  height: auto;
+  margin-top: 4px;
+  display: block;
+}
+
+/* Guest Access Plaque Inside Velvet-Rose Pocket Front */
+.scv-guest-plaque {
+  margin-top: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: rgba(255, 252, 249, 0.97);
+  border: 1.1px solid rgba(246, 221, 208, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.scv-guest-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--scv-crimson);
+}
+
+.scv-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--scv-velvet-deep);
+  line-height: 1.22;
+}
+
+.scv-guest-note {
+  font-size: 0.62rem;
+  color: var(--scv-ink-soft);
+}
+
+/* Champagne Rose-Gold Open Courtyard CTA */
+.scv-open-btn {
+  margin-top: 13px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 246, 240, 0.9);
+  background: linear-gradient(135deg, #f3cdb9 0%, #dba48b 52%, #be8069 100%);
+  color: #461d2b;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 12px 24px rgba(64, 24, 36, 0.36);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.scv-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.scv-open-btn:disabled {
+  opacity: 0.76;
+  cursor: default;
+}
+
+.scv-cta-caption {
+  margin-top: 8px;
+  font-size: 0.62rem;
+  line-height: 1.4;
+  color: rgba(255, 244, 238, 0.9);
+}
+
+/* ==========================================================================
+   OPENED INVITATION SHEET (SECTION 2 & SECTION 3)
+   ========================================================================== */
+.scv-content-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 736px;
+  margin: 0 auto;
+  padding: 26px 14px 96px;
+}
+
+.scv-sheet {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 252, 249, 0.98) 0%, rgba(246, 237, 231, 0.97) 100%);
+  border-radius: 16px;
+  padding: 34px 26px 32px;
+  border: 1.5px solid rgba(216, 164, 140, 0.8);
+  box-shadow:
+    0 24px 58px rgba(72, 30, 42, 0.22),
+    inset 0 0 0 8px rgba(255, 253, 250, 0.94),
+    inset 0 0 0 9.5px rgba(165, 83, 103, 0.16);
+  animation: scvSheetEnter 0.52s cubic-bezier(0.22, 0.84, 0.26, 1) both;
+  transition: transform 0.26s ease, opacity 0.26s ease;
+}
+
+@keyframes scvSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.scv-sheet.is-turn-next {
+  opacity: 0.16;
+  transform: translateX(-20px) scale(0.985);
+}
+
+.scv-sheet.is-turn-prev {
+  opacity: 0.16;
+  transform: translateX(20px) scale(0.985);
+}
+
+.scv-sheet-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.scv-sheet-live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(165, 83, 103, 0.12);
+  border: 1px solid rgba(165, 83, 103, 0.34);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--scv-crimson);
+  text-transform: uppercase;
+}
+
+.scv-sheet-crest {
+  width: 184px;
+  height: auto;
+  margin: 8px 0 4px;
+}
+
+.scv-sheet-title {
+  margin: 4px 0 0;
+  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.46rem, 4.2vw, 2.02rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  color: var(--scv-velvet-deep);
+  text-transform: uppercase;
+}
+
+.scv-sheet-sub {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--scv-dustyrose);
+  text-transform: uppercase;
+}
+
+.scv-sheet-org {
+  margin-top: 5px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--scv-velvet);
+}
+
+.scv-access-pill {
+  margin-top: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(165, 83, 103, 0.12);
+  border: 1px solid rgba(165, 83, 103, 0.34);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--scv-crimson);
+  line-height: 1.4;
+}
+
+.scv-sheet-intro {
+  margin: 12px auto 0;
+  max-width: 540px;
+  font-size: 0.84rem;
+  line-height: 1.68;
+  color: var(--scv-ink-soft);
+}
+
+.scv-divider-svg {
+  width: 184px;
+  height: auto;
+  margin: 14px auto 10px;
+  display: block;
+}
+
+.scv-acara-photo-wrap {
+  margin: 10px auto 6px;
+  width: min(440px, 100%);
+  border-radius: 12px;
+  padding: 4px;
+  background: linear-gradient(145deg, #fff0e6 0%, #d8a38c 52%, #7a4152 100%);
+  box-shadow: 0 12px 26px rgba(72, 30, 42, 0.2);
+}
+
+.scv-acara-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+/* Countdown */
+.scv-countdown {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(400px, 100%);
+}
+
+.scv-cd-box {
+  padding: 11px 6px;
+  border-radius: 10px;
+  background: linear-gradient(165deg, #864557 0%, #5e2a3a 100%);
+  border: 1px solid rgba(246, 221, 208, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.scv-cd-val {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.26rem;
+  font-weight: 700;
+  color: var(--scv-rosegold-pale);
+  line-height: 1.1;
+}
+
+.scv-cd-lbl {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(253, 240, 232, 0.85);
+}
+
+/* Sections */
+.scv-section {
+  margin-top: 30px;
+}
+
+.scv-sec-head {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.scv-sec-kicker {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--scv-dustyrose);
+}
+
+.scv-sec-title {
+  margin: 4px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--scv-velvet-deep);
+}
+
+/* Event Grid & Calendar */
+.scv-event-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.scv-info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scv-info-card {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #fffdfb;
+  border: 1px solid rgba(216, 164, 140, 0.54);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.scv-info-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: rgba(165, 83, 103, 0.1);
+  border: 1px solid rgba(216, 164, 140, 0.54);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scv-info-icon-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.scv-info-lbl {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--scv-dustyrose);
+}
+
+.scv-info-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--scv-velvet-deep);
+}
+
+.scv-cal-card {
+  padding: 14px 12px;
+  border-radius: 12px;
+  background: linear-gradient(168deg, #864557 0%, #5e2a3a 100%);
+  border: 1.2px solid rgba(246, 221, 208, 0.78);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.scv-cal-head {
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--scv-rosegold-pale);
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(253, 240, 232, 0.24);
+}
+
+.scv-cal-dow {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: rgba(253, 240, 232, 0.82);
+}
+
+.scv-cal-days {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+
+.scv-cal-cell {
+  height: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  color: rgba(255, 251, 248, 0.94);
+}
+
+.scv-cal-cell.is-active {
+  background: linear-gradient(135deg, #f3cdb9 0%, #d4947a 100%);
+  color: #461d2b;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(243, 205, 185, 0.55);
+}
+
+.scv-action-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.scv-btn-primary,
+.scv-btn-outline {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.scv-btn-primary {
+  border: 1px solid rgba(253, 240, 232, 0.82);
+  background: linear-gradient(135deg, #984a5f 0%, #6d2c3f 100%);
+  color: #fffbf9;
+}
+
+.scv-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+}
+
+.scv-btn-outline {
+  background: #fffdfb;
+  color: var(--scv-velvet-deep);
+  border: 1px solid rgba(165, 83, 103, 0.45);
+}
+
+.scv-btn-outline.is-accent {
+  background: linear-gradient(135deg, #f6d8c9 0%, #dba48b 100%);
+  color: var(--scv-velvet-deep);
+  border-color: rgba(156, 98, 77, 0.62);
+}
+
+/* Rundown Timeline */
+.scv-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scv-tl-item {
+  padding: 13px 15px;
+  border-radius: 11px;
+  background: #fffdfb;
+  border: 1px solid rgba(216, 164, 140, 0.5);
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.scv-tl-time {
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #864557 0%, #5e2a3a 100%);
+  color: var(--scv-rosegold-pale);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.scv-tl-body strong {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--scv-velvet-deep);
+}
+
+.scv-tl-body p {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.56;
+  color: var(--scv-ink-soft);
+}
+
+/* Lineup Performers Grid */
+.scv-lineup-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.scv-lineup-card {
+  padding: 14px 15px;
+  border-radius: 11px;
+  background: linear-gradient(165deg, #864557 0%, #5c2939 100%);
+  border: 1px solid rgba(246, 221, 208, 0.68);
+  color: #fffbf9;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.scv-lineup-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scv-lineup-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--scv-rosegold-pale);
+}
+
+.scv-lineup-sesi {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(253, 240, 232, 0.18);
+  border: 1px solid rgba(253, 240, 232, 0.5);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #fffaf7;
+}
+
+.scv-lineup-card strong {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fffbf9;
+}
+
+.scv-lineup-role {
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: rgba(255, 244, 238, 0.86);
+}
+
+/* Dresscode */
+.scv-dress-box {
+  padding: 16px 18px;
+  border-radius: 11px;
+  background: #fffdfb;
+  border: 1px solid rgba(216, 164, 140, 0.54);
+  text-align: center;
+}
+
+.scv-swatch-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.scv-swatch-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 3px 8px rgba(72, 30, 42, 0.22);
+}
+
+.scv-dress-note {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--scv-velvet-deep);
+}
+
+/* Committee, Secretariat, PIC WA, Partners */
+.scv-hosts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.scv-host-card {
+  padding: 14px;
+  border-radius: 11px;
+  background: #fffdfb;
+  border: 1px solid rgba(216, 164, 140, 0.5);
+  text-align: center;
+}
+
+.scv-host-card strong {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--scv-velvet-deep);
+}
+
+.scv-preline {
+  margin: 5px 0 0;
+  white-space: pre-line;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--scv-ink-soft);
+}
+
+.scv-address-box,
+.scv-contact-box {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: #fffdfb;
+  border: 1px solid rgba(216, 164, 140, 0.5);
+}
+
+.scv-contact-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scv-contact-name {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--scv-velvet-deep);
+}
+
+.scv-turut-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.scv-turut-list li {
+  padding: 11px 14px;
+  border-radius: 9px;
+  background: rgba(165, 83, 103, 0.08);
+  border: 1px solid rgba(216, 164, 140, 0.52);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--scv-velvet-deep);
+}
+
+/* Gallery */
+.scv-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.scv-doc-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.scv-doc-card {
+  margin: 0;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #fffdfb;
+  border: 1px solid rgba(216, 164, 140, 0.54);
+}
+
+.scv-doc-card.is-span2 {
+  grid-column: span 2;
+}
+
+.scv-doc-grid.is-single .scv-doc-card.is-span2 {
+  grid-column: span 1;
+}
+
+.scv-doc-frame {
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(145deg, #864557 0%, #5e2a3a 100%);
+  overflow: hidden;
+}
+
+.scv-doc-frame.is-wide {
+  aspect-ratio: 16 / 9;
+}
+
+.scv-doc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scv-doc-placeholder {
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  color: var(--scv-rosegold-pale);
+}
+
+.scv-doc-ph-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 221, 208, 0.72);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.scv-doc-ph-hint {
+  font-size: 0.72rem;
+  color: rgba(255, 244, 238, 0.8);
+}
+
+.scv-doc-caption {
+  padding: 9px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--scv-velvet-deep);
+}
+
+/* Accounts / Ticketing */
+.scv-family-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.scv-bank-card {
+  padding: 16px;
+  border-radius: 11px;
+  background: linear-gradient(165deg, #864557 0%, #5e2a3a 100%);
+  border: 1px solid rgba(246, 221, 208, 0.72);
+  color: #fffbf9;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.scv-bank-badge {
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: rgba(253, 240, 232, 0.2);
+  color: var(--scv-rosegold-pale);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.scv-bank-no {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+
+.scv-bank-name {
+  font-size: 0.74rem;
+  color: rgba(255, 244, 238, 0.86);
+}
+
+.scv-copy-btn {
+  margin-top: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 240, 232, 0.8);
+  background: rgba(253, 240, 232, 0.18);
+  color: #fffaf7;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* RSVP Form */
+.scv-rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 12px;
+  background: #fffdfb;
+  border: 1px solid rgba(216, 164, 140, 0.54);
+}
+
+.scv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.scv-field label,
+.scv-field > span {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--scv-velvet-deep);
+}
+
+.scv-field input,
+.scv-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(216, 164, 140, 0.62);
+  background: #fdf9f7;
+  color: var(--scv-ink);
+  font: inherit;
+  font-size: 0.84rem;
+}
+
+.scv-rsvp-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.scv-toggle-pill {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(216, 164, 140, 0.62);
+  background: #fdf9f7;
+  color: var(--scv-ink-soft);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scv-toggle-pill.is-active {
+  background: linear-gradient(135deg, #984a5f 0%, #6d2c3f 100%);
+  border-color: var(--scv-rosegold-pale);
+  color: #fffbf9;
+  font-weight: 700;
+}
+
+.scv-rsvp-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #b91c1c;
+}
+
+.scv-rsvp-done {
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  background: rgba(165, 83, 103, 0.1);
+  border: 1px solid rgba(216, 164, 140, 0.6);
+}
+
+.scv-rsvp-done h4 {
+  margin: 0 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.32rem;
+  color: var(--scv-crimson);
+}
+
+.scv-rsvp-done p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--scv-ink-soft);
+}
+
+/* Section Nav & Closing */
+.scv-nav-row {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.scv-nav-btn {
+  padding: 12px 24px;
+  border-radius: 10px;
+  border: 1px solid rgba(253, 240, 232, 0.84);
+  background: linear-gradient(135deg, #984a5f 0%, #6d2c3f 100%);
+  color: #fffbf9;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scv-nav-btn.is-secondary {
+  background: #fffdfb;
+  color: var(--scv-velvet-deep);
+  border-color: rgba(122, 65, 82, 0.36);
+}
+
+.scv-closing {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(216, 164, 140, 0.48);
+  text-align: center;
+}
+
+.scv-closing-text {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--scv-ink-soft);
+}
+
+.scv-closing-host {
+  margin-top: 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.14rem;
+  font-weight: 700;
+  color: var(--scv-velvet-deep);
+}
+
+/* Sticky Bottom Navigation */
+.scv-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(92, 42, 58, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(246, 221, 208, 0.72);
+  box-shadow: 0 12px 28px rgba(68, 28, 40, 0.4);
+}
+
+.scv-root.is-preview .scv-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.scv-nav-tab {
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 244, 238, 0.92);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.scv-nav-tab.is-active {
+  background: linear-gradient(135deg, #f3cdb9 0%, #d4947a 100%);
+  color: #461d2b;
+}
+
+/* Responsive & Preview Compact Adjustments (Exact Match with Sunset Amphitheater) */
+.scv-root.is-preview .scv-folder-shell {
+  width: min(404px, 94%);
+}
+
+.scv-root.is-preview .scv-stage-viewport {
+  height: 204px;
+}
+
+@media (max-width: 640px) {
+  .scv-folder-shell {
+    padding: 12px 12px 0;
+    border-radius: 14px;
+  }
+
+  .scv-pocket-zone {
+    width: calc(100% + 24px);
+    margin: 4px -12px 0;
+  }
+
+  .scv-tucked-card {
+    width: calc(100% - 22px);
+  }
+
+  .scv-pocket-front {
+    padding: 16px 14px 18px;
+  }
+
+  .scv-sheet {
+    padding: 26px 16px 24px;
+  }
+
+  .scv-event-grid,
+  .scv-lineup-grid,
+  .scv-hosts-grid,
+  .scv-family-cols,
+  .scv-doc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .scv-doc-card.is-span2 {
+    grid-column: span 1;
+  }
+
+  .scv-tl-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .scv-tl-time {
+    width: fit-content;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scv-particle,
+  .scv-folder-shell,
+  .scv-living-surround,
+  .scv-living-camera,
+  .scv-sunbeam-sweep,
+  .scv-crystal-glint,
+  .scv-stage-petal {
+    animation: none !important;
+  }
+}
