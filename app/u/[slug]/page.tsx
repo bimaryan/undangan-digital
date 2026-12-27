@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import ThemeRenderer from "@/themes/ThemeRenderer";
+import { emitMusicHeadHints } from "@/themes/shared/musicHeadHints";
 import { ArchivedNotice } from "./ArchivedNotice";
 import {
   buildUndanganMetadata,
@@ -41,6 +42,10 @@ async function Loader({
 
   if (data?.status === "archived") {
     return <ArchivedNotice data={data} />;
+  }
+
+  if (data?.data_json?.musik_disabled !== true && data?.data_json?.musik_url) {
+    emitMusicHeadHints(data.data_json.musik_url);
   }
 
   return <ThemeRenderer data={data} guest={to || "[Nama Tamu]"} />;

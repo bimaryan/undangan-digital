@@ -39,22 +39,39 @@ export async function saveUploadedMedia(media: UploadedMedia) {
 
   if (media.undangan_id === null) {
     await ensureNullableUndanganId();
+    const isAudio = media.content_type.startsWith("audio/");
     const usage = await pool.query<{ count: string; total: string }>(
-      `SELECT COUNT(*)::text AS count, COALESCE(SUM(size), 0)::text AS total
-       FROM uploaded_media WHERE undangan_id IS NULL`
+      isAudio
+        ? `SELECT COUNT(*)::text AS count, COALESCE(SUM(size), 0)::text AS total
+           FROM uploaded_media WHERE undangan_id IS NULL AND content_type LIKE 'audio/%'`
+        : `SELECT COUNT(*)::text AS count, COALESCE(SUM(size), 0)::text AS total
+           FROM uploaded_media WHERE undangan_id IS NULL AND content_type NOT LIKE 'audio/%'`
     );
     const count = Number(usage.rows[0]?.count ?? 0);
     const total = Number(usage.rows[0]?.total ?? 0);
 
-    if (count >= 80) {
-      throw new MediaQuotaError(
-        "Batas 80 file audio pratinjau global tercapai. Hapus file lama terlebih dahulu."
-      );
-    }
-    if (total + media.size > 400 * 1024 * 1024) {
-      throw new MediaQuotaError(
-        "Total penyimpanan audio pratinjau maksimal 400 MB."
-      );
+    if (isAudio) {
+      if (count >= 80) {
+        throw new MediaQuotaError(
+          "Batas 80 file audio pratinjau global tercapai. Hapus file lama terlebih dahulu."
+        );
+      }
+      if (total + media.size > 400 * 1024 * 1024) {
+        throw new MediaQuotaError(
+          "Total penyimpanan audio pratinjau maksimal 400 MB."
+        );
+      }
+    } else {
+      if (count >= 1500) {
+        throw new MediaQuotaError(
+          "Penyimpanan foto formulir sementara penuh. Gunakan tautan Google Drive atau hubungi admin."
+        );
+      }
+      if (total + media.size > 1500 * 1024 * 1024) {
+        throw new MediaQuotaError(
+          "Kapasitas penyimpanan foto sementara penuh. Gunakan tautan Google Drive atau hubungi admin."
+        );
+      }
     }
   } else {
     const usage = await pool.query<{ count: string; total: string }>(

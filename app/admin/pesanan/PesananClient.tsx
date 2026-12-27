@@ -20,12 +20,19 @@ import {
 } from "@/components/icons";
 import { getCategoryById } from "@/lib/catalog";
 import { getCategoryLayoutLabel, getFeatureLabel } from "@/lib/orderPresets";
+import {
+  buildIntakePath,
+  normalizeIntakeStatus,
+  type IntakeStatus,
+  type OrderIntakeData,
+} from "@/lib/orderIntake";
 import { confirmDialog, toastError, toastSuccess } from "@/lib/swal";
 import type { CategoryId } from "@/themes/types";
 import type { PaymentStatus } from "@/lib/finance";
 import AdminLoading from "../_components/AdminLoading";
 import AdminShell from "../_components/AdminShell";
 import shellStyles from "../_components/AdminShell.module.css";
+import OrderIntakeViewerModal from "./OrderIntakeViewerModal";
 import styles from "./pesanan.module.css";
 
 type OrderItem = {
@@ -52,6 +59,10 @@ type OrderItem = {
   nominal?: number | null;
   metode_bayar?: string | null;
   status_bayar?: string | null;
+  intake_token?: string | null;
+  intake_status?: IntakeStatus;
+  intake_data?: OrderIntakeData | null;
+  intake_updated_at?: string | null;
 };
 
 function slugifySuggestion(input: string): string {
@@ -120,6 +131,11 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
   const [payMetode, setPayMetode] = useState("QRIS");
   const [payStatus, setPayStatus] = useState<PaymentStatus>("paid");
   const [submittingPay, setSubmittingPay] = useState(false);
+
+  // Order intake reference viewer modal state
+  const [viewingIntakeOrder, setViewingIntakeOrder] = useState<OrderItem | null>(null);
+  const [copiedIntakeId, setCopiedIntakeId] = useState<number | null>(null);
+  const [justVerifiedOrder, setJustVerifiedOrder] = useState<OrderItem | null>(null);
 
   const loadOrders = async () => {
     try {
@@ -250,8 +266,20 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
         void toastError("Gagal menyimpan", data.error || "Terjadi kesalahan.");
         return;
       }
+      const verifiedSnapshot: OrderItem = {
+        ...payingOrder,
+        nominal: parsed,
+        metode_bayar: payMetode,
+        status_bayar: payStatus,
+      };
       setPayingOrder(null);
-      void toastSuccess("Pembayaran diverifikasi", `Pesanan ${payingOrder.kode_pesanan} diperbarui.`);
+      if (payStatus === "paid" || payStatus === "partial") {
+        setJustVerifiedOrder(verifiedSnapshot);
+      }
+      void toastSuccess(
+        "Pembayaran diverifikasi",
+        `Pesanan ${payingOrder.kode_pesanan} diperbarui. Anda bisa langsung kirim link form data ke WA pembeli.`
+      );
       await loadOrders();
     } catch {
       void toastError("Gagal menyimpan", "Koneksi ke server bermasalah.");
@@ -373,6 +401,45 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
     void toastSuccess("Tautan Panel Tuan Rumah disalin");
   };
 
+  const copyIntakeFormLink = (order: OrderItem) => {
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const url = `${origin}${buildIntakePath(order.kode_pesanan, order.intake_token)}`;
+    navigator.clipboard.writeText(url);
+    setCopiedIntakeId(order.id);
+    setTimeout(() => setCopiedIntakeId(null), 2200);
+    setNotice({
+      type: "success",
+      text: `Tautan Formulir Data Pembeli disalin: ${url}`,
+    });
+    void toastSuccess("Link Formulir Data disalin");
+  };
+
+  const sendIntakeFormLinkWa = (order: OrderItem) => {
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const url = `${origin}${buildIntakePath(order.kode_pesanan, order.intake_token)}`;
+    const phone = normalizeWaPhone(order.whatsapp);
+    const hasVerifiedPayment =
+      Boolean(order.metode_bayar?.trim()) &&
+      (order.status_bayar === "paid" || order.status_bayar === "partial");
+    const payLine = hasVerifiedPayment
+      ? `Pembayaran pesanan *${order.kode_pesanan}*${
+          order.nominal ? ` (${formatRupiahCompact(order.nominal)})` : ""
+        } telah kami terima dan verifikasi (${payStatusLabel(order.status_bayar)}). ✓\n\n`
+      : `Terima kasih telah memesan undangan digital *${order.nama_tema}* (${order.kode_pesanan}).\n\n`;
+    const msg =
+      `Halo Bapak/Ibu *${order.nama_pemesan}*,\n\n` +
+      payLine +
+      `Sebagai langkah selanjutnya untuk pengerjaan tema *${order.nama_tema}*, silakan lengkapi data acara, foto, dan bahan undangan melalui formulir khusus pesanan Anda di tautan berikut:\n\n` +
+      `📝 ${url}\n\n` +
+      `Formulir sudah otomatis disesuaikan dengan fitur yang Anda pilih dan bisa disimpan sebagai draf kapan saja. Setelah data dikirim, tim kami akan mengecek ejaan & kelengkapannya terlebih dahulu sebelum menerbitkan undangan Anda. Terima kasih!`;
+
+    window.open(
+      `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  };
+
   const sendLinksToCustomerWa = (order: OrderItem) => {
     if (!order.undangan_slug || !order.undangan_akses_token) return;
     const origin = typeof window !== "undefined" ? window.location.origin : "";
@@ -468,6 +535,35 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
               <div className={styles.statVal}>{counts.total}</div>
             </div>
           </div>
+
+          {justVerifiedOrder ? (
+            <div role="status" className={`${styles.alert} ${styles.alertSuccess}`}>
+              <span>
+                ✓ Pembayaran <strong>{justVerifiedOrder.kode_pesanan}</strong> (
+                {justVerifiedOrder.nama_pemesan}) berhasil diverifikasi. Lanjutkan kirim tautan
+                formulir kelengkapan data ke WhatsApp pembeli:
+              </span>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  onClick={() => sendIntakeFormLinkWa(justVerifiedOrder)}
+                  className={styles.btnSage}
+                  style={{ height: 32, padding: "0 12px" }}
+                >
+                  <IconWhatsApp size={14} />
+                  <span>Kirim Link Form ke WA Pembeli →</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setJustVerifiedOrder(null)}
+                  className={styles.alertClose}
+                  aria-label="Tutup shortcut"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          ) : null}
 
           {notice ? (
             <div
@@ -620,6 +716,26 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                               Grid: {getCategoryLayoutLabel(order.kategori, order.layout_id)}
                             </span>
                           ) : null}
+                          {order.status !== "cancelled" ? (() => {
+                            const intakeState = normalizeIntakeStatus(order.intake_status);
+                            return (
+                              <span
+                                className={`${styles.badge} ${
+                                  intakeState === "submitted"
+                                    ? styles.badgeIntakeDone
+                                    : intakeState === "draft"
+                                      ? styles.badgeIntakeDraft
+                                      : styles.badgeIntakeEmpty
+                                }`}
+                              >
+                                {intakeState === "submitted"
+                                  ? "✓ Data Pembeli Masuk"
+                                  : intakeState === "draft"
+                                    ? "✎ Draf Data Pembeli"
+                                    : "Belum Isi Data"}
+                              </span>
+                            );
+                          })() : null}
                           {order.status === "confirmed" &&
                           order.undangan_status === "archived" ? (
                             <span
@@ -728,6 +844,65 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                       ) : null}
 
                       <div className={styles.orderActions}>
+                        {order.status !== "cancelled" ? (() => {
+                          const intakeState = normalizeIntakeStatus(order.intake_status);
+                          const hasIntake = intakeState === "submitted" || intakeState === "draft";
+                          const isPayVerified =
+                            Boolean(order.metode_bayar?.trim()) &&
+                            (order.status_bayar === "paid" || order.status_bayar === "partial");
+                          return (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => sendIntakeFormLinkWa(order)}
+                                className={
+                                  isPayVerified && intakeState !== "submitted"
+                                    ? styles.btnSage
+                                    : styles.btnSecondary
+                                }
+                                title="Buka WhatsApp pembeli dengan pesan template & link formulir data undangan"
+                              >
+                                <IconWhatsApp size={14} />
+                                <span>Kirim Form ke WA</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setViewingIntakeOrder(order)}
+                                className={
+                                  hasIntake ? styles.btnIntakeHighlight : styles.btnSecondary
+                                }
+                                title="Lihat data isian pembeli sebagai acuan pengisian undangan"
+                              >
+                                <IconReceipt size={14} />
+                                <span>
+                                  {intakeState === "submitted"
+                                    ? "Lihat Data Pembeli ✓"
+                                    : intakeState === "draft"
+                                      ? "Lihat Draf Data"
+                                      : "Data Pembeli (Kosong)"}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => copyIntakeFormLink(order)}
+                                className={styles.btnSecondary}
+                                title="Salin link formulir lanjutan untuk dikirim ke pembeli"
+                              >
+                                {copiedIntakeId === order.id ? (
+                                  <IconCheck size={14} />
+                                ) : (
+                                  <IconCopy size={14} />
+                                )}
+                                <span>
+                                  {copiedIntakeId === order.id
+                                    ? "Link Form Tersalin"
+                                    : "Salin Link Form"}
+                                </span>
+                              </button>
+                            </>
+                          );
+                        })() : null}
+
                         {order.status === "pending" ? (
                           <>
                             <button
@@ -1104,6 +1279,15 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
               </div>
             </div>
           </div>
+        ) : null}
+
+        {viewingIntakeOrder ? (
+          <OrderIntakeViewerModal
+            order={viewingIntakeOrder}
+            onClose={() => setViewingIntakeOrder(null)}
+            onCopyFormLink={() => copyIntakeFormLink(viewingIntakeOrder)}
+            onSendFormLinkWa={() => sendIntakeFormLinkWa(viewingIntakeOrder)}
+          />
         ) : null}
       </AdminShell>
     </main>

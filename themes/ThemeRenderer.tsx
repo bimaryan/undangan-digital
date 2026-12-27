@@ -1,10 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, type ComponentType } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  type ComponentType,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 import type { ThemeProps } from "./types";
 import { DEFAULT_THEME_ID } from "./index";
-import { disposeUnclaimedWarmMusic, warmMusicSource } from "./shared/musicPreload";
+import { activateMusicSession, prepareMusicSession } from "./shared/musicPreload";
 
 function ThemeFallback() {
   return (
@@ -312,34 +319,75 @@ export default function ThemeRenderer({
 }: ThemeProps & {
   themeId?: string | null;
 }) {
-  const musikUrl =
-    !previewMode && data?.data_json?.musik_disabled !== true
-      ? (data?.data_json?.musik_url || "").trim()
-      : "";
-  const musikStart = !previewMode ? data?.data_json?.musik_start : undefined;
-
-  useEffect(() => {
-    if (!musikUrl) return;
-    warmMusicSource(musikUrl, musikStart);
-    return () => {
-      disposeUnclaimedWarmMusic();
-    };
-  }, [musikUrl, musikStart]);
-
   const resolvedId =
     themeId ||
     data?.tema_id ||
     (typeof data?.data_json?.tema_id === "string" ? data.data_json.tema_id : null) ||
     DEFAULT_THEME_ID;
 
+  const musicScopeKey = `${resolvedId}:${data?.slug || "preview"}`;
+
+  const dj = data?.data_json;
+  const rawFitur = Array.isArray(dj?.fitur) ? dj.fitur : [];
+  const musikAllowed =
+    !previewMode &&
+    dj?.musik_disabled !== true &&
+    (rawFitur.length === 0 || rawFitur.includes("musik"));
+  const musikUrl = musikAllowed ? (dj?.musik_url || "").trim() : "";
+  const musikStart = !previewMode ? dj?.musik_start : undefined;
+  const musikEnd = !previewMode ? dj?.musik_end : undefined;
+  const coverTriggeredRef = useRef(false);
+
+  useEffect(() => {
+    coverTriggeredRef.current = false;
+    if (!musikUrl) return;
+    return prepareMusicSession(musikUrl, musikStart, musikEnd, musicScopeKey);
+  }, [musikUrl, musikStart, musikEnd, musicScopeKey]);
+
+  // Saat tamu menekan/mengklik tombol atau segel "Buka Undangan" pada sampul, nyalakan audio
+  // SEGERA saat pointerdown (80–160ms lebih awal dari click) agar musik benar-benar on point.
+  const triggerCoverMusic = useCallback(
+    (target: HTMLElement | null) => {
+      if (!musikUrl || coverTriggeredRef.current || !target) return;
+      const isInteractive =
+        Boolean(target.closest('button, [role="button"]')) ||
+        window.getComputedStyle(target).cursor === "pointer";
+      if (!isInteractive) return;
+      coverTriggeredRef.current = true;
+      activateMusicSession(musikUrl, musikStart, musikEnd, false, musicScopeKey);
+    },
+    [musikUrl, musikStart, musikEnd, musicScopeKey]
+  );
+
+  const handleCoverPointerDownCapture = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      if (event.button !== 0 && event.pointerType === "mouse") return;
+      triggerCoverMusic(event.target as HTMLElement | null);
+    },
+    [triggerCoverMusic]
+  );
+
+  const handleCoverClickCapture = useCallback(
+    (event: MouseEvent<HTMLDivElement>) => {
+      triggerCoverMusic(event.target as HTMLElement | null);
+    },
+    [triggerCoverMusic]
+  );
+
   const SelectedTheme = THEME_COMPONENTS[resolvedId] ?? THEME_COMPONENTS[DEFAULT_THEME_ID];
   return (
-    <SelectedTheme
-      data={data}
-      guest={guest}
-      previewMode={previewMode}
-      previewSection={previewSection}
-      onPreviewSectionChange={onPreviewSectionChange}
-    />
+    <div
+      style={{ display: "contents" }}
+      onPointerDownCapture={musikUrl ? handleCoverPointerDownCapture : undefined}
+      onClickCapture={musikUrl ? handleCoverClickCapture : undefined}
+    >
+      <SelectedTheme
+        data={data}
+        guest={guest}
+        previewMode={previewMode}
+        previewSection={previewSection}
+        onPreviewSectionChange={onPreviewSectionChange}
+      />
+    </div>
   );
 }

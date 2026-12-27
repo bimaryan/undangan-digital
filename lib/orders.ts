@@ -12,6 +12,12 @@ import {
 import { isValidHostToken, normalizeHostToken } from "./session";
 import { getThemePrice } from "./themePrices";
 import { normalizeWaNumber } from "./waBot";
+import {
+  normalizeIntakeStatus,
+  sanitizeOrderIntakeData,
+  type IntakeStatus,
+  type OrderIntakeData,
+} from "./orderIntake";
 
 export class ThemeUnavailableError extends Error {
   constructor(message: string) {
@@ -46,6 +52,10 @@ export type OrderRecord = {
   nominal?: number | null;
   metode_bayar?: string | null;
   status_bayar?: string | null;
+  intake_token?: string | null;
+  intake_status?: IntakeStatus;
+  intake_data?: OrderIntakeData | null;
+  intake_updated_at?: string | null;
 };
 
 const REQUIRED_TABLES = [
@@ -139,21 +149,38 @@ function generateOrderCode(): string {
   return `INV-${yy}${mm}${dd}-${rand}`;
 }
 
+function generateIntakeToken(): string {
+  return randomBytes(16).toString("hex");
+}
+
 let orderPresetColsReady: Promise<void> | undefined;
 
 async function ensureOrderPresetColumns(): Promise<void> {
   if (!orderPresetColsReady) {
-    orderPresetColsReady = pool
-      .query(`
+    orderPresetColsReady = (async () => {
+      await pool.query(`
         ALTER TABLE pesanan
           ADD COLUMN IF NOT EXISTS fitur JSONB NOT NULL DEFAULT '[]'::jsonb,
-          ADD COLUMN IF NOT EXISTS layout_id VARCHAR(40) NOT NULL DEFAULT 'ringkas';
-      `)
-      .then(() => undefined)
-      .catch((err) => {
-        orderPresetColsReady = undefined;
-        throw err;
-      });
+          ADD COLUMN IF NOT EXISTS layout_id VARCHAR(40) NOT NULL DEFAULT 'ringkas',
+          ADD COLUMN IF NOT EXISTS intake_token VARCHAR(64),
+          ADD COLUMN IF NOT EXISTS intake_status VARCHAR(20) NOT NULL DEFAULT 'empty',
+          ADD COLUMN IF NOT EXISTS intake_data JSONB NOT NULL DEFAULT '{}'::jsonb,
+          ADD COLUMN IF NOT EXISTS intake_updated_at TIMESTAMP WITHOUT TIME ZONE;
+      `);
+      // Backfill intake_token untuk pesanan lama yang belum memilikinya
+      const missing = await pool.query<{ id: number }>(
+        `SELECT id FROM pesanan WHERE intake_token IS NULL OR TRIM(intake_token) = ''`
+      );
+      for (const row of missing.rows) {
+        await pool.query(`UPDATE pesanan SET intake_token = $1 WHERE id = $2`, [
+          generateIntakeToken(),
+          row.id,
+        ]);
+      }
+    })().catch((err) => {
+      orderPresetColsReady = undefined;
+      throw err;
+    });
   }
   return orderPresetColsReady;
 }
@@ -234,17 +261,20 @@ export async function createOrder(input: {
   // untuk pelanggaran unik 23505; error lain tetap dilempar apa adanya.
   for (let attempt = 0; attempt < 5; attempt++) {
     const kode = generateOrderCode();
+    const intakeToken = generateIntakeToken();
     try {
       const res = await pool.query<OrderRecord>(
         `INSERT INTO pesanan (
           kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
-          judul_acara, tanggal_acara, catatan, fitur, layout_id, nominal, status
+          judul_acara, tanggal_acara, catatan, fitur, layout_id, nominal, status,
+          intake_token, intake_status, intake_data
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, $12, 'pending')
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, $12, 'pending', $13, 'empty', '{}'::jsonb)
         RETURNING
           id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
           judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id,
-          nominal, status, undangan_id, confirmed_at, created_at`,
+          nominal, status, undangan_id, confirmed_at, created_at,
+          intake_token, intake_status, intake_data, intake_updated_at::text AS intake_updated_at`,
         [
           kode,
           kategori,
@@ -258,6 +288,7 @@ export async function createOrder(input: {
           JSON.stringify(fitur),
           layoutId,
           themePrice.nominal,
+          intakeToken,
         ]
       );
       return res.rows[0];
@@ -278,6 +309,7 @@ export async function listOrders(): Promise<OrderRecord[]> {
        p.tanggal_acara::text AS tanggal_acara,
        p.catatan, p.fitur, p.layout_id, p.status, p.undangan_id, p.confirmed_at, p.created_at,
        p.nominal, p.metode_bayar, p.status_bayar,
+       p.intake_token, p.intake_status, p.intake_data, p.intake_updated_at::text AS intake_updated_at,
        u.slug AS undangan_slug,
        u.akses_token AS undangan_akses_token,
        u.nama_anak AS undangan_nama_anak,
@@ -388,15 +420,67 @@ export async function acquireWhatsappOrderLock(
 
 export async function getOrderByCode(kode: string): Promise<OrderRecord | null> {
   await assertDbSchema();
+  await ensureOrderPresetColumns();
   const res = await pool.query<OrderRecord>(
     `SELECT
        id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
        judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id, status,
-       nominal, metode_bayar, status_bayar, undangan_id, confirmed_at, created_at
+       nominal, metode_bayar, status_bayar, undangan_id, confirmed_at, created_at,
+       intake_token, intake_status, intake_data, intake_updated_at::text AS intake_updated_at
      FROM pesanan
      WHERE kode_pesanan = $1
      LIMIT 1`,
     [kode]
+  );
+  return res.rows[0] ?? null;
+}
+
+export async function findOrderByCodeAndIntakeToken(
+  kode: string,
+  token: string
+): Promise<OrderRecord | null> {
+  const cleanKode = kode.trim();
+  const cleanToken = token.trim();
+  if (!cleanKode || !cleanToken) return null;
+
+  const order = await getOrderByCode(cleanKode);
+  const expected = (order?.intake_token || "").trim();
+  if (!order || !expected) {
+    const b = Buffer.from(cleanToken);
+    timingSafeEqual(b, Buffer.alloc(b.length));
+    return null;
+  }
+
+  const a = Buffer.from(expected);
+  const b = Buffer.from(cleanToken);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  return order;
+}
+
+export async function saveOrderIntakeData(input: {
+  kode: string;
+  token: string;
+  status: "draft" | "submitted";
+  data: unknown;
+}): Promise<OrderRecord | null> {
+  const order = await findOrderByCodeAndIntakeToken(input.kode, input.token);
+  if (!order) return null;
+
+  const sanitized = sanitizeOrderIntakeData(input.data);
+  const nextStatus = normalizeIntakeStatus(input.status);
+
+  const res = await pool.query<OrderRecord>(
+    `UPDATE pesanan
+     SET intake_data = $1::jsonb,
+         intake_status = $2,
+         intake_updated_at = NOW()
+     WHERE id = $3
+     RETURNING
+       id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+       judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id, status,
+       nominal, metode_bayar, status_bayar, undangan_id, confirmed_at, created_at,
+       intake_token, intake_status, intake_data, intake_updated_at::text AS intake_updated_at`,
+    [JSON.stringify(sanitized), nextStatus, order.id]
   );
   return res.rows[0] ?? null;
 }

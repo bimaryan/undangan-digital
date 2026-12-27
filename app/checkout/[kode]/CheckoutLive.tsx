@@ -59,7 +59,14 @@ export default function CheckoutLive({
         });
         if (cancelled || !res.ok) return;
         const data = await res.json().catch(() => null);
-        if (!cancelled && data && (data.paid === true || data.expired === true || data.cancelled === true)) {
+        if (
+          !cancelled &&
+          data &&
+          (data.paid === true ||
+            data.verified === true ||
+            data.expired === true ||
+            data.cancelled === true)
+        ) {
           if (!refreshedRef.current) {
             refreshedRef.current = true;
             router.refresh();

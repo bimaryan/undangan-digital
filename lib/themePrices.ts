@@ -47,6 +47,31 @@ function normalizePrefix(raw?: string | null): string {
 
 let themePricesSchemaReady: Promise<void> | undefined;
 
+const PRICE_MAP_CACHE_TTL_MS = 30_000;
+let cachedPriceMap: Map<string, ThemePriceEntry> | null = null;
+let cachedPriceMapTimer: ReturnType<typeof setTimeout> | null = null;
+let inFlightPriceMap: Promise<Map<string, ThemePriceEntry>> | null = null;
+
+function setCachedPriceMap(map: Map<string, ThemePriceEntry>): void {
+  cachedPriceMap = map;
+  if (cachedPriceMapTimer) {
+    clearTimeout(cachedPriceMapTimer);
+  }
+  cachedPriceMapTimer = setTimeout(() => {
+    cachedPriceMap = null;
+    cachedPriceMapTimer = null;
+  }, PRICE_MAP_CACHE_TTL_MS);
+  cachedPriceMapTimer.unref?.();
+}
+
+export function invalidateThemePriceCache(): void {
+  cachedPriceMap = null;
+  if (cachedPriceMapTimer) {
+    clearTimeout(cachedPriceMapTimer);
+    cachedPriceMapTimer = null;
+  }
+}
+
 export function ensureThemePricesSchema(): Promise<void> {
   if (!themePricesSchemaReady) {
     themePricesSchemaReady = (async () => {
@@ -117,84 +142,102 @@ type RawPriceRow = {
 };
 
 export async function getThemePriceMap(): Promise<Map<string, ThemePriceEntry>> {
-  const map = new Map<string, ThemePriceEntry>();
-
-  try {
-    await ensureThemePricesSchema();
-    const res = await pool.query<RawPriceRow>(
-      `SELECT tema_id, nominal, label_prefix, is_active, inactive_reason,
-              is_hidden, custom_name, custom_tags,
-              preview_musik_url, preview_musik_judul, preview_musik_start, preview_musik_end,
-              updated_at::text AS updated_at
-       FROM harga_tema`
-    );
-    for (const row of res.rows) {
-      const nominal = Number(row.nominal) > 0 ? Math.round(Number(row.nominal)) : DEFAULT_FALLBACK_PRICE;
-      const prefix = (row.label_prefix ?? "").trim();
-      const isActive = row.is_active !== false;
-      const inactiveReason = isActive
-        ? ""
-        : getEffectiveInactiveReason(row.inactive_reason);
-      const isHidden = !isActive && row.is_hidden === true;
-      const customName = normalizeCustomName(row.custom_name);
-      const customTags = normalizeCustomTags(row.custom_tags);
-      const previewMusikUrl = normalizePreviewMusikUrl(row.preview_musik_url);
-      const previewMusikJudul = previewMusikUrl
-        ? normalizePreviewMusikJudul(row.preview_musik_judul)
-        : "";
-      const previewMusikStart = previewMusikUrl
-        ? normalizePreviewMusikTime(row.preview_musik_start)
-        : "";
-      const previewMusikEnd = previewMusikUrl
-        ? normalizePreviewMusikTime(row.preview_musik_end)
-        : "";
-      map.set(row.tema_id.toLowerCase(), {
-        tema_id: row.tema_id,
-        nominal,
-        label_prefix: prefix,
-        price_label: formatThemePriceLabel(nominal, prefix),
-        is_active: isActive,
-        inactive_reason: inactiveReason,
-        is_hidden: isHidden,
-        custom_name: customName,
-        custom_tags: customTags,
-        preview_musik_url: previewMusikUrl,
-        preview_musik_judul: previewMusikJudul,
-        preview_musik_start: previewMusikStart,
-        preview_musik_end: previewMusikEnd,
-        updated_at: row.updated_at || null,
-      });
-    }
-  } catch (err) {
-    console.error("Failed to load harga_tema from database:", err);
+  if (cachedPriceMap) {
+    return cachedPriceMap;
+  }
+  if (inFlightPriceMap) {
+    return inFlightPriceMap;
   }
 
-  // Fallback jika koneksi DB sementara gagal agar halaman tetap bisa render
-  for (const theme of THEME_LIST) {
-    const key = theme.id.toLowerCase();
-    if (!map.has(key)) {
-      const nominal = parsePriceDigits(theme.priceLabel);
-      const prefix = /^mulai\b/i.test(theme.priceLabel.trim()) ? "Mulai" : "";
-      map.set(key, {
-        tema_id: theme.id,
-        nominal,
-        label_prefix: prefix,
-        price_label: formatThemePriceLabel(nominal, prefix),
-        is_active: true,
-        inactive_reason: "",
-        is_hidden: false,
-        custom_name: "",
-        custom_tags: "",
-        preview_musik_url: "",
-        preview_musik_judul: "",
-        preview_musik_start: "",
-        preview_musik_end: "",
-        updated_at: null,
-      });
-    }
-  }
+  inFlightPriceMap = (async () => {
+    const map = new Map<string, ThemePriceEntry>();
+    let dbSucceeded = false;
 
-  return map;
+    try {
+      await ensureThemePricesSchema();
+      const res = await pool.query<RawPriceRow>(
+        `SELECT tema_id, nominal, label_prefix, is_active, inactive_reason,
+                is_hidden, custom_name, custom_tags,
+                preview_musik_url, preview_musik_judul, preview_musik_start, preview_musik_end,
+                updated_at::text AS updated_at
+         FROM harga_tema`
+      );
+      dbSucceeded = true;
+      for (const row of res.rows) {
+        const nominal = Number(row.nominal) > 0 ? Math.round(Number(row.nominal)) : DEFAULT_FALLBACK_PRICE;
+        const prefix = (row.label_prefix ?? "").trim();
+        const isActive = row.is_active !== false;
+        const inactiveReason = isActive
+          ? ""
+          : getEffectiveInactiveReason(row.inactive_reason);
+        const isHidden = !isActive && row.is_hidden === true;
+        const customName = normalizeCustomName(row.custom_name);
+        const customTags = normalizeCustomTags(row.custom_tags);
+        const previewMusikUrl = normalizePreviewMusikUrl(row.preview_musik_url);
+        const previewMusikJudul = previewMusikUrl
+          ? normalizePreviewMusikJudul(row.preview_musik_judul)
+          : "";
+        const previewMusikStart = previewMusikUrl
+          ? normalizePreviewMusikTime(row.preview_musik_start)
+          : "";
+        const previewMusikEnd = previewMusikUrl
+          ? normalizePreviewMusikTime(row.preview_musik_end)
+          : "";
+        map.set(row.tema_id.toLowerCase(), {
+          tema_id: row.tema_id,
+          nominal,
+          label_prefix: prefix,
+          price_label: formatThemePriceLabel(nominal, prefix),
+          is_active: isActive,
+          inactive_reason: inactiveReason,
+          is_hidden: isHidden,
+          custom_name: customName,
+          custom_tags: customTags,
+          preview_musik_url: previewMusikUrl,
+          preview_musik_judul: previewMusikJudul,
+          preview_musik_start: previewMusikStart,
+          preview_musik_end: previewMusikEnd,
+          updated_at: row.updated_at || null,
+        });
+      }
+    } catch (err) {
+      console.error("Failed to load harga_tema from database:", err);
+    }
+
+    // Fallback jika koneksi DB sementara gagal agar halaman tetap bisa render
+    for (const theme of THEME_LIST) {
+      const key = theme.id.toLowerCase();
+      if (!map.has(key)) {
+        const nominal = parsePriceDigits(theme.priceLabel);
+        const prefix = /^mulai\b/i.test(theme.priceLabel.trim()) ? "Mulai" : "";
+        map.set(key, {
+          tema_id: theme.id,
+          nominal,
+          label_prefix: prefix,
+          price_label: formatThemePriceLabel(nominal, prefix),
+          is_active: true,
+          inactive_reason: "",
+          is_hidden: false,
+          custom_name: "",
+          custom_tags: "",
+          preview_musik_url: "",
+          preview_musik_judul: "",
+          preview_musik_start: "",
+          preview_musik_end: "",
+          updated_at: null,
+        });
+      }
+    }
+
+    if (dbSucceeded) {
+      setCachedPriceMap(map);
+    }
+    return map;
+  })().finally(() => {
+    inFlightPriceMap = null;
+  });
+
+  return inFlightPriceMap;
 }
 
 export async function getSerializedThemePriceMap(): Promise<SerializedThemePriceMap> {
@@ -210,6 +253,7 @@ export async function getSerializedThemePriceMap(): Promise<SerializedThemePrice
       is_hidden: entry.is_hidden,
       custom_name: entry.custom_name,
       custom_tags: entry.custom_tags,
+      preview_musik_url: entry.preview_musik_url,
     };
   }
   return out;
@@ -395,6 +439,7 @@ export async function bulkUpdateThemePrices(
       );
     }
     await client.query("COMMIT");
+    invalidateThemePriceCache();
   } catch (err) {
     await client.query("ROLLBACK").catch(() => {});
     throw err;

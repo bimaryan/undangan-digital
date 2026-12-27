@@ -7,6 +7,7 @@ import ThemeRenderer from "@/themes/ThemeRenderer";
 import { getThemePrice } from "@/lib/themePrices";
 import { incrementThemePreviewView } from "@/lib/featuredTheme";
 import { getDefaultFeaturesForCategory } from "@/lib/orderPresets";
+import { emitMusicHeadHints } from "@/themes/shared/musicHeadHints";
 
 export async function generateMetadata({
   params,
@@ -106,6 +107,9 @@ async function ThemePreviewLoader({
   // tampilkan undangan lengkap interaktif secara langsung.
   if (theme.hasLiveDemo) {
     const previewMusikUrl = priceEntry?.preview_musik_url?.trim() || "";
+    if (previewMusikUrl) {
+      emitMusicHeadHints(previewMusikUrl);
+    }
     const baseDataJson = category.sampleData.data_json || {};
     const existingFitur = Array.isArray(baseDataJson.fitur) ? baseDataJson.fitur : [];
     const demoFitur = previewMusikUrl

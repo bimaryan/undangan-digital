@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getThemePrice } from "@/lib/themePrices";
 import { getOrderByCode, getOrderPaymentDeadline } from "@/lib/orders";
+import { buildIntakePath, normalizeIntakeStatus } from "@/lib/orderIntake";
 import { renderDynamicQrisDataUri } from "@/lib/qrisDynamic";
 import { getStaticQrisDataUri, getStaticQrisPayload } from "@/lib/qrisStatis";
 import { getSiteSettings } from "@/lib/siteSettings";
@@ -46,6 +47,9 @@ async function CheckoutContent({ params }: { params: Promise<{ kode: string }> }
   // karena metode lamanya terisi ("Doku · …" / "QRIS Dinamis").
   const paid =
     order.status_bayar === "paid" && Boolean(order.metode_bayar?.trim());
+  const paymentVerified =
+    Boolean(order.metode_bayar?.trim()) &&
+    (order.status_bayar === "paid" || order.status_bayar === "partial");
   const needsPayment = !paid && order.status !== "cancelled";
   // Tautan checkout punya masa berlaku sejak pesanan dibuat. Lewat batasnya
   // QRIS tidak lagi ditampilkan (dan gambar private tidak dimuat) agar
@@ -99,6 +103,8 @@ async function CheckoutContent({ params }: { params: Promise<{ kode: string }> }
         `Halo Admin InovaInvite, tautan pembayaran pesanan ${order.kode_pesanan} sudah kedaluwarsa. Mohon diterbitkan ulang agar saya bisa membayar.`
       )}`
     : null;
+  const intakeHref = buildIntakePath(order.kode_pesanan, order.intake_token);
+  const intakeStatus = normalizeIntakeStatus(order.intake_status);
 
   return (
     <main className={styles.page}>
@@ -117,9 +123,11 @@ async function CheckoutContent({ params }: { params: Promise<{ kode: string }> }
             <span className={styles.summaryStatus}>
               {paid
                 ? "Lunas"
-                : order.status === "cancelled"
-                  ? "Dibatalkan"
-                  : "Menunggu Pembayaran"}
+                : paymentVerified
+                  ? "DP Diverifikasi"
+                  : order.status === "cancelled"
+                    ? "Dibatalkan"
+                    : "Menunggu Pembayaran"}
             </span>
           </div>
 
@@ -237,9 +245,48 @@ async function CheckoutContent({ params }: { params: Promise<{ kode: string }> }
           </section>
         )}
 
+        {paymentVerified && order.status !== "cancelled" ? (
+          <section className={styles.intakeCard}>
+            <div className={styles.intakeCardTop}>
+              <div>
+                <span className={styles.intakeKicker}>Pembayaran Terverifikasi · Langkah Selanjutnya</span>
+                <h2 className={styles.intakeTitle}>Lengkapi Data &amp; Bahan Undangan</h2>
+              </div>
+              <span
+                className={`${styles.intakeBadge} ${
+                  intakeStatus === "submitted"
+                    ? styles.intakeBadgeDone
+                    : intakeStatus === "draft"
+                      ? styles.intakeBadgeDraft
+                      : styles.intakeBadgeEmpty
+                }`}
+              >
+                {intakeStatus === "submitted"
+                  ? "✓ Data Terkirim"
+                  : intakeStatus === "draft"
+                    ? "✎ Draf Tersimpan"
+                    : "Siap Diisi"}
+              </span>
+            </div>
+            <p className={styles.intakeDesc}>
+              Terima kasih, pembayaran Anda sudah diverifikasi admin! Silakan lengkapi detail
+              jadwal, alamat, foto, rekening, atau lagu sesuai fitur yang Anda pilih agar tim kami
+              segera mengecek &amp; menata undangan Anda.
+            </p>
+            <a href={intakeHref} className={styles.intakeBtn}>
+              {intakeStatus === "submitted"
+                ? "Lihat / Perbarui Data Undangan →"
+                : intakeStatus === "draft"
+                  ? "Lanjutkan Mengisi Data Undangan →"
+                  : "Isi Formulir Data Undangan →"}
+            </a>
+          </section>
+        ) : null}
+
         <p className={styles.footerNote}>
-          Pembayaran akan dikonfirmasi manual oleh admin setelah bukti pembayaran diterima,
-          lalu status pesanan diperbarui menjadi lunas.
+          {paymentVerified
+            ? "Data yang Anda isi akan dicek terlebih dahulu oleh admin sebelum undangan diterbitkan."
+            : "Pembayaran akan diverifikasi manual oleh admin setelah bukti transfer diterima. Setelah terverifikasi, tautan formulir pengisian data undangan langsung dikirim ke WhatsApp Anda dan terbuka otomatis di halaman ini."}
         </p>
       </div>
     </main>
