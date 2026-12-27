@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getCategoryById, getThemeByRoute } from "@/themes";
+import { getCategoryById, getThemeByRoute, getThemePreviewPath } from "@/themes";
 import { ThemeCover } from "@/themes/ThemeCover";
 import ThemeRenderer from "@/themes/ThemeRenderer";
 import { getThemePrice } from "@/lib/themePrices";
@@ -18,13 +18,37 @@ export async function generateMetadata({
   const theme = getThemeByRoute(kategori, tema);
   if (theme) {
     const category = getCategoryById(theme.category);
+    const title = `Pratinjau ${theme.name} — ${category.label}`;
+    const description =
+      theme.summary ||
+      `Pratinjau tema undangan digital ${theme.name} untuk kategori ${category.label} di InovaInvite.`;
+    const canonicalPath = getThemePreviewPath(theme);
     return {
-      title: `Pratinjau ${theme.name} — ${category.label}`,
-      description: theme.summary,
+      title,
+      description,
+      alternates: {
+        canonical: canonicalPath,
+      },
+      openGraph: {
+        type: "website",
+        locale: "id_ID",
+        url: canonicalPath,
+        siteName: "InovaInvite",
+        title,
+        description,
+      },
+      twitter: {
+        card: "summary",
+        title,
+        description,
+      },
     };
   }
 
-  return { title: "Tema Tidak Ditemukan" };
+  return {
+    title: "Tema Tidak Ditemukan",
+    robots: { index: false, follow: false },
+  };
 }
 
 function NotFoundPreview() {
