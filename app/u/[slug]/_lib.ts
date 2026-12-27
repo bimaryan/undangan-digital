@@ -33,6 +33,14 @@ export async function buildUndanganMetadata({
 }): Promise<Metadata> {
   const data = await loadUndanganData(slug);
 
+  if (!data && slug !== DEFAULT_FALLBACK_SLUG) {
+    return {
+      title: "Undangan Tidak Ditemukan",
+      description: "Undangan tidak ditemukan atau tautan sudah tidak berlaku.",
+      robots: { index: false, follow: false },
+    };
+  }
+
   if (data?.status === "archived") {
     const namaAcara = data.nama_anak || "Acara";
     return {
@@ -54,36 +62,32 @@ export async function buildUndanganMetadata({
     ? `Syukuran ${label} ${namaAnak}. Kami mengundang Bapak/Ibu/Saudara/i ${namaTamu} untuk hadir dan memberikan do'a restu.`
     : `Syukuran ${label} ${namaAnak}. Kami menantikan kehadiran dan do'a restu Bapak/Ibu/Saudara/i.`;
 
-  const coverImg = data?.foto_cover || "/images/cover.jpg";
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://inovainvite.com";
-  const fullImg = coverImg.startsWith("http") ? coverImg : `${baseUrl}${coverImg}`;
-  const canonicalUrl = tamuSlug
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://inovainvite.com"
+  ).replace(/\/+$/, "");
+  const pageUrl = tamuSlug
     ? `${baseUrl}/u/${slug}/${tamuSlug}`
     : `${baseUrl}/u/${slug}${toParam ? `?to=${encodeURIComponent(toParam)}` : ""}`;
+  const canonicalUrl = `${baseUrl}/u/${slug}`;
 
   return {
     title,
     description: desc,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       title,
       description: desc,
-      url: canonicalUrl,
+      url: pageUrl,
+      locale: "id_ID",
       siteName: "InovaInvite",
-      images: [
-        {
-          url: fullImg,
-          width: 800,
-          height: 600,
-          alt: namaTamu ? `Undangan ${namaAnak} untuk ${namaTamu}` : `Undangan ${namaAnak}`,
-        },
-      ],
       type: "website",
     },
     twitter: {
-      card: "summary_large_image",
+      card: "summary",
       title,
       description: desc,
-      images: [fullImg],
     },
   };
 }

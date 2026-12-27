@@ -52,6 +52,7 @@ export type SerializedThemePriceMap = Record<
     is_hidden: boolean;
     custom_name: string;
     custom_tags: string;
+    preview_musik_url: string;
   }
 >;
 

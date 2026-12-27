@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getCategoryById, getThemeByRoute } from "@/themes";
+import { getCategoryById, getThemeByRoute, getThemePreviewPath } from "@/themes";
 import { ThemeCover } from "@/themes/ThemeCover";
 import ThemeRenderer from "@/themes/ThemeRenderer";
 import { getThemePrice } from "@/lib/themePrices";
 import { incrementThemePreviewView } from "@/lib/featuredTheme";
 import { getDefaultFeaturesForCategory } from "@/lib/orderPresets";
+import { emitMusicHeadHints } from "@/themes/shared/musicHeadHints";
 
 export async function generateMetadata({
   params,
@@ -17,13 +18,37 @@ export async function generateMetadata({
   const theme = getThemeByRoute(kategori, tema);
   if (theme) {
     const category = getCategoryById(theme.category);
+    const title = `Pratinjau ${theme.name} — ${category.label}`;
+    const description =
+      theme.summary ||
+      `Pratinjau tema undangan digital ${theme.name} untuk kategori ${category.label} di InovaInvite.`;
+    const canonicalPath = getThemePreviewPath(theme);
     return {
-      title: `Pratinjau ${theme.name} — ${category.label}`,
-      description: theme.summary,
+      title,
+      description,
+      alternates: {
+        canonical: canonicalPath,
+      },
+      openGraph: {
+        type: "website",
+        locale: "id_ID",
+        url: canonicalPath,
+        siteName: "InovaInvite",
+        title,
+        description,
+      },
+      twitter: {
+        card: "summary",
+        title,
+        description,
+      },
     };
   }
 
-  return { title: "Tema Tidak Ditemukan" };
+  return {
+    title: "Tema Tidak Ditemukan",
+    robots: { index: false, follow: false },
+  };
 }
 
 function NotFoundPreview() {
@@ -106,6 +131,9 @@ async function ThemePreviewLoader({
   // tampilkan undangan lengkap interaktif secara langsung.
   if (theme.hasLiveDemo) {
     const previewMusikUrl = priceEntry?.preview_musik_url?.trim() || "";
+    if (previewMusikUrl) {
+      emitMusicHeadHints(previewMusikUrl);
+    }
     const baseDataJson = category.sampleData.data_json || {};
     const existingFitur = Array.isArray(baseDataJson.fitur) ? baseDataJson.fitur : [];
     const demoFitur = previewMusikUrl

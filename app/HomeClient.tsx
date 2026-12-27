@@ -29,6 +29,7 @@ import {
   type OptionalFeatureId,
 } from "@/lib/orderPresets";
 import { ThemeCover } from "@/themes/ThemeCover";
+import { prefetchMusicAsset } from "@/themes/shared/musicPreload";
 import {
   OrderModal,
   type CreatedOrderSummary,
@@ -406,7 +407,7 @@ export default function HomeClient({
         `• *WhatsApp:* ${customerWhatsapp.trim()}\n` +
         (eventDate ? `• *Rencana Tanggal:* ${eventDate}\n` : "") +
         (orderNotes.trim() ? `• *Catatan:* ${orderNotes.trim()}\n` : "") +
-        `\nMohon konfirmasi agar undangan & tautan khusus pengelolaan tamu dapat segera aktif. Terima kasih.`;
+        `\nSaya akan segera menyelesaikan pembayaran QRIS. Mohon bantuannya ya, terima kasih.`;
 
       const cleanWa = adminWhatsapp.replace(/[^0-9]/g, "");
       const waUrl = `https://api.whatsapp.com/send?phone=${cleanWa}&text=${encodeURIComponent(message)}`;
@@ -562,6 +563,15 @@ export default function HomeClient({
                 rel="noopener noreferrer"
                 className={styles.heroCoverLink}
                 aria-label={`Lihat pratinjau ${featuredBadgeLabel}: ${featuredThemeItem.name}`}
+                onMouseEnter={() =>
+                  prefetchMusicAsset(themePrices?.[featuredThemeItem.id]?.preview_musik_url)
+                }
+                onTouchStart={() =>
+                  prefetchMusicAsset(themePrices?.[featuredThemeItem.id]?.preview_musik_url)
+                }
+                onFocus={() =>
+                  prefetchMusicAsset(themePrices?.[featuredThemeItem.id]?.preview_musik_url)
+                }
               >
                 <span className={styles.heroFeaturedPill}>
                   <span aria-hidden="true">★</span>
@@ -588,6 +598,12 @@ export default function HomeClient({
                     target="_blank"
                     rel="noopener noreferrer"
                     className={styles.captionLink}
+                    onMouseEnter={() =>
+                      prefetchMusicAsset(themePrices?.[featuredThemeItem.id]?.preview_musik_url)
+                    }
+                    onTouchStart={() =>
+                      prefetchMusicAsset(themePrices?.[featuredThemeItem.id]?.preview_musik_url)
+                    }
                   >
                     Lihat Demo →
                   </a>
@@ -979,6 +995,8 @@ export default function HomeClient({
               <div className={styles.themeGrid}>
                 {displayedThemes.map((theme) => {
                   const cat = getCategoryById(theme.category);
+                  const previewMusicUrl = themePrices?.[theme.id]?.preview_musik_url;
+                  const warmPreviewMusic = () => prefetchMusicAsset(previewMusicUrl);
                   return (
                     <article key={theme.id} className={styles.themeCard}>
                       <a
@@ -987,6 +1005,9 @@ export default function HomeClient({
                         rel="noopener noreferrer"
                         className={styles.themePreview}
                         aria-label={`Pratinjau tema ${theme.name}`}
+                        onMouseEnter={warmPreviewMusic}
+                        onTouchStart={warmPreviewMusic}
+                        onFocus={warmPreviewMusic}
                       >
                         {!theme.isActive ? (
                           <span className={styles.unavailablePill}>
@@ -1028,6 +1049,9 @@ export default function HomeClient({
                           target="_blank"
                           rel="noopener noreferrer"
                           className={styles.previewBtn}
+                          onMouseEnter={warmPreviewMusic}
+                          onTouchStart={warmPreviewMusic}
+                          onFocus={warmPreviewMusic}
                         >
                           Pratinjau
                         </a>

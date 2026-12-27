@@ -398,7 +398,7 @@ export function OrderModal({
               target="_blank"
               rel="noopener noreferrer"
               className={styles.modalSubmitBtn}
-              style={{ textDecoration: "none", marginTop: 20 }}
+              style={{ textDecoration: "none", marginTop: 18 }}
             >
               <span>Konfirmasi via WhatsApp Admin</span>
               <span aria-hidden="true">→</span>
@@ -414,8 +414,9 @@ export function OrderModal({
             </button>
 
             <p className={styles.modalHint}>
-              Setelah admin mengonfirmasi pesanan, Anda akan menerima tautan undangan publik beserta
-              tautan khusus panel tuan rumah untuk mengelola daftar tamu &amp; RSVP.
+              Setelah pembayaran diverifikasi admin, Anda akan menerima tautan formulir khusus via
+              WhatsApp (dan otomatis terbuka di halaman checkout) untuk melengkapi data &amp; foto
+              undangan Anda.
             </p>
           </div>
         ) : step === 3 ? (
@@ -509,8 +510,15 @@ export function OrderModal({
                 />
 
                 <p className={styles.modalHint}>
-                  Semua pilihan fitur &amp; data masih bisa disesuaikan bersama admin setelah
-                  pesanan masuk.
+                  Setelah pembayaran diverifikasi admin, Anda akan dikirimkan formulir khusus untuk
+                  melengkapi detail{" "}
+                  <strong>
+                    {orderFeatures
+                      .filter((fid) => fid !== "sampul" && fid !== "rsvp")
+                      .map((fid) => FEATURE_CATALOG[fid].label)
+                      .join(", ")}
+                  </strong>
+                  . Admin akan mengecek data Anda terlebih dahulu sebelum undangan diterbitkan.
                 </p>
               </div>
             </div>

@@ -8,51 +8,59 @@ import "./styles/tokens.css";
 
 config.autoAddCss = false;
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://inovainvite.com";
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://inovainvite.com"
+).replace(/\/+$/, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: "InovaInvite",
   title: {
     default: "InovaInvite - Undangan Digital Modern & Elegan",
     template: "%s | InovaInvite",
   },
   description:
-    "Platform undangan digital modern, elegan, responsif, dan interaktif dengan integrasi WhatsApp, konfirmasi kehadiran (RSVP), dan kalender pengingat.",
+    "Platform undangan digital modern, elegan, responsif, dan interaktif untuk pernikahan, khitanan, ulang tahun, syukuran, reuni, hingga event dengan integrasi WhatsApp, RSVP, dan pengingat kalender.",
   keywords: [
     "undangan digital",
     "undangan online",
-    "undangan khitanan",
     "undangan pernikahan",
+    "undangan khitanan",
+    "undangan ulang tahun",
+    "undangan syukuran",
+    "undangan aqiqah",
+    "undangan reuni",
+    "undangan event",
     "invitation website",
     "inovainvite",
   ],
   authors: [{ name: "InovaInvite" }],
+  creator: "InovaInvite",
+  publisher: "InovaInvite",
   openGraph: {
     type: "website",
     locale: "id_ID",
     url: siteUrl,
     siteName: "InovaInvite",
-    title: "InovaInvite - Platform Undangan Digital Elegan",
+    title: "InovaInvite - Platform Undangan Digital Modern & Elegan",
     description:
-      "Undangan digital interaktif dengan integrasi WhatsApp, konfirmasi kehadiran (RSVP), dan kemudahan pengelolaan tamu.",
-    images: [
-      {
-        url: "/images/cover.jpg",
-        width: 1200,
-        height: 630,
-        alt: "InovaInvite Digital Invitation",
-      },
-    ],
+      "Undangan digital interaktif untuk pernikahan, khitanan, ulang tahun, syukuran, reuni, dan event dengan integrasi WhatsApp, konfirmasi kehadiran (RSVP), serta pengelolaan tamu.",
   },
   twitter: {
-    card: "summary_large_image",
-    title: "InovaInvite - Platform Undangan Digital Elegan",
-    description: "Undangan digital interaktif dengan konfirmasi kehadiran dan pengelolaan tamu.",
-    images: ["/images/cover.jpg"],
+    card: "summary",
+    title: "InovaInvite - Platform Undangan Digital Modern & Elegan",
+    description:
+      "Undangan digital interaktif dengan konfirmasi kehadiran (RSVP), integrasi WhatsApp, dan pengelolaan tamu.",
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 

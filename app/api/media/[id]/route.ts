@@ -1,8 +1,69 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { deleteUploadedMedia, getUploadedMedia } from "@/lib/media";
+import { deleteUploadedMedia, getUploadedMedia, type UploadedMedia } from "@/lib/media";
 import { isSameOrigin } from "@/lib/session";
 import { getUndanganBySlug } from "@/lib/undangan";
+
+type CachedAudioEntry = {
+  media: UploadedMedia;
+  expiresAt: number;
+};
+
+const AUDIO_CACHE_TTL_MS = 10 * 60 * 1000; // 10 menit
+const AUDIO_CACHE_MAX_ITEMS = 16;
+const AUDIO_CACHE_MAX_BYTES = 64 * 1024 * 1024; // 64 MB batas RAM aman
+
+const audioMediaCache = new Map<string, CachedAudioEntry>();
+let audioCacheBytes = 0;
+
+function getCachedAudioMedia(id: string): UploadedMedia | null {
+  const entry = audioMediaCache.get(id);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    audioCacheBytes = Math.max(0, audioCacheBytes - entry.media.size);
+    audioMediaCache.delete(id);
+    return null;
+  }
+  // LRU bump: pindahkan ke akhir Map
+  audioMediaCache.delete(id);
+  audioMediaCache.set(id, entry);
+  return entry.media;
+}
+
+function setCachedAudioMedia(id: string, media: UploadedMedia): void {
+  if (!media.content_type.startsWith("audio/") || media.size > 15 * 1024 * 1024) {
+    return;
+  }
+  const existing = audioMediaCache.get(id);
+  if (existing) {
+    audioCacheBytes = Math.max(0, audioCacheBytes - existing.media.size);
+    audioMediaCache.delete(id);
+  }
+  while (
+    audioMediaCache.size >= AUDIO_CACHE_MAX_ITEMS ||
+    audioCacheBytes + media.size > AUDIO_CACHE_MAX_BYTES
+  ) {
+    const oldestKey = audioMediaCache.keys().next().value;
+    if (!oldestKey) break;
+    const oldest = audioMediaCache.get(oldestKey);
+    if (oldest) {
+      audioCacheBytes = Math.max(0, audioCacheBytes - oldest.media.size);
+    }
+    audioMediaCache.delete(oldestKey);
+  }
+  audioMediaCache.set(id, {
+    media,
+    expiresAt: Date.now() + AUDIO_CACHE_TTL_MS,
+  });
+  audioCacheBytes += media.size;
+}
+
+function evictCachedAudioMedia(id: string): void {
+  const existing = audioMediaCache.get(id);
+  if (!existing) return;
+  audioCacheBytes = Math.max(0, audioCacheBytes - existing.media.size);
+  audioMediaCache.delete(id);
+}
 
 export async function GET(
   request: Request,
@@ -15,14 +76,31 @@ export async function GET(
   }
 
   try {
-    const media = await getUploadedMedia(id);
-    if (!media) return Response.json({ error: "Media tidak ditemukan" }, { status: 404 });
+    let media = getCachedAudioMedia(id);
+    if (!media) {
+      media = await getUploadedMedia(id);
+      if (!media) return Response.json({ error: "Media tidak ditemukan" }, { status: 404 });
+      setCachedAudioMedia(id, media);
+    }
 
+    const etag = `"${media.id}"`;
     const range = request.headers.get("range");
+    const ifNoneMatch = request.headers.get("if-none-match");
+    if (!range && ifNoneMatch && ifNoneMatch.replace(/^W\//, "") === etag) {
+      return new Response(null, {
+        status: 304,
+        headers: {
+          ETag: etag,
+          "Cache-Control": "public, max-age=31536000, immutable",
+        },
+      });
+    }
+
     const baseHeaders = {
       "Content-Type": media.content_type,
       "Content-Disposition": `inline; filename="${media.filename.replace(/["\\]/g, "_")}"`,
       "Accept-Ranges": "bytes",
+      ETag: etag,
       "Cache-Control": "public, max-age=31536000, immutable",
     };
 
@@ -98,6 +176,7 @@ export async function DELETE(
     if (!result) {
       return NextResponse.json({ error: "Media tidak ditemukan." }, { status: 404 });
     }
+    evictCachedAudioMedia(id);
 
     return NextResponse.json({
       ok: true,

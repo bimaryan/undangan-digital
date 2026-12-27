@@ -32,6 +32,9 @@ export async function GET(
     }
 
     const paid = order.status_bayar === "paid" && Boolean(order.metode_bayar?.trim());
+    const verified =
+      (order.status_bayar === "paid" || order.status_bayar === "partial") &&
+      Boolean(order.metode_bayar?.trim());
     const cancelled = order.status === "cancelled";
     const deadline = getOrderPaymentDeadline(order.created_at);
     const expired =
@@ -44,6 +47,7 @@ export async function GET(
       {
         kode_pesanan: order.kode_pesanan,
         paid,
+        verified,
         cancelled,
         expired,
         paymentDeadlineMs: deadline ? deadline.getTime() : null,

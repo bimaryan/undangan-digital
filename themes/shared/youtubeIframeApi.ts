@@ -61,6 +61,8 @@ export interface YTPlayer {
   setVolume: (volume: number) => void;
   getVolume: () => number;
   seekTo: (seconds: number, allowSeekAhead?: boolean) => void;
+  loadVideoById: (options: { videoId: string; startSeconds?: number; endSeconds?: number }) => void;
+  cueVideoById: (options: { videoId: string; startSeconds?: number; endSeconds?: number }) => void;
   getCurrentTime: () => number;
   getDuration: () => number;
   getPlayerState: () => number;
