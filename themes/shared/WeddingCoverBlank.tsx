@@ -14,7 +14,7 @@ export function resolveWeddingCoverPhoto(options: {
   previewMode?: boolean;
   demoSrc: string;
 }): {
-  src: string | null;
+  src: string;
   hasCustomPhoto: boolean;
   isDemo: boolean;
 } {
@@ -27,10 +27,8 @@ export function resolveWeddingCoverPhoto(options: {
   if (custom) {
     return { src: custom, hasCustomPhoto: true, isDemo };
   }
-  if (isDemo) {
-    return { src: options.demoSrc, hasCustomPhoto: false, isDemo: true };
-  }
-  return { src: null, hasCustomPhoto: false, isDemo: false };
+  // Fleksibel: jika foto mempelai di sampul tidak diisi, gunakan gambar bawaan tema
+  return { src: options.demoSrc, hasCustomPhoto: false, isDemo };
 }
 
 type WeddingCoverBlankProps = {

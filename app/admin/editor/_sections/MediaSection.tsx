@@ -101,9 +101,9 @@ export default function MediaSection() {
       {isCoupleProfile ? (
         <div className={styles.grid2}>
           <PhotoFieldCard
-            title="Foto Cover Sampul (Wajib Diisi)"
-            badge="Wajib · Halaman Depan"
-            hint="Wajib diisi foto berdua mempelai (portrait) untuk sampul depan. Bila kosong pada undangan asli, bingkai sampul akan menampilkan placeholder foto kosong."
+            title="Foto Cover Sampul (Opsional)"
+            badge="Opsional · Halaman Depan"
+            hint="Opsional — isi foto berdua mempelai (portrait) jika ingin tampil di sampul depan. Jika dikosongkan, sampul otomatis menggunakan gambar/ornamen bawaan tema."
             shape="arch"
             value={editing.foto_cover || ""}
             localPreview={localPreviews.foto_cover}

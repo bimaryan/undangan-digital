@@ -53,213 +53,549 @@
 }
 
 /* =====================================================================
-   CINEMA-GRADE 3D HINGED ROYAL AMETHYST GOTHIC DOUBLE-DOOR OVERLAY
+   LIVING WISTERIA PROMENADE & SUNLIT CHÂTEAU CINEMA OPENING OVERLAY
    ===================================================================== */
-.theme-royal-amethyst .ra-door-overlay {
+.theme-royal-amethyst .ra-living-overlay {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 95;
   overflow: hidden;
   pointer-events: none;
-  background: rgba(24, 9, 31, 0.48);
-  transition: opacity 0.42s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.theme-royal-amethyst .ra-door-overlay.is-contained {
+.theme-royal-amethyst .ra-living-overlay.is-contained {
   position: absolute;
 }
 
-.theme-royal-amethyst .ra-door-overlay.is-fade {
+.theme-royal-amethyst .ra-living-overlay.is-fadeout {
   opacity: 0;
 }
 
-.theme-royal-amethyst .ra-door-lightspill {
+.theme-royal-amethyst .ra-living-surround {
   position: absolute;
   inset: 0;
   background: radial-gradient(
     ellipse at 50% 48%,
-    rgba(255, 246, 224, 0.92) 0%,
-    rgba(216, 190, 136, 0.48) 36%,
-    rgba(116, 70, 148, 0.24) 70%,
-    transparent 100%
+    rgba(64, 28, 84, 0.84) 0%,
+    rgba(28, 10, 38, 0.96) 100%
   );
   opacity: 0;
-  transform: scaleX(0.18);
-  transition: opacity 0.72s ease 0.14s, transform 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+  animation: raSurroundIn 0.46s ease-out forwards;
 }
 
-.theme-royal-amethyst .ra-door-overlay.is-swing .ra-door-lightspill {
-  opacity: 1;
-  transform: scaleX(1.25);
+@keyframes raSurroundIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.theme-royal-amethyst .ra-door-seam-gleam {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 3px;
-  transform: translateX(-50%);
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(242, 218, 166, 0.95) 35%,
-    #ffffff 50%,
-    rgba(242, 218, 166, 0.95) 65%,
-    transparent 100%
-  );
-  box-shadow: 0 0 24px 5px rgba(216, 190, 136, 0.8);
-  z-index: 4;
-  opacity: 0.95;
-  transition: opacity 0.35s ease 0.12s;
-}
-
-.theme-royal-amethyst .ra-door-overlay.is-swing .ra-door-seam-gleam {
-  opacity: 0;
-}
-
-.theme-royal-amethyst .ra-door-stage {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  perspective: 1700px;
-  perspective-origin: 50% 48%;
-}
-
-.theme-royal-amethyst .ra-door-leaf {
+.theme-royal-amethyst .ra-living-camera {
   position: relative;
-  width: 50%;
-  height: 100%;
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: transform 1.18s cubic-bezier(0.24, 0.84, 0.28, 1);
+  z-index: 2;
+  width: min(720px, 96vw, calc(92dvh * 0.75));
+  aspect-ratio: 3 / 4;
+  transform: translate3d(var(--ra-dx, 0px), var(--ra-dy, -6vh), 0)
+    scale(var(--ra-start-scale, 0.48));
+  border-radius: 140px 140px 14px 14px;
+  box-shadow:
+    0 28px 80px rgba(10, 2, 16, 0.65),
+    0 0 0 2px rgba(217, 185, 122, 0.72);
+  overflow: hidden;
+  will-change: transform, border-radius;
+  animation: raCameraExpand 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.theme-royal-amethyst .ra-door-leaf-left {
-  transform-origin: left center;
+.theme-royal-amethyst .ra-living-overlay.is-contained .ra-living-camera {
+  width: 92%;
+  max-height: 86%;
 }
 
-.theme-royal-amethyst .ra-door-leaf-right {
-  transform-origin: right center;
+@keyframes raCameraExpand {
+  0% {
+    transform: translate3d(var(--ra-dx, 0px), var(--ra-dy, -6vh), 0)
+      scale(var(--ra-start-scale, 0.48));
+    border-radius: 140px 140px 14px 14px;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    border-radius: 26px 26px 18px 18px;
+  }
 }
 
-.theme-royal-amethyst .ra-door-overlay.is-swing .ra-door-leaf-left {
-  transform: rotateY(108deg);
-}
-
-.theme-royal-amethyst .ra-door-overlay.is-swing .ra-door-leaf-right {
-  transform: rotateY(-108deg);
-}
-
-.theme-royal-amethyst .ra-door-face {
+.theme-royal-amethyst .ra-living-stage {
   position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #331641;
-  backface-visibility: visible;
-  box-shadow: 0 0 38px rgba(10, 2, 16, 0.72);
+  background: #240e2d;
 }
 
-.theme-royal-amethyst .ra-door-photo {
+/* Flat GPU Zoom Layer — ZERO preserve-3d blur! */
+.theme-royal-amethyst .ra-stage-motion {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 200%;
-  max-width: none;
+  inset: 0;
+  transform-origin: 50% 53%;
+  transform: scale(1);
+  will-change: transform;
+  transition: transform 1.65s cubic-bezier(0.22, 0.82, 0.28, 1);
+}
+
+.theme-royal-amethyst .ra-stage-motion.is-custom-motion {
+  transform-origin: 50% 28%;
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-promenade .ra-stage-motion,
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-stage-motion,
+.theme-royal-amethyst .ra-living-overlay.is-fadeout .ra-stage-motion {
+  transform: scale(1.24);
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-promenade .ra-stage-motion.is-custom-motion,
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-stage-motion.is-custom-motion,
+.theme-royal-amethyst .ra-living-overlay.is-fadeout .ra-stage-motion.is-custom-motion {
+  transform: scale(1.14);
+}
+
+.theme-royal-amethyst .ra-stage-photo {
+  width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center center;
   display: block;
 }
 
-.theme-royal-amethyst .ra-door-photo-left {
-  transform: translateX(0);
-}
-
-.theme-royal-amethyst .ra-door-photo-right {
-  transform: translateX(-50%);
-}
-
-.theme-royal-amethyst .ra-door-shade {
+/* Diagonal Afternoon Sunbeams Through the Wisteria Pergola */
+.theme-royal-amethyst .ra-sunbeam-ray {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(16, 5, 22, 0.4), rgba(16, 5, 22, 0.08));
+  top: -18%;
+  width: 34%;
+  height: 130%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 244, 212, 0.42) 0%,
+    rgba(232, 206, 255, 0.16) 48%,
+    transparent 84%
+  );
+  mix-blend-mode: screen;
   opacity: 0;
-  transition: opacity 0.9s ease;
+  pointer-events: none;
+  transform-origin: top center;
+  transition: opacity 0.85s ease, transform 1.6s ease;
 }
 
-.theme-royal-amethyst .ra-door-overlay.is-swing .ra-door-shade {
+.theme-royal-amethyst .ra-sunbeam-ray.is-ray1 {
+  left: 24%;
+  transform: rotate(-18deg) translateX(-18px);
+}
+
+.theme-royal-amethyst .ra-sunbeam-ray.is-ray2 {
+  left: 56%;
+  width: 28%;
+  transform: rotate(-14deg) translateX(14px);
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-promenade .ra-sunbeam-ray,
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-sunbeam-ray {
+  opacity: 0.9;
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-promenade .ra-sunbeam-ray.is-ray1,
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-sunbeam-ray.is-ray1 {
+  transform: rotate(-13deg) translateX(12px);
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-promenade .ra-sunbeam-ray.is-ray2,
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-sunbeam-ray.is-ray2 {
+  transform: rotate(-10deg) translateX(-8px);
+}
+
+/* Twin Brass Garden Lanterns Igniting Along the Limestone Promenade */
+.theme-royal-amethyst .ra-garden-lantern {
+  position: absolute;
+  top: 61%;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  background: radial-gradient(
+    circle,
+    rgba(255, 245, 204, 0.96) 0%,
+    rgba(250, 198, 98, 0.62) 28%,
+    rgba(230, 162, 74, 0.18) 62%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s ease, transform 0.7s ease;
+}
+
+.theme-royal-amethyst .ra-garden-lantern.is-left {
+  left: 24.5%;
+}
+
+.theme-royal-amethyst .ra-garden-lantern.is-right {
+  left: 75.5%;
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-promenade .ra-garden-lantern,
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-garden-lantern {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.1);
+  animation: raLanternFlicker 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes raLanternFlicker {
+  0% {
+    opacity: 0.78;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.14);
+  }
+  100% {
+    opacity: 0.88;
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+
+/* Inviting Champagne-Gold Light Blooming Inside the Château Archway */
+.theme-royal-amethyst .ra-chateau-arch-glow {
+  position: absolute;
+  left: 50%;
+  top: 53.5%;
+  width: 34%;
+  height: 26%;
+  transform: translate(-50%, -50%) scale(0.6);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 250, 232, 0.85) 0%,
+    rgba(244, 214, 152, 0.42) 40%,
+    rgba(196, 154, 232, 0.16) 72%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease 0.18s, transform 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-promenade .ra-chateau-arch-glow {
+  opacity: 0.88;
+  transform: translate(-50%, -50%) scale(1.22);
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-chateau-arch-glow,
+.theme-royal-amethyst .ra-living-overlay.is-fadeout .ra-chateau-arch-glow {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.9);
+}
+
+/* Overhead Wisteria Canopy Sunlit Shimmer */
+.theme-royal-amethyst .ra-canopy-shimmer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36%;
+  background: radial-gradient(
+    ellipse at 50% 20%,
+    rgba(245, 224, 255, 0.28) 0%,
+    rgba(242, 214, 148, 0.14) 50%,
+    transparent 85%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-promenade .ra-canopy-shimmer,
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-canopy-shimmer {
   opacity: 1;
 }
 
-.theme-royal-amethyst .ra-door-edge {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 14px;
-  background: linear-gradient(
-    90deg,
-    #2f143c 0%,
-    #a88446 35%,
-    #edd59f 55%,
-    #8c6b32 85%,
-    #220c2c 100%
-  );
-}
-
-.theme-royal-amethyst .ra-door-edge-left {
-  right: 0;
-  transform-origin: right center;
-  transform: rotateY(90deg);
-}
-
-.theme-royal-amethyst .ra-door-edge-right {
-  left: 0;
-  transform-origin: left center;
-  transform: rotateY(-90deg);
-}
-
-.theme-royal-amethyst .ra-door-particles {
+.theme-royal-amethyst .ra-custom-halo {
   position: absolute;
   inset: 0;
-  z-index: 6;
-  pointer-events: none;
-}
-
-.theme-royal-amethyst .ra-door-particle {
-  position: absolute;
-  border-radius: 50% 0 50% 50%;
+  background: radial-gradient(
+    circle at 50% 34%,
+    rgba(255, 245, 218, 0.28) 0%,
+    rgba(190, 146, 224, 0.12) 48%,
+    transparent 76%
+  );
+  mix-blend-mode: screen;
   opacity: 0;
+  transition: opacity 0.8s ease;
 }
 
-.theme-royal-amethyst .ra-door-particle.is-wisteria {
-  background: linear-gradient(135deg, #cbb3e2, #8e63b0);
+.theme-royal-amethyst .ra-living-overlay.is-promenade .ra-custom-halo,
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-custom-halo {
+  opacity: 1;
 }
 
-.theme-royal-amethyst .ra-door-particle.is-amethyst {
-  background: linear-gradient(135deg, #7f44a1, #4a1e63);
+/* Drifting Wisteria Petals & Gold Motes Cascading From Canopy */
+.theme-royal-amethyst .ra-blossom-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
 }
 
-.theme-royal-amethyst .ra-door-particle.is-gold {
-  background: linear-gradient(135deg, #f3dca8, #b89352);
+.theme-royal-amethyst .ra-blossom-petal {
+  position: absolute;
+  border-radius: 60% 10% 60% 40%;
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
-.theme-royal-amethyst .ra-door-overlay.is-swing .ra-door-particle {
-  animation: raDoorPetalFloat 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.theme-royal-amethyst .ra-blossom-petal.is-wisteria {
+  background: linear-gradient(135deg, #d7c0ec 0%, #986dc0 100%);
+  box-shadow: 0 2px 6px rgba(74, 30, 99, 0.25);
 }
 
-@keyframes raDoorPetalFloat {
+.theme-royal-amethyst .ra-blossom-petal.is-lavender {
+  background: linear-gradient(135deg, #efe4fa 0%, #ba96dc 100%);
+}
+
+.theme-royal-amethyst .ra-blossom-petal.is-amethyst {
+  background: linear-gradient(135deg, #9d63c4 0%, #5c287d 100%);
+}
+
+.theme-royal-amethyst .ra-blossom-petal.is-gold {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7d6 0%, #d4af63 72%, transparent 100%);
+  box-shadow: 0 0 8px rgba(242, 214, 148, 0.85);
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-promenade .ra-blossom-petal,
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-blossom-petal {
+  animation: raWisteriaDrift 1.45s cubic-bezier(0.24, 0.72, 0.36, 1) forwards;
+}
+
+@keyframes raWisteriaDrift {
   0% {
     opacity: 0;
-    transform: translate(0, 0) rotate(0deg) scale(0.4);
+    transform: translate3d(0, -10px, 0) rotate(0deg) scale(0.5);
   }
-  24% {
-    opacity: 0.92;
+  18% {
+    opacity: 0.94;
+  }
+  82% {
+    opacity: 0.78;
   }
   100% {
     opacity: 0;
-    transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1.15);
+    transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(1.08);
+  }
+}
+
+/* Twin Sheer Royal Amethyst Silk Drapes Parting Smoothly Left & Right */
+.theme-royal-amethyst .ra-silk-veil {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  z-index: 4;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    transform 1.05s cubic-bezier(0.22, 0.9, 0.28, 1),
+    opacity 0.9s ease 0.12s;
+}
+
+.theme-royal-amethyst .ra-silk-veil.is-left {
+  left: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(42, 15, 58, 0.94) 0%,
+    rgba(68, 28, 92, 0.76) 62%,
+    rgba(116, 66, 146, 0.28) 94%,
+    rgba(229, 201, 142, 0.65) 100%
+  );
+  border-right: 1.5px solid rgba(229, 201, 142, 0.75);
+}
+
+.theme-royal-amethyst .ra-silk-veil.is-right {
+  right: 0;
+  background: linear-gradient(
+    270deg,
+    rgba(42, 15, 58, 0.94) 0%,
+    rgba(68, 28, 92, 0.76) 62%,
+    rgba(116, 66, 146, 0.28) 94%,
+    rgba(229, 201, 142, 0.65) 100%
+  );
+  border-left: 1.5px solid rgba(229, 201, 142, 0.75);
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-promenade .ra-silk-veil.is-left,
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-silk-veil.is-left,
+.theme-royal-amethyst .ra-living-overlay.is-fadeout .ra-silk-veil.is-left {
+  transform: translate3d(-106%, 0, 0);
+  opacity: 0;
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-promenade .ra-silk-veil.is-right,
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-silk-veil.is-right,
+.theme-royal-amethyst .ra-living-overlay.is-fadeout .ra-silk-veil.is-right {
+  transform: translate3d(106%, 0, 0);
+  opacity: 0;
+}
+
+/* Center Amethyst-Gold Crown Crest Hub */
+.theme-royal-amethyst .ra-crest-hub {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-royal-amethyst .ra-crest-medallion {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #6b368f 0%, #3d1655 68%, #220933 100%);
+  border: 2px solid #e5c98e;
+  box-shadow:
+    0 12px 30px rgba(14, 3, 22, 0.55),
+    0 0 24px rgba(229, 201, 142, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-royal-amethyst .ra-crest-flare {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 218, 0.92) 0%,
+    rgba(229, 201, 142, 0.45) 36%,
+    rgba(168, 118, 214, 0.16) 66%,
+    transparent 100%
+  );
+  transform: scale(0.4);
+  opacity: 0;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-promenade .ra-crest-flare,
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-crest-flare {
+  transform: scale(2.4);
+  opacity: 1;
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-promenade .ra-crest-hub,
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-crest-hub,
+.theme-royal-amethyst .ra-living-overlay.is-fadeout .ra-crest-hub {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.45);
+}
+
+.theme-royal-amethyst .ra-living-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  box-shadow: inset 0 0 60px rgba(24, 8, 34, 0.36);
+  border-radius: inherit;
+}
+
+/* Imperial Royal Amethyst Greeting Plaque */
+.theme-royal-amethyst .ra-greeting-plaque {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(28px, 7vh, 64px);
+  z-index: 10;
+  transform: translate(-50%, 24px);
+  opacity: 0;
+  min-width: min(340px, 86vw);
+  max-width: 90vw;
+  padding: 16px 26px 18px;
+  border-radius: 18px;
+  background: rgba(251, 246, 238, 0.94);
+  border: 1px solid rgba(184, 147, 82, 0.68);
+  box-shadow:
+    0 20px 44px rgba(18, 5, 28, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: opacity 0.48s ease, transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-enter .ra-greeting-plaque {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.theme-royal-amethyst .ra-living-overlay.is-fadeout .ra-greeting-plaque {
+  opacity: 0;
+  transform: translate(-50%, -10px);
+}
+
+.theme-royal-amethyst .ra-greeting-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8f6b32;
+}
+
+.theme-royal-amethyst .ra-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9e7cb8;
+  box-shadow: 0 0 8px rgba(158, 124, 184, 0.9);
+}
+
+.theme-royal-amethyst .ra-greeting-title {
+  font-family: "Pinyon Script", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(26px, 5vw, 34px);
+  font-weight: 400;
+  line-height: 1.15;
+  color: #3d1852;
+}
+
+.theme-royal-amethyst .ra-greeting-venue {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b537a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-royal-amethyst .ra-living-camera,
+  .theme-royal-amethyst .ra-stage-motion,
+  .theme-royal-amethyst .ra-silk-veil,
+  .theme-royal-amethyst .ra-blossom-petal,
+  .theme-royal-amethyst .ra-garden-lantern {
+    animation: none !important;
+    transition-duration: 0.2s !important;
   }
 }
 

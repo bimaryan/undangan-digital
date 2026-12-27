@@ -1,20 +1,20 @@
 "use client";
 
-import React, { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingAmethystBlossoms } from "@/themes/shared/FallingAmethystBlossoms";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import {
-  resolveWeddingCoverPhoto,
-  WeddingCoverBlankSvg,
-} from "@/themes/shared/WeddingCoverBlank";
+import { resolveWeddingCoverPhoto } from "@/themes/shared/WeddingCoverBlank";
 import {
   extractCoordsFromMapsUrl,
   extractLocationRegion,
 } from "../../reuni/locationMeta";
-import { RoyalAmethystCathedralOverlay } from "./RoyalAmethystCathedralOverlay";
+import {
+  RoyalAmethystCathedralOverlay,
+  type RoyalAmethystOriginRect,
+} from "./RoyalAmethystCathedralOverlay";
 import { RoyalAmethystGallery } from "./RoyalAmethystGallery";
 import {
   RoyalAmethystArrowIcon,
@@ -178,8 +178,10 @@ export default function RoyalAmethystTheme({
     Boolean(previewMode && previewSection && previewSection > 1)
   );
   const [doorOpen, setDoorOpen] = useState(false);
+  const [originRect, setOriginRect] = useState<RoyalAmethystOriginRect | null>(null);
   const [internalSection, setInternalSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
   const [blossomBurstKey, setBlossomBurstKey] = useState(0);
+  const lancetRef = useRef<HTMLDivElement | null>(null);
 
   const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpened;
   const activeSection: 2 | 3 = previewMode
@@ -203,19 +205,30 @@ export default function RoyalAmethystTheme({
 
   const handleOpenCathedral = () => {
     if (doorOpen) return;
+    const rect = lancetRef.current?.getBoundingClientRect();
+    if (rect && rect.width > 0 && rect.height > 0) {
+      setOriginRect({
+        top: rect.top,
+        left: rect.left,
+        width: rect.width,
+        height: rect.height,
+      });
+    } else {
+      setOriginRect(null);
+    }
     setBlossomBurstKey((k) => k + 1);
     setDoorOpen(true);
-
-    window.setTimeout(() => {
-      setIsOpened(true);
-      setInternalSection(2);
-      if (previewMode) {
-        onPreviewSectionChange?.(2);
-      } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }, 640);
   };
+
+  const handleCathedralPeak = useCallback(() => {
+    setIsOpened(true);
+    setInternalSection(2);
+    if (previewMode) {
+      onPreviewSectionChange?.(2);
+    } else if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
+  }, [previewMode, onPreviewSectionChange]);
 
   const handleDoorComplete = useCallback(() => {
     setDoorOpen(false);
@@ -476,6 +489,13 @@ export default function RoyalAmethystTheme({
     </>
   );
 
+  const resolvedCoverPhoto = resolveWeddingCoverPhoto({
+    data,
+    previewMode,
+    demoSrc: "/images/royal-amethyst-editorial-cover.jpg",
+  });
+  const coverPhotoSrc = resolvedCoverPhoto.src || "/images/royal-amethyst-editorial-cover.jpg";
+
   return (
     <div className={`theme-royal-amethyst${previewMode ? " preview-mobile" : ""}`}>
       {/* Guguran kelopak Wisteria, Anggrek, Mawar Krem + kilau serbuk emas */}
@@ -485,10 +505,17 @@ export default function RoyalAmethystTheme({
         burstKey={blossomBurstKey}
       />
 
-      {/* Cinema-Grade HD 3D Hinged Plum-Amethyst & Gold Gothic Double-Door Overlay */}
+      {/* Signature Royal Amethyst Living Cover Opening — Wisteria Promenade & Sunlit Château */}
       <RoyalAmethystCathedralOverlay
         open={doorOpen}
         contained={previewMode}
+        photoSrc={coverPhotoSrc}
+        isCustomPhoto={resolvedCoverPhoto.hasCustomPhoto}
+        originRect={originRect}
+        judulSampul={judulSampul}
+        coupleLabel={coupleDisplay}
+        tempatSingkat={dynamicRegion}
+        onPeak={handleCathedralPeak}
         onComplete={handleDoorComplete}
       />
 
@@ -533,6 +560,7 @@ export default function RoyalAmethystTheme({
 
             {/* Sculpted Gothic Garden Pergola Pointed Lancet Arch Photo Window */}
             <div
+              ref={lancetRef}
               className="ra-lancet-frame-wrap"
               onClick={handleOpenCathedral}
               role="button"
@@ -569,41 +597,18 @@ export default function RoyalAmethystTheme({
                   strokeWidth="2.2"
                 />
 
-                {/* Admin Couple Cover Photo, Demo Royal Wisteria Garden Photo, or Blank Placeholder if empty on live wedding */}
-                {(() => {
-                  const coverPhoto = resolveWeddingCoverPhoto({
-                    data,
-                    previewMode,
-                    demoSrc: "/images/royal-amethyst-editorial-cover.jpg",
-                  });
-                  if (coverPhoto.src) {
-                    return (
-                      <image
-                        href={coverPhoto.src}
-                        x="18"
-                        y="14"
-                        width="224"
-                        height="270"
-                        preserveAspectRatio={
-                          coverPhoto.hasCustomPhoto ? "xMidYMin slice" : "xMidYMid slice"
-                        }
-                        clipPath="url(#ra-stage-lancet-clip)"
-                      />
-                    );
+                {/* Admin Couple Cover Photo or Built-In Royal Wisteria Garden Cover Art */}
+                <image
+                  href={coverPhotoSrc}
+                  x="18"
+                  y="14"
+                  width="224"
+                  height="270"
+                  preserveAspectRatio={
+                    resolvedCoverPhoto.hasCustomPhoto ? "xMidYMin slice" : "xMidYMid slice"
                   }
-                  return (
-                    <WeddingCoverBlankSvg
-                      x={18}
-                      y={14}
-                      width={224}
-                      height={270}
-                      clipPath="url(#ra-stage-lancet-clip)"
-                      bg="#F4ECF7"
-                      ink="#49235B"
-                      accent="#B08A48"
-                    />
-                  );
-                })()}
+                  clipPath="url(#ra-stage-lancet-clip)"
+                />
 
                 {/* Inner crisp gilt arch line */}
                 <path

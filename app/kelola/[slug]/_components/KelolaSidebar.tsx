@@ -1,22 +1,27 @@
 "use client";
 
-import { IconMessageSquare, IconUsers } from "@/components/icons";
+import Link from "next/link";
+import { IconMessageSquare, IconPrinter, IconUsers } from "@/components/icons";
 import s from "@/app/admin/_components/AdminShell.module.css";
 
 type KelolaSidebarProps = {
+  slug: string;
   namaAnak: string;
   namaOrangTua: string;
   tamuCount: number;
   rsvpCount: number;
+  hadirRecapCount: number;
   activeTab: "tamu" | "rsvp";
   onSelectTab: (tab: "tamu" | "rsvp") => void;
 };
 
 export function KelolaSidebar({
+  slug,
   namaAnak,
   namaOrangTua,
   tamuCount,
   rsvpCount,
+  hadirRecapCount,
   activeTab,
   onSelectTab,
 }: KelolaSidebarProps) {
@@ -65,6 +70,26 @@ export function KelolaSidebar({
               <span className={s.navLabel}>Buku Ucapan</span>
               <span className={s.navBadge}>{rsvpCount}</span>
             </button>
+          </li>
+        </ul>
+      </nav>
+
+      <p className={s.groupLabel} style={{ marginTop: 18 }}>
+        Meja Penerima Tamu
+      </p>
+      <nav aria-label="Cetak rekapitulasi buku tamu">
+        <ul className={s.navList}>
+          <li>
+            <Link
+              href={`/kelola/${encodeURIComponent(slug)}/cetak-buku-tamu`}
+              className={s.navItem}
+            >
+              <span className={s.navIcon}>
+                <IconPrinter size={15} />
+              </span>
+              <span className={s.navLabel}>Cetak Buku Tamu</span>
+              <span className={s.navBadge}>{hadirRecapCount}</span>
+            </Link>
           </li>
         </ul>
       </nav>

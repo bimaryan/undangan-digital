@@ -6,10 +6,6 @@ import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingHearts } from "@/themes/shared/FallingHearts";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import {
-  isWeddingDemoPreview,
-  WeddingCoverBlankSvg,
-} from "@/themes/shared/WeddingCoverBlank";
 import { extractLocationRegion } from "../../reuni/locationMeta";
 import { HeirloomGallery } from "./HeirloomGallery";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
@@ -705,7 +701,7 @@ export default function HeirloomRomanceTheme({
                   strokeDasharray="3.2 2.8"
                 />
 
-                {/* Photo Slot (data.foto_cover), Monogram Crest in Demo Preview, or Blank Photo Placeholder on Live Wedding */}
+                {/* Photo Slot (data.foto_cover) or Default Theme Velvet Monogram Crest */}
                 {fotoCover ? (
                   <>
                     <path
@@ -729,7 +725,7 @@ export default function HeirloomRomanceTheme({
                       strokeWidth="1.6"
                     />
                   </>
-                ) : isWeddingDemoPreview(data, previewMode) ? (
+                ) : (
                   <g>
                     <path
                       d="M 105 182 C 30 134 18 68 58 42 C 80 28 97 44 105 58 C 113 44 130 28 152 42 C 192 68 180 134 105 182 Z"
@@ -758,18 +754,6 @@ export default function HeirloomRomanceTheme({
                       HEIRLOOM
                     </text>
                   </g>
-                ) : (
-                  <WeddingCoverBlankSvg
-                    x={18}
-                    y={28}
-                    width={174}
-                    height={158}
-                    clipPath={`url(#${coverHeartClipId})`}
-                    bg="#3C0A11"
-                    ink="#FBF2E2"
-                    accent="#E5C07B"
-                    compact
-                  />
                 )}
               </svg>
             </button>

@@ -1,21 +1,21 @@
 "use client";
 
-import React, { FormEvent, useCallback, useEffect, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingKeratonGold } from "@/themes/shared/FallingKeratonGold";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import {
-  resolveWeddingCoverPhoto,
-  WeddingCoverBlankSvg,
-} from "@/themes/shared/WeddingCoverBlank";
+import { resolveWeddingCoverPhoto } from "@/themes/shared/WeddingCoverBlank";
 import {
   extractCoordsFromMapsUrl,
   extractLocationRegion,
 } from "../../reuni/locationMeta";
 import { KeratonGallery } from "./KeratonGallery";
-import { KeratonGebyokOverlay } from "./KeratonGebyokOverlay";
+import {
+  KeratonGebyokOverlay,
+  type KeratonOriginRect,
+} from "./KeratonGebyokOverlay";
 import {
   KeratonArrowIcon,
   KeratonCalendarIcon,
@@ -229,13 +229,15 @@ export default function KeratonHeritageTheme({
     dj.footer_text ||
     "Merupakan kehormatan serta kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir memberikan doa restu.";
 
-  // Cover & Cinema-Grade HD 3D Gebyok Double-Door Opening State
+  // Cover & Living Buka Kayon Pendopo Opening State
   const [isOpened, setIsOpened] = useState(
     Boolean(previewMode && previewSection && previewSection > 1)
   );
   const [doorOpen, setDoorOpen] = useState(false);
+  const [originRect, setOriginRect] = useState<KeratonOriginRect | null>(null);
   const [activeSection, setActiveSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
   const [goldBurstKey, setGoldBurstKey] = useState(0);
+  const gununganRef = useRef<HTMLDivElement | null>(null);
 
   const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpened;
   const effectiveSection: 2 | 3 = previewMode
@@ -246,19 +248,32 @@ export default function KeratonHeritageTheme({
 
   const handleOpenDoors = () => {
     if (doorOpen) return;
+    const rect = gununganRef.current?.getBoundingClientRect();
+    if (rect && rect.width > 0 && rect.height > 0) {
+      setOriginRect({
+        top: rect.top,
+        left: rect.left,
+        width: rect.width,
+        height: rect.height,
+      });
+    } else {
+      setOriginRect(null);
+    }
     setGoldBurstKey((k) => k + 1);
     setDoorOpen(true);
-
-    window.setTimeout(() => {
-      setIsOpened(true);
-      if (previewMode && onPreviewSectionChange) {
-        onPreviewSectionChange(2);
-      } else {
-        setActiveSection(2);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }, 640);
   };
+
+  const handleDoorPeak = useCallback(() => {
+    setIsOpened(true);
+    if (previewMode && onPreviewSectionChange) {
+      onPreviewSectionChange(2);
+    } else {
+      setActiveSection(2);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      }
+    }
+  }, [previewMode, onPreviewSectionChange]);
 
   const handleDoorComplete = useCallback(() => {
     setDoorOpen(false);
@@ -408,6 +423,13 @@ export default function KeratonHeritageTheme({
     </>
   );
 
+  const resolvedCoverPhoto = resolveWeddingCoverPhoto({
+    data,
+    previewMode,
+    demoSrc: "/images/keraton-heritage-editorial-cover.jpg",
+  });
+  const coverPhotoSrc = resolvedCoverPhoto.src || "/images/keraton-heritage-editorial-cover.jpg";
+
   return (
     <div className={`theme-keraton-heritage${previewMode ? " is-preview" : ""}`}>
       {/* Melati petals & prada gold leaf shimmer */}
@@ -417,10 +439,17 @@ export default function KeratonHeritageTheme({
         burstKey={goldBurstKey}
       />
 
-      {/* Cinema-Grade HD 3D Hinged Carved Teakwood Gebyok Double-Door Overlay */}
+      {/* Signature Keraton Heritage Living Cover Opening — Buka Kayon & Cahaya Pendopo Agung */}
       <KeratonGebyokOverlay
         open={doorOpen}
         contained={previewMode}
+        photoSrc={coverPhotoSrc}
+        isCustomPhoto={resolvedCoverPhoto.hasCustomPhoto}
+        originRect={originRect}
+        judulSampul={judulSampul}
+        coupleLabel={coupleDisplay}
+        tempatSingkat={dynamicRegion}
+        onPeak={handleDoorPeak}
         onComplete={handleDoorComplete}
       />
 
@@ -475,6 +504,7 @@ export default function KeratonHeritageTheme({
 
             {/* Sculpted Javanese Gunungan / Pendopo Ogee Window */}
             <div
+              ref={gununganRef}
               className="kh-gunungan-window"
               onClick={handleOpenDoors}
               role="button"
@@ -485,7 +515,7 @@ export default function KeratonHeritageTheme({
                   handleOpenDoors();
                 }
               }}
-              aria-label="Ketuk jendela Pendopo Keraton untuk membuka pintu Gebyok"
+              aria-label="Ketuk jendela Pendopo Keraton untuk membuka undangan"
             >
               <svg viewBox="0 0 260 294" className="kh-gunungan-svg" aria-hidden="true">
                 <defs>
@@ -507,41 +537,18 @@ export default function KeratonHeritageTheme({
                   strokeWidth="2.3"
                 />
 
-                {/* Admin Couple Cover Photo, Demo Pendopo Agung Photo, or Blank Placeholder if empty on live wedding */}
-                {(() => {
-                  const coverPhoto = resolveWeddingCoverPhoto({
-                    data,
-                    previewMode,
-                    demoSrc: "/images/keraton-heritage-editorial-cover.jpg",
-                  });
-                  if (coverPhoto.src) {
-                    return (
-                      <image
-                        href={coverPhoto.src}
-                        x="18"
-                        y="12"
-                        width="224"
-                        height="270"
-                        preserveAspectRatio={
-                          coverPhoto.hasCustomPhoto ? "xMidYMin slice" : "xMidYMid slice"
-                        }
-                        clipPath="url(#kh-stage-gunungan-clip)"
-                      />
-                    );
+                {/* Admin Couple Cover Photo or Built-In Pendopo Agung Cover Art */}
+                <image
+                  href={coverPhotoSrc}
+                  x="18"
+                  y="12"
+                  width="224"
+                  height="270"
+                  preserveAspectRatio={
+                    resolvedCoverPhoto.hasCustomPhoto ? "xMidYMin slice" : "xMidYMid slice"
                   }
-                  return (
-                    <WeddingCoverBlankSvg
-                      x={18}
-                      y={12}
-                      width={224}
-                      height={270}
-                      clipPath="url(#kh-stage-gunungan-clip)"
-                      bg="#2A170D"
-                      ink="#F4E2BE"
-                      accent="#D4A64A"
-                    />
-                  );
-                })()}
+                  clipPath="url(#kh-stage-gunungan-clip)"
+                />
 
                 {/* Inner crisp prada-gold Gunungan line */}
                 <path

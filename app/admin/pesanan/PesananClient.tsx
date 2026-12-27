@@ -57,13 +57,25 @@ type OrderItem = {
   undangan_nama_anak?: string | null;
   undangan_status?: "active" | "archived" | null;
   nominal?: number | null;
+  harga_awal?: number | null;
+  voucher_kode?: string | null;
+  diskon_persen?: number | null;
+  diskon_nominal?: number | null;
   metode_bayar?: string | null;
   status_bayar?: string | null;
   intake_token?: string | null;
   intake_status?: IntakeStatus;
   intake_data?: OrderIntakeData | null;
   intake_updated_at?: string | null;
+  intake_seen_at?: string | null;
 };
+
+function hasUnreadIntakeUpdate(order: OrderItem): boolean {
+  if (order.status === "cancelled") return false;
+  if (order.intake_status !== "submitted" || !order.intake_updated_at) return false;
+  if (!order.intake_seen_at) return true;
+  return new Date(order.intake_updated_at).getTime() > new Date(order.intake_seen_at).getTime();
+}
 
 function slugifySuggestion(input: string): string {
   return input
@@ -137,6 +149,30 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
   const [copiedIntakeId, setCopiedIntakeId] = useState<number | null>(null);
   const [justVerifiedOrder, setJustVerifiedOrder] = useState<OrderItem | null>(null);
 
+  const markIntakeSeenInBg = (order: OrderItem) => {
+    if (!hasUnreadIntakeUpdate(order)) return;
+    const nowIso = new Date().toISOString();
+    setOrders((prev) =>
+      prev.map((o) => (o.id === order.id ? { ...o, intake_seen_at: nowIso } : o))
+    );
+    void fetch("/api/admin/notifications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "mark_intake_seen",
+        orderId: order.id,
+        kodePesanan: order.kode_pesanan,
+      }),
+    }).then(() => {
+      window.dispatchEvent(new Event("inovainvite:notifications-refresh"));
+    });
+  };
+
+  const openIntakeViewer = (order: OrderItem) => {
+    setViewingIntakeOrder(order);
+    markIntakeSeenInBg(order);
+  };
+
   const loadOrders = async () => {
     try {
       const res = await fetch("/api/admin/orders");
@@ -177,7 +213,40 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
         }
         const data = await res.json().catch(() => ({}));
         if (res.ok) {
-          setOrders(Array.isArray(data.orders) ? data.orders : []);
+          const loaded = Array.isArray(data.orders) ? (data.orders as OrderItem[]) : [];
+          setOrders(loaded);
+
+          // Deep-link dari lonceng notifikasi (?intake=INV-... atau ?kode=INV-...)
+          if (typeof window !== "undefined") {
+            const sp = new URLSearchParams(window.location.search);
+            const intakeKode = sp.get("intake")?.trim();
+            const searchKode = sp.get("kode")?.trim();
+            if (intakeKode) {
+              const target = loaded.find((o) => o.kode_pesanan === intakeKode);
+              if (target) {
+                setViewingIntakeOrder(target);
+                if (hasUnreadIntakeUpdate(target)) {
+                  const nowIso = new Date().toISOString();
+                  setOrders((prev) =>
+                    prev.map((o) => (o.id === target.id ? { ...o, intake_seen_at: nowIso } : o))
+                  );
+                  void fetch("/api/admin/notifications", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      action: "mark_intake_seen",
+                      orderId: target.id,
+                      kodePesanan: target.kode_pesanan,
+                    }),
+                  }).then(() => {
+                    window.dispatchEvent(new Event("inovainvite:notifications-refresh"));
+                  });
+                }
+              }
+            } else if (searchKode) {
+              setSearch(searchKode);
+            }
+          }
         } else {
           setNotice({
             type: "error",
@@ -716,8 +785,14 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                               Grid: {getCategoryLayoutLabel(order.kategori, order.layout_id)}
                             </span>
                           ) : null}
+                          {order.voucher_kode ? (
+                            <span className={`${styles.badge} ${styles.badgeIntakeDone}`}>
+                              🎟 {order.voucher_kode} (-{order.diskon_persen || 0}%)
+                            </span>
+                          ) : null}
                           {order.status !== "cancelled" ? (() => {
                             const intakeState = normalizeIntakeStatus(order.intake_status);
+                            const isUnread = hasUnreadIntakeUpdate(order);
                             return (
                               <span
                                 className={`${styles.badge} ${
@@ -729,7 +804,9 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                                 }`}
                               >
                                 {intakeState === "submitted"
-                                  ? "✓ Data Pembeli Masuk"
+                                  ? isUnread
+                                    ? "● Data Pembeli Baru"
+                                    : "✓ Data Pembeli Masuk"
                                   : intakeState === "draft"
                                     ? "✎ Draf Data Pembeli"
                                     : "Belum Isi Data"}
@@ -799,9 +876,23 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                           </span>
                           <div className={styles.infoVal}>
                             {payStatusLabel(order.status_bayar)}
-                            {order.nominal
+                            {typeof order.nominal === "number"
                               ? ` · ${formatRupiahCompact(order.nominal)}`
                               : ""}
+                            {order.voucher_kode && order.harga_awal ? (
+                              <span
+                                style={{
+                                  display: "block",
+                                  fontSize: 11,
+                                  color: "#166534",
+                                  fontWeight: 600,
+                                  marginTop: 2,
+                                }}
+                              >
+                                Awal {formatRupiahCompact(order.harga_awal)} · Hemat{" "}
+                                {formatRupiahCompact(order.diskon_nominal || 0)}
+                              </span>
+                            ) : null}
                           </div>
                         </div>
                       </div>
@@ -867,7 +958,7 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                               </button>
                               <button
                                 type="button"
-                                onClick={() => setViewingIntakeOrder(order)}
+                                onClick={() => openIntakeViewer(order)}
                                 className={
                                   hasIntake ? styles.btnIntakeHighlight : styles.btnSecondary
                                 }
@@ -876,7 +967,9 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                                 <IconReceipt size={14} />
                                 <span>
                                   {intakeState === "submitted"
-                                    ? "Lihat Data Pembeli ✓"
+                                    ? hasUnreadIntakeUpdate(order)
+                                      ? "Lihat Data Baru ●"
+                                      : "Lihat Data Pembeli ✓"
                                     : intakeState === "draft"
                                       ? "Lihat Draf Data"
                                       : "Data Pembeli (Kosong)"}
