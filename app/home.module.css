@@ -834,19 +834,81 @@
   gap: 16px;
 }
 
+.tabsShell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .tabs {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
   gap: 8px;
   min-width: 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 44px;
   scrollbar-width: none;
-  padding: 2px 0;
+  padding: 2px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabsScrollable {
+  cursor: grab;
+}
+
+.tabsDragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.tabsDragging .tabBtn {
+  cursor: grabbing;
 }
 
 .tabs::-webkit-scrollbar {
   display: none;
+}
+
+.tabsScrollBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(19, 27, 46, 0.12);
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.tabsScrollBtn:hover {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--cream);
+}
+
+.tabsScrollBtnLeft {
+  left: 0;
+  box-shadow: 0 4px 14px rgba(19, 27, 46, 0.12), -14px 0 16px 10px var(--cream-alt);
+}
+
+.tabsScrollBtnRight {
+  right: 0;
+  box-shadow: 0 4px 14px rgba(19, 27, 46, 0.12), 14px 0 16px 10px var(--cream-alt);
 }
 
 .tabBtn {
@@ -2867,7 +2929,7 @@
     gap: 12px;
   }
 
-  .tabs {
+  .tabsShell {
     width: 100%;
   }
 
@@ -2934,7 +2996,7 @@
     margin-top: 20px;
   }
 
-  .tabs {
+  .tabsShell {
     display: none;
   }
 

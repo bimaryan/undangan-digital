@@ -1,6 +1,14 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import {
+  FormEvent,
+  PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useRouter } from "next/navigation";
 import {
   CATEGORIES,
@@ -156,6 +164,134 @@ export default function HomeClient({
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const catDropdownRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const tabsDragRef = useRef({
+    active: false,
+    dragged: false,
+    pointerId: -1,
+    startX: 0,
+    startScrollLeft: 0,
+  });
+  const [tabsScrollState, setTabsScrollState] = useState({ left: false, right: false });
+  const [tabsDragging, setTabsDragging] = useState(false);
+
+  const updateTabsScrollState = useCallback(() => {
+    const el = tabsRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    setTabsScrollState((prev) => {
+      const nextLeft = el.scrollLeft > 2;
+      const nextRight = maxScroll > 2 && el.scrollLeft < maxScroll - 2;
+      if (prev.left === nextLeft && prev.right === nextRight) return prev;
+      return { left: nextLeft, right: nextRight };
+    });
+  }, []);
+
+  useEffect(() => {
+    const el = tabsRef.current;
+    if (!el) return;
+
+    updateTabsScrollState();
+
+    const onScroll = () => updateTabsScrollState();
+    const onWheel = (event: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth + 1) return;
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const atStart = el.scrollLeft <= 0 && event.deltaY < 0;
+      const atEnd =
+        el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 && event.deltaY > 0;
+      if (atStart || atEnd) return;
+      event.preventDefault();
+      el.scrollLeft += event.deltaY;
+    };
+
+    el.addEventListener("scroll", onScroll, { passive: true });
+    el.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("resize", updateTabsScrollState);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(() => updateTabsScrollState());
+      observer.observe(el);
+    }
+
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      el.removeEventListener("wheel", onWheel);
+      window.removeEventListener("resize", updateTabsScrollState);
+      observer?.disconnect();
+    };
+  }, [updateTabsScrollState]);
+
+  useEffect(() => {
+    const el = tabsRef.current;
+    if (!el) return;
+    const activeTab = el.querySelector<HTMLElement>('[aria-selected="true"]');
+    activeTab?.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+  }, [selectedCategory]);
+
+  const scrollTabsBy = (direction: -1 | 1) => {
+    const el = tabsRef.current;
+    if (!el) return;
+    const step = Math.max(180, Math.round(el.clientWidth * 0.55));
+    el.scrollBy({ left: direction * step, behavior: "smooth" });
+  };
+
+  const handleTabsPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    const el = tabsRef.current;
+    if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+    tabsDragRef.current = {
+      active: true,
+      dragged: false,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startScrollLeft: el.scrollLeft,
+    };
+  };
+
+  const handleTabsPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const state = tabsDragRef.current;
+    if (!state.active) return;
+    const el = tabsRef.current;
+    if (!el) return;
+    const dx = event.clientX - state.startX;
+    if (!state.dragged && Math.abs(dx) > 5) {
+      state.dragged = true;
+      setTabsDragging(true);
+      if (!el.hasPointerCapture(event.pointerId)) {
+        el.setPointerCapture(event.pointerId);
+      }
+    }
+    if (state.dragged) {
+      el.scrollLeft = state.startScrollLeft - dx;
+    }
+  };
+
+  const handleTabsPointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const state = tabsDragRef.current;
+    if (!state.active) return;
+    const el = tabsRef.current;
+    const wasDragged = state.dragged;
+    state.active = false;
+    setTabsDragging(false);
+    if (el && el.hasPointerCapture(event.pointerId)) {
+      el.releasePointerCapture(event.pointerId);
+    }
+    if (wasDragged) {
+      window.setTimeout(() => {
+        tabsDragRef.current.dragged = false;
+      }, 0);
+    }
+  };
+
+  const handleTabsClickCapture = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (tabsDragRef.current.dragged) {
+      event.preventDefault();
+      event.stopPropagation();
+      tabsDragRef.current.dragged = false;
+    }
+  };
 
   useEffect(() => {
     if (!catDropdownOpen) return;
@@ -867,38 +1003,98 @@ export default function HomeClient({
           </div>
 
           <div className={styles.catalogToolbar}>
-            {/* DESKTOP: 1-row category pills with counts */}
-            <div className={styles.tabs} role="tablist" aria-label="Filter kategori tema">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={selectedCategory === "semua"}
-                onClick={() => handleCategoryPick("semua")}
-                className={`${styles.tabBtn} ${selectedCategory === "semua" ? styles.tabBtnActive : ""}`}
-              >
-                <span>Semua</span>
-                <span className={styles.tabCount}>{categoryCounts.semua}</span>
-              </button>
-              {CATEGORIES.map((category) => (
+            {/* DESKTOP: 1-row scrollable category pills with drag, wheel & arrows */}
+            <div className={styles.tabsShell}>
+              {tabsScrollState.left ? (
                 <button
-                  key={category.id}
+                  type="button"
+                  onClick={() => scrollTabsBy(-1)}
+                  className={`${styles.tabsScrollBtn} ${styles.tabsScrollBtnLeft}`}
+                  aria-label="Geser kategori ke kiri"
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M15 18l-6-6 6-6" />
+                  </svg>
+                </button>
+              ) : null}
+
+              <div
+                ref={tabsRef}
+                className={`${styles.tabs} ${
+                  tabsScrollState.left || tabsScrollState.right ? styles.tabsScrollable : ""
+                } ${tabsDragging ? styles.tabsDragging : ""}`}
+                role="tablist"
+                aria-label="Filter kategori tema"
+                onPointerDown={handleTabsPointerDown}
+                onPointerMove={handleTabsPointerMove}
+                onPointerUp={handleTabsPointerEnd}
+                onPointerCancel={handleTabsPointerEnd}
+                onClickCapture={handleTabsClickCapture}
+              >
+                <button
                   type="button"
                   role="tab"
-                  aria-selected={selectedCategory === category.id}
-                  onClick={() => handleCategoryPick(category.id)}
-                  className={`${styles.tabBtn} ${
-                    selectedCategory === category.id ? styles.tabBtnActive : ""
-                  }`}
+                  aria-selected={selectedCategory === "semua"}
+                  onClick={() => handleCategoryPick("semua")}
+                  className={`${styles.tabBtn} ${selectedCategory === "semua" ? styles.tabBtnActive : ""}`}
                 >
-                  <span
-                    className={styles.tabDot}
-                    style={{ background: category.color }}
-                    aria-hidden="true"
-                  />
-                  <span>{category.label}</span>
-                  <span className={styles.tabCount}>{categoryCounts[category.id] ?? 0}</span>
+                  <span>Semua</span>
+                  <span className={styles.tabCount}>{categoryCounts.semua}</span>
                 </button>
-              ))}
+                {CATEGORIES.map((category) => (
+                  <button
+                    key={category.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedCategory === category.id}
+                    onClick={() => handleCategoryPick(category.id)}
+                    className={`${styles.tabBtn} ${
+                      selectedCategory === category.id ? styles.tabBtnActive : ""
+                    }`}
+                  >
+                    <span
+                      className={styles.tabDot}
+                      style={{ background: category.color }}
+                      aria-hidden="true"
+                    />
+                    <span>{category.label}</span>
+                    <span className={styles.tabCount}>{categoryCounts[category.id] ?? 0}</span>
+                  </button>
+                ))}
+              </div>
+
+              {tabsScrollState.right ? (
+                <button
+                  type="button"
+                  onClick={() => scrollTabsBy(1)}
+                  className={`${styles.tabsScrollBtn} ${styles.tabsScrollBtnRight}`}
+                  aria-label="Geser kategori ke kanan"
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M9 18l6-6-6-6" />
+                  </svg>
+                </button>
+              ) : null}
             </div>
 
             {/* MOBILE / TABLET: Compact custom category dropdown */}
