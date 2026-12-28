@@ -1,9 +1,10 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { getAdminSession } from "@/lib/auth";
 import { listOrders } from "@/lib/orders";
 
 export async function GET() {
+  await connection();
   const admin = await getAdminSession();
   if (!admin) {
     return NextResponse.json({ error: "Sesi admin tidak valid." }, { status: 401 });

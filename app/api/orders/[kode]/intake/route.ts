@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import { findOrderByCodeAndWhatsapp } from "@/lib/orders";
 import {
   findOrderByCodeAndIntakeToken,
@@ -56,6 +56,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ kode: string }> }
 ) {
+  await connection();
   try {
     const { kode } = await params;
     const token = req.nextUrl.searchParams.get("token")?.trim() || "";

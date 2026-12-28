@@ -77,7 +77,9 @@ export function buildGuestbookEntries(
   return {
     allRows,
     hadirRows,
-    totalDiundang: tamu.length,
+    // Hanya tamu bernama yang masuk daftar (baris kosong dilewati di atas),
+    // agar total tidak melebihi jumlah baris pada rekap/cetak.
+    totalDiundang: allRows.filter((row) => row.source === "daftar_tamu").length,
     totalKonfirmasiHadir: hadirRows.length,
     totalBerhalangan,
     totalBelumKonfirmasi,

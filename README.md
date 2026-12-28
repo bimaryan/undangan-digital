@@ -17,7 +17,7 @@ Buka [http://localhost:3000](http://localhost:3000).
 
 Proyek ini memakai dua jenis akses:
 
-1. **Admin** — login dengan email + password di `/admin/login`.
+1. **Admin** — login dengan email + password di `/login`.
 2. **Tuan rumah** — membuka tautan akses per undangan (token), lalu sesi disimpan
    di cookie `httpOnly`. Tuan rumah hanya bisa mengelola tamu/RSVP, bukan isi
    undangan atau token.
@@ -31,16 +31,19 @@ Untuk database baru, import `schema.sql`. Untuk database yang sudah berjalan,
 jalankan migrasi sekali:
 
 ```bash
-psql "$DATABASE_URL" -f migrations/001_auth.sql
-psql "$DATABASE_URL" -f migrations/002_admin_session.sql
-psql "$DATABASE_URL" -f migrations/003_orders_and_multi_theme.sql
-psql "$DATABASE_URL" -f migrations/004_invitation_archive.sql
-psql "$DATABASE_URL" -f migrations/005_rate_limits.sql
+for f in migrations/*.sql; do psql "$DATABASE_URL" -f "$f"; done
 ```
 
-Skema akan diverifikasi sekali saat aplikasi berjalan. Jika tabel/kolom di atas
-belum ada, aplikasi menampilkan pesan error yang menyebutkan migrasi yang perlu
-dijalankan — tidak lagi membuat atau mengubah tabel otomatis.
+(Saat ini tersedia migrasi `001`–`020`; semua idempoten dan aman dijalankan
+berulang. Pada Windows PowerShell, jalankan tiap file secara berurutan:
+`Get-ChildItem migrations/*.sql | Sort-Object Name | ForEach-Object { psql "$env:DATABASE_URL" -f $_.FullName }`.)
+
+Skema inti akan diverifikasi sekali saat aplikasi berjalan. Jika tabel/kolom
+inti belum ada, aplikasi menampilkan pesan error yang menyebutkan migrasi yang
+perlu dijalankan. Beberapa fitur tambahan (harga tema, pesanan/voucher,
+pengaturan situs, tema unggulan) juga membuat tabel/kolomnya secara otomatis
+saat pertama dipakai lewat fungsi `ensure*Schema()` di `lib/`, tetapi
+menjalankan semua migrasi tetap disarankan agar skema lengkap dan eksplisit.
 
 Migrasi 001 menambahkan tabel `users` (admin & tenant), kolom
 `undangan.token_version`, indeks unik token, dan indeks relasi tamu/RSVP. Migrasi
@@ -77,7 +80,8 @@ Tersedia juga tombol **Keluar dari semua perangkat**.
 3. Klik **Simpan Perubahan**.
 4. Salin **Link Tuan Rumah** dan kirim ke tuan rumah.
 
-Tautan berbentuk `/admin/u/<slug>/masuk#token=<token>`. Token ditempatkan pada
+Tautan berbentuk `/kelola/<slug>/masuk#token=<token>` (tautan lama
+`/admin/u/<slug>/masuk...` otomatis dialihkan ke format ini). Token ditempatkan pada
 fragmen URL (tidak dikirim ke server / tidak masuk log akses), ditukar lewat
 permintaan POST menjadi cookie sesi, lalu langsung dihapus dari URL dan riwayat
 browser. Tautan lama berbentuk `?token=<token>` tetap diterima dan dialihkan ke

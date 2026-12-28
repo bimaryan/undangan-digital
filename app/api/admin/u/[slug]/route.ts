@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import {
   getUndanganBySlug,
@@ -55,6 +55,7 @@ export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  await connection();
   try {
     const { slug } = await params;
     const auth = await authorize(slug);

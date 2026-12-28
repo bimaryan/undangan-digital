@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { deleteUploadedMedia, getUploadedMedia, type UploadedMedia } from "@/lib/media";
 import { isSameOrigin } from "@/lib/session";
@@ -69,6 +69,7 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  await connection();
   const { id } = await params;
 
   if (!/^[a-f0-9-]{36}$/i.test(id)) {

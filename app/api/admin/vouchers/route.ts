@@ -1,9 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { isSameOrigin } from "@/lib/session";
 import { createVoucher, listVouchers, VoucherError } from "@/lib/vouchers";
 
 export async function GET() {
+  await connection();
   try {
     const admin = await getAdminSession();
     if (!admin) {

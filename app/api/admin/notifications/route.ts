@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { isSameOrigin } from "@/lib/session";
 import {
@@ -8,6 +8,7 @@ import {
 } from "@/lib/adminNotifications";
 
 export async function GET() {
+  await connection();
   try {
     const admin = await getAdminSession();
     if (!admin) {
