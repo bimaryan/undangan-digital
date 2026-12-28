@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import { getUndanganBySlug } from "@/lib/undangan";
 
 // Deteksi apakah request dari Safari/iOS agar bisa pakai inline (native sheet)
@@ -10,6 +10,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  await connection();
   const { slug } = await params;
   const ua = req.headers.get("user-agent") || "";
   const iosSafari = isIosSafari(ua);

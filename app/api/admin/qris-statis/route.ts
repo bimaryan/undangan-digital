@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { isValidStaticQrisPayload } from "@/lib/qrisDynamic";
 import {
@@ -30,6 +30,7 @@ const PRIVATE_IMAGE_HEADERS = {
 } as const;
 
 export async function GET(req: NextRequest) {
+  await connection();
   try {
     const admin = await getAdminSession();
     if (!admin) {

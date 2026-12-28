@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { listOrders } from "@/lib/orders";
 
 export async function GET() {
+  await connection();
   try {
     const admin = await getAdminSession();
     if (!admin) {

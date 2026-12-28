@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { execFile } from "node:child_process";
 import { getAdminSession } from "@/lib/auth";
 
@@ -328,6 +328,7 @@ async function searchViaYtDlp(
 }
 
 export async function GET(request: Request) {
+  await connection();
   try {
     const admin = await getAdminSession();
     if (!admin) {

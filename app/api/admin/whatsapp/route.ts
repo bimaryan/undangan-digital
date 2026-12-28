@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -98,6 +98,7 @@ async function requireAdmin() {
 }
 
 export async function GET() {
+  await connection();
   const denied = await requireAdmin();
   if (denied) return denied;
 

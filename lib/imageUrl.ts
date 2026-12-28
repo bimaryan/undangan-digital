@@ -26,7 +26,7 @@ export function normalizeImageUrl(raw?: string | null): NormalizedImageResult {
     };
   }
 
-  // Relative local paths without leading slash (e.g. "images/cover.jpg" or "uploads/foo.jpg")
+  // Relative local paths without leading slash (e.g. "images/foto.jpg" or "uploads/foo.jpg")
   if (/^(uploads|images|api\/media)\//i.test(trimmed)) {
     const withSlash = `/${trimmed}`;
     return {

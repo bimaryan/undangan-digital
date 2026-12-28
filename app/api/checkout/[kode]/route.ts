@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import { getOrderByCode, getOrderPaymentDeadline } from "@/lib/orders";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -13,6 +13,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ kode: string }> }
 ) {
+  await connection();
   try {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
     if (!(await rateLimit(`checkout-status:${ip}`, 120, 60 * 1000))) {

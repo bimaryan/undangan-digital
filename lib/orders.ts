@@ -126,8 +126,8 @@ export function assertDbSchema(): Promise<void> {
         throw new Error(
           `Skema database belum lengkap (${missing.join(", ")}). ` +
             `Jalankan psql "$DATABASE_URL" -f schema.sql untuk database baru, atau ` +
-            `migrations/001_auth.sql, 002_admin_session.sql, 003_orders_and_multi_theme.sql, ` +
-            `004_invitation_archive.sql, 005_rate_limits.sql untuk database yang sudah ada.`
+            `jalankan semua file migrations/*.sql secara berurutan (001_auth.sql ` +
+            `sampai 020_intake_seen.sql) untuk database yang sudah ada.`
         );
       }
     })().catch((error) => {
