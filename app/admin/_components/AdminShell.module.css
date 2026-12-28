@@ -324,6 +324,147 @@
   line-height: 1.5;
 }
 
+.notifDropdown {
+  width: min(360px, calc(100vw - 24px));
+  padding: 8px;
+}
+
+.notifHeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.notifHeadTitle {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ui-rose);
+}
+
+.notifHeadCount {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--ui-rose);
+  color: #ffffff;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.notifClearBtn {
+  border: 0;
+  background: transparent;
+  color: #1f6347;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+
+.notifClearBtn:hover:not(:disabled) {
+  background: #eef7f2;
+}
+
+.notifList {
+  max-height: 330px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 0;
+}
+
+.notifItem {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 9px 10px;
+  border-radius: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.notifItem:hover {
+  background: var(--ui-hover);
+}
+
+.notifDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.notifDotIntake {
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+}
+
+.notifDotOrder {
+  background: #d97706;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
+}
+
+.notifDotAmber {
+  background: #ca8a04;
+}
+
+.notifDotDanger {
+  background: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+}
+
+.notifItemBody {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notifItemTitle {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ui-ink);
+  line-height: 1.3;
+}
+
+.notifItemSub {
+  font-size: 11.5px;
+  color: var(--ui-muted);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notifItemTime {
+  font-size: 10.5px;
+  color: #8a92a5;
+}
+
+.notifFooterRow {
+  border-top: 1px solid var(--ui-border);
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .overlay {
   display: none;
 }

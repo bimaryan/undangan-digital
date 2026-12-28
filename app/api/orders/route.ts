@@ -5,6 +5,7 @@ import {
   countUnpaidPendingOrdersByWhatsapp,
   createOrder,
   ThemeUnavailableError,
+  VoucherError,
 } from "@/lib/orders";
 import { rateLimit } from "@/lib/rate-limit";
 import { isSameOrigin } from "@/lib/session";
@@ -39,6 +40,7 @@ export async function POST(req: NextRequest) {
     const catatan = String(body.catatan ?? "").trim();
     const fitur = Array.isArray(body.fitur) ? body.fitur : undefined;
     const layoutId = typeof body.layout_id === "string" ? body.layout_id.trim() : undefined;
+    const voucherKode = typeof body.voucher_kode === "string" ? body.voucher_kode.trim() : undefined;
 
     if (!namaPemesan || namaPemesan.length < 2) {
       return NextResponse.json({ error: "Nama pemesan wajib diisi." }, { status: 400 });
@@ -90,10 +92,11 @@ export async function POST(req: NextRequest) {
         catatan: catatan || undefined,
         fitur,
         layout_id: layoutId,
+        voucher_kode: voucherKode || undefined,
       });
 
       const paymentAmount =
-        order.nominal && Number(order.nominal) > 0
+        typeof order.nominal === "number" && Number.isFinite(order.nominal) && order.nominal >= 0
           ? Number(order.nominal)
           : (await getThemePrice(order.tema_id)).nominal;
 
@@ -104,6 +107,9 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     if (error instanceof ThemeUnavailableError) {
       return NextResponse.json({ error: error.message }, { status: 409 });
+    }
+    if (error instanceof VoucherError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
     }
     console.error("POST /api/orders error:", error);
     return NextResponse.json(

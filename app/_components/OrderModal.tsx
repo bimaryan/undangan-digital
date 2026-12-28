@@ -19,6 +19,13 @@ import {
 import { ThemeLayoutPreview, type PreviewThemeItem } from "./ThemeLayoutPreview";
 import styles from "../home.module.css";
 
+export type AppliedVoucherInfo = {
+  kode: string;
+  nama: string;
+  diskon_persen: number;
+  sisa_kuota: number;
+};
+
 export type CreatedOrderSummary = {
   kode_pesanan: string;
   nama_tema: string;
@@ -28,6 +35,10 @@ export type CreatedOrderSummary = {
   nama_pemesan: string;
   waUrl: string;
   nominal: number;
+  harga_awal?: number;
+  voucher_kode?: string | null;
+  diskon_persen?: number;
+  diskon_nominal?: number;
 };
 
 export type OrderStep = 1 | 2 | 3;
@@ -40,11 +51,16 @@ type OrderModalProps = {
   orderCategory: CategoryId;
   orderFeatures: FeatureId[];
   orderLayoutId: LayoutId;
+  basePriceNominal: number;
   customerName: string;
   customerWhatsapp: string;
   eventTitle: string;
   eventDate: string;
   orderNotes: string;
+  voucherInput: string;
+  appliedVoucher: AppliedVoucherInfo | null;
+  voucherError: string;
+  applyingVoucher: boolean;
   orderError: string;
   submitting: boolean;
   createdOrder: CreatedOrderSummary | null;
@@ -59,6 +75,9 @@ type OrderModalProps = {
   onChangeEventTitle: (val: string) => void;
   onChangeDate: (val: string) => void;
   onChangeNotes: (val: string) => void;
+  onChangeVoucherInput: (val: string) => void;
+  onApplyVoucher: () => void;
+  onRemoveVoucher: () => void;
   onClose: () => void;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
   onPayOrder: () => void;
@@ -216,11 +235,16 @@ export function OrderModal({
   orderCategory,
   orderFeatures,
   orderLayoutId,
+  basePriceNominal,
   customerName,
   customerWhatsapp,
   eventTitle,
   eventDate,
   orderNotes,
+  voucherInput,
+  appliedVoucher,
+  voucherError,
+  applyingVoucher,
   orderError,
   submitting,
   createdOrder,
@@ -235,6 +259,9 @@ export function OrderModal({
   onChangeEventTitle,
   onChangeDate,
   onChangeNotes,
+  onChangeVoucherInput,
+  onApplyVoucher,
+  onRemoveVoucher,
   onClose,
   onSubmit,
   onPayOrder,
@@ -273,6 +300,11 @@ export function OrderModal({
   const isCategoryWithoutThemes = categoryThemes.length === 0;
   const catMeta = getCategoryEditorMeta(orderCategory);
   const recommendedDefaults = getDefaultFeaturesForCategory(orderCategory);
+  const safeBasePrice = Math.max(0, Math.round(basePriceNominal || 0));
+  const discountNominal = appliedVoucher
+    ? Math.min(safeBasePrice, Math.round((safeBasePrice * appliedVoucher.diskon_persen) / 100))
+    : 0;
+  const finalEstimatedPrice = Math.max(0, safeBasePrice - discountNominal);
 
   return (
     <div
@@ -375,22 +407,51 @@ export function OrderModal({
             </div>
 
             <div className={styles.paymentBox}>
+              {createdOrder.voucher_kode && (createdOrder.diskon_nominal || 0) > 0 ? (
+                <div className={styles.paymentDiscountSummary}>
+                  <div className={styles.paymentDiscountLine}>
+                    <span>Harga Tema</span>
+                    <span className={styles.strikePrice}>
+                      {formatRupiah(createdOrder.harga_awal || createdOrder.nominal + (createdOrder.diskon_nominal || 0))}
+                    </span>
+                  </div>
+                  <div className={styles.paymentDiscountLine}>
+                    <span>
+                      Voucher <strong>{createdOrder.voucher_kode}</strong> (-{createdOrder.diskon_persen}%)
+                    </span>
+                    <strong className={styles.discountValue}>
+                      -{formatRupiah(createdOrder.diskon_nominal || 0)}
+                    </strong>
+                  </div>
+                </div>
+              ) : null}
               <div className={styles.paymentBoxRow}>
                 <span>Total Pembayaran</span>
-                <strong>{formatRupiah(createdOrder.nominal)}</strong>
+                <strong>
+                  {createdOrder.nominal === 0 ? "Gratis (Rp 0)" : formatRupiah(createdOrder.nominal)}
+                </strong>
               </div>
-              <button
-                type="button"
-                onClick={onPayOrder}
-                className={styles.paymentPayBtn}
-              >
-                <span>Lanjut ke Pembayaran QRIS</span>
-                <span aria-hidden="true">→</span>
-              </button>
-              <p className={styles.paymentNote}>
-                Scan QRIS di halaman berikutnya, bayar persis total di atas, lalu kirim bukti
-                pembayaran ke admin via WhatsApp.
-              </p>
+              {createdOrder.nominal > 0 ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={onPayOrder}
+                    className={styles.paymentPayBtn}
+                  >
+                    <span>Lanjut ke Pembayaran QRIS</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                  <p className={styles.paymentNote}>
+                    Scan QRIS di halaman berikutnya, bayar persis total di atas, lalu kirim bukti
+                    pembayaran ke admin via WhatsApp.
+                  </p>
+                </>
+              ) : (
+                <p className={styles.paymentNote}>
+                  Voucher diskon 100% diterapkan! Klik tombol WhatsApp di bawah untuk konfirmasi
+                  langsung bersama admin agar formulir data undangan segera dikirimkan.
+                </p>
+              )}
             </div>
 
             <a
@@ -508,6 +569,95 @@ export function OrderModal({
                   placeholder={ORDER_NOTES_PLACEHOLDER[orderCategory]}
                   className={styles.textarea}
                 />
+
+                {/* KODE VOUCHER PROMO */}
+                <div className={styles.voucherBox}>
+                  <label htmlFor="order-voucher" className={styles.voucherLabel}>
+                    Kode Voucher Promo (Opsional)
+                  </label>
+                  {appliedVoucher ? (
+                    <div className={styles.voucherAppliedBar}>
+                      <div className={styles.voucherAppliedInfo}>
+                        <span className={styles.voucherAppliedBadge}>
+                          ✓ {appliedVoucher.kode} · -{appliedVoucher.diskon_persen}%
+                        </span>
+                        <span className={styles.voucherAppliedMeta}>
+                          {appliedVoucher.nama || "Voucher promo aktif"} · Hemat{" "}
+                          <strong>{formatRupiah(discountNominal)}</strong>
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={onRemoveVoucher}
+                        className={styles.voucherRemoveBtn}
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className={styles.voucherInputRow}>
+                        <input
+                          id="order-voucher"
+                          type="text"
+                          maxLength={40}
+                          value={voucherInput}
+                          onChange={(e) =>
+                            onChangeVoucherInput(
+                              e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "")
+                            )
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              onApplyVoucher();
+                            }
+                          }}
+                          placeholder="Masukkan kode voucher (mis. LAUNCH30)"
+                          className={styles.voucherInput}
+                        />
+                        <button
+                          type="button"
+                          disabled={applyingVoucher || voucherInput.trim().length < 3}
+                          onClick={onApplyVoucher}
+                          className={styles.voucherApplyBtn}
+                        >
+                          {applyingVoucher ? "Mengecek..." : "Pakai"}
+                        </button>
+                      </div>
+                      {voucherError ? (
+                        <p role="alert" className={styles.voucherError}>
+                          {voucherError}
+                        </p>
+                      ) : null}
+                    </>
+                  )}
+
+                  <div className={styles.priceBreakdown}>
+                    <div className={styles.priceBreakdownRow}>
+                      <span>Harga Tema</span>
+                      <span className={appliedVoucher ? styles.strikePrice : undefined}>
+                        {formatRupiah(safeBasePrice)}
+                      </span>
+                    </div>
+                    {appliedVoucher ? (
+                      <div className={styles.priceBreakdownRow}>
+                        <span>Potongan Voucher (-{appliedVoucher.diskon_persen}%)</span>
+                        <strong className={styles.discountValue}>
+                          -{formatRupiah(discountNominal)}
+                        </strong>
+                      </div>
+                    ) : null}
+                    <div className={styles.priceBreakdownTotal}>
+                      <span>Estimasi Total Bayar</span>
+                      <strong>
+                        {finalEstimatedPrice === 0
+                          ? "Gratis (Rp 0)"
+                          : formatRupiah(finalEstimatedPrice)}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
 
                 <p className={styles.modalHint}>
                   Setelah pembayaran diverifikasi admin, Anda akan dikirimkan formulir khusus untuk

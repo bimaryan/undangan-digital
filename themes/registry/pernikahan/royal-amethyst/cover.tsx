@@ -9,242 +9,238 @@ export default function RoyalAmethystCover({ className }: { className?: string }
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        backgroundColor: "#2B1239",
+        backgroundColor: "#240E2D",
         backgroundImage:
-          "radial-gradient(circle at 50% 45%, rgba(34, 13, 42, 0.14) 0%, rgba(20, 7, 27, 0.42) 100%), url('/images/royal-amethyst-garden-bg.jpg')",
+          "radial-gradient(ellipse at 50% 42%, rgba(44, 18, 56, 0.34) 0%, rgba(20, 7, 26, 0.64) 100%), url('/images/royal-amethyst-garden-bg.jpg')",
         backgroundSize: "cover",
         backgroundPosition: "center",
-        padding: 12,
+        padding: "10px 10px 9px",
         display: "flex",
+        flexDirection: "column",
         alignItems: "center",
-        justifyContent: "center",
+        justifyContent: "space-between",
       }}
     >
-      {/* Airy Warm Parchment Royal Wisteria Garden Folio (Distinct from Dark Velvet Salon!) */}
+      {/* Top-left subtle Château micro-index (keeps top-right clear for DEMO AKTIF badge) */}
       <div
         style={{
           position: "relative",
-          zIndex: 2,
-          width: "94%",
-          height: "95%",
-          borderRadius: 6,
-          background: "linear-gradient(180deg, #FCF8F0 0%, #F5EEE0 100%)",
-          border: "1px solid rgba(184, 147, 82, 0.62)",
-          boxShadow:
-            "0 14px 28px rgba(14, 4, 21, 0.52), inset 0 0 0 3px #FCF8F0, inset 0 0 0 4px rgba(184, 147, 82, 0.28)",
-          padding: "9px 10px 8px",
+          zIndex: 4,
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          gap: 4,
+          fontFamily: '"Cinzel", Georgia, serif',
+          fontSize: 5,
+          fontWeight: 700,
+          letterSpacing: "0.2em",
+          textTransform: "uppercase",
+          color: "#F3DC9B",
+          paddingLeft: 2,
+          marginBottom: 2,
+        }}
+      >
+        <span
+          style={{
+            width: 4,
+            height: 4,
+            transform: "rotate(45deg)",
+            background: "#C8A055",
+            display: "inline-block",
+          }}
+        />
+        <span>ROYAL AMETHYST</span>
+      </div>
+
+      {/* Miniature Living French Château Gate Stage */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 3,
+          width: "92%",
+          flex: "1 1 auto",
+          minHeight: 0,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          justifyContent: "space-between",
-          color: "#4E2A61",
-          textAlign: "center",
-          overflow: "hidden",
         }}
       >
-        {/* Subtle Signature Wisteria, Orchid, Rose & Lavender Garden Corner Florals */}
+        {/* Wrought-Iron & Amethyst Fleur-de-Lis Gate Crown */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/royal-amethyst-tl.jpg"
+          src="/images/royal-amethyst/ra-gate-crown.png"
           alt=""
           aria-hidden="true"
           style={{
-            position: "absolute",
-            top: -10,
-            left: -10,
-            width: 68,
-            height: 68,
-            objectFit: "contain",
-            mixBlendMode: "multiply",
-            opacity: 0.86,
-            pointerEvents: "none",
-          }}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/royal-amethyst-bl.jpg"
-          alt=""
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            bottom: -10,
-            left: -10,
-            width: 66,
-            height: 66,
-            objectFit: "contain",
-            mixBlendMode: "multiply",
-            opacity: 0.84,
-            pointerEvents: "none",
-          }}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/royal-amethyst-br.jpg"
-          alt=""
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            bottom: -10,
-            right: -10,
-            width: 66,
-            height: 66,
-            objectFit: "contain",
-            mixBlendMode: "multiply",
-            opacity: 0.84,
-            pointerEvents: "none",
-          }}
-        />
-
-        {/* Top-left Garden Edition Micro-Index (Top-right stays clear for DEMO AKTIF!) */}
-        <div
-          style={{
-            position: "relative",
-            zIndex: 3,
             width: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-start",
-            gap: 4,
-            fontSize: 5.2,
-            fontWeight: 700,
-            letterSpacing: "0.2em",
-            textTransform: "uppercase",
-            color: "#8E6B38",
-            paddingLeft: 18,
+            height: "auto",
+            display: "block",
+            position: "relative",
+            zIndex: 4,
+            marginBottom: -2,
+            filter: "drop-shadow(0 4px 8px rgba(14, 4, 20, 0.72))",
           }}
-        >
-          <span
-            style={{
-              width: 4,
-              height: 4,
-              borderRadius: "50%",
-              background: "#9E7CB8",
-              display: "inline-block",
-            }}
-          />
-          <span>WISTERIA GARDEN</span>
-        </div>
+        />
 
-        {/* Sculpted Gothic Garden Pergola Pointed Lancet Arch Window */}
+        {/* Luminous Silk Veil Gate Window with Château Dawn & Medici Floral Urns */}
         <div
           style={{
             position: "relative",
-            zIndex: 3,
-            width: "82%",
+            width: "94%",
             flex: "1 1 auto",
             minHeight: 0,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            margin: "2px 0 3px",
-          }}
-        >
-          <svg
-            viewBox="0 0 240 274"
-            style={{
-              width: "100%",
-              height: "100%",
-              maxHeight: "100%",
-              display: "block",
-              filter: "drop-shadow(0 6px 12px rgba(61, 31, 70, 0.22))",
-            }}
-            aria-label="Jendela Lengkung Taman Wisteria Royal Amethyst"
-          >
-            <defs>
-              <clipPath id="ra-cover-lancet-clip">
-                <path d="M 22 260 L 22 120 Q 22 46 120 17 Q 218 46 218 120 L 218 260 Z" />
-              </clipPath>
-              <linearGradient id="ra-cover-gold-stroke" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#D6B678" />
-                <stop offset="50%" stopColor="#A67E3E" />
-                <stop offset="100%" stopColor="#D6B678" />
-              </linearGradient>
-            </defs>
-
-            {/* Outer pointed garden pergola gold rim */}
-            <path
-              d="M 15 266 L 15 118 Q 15 40 120 10 Q 225 40 225 118 L 225 266 Z"
-              fill="#FAF4E8"
-              stroke="url(#ra-cover-gold-stroke)"
-              strokeWidth="2.2"
-            />
-
-            {/* Razor-sharp Sunlit Outdoor Royal Wisteria & Lavender Garden Photo */}
-            <image
-              href="/images/royal-amethyst-editorial-cover.jpg"
-              x="18"
-              y="14"
-              width="204"
-              height="250"
-              preserveAspectRatio="xMidYMid slice"
-              clipPath="url(#ra-cover-lancet-clip)"
-            />
-
-            {/* Inner crisp gilt arch frame */}
-            <path
-              d="M 22 260 L 22 120 Q 22 46 120 17 Q 218 46 218 120 L 218 260 Z"
-              fill="none"
-              stroke="rgba(184, 147, 82, 0.85)"
-              strokeWidth="1.4"
-            />
-
-            {/* Apex amethyst & gold garden finial */}
-            <path
-              d="M 120 3 L 125 10 L 120 17 L 115 10 Z"
-              fill="#9E7CB8"
-              stroke="#B89352"
-              strokeWidth="1.1"
-            />
-          </svg>
-        </div>
-
-        {/* Parchment Royal Garden Cartouche Footer */}
-        <div
-          style={{
-            position: "relative",
-            zIndex: 3,
-            width: "100%",
-            borderTop: "1px solid rgba(184, 147, 82, 0.38)",
-            paddingTop: 4,
+            background:
+              "radial-gradient(ellipse at 50% 24%, #FFFEF9 0%, #FBF7EE 58%, #EDE0F2 100%)",
+            borderLeft: "5px solid #2D2433",
+            borderRight: "5px solid #2D2433",
+            boxShadow: "inset 0 0 18px rgba(61, 31, 70, 0.22)",
+            overflow: "hidden",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: 1,
+            justifyContent: "flex-start",
+            paddingTop: 8,
+            textAlign: "center",
           }}
         >
+          {/* Subtle sunlit Château Wisteria Dawn behind veil */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/royal-amethyst/ra-chateau-dawn.jpg"
+            alt=""
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              opacity: 0.24,
+              pointerEvents: "none",
+            }}
+          />
+
           <span
             style={{
-              fontSize: 5.4,
+              position: "relative",
+              zIndex: 2,
+              fontFamily: '"Cinzel", Georgia, serif',
+              fontSize: 4.8,
               fontWeight: 700,
               letterSpacing: "0.22em",
-              textTransform: "uppercase",
-              color: "#A88346",
+              color: "#7A5E87",
             }}
           >
             THE WEDDING OF
           </span>
           <div
             style={{
-              fontFamily: '"Pinyon Script", "Cormorant Garamond", cursive',
-              fontSize: 19,
-              lineHeight: 1.02,
-              color: "#4E2A61",
+              position: "relative",
+              zIndex: 2,
+              fontFamily: '"Cormorant Garamond", Georgia, serif',
+              fontSize: 16,
+              fontWeight: 700,
+              lineHeight: 1.05,
+              color: "#3D1F46",
+              marginTop: 2,
             }}
           >
-            Ananda <span style={{ color: "#B89352" }}>&amp;</span> Amira
+            Raka <span style={{ color: "#B89352", fontStyle: "italic", fontWeight: 500 }}>&amp;</span> Nadia
           </div>
           <span
             style={{
-              fontSize: 5.6,
-              fontWeight: 700,
-              letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              color: "#765C82",
+              position: "relative",
+              zIndex: 2,
+              fontFamily: '"Cinzel", Georgia, serif',
+              fontSize: 5,
+              letterSpacing: "0.16em",
+              color: "#6F567D",
+              marginTop: 1,
             }}
           >
-            12 SEPTEMBER 2026 · ROYAL GARDEN
+            12 DES 2026
           </span>
+
+          {/* Twin Medici Wisteria Urns */}
+          <div
+            style={{
+              position: "absolute",
+              left: 3,
+              right: 3,
+              bottom: -2,
+              height: "48%",
+              zIndex: 3,
+              display: "flex",
+              alignItems: "flex-end",
+              justifyContent: "space-between",
+              pointerEvents: "none",
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/royal-amethyst/ra-urn-left.png"
+              alt=""
+              style={{
+                height: "94%",
+                width: "auto",
+                objectFit: "contain",
+                filter: "drop-shadow(0 2px 5px rgba(36, 14, 45, 0.32))",
+              }}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/royal-amethyst/ra-urn-right.png"
+              alt=""
+              style={{
+                height: "94%",
+                width: "auto",
+                objectFit: "contain",
+                filter: "drop-shadow(0 2px 5px rgba(36, 14, 45, 0.32))",
+              }}
+            />
+          </div>
         </div>
+
+        {/* Limestone Balustrade Base */}
+        <div
+          style={{
+            width: "100%",
+            height: 20,
+            overflow: "hidden",
+            borderRadius: "0 0 3px 3px",
+            boxShadow: "0 6px 14px rgba(12, 4, 18, 0.7)",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/royal-amethyst/ra-balustrade.jpg"
+            alt=""
+            aria-hidden="true"
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          />
+        </div>
+      </div>
+
+      {/* Miniature Cream Pill */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 4,
+          marginTop: 5,
+          padding: "3px 10px",
+          borderRadius: 999,
+          background: "linear-gradient(180deg, #FFFDF9 0%, #EFE5F5 100%)",
+          border: "1px solid rgba(184, 147, 82, 0.65)",
+          fontFamily: '"Cinzel", Georgia, serif',
+          fontSize: 5.2,
+          fontWeight: 700,
+          letterSpacing: "0.14em",
+          color: "#3D1F46",
+          textTransform: "uppercase",
+        }}
+      >
+        CHÂTEAU WISTERIA · AMETHYST
       </div>
     </div>
   );

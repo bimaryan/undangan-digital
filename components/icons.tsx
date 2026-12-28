@@ -49,6 +49,7 @@ import {
   faPeopleGroup,
   faPlay,
   faPlus,
+  faPrint,
   faReceipt,
   faRightFromBracket,
   faShieldHalved,
@@ -259,6 +260,10 @@ export function IconFinance({ size = 15, className }: IconProps) {
 
 export function IconDownload({ size = 14, className }: IconProps) {
   return <FaIcon icon={faDownload} size={size} className={className} />;
+}
+
+export function IconPrinter({ size = 14, className }: IconProps) {
+  return <FaIcon icon={faPrint} size={size} className={className} />;
 }
 
 export function IconArrowUp({ size = 13, className }: IconProps) {

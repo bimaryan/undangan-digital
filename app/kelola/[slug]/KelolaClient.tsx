@@ -1,9 +1,11 @@
 "use client";
 
 import React, { Suspense, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
   IconExternalLink,
+  IconPrinter,
   IconRefresh,
   IconShieldLock,
   IconSparkles,
@@ -19,6 +21,7 @@ import { EditGuestModal } from "./_components/EditGuestModal";
 import { GuestListCard } from "./_components/GuestListCard";
 import { RsvpBookCard } from "./_components/RsvpBookCard";
 import { StatsStrip } from "./_components/StatsStrip";
+import { buildGuestbookEntries } from "./_components/guestbookRecap";
 import type { GuestFilter, KelolaUndangan, RsvpItem, TamuItem } from "./_components/types";
 import styles from "./kelola.module.css";
 
@@ -282,6 +285,11 @@ function KelolaContent() {
     });
   }, [tamu, searchQuery, filterKirim, sentMap]);
 
+  const guestbookRecap = useMemo(
+    () => buildGuestbookEntries(tamu, rsvpList),
+    [tamu, rsvpList]
+  );
+
   const totalTamu = tamu.length;
   const sudahDikirimCount = Object.keys(sentMap).filter((id) => sentMap[Number(id)]).length;
   const belumDikirimCount = Math.max(0, totalTamu - sudahDikirimCount);
@@ -346,6 +354,13 @@ function KelolaContent() {
         }
         actions={
           <>
+            <Link
+              href={`/kelola/${encodeURIComponent(undangan.slug)}/cetak-buku-tamu`}
+              className={shellStyles.btn}
+            >
+              <IconPrinter size={14} />
+              <span>Cetak Buku Tamu</span>
+            </Link>
             <button type="button" onClick={muat} className={shellStyles.btn}>
               <IconRefresh size={14} />
               <span>Segarkan Data</span>
@@ -363,10 +378,12 @@ function KelolaContent() {
         }
         sidebar={
           <KelolaSidebar
+            slug={undangan.slug}
             namaAnak={undangan.nama_anak}
             namaOrangTua={undangan.nama_orang_tua}
             tamuCount={tamu.length}
             rsvpCount={rsvpList.length}
+            hadirRecapCount={guestbookRecap.totalKonfirmasiHadir}
             activeTab={activeTab}
             onSelectTab={setActiveTab}
           />
@@ -451,7 +468,12 @@ function KelolaContent() {
           ) : null}
 
           {activeTab === "rsvp" ? (
-            <RsvpBookCard rsvpList={rsvpList} onRefresh={muat} onDeleteRsvp={hapusRsvp} />
+            <RsvpBookCard
+              rsvpList={rsvpList}
+              printHref={`/kelola/${encodeURIComponent(undangan.slug)}/cetak-buku-tamu`}
+              onRefresh={muat}
+              onDeleteRsvp={hapusRsvp}
+            />
           ) : null}
 
           {editingTamu ? (

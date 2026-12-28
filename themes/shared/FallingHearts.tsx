@@ -10,19 +10,25 @@ const HEART_PALETTE = [
   "#EFE2CE", // antique cream
 ];
 
+const SPRITE_CANVAS_SIZE = 48;
+const SPRITE_DRAW_SIZE = 30;
+const SPRITE_HALF = SPRITE_CANVAS_SIZE / 2;
+
 type FallingHeartsProps = {
   count?: number;
   contained?: boolean;
   burstKey?: number;
 };
 
-function drawHeart(
-  ctx: CanvasRenderingContext2D,
-  size: number,
-  color: string,
-  outlineColor?: string
-) {
-  const s = size / 2;
+function createHeartSprite(color: string, outlineColor: string): HTMLCanvasElement {
+  const off = document.createElement("canvas");
+  off.width = SPRITE_CANVAS_SIZE;
+  off.height = SPRITE_CANVAS_SIZE;
+  const ctx = off.getContext("2d");
+  if (!ctx) return off;
+
+  ctx.translate(SPRITE_HALF, SPRITE_HALF);
+  const s = SPRITE_DRAW_SIZE / 2;
   ctx.beginPath();
   ctx.moveTo(0, s * 0.85);
   ctx.bezierCurveTo(-s * 1.15, s * 0.15, -s * 1.15, -s * 0.78, -s * 0.5, -s * 0.78);
@@ -32,11 +38,10 @@ function drawHeart(
   ctx.closePath();
   ctx.fillStyle = color;
   ctx.fill();
-  if (outlineColor) {
-    ctx.strokeStyle = outlineColor;
-    ctx.lineWidth = 0.7;
-    ctx.stroke();
-  }
+  ctx.strokeStyle = outlineColor;
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+  return off;
 }
 
 type AmbientHeart = {
@@ -49,7 +54,7 @@ type AmbientHeart = {
   angleSpeed: number;
   swaySpeed: number;
   swayDist: number;
-  color: string;
+  sprite: HTMLCanvasElement;
   opacity: number;
   flipPhase: number;
   flipSpeed: number;
@@ -61,11 +66,10 @@ type BurstHeart = {
   vx: number;
   vy: number;
   gravity: number;
-  size: number;
   maxSize: number;
   angle: number;
   angleSpeed: number;
-  color: string;
+  sprite: HTMLCanvasElement;
   life: number;
   maxLife: number;
 };
@@ -87,12 +91,28 @@ export function FallingHearts({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
+
+    const spriteCache = new Map<string, HTMLCanvasElement>();
+    const getSprite = (color: string, burst = false) => {
+      const key = `${color}:${burst ? "b" : "a"}`;
+      let cached = spriteCache.get(key);
+      if (!cached) {
+        cached = createHeartSprite(
+          color,
+          burst ? "rgba(246, 238, 226, 0.45)" : "rgba(246, 238, 226, 0.35)"
+        );
+        spriteCache.set(key, cached);
+      }
+      return cached;
+    };
+
+    const getDpr = () => Math.min(window.devicePixelRatio || 1, 1.5);
 
     const measure = () => {
       if (contained && canvas.parentElement) {
@@ -101,19 +121,40 @@ export function FallingHearts({
           h: Math.max(300, canvas.parentElement.clientHeight || 700),
         };
       }
-      return { w: window.innerWidth, h: window.innerHeight };
+      return {
+        w: Math.max(200, document.documentElement.clientWidth || window.innerWidth),
+        h: Math.max(300, window.innerHeight),
+      };
     };
 
-    let animId: number;
-    const initial = measure();
-    let width = (canvas.width = initial.w);
-    let height = (canvas.height = initial.h);
+    let dpr = getDpr();
+    let width = 0;
+    let height = 0;
 
+    const applySize = (nextW: number, nextH: number) => {
+      dpr = getDpr();
+      width = nextW;
+      height = nextH;
+      canvas.width = Math.round(nextW * dpr);
+      canvas.height = Math.round(nextH * dpr);
+    };
+
+    const initial = measure();
+    applySize(initial.w, initial.h);
+
+    let resizeTimer: number | null = null;
     const handleResize = () => {
-      if (!canvas) return;
-      const next = measure();
-      width = canvas.width = next.w;
-      height = canvas.height = next.h;
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resizeTimer = null;
+        if (!canvasRef.current) return;
+        const next = measure();
+        if (!contained && next.w === width && Math.abs(next.h - height) < 140) {
+          return;
+        }
+        if (next.w === width && next.h === height) return;
+        applySize(next.w, next.h);
+      }, 150);
     };
 
     let ro: ResizeObserver | null = null;
@@ -121,11 +162,12 @@ export function FallingHearts({
       ro = new ResizeObserver(handleResize);
       ro.observe(canvas.parentElement);
     } else {
-      window.addEventListener("resize", handleResize);
+      window.addEventListener("resize", handleResize, { passive: true });
     }
 
     const hearts: AmbientHeart[] = [];
     for (let i = 0; i < count; i++) {
+      const color = HEART_PALETTE[i % HEART_PALETTE.length];
       hearts.push({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -136,7 +178,7 @@ export function FallingHearts({
         angleSpeed: (Math.random() - 0.5) * 0.014,
         swaySpeed: 0.015 + Math.random() * 0.016,
         swayDist: 0.45 + Math.random() * 0.75,
-        color: HEART_PALETTE[i % HEART_PALETTE.length],
+        sprite: getSprite(color, false),
         opacity: 0.45 + Math.random() * 0.35,
         flipPhase: Math.random() * Math.PI * 2,
         flipSpeed: 0.02 + Math.random() * 0.025,
@@ -152,40 +194,53 @@ export function FallingHearts({
       for (let i = 0; i < total; i++) {
         const theta = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.35;
         const speed = (contained ? 1.8 : 2.6) + Math.random() * (contained ? 3.2 : 4.8);
+        const color = HEART_PALETTE[i % HEART_PALETTE.length];
         burstHearts.push({
           x: originX + (Math.random() - 0.5) * 30,
           y: originY + (Math.random() - 0.5) * 30,
           vx: Math.cos(theta) * speed,
           vy: Math.sin(theta) * speed - (contained ? 1.3 : 1.8),
           gravity: 0.055 + Math.random() * 0.035,
-          size: 3,
           maxSize: (contained ? 12 : 16) + Math.random() * (contained ? 10 : 14),
           angle: (Math.random() - 0.5) * 0.8,
           angleSpeed: (Math.random() - 0.5) * 0.05,
-          color: HEART_PALETTE[i % HEART_PALETTE.length],
+          sprite: getSprite(color, true),
           life: 0,
           maxLife: 110 + Math.random() * 65,
         });
       }
     };
 
-    let tick = 0;
-    const render = () => {
-      tick++;
-      ctx.clearRect(0, 0, width, height);
+    let animId = 0;
+    let lastTime = performance.now();
+    let elapsedFrames = 0;
+    let isHidden = document.hidden;
+
+    const render = (now: number) => {
+      if (isHidden) return;
+
+      const rawMs = now - lastTime;
+      lastTime = now;
+      const dt = rawMs > 0 ? Math.min(rawMs, 40) / 16.6667 : 1;
+      elapsedFrames += dt;
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       while (burstQueueRef.current > 0) {
         burstQueueRef.current -= 1;
         spawnBloomBurst();
       }
 
+      const scaleUnit = dpr / SPRITE_DRAW_SIZE;
+
       // 1. Ambient gently falling hearts
       for (let i = 0; i < hearts.length; i++) {
         const h = hearts[i];
-        h.y += h.speedY;
-        h.x += Math.sin(tick * h.swaySpeed + i) * h.swayDist + h.speedX;
-        h.angle += h.angleSpeed;
-        h.flipPhase += h.flipSpeed;
+        h.y += h.speedY * dt;
+        h.x += (Math.sin(elapsedFrames * h.swaySpeed + i) * h.swayDist + h.speedX) * dt;
+        h.angle += h.angleSpeed * dt;
+        h.flipPhase += h.flipSpeed * dt;
 
         if (h.y > height + 24) {
           h.y = -20;
@@ -195,51 +250,71 @@ export function FallingHearts({
         if (h.x < -24) h.x = width + 18;
 
         const scaleX = 0.55 + Math.abs(Math.cos(h.flipPhase)) * 0.45;
-        ctx.save();
-        ctx.translate(h.x, h.y);
-        ctx.rotate(h.angle);
-        ctx.scale(scaleX, 1);
+        const cos = Math.cos(h.angle);
+        const sin = Math.sin(h.angle);
+        const sy = h.size * scaleUnit;
+        const sx = sy * scaleX;
+
+        ctx.setTransform(cos * sx, sin * sx, -sin * sy, cos * sy, h.x * dpr, h.y * dpr);
         ctx.globalAlpha = h.opacity;
-        drawHeart(ctx, h.size, h.color, "rgba(246, 238, 226, 0.35)");
-        ctx.restore();
+        ctx.drawImage(h.sprite, -SPRITE_HALF, -SPRITE_HALF);
       }
 
       // 2. Blooming hearts burst (saat tirai terbuka)
-      for (let i = burstHearts.length - 1; i >= 0; i--) {
-        const b = burstHearts[i];
-        b.life += 1;
-        if (b.life >= b.maxLife) {
-          burstHearts.splice(i, 1);
-          continue;
+      if (burstHearts.length > 0) {
+        const drag = Math.pow(0.985, dt);
+        for (let i = burstHearts.length - 1; i >= 0; i--) {
+          const b = burstHearts[i];
+          b.life += dt;
+          if (b.life >= b.maxLife) {
+            burstHearts.splice(i, 1);
+            continue;
+          }
+
+          b.vx *= drag;
+          b.vy = b.vy * drag + b.gravity * dt;
+          b.x += (b.vx + Math.sin(b.life * 0.08 + i) * 0.45) * dt;
+          b.y += b.vy * dt;
+          b.angle += b.angleSpeed * dt;
+
+          const progress = b.life / b.maxLife;
+          const bloomScale =
+            progress < 0.18 ? 0.2 + (progress / 0.18) * 0.95 : 1.15 - progress * 0.25;
+          const alpha =
+            progress < 0.12 ? progress / 0.12 : Math.max(0, 1 - (progress - 0.35) / 0.65);
+
+          const cos = Math.cos(b.angle);
+          const sin = Math.sin(b.angle);
+          const s = b.maxSize * bloomScale * scaleUnit;
+
+          ctx.setTransform(cos * s, sin * s, -sin * s, cos * s, b.x * dpr, b.y * dpr);
+          ctx.globalAlpha = Math.min(0.92, alpha);
+          ctx.drawImage(b.sprite, -SPRITE_HALF, -SPRITE_HALF);
         }
-
-        b.vx *= 0.985;
-        b.vy = b.vy * 0.985 + b.gravity;
-        b.x += b.vx + Math.sin(b.life * 0.08 + i) * 0.45;
-        b.y += b.vy;
-        b.angle += b.angleSpeed;
-
-        const progress = b.life / b.maxLife;
-        // Bloom-in cepat (0 -> 0.18), melayang, lalu fade-out lembut
-        const bloomScale = progress < 0.18 ? 0.2 + (progress / 0.18) * 0.95 : 1.15 - progress * 0.25;
-        const alpha = progress < 0.12 ? progress / 0.12 : Math.max(0, 1 - (progress - 0.35) / 0.65);
-
-        ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.rotate(b.angle);
-        ctx.scale(bloomScale, bloomScale);
-        ctx.globalAlpha = Math.min(0.92, alpha);
-        drawHeart(ctx, b.maxSize, b.color, "rgba(246, 238, 226, 0.45)");
-        ctx.restore();
       }
 
       animId = requestAnimationFrame(render);
     };
 
-    animId = requestAnimationFrame(render);
+    const handleVisibility = () => {
+      isHidden = document.hidden;
+      if (isHidden) {
+        cancelAnimationFrame(animId);
+      } else {
+        lastTime = performance.now();
+        animId = requestAnimationFrame(render);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    if (!isHidden) {
+      animId = requestAnimationFrame(render);
+    }
 
     return () => {
       cancelAnimationFrame(animId);
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      document.removeEventListener("visibilitychange", handleVisibility);
       if (ro) {
         ro.disconnect();
       } else {
@@ -253,12 +328,15 @@ export function FallingHearts({
       ref={canvasRef}
       style={{
         position: contained ? "absolute" : "fixed",
-        top: 0,
-        left: 0,
-        width: contained ? "100%" : "100vw",
-        height: contained ? "100%" : "100vh",
+        inset: 0,
+        width: "100%",
+        height: "100%",
         pointerEvents: "none",
         zIndex: 30,
+        transform: "translate3d(0, 0, 0)",
+        willChange: "transform",
+        contain: "strict",
+        backfaceVisibility: "hidden",
       }}
       aria-hidden="true"
     />
