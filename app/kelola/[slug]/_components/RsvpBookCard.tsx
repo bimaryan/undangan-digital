@@ -1,7 +1,15 @@
 "use client";
 
 import React from "react";
-import { IconCheck, IconMessageSquare, IconRefresh, IconTrash, IconXCircle } from "@/components/icons";
+import Link from "next/link";
+import {
+  IconCheck,
+  IconMessageSquare,
+  IconPrinter,
+  IconRefresh,
+  IconTrash,
+  IconXCircle,
+} from "@/components/icons";
 import type { RsvpItem } from "./types";
 import { getPageNumbers } from "./GuestListCard";
 import styles from "../kelola.module.css";
@@ -10,11 +18,17 @@ const PAGE_SIZE = 10;
 
 type RsvpBookCardProps = {
   rsvpList: RsvpItem[];
+  printHref: string;
   onRefresh: () => void;
   onDeleteRsvp: (id: number) => void;
 };
 
-export function RsvpBookCard({ rsvpList, onRefresh, onDeleteRsvp }: RsvpBookCardProps) {
+export function RsvpBookCard({
+  rsvpList,
+  printHref,
+  onRefresh,
+  onDeleteRsvp,
+}: RsvpBookCardProps) {
   const [currentPage, setCurrentPage] = React.useState(1);
 
   const totalPages = Math.max(1, Math.ceil(rsvpList.length / PAGE_SIZE));
@@ -37,14 +51,24 @@ export function RsvpBookCard({ rsvpList, onRefresh, onDeleteRsvp }: RsvpBookCard
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onRefresh}
-            className={`${styles.btnSecondary} ${styles.btnSmall}`}
-          >
-            <IconRefresh size={13} />
-            <span>Segarkan Data</span>
-          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <Link
+              href={printHref}
+              className={`${styles.btnPrimary} ${styles.btnSmall}`}
+              style={{ textDecoration: "none" }}
+            >
+              <IconPrinter size={13} />
+              <span>Cetak Buku Tamu</span>
+            </Link>
+            <button
+              type="button"
+              onClick={onRefresh}
+              className={`${styles.btnSecondary} ${styles.btnSmall}`}
+            >
+              <IconRefresh size={13} />
+              <span>Segarkan Data</span>
+            </button>
+          </div>
         </div>
 
         {rsvpList.length === 0 ? (

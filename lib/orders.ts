@@ -18,6 +18,15 @@ import {
   type IntakeStatus,
   type OrderIntakeData,
 } from "./orderIntake";
+import {
+  calculateVoucherPricing,
+  claimVoucherInTransaction,
+  normalizeVoucherCode,
+  releaseVoucherUsage,
+  VoucherError,
+} from "./vouchers";
+
+export { VoucherError };
 
 export class ThemeUnavailableError extends Error {
   constructor(message: string) {
@@ -50,12 +59,17 @@ export type OrderRecord = {
   undangan_nama_anak?: string | null;
   undangan_status?: "active" | "archived" | null;
   nominal?: number | null;
+  harga_awal?: number | null;
+  voucher_kode?: string | null;
+  diskon_persen?: number | null;
+  diskon_nominal?: number | null;
   metode_bayar?: string | null;
   status_bayar?: string | null;
   intake_token?: string | null;
   intake_status?: IntakeStatus;
   intake_data?: OrderIntakeData | null;
   intake_updated_at?: string | null;
+  intake_seen_at?: string | null;
 };
 
 const REQUIRED_TABLES = [
@@ -165,7 +179,12 @@ async function ensureOrderPresetColumns(): Promise<void> {
           ADD COLUMN IF NOT EXISTS intake_token VARCHAR(64),
           ADD COLUMN IF NOT EXISTS intake_status VARCHAR(20) NOT NULL DEFAULT 'empty',
           ADD COLUMN IF NOT EXISTS intake_data JSONB NOT NULL DEFAULT '{}'::jsonb,
-          ADD COLUMN IF NOT EXISTS intake_updated_at TIMESTAMP WITHOUT TIME ZONE;
+          ADD COLUMN IF NOT EXISTS intake_updated_at TIMESTAMP WITHOUT TIME ZONE,
+          ADD COLUMN IF NOT EXISTS intake_seen_at TIMESTAMP WITHOUT TIME ZONE,
+          ADD COLUMN IF NOT EXISTS harga_awal INTEGER,
+          ADD COLUMN IF NOT EXISTS voucher_kode VARCHAR(40),
+          ADD COLUMN IF NOT EXISTS diskon_persen INTEGER NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS diskon_nominal INTEGER NOT NULL DEFAULT 0;
       `);
       // Backfill intake_token untuk pesanan lama yang belum memilikinya
       const missing = await pool.query<{ id: number }>(
@@ -205,6 +224,7 @@ export async function createOrder(input: {
   catatan?: string;
   fitur?: unknown;
   layout_id?: unknown;
+  voucher_kode?: string;
 }): Promise<OrderRecord> {
   await assertDbSchema();
   await ensureOrderPresetColumns();
@@ -256,47 +276,87 @@ export async function createOrder(input: {
     );
   }
 
-  // Kode pesanan acak bisa saja bertabrakan dengan yang sudah ada saat dua
-  // pembuatan order berlangsung bersamaan — ulangi dengan kode baru khusus
-  // untuk pelanggaran unik 23505; error lain tetap dilempar apa adanya.
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const kode = generateOrderCode();
-    const intakeToken = generateIntakeToken();
-    try {
-      const res = await pool.query<OrderRecord>(
-        `INSERT INTO pesanan (
-          kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
-          judul_acara, tanggal_acara, catatan, fitur, layout_id, nominal, status,
-          intake_token, intake_status, intake_data
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, $12, 'pending', $13, 'empty', '{}'::jsonb)
-        RETURNING
-          id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
-          judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id,
-          nominal, status, undangan_id, confirmed_at, created_at,
-          intake_token, intake_status, intake_data, intake_updated_at::text AS intake_updated_at`,
-        [
-          kode,
-          kategori,
-          temaId,
-          namaTema.slice(0, 120),
-          input.nama_pemesan.trim().slice(0, 255),
-          input.whatsapp.trim().slice(0, 40),
-          input.judul_acara?.trim().slice(0, 255) || null,
-          cleanDate,
-          input.catatan?.trim().slice(0, 2000) || null,
-          JSON.stringify(fitur),
-          layoutId,
-          themePrice.nominal,
-          intakeToken,
-        ]
-      );
-      return res.rows[0];
-    } catch (err) {
-      if ((err as { code?: string })?.code !== "23505" || attempt === 4) throw err;
+  const requestedVoucher = normalizeVoucherCode(input.voucher_kode);
+
+  // Gunakan transaksi agar klaim kuota voucher + pembuatan pesanan berjalan atomik
+  // (bila pembuatan pesanan gagal, kuota voucher otomatis rollback).
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    let hargaAwal = themePrice.nominal;
+    let finalNominal = themePrice.nominal;
+    let appliedVoucherKode: string | null = null;
+    let diskonPersen = 0;
+    let diskonNominal = 0;
+
+    if (requestedVoucher) {
+      const claimed = await claimVoucherInTransaction(client, requestedVoucher);
+      const pricing = calculateVoucherPricing(themePrice.nominal, claimed.diskon_persen);
+      hargaAwal = pricing.harga_awal;
+      diskonPersen = pricing.diskon_persen;
+      diskonNominal = pricing.diskon_nominal;
+      finalNominal = pricing.total_bayar;
+      appliedVoucherKode = claimed.kode;
     }
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const kode = generateOrderCode();
+      const intakeToken = generateIntakeToken();
+      try {
+        await client.query("SAVEPOINT order_insert_attempt");
+        const res = await client.query<OrderRecord>(
+          `INSERT INTO pesanan (
+            kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+            judul_acara, tanggal_acara, catatan, fitur, layout_id,
+            nominal, harga_awal, voucher_kode, diskon_persen, diskon_nominal, status,
+            intake_token, intake_status, intake_data
+          )
+          VALUES (
+            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11,
+            $12, $13, $14, $15, $16, 'pending',
+            $17, 'empty', '{}'::jsonb
+          )
+          RETURNING
+            id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+            judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id,
+            nominal, harga_awal, voucher_kode, diskon_persen, diskon_nominal,
+            status, undangan_id, confirmed_at, created_at,
+            intake_token, intake_status, intake_data, intake_updated_at::text AS intake_updated_at`,
+          [
+            kode,
+            kategori,
+            temaId,
+            namaTema.slice(0, 120),
+            input.nama_pemesan.trim().slice(0, 255),
+            input.whatsapp.trim().slice(0, 40),
+            input.judul_acara?.trim().slice(0, 255) || null,
+            cleanDate,
+            input.catatan?.trim().slice(0, 2000) || null,
+            JSON.stringify(fitur),
+            layoutId,
+            finalNominal,
+            hargaAwal,
+            appliedVoucherKode,
+            diskonPersen,
+            diskonNominal,
+            intakeToken,
+          ]
+        );
+        await client.query("COMMIT");
+        return res.rows[0];
+      } catch (err) {
+        await client.query("ROLLBACK TO SAVEPOINT order_insert_attempt").catch(() => {});
+        if ((err as { code?: string })?.code !== "23505" || attempt === 4) throw err;
+      }
+    }
+    throw new Error("Gagal membuat kode pesanan unik.");
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw err;
+  } finally {
+    client.release();
   }
-  throw new Error("Gagal membuat kode pesanan unik.");
 }
 
 export async function listOrders(): Promise<OrderRecord[]> {
@@ -308,8 +368,11 @@ export async function listOrders(): Promise<OrderRecord[]> {
        p.nama_pemesan, p.whatsapp, p.judul_acara,
        p.tanggal_acara::text AS tanggal_acara,
        p.catatan, p.fitur, p.layout_id, p.status, p.undangan_id, p.confirmed_at, p.created_at,
-       p.nominal, p.metode_bayar, p.status_bayar,
-       p.intake_token, p.intake_status, p.intake_data, p.intake_updated_at::text AS intake_updated_at,
+       p.nominal, p.harga_awal, p.voucher_kode, p.diskon_persen, p.diskon_nominal,
+       p.metode_bayar, p.status_bayar,
+       p.intake_token, p.intake_status, p.intake_data,
+       p.intake_updated_at::text AS intake_updated_at,
+       p.intake_seen_at::text AS intake_seen_at,
        u.slug AS undangan_slug,
        u.akses_token AS undangan_akses_token,
        u.nama_anak AS undangan_nama_anak,
@@ -425,7 +488,8 @@ export async function getOrderByCode(kode: string): Promise<OrderRecord | null> 
     `SELECT
        id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
        judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id, status,
-       nominal, metode_bayar, status_bayar, undangan_id, confirmed_at, created_at,
+       nominal, harga_awal, voucher_kode, diskon_persen, diskon_nominal,
+       metode_bayar, status_bayar, undangan_id, confirmed_at, created_at,
        intake_token, intake_status, intake_data, intake_updated_at::text AS intake_updated_at
      FROM pesanan
      WHERE kode_pesanan = $1
@@ -478,7 +542,8 @@ export async function saveOrderIntakeData(input: {
      RETURNING
        id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
        judul_acara, tanggal_acara::text AS tanggal_acara, catatan, fitur, layout_id, status,
-       nominal, metode_bayar, status_bayar, undangan_id, confirmed_at, created_at,
+       nominal, harga_awal, voucher_kode, diskon_persen, diskon_nominal,
+       metode_bayar, status_bayar, undangan_id, confirmed_at, created_at,
        intake_token, intake_status, intake_data, intake_updated_at::text AS intake_updated_at`,
     [JSON.stringify(sanitized), nextStatus, order.id]
   );
@@ -537,17 +602,44 @@ export async function updateOrderStatus(
   status: "pending" | "cancelled"
 ): Promise<OrderRecord | null> {
   await assertDbSchema();
-  const res = await pool.query<OrderRecord>(
-    `UPDATE pesanan
-     SET status = $1
-     WHERE id = $2
-     RETURNING
-       id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
-       judul_acara, tanggal_acara::text AS tanggal_acara, catatan, status,
-       undangan_id, confirmed_at, created_at`,
-    [status, id]
-  );
-  return res.rows[0] ?? null;
+  await ensureOrderPresetColumns();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const prevRes = await client.query<{ status: OrderStatus; voucher_kode: string | null }>(
+      `SELECT status, voucher_kode FROM pesanan WHERE id = $1 FOR UPDATE`,
+      [id]
+    );
+    const prev = prevRes.rows[0];
+    if (!prev) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    // Jika pesanan yang memakai voucher dibatalkan, kembalikan kuota vouchernya secara otomatis
+    if (prev.status !== "cancelled" && status === "cancelled" && prev.voucher_kode) {
+      await releaseVoucherUsage(client, prev.voucher_kode);
+    }
+
+    const res = await client.query<OrderRecord>(
+      `UPDATE pesanan
+       SET status = $1
+       WHERE id = $2
+       RETURNING
+         id, kode_pesanan, kategori, tema_id, nama_tema, nama_pemesan, whatsapp,
+         judul_acara, tanggal_acara::text AS tanggal_acara, catatan, status,
+         nominal, harga_awal, voucher_kode, diskon_persen, diskon_nominal,
+         undangan_id, confirmed_at, created_at`,
+      [status, id]
+    );
+    await client.query("COMMIT");
+    return res.rows[0] ?? null;
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 export async function deleteOrder(id: number): Promise<boolean> {

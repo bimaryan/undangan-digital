@@ -38,9 +38,15 @@ async function CheckoutContent({ params }: { params: Promise<{ kode: string }> }
   }
 
   const amount =
-    order.nominal && Number(order.nominal) > 0
+    typeof order.nominal === "number" && Number.isFinite(order.nominal) && order.nominal >= 0
       ? Number(order.nominal)
       : (await getThemePrice(order.tema_id)).nominal;
+  const hasVoucher =
+    Boolean(order.voucher_kode) && (Number(order.diskon_nominal) || 0) > 0;
+  const hargaAwal =
+    Number(order.harga_awal) > 0
+      ? Number(order.harga_awal)
+      : amount + (Number(order.diskon_nominal) || 0);
   // Kolom status_bayar default-nya "paid", jadi penanda lunas yang aman adalah
   // adanya metode_bayar terisi (ditulis admin saat verifikasi manual di
   // Laporan Keuangan, mis. "QRIS"). Baris lama hasil DOKU juga terdeteksi
@@ -75,7 +81,7 @@ async function CheckoutContent({ params }: { params: Promise<{ kode: string }> }
   // dibuat server-side dengan nominal pesanan terkunci di dalamnya.
   // Tanpa payload, fallback ke gambar QRIS statis private. Keduanya hanya
   // dimuat server-side sebagai data URI untuk halaman ini — tanpa URL publik.
-  const canShowQr = needsPayment && !paymentExpired;
+  const canShowQr = needsPayment && !paymentExpired && amount > 0;
   const qrisPayload = canShowQr ? await getStaticQrisPayload().catch(() => null) : null;
   const dynamicQrisDataUri =
     canShowQr && qrisPayload
@@ -148,9 +154,39 @@ async function CheckoutContent({ params }: { params: Promise<{ kode: string }> }
             ) : null}
           </div>
 
+          {hasVoucher ? (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 6,
+                paddingBottom: 12,
+                marginBottom: 12,
+                borderBottom: "1px dashed #e3ddd0",
+                fontSize: 13,
+                color: "#4e566a",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+                <span>Harga Tema</span>
+                <span style={{ textDecoration: "line-through", color: "#8a92a5" }}>
+                  {formatRupiah(hargaAwal)}
+                </span>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+                <span>
+                  Voucher <strong>{order.voucher_kode}</strong> (-{order.diskon_persen}%)
+                </span>
+                <strong style={{ color: "#166534" }}>
+                  -{formatRupiah(Number(order.diskon_nominal) || 0)}
+                </strong>
+              </div>
+            </div>
+          ) : null}
+
           <div className={styles.totalRow}>
             <span>Total Pembayaran</span>
-            <strong>{formatRupiah(amount)}</strong>
+            <strong>{amount === 0 ? "Gratis (Rp 0)" : formatRupiah(amount)}</strong>
           </div>
 
         </section>
@@ -179,6 +215,23 @@ async function CheckoutContent({ params }: { params: Promise<{ kode: string }> }
             ) : (
               "."
             )}
+          </section>
+        ) : amount === 0 ? (
+          <section className={styles.noticeCard}>
+            Pesanan <strong>{order.kode_pesanan}</strong> mendapatkan potongan voucher 100% (Gratis).
+            Silakan konfirmasi ke admin
+            {waConfirmHref ? (
+              <>
+                {" "}
+                lewat{" "}
+                <a href={waConfirmHref} target="_blank" rel="noopener noreferrer">
+                  WhatsApp admin
+                </a>
+              </>
+            ) : (
+              ""
+            )}{" "}
+            agar pesanan segera diverifikasi dan formulir data undangan dapat diisi.
           </section>
         ) : qrDataUri ? (
           <section className={styles.methodsCard}>

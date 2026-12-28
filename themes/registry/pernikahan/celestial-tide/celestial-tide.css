@@ -22,22 +22,34 @@
   --ct-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   position: relative;
+  isolation: isolate;
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   color: var(--ct-ivory);
   font-family: var(--ct-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
+  background-color: #0b182a;
+}
+
+/* GPU-promoted fixed backdrop replaces background-attachment: fixed (smooth 60 FPS stars during scroll) */
+.theme-celestial-tide::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   background-color: #0b182a;
   background-image:
     linear-gradient(160deg, rgba(8, 18, 34, 0.56), rgba(14, 30, 52, 0.44)),
     url("/images/celestial-tide-table.jpg");
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
+  transform: translate3d(0, 0, 0);
 }
 
 @media (min-width: 900px) {
-  .theme-celestial-tide {
+  .theme-celestial-tide::before {
     background-image:
       linear-gradient(160deg, rgba(8, 18, 34, 0.52), rgba(14, 30, 52, 0.4)),
       url("/images/celestial-tide-table-wide.jpg");
@@ -46,244 +58,682 @@
 
 .theme-celestial-tide.is-preview {
   min-height: 100%;
-  background-attachment: scroll;
+}
+
+.theme-celestial-tide.is-preview::before {
+  position: absolute;
 }
 
 /* ============================================================================
-   CINEMA-GRADE HD 3D HINGED PERSPECTIVE CELESTIAL SEASIDE PAVILION DOORS
+   SIGNATURE CELESTIAL TIDE FULL-BLEED LIVING OCEAN DIVE-IN OPENING
+   "Astrolabe Horizon Alignment & Moonlit Ocean Voyage" — Flat 2D GPU
    ============================================================================ */
-.theme-celestial-tide .ct-door-stage {
+.theme-celestial-tide .ct-living-overlay {
   position: fixed;
   inset: 0;
   z-index: 95;
-  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
-  opacity: 0;
-  transition: opacity 0.34s ease;
-}
-
-.theme-celestial-tide .ct-door-stage.is-closing,
-.theme-celestial-tide .ct-door-stage.is-opening {
+  pointer-events: none;
+  background: #081222;
   opacity: 1;
+  transition: opacity 0.46s cubic-bezier(0.32, 0, 0.24, 1);
 }
 
-.theme-celestial-tide .ct-door-stage.is-fading {
+.theme-celestial-tide .ct-living-overlay.is-contained {
+  position: absolute;
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-fadeout {
   opacity: 0;
-  transition: opacity 0.34s ease-out;
 }
 
-.theme-celestial-tide .ct-door-light-spill {
+/* FULL-BLEED 100vw x 100dvh Moonlit Coastal Pavilion World */
+.theme-celestial-tide .ct-living-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b182a;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  animation: ctArchAwaken 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ctArchAwaken {
+  0% {
+    opacity: 0.84;
+    transform: translate3d(var(--ct-dx, 0px), var(--ct-dy, -6vh), 0)
+      scale(var(--ct-start-scale, 0.42));
+    border-radius: 260px 260px 14px 14px;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    border-radius: 0px;
+  }
+}
+
+/* Deep Flat 2D GPU Coastal Pavilion Horizon Plunge — ZERO preserve-3d blur */
+.theme-celestial-tide .ct-stage-motion {
   position: absolute;
   inset: 0;
+  transform-origin: 50% 54%;
+  transform: scale(1) translate3d(0, 0, 0);
+  will-change: transform;
+  transition: transform 1.84s cubic-bezier(0.24, 0.08, 0.22, 1);
+}
+
+.theme-celestial-tide .ct-stage-motion.is-custom-photo {
+  transform-origin: 50% 26%;
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-stage-motion,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-stage-motion,
+.theme-celestial-tide .ct-living-overlay.phase-fadeout .ct-stage-motion {
+  transform: scale(1.78) translate3d(0, -1.2%, 0);
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-stage-motion.is-custom-photo,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-stage-motion.is-custom-photo,
+.theme-celestial-tide .ct-living-overlay.phase-fadeout .ct-stage-motion.is-custom-photo {
+  transform: scale(1.32) translate3d(0, 0, 0);
+}
+
+/* 2.5x Foreground Parallax Coastal Archway Silhouettes & Pearl Starlight Orbs */
+.theme-celestial-tide .ct-fg-flyby {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.theme-celestial-tide .ct-fg-arch {
+  position: absolute;
+  top: -8%;
+  bottom: -8%;
+  width: 15%;
+  opacity: 0.72;
+  will-change: transform, opacity;
+  transition:
+    transform 1.66s cubic-bezier(0.25, 0.08, 0.22, 1),
+    opacity 1.1s ease 0.34s;
+}
+
+.theme-celestial-tide .ct-fg-arch.is-left {
+  left: -2%;
+  background: linear-gradient(90deg, rgba(8, 18, 34, 0.92) 0%, rgba(27, 54, 89, 0.42) 55%, transparent 100%);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.theme-celestial-tide .ct-fg-arch.is-right {
+  right: -2%;
+  background: linear-gradient(270deg, rgba(8, 18, 34, 0.92) 0%, rgba(27, 54, 89, 0.42) 55%, transparent 100%);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-fg-arch.is-left,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-fg-arch.is-left,
+.theme-celestial-tide .ct-living-overlay.phase-fadeout .ct-fg-arch.is-left {
+  transform: translate3d(-160%, 0, 0) scale(1.6);
+  opacity: 0;
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-fg-arch.is-right,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-fg-arch.is-right,
+.theme-celestial-tide .ct-living-overlay.phase-fadeout .ct-fg-arch.is-right {
+  transform: translate3d(160%, 0, 0) scale(1.6);
+  opacity: 0;
+}
+
+.theme-celestial-tide .ct-fg-orb {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(0.45);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform 1.62s cubic-bezier(0.25, 0.08, 0.22, 1),
+    opacity 0.55s ease;
+}
+
+.theme-celestial-tide .ct-fg-orb.is-pearl {
+  border-radius: 50%;
   background: radial-gradient(
-    ellipse 64% 82% at 50% 50%,
-    rgba(255, 246, 218, 0.92) 0%,
-    rgba(243, 217, 151, 0.52) 38%,
-    rgba(95, 130, 173, 0.18) 72%,
+    circle,
+    rgba(255, 253, 245, 0.64) 0%,
+    rgba(139, 166, 206, 0.28) 54%,
     transparent 100%
   );
-  opacity: 0;
-  transform: scale(0.74);
-  transition: opacity 0.6s ease, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+  mix-blend-mode: screen;
 }
 
-.theme-celestial-tide .ct-door-stage.is-opening .ct-door-light-spill {
-  opacity: 1;
-  transform: scale(1.18);
+.theme-celestial-tide .ct-fg-orb.is-star {
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  background: radial-gradient(circle, #fffef6 0%, #f3d997 65%, transparent 100%);
+  mix-blend-mode: screen;
 }
 
-.theme-celestial-tide .ct-door-seam-glow {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 6px;
-  transform: translateX(-50%);
-  background: linear-gradient(
-    180deg,
-    rgba(243, 217, 151, 0.2),
-    rgba(255, 248, 224, 0.96),
-    rgba(243, 217, 151, 0.2)
-  );
-  box-shadow: 0 0 28px 6px rgba(243, 217, 151, 0.68);
-  opacity: 0.95;
-  transition: opacity 0.4s ease;
+.theme-celestial-tide .ct-fg-orb.is-petal {
+  border-radius: 64% 36% 68% 32%;
+  background: linear-gradient(135deg, rgba(199, 217, 242, 0.92), rgba(95, 130, 173, 0.78));
+  filter: blur(0.8px);
 }
 
-.theme-celestial-tide .ct-door-stage.is-opening .ct-door-seam-glow {
-  opacity: 0;
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-fg-orb,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-fg-orb {
+  opacity: 0.9;
+  transform: translate(calc(-50% + var(--fg-tx)), calc(-50% + var(--fg-ty))) scale(2.6) rotate(32deg);
 }
 
-.theme-celestial-tide .ct-door-portal {
+.theme-celestial-tide .ct-living-photo {
   position: absolute;
   inset: 0;
-  perspective: 1700px;
-  perspective-origin: 50% 50%;
-}
-
-.theme-celestial-tide .ct-door-leaf {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50.1%;
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: transform 1.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.theme-celestial-tide .ct-door-leaf.is-left {
-  left: 0;
-  transform-origin: left center;
-  transform: rotateY(0deg);
-}
-
-.theme-celestial-tide .ct-door-leaf.is-right {
-  right: 0;
-  transform-origin: right center;
-  transform: rotateY(0deg);
-}
-
-.theme-celestial-tide .ct-door-stage.is-opening .ct-door-leaf.is-left,
-.theme-celestial-tide .ct-door-stage.is-fading .ct-door-leaf.is-left {
-  transform: rotateY(-108deg);
-}
-
-.theme-celestial-tide .ct-door-stage.is-opening .ct-door-leaf.is-right,
-.theme-celestial-tide .ct-door-stage.is-fading .ct-door-leaf.is-right {
-  transform: rotateY(108deg);
-}
-
-.theme-celestial-tide .ct-door-face {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  backface-visibility: hidden;
-  background: #10223a;
-  box-shadow: 0 24px 64px rgba(3, 8, 18, 0.72);
-}
-
-.theme-celestial-tide .ct-door-img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 200%;
+  width: 100%;
   height: 100%;
-  max-width: none;
   object-fit: cover;
-  object-position: center center;
   display: block;
+  backface-visibility: hidden;
+  image-rendering: auto;
 }
 
-.theme-celestial-tide .ct-door-img.is-left {
-  transform: translateX(0);
-}
-
-.theme-celestial-tide .ct-door-img.is-right {
-  transform: translateX(-50%);
-}
-
-.theme-celestial-tide .ct-door-shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(6, 14, 26, 0.16) 0%,
-    rgba(243, 217, 151, 0.08) 50%,
-    rgba(6, 14, 26, 0.3) 100%
-  );
-  opacity: 0.4;
-  transition: opacity 0.9s ease;
-}
-
-.theme-celestial-tide .ct-door-stage.is-opening .ct-door-shade {
-  opacity: 0.85;
-}
-
-.theme-celestial-tide .ct-door-gold-edge {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 14px;
-  background: linear-gradient(180deg, #98732a 0%, #f3d997 48%, #7d5d1f 100%);
-  box-shadow: inset 0 0 6px rgba(10, 18, 30, 0.45);
-}
-
-.theme-celestial-tide .ct-door-gold-edge.is-left {
-  right: 0;
-  transform: rotateY(90deg) translateZ(7px);
-  transform-origin: right center;
-}
-
-.theme-celestial-tide .ct-door-gold-edge.is-right {
-  left: 0;
-  transform: rotateY(-90deg) translateZ(7px);
-  transform-origin: left center;
-}
-
-.theme-celestial-tide .ct-door-sparks {
+.theme-celestial-tide .ct-living-vignette {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(11, 24, 42, 0.02) 38%,
+    rgba(6, 14, 26, 0.48) 100%
+  );
+  transition: opacity 0.85s ease;
 }
 
-.theme-celestial-tide .ct-door-spark {
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-living-vignette,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-living-vignette {
+  opacity: 0.72;
+}
+
+/* Luminous Crescent Moon Pearl Halo (72.5%, 10.5%) */
+.theme-celestial-tide .ct-moon-halo {
   position: absolute;
+  left: 72.5%;
+  top: 10.5%;
+  width: 22%;
+  height: 16%;
+  transform: translate(-50%, -50%) scale(0.74);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 252, 240, 0.76) 0%,
+    rgba(210, 224, 245, 0.34) 42%,
+    transparent 76%
+  );
+  mix-blend-mode: screen;
   opacity: 0;
+  transition: opacity 0.95s ease 0.1s, transform 1.3s ease 0.1s;
+  pointer-events: none;
 }
 
-.theme-celestial-tide .ct-door-spark.is-star {
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-moon-halo,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-moon-halo {
+  opacity: 0.94;
+  transform: translate(-50%, -50%) scale(1.18);
+}
+
+/* Pinpoint Twinkling Midnight Stars */
+.theme-celestial-tide .ct-night-star {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(0.5);
   border-radius: 50%;
-  background: radial-gradient(circle, #fffdf4 0%, #f3d997 56%, transparent 100%);
-  box-shadow: 0 0 12px rgba(243, 217, 151, 0.92);
+  background: radial-gradient(circle, #ffffff 0%, #f3d997 58%, transparent 100%);
+  box-shadow: 0 0 8px rgba(255, 250, 232, 0.92);
+  opacity: 0;
+  pointer-events: none;
 }
 
-.theme-celestial-tide .ct-door-spark.is-pearl {
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #ece7dc 64%, #bab3a4 100%);
-  box-shadow: 0 0 8px rgba(250, 249, 245, 0.72);
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-night-star,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-night-star {
+  animation: ctStarTwinkle 0.88s ease-in-out infinite alternate;
 }
 
-.theme-celestial-tide .ct-door-stage.is-opening .ct-door-spark {
-  animation: ctDoorSparkDrift 1.18s ease-out forwards;
+@keyframes ctStarTwinkle {
+  0% {
+    opacity: 0.35;
+    transform: translate(-50%, -50%) scale(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.3);
+  }
 }
 
-@keyframes ctDoorSparkDrift {
+/* Subtle Shooting Star gliding across the upper-left midnight sky */
+.theme-celestial-tide .ct-shooting-star {
+  position: absolute;
+  left: 16%;
+  top: 8%;
+  width: 78px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 250, 232, 0.95) 100%);
+  transform: rotate(22deg) translateX(-40px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-shooting-star {
+  animation: ctShootingStar 0.95s cubic-bezier(0.22, 0.61, 0.36, 1) 0.28s forwards;
+}
+
+@keyframes ctShootingStar {
   0% {
     opacity: 0;
-    transform: translate3d(0, 0, 0) scale(0.5);
+    transform: rotate(22deg) translateX(-50px);
   }
-  28% {
-    opacity: 0.94;
+  25% {
+    opacity: 0.95;
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--ct-dx, 20px), var(--ct-dy, -30px), 0) scale(1.1);
+    transform: rotate(22deg) translateX(150px);
+  }
+}
+
+/* Living Silver-Gold Moonbeam Shimmer Across Ocean Waves Inside the Arch (54%, 56%) */
+.theme-celestial-tide .ct-ocean-shimmer {
+  position: absolute;
+  left: 53%;
+  top: 56%;
+  width: 24%;
+  height: 18%;
+  transform: translate(-50%, -50%) scaleX(0.84);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 248, 224, 0.56) 0%,
+    rgba(194, 214, 242, 0.28) 46%,
+    transparent 80%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.95s ease 0.16s, transform 1.4s ease 0.14s;
+  pointer-events: none;
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-ocean-shimmer,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-ocean-shimmer {
+  opacity: 0.92;
+  transform: translate(-50%, -50%) scaleX(1.18);
+  animation: ctTideShimmer 1.35s ease-in-out infinite alternate;
+}
+
+@keyframes ctTideShimmer {
+  0% {
+    opacity: 0.68;
+    transform: translate(-50%, -50%) scaleX(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scaleX(1.24);
+  }
+}
+
+/* 10 Individual Flickering Coastal Brass Lanterns & Glass Pillar Candles */
+.theme-celestial-tide .ct-coastal-lantern {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(0.45);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 252, 232, 0.96) 0%,
+    rgba(248, 214, 134, 0.58) 38%,
+    rgba(216, 178, 98, 0.14) 70%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-coastal-lantern,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-coastal-lantern {
+  animation: ctLanternFlicker 0.94s ease-in-out infinite alternate;
+}
+
+@keyframes ctLanternFlicker {
+  0% {
+    opacity: 0.56;
+    transform: translate(-50%, -50%) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.24);
+  }
+}
+
+/* Soft Silver-Moonlight Halo for Optional Uploaded Couple Photo */
+.theme-celestial-tide .ct-custom-moonlight-aura {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 72% 16%,
+    rgba(235, 242, 255, 0.34) 0%,
+    rgba(216, 178, 98, 0.12) 48%,
+    transparent 76%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.9s ease 0.14s;
+  pointer-events: none;
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-custom-moonlight-aura,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-custom-moonlight-aura {
+  opacity: 0.94;
+}
+
+/* Rising Delphinium Petals, Pearl Mist & Golden Starlight */
+.theme-celestial-tide .ct-drift-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.theme-celestial-tide .ct-tide-particle {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.theme-celestial-tide .ct-tide-particle.is-delphinium {
+  border-radius: 64% 36% 68% 32%;
+  background: linear-gradient(135deg, #c7d9f2 0%, #5f82ad 100%);
+  box-shadow: 0 2px 6px rgba(11, 24, 42, 0.3);
+}
+
+.theme-celestial-tide .ct-tide-particle.is-pearl {
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #ebe6da 65%, #b8b2a6 100%);
+  box-shadow: 0 0 8px rgba(250, 249, 245, 0.78);
+}
+
+.theme-celestial-tide .ct-tide-particle.is-star {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffef6 0%, #f3d997 62%, transparent 100%);
+  box-shadow: 0 0 10px rgba(243, 217, 151, 0.9);
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-tide-particle,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-tide-particle {
+  animation: ctTideParticleFloat 1.6s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes ctTideParticleFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.42);
+  }
+  24% {
+    opacity: 0.94;
+  }
+  78% {
+    opacity: 0.74;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(1.08);
+  }
+}
+
+/* Counter-Rotating Brass Astrolabe Dial & Sea-Fan Wax Seal Hub (Signature Celestial Tide!) */
+.theme-celestial-tide .ct-astrolabe-dial {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  z-index: 8;
+  width: clamp(190px, 50%, 260px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.theme-celestial-tide .ct-astro-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+  transition:
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.78s ease 0.08s;
+}
+
+.theme-celestial-tide .ct-astro-ring.is-outer {
+  transform: rotate(0deg) scale(0.94);
+}
+
+.theme-celestial-tide .ct-astro-ring.is-inner {
+  transform: rotate(0deg) scale(0.94);
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-astro-ring.is-outer,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-astro-ring.is-outer,
+.theme-celestial-tide .ct-living-overlay.phase-fadeout .ct-astro-ring.is-outer {
+  transform: rotate(78deg) scale(1.62);
+  opacity: 0;
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-astro-ring.is-inner,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-astro-ring.is-inner,
+.theme-celestial-tide .ct-living-overlay.phase-fadeout .ct-astro-ring.is-inner {
+  transform: rotate(-92deg) scale(1.48);
+  opacity: 0;
+}
+
+.theme-celestial-tide .ct-tide-ripple {
+  position: absolute;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(243, 217, 151, 0.78);
+  box-shadow: 0 0 22px rgba(243, 217, 151, 0.45);
+  transform: scale(0.85);
+  opacity: 0.85;
+  transition: transform 0.96s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.76s ease;
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-tide-ripple,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-tide-ripple {
+  transform: scale(2.1);
+  opacity: 0;
+}
+
+.theme-celestial-tide .ct-seal-hub {
+  position: relative;
+  z-index: 2;
+  width: 36%;
+  aspect-ratio: 1;
+  transform: scale(0.96);
+  will-change: transform, opacity;
+  transition:
+    transform 0.74s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.56s ease;
+}
+
+.theme-celestial-tide .ct-seal-hub-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(3, 8, 18, 0.72));
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-tide .ct-seal-hub,
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-seal-hub,
+.theme-celestial-tide .ct-living-overlay.phase-fadeout .ct-seal-hub {
+  transform: scale(1.28) rotate(12deg);
+  opacity: 0;
+}
+
+/* Hairline Celestial Gold Star-Chart Inner Frame */
+.theme-celestial-tide .ct-living-atlas-frame {
+  position: absolute;
+  inset: 12px;
+  z-index: 7;
+  border-radius: 8px;
+  border: 1px solid rgba(243, 217, 151, 0.46);
+  box-shadow: inset 0 0 0 1px rgba(11, 24, 42, 0.5);
+  pointer-events: none;
+}
+
+/* Midnight Navy & Celestial Gold Maritime Star-Chart Plaque */
+.theme-celestial-tide .ct-voyage-plaque {
+  position: absolute;
+  left: 50%;
+  bottom: 8.5%;
+  z-index: 9;
+  width: min(84%, 388px);
+  padding: 14px 22px 15px;
+  border-radius: 12px;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 33, 57, 0.92) 0%,
+    rgba(9, 19, 34, 0.96) 100%
+  );
+  border: 1px solid rgba(216, 178, 98, 0.68);
+  box-shadow:
+    0 18px 42px rgba(3, 8, 18, 0.72),
+    inset 0 0 0 3px rgba(10, 21, 38, 0.84),
+    inset 0 0 0 4px rgba(139, 166, 206, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 18px) scale(0.96);
+  will-change: transform, opacity;
+  transition:
+    opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-voyage-plaque,
+.theme-celestial-tide .ct-living-overlay.phase-fadeout .ct-voyage-plaque {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.theme-celestial-tide .ct-voyage-moon {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: #f3d997;
+  margin-bottom: 2px;
+}
+
+.theme-celestial-tide .ct-voyage-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #8ba6ce;
+}
+
+.theme-celestial-tide .ct-voyage-couple {
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: clamp(27px, 5.8vw, 36px);
+  font-weight: 400;
+  line-height: 1.08;
+  color: #f3d997;
+}
+
+.theme-celestial-tide .ct-voyage-venue {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 8.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(246, 241, 230, 0.84);
+  margin-top: 2px;
+}
+
+/* Soft Pearl-Moonlight Dissolution Veil at Climax */
+.theme-celestial-tide .ct-living-climax-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(246, 241, 230, 0.38) 0%,
+    rgba(13, 29, 52, 0.5) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-voyage .ct-living-climax-veil {
+  opacity: 0.44;
+}
+
+.theme-celestial-tide .ct-living-overlay.phase-fadeout .ct-living-climax-veil {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-celestial-tide .ct-living-stage,
+  .theme-celestial-tide .ct-stage-motion,
+  .theme-celestial-tide .ct-astro-ring,
+  .theme-celestial-tide .ct-seal-hub,
+  .theme-celestial-tide .ct-tide-particle {
+    animation: none !important;
+    transition-duration: 0.2s !important;
   }
 }
 
 /* ============================================================================
    SECTION 1: MIDNIGHT OCEAN STAR-CHART & MOONLIT PAVILION COVER
+   Full-viewport single-screen fit (100dvh, zero vertical scroll on mobile & desktop)
    ============================================================================ */
 .theme-celestial-tide .ct-cover-stage {
   position: relative;
   z-index: 2;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 26px 16px 36px;
+  padding: 14px 14px;
   box-sizing: border-box;
 }
 
 .theme-celestial-tide.is-preview .ct-cover-stage {
-  min-height: 100%;
-  padding: 16px 12px 24px;
+  height: 100%;
+  min-height: 680px;
+  max-height: 700px;
+  padding: 10px 10px;
 }
 
 .theme-celestial-tide .ct-atlas-wrap {
   width: 100%;
-  max-width: 470px;
+  max-width: 452px;
+  height: 100%;
+  max-height: min(820px, calc(100dvh - 28px));
+  display: flex;
+  flex-direction: column;
   transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+.theme-celestial-tide.is-preview .ct-atlas-wrap {
+  max-height: 100%;
 }
 
 .theme-celestial-tide .ct-atlas-wrap.is-opening {
@@ -292,8 +742,12 @@
 
 .theme-celestial-tide .ct-atlas-frame {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   border-radius: 18px;
-  padding: 11px;
+  padding: 9px;
   background: linear-gradient(160deg, #1b365a 0%, #0e1f36 52%, #081322 100%);
   border: 1.5px solid rgba(216, 178, 98, 0.72);
   box-shadow:
@@ -303,19 +757,25 @@
 
 .theme-celestial-tide .ct-atlas-inner {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   border-radius: 12px;
-  padding: 16px 16px 20px;
+  padding: 13px 15px 15px;
   background: linear-gradient(180deg, rgba(16, 33, 57, 0.96) 0%, rgba(10, 21, 38, 0.98) 100%);
   border: 1px solid rgba(216, 178, 98, 0.48);
   box-shadow: inset 0 0 0 4px rgba(10, 21, 38, 0.86);
+  overflow: hidden;
 }
 
 .theme-celestial-tide .ct-atlas-topbar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 9px;
 }
 
 .theme-celestial-tide .ct-atlas-pill {
@@ -347,11 +807,12 @@
   color: var(--ct-periwinkle);
 }
 
-/* Arched Moonlit Seaside Wedding Pavilion Window */
+/* Arched Moonlit Seaside Wedding Pavilion Window — flexes smoothly to fit 100dvh */
 .theme-celestial-tide .ct-arch-window {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 118px;
   width: 100%;
-  aspect-ratio: 3 / 3.45;
   border-radius: 999px 999px 14px 14px;
   overflow: hidden;
   border: 2px solid rgba(216, 178, 98, 0.82);
@@ -367,6 +828,157 @@
   object-fit: cover;
   object-position: 50% 44%;
   display: block;
+  will-change: transform;
+  animation: ctCoverOceanBreathe 10.2s ease-in-out infinite alternate;
+}
+
+@keyframes ctCoverOceanBreathe {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.072) translate3d(0, -1.5%, 0);
+  }
+}
+
+.theme-celestial-tide .ct-cover-moon-glow {
+  position: absolute;
+  left: 72%;
+  top: 13%;
+  width: 28%;
+  height: 22%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 252, 240, 0.68) 0%,
+    rgba(196, 214, 244, 0.24) 48%,
+    transparent 78%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: ctCoverMoonPulse 5s ease-in-out infinite alternate;
+}
+
+@keyframes ctCoverMoonPulse {
+  0% {
+    opacity: 0.45;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  100% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1.14);
+  }
+}
+
+.theme-celestial-tide .ct-cover-star {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fffef6;
+  box-shadow: 0 0 8px rgba(243, 217, 151, 0.95);
+  pointer-events: none;
+  animation: ctCoverStarTwinkle 2.6s ease-in-out infinite alternate;
+}
+
+.theme-celestial-tide .ct-cover-star.is-s1 {
+  left: 22%;
+  top: 16%;
+}
+.theme-celestial-tide .ct-cover-star.is-s2 {
+  left: 38%;
+  top: 11%;
+  animation-delay: 0.7s;
+}
+.theme-celestial-tide .ct-cover-star.is-s3 {
+  left: 56%;
+  top: 15%;
+  animation-delay: 1.3s;
+}
+.theme-celestial-tide .ct-cover-star.is-s4 {
+  left: 84%;
+  top: 20%;
+  animation-delay: 0.4s;
+}
+
+@keyframes ctCoverStarTwinkle {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+.theme-celestial-tide .ct-cover-tide-shimmer {
+  position: absolute;
+  left: 53%;
+  top: 58%;
+  width: 30%;
+  height: 20%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 248, 224, 0.42) 0%,
+    rgba(190, 212, 242, 0.18) 50%,
+    transparent 80%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: ctCoverTideGlow 3.8s ease-in-out infinite alternate;
+}
+
+@keyframes ctCoverTideGlow {
+  0% {
+    opacity: 0.4;
+    transform: translate(-50%, -50%) scaleX(0.92);
+  }
+  100% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scaleX(1.16);
+  }
+}
+
+.theme-celestial-tide .ct-cover-lantern {
+  position: absolute;
+  top: 78%;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 210, 0.86) 0%,
+    rgba(243, 200, 112, 0.36) 44%,
+    transparent 76%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: ctCoverLanternFlicker 2.4s ease-in-out infinite alternate;
+}
+
+.theme-celestial-tide .ct-cover-lantern.is-left {
+  left: 22%;
+}
+
+.theme-celestial-tide .ct-cover-lantern.is-right {
+  left: 78%;
+  animation-delay: 0.9s;
+}
+
+@keyframes ctCoverLanternFlicker {
+  0% {
+    opacity: 0.5;
+    transform: translate(-50%, -50%) scale(0.88);
+  }
+  100% {
+    opacity: 0.96;
+    transform: translate(-50%, -50%) scale(1.16);
+  }
 }
 
 .theme-celestial-tide .ct-arch-vignette {
@@ -416,8 +1028,9 @@
 /* Split Frosted Vellum Constellation Astrolabe Band + Antique Gold Sea-Fan Wax Seal */
 .theme-celestial-tide .ct-sash-wrap {
   position: relative;
-  height: 56px;
-  margin: -22px -16px 8px;
+  flex-shrink: 0;
+  height: 48px;
+  margin: -18px -15px 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -501,13 +1114,14 @@
 
 /* Cover Typography & Maritime Schedule Strip */
 .theme-celestial-tide .ct-atlas-copy {
+  flex-shrink: 0;
   text-align: center;
-  padding: 2px 4px 10px;
+  padding: 2px 4px 6px;
 }
 
 .theme-celestial-tide .ct-cover-kicker {
   font-family: "Cinzel", serif;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -515,27 +1129,27 @@
 }
 
 .theme-celestial-tide .ct-cover-couple {
-  margin: 4px 0 2px;
+  margin: 2px 0 1px;
   font-family: "Pinyon Script", "Cormorant Garamond", cursive;
-  font-size: clamp(2.45rem, 8.2vw, 3.25rem);
+  font-size: clamp(2.1rem, 7.2vw, 3.05rem);
   font-weight: 400;
-  line-height: 1.06;
+  line-height: 1.04;
   color: var(--ct-gold-bright);
   text-shadow: 0 4px 16px rgba(3, 8, 18, 0.55);
 }
 
 .theme-celestial-tide .ct-cover-date {
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--ct-ivory);
 }
 
 .theme-celestial-tide .ct-cover-divider {
-  width: 164px;
-  height: 20px;
-  margin: 8px auto 10px;
+  width: 152px;
+  height: 16px;
+  margin: 4px auto 6px;
   display: block;
 }
 
@@ -544,7 +1158,7 @@
   grid-template-columns: 1fr 1px 1fr;
   align-items: center;
   gap: 8px;
-  padding: 9px 10px;
+  padding: 6px 10px;
   border-radius: 10px;
   background: rgba(11, 24, 42, 0.72);
   border: 1px solid rgba(216, 178, 98, 0.45);
@@ -553,43 +1167,44 @@
 .theme-celestial-tide .ct-cover-sched-col {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .theme-celestial-tide .ct-cover-sched-lbl {
   font-family: "Cinzel", serif;
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   color: var(--ct-gold-bright);
 }
 
 .theme-celestial-tide .ct-cover-sched-time {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--ct-ivory);
 }
 
 .theme-celestial-tide .ct-cover-sched-div {
   width: 1px;
-  height: 26px;
+  height: 22px;
   background: rgba(216, 178, 98, 0.42);
 }
 
 /* Ivory Deckle-Edge Hanging Guest Tag & Open CTA */
 .theme-celestial-tide .ct-cover-footer {
-  margin-top: 12px;
-  padding-top: 14px;
+  flex-shrink: 0;
+  margin-top: 8px;
+  padding-top: 10px;
   border-top: 1px dashed rgba(216, 178, 98, 0.36);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 11px;
+  gap: 8px;
 }
 
 .theme-celestial-tide .ct-guest-tag {
   position: relative;
   width: 100%;
-  padding: 15px 14px 12px;
+  padding: 12px 12px 8px;
   border-radius: 10px;
   background: linear-gradient(180deg, #fcf9f2 0%, #f1eadb 100%);
   border: 1.5px solid rgba(216, 178, 98, 0.78);
@@ -600,11 +1215,11 @@
 
 .theme-celestial-tide .ct-guest-tag-eyelet {
   position: absolute;
-  top: 6px;
+  top: 5px;
   left: 50%;
   transform: translateX(-50%);
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #102138;
   border: 1.5px solid var(--ct-gold);
@@ -612,8 +1227,8 @@
 
 .theme-celestial-tide .ct-guest-kicker {
   display: block;
-  margin-top: 4px;
-  font-size: 0.62rem;
+  margin-top: 3px;
+  font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -622,10 +1237,11 @@
 
 .theme-celestial-tide .ct-guest-name {
   display: block;
-  margin-top: 2px;
+  margin-top: 1px;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.32rem;
+  font-size: 1.24rem;
   font-weight: 700;
+  line-height: 1.15;
   color: #13263e;
 }
 
@@ -635,13 +1251,13 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 13px 20px;
+  padding: 11px 18px;
   border-radius: 999px;
   border: 1px solid var(--ct-gold-bright);
   background: linear-gradient(135deg, #eccb7c 0%, #c1963e 100%);
   color: #0e1e33;
   font-family: "Cinzel", serif;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -661,9 +1277,79 @@
 }
 
 .theme-celestial-tide .ct-cover-hint {
-  font-size: 0.68rem;
+  font-size: 0.65rem;
+  line-height: 1.25;
   color: var(--ct-muted);
   text-align: center;
+}
+
+@media (max-width: 540px), (max-height: 760px) {
+  .theme-celestial-tide .ct-cover-stage {
+    padding: 10px 10px;
+  }
+
+  .theme-celestial-tide .ct-atlas-wrap {
+    max-height: calc(100dvh - 20px);
+  }
+
+  .theme-celestial-tide .ct-atlas-frame {
+    padding: 7px;
+  }
+
+  .theme-celestial-tide .ct-atlas-inner {
+    padding: 10px 12px 12px;
+  }
+
+  .theme-celestial-tide .ct-atlas-topbar {
+    margin-bottom: 7px;
+  }
+
+  .theme-celestial-tide .ct-sash-wrap {
+    height: 44px;
+    margin: -16px -12px 3px;
+  }
+
+  .theme-celestial-tide .ct-seal-btn {
+    width: 54px;
+    height: 54px;
+  }
+
+  .theme-celestial-tide .ct-seal-img {
+    width: 52px;
+    height: 52px;
+  }
+
+  .theme-celestial-tide .ct-cover-couple {
+    font-size: clamp(1.95rem, 6.8vw, 2.55rem);
+  }
+
+  .theme-celestial-tide .ct-cover-divider {
+    height: 14px;
+    margin: 3px auto 5px;
+  }
+
+  .theme-celestial-tide .ct-cover-sched-strip {
+    padding: 5px 8px;
+  }
+
+  .theme-celestial-tide .ct-cover-footer {
+    margin-top: 6px;
+    padding-top: 8px;
+    gap: 6px;
+  }
+
+  .theme-celestial-tide .ct-guest-tag {
+    padding: 10px 10px 7px;
+  }
+
+  .theme-celestial-tide .ct-guest-name {
+    font-size: 1.14rem;
+  }
+
+  .theme-celestial-tide .ct-cover-open-btn {
+    padding: 10px 16px;
+    font-size: 0.72rem;
+  }
 }
 
 /* ============================================================================
@@ -812,6 +1498,17 @@
   object-fit: cover;
   object-position: 50% 44%;
   display: block;
+  will-change: transform;
+  animation: ctHeroOceanBreathe 15s ease-in-out infinite alternate;
+}
+
+@keyframes ctHeroOceanBreathe {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.09) translate3d(0, -1.5%, 0);
+  }
 }
 
 /* Royal Coral Shield Monogram */
@@ -1806,17 +2503,15 @@
   position: fixed;
   left: 50%;
   bottom: 16px;
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 0, 0);
   z-index: 50;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px;
   border-radius: 999px;
-  background: rgba(11, 24, 42, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(216, 178, 98, 0.56);
+  background: rgba(11, 24, 42, 0.97);
+  border: 1px solid rgba(216, 178, 98, 0.6);
   box-shadow: 0 12px 30px rgba(2, 7, 16, 0.65);
 }
 
@@ -2465,4 +3160,472 @@
 .theme-celestial-tide .ct-gal-lightbox-nav button:hover {
   background: var(--ct-gold);
   color: #102138;
+}
+
+/* ============================================================================
+   CELESTIAL TIDE SIGNATURE SCROLL MOTION CHOREOGRAPHY
+   "Tidal Horizon Swell & Celestial Orbit" — Distinct from all other themes
+   ============================================================================ */
+.theme-celestial-tide .ct-scroll-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  background: rgba(8, 18, 34, 0.42);
+  pointer-events: none;
+}
+
+.theme-celestial-tide .ct-scroll-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #5f82ad 0%, #8ba6ce 46%, #f3d997 100%);
+  box-shadow: 0 0 10px rgba(243, 217, 151, 0.72);
+  will-change: transform;
+}
+
+.theme-celestial-tide [data-ct-reveal] {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.08s cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 1.06s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 1. Oceanic Arch Dome Horizon Swell (Pavilion Arch, Ivory Details Arch, Gallery) */
+.theme-celestial-tide [data-ct-reveal="horizon-swell"] {
+  clip-path: inset(16% 0 0 0 round 120px 120px 14px 14px);
+  transform: translate3d(0, 28px, 0) scale(0.95);
+}
+
+.theme-celestial-tide [data-ct-reveal="horizon-swell"].is-revealed {
+  clip-path: inset(0% 0 0 0 round 120px 120px 14px 14px);
+}
+
+/* 2. Celestial Astrolabe Orbital Spin-Settle (Crests, Monogram, Ampersand, Sea-Fan Seal) */
+.theme-celestial-tide [data-ct-reveal="astrolabe-orbit"] {
+  transform: translate3d(0, 18px, 0) scale(0.8) rotate(-8deg);
+}
+
+/* 3. Nautical Compass Horizontal Draw (Dividers & Topmeta) */
+.theme-celestial-tide [data-ct-reveal="compass-draw"] {
+  transform: scaleX(0.26);
+}
+
+/* 4. Buoyant Midnight-Tide Float (Copy, Dates, CTAs, Story Card) */
+.theme-celestial-tide [data-ct-reveal="tide-float"] {
+  transform: translate3d(0, 30px, 0);
+}
+
+/* 5. Twin-Star Constellation Alignment (Mempelai & Akad/Resepsi Columns) */
+.theme-celestial-tide [data-ct-reveal="constellation-left"] {
+  transform: translate3d(-32px, 16px, 0) scale(0.95);
+}
+
+.theme-celestial-tide [data-ct-reveal="constellation-right"] {
+  transform: translate3d(32px, 16px, 0) scale(0.95);
+}
+
+/* 6. Astrolabe Calendar + Starlight Date Ring Pulse */
+.theme-celestial-tide [data-ct-reveal="star-cal"] {
+  transform: translate3d(0, 28px, 0) scale(0.95);
+}
+
+.theme-celestial-tide [data-ct-reveal="star-cal"].is-revealed .ct-mini-cal-day.is-highlight {
+  animation: ctStarDatePulse 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.24s 1;
+}
+
+@keyframes ctStarDatePulse {
+  0% {
+    transform: scale(0.66);
+    box-shadow: 0 0 0 0 rgba(243, 217, 151, 0.85);
+  }
+  55% {
+    transform: scale(1.22);
+    box-shadow: 0 0 0 10px rgba(243, 217, 151, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(243, 217, 151, 0);
+  }
+}
+
+/* 7. Tidal Wave 4-Cell Countdown Cascade */
+.theme-celestial-tide [data-ct-reveal="tide-countdown"] {
+  transform: translate3d(0, 24px, 0);
+}
+
+.theme-celestial-tide [data-ct-reveal="tide-countdown"] .ct-cd-cell {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.92);
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.86s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-celestial-tide [data-ct-reveal="tide-countdown"].is-revealed .ct-cd-cell {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.theme-celestial-tide [data-ct-reveal="tide-countdown"].is-revealed .ct-cd-cell:nth-child(1) {
+  transition-delay: 0.06s;
+}
+.theme-celestial-tide [data-ct-reveal="tide-countdown"].is-revealed .ct-cd-cell:nth-child(2) {
+  transition-delay: 0.14s;
+}
+.theme-celestial-tide [data-ct-reveal="tide-countdown"].is-revealed .ct-cd-cell:nth-child(3) {
+  transition-delay: 0.22s;
+}
+.theme-celestial-tide [data-ct-reveal="tide-countdown"].is-revealed .ct-cd-cell:nth-child(4) {
+  transition-delay: 0.3s;
+}
+
+/* 8. Pearl Dresscode Swatch Chips */
+.theme-celestial-tide [data-ct-reveal="pearl-swatches"] {
+  opacity: 1;
+  transform: none;
+}
+
+.theme-celestial-tide [data-ct-reveal="pearl-swatches"] .ct-swatch-chip {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.88);
+  transition:
+    opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.76s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-celestial-tide [data-ct-reveal="pearl-swatches"].is-revealed .ct-swatch-chip {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.theme-celestial-tide [data-ct-reveal="pearl-swatches"].is-revealed .ct-swatch-chip:nth-child(1) {
+  transition-delay: 0.05s;
+}
+.theme-celestial-tide [data-ct-reveal="pearl-swatches"].is-revealed .ct-swatch-chip:nth-child(2) {
+  transition-delay: 0.12s;
+}
+.theme-celestial-tide [data-ct-reveal="pearl-swatches"].is-revealed .ct-swatch-chip:nth-child(3) {
+  transition-delay: 0.19s;
+}
+.theme-celestial-tide [data-ct-reveal="pearl-swatches"].is-revealed .ct-swatch-chip:nth-child(4) {
+  transition-delay: 0.26s;
+}
+.theme-celestial-tide [data-ct-reveal="pearl-swatches"].is-revealed .ct-swatch-chip:nth-child(5) {
+  transition-delay: 0.33s;
+}
+
+/* 9. Constellation Story Milestone Node Pulse */
+.theme-celestial-tide [data-ct-reveal="constellation-node"] {
+  transform: translate3d(-22px, 12px, 0);
+}
+
+.theme-celestial-tide [data-ct-reveal="constellation-node"].is-revealed .ct-stem-dot {
+  animation: ctStarNodePulse 1.18s ease-out 0.16s 1;
+}
+
+@keyframes ctStarNodePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(243, 217, 151, 0.86);
+    transform: scale(0.76);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(243, 217, 151, 0);
+    transform: scale(1.26);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(243, 217, 151, 0);
+    transform: scale(1);
+  }
+}
+
+/* 10. Slide 2: Turut Mengundang Star List + Thank-You Folded Card */
+.theme-celestial-tide [data-ct-reveal="turut-stars"] {
+  opacity: 1;
+  transform: none;
+}
+
+.theme-celestial-tide [data-ct-reveal="turut-stars"] li {
+  opacity: 0;
+  transform: translate3d(-20px, 6px, 0);
+  transition:
+    opacity 0.66s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.82s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-celestial-tide [data-ct-reveal="turut-stars"].is-revealed li {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.theme-celestial-tide [data-ct-reveal="thankyou-tide"] {
+  transform: translate3d(0, 32px, 0) scale(0.955);
+}
+
+/* 11. Slide 2: Amplop Digital Pills + Starlight Sheen Account Panel */
+.theme-celestial-tide [data-ct-reveal="pills-wave"] {
+  opacity: 1;
+  transform: none;
+}
+
+.theme-celestial-tide [data-ct-reveal="pills-wave"] .ct-acc-pill {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.92);
+  transition:
+    opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-celestial-tide [data-ct-reveal="pills-wave"].is-revealed .ct-acc-pill {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.theme-celestial-tide [data-ct-reveal="pills-wave"].is-revealed .ct-acc-pill:nth-child(1) {
+  transition-delay: 0.04s;
+}
+.theme-celestial-tide [data-ct-reveal="pills-wave"].is-revealed .ct-acc-pill:nth-child(2) {
+  transition-delay: 0.12s;
+}
+.theme-celestial-tide [data-ct-reveal="pills-wave"].is-revealed .ct-acc-pill:nth-child(3) {
+  transition-delay: 0.2s;
+}
+
+.theme-celestial-tide .ct-gift-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-celestial-tide [data-ct-reveal="starlight-panel"] {
+  transform: translate3d(0, 28px, 0) scale(0.955);
+}
+
+.theme-celestial-tide [data-ct-reveal="starlight-panel"].is-revealed::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(196, 214, 244, 0.22) 45%,
+    rgba(243, 217, 151, 0.26) 54%,
+    transparent 74%
+  );
+  pointer-events: none;
+  animation: ctStarlightSheen 1.45s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.22s 1 forwards;
+}
+
+@keyframes ctStarlightSheen {
+  0% {
+    transform: translateX(-115%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(115%);
+    opacity: 0;
+  }
+}
+
+/* 12. Slide 2: Personalized Celestial RSVP & Doa Restu Constellation Cascade */
+.theme-celestial-tide [data-ct-reveal="rsvp-head"] {
+  transform: translate3d(0, 28px, 0);
+}
+
+.theme-celestial-tide .ct-rsvp-horizon-rule {
+  display: block;
+  width: 96px;
+  height: 1.5px;
+  margin: 10px auto 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #8ba6ce 24%,
+    #f3d997 50%,
+    #8ba6ce 76%,
+    transparent 100%
+  );
+  transform: scaleX(0);
+  transform-origin: center center;
+  transition: transform 0.96s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+}
+
+.theme-celestial-tide [data-ct-reveal="rsvp-head"].is-revealed .ct-rsvp-horizon-rule {
+  transform: scaleX(1);
+}
+
+.theme-celestial-tide .ct-rsvp-form {
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-celestial-tide [data-ct-reveal="rsvp-constellation"] {
+  transform: translate3d(0, 38px, 0) scale(0.955);
+}
+
+.theme-celestial-tide [data-ct-reveal="rsvp-constellation"].is-revealed::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(196, 214, 244, 0.16) 46%,
+    rgba(243, 217, 151, 0.2) 55%,
+    transparent 74%
+  );
+  pointer-events: none;
+  animation: ctStarlightSheen 1.45s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.26s 1 forwards;
+}
+
+.theme-celestial-tide [data-ct-reveal="rsvp-constellation"] > * {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    opacity 0.76s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.94s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-celestial-tide [data-ct-reveal="rsvp-constellation"].is-revealed > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.theme-celestial-tide [data-ct-reveal="rsvp-constellation"].is-revealed > *:nth-child(1) {
+  transition-delay: 0.08s;
+}
+.theme-celestial-tide [data-ct-reveal="rsvp-constellation"].is-revealed > *:nth-child(2) {
+  transition-delay: 0.18s;
+}
+.theme-celestial-tide [data-ct-reveal="rsvp-constellation"].is-revealed > *:nth-child(3) {
+  transition-delay: 0.28s;
+}
+.theme-celestial-tide [data-ct-reveal="rsvp-constellation"].is-revealed > *:nth-child(4) {
+  transition-delay: 0.38s;
+}
+.theme-celestial-tide [data-ct-reveal="rsvp-constellation"].is-revealed > *:nth-child(5) {
+  transition-delay: 0.48s;
+}
+
+/* 13. Slide 2: Closing Maritime Compass & Moonlight Halo Finale */
+.theme-celestial-tide [data-ct-reveal="celestial-finale"] {
+  transform: translate3d(0, 28px, 0) scale(0.95);
+}
+
+.theme-celestial-tide .ct-footer-compass-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-celestial-tide .ct-footer-moon-halo {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(243, 217, 151, 0.26) 0%,
+    rgba(139, 166, 206, 0.16) 48%,
+    transparent 74%
+  );
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 1s ease 0.16s, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
+  pointer-events: none;
+}
+
+.theme-celestial-tide [data-ct-reveal="celestial-finale"].is-revealed .ct-footer-moon-halo {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+.theme-celestial-tide [data-ct-reveal="celestial-finale"].is-revealed .ct-footer-compass-inner {
+  animation: ctCompassFloat 5.8s ease-in-out infinite alternate;
+}
+
+@keyframes ctCompassFloat {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+.theme-celestial-tide [data-ct-reveal="celestial-finale"] .ct-footer-couple,
+.theme-celestial-tide [data-ct-reveal="celestial-finale"] .ct-footer-sub {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-celestial-tide [data-ct-reveal="celestial-finale"].is-revealed .ct-footer-couple {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 0.18s;
+}
+
+.theme-celestial-tide [data-ct-reveal="celestial-finale"].is-revealed .ct-footer-sub {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 0.32s;
+}
+
+/* Revealed Final Resting State — releases GPU layer memory cleanly */
+.theme-celestial-tide [data-ct-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  will-change: auto;
+}
+
+/* Cascading Entrance Delay Helpers */
+.theme-celestial-tide [data-ct-delay="1"] {
+  transition-delay: 0.06s;
+}
+.theme-celestial-tide [data-ct-delay="2"] {
+  transition-delay: 0.15s;
+}
+.theme-celestial-tide [data-ct-delay="3"] {
+  transition-delay: 0.24s;
+}
+.theme-celestial-tide [data-ct-delay="4"] {
+  transition-delay: 0.34s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-celestial-tide [data-ct-reveal],
+  .theme-celestial-tide [data-ct-reveal="tide-countdown"] .ct-cd-cell,
+  .theme-celestial-tide [data-ct-reveal="pearl-swatches"] .ct-swatch-chip,
+  .theme-celestial-tide [data-ct-reveal="turut-stars"] li,
+  .theme-celestial-tide [data-ct-reveal="pills-wave"] .ct-acc-pill,
+  .theme-celestial-tide [data-ct-reveal="rsvp-constellation"] > *,
+  .theme-celestial-tide [data-ct-reveal="celestial-finale"] .ct-footer-couple,
+  .theme-celestial-tide [data-ct-reveal="celestial-finale"] .ct-footer-sub {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .theme-celestial-tide .ct-arch-photo,
+  .theme-celestial-tide .ct-cover-moon-glow,
+  .theme-celestial-tide .ct-cover-star,
+  .theme-celestial-tide .ct-cover-tide-shimmer,
+  .theme-celestial-tide .ct-cover-lantern,
+  .theme-celestial-tide .ct-hero-pavilion-img,
+  .theme-celestial-tide .ct-footer-compass-inner {
+    animation: none !important;
+  }
 }

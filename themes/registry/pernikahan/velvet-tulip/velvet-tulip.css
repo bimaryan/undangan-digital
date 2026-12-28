@@ -33,6 +33,7 @@
 
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   color: var(--vt-ink);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   background-color: #d6cec1;
@@ -68,240 +69,667 @@
 }
 
 /* ============================================================================
-   CINEMA-GRADE HD 3D HINGED PARISIAN DUSTY-ROSE SALON FRENCH DOUBLE DOORS
+   SIGNATURE VELVET TULIP LIVING COVER OPENING
+   "Parisian Salon Unribboning & Candlelit Tulip Table" — Flat 2D GPU (Zero Blur)
    ============================================================================ */
-.theme-velvet-tulip .vt-door-stage {
+.theme-velvet-tulip .vt-living-overlay {
   position: fixed;
   inset: 0;
   z-index: 95;
-  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
-  opacity: 0;
-  transition: opacity 0.34s ease;
-}
-
-.theme-velvet-tulip .vt-door-stage.is-closing,
-.theme-velvet-tulip .vt-door-stage.is-opening {
+  pointer-events: none;
   opacity: 1;
+  transition: opacity 0.44s cubic-bezier(0.32, 0, 0.24, 1);
 }
 
-.theme-velvet-tulip .vt-door-stage.is-fading {
+.theme-velvet-tulip .vt-living-overlay.is-contained {
+  position: absolute;
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-fadeout {
   opacity: 0;
-  transition: opacity 0.34s ease-out;
 }
 
-.theme-velvet-tulip .vt-door-light-spill {
+.theme-velvet-tulip .vt-living-backdrop {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    ellipse 64% 82% at 50% 50%,
-    rgba(255, 248, 240, 0.96) 0%,
-    rgba(243, 214, 219, 0.56) 38%,
-    rgba(194, 160, 100, 0.16) 72%,
-    transparent 100%
+    ellipse at 50% 42%,
+    rgba(107, 50, 63, 0.84) 0%,
+    rgba(56, 26, 33, 0.96) 76%
   );
   opacity: 0;
-  transform: scale(0.74);
-  transition: opacity 0.6s ease, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: vtBackdropReveal 0.46s ease forwards;
 }
 
-.theme-velvet-tulip .vt-door-stage.is-opening .vt-door-light-spill {
-  opacity: 1;
-  transform: scale(1.18);
+@keyframes vtBackdropReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.theme-velvet-tulip .vt-door-seam-glow {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 6px;
-  transform: translateX(-50%);
-  background: linear-gradient(
-    180deg,
-    rgba(245, 226, 186, 0.2),
-    rgba(255, 248, 236, 0.96),
-    rgba(245, 226, 186, 0.2)
-  );
-  box-shadow: 0 0 26px 6px rgba(223, 180, 188, 0.72);
-  opacity: 0.95;
-  transition: opacity 0.4s ease;
-}
-
-.theme-velvet-tulip .vt-door-stage.is-opening .vt-door-seam-glow {
-  opacity: 0;
-}
-
-.theme-velvet-tulip .vt-door-portal {
-  position: absolute;
-  inset: 0;
-  perspective: 1700px;
-  perspective-origin: 50% 50%;
-}
-
-.theme-velvet-tulip .vt-door-leaf {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50.1%;
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: transform 1.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.theme-velvet-tulip .vt-door-leaf.is-left {
-  left: 0;
-  transform-origin: left center;
-  transform: rotateY(0deg);
-}
-
-.theme-velvet-tulip .vt-door-leaf.is-right {
-  right: 0;
-  transform-origin: right center;
-  transform: rotateY(0deg);
-}
-
-.theme-velvet-tulip .vt-door-stage.is-opening .vt-door-leaf.is-left,
-.theme-velvet-tulip .vt-door-stage.is-fading .vt-door-leaf.is-left {
-  transform: rotateY(-108deg);
-}
-
-.theme-velvet-tulip .vt-door-stage.is-opening .vt-door-leaf.is-right,
-.theme-velvet-tulip .vt-door-stage.is-fading .vt-door-leaf.is-right {
-  transform: rotateY(108deg);
-}
-
-.theme-velvet-tulip .vt-door-face {
-  position: absolute;
-  inset: 0;
+.theme-velvet-tulip .vt-living-stage {
+  position: relative;
+  width: min(720px, 96vw, calc(92vh * 3 / 4));
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
   overflow: hidden;
-  backface-visibility: hidden;
-  background: #d5abb4;
-  box-shadow: 0 22px 60px rgba(72, 34, 44, 0.44);
+  background: #f5ece4;
+  box-shadow:
+    0 34px 92px rgba(46, 20, 27, 0.66),
+    0 0 0 1px rgba(223, 180, 188, 0.56),
+    0 0 48px rgba(194, 160, 100, 0.2);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  animation: vtStageAwaken 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.theme-velvet-tulip .vt-door-img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 200%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: center center;
-  display: block;
+.theme-velvet-tulip .vt-living-overlay.is-contained .vt-living-stage {
+  width: 94%;
+  max-height: 92%;
 }
 
-.theme-velvet-tulip .vt-door-img.is-left {
-  transform: translateX(0);
+/* Morphs seamlessly out of the Oval Cameo Medallion silhouette */
+@keyframes vtStageAwaken {
+  0% {
+    opacity: 0.8;
+    transform: translate3d(var(--vt-dx, 0px), var(--vt-dy, -6vh), 0)
+      scale(var(--vt-start-scale, 0.46));
+    border-radius: 50% 50% 50% 50% / 46% 46% 46% 46%;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    border-radius: 16px;
+  }
 }
 
-.theme-velvet-tulip .vt-door-img.is-right {
-  transform: translateX(-50%);
-}
-
-.theme-velvet-tulip .vt-door-shade {
+/* Flat 2D GPU Parisian Salon Camera Glide — ZERO preserve-3d blur */
+.theme-velvet-tulip .vt-stage-motion {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(68, 34, 42, 0.1) 0%,
-    rgba(255, 248, 240, 0.1) 50%,
-    rgba(68, 34, 42, 0.2) 100%
-  );
-  opacity: 0.34;
-  transition: opacity 0.9s ease;
+  transform-origin: 50% 48%;
+  transform: scale(1) translate3d(0, 0, 0);
+  will-change: transform;
+  transition: transform 1.66s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-.theme-velvet-tulip .vt-door-stage.is-opening .vt-door-shade {
-  opacity: 0.78;
+.theme-velvet-tulip .vt-stage-motion.is-custom-photo {
+  transform-origin: 50% 26%;
 }
 
-.theme-velvet-tulip .vt-door-gold-edge {
+.theme-velvet-tulip .vt-living-overlay.phase-candlelight .vt-stage-motion,
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-stage-motion,
+.theme-velvet-tulip .vt-living-overlay.phase-fadeout .vt-stage-motion {
+  transform: scale(1.24) translate3d(0, -1%, 0);
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-candlelight .vt-stage-motion.is-custom-photo,
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-stage-motion.is-custom-photo,
+.theme-velvet-tulip .vt-living-overlay.phase-fadeout .vt-stage-motion.is-custom-photo {
+  transform: scale(1.17) translate3d(0, 0, 0);
+}
+
+.theme-velvet-tulip .vt-living-photo {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 14px;
-  background: linear-gradient(180deg, #9f7e43 0%, #ead19f 48%, #8b6a32 100%);
-  box-shadow: inset 0 0 6px rgba(68, 34, 42, 0.35);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  backface-visibility: hidden;
+  image-rendering: auto;
 }
 
-.theme-velvet-tulip .vt-door-gold-edge.is-left {
-  right: 0;
-  transform: rotateY(90deg) translateZ(7px);
-  transform-origin: right center;
-}
-
-.theme-velvet-tulip .vt-door-gold-edge.is-right {
-  left: 0;
-  transform: rotateY(-90deg) translateZ(7px);
-  transform-origin: left center;
-}
-
-.theme-velvet-tulip .vt-door-petals {
+.theme-velvet-tulip .vt-living-vignette {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(251, 248, 241, 0) 42%,
+    rgba(72, 34, 44, 0.32) 100%
+  );
+  transition: opacity 0.85s ease;
 }
 
-.theme-velvet-tulip .vt-door-petal {
+.theme-velvet-tulip .vt-living-overlay.phase-candlelight .vt-living-vignette,
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-living-vignette {
+  opacity: 0.68;
+}
+
+/* Warm Golden-Hour Sunlight Beams from Left Haussmann French Windows */
+.theme-velvet-tulip .vt-window-sunbeam {
   position: absolute;
+  left: -10%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 248, 232, 0.38) 0%,
+    rgba(248, 224, 194, 0.2) 48%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  transform-origin: left center;
   opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease 0.14s, transform 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
 }
 
-.theme-velvet-tulip .vt-door-petal.is-petal {
-  border-radius: 65% 35% 70% 30% / 55% 45% 55% 45%;
-  background: linear-gradient(135deg, #f3ccd4, #c57d8c);
-  box-shadow: 0 2px 6px rgba(107, 50, 63, 0.22);
+.theme-velvet-tulip .vt-window-sunbeam-a {
+  top: 24%;
+  width: 72%;
+  height: 28%;
+  transform: rotate(16deg) scaleX(0.76);
 }
 
-.theme-velvet-tulip .vt-door-petal.is-champagne {
+.theme-velvet-tulip .vt-window-sunbeam-b {
+  top: 46%;
+  width: 66%;
+  height: 24%;
+  transform: rotate(18deg) scaleX(0.72);
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-candlelight .vt-window-sunbeam-a,
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-window-sunbeam-a {
+  opacity: 0.9;
+  transform: rotate(14deg) scaleX(1.06);
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-candlelight .vt-window-sunbeam-b,
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-window-sunbeam-b {
+  opacity: 0.78;
+  transform: rotate(16deg) scaleX(1.04);
+}
+
+/* Overhead Crystal Chandelier Soft Prism Glow (50%, 30%) */
+.theme-velvet-tulip .vt-chandelier-sparkle {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 24%;
+  height: 16%;
+  transform: translate(-50%, -50%) scale(0.76);
   border-radius: 50%;
-  background: radial-gradient(circle, #fffcf2 0%, #e8cb92 58%, transparent 100%);
-  box-shadow: 0 0 10px rgba(232, 203, 146, 0.85);
+  background: radial-gradient(
+    circle,
+    rgba(255, 252, 240, 0.72) 0%,
+    rgba(238, 212, 162, 0.34) 44%,
+    transparent 76%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.9s ease 0.12s, transform 1.25s ease 0.12s;
+  pointer-events: none;
 }
 
-.theme-velvet-tulip .vt-door-stage.is-opening .vt-door-petal {
-  animation: vtDoorPetalDrift 1.18s ease-out forwards;
+.theme-velvet-tulip .vt-living-overlay.phase-candlelight .vt-chandelier-sparkle,
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-chandelier-sparkle {
+  opacity: 0.92;
+  transform: translate(-50%, -50%) scale(1.14);
 }
 
-@keyframes vtDoorPetalDrift {
+/* Gilded Antique Mantel Mirror Diagonal Sheen Sweep (50%, 38%) */
+.theme-velvet-tulip .vt-mirror-gleam {
+  position: absolute;
+  left: 43%;
+  top: 28%;
+  width: 14%;
+  height: 20%;
+  background: linear-gradient(
+    120deg,
+    transparent 24%,
+    rgba(255, 250, 238, 0.54) 50%,
+    transparent 76%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translateX(-30%);
+  pointer-events: none;
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-candlelight .vt-mirror-gleam,
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-mirror-gleam {
+  animation: vtMirrorSweep 1.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.24s forwards;
+}
+
+@keyframes vtMirrorSweep {
   0% {
     opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6);
+    transform: translateX(-38%);
   }
-  25% {
-    opacity: 0.94;
+  35% {
+    opacity: 0.88;
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--vt-dx, 20px), var(--vt-dy, 24px), 0)
-      rotate(var(--vt-rot, 120deg)) scale(1.08);
+    transform: translateX(42%);
+  }
+}
+
+/* Individual Flickering Taper Candle Flames on the Tulip Table & Right Fireplace */
+.theme-velvet-tulip .vt-salon-candle {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(0.45);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 253, 240, 0.96) 0%,
+    rgba(255, 224, 152, 0.58) 38%,
+    rgba(223, 180, 188, 0.14) 68%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-candlelight .vt-salon-candle,
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-salon-candle {
+  animation: vtCandleFlicker 0.92s ease-in-out infinite alternate;
+}
+
+@keyframes vtCandleFlicker {
+  0% {
+    opacity: 0.56;
+    transform: translate(-50%, -50%) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.24);
+  }
+}
+
+/* Soft Warm Blush-Gold Sheen over Dusty-Rose Velvet Runner & Foreground Tulips */
+.theme-velvet-tulip .vt-runner-warmth {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  width: 44%;
+  height: 30%;
+  transform: translate(-50%, -50%) scale(0.84);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 236, 226, 0.28) 0%,
+    rgba(223, 180, 188, 0.14) 52%,
+    transparent 82%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 1s ease 0.24s, transform 1.35s ease 0.2s;
+  pointer-events: none;
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-candlelight .vt-runner-warmth,
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-runner-warmth {
+  opacity: 0.88;
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+/* Soft Parisian Golden-Hour Halo for Optional Uploaded Couple Photo */
+.theme-velvet-tulip .vt-custom-parisian-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 24% 26%,
+    rgba(255, 246, 228, 0.34) 0%,
+    rgba(223, 180, 188, 0.14) 48%,
+    transparent 78%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.9s ease 0.14s;
+  pointer-events: none;
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-candlelight .vt-custom-parisian-glow,
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-custom-parisian-glow {
+  opacity: 0.94;
+}
+
+/* Drifting Dusty-Pink Tulip Petals & Warm Champagne Sparkles */
+.theme-velvet-tulip .vt-petals-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.theme-velvet-tulip .vt-salon-petal {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.theme-velvet-tulip .vt-salon-petal.is-blush {
+  border-radius: 65% 35% 70% 30% / 55% 45% 55% 45%;
+  background: linear-gradient(135deg, #f6d5dc 0%, #c88392 100%);
+  box-shadow: 0 2px 6px rgba(107, 50, 63, 0.2);
+}
+
+.theme-velvet-tulip .vt-salon-petal.is-mauve {
+  border-radius: 65% 35% 70% 30% / 55% 45% 55% 45%;
+  background: linear-gradient(135deg, #dfabb6 0%, #8e4c5a 100%);
+}
+
+.theme-velvet-tulip .vt-salon-petal.is-ivory {
+  border-radius: 60% 40% 65% 35%;
+  background: linear-gradient(135deg, #fffdf9 0%, #efe4d5 100%);
+  box-shadow: 0 2px 8px rgba(255, 250, 242, 0.5);
+}
+
+.theme-velvet-tulip .vt-salon-petal.is-champagne {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf4 0%, #e5c68a 65%, transparent 100%);
+  box-shadow: 0 0 10px rgba(232, 203, 146, 0.85);
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-candlelight .vt-salon-petal,
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-salon-petal {
+  animation: vtSalonPetalDrift 1.58s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes vtSalonPetalDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.42);
+  }
+  24% {
+    opacity: 0.92;
+  }
+  78% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(1.08);
+  }
+}
+
+/* Horizontal Couture Dusty-Rose Silk & Frosted Vellum Belly-Band Ribbon (Unfurls Horizontally!) */
+.theme-velvet-tulip .vt-ribbon-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 15%;
+  min-height: 62px;
+  max-height: 92px;
+  transform: translateY(-50%);
+  z-index: 6;
+  display: flex;
+  pointer-events: none;
+}
+
+.theme-velvet-tulip .vt-ribbon-half {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(251, 246, 242, 0.88) 0%,
+    rgba(232, 194, 202, 0.86) 50%,
+    rgba(251, 246, 242, 0.88) 100%
+  );
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  box-shadow: 0 10px 28px rgba(72, 34, 44, 0.24);
+  will-change: transform, opacity;
+  transition:
+    transform 1.05s cubic-bezier(0.32, 0.04, 0.18, 1),
+    opacity 0.78s ease 0.18s;
+}
+
+.theme-velvet-tulip .vt-ribbon-left {
+  transform-origin: left center;
+}
+
+.theme-velvet-tulip .vt-ribbon-right {
+  transform-origin: right center;
+}
+
+.theme-velvet-tulip .vt-ribbon-gold-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(194, 160, 100, 0.35),
+    rgba(194, 160, 100, 0.86),
+    rgba(194, 160, 100, 0.35)
+  );
+}
+
+.theme-velvet-tulip .vt-ribbon-gold-line.is-top {
+  top: 6px;
+}
+
+.theme-velvet-tulip .vt-ribbon-gold-line.is-bottom {
+  bottom: 6px;
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-candlelight .vt-ribbon-left,
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-ribbon-left,
+.theme-velvet-tulip .vt-living-overlay.phase-fadeout .vt-ribbon-left {
+  transform: translate3d(-108%, 0, 0) scaleX(0.65);
+  opacity: 0;
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-candlelight .vt-ribbon-right,
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-ribbon-right,
+.theme-velvet-tulip .vt-living-overlay.phase-fadeout .vt-ribbon-right {
+  transform: translate3d(108%, 0, 0) scaleX(0.65);
+  opacity: 0;
+}
+
+/* Authentic Gold Tulip Wax Seal Hub — unseals cleanly in a champagne halo */
+.theme-velvet-tulip .vt-seal-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 8;
+  width: clamp(74px, 18%, 98px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+  transition:
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.54s ease;
+}
+
+.theme-velvet-tulip .vt-seal-halo {
+  position: absolute;
+  inset: -26%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 250, 238, 0.72) 0%,
+    rgba(223, 180, 188, 0.36) 46%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
+.theme-velvet-tulip .vt-seal-hub-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(72, 34, 44, 0.36));
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-candlelight .vt-seal-hub,
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-seal-hub,
+.theme-velvet-tulip .vt-living-overlay.phase-fadeout .vt-seal-hub {
+  transform: translate(-50%, -58%) scale(1.26) rotate(8deg);
+  opacity: 0;
+}
+
+/* Hairline Champagne-Gold Parisian Boiserie Inner Frame */
+.theme-velvet-tulip .vt-living-gilt-frame {
+  position: absolute;
+  inset: 12px;
+  z-index: 7;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 248, 241, 0.62);
+  box-shadow: inset 0 0 0 1px rgba(194, 160, 100, 0.34);
+  pointer-events: none;
+}
+
+/* Parisian Couture Dusty-Rose & Warm Ivory Atelier Plaque */
+.theme-velvet-tulip .vt-atelier-plaque {
+  position: absolute;
+  left: 50%;
+  bottom: 8.5%;
+  z-index: 9;
+  width: min(84%, 384px);
+  padding: 14px 22px 15px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(251, 248, 241, 0.94) 0%,
+    rgba(246, 236, 237, 0.96) 100%
+  );
+  border: 1px solid rgba(194, 160, 100, 0.58);
+  box-shadow:
+    0 16px 38px rgba(68, 30, 40, 0.28),
+    inset 0 0 0 3px rgba(255, 253, 250, 0.85),
+    inset 0 0 0 4px rgba(223, 180, 188, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 18px) scale(0.96);
+  will-change: transform, opacity;
+  transition:
+    opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-atelier-plaque,
+.theme-velvet-tulip .vt-living-overlay.phase-fadeout .vt-atelier-plaque {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.theme-velvet-tulip .vt-atelier-plaque-flourish {
+  font-size: 12px;
+  line-height: 1;
+  color: #c2a064;
+  margin-bottom: 2px;
+}
+
+.theme-velvet-tulip .vt-atelier-plaque-kicker {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #a5844b;
+}
+
+.theme-velvet-tulip .vt-atelier-plaque-couple {
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: clamp(27px, 5.8vw, 36px);
+  font-weight: 400;
+  line-height: 1.08;
+  color: #6b323f;
+}
+
+.theme-velvet-tulip .vt-atelier-plaque-venue {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #844351;
+  margin-top: 2px;
+}
+
+/* Soft Rosy-Ivory Dissolution Veil at Climax */
+.theme-velvet-tulip .vt-living-climax-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(255, 250, 246, 0.56) 0%,
+    rgba(243, 226, 229, 0.38) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-toast .vt-living-climax-veil {
+  opacity: 0.48;
+}
+
+.theme-velvet-tulip .vt-living-overlay.phase-fadeout .vt-living-climax-veil {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-velvet-tulip .vt-living-stage,
+  .theme-velvet-tulip .vt-stage-motion,
+  .theme-velvet-tulip .vt-ribbon-half,
+  .theme-velvet-tulip .vt-seal-hub,
+  .theme-velvet-tulip .vt-salon-petal {
+    animation: none !important;
+    transition-duration: 0.2s !important;
   }
 }
 
 /* ============================================================================
    SECTION 1: PARISIAN COUTURE DUSTY-ROSE OVAL CAMEO SALON COVER
+   Full-viewport single-screen fit (100dvh, zero vertical scroll on mobile & desktop)
    ============================================================================ */
 .theme-velvet-tulip .vt-cover-stage {
   position: relative;
   z-index: 2;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 26px 16px 36px;
+  padding: 14px 14px;
 }
 
 .theme-velvet-tulip.is-preview .vt-cover-stage {
-  min-height: 100%;
-  padding: 16px 12px 24px;
+  height: 100%;
+  min-height: 680px;
+  max-height: 700px;
+  padding: 10px 10px;
 }
 
 .theme-velvet-tulip .vt-atelier-wrap {
   width: 100%;
-  max-width: 472px;
+  max-width: 452px;
+  height: 100%;
+  max-height: min(820px, calc(100dvh - 28px));
+  display: flex;
+  flex-direction: column;
   transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+.theme-velvet-tulip.is-preview .vt-atelier-wrap {
+  max-height: 100%;
 }
 
 .theme-velvet-tulip .vt-atelier-wrap.is-opening {
@@ -310,8 +738,12 @@
 
 .theme-velvet-tulip .vt-atelier-velvet {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   border-radius: 20px;
-  padding: 12px;
+  padding: 9px;
   background: linear-gradient(155deg, #cfa2aa 0%, #b17985 52%, #8a4f5d 100%);
   border: 1.5px solid rgba(194, 160, 100, 0.65);
   box-shadow: 0 26px 64px rgba(72, 34, 44, 0.34);
@@ -333,19 +765,25 @@
 .theme-velvet-tulip .vt-atelier-card {
   position: relative;
   z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   border-radius: 14px;
-  padding: 16px 16px 20px;
+  padding: 13px 15px 15px;
   background: linear-gradient(180deg, #fdfbf6 0%, #f5efe4 100%);
   border: 1px solid rgba(194, 160, 100, 0.68);
   box-shadow: inset 0 0 0 4px rgba(223, 180, 188, 0.22);
+  overflow: hidden;
 }
 
 .theme-velvet-tulip .vt-atelier-topbar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 9px;
 }
 
 .theme-velvet-tulip .vt-atelier-pill {
@@ -375,11 +813,14 @@
   color: var(--vt-muted);
 }
 
-/* Romantic Oval Cameo Medallion Window (Distinct Silhouette!) */
+/* Romantic Oval Cameo Medallion Window — flexes smoothly to fit 100dvh */
 .theme-velvet-tulip .vt-cameo-outer {
-  width: 90%;
+  flex: 1 1 auto;
+  min-height: 120px;
+  width: min(88%, 312px);
   margin: 0 auto;
-  padding: 7px;
+  display: flex;
+  padding: 6px;
   border-radius: 50% / 44%;
   background: linear-gradient(155deg, #f6e9eb 0%, #e7c9cf 100%);
   border: 1.5px solid rgba(194, 160, 100, 0.8);
@@ -388,8 +829,9 @@
 
 .theme-velvet-tulip .vt-cameo-window {
   position: relative;
+  flex: 1 1 auto;
   width: 100%;
-  aspect-ratio: 3 / 3.5;
+  height: 100%;
   border-radius: 50% / 44%;
   overflow: hidden;
   border: 2px solid #fbf8f1;
@@ -443,8 +885,9 @@
 /* Split Frosted Vellum Tulip Sash + Champagne Gold Tulip Wax Seal */
 .theme-velvet-tulip .vt-sash-wrap {
   position: relative;
-  height: 54px;
-  margin: -20px -16px 8px;
+  flex-shrink: 0;
+  height: 48px;
+  margin: -18px -15px 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -526,12 +969,13 @@
 
 /* Cover Typography & Schedule Grid */
 .theme-velvet-tulip .vt-atelier-copy {
+  flex-shrink: 0;
   text-align: center;
-  padding: 2px 4px 10px;
+  padding: 2px 4px 6px;
 }
 
 .theme-velvet-tulip .vt-cover-kicker {
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -539,11 +983,11 @@
 }
 
 .theme-velvet-tulip .vt-cover-couple {
-  margin: 4px 0 2px;
+  margin: 2px 0 1px;
   font-family: "Pinyon Script", "Cormorant Garamond", cursive;
-  font-size: clamp(2.45rem, 8.2vw, 3.25rem);
+  font-size: clamp(2.1rem, 7.2vw, 3.05rem);
   font-weight: 400;
-  line-height: 1.06;
+  line-height: 1.04;
   color: var(--vt-rose);
 }
 
@@ -554,7 +998,7 @@
 
 .theme-velvet-tulip .vt-cover-date {
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.02rem;
+  font-size: 0.96rem;
   font-weight: 600;
   color: var(--vt-muted);
 }
@@ -564,7 +1008,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin: 8px auto 10px;
+  margin: 5px auto 7px;
 }
 
 .theme-velvet-tulip .vt-cover-sprig span {
@@ -580,42 +1024,43 @@
 }
 
 .theme-velvet-tulip .vt-cover-sched-box {
-  padding: 8px 10px;
+  padding: 6px 8px;
   border-radius: 8px;
   background: #ffffff;
   border: 1px solid rgba(194, 160, 100, 0.56);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .theme-velvet-tulip .vt-cover-sched-lbl {
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   color: var(--vt-rose);
 }
 
 .theme-velvet-tulip .vt-cover-sched-time {
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   font-weight: 600;
   color: var(--vt-ink);
 }
 
 /* Cover Guest Plaque & Mauve Rose CTA */
 .theme-velvet-tulip .vt-cover-footer {
-  margin-top: 12px;
-  padding-top: 14px;
+  flex-shrink: 0;
+  margin-top: 8px;
+  padding-top: 10px;
   border-top: 1px dashed rgba(194, 160, 100, 0.45);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 11px;
+  gap: 8px;
 }
 
 .theme-velvet-tulip .vt-guest-plaque {
   width: 100%;
-  padding: 11px 14px;
+  padding: 8px 12px;
   border-radius: 10px;
   background: linear-gradient(180deg, #f8eaed 0%, #f1dce0 100%);
   border: 1px solid rgba(194, 160, 100, 0.6);
@@ -624,7 +1069,7 @@
 
 .theme-velvet-tulip .vt-guest-kicker {
   display: block;
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -635,8 +1080,9 @@
   display: block;
   margin-top: 2px;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.32rem;
+  font-size: 1.24rem;
   font-weight: 700;
+  line-height: 1.15;
   color: var(--vt-rose-deep);
 }
 
@@ -646,12 +1092,12 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 13px 20px;
+  padding: 11px 18px;
   border-radius: 999px;
   border: 1px solid rgba(232, 203, 146, 0.68);
   background: linear-gradient(135deg, var(--vt-rose) 0%, var(--vt-rose-deep) 100%);
   color: #fdfbf6;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -671,9 +1117,83 @@
 }
 
 .theme-velvet-tulip .vt-cover-hint {
-  font-size: 0.68rem;
+  font-size: 0.65rem;
+  line-height: 1.25;
   color: var(--vt-muted);
   text-align: center;
+}
+
+@media (max-width: 540px), (max-height: 760px) {
+  .theme-velvet-tulip .vt-cover-stage {
+    padding: 10px 10px;
+  }
+
+  .theme-velvet-tulip .vt-atelier-wrap {
+    max-height: calc(100dvh - 20px);
+  }
+
+  .theme-velvet-tulip .vt-atelier-velvet {
+    padding: 7px;
+  }
+
+  .theme-velvet-tulip .vt-atelier-card {
+    padding: 10px 12px 12px;
+  }
+
+  .theme-velvet-tulip .vt-atelier-topbar {
+    margin-bottom: 7px;
+  }
+
+  .theme-velvet-tulip .vt-cameo-outer {
+    width: min(84%, 268px);
+    padding: 5px;
+  }
+
+  .theme-velvet-tulip .vt-sash-wrap {
+    height: 44px;
+    margin: -16px -12px 3px;
+  }
+
+  .theme-velvet-tulip .vt-seal-btn {
+    width: 54px;
+    height: 54px;
+  }
+
+  .theme-velvet-tulip .vt-seal-img {
+    width: 52px;
+    height: 52px;
+  }
+
+  .theme-velvet-tulip .vt-cover-couple {
+    font-size: clamp(1.95rem, 6.8vw, 2.55rem);
+  }
+
+  .theme-velvet-tulip .vt-cover-sprig {
+    margin: 4px auto 5px;
+  }
+
+  .theme-velvet-tulip .vt-cover-sched-box {
+    padding: 5px 7px;
+  }
+
+  .theme-velvet-tulip .vt-cover-footer {
+    margin-top: 6px;
+    padding-top: 8px;
+    gap: 6px;
+  }
+
+  .theme-velvet-tulip .vt-guest-plaque {
+    padding: 6px 10px;
+  }
+
+  .theme-velvet-tulip .vt-guest-name {
+    font-size: 1.14rem;
+  }
+
+  .theme-velvet-tulip .vt-open-btn {
+    padding: 10px 16px;
+    font-size: 0.72rem;
+  }
 }
 
 /* ============================================================================

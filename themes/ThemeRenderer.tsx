@@ -117,6 +117,13 @@ const CelestialTideTheme = dynamic(() => import("./registry/pernikahan/celestial
   loading: () => <ThemeFallback />,
 });
 
+const WayangKulitHeritageTheme = dynamic(
+  () => import("./registry/pernikahan/wayang-kulit-heritage"),
+  {
+    loading: () => <ThemeFallback />,
+  }
+);
+
 const CrimsonSpiderTheme = dynamic(() => import("./registry/ulangtahun/crimson-spider"), {
   loading: () => <ThemeFallback />,
 });
@@ -275,6 +282,7 @@ const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
   "versailles-gold": VersaillesGoldTheme,
   "buttercup-garden": ButtercupGardenTheme,
   "celestial-tide": CelestialTideTheme,
+  "wayang-kulit-heritage": WayangKulitHeritageTheme,
   "crimson-spider": CrimsonSpiderTheme,
   "man-of-steel-junior": ManOfSteelJuniorTheme,
   "mauve-couture": MauveCoutureTheme,

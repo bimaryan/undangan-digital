@@ -21,23 +21,37 @@
   --border: rgba(217, 174, 86, 0.32);
 
   position: relative;
+  isolation: isolate;
   min-height: 100vh;
   color: var(--kh-ivory);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: var(--kh-espresso);
+  overflow-x: clip;
+  line-height: 1.65;
+}
+
+/* GPU-promoted fixed backdrop replaces background-attachment: fixed (prevents main-thread scroll repaint stutter) */
+.theme-keraton-heritage::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   background-color: var(--kh-espresso);
   background-image:
     radial-gradient(ellipse at 50% 35%, rgba(28, 13, 6, 0.16) 0%, rgba(12, 5, 2, 0.52) 100%),
     url("/images/keraton-heritage-bg.jpg");
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
-  overflow-x: clip;
-  line-height: 1.65;
+  transform: translate3d(0, 0, 0);
 }
 
 .theme-keraton-heritage.is-preview {
   min-height: 100%;
-  background-attachment: scroll;
+}
+
+.theme-keraton-heritage.is-preview::before {
+  position: absolute;
 }
 
 .theme-keraton-heritage * {
@@ -54,213 +68,751 @@
 }
 
 /* =====================================================================
-   CINEMA-GRADE 3D HINGED CARVED TEAKWOOD GEBYOK DOUBLE-DOOR OVERLAY
+   SIGNATURE KERATON HERITAGE FULL-BLEED LIVING WORLD DIVE-IN OPENING
+   "Menyelam ke Dunia Pendopo Agung" — Full-Viewport GPU Plunge + Parallax Fly-By
    ===================================================================== */
-.theme-keraton-heritage .kh-door-overlay {
+.theme-keraton-heritage .kh-living-overlay {
   position: fixed;
   inset: 0;
   z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
   pointer-events: none;
-  background: rgba(18, 8, 3, 0.5);
-  transition: opacity 0.42s ease;
-}
-
-.theme-keraton-heritage .kh-door-overlay.is-contained {
-  position: absolute;
-}
-
-.theme-keraton-heritage .kh-door-overlay.is-fade {
-  opacity: 0;
-}
-
-.theme-keraton-heritage .kh-door-lightspill {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse at 50% 48%,
-    rgba(255, 244, 212, 0.94) 0%,
-    rgba(229, 185, 92, 0.52) 36%,
-    rgba(72, 38, 16, 0.24) 72%,
-    transparent 100%
-  );
-  opacity: 0;
-  transform: scaleX(0.18);
-  transition: opacity 0.72s ease 0.14s, transform 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
-}
-
-.theme-keraton-heritage .kh-door-overlay.is-swing .kh-door-lightspill {
+  background: #140803;
   opacity: 1;
-  transform: scaleX(1.25);
+  transition: opacity 0.48s cubic-bezier(0.32, 0, 0.24, 1);
 }
 
-.theme-keraton-heritage .kh-door-seam-gleam {
+.theme-keraton-heritage .kh-living-overlay.is-contained {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 3px;
-  transform: translateX(-50%);
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(248, 226, 168, 0.96) 35%,
-    #ffffff 50%,
-    rgba(248, 226, 168, 0.96) 65%,
-    transparent 100%
-  );
-  box-shadow: 0 0 24px 5px rgba(217, 174, 86, 0.82);
-  z-index: 4;
-  opacity: 0.95;
-  transition: opacity 0.35s ease 0.12s;
 }
 
-.theme-keraton-heritage .kh-door-overlay.is-swing .kh-door-seam-gleam {
+.theme-keraton-heritage .kh-living-overlay.phase-fadeout {
   opacity: 0;
 }
 
-.theme-keraton-heritage .kh-door-stage {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  perspective: 1700px;
-  perspective-origin: 50% 48%;
-}
-
-.theme-keraton-heritage .kh-door-leaf {
-  position: relative;
-  width: 50%;
-  height: 100%;
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: transform 1.18s cubic-bezier(0.24, 0.84, 0.28, 1);
-}
-
-.theme-keraton-heritage .kh-door-leaf-left {
-  transform-origin: left center;
-}
-
-.theme-keraton-heritage .kh-door-leaf-right {
-  transform-origin: right center;
-}
-
-.theme-keraton-heritage .kh-door-overlay.is-swing .kh-door-leaf-left {
-  transform: rotateY(108deg);
-}
-
-.theme-keraton-heritage .kh-door-overlay.is-swing .kh-door-leaf-right {
-  transform: rotateY(-108deg);
-}
-
-.theme-keraton-heritage .kh-door-face {
+/* FULL-BLEED Living Pendopo World — breaks free of card frame to fill 100vw x 100dvh! */
+.theme-keraton-heritage .kh-living-stage {
   position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #231209;
-  backface-visibility: visible;
-  box-shadow: 0 0 38px rgba(8, 3, 1, 0.78);
+  background: #1a0c05;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  animation: khWorldPortalExpand 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.theme-keraton-heritage .kh-door-photo {
+@keyframes khWorldPortalExpand {
+  0% {
+    opacity: 0.85;
+    transform: translate3d(var(--kh-dx, 0px), var(--kh-dy, -6vh), 0)
+      scale(var(--kh-start-scale, 0.42));
+    border-radius: 140px 140px 18px 18px;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    border-radius: 0px;
+  }
+}
+
+/* Deep Flat 2D GPU Camera Plunge into the Pendopo World — ZERO preserve-3d blur */
+.theme-keraton-heritage .kh-stage-motion {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 200%;
-  max-width: none;
+  inset: 0;
+  transform-origin: 50% 54%;
+  transform: scale(1) translate3d(0, 0, 0);
+  will-change: transform;
+  transition: transform 1.82s cubic-bezier(0.26, 0.08, 0.24, 1);
+}
+
+.theme-keraton-heritage .kh-stage-motion.is-custom-photo {
+  transform-origin: 50% 26%;
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-stage-motion,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-stage-motion,
+.theme-keraton-heritage .kh-living-overlay.phase-fadeout .kh-stage-motion {
+  transform: scale(1.74) translate3d(0, -1.5%, 0);
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-stage-motion.is-custom-photo,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-stage-motion.is-custom-photo,
+.theme-keraton-heritage .kh-living-overlay.phase-fadeout .kh-stage-motion.is-custom-photo {
+  transform: scale(1.32) translate3d(0, 0, 0);
+}
+
+.theme-keraton-heritage .kh-living-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center center;
   display: block;
+  backface-visibility: hidden;
+  image-rendering: auto;
 }
 
-.theme-keraton-heritage .kh-door-photo-left {
-  transform: translateX(0);
-}
-
-.theme-keraton-heritage .kh-door-photo-right {
-  transform: translateX(-50%);
-}
-
-.theme-keraton-heritage .kh-door-shade {
+.theme-keraton-heritage .kh-living-vignette {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(12, 5, 2, 0.42), rgba(12, 5, 2, 0.08));
-  opacity: 0;
-  transition: opacity 0.9s ease;
-}
-
-.theme-keraton-heritage .kh-door-overlay.is-swing .kh-door-shade {
-  opacity: 1;
-}
-
-.theme-keraton-heritage .kh-door-edge {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 14px;
-  background: linear-gradient(
-    90deg,
-    #241107 0%,
-    #b18432 35%,
-    #f6de9e 55%,
-    #8c621d 85%,
-    #1b0c05 100%
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(24, 11, 5, 0) 32%,
+    rgba(14, 6, 2, 0.56) 100%
   );
+  transition: opacity 1s ease;
 }
 
-.theme-keraton-heritage .kh-door-edge-left {
-  right: 0;
-  transform-origin: right center;
-  transform: rotateY(90deg);
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-living-vignette,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-living-vignette {
+  opacity: 0.62;
 }
 
-.theme-keraton-heritage .kh-door-edge-right {
-  left: 0;
-  transform-origin: left center;
-  transform: rotateY(-90deg);
-}
-
-.theme-keraton-heritage .kh-door-particles {
+/* Foreground 2.4x Speed Parallax Fly-By Layer (Creates unmistakable 3D dive-in depth!) */
+.theme-keraton-heritage .kh-fg-flyby {
   position: absolute;
   inset: 0;
-  z-index: 6;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.theme-keraton-heritage .kh-fg-pillar {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  width: 14%;
+  opacity: 0.72;
+  will-change: transform, opacity;
+  transition:
+    transform 1.68s cubic-bezier(0.28, 0.08, 0.22, 1),
+    opacity 1.15s ease 0.35s;
+}
+
+.theme-keraton-heritage .kh-fg-pillar.is-left {
+  left: -2%;
+  background: linear-gradient(90deg, rgba(20, 9, 4, 0.92) 0%, rgba(44, 22, 10, 0.45) 55%, transparent 100%);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.theme-keraton-heritage .kh-fg-pillar.is-right {
+  right: -2%;
+  background: linear-gradient(270deg, rgba(20, 9, 4, 0.92) 0%, rgba(44, 22, 10, 0.45) 55%, transparent 100%);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-fg-pillar.is-left,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-fg-pillar.is-left,
+.theme-keraton-heritage .kh-living-overlay.phase-fadeout .kh-fg-pillar.is-left {
+  transform: translate3d(-160%, 0, 0) scale(1.6);
+  opacity: 0;
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-fg-pillar.is-right,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-fg-pillar.is-right,
+.theme-keraton-heritage .kh-living-overlay.phase-fadeout .kh-fg-pillar.is-right {
+  transform: translate3d(160%, 0, 0) scale(1.6);
+  opacity: 0;
+}
+
+.theme-keraton-heritage .kh-fg-orb {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(0.45);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform 1.65s cubic-bezier(0.28, 0.08, 0.22, 1),
+    opacity 0.55s ease;
+}
+
+.theme-keraton-heritage .kh-fg-orb.is-bokeh {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 240, 190, 0.56) 0%,
+    rgba(217, 174, 86, 0.22) 52%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+}
+
+.theme-keraton-heritage .kh-fg-orb.is-melati {
+  border-radius: 58% 0 58% 50%;
+  background: linear-gradient(135deg, rgba(255, 253, 246, 0.92), rgba(242, 224, 184, 0.72));
+  filter: blur(1px);
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-fg-orb,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-fg-orb {
+  opacity: 0.88;
+  transform: translate(calc(-50% + var(--fg-tx)), calc(-50% + var(--fg-ty))) scale(2.55) rotate(28deg);
+}
+
+/* Downward warm Lampu Robyong chandelier light cone bathing the Pendopo aisle */
+.theme-keraton-heritage .kh-robyong-cone {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: 82%;
+  height: 76%;
+  transform: translateX(-50%) scaleY(0.86);
+  transform-origin: top center;
+  background: conic-gradient(
+    from 154deg at 50% 6%,
+    transparent 0deg,
+    rgba(255, 232, 168, 0.26) 14deg,
+    rgba(255, 245, 210, 0.38) 26deg,
+    rgba(255, 224, 148, 0.24) 38deg,
+    transparent 54deg
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 1.05s ease 0.12s, transform 1.45s ease 0.1s;
   pointer-events: none;
 }
 
-.theme-keraton-heritage .kh-door-particle {
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-robyong-cone,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-robyong-cone {
+  opacity: 0.94;
+  transform: translateX(-50%) scaleY(1.06);
+}
+
+/* Brass Lampu Robyong Chandelier Core Halo (50%, 28%) */
+.theme-keraton-heritage .kh-robyong-halo {
   position: absolute;
-  border-radius: 50% 0 50% 50%;
+  left: 50%;
+  top: 28.5%;
+  width: 34%;
+  height: 22%;
+  transform: translate(-50%, -50%) scale(0.76);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 248, 220, 0.78) 0%,
+    rgba(246, 205, 114, 0.46) 38%,
+    rgba(217, 158, 62, 0.18) 66%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
   opacity: 0;
+  transition: opacity 0.85s ease 0.06s, transform 1.2s ease 0.06s;
+  pointer-events: none;
 }
 
-.theme-keraton-heritage .kh-door-particle.is-melati {
-  background: linear-gradient(135deg, #fffdf6, #efe0bd);
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-robyong-halo,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-robyong-halo {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.16);
+  animation: khRobyongBreathe 1.4s ease-in-out infinite alternate;
 }
 
-.theme-keraton-heritage .kh-door-particle.is-gold {
-  background: linear-gradient(135deg, #fae5ae, #c8983e);
+@keyframes khRobyongBreathe {
+  0% {
+    opacity: 0.84;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.22);
+  }
 }
 
-.theme-keraton-heritage .kh-door-particle.is-prada {
-  background: linear-gradient(135deg, #d9ae56, #875e1c);
+/* Individual twinkling candle points on the Lampu Robyong arms */
+.theme-keraton-heritage .kh-robyong-candle {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(0.4);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 253, 240, 0.96) 0%,
+    rgba(255, 222, 138, 0.64) 34%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.theme-keraton-heritage .kh-door-overlay.is-swing .kh-door-particle {
-  animation: khDoorParticleFloat 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-robyong-candle,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-robyong-candle {
+  animation: khCandleTwinkle 0.92s ease-in-out infinite alternate;
 }
 
-@keyframes khDoorParticleFloat {
+@keyframes khCandleTwinkle {
+  0% {
+    opacity: 0.56;
+    transform: translate(-50%, -50%) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.26);
+  }
+}
+
+/* Prada-Gold Carved Gunungan Altar Molten Radiance (50%, 55%) */
+.theme-keraton-heritage .kh-altar-gunungan-glow {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 26%;
+  height: 24%;
+  transform: translate(-50%, -50%) scale(0.74);
+  border-radius: 50% 50% 42% 42%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 240, 184, 0.72) 0%,
+    rgba(226, 178, 82, 0.38) 48%,
+    transparent 82%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.95s ease 0.2s, transform 1.35s ease 0.16s;
+  pointer-events: none;
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-altar-gunungan-glow,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-altar-gunungan-glow {
+  opacity: 0.96;
+  transform: translate(-50%, -50%) scale(1.24);
+}
+
+/* Sweeping metallic prada-gold sheen across the carved altar Gunungan */
+.theme-keraton-heritage .kh-altar-prada-sweep {
+  position: absolute;
+  left: 42%;
+  top: 47%;
+  width: 16%;
+  height: 17%;
+  border-radius: 50% 50% 24% 24%;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(255, 244, 206, 0.72) 48%,
+    rgba(232, 186, 94, 0.36) 56%,
+    transparent 76%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translateX(-26%);
+  pointer-events: none;
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-altar-prada-sweep,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-altar-prada-sweep {
+  animation: khPradaSweep 1.25s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.24s forwards;
+}
+
+@keyframes khPradaSweep {
   0% {
     opacity: 0;
-    transform: translate(0, 0) rotate(0deg) scale(0.4);
+    transform: translateX(-34%);
+  }
+  35% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(38%);
+  }
+}
+
+/* Polished Marble Floor Warm Reflection Shimmer (50%, 82%) */
+.theme-keraton-heritage .kh-marble-reflection {
+  position: absolute;
+  left: 50%;
+  top: 82%;
+  width: 36%;
+  height: 28%;
+  transform: translate(-50%, -50%) scaleY(0.8);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 232, 168, 0.38) 0%,
+    rgba(217, 174, 86, 0.16) 52%,
+    transparent 82%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 1.1s ease 0.22s, transform 1.4s ease 0.18s;
+  pointer-events: none;
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-marble-reflection,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-marble-reflection {
+  opacity: 0.9;
+  transform: translate(-50%, -50%) scaleY(1.18);
+}
+
+/* Soft warm Pendopo ambient halo when user uploads a custom couple photo */
+.theme-keraton-heritage .kh-custom-pendopo-aura {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 24%,
+    rgba(255, 235, 182, 0.32) 0%,
+    rgba(217, 174, 86, 0.12) 46%,
+    transparent 78%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.9s ease 0.12s;
+  pointer-events: none;
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-custom-pendopo-aura,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-custom-pendopo-aura {
+  opacity: 0.94;
+}
+
+/* Rising Melati petals & Prada gold-leaf embers */
+.theme-keraton-heritage .kh-motes-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.theme-keraton-heritage .kh-pendopo-mote {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.theme-keraton-heritage .kh-pendopo-mote.is-melati {
+  border-radius: 56% 0 56% 50%;
+  background: linear-gradient(135deg, #fffef9 0%, #f1e2c2 100%);
+  box-shadow: 0 2px 8px rgba(255, 248, 224, 0.45);
+}
+
+.theme-keraton-heritage .kh-pendopo-mote.is-gold {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7d6 0%, #e0b354 68%, transparent 100%);
+  box-shadow: 0 0 10px rgba(244, 217, 153, 0.82);
+}
+
+.theme-keraton-heritage .kh-pendopo-mote.is-prada {
+  border-radius: 2px;
+  background: linear-gradient(135deg, #f8e2a8 0%, #b8842e 100%);
+  box-shadow: 0 0 8px rgba(217, 174, 86, 0.62);
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-pendopo-mote,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-pendopo-mote {
+  animation: khPendopoMoteFloat 1.65s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes khPendopoMoteFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.42);
   }
   24% {
     opacity: 0.94;
   }
+  78% {
+    opacity: 0.74;
+  }
   100% {
     opacity: 0;
-    transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1.15);
+    transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(1.08);
+  }
+}
+
+/* Vertical Kelir Keraton Silk Bands (Top & Bottom) */
+.theme-keraton-heritage .kh-kelir-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18%;
+  z-index: 6;
+  will-change: transform, opacity;
+  transition:
+    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.92s ease;
+}
+
+.theme-keraton-heritage .kh-kelir-top {
+  top: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 9, 4, 0.92) 0%,
+    rgba(40, 20, 9, 0.76) 66%,
+    rgba(40, 20, 9, 0) 100%
+  );
+}
+
+.theme-keraton-heritage .kh-kelir-bottom {
+  bottom: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(20, 9, 4, 0.92) 0%,
+    rgba(40, 20, 9, 0.76) 66%,
+    rgba(40, 20, 9, 0) 100%
+  );
+}
+
+.theme-keraton-heritage .kh-kelir-gold-trim {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(217, 174, 86, 0.55) 18%,
+    rgba(248, 226, 168, 0.92) 50%,
+    rgba(217, 174, 86, 0.55) 82%,
+    transparent 100%
+  );
+}
+
+.theme-keraton-heritage .kh-kelir-top .kh-kelir-gold-trim {
+  bottom: 26%;
+}
+
+.theme-keraton-heritage .kh-kelir-bottom .kh-kelir-gold-trim {
+  top: 26%;
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-kelir-top,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-kelir-top,
+.theme-keraton-heritage .kh-living-overlay.phase-fadeout .kh-kelir-top {
+  transform: translate3d(0, -108%, 0);
+  opacity: 0;
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-kelir-bottom,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-kelir-bottom,
+.theme-keraton-heritage .kh-living-overlay.phase-fadeout .kh-kelir-bottom {
+  transform: translate3d(0, 108%, 0);
+  opacity: 0;
+}
+
+/* Ceremonial Gunungan Kayon Seal — lifts aside (Bedhol Kayon) as you plunge into the Pendopo */
+.theme-keraton-heritage .kh-kayon-seal {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  z-index: 8;
+  width: clamp(118px, 28%, 174px);
+  transform: translate(-50%, -50%) scale(0.94);
+  transform-origin: 50% 88%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+  transition:
+    transform 0.92s cubic-bezier(0.28, 0.84, 0.32, 1),
+    opacity 0.68s ease 0.12s;
+}
+
+.theme-keraton-heritage .kh-kayon-halo {
+  position: absolute;
+  width: 155%;
+  height: 135%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(248, 224, 158, 0.44) 0%,
+    rgba(217, 174, 86, 0.18) 46%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
+.theme-keraton-heritage .kh-kayon-figure {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  filter: drop-shadow(0 16px 32px rgba(8, 3, 1, 0.78))
+    drop-shadow(0 0 18px rgba(217, 174, 86, 0.36));
+}
+
+.theme-keraton-heritage .kh-kayon-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.theme-keraton-heritage .kh-kayon-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 28%,
+    rgba(255, 246, 214, 0.58) 50%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+  animation: khKayonSheen 0.6s ease-out forwards;
+}
+
+@keyframes khKayonSheen {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(115%);
+    opacity: 0;
+  }
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-dive .kh-kayon-seal,
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-kayon-seal,
+.theme-keraton-heritage .kh-living-overlay.phase-fadeout .kh-kayon-seal {
+  transform: translate(-18%, -122%) rotate(16deg) scale(0.72);
+  opacity: 0;
+}
+
+/* Imperial Keraton Prasasti Pahargyan Greeting Plaque */
+.theme-keraton-heritage .kh-prasasti-plaque {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  z-index: 9;
+  width: min(86%, 400px);
+  padding: 15px 24px 16px;
+  border-radius: 8px;
+  background: linear-gradient(
+    180deg,
+    rgba(30, 14, 7, 0.92) 0%,
+    rgba(20, 9, 4, 0.96) 100%
+  );
+  border: 1px solid rgba(217, 174, 86, 0.68);
+  box-shadow:
+    0 18px 42px rgba(8, 3, 1, 0.68),
+    inset 0 0 0 3px rgba(20, 9, 4, 0.84),
+    inset 0 0 0 4px rgba(217, 174, 86, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 22px) scale(0.95);
+  will-change: transform, opacity;
+  transition:
+    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-prasasti-plaque,
+.theme-keraton-heritage .kh-living-overlay.phase-fadeout .kh-prasasti-plaque {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.theme-keraton-heritage .kh-prasasti-mustaka {
+  width: 7px;
+  height: 7px;
+  margin-bottom: 4px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #f8e2a8, #c8983e);
+  box-shadow: 0 0 10px rgba(244, 217, 153, 0.72);
+}
+
+.theme-keraton-heritage .kh-prasasti-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #e5c170;
+}
+
+.theme-keraton-heritage .kh-prasasti-couple {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(23px, 5vw, 32px);
+  font-weight: 600;
+  line-height: 1.12;
+  color: #f8ebd0;
+  letter-spacing: 0.02em;
+}
+
+.theme-keraton-heritage .kh-prasasti-venue {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 8.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(232, 206, 150, 0.84);
+  margin-top: 2px;
+}
+
+/* Golden Sanctuary Light Immersion Veil melting cleanly into Section 2 */
+.theme-keraton-heritage .kh-living-climax-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(255, 240, 194, 0.56) 0%,
+    rgba(42, 21, 10, 0.52) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s ease;
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-arrive .kh-living-climax-veil {
+  opacity: 0.62;
+}
+
+.theme-keraton-heritage .kh-living-overlay.phase-fadeout .kh-living-climax-veil {
+  opacity: 0;
+}
+
+/* Living Cover Window Breathing Motion BEFORE Clicking "Buka Pintu Gebyok" */
+.theme-keraton-heritage .kh-cover-world-group {
+  transform-origin: 130px 150px;
+  animation: khCoverWorldBreathe 9s ease-in-out infinite alternate;
+}
+
+@keyframes khCoverWorldBreathe {
+  0% {
+    transform: scale(1) translateY(0px);
+  }
+  100% {
+    transform: scale(1.06) translateY(-3px);
+  }
+}
+
+.theme-keraton-heritage .kh-cover-lamp-pulse {
+  transform-origin: 130px 92px;
+  animation: khCoverLampPulse 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes khCoverLampPulse {
+  0% {
+    opacity: 0.34;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0.78;
+    transform: scale(1.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-keraton-heritage .kh-living-stage,
+  .theme-keraton-heritage .kh-stage-motion,
+  .theme-keraton-heritage .kh-fg-pillar,
+  .theme-keraton-heritage .kh-fg-orb,
+  .theme-keraton-heritage .kh-kayon-seal,
+  .theme-keraton-heritage .kh-kelir-band,
+  .theme-keraton-heritage .kh-pendopo-mote,
+  .theme-keraton-heritage .kh-cover-world-group,
+  .theme-keraton-heritage .kh-cover-lamp-pulse {
+    animation: none !important;
+    transition-duration: 0.2s !important;
   }
 }
 
@@ -716,6 +1268,17 @@
   object-fit: cover;
   object-position: center 44%;
   display: block;
+  will-change: transform;
+  animation: khHeroKenBurns 14s ease-in-out infinite alternate;
+}
+
+@keyframes khHeroKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(0, -1.5%, 0);
+  }
 }
 
 .theme-keraton-heritage .kh-hero-vignette-pill {
@@ -728,8 +1291,7 @@
   gap: 6px;
   padding: 4px 14px;
   border-radius: 999px;
-  background: rgba(24, 11, 5, 0.84);
-  backdrop-filter: blur(6px);
+  background: rgba(24, 11, 5, 0.9);
   border: 1px solid rgba(217, 174, 86, 0.55);
   color: var(--kh-gold-bright);
   font-family: "Cinzel", serif;
@@ -1663,16 +2225,15 @@
   position: fixed;
   left: 50%;
   bottom: 18px;
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 0, 0);
   z-index: 42;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 5px;
   border-radius: 999px;
-  background: rgba(26, 12, 5, 0.92);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(217, 174, 86, 0.55);
+  background: rgba(24, 11, 5, 0.96);
+  border: 1px solid rgba(217, 174, 86, 0.58);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
 }
 
@@ -2399,4 +2960,426 @@
 
 .theme-keraton-heritage.is-preview .kh-gal-triptych.count-3 {
   gap: 6px;
+}
+
+/* =====================================================================
+   CHOREOGRAPHED CONTINUOUS SCROLL MOTION (HERO -> RSVP & DOA RESTU -> CLOSING)
+   Silky long-tail deceleration + Prada-Gold progress thread + staggered finales
+   ===================================================================== */
+.theme-keraton-heritage .kh-scroll-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  background: rgba(20, 9, 4, 0.35);
+  pointer-events: none;
+}
+
+.theme-keraton-heritage .kh-scroll-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #9c722c 0%, #d9ae56 50%, #f8e2a8 100%);
+  box-shadow: 0 0 10px rgba(244, 217, 153, 0.72);
+  will-change: transform;
+}
+
+.theme-keraton-heritage .kh-rsvp-anchor {
+  scroll-margin-top: 24px;
+}
+
+.theme-keraton-heritage [data-kh-reveal] {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.06s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Base Silk Rise */
+.theme-keraton-heritage [data-kh-reveal="rise"] {
+  transform: translate3d(0, 36px, 0);
+}
+
+/* Regal Zoom-Bloom (Hero vignette, Gunungan, Gallery, Gift Card, Masthead) */
+.theme-keraton-heritage [data-kh-reveal="bloom"] {
+  transform: translate3d(0, 28px, 0) scale(0.935);
+}
+
+/* Panggih Left & Right Embrace (Mempelai Pria & Wanita, Akad & Resepsi) */
+.theme-keraton-heritage [data-kh-reveal="left"] {
+  transform: translate3d(-38px, 14px, 0) scale(0.96);
+}
+
+.theme-keraton-heritage [data-kh-reveal="right"] {
+  transform: translate3d(38px, 14px, 0) scale(0.96);
+}
+
+/* Ornate Filigree & Kawung Horizontal Unfold */
+.theme-keraton-heritage [data-kh-reveal="unfold"] {
+  transform: scaleX(0.38);
+}
+
+/* Vertical Gold Divider Line Draw */
+.theme-keraton-heritage [data-kh-reveal="line-down"] {
+  transform-origin: top center;
+  transform: scaleY(0);
+}
+
+/* Center Monogram / Ampersand Emblem Pop */
+.theme-keraton-heritage [data-kh-reveal="emblem"] {
+  transform: scale(0.54) rotate(-10deg);
+}
+
+/* Revealed Final Resting State — release GPU layer memory once settled */
+.theme-keraton-heritage [data-kh-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  will-change: auto;
+}
+
+/* Staggered Countdown Cells cascading one by one */
+.theme-keraton-heritage [data-kh-reveal="countdown-wave"] .kh-cd-cell {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(0.92);
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.84s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-keraton-heritage [data-kh-reveal="countdown-wave"].is-revealed .kh-cd-cell {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.theme-keraton-heritage [data-kh-reveal="countdown-wave"].is-revealed .kh-cd-cell:nth-child(1) {
+  transition-delay: 0.06s;
+}
+.theme-keraton-heritage [data-kh-reveal="countdown-wave"].is-revealed .kh-cd-cell:nth-child(2) {
+  transition-delay: 0.16s;
+}
+.theme-keraton-heritage [data-kh-reveal="countdown-wave"].is-revealed .kh-cd-cell:nth-child(3) {
+  transition-delay: 0.26s;
+}
+.theme-keraton-heritage [data-kh-reveal="countdown-wave"].is-revealed .kh-cd-cell:nth-child(4) {
+  transition-delay: 0.36s;
+}
+
+/* Staggered Dresscode Swatch Pills */
+.theme-keraton-heritage [data-kh-reveal="swatches"] .kh-swatch-pill {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0) scale(0.9);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.74s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-keraton-heritage [data-kh-reveal="swatches"].is-revealed .kh-swatch-pill {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.theme-keraton-heritage [data-kh-reveal="swatches"].is-revealed .kh-swatch-pill:nth-child(1) {
+  transition-delay: 0.05s;
+}
+.theme-keraton-heritage [data-kh-reveal="swatches"].is-revealed .kh-swatch-pill:nth-child(2) {
+  transition-delay: 0.14s;
+}
+.theme-keraton-heritage [data-kh-reveal="swatches"].is-revealed .kh-swatch-pill:nth-child(3) {
+  transition-delay: 0.23s;
+}
+.theme-keraton-heritage [data-kh-reveal="swatches"].is-revealed .kh-swatch-pill:nth-child(4) {
+  transition-delay: 0.32s;
+}
+
+/* Staggered Turut Mengundang Family List Cascade */
+.theme-keraton-heritage [data-kh-reveal="turut-cascade"] li {
+  opacity: 0;
+  transform: translate3d(-24px, 8px, 0);
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.82s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-keraton-heritage [data-kh-reveal="turut-cascade"].is-revealed li {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Staggered Amplop Digital Bank Tabs */
+.theme-keraton-heritage [data-kh-reveal="tabs-wave"] .kh-acc-tab {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.94);
+  transition:
+    opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-keraton-heritage [data-kh-reveal="tabs-wave"].is-revealed .kh-acc-tab {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.theme-keraton-heritage [data-kh-reveal="tabs-wave"].is-revealed .kh-acc-tab:nth-child(1) {
+  transition-delay: 0.04s;
+}
+.theme-keraton-heritage [data-kh-reveal="tabs-wave"].is-revealed .kh-acc-tab:nth-child(2) {
+  transition-delay: 0.12s;
+}
+.theme-keraton-heritage [data-kh-reveal="tabs-wave"].is-revealed .kh-acc-tab:nth-child(3) {
+  transition-delay: 0.2s;
+}
+
+/* Personalized RSVP & Doa Restu Heading: Quill Crest Spin + Drawing Prada-Gold Rule */
+.theme-keraton-heritage [data-kh-reveal="rsvp-head"] {
+  transform: translate3d(0, 32px, 0);
+}
+
+.theme-keraton-heritage .kh-rsvp-quill-badge {
+  display: inline-flex;
+  transform: scale(0.58) rotate(-16deg);
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.08s;
+}
+
+.theme-keraton-heritage [data-kh-reveal="rsvp-head"].is-revealed .kh-rsvp-quill-badge {
+  transform: scale(1) rotate(0deg);
+}
+
+.theme-keraton-heritage .kh-rsvp-gold-rule {
+  display: block;
+  width: 96px;
+  height: 1.5px;
+  margin: 10px auto 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #d9ae56 26%,
+    #f8e2a8 50%,
+    #d9ae56 74%,
+    transparent 100%
+  );
+  transform: scaleX(0);
+  transform-origin: center center;
+  transition: transform 0.96s cubic-bezier(0.16, 1, 0.3, 1) 0.22s;
+}
+
+.theme-keraton-heritage [data-kh-reveal="rsvp-head"].is-revealed .kh-rsvp-gold-rule {
+  transform: scaleX(1);
+}
+
+/* Staggered RSVP & Doa Restu Form Cascade — Unmistakable smooth silk rise + prada border sheen! */
+.theme-keraton-heritage .kh-rsvp-form {
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-keraton-heritage [data-kh-reveal="rsvp-cascade"] {
+  transform: translate3d(0, 44px, 0) scale(0.95);
+}
+
+.theme-keraton-heritage [data-kh-reveal="rsvp-cascade"].is-revealed::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(248, 226, 168, 0.16) 48%,
+    transparent 72%
+  );
+  pointer-events: none;
+  animation: khCardSheen 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.26s 1 forwards;
+}
+
+.theme-keraton-heritage [data-kh-reveal="rsvp-cascade"] > * {
+  opacity: 0;
+  transform: translate3d(0, 30px, 0);
+  transition:
+    opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.96s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-keraton-heritage [data-kh-reveal="rsvp-cascade"].is-revealed > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.theme-keraton-heritage [data-kh-reveal="rsvp-cascade"].is-revealed > *:nth-child(1) {
+  transition-delay: 0.1s;
+}
+.theme-keraton-heritage [data-kh-reveal="rsvp-cascade"].is-revealed > *:nth-child(2) {
+  transition-delay: 0.22s;
+}
+.theme-keraton-heritage [data-kh-reveal="rsvp-cascade"].is-revealed > *:nth-child(3) {
+  transition-delay: 0.34s;
+}
+.theme-keraton-heritage [data-kh-reveal="rsvp-cascade"].is-revealed > *:nth-child(4) {
+  transition-delay: 0.46s;
+}
+.theme-keraton-heritage [data-kh-reveal="rsvp-cascade"].is-revealed > *:nth-child(5) {
+  transition-delay: 0.56s;
+}
+
+/* Grand Closing Gunungan Sanctuary Footer with Warm Golden Aura */
+.theme-keraton-heritage [data-kh-reveal="closing-sanctuary"] {
+  transform: translate3d(0, 32px, 0) scale(0.95);
+}
+
+.theme-keraton-heritage .kh-footer-gunungan-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.theme-keraton-heritage .kh-footer-gunungan-aura {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(248, 224, 158, 0.32) 0%,
+    rgba(217, 174, 86, 0.12) 48%,
+    transparent 74%
+  );
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 1.1s ease 0.2s, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+  pointer-events: none;
+}
+
+.theme-keraton-heritage [data-kh-reveal="closing-sanctuary"].is-revealed .kh-footer-gunungan-aura {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.theme-keraton-heritage [data-kh-reveal="closing-sanctuary"] .kh-footer-couple,
+.theme-keraton-heritage [data-kh-reveal="closing-sanctuary"] .kh-footer-sub {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.92s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-keraton-heritage [data-kh-reveal="closing-sanctuary"].is-revealed .kh-footer-couple {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 0.22s;
+}
+
+.theme-keraton-heritage [data-kh-reveal="closing-sanctuary"].is-revealed .kh-footer-sub {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 0.36s;
+}
+
+/* Glowing Timeline Milestone Dot Pulse on Reveal */
+.theme-keraton-heritage .kh-stem-item[data-kh-reveal].is-revealed .kh-stem-dot {
+  animation: khMilestonePulse 1.15s ease-out 0.18s 1;
+}
+
+@keyframes khMilestonePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(244, 217, 153, 0.85);
+    transform: scale(0.8);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(244, 217, 153, 0);
+    transform: scale(1.25);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(244, 217, 153, 0);
+    transform: scale(1);
+  }
+}
+
+/* Living Gentle Float on Hero & Closing Gunungan Emblems */
+.theme-keraton-heritage .kh-hero-gunungan.is-revealed,
+.theme-keraton-heritage [data-kh-reveal="closing-sanctuary"].is-revealed .kh-footer-gunungan {
+  animation: khGununganHoverFloat 5.6s ease-in-out infinite alternate;
+}
+
+@keyframes khGununganHoverFloat {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+/* Subtle Prada Gold Sheen Sweep Across Amplop Digital Card when Revealed */
+.theme-keraton-heritage .kh-gift-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-keraton-heritage .kh-gift-card[data-kh-reveal].is-revealed::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(248, 226, 168, 0.24) 48%,
+    transparent 72%
+  );
+  pointer-events: none;
+  animation: khCardSheen 1.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.22s 1 forwards;
+}
+
+@keyframes khCardSheen {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+}
+
+/* Delay utilities for hero choreography */
+.theme-keraton-heritage [data-kh-delay="1"] {
+  transition-delay: 0.08s;
+}
+.theme-keraton-heritage [data-kh-delay="2"] {
+  transition-delay: 0.16s;
+}
+.theme-keraton-heritage [data-kh-delay="3"] {
+  transition-delay: 0.24s;
+}
+.theme-keraton-heritage [data-kh-delay="4"] {
+  transition-delay: 0.34s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-keraton-heritage [data-kh-reveal],
+  .theme-keraton-heritage [data-kh-reveal="countdown-wave"] .kh-cd-cell,
+  .theme-keraton-heritage [data-kh-reveal="swatches"] .kh-swatch-pill,
+  .theme-keraton-heritage [data-kh-reveal="turut-cascade"] li,
+  .theme-keraton-heritage [data-kh-reveal="tabs-wave"] .kh-acc-tab,
+  .theme-keraton-heritage [data-kh-reveal="rsvp-cascade"] > *,
+  .theme-keraton-heritage [data-kh-reveal="closing-sanctuary"] .kh-footer-couple,
+  .theme-keraton-heritage [data-kh-reveal="closing-sanctuary"] .kh-footer-sub {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .theme-keraton-heritage .kh-hero-vignette-img,
+  .theme-keraton-heritage .kh-hero-gunungan,
+  .theme-keraton-heritage .kh-footer-gunungan {
+    animation: none !important;
+  }
 }

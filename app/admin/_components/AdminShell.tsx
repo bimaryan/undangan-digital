@@ -2,7 +2,18 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import type {
+  AdminNotificationItem,
+  AdminNotificationsPayload,
+} from "@/lib/adminNotifications";
 import {
   IconBell,
   IconChevronDown,
@@ -157,6 +168,12 @@ export function AdminSidebar({
       icon: <IconPalette size={15} />,
     },
     {
+      label: "Voucher Promo",
+      href: "/admin/voucher",
+      active: isActive("/admin/voucher"),
+      icon: <IconSparkles size={15} />,
+    },
+    {
       label: "Editor Undangan",
       href: "/admin/editor",
       active: isActive("/admin/editor"),
@@ -171,6 +188,21 @@ export function AdminSidebar({
   ];
 
   return <AdminNavSidebar groupLabel={groupLabel} items={items} />;
+}
+
+function formatRelativeId(iso?: string | null): string {
+  if (!iso) return "";
+  const ts = new Date(iso).getTime();
+  if (!Number.isFinite(ts)) return "";
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return "Baru saja";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} menit lalu`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr} jam lalu`;
+  const diffDay = Math.floor(diffHr / 24);
+  if (diffDay < 7) return `${diffDay} hari lalu`;
+  return new Date(ts).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
 }
 
 export default function AdminShell({
@@ -198,6 +230,117 @@ export default function AdminShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [notifData, setNotifData] = useState<AdminNotificationsPayload | null>(null);
+  const [markingAllSeen, setMarkingAllSeen] = useState(false);
+  const notifWrapRef = useRef<HTMLDivElement>(null);
+
+  const isHost = mode === "host";
+
+  const fetchNotifications = useCallback(async () => {
+    if (isHost) return;
+    try {
+      const res = await fetch("/api/admin/notifications", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json().catch(() => null)) as AdminNotificationsPayload | null;
+      if (data && Array.isArray(data.items)) {
+        setNotifData(data);
+      }
+    } catch {
+      // Ignore transient network errors during background polling
+    }
+  }, [isHost]);
+
+  useEffect(() => {
+    if (isHost) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) void fetchNotifications();
+    });
+
+    const pollId = window.setInterval(() => {
+      if (!cancelled && document.visibilityState === "visible") {
+        void fetchNotifications();
+      }
+    }, 30_000);
+
+    const onVisibility = () => {
+      if (!cancelled && document.visibilityState === "visible") {
+        void fetchNotifications();
+      }
+    };
+    const onManualRefresh = () => {
+      if (!cancelled) void fetchNotifications();
+    };
+
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("inovainvite:notifications-refresh", onManualRefresh);
+    return () => {
+      cancelled = true;
+      window.clearInterval(pollId);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("inovainvite:notifications-refresh", onManualRefresh);
+    };
+  }, [isHost, fetchNotifications]);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (
+        notifWrapRef.current &&
+        !notifWrapRef.current.contains(event.target as Node)
+      ) {
+        setNotifOpen(false);
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => window.removeEventListener("pointerdown", onPointerDown);
+  }, [notifOpen]);
+
+  const handleNotificationClick = async (item: AdminNotificationItem) => {
+    setNotifOpen(false);
+    if (item.type === "intake_update" && (item.orderId || item.kodePesanan)) {
+      try {
+        const res = await fetch("/api/admin/notifications", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "mark_intake_seen",
+            orderId: item.orderId,
+            kodePesanan: item.kodePesanan,
+          }),
+        });
+        if (res.ok) {
+          const data = (await res.json().catch(() => null)) as AdminNotificationsPayload | null;
+          if (data && Array.isArray(data.items)) setNotifData(data);
+        }
+      } catch {
+        // Ignore network errors — navigation still proceeds
+      }
+    }
+    router.push(item.href);
+  };
+
+  const handleMarkAllIntakesSeen = async () => {
+    setMarkingAllSeen(true);
+    try {
+      const res = await fetch("/api/admin/notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "mark_all_intake_seen" }),
+      });
+      if (res.ok) {
+        const data = (await res.json().catch(() => null)) as AdminNotificationsPayload | null;
+        if (data && Array.isArray(data.items)) setNotifData(data);
+      }
+    } finally {
+      setMarkingAllSeen(false);
+    }
+  };
+
+  const livePendingOrdersCount = notifData ? notifData.pendingOrdersCount : pendingOrdersCount;
+  const totalNotifBadge = notifData ? notifData.totalBadgeCount : pendingOrdersCount;
+  const unreadIntakeCount = notifData?.unreadIntakeCount ?? 0;
+  const notifItems = notifData?.items ?? [];
 
   useEffect(() => {
     if (window.localStorage.getItem("inovainvite_sidebar_collapsed") === "1") {
@@ -221,7 +364,6 @@ export default function AdminShell({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const isHost = mode === "host";
   const displayName = userLabel || (isHost ? "Tuan Rumah" : email || "Administrator");
   const displayRole = userRole || (isHost ? "TUAN RUMAH" : "ADMIN");
   const resolvedBrandHref = brandHref || (isHost ? "#" : "/admin");
@@ -276,42 +418,110 @@ export default function AdminShell({
                 <IconSettings size={15} />
               </Link>
 
-              <div className={s.dropdownWrap}>
+              <div className={s.dropdownWrap} ref={notifWrapRef}>
                 <button
                   type="button"
                   className={s.iconBtn}
-                  aria-label="Notifikasi pesanan"
+                  aria-label="Notifikasi admin"
                   aria-expanded={notifOpen}
                   onClick={() => {
-                    setNotifOpen((value) => !value);
+                    setNotifOpen((value) => {
+                      const next = !value;
+                      if (next) void fetchNotifications();
+                      return next;
+                    });
                     setUserOpen(false);
                   }}
                 >
                   <IconBell />
-                  {pendingOrdersCount > 0 ? (
+                  {totalNotifBadge > 0 ? (
                     <span className={s.notifBadge}>
-                      {pendingOrdersCount > 99 ? "99+" : pendingOrdersCount}
+                      {totalNotifBadge > 99 ? "99+" : totalNotifBadge}
                     </span>
                   ) : null}
                 </button>
                 {notifOpen ? (
-                  <div className={s.dropdown}>
-                    <p className={s.dropdownHead}>Notifikasi</p>
-                    <p className={s.dropdownNote}>
-                      {pendingOrdersCount > 0
-                        ? `Ada ${pendingOrdersCount} pesanan menunggu konfirmasi.`
-                        : "Tidak ada pesanan yang menunggu konfirmasi."}
-                    </p>
-                    <button
-                      type="button"
-                      className={s.dropdownLink}
-                      onClick={() => {
-                        setNotifOpen(false);
-                        router.push("/admin/pesanan");
-                      }}
-                    >
-                      Lihat Pesanan Masuk →
-                    </button>
+                  <div className={`${s.dropdown} ${s.notifDropdown}`}>
+                    <div className={s.notifHeadRow}>
+                      <p className={s.notifHeadTitle}>
+                        Notifikasi
+                        {totalNotifBadge > 0 ? (
+                          <span className={s.notifHeadCount}>{totalNotifBadge}</span>
+                        ) : null}
+                      </p>
+                      {unreadIntakeCount > 0 ? (
+                        <button
+                          type="button"
+                          disabled={markingAllSeen}
+                          onClick={() => void handleMarkAllIntakesSeen()}
+                          className={s.notifClearBtn}
+                        >
+                          {markingAllSeen ? "..." : "Tandai Data Dibaca"}
+                        </button>
+                      ) : null}
+                    </div>
+
+                    {notifItems.length > 0 ? (
+                      <div className={s.notifList}>
+                        {notifItems.map((item) => {
+                          const dotClass =
+                            item.type === "intake_update"
+                              ? s.notifDotIntake
+                              : item.type === "voucher_exhausted"
+                                ? s.notifDotDanger
+                                : item.type === "voucher_low"
+                                  ? s.notifDotAmber
+                                  : s.notifDotOrder;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => void handleNotificationClick(item)}
+                              className={s.notifItem}
+                            >
+                              <span className={`${s.notifDot} ${dotClass}`} aria-hidden="true" />
+                              <span className={s.notifItemBody}>
+                                <strong className={s.notifItemTitle}>{item.title}</strong>
+                                <span className={s.notifItemSub}>{item.subtitle}</span>
+                                {item.timestamp ? (
+                                  <span className={s.notifItemTime}>
+                                    {formatRelativeId(item.timestamp)}
+                                  </span>
+                                ) : null}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className={s.dropdownNote}>
+                        Semua beres — tidak ada pesanan baru, update data undangan, maupun
+                        peringatan kuota voucher saat ini.
+                      </p>
+                    )}
+
+                    <div className={s.notifFooterRow}>
+                      <button
+                        type="button"
+                        className={s.dropdownLink}
+                        onClick={() => {
+                          setNotifOpen(false);
+                          router.push("/admin/pesanan");
+                        }}
+                      >
+                        Pesanan Masuk ({livePendingOrdersCount}) →
+                      </button>
+                      <button
+                        type="button"
+                        className={s.dropdownLink}
+                        onClick={() => {
+                          setNotifOpen(false);
+                          router.push("/admin/voucher");
+                        }}
+                      >
+                        Voucher Promo →
+                      </button>
+                    </div>
                   </div>
                 ) : null}
               </div>
@@ -392,7 +602,7 @@ export default function AdminShell({
         aria-label="Navigasi utama admin"
       >
         <div className={s.sidebarInner}>
-          {sidebar ?? (isHost ? null : <AdminSidebar pendingOrdersCount={pendingOrdersCount} />)}
+          {sidebar ?? (isHost ? null : <AdminSidebar pendingOrdersCount={livePendingOrdersCount} />)}
         </div>
         <div className={s.sidebarFoot}>
           <span className={s.online}>

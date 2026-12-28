@@ -1,0 +1,2514 @@
+@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+/* ============================================================================
+   WAYANG KULIT HERITAGE — Maroon Sogan & Gading Museum-Craft Edition
+   Palette:
+   - Deep Maroon Sogan Theater: #231012 / #341317
+   - Batik Maroon Sogan Accent: #5A181F / #74222B
+   - Heritage Gading Parchment: #F6EFE1 / #EFE4CE / #FBF6EC
+   - Antique Prada Gold: #D4A857 / #F3DC9B / #9B6E24
+   - Sogan Teak Ink: #2E1614 / #6B4A3E
+   ============================================================================ */
+
+.theme-wayang-kulit {
+  --wk-dark: #231012;
+  --wk-sogan: #5a181f;
+  --wk-sogan-hi: #76232c;
+  --wk-teak: #5a2a1e;
+  --wk-gold: #d4a857;
+  --wk-gold-hi: #f3dc9b;
+  --wk-gold-deep: #9b6e24;
+  --wk-gading: #f6efe1;
+  --wk-gading-soft: #fbf6ec;
+  --wk-gading-deep: #ede1ca;
+  --wk-ink: #2e1614;
+  --wk-muted: #6b4a3e;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: #231012;
+  color: var(--wk-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+  line-height: 1.65;
+}
+
+.theme-wayang-kulit.is-preview {
+  min-height: 100%;
+}
+
+/* GPU-promoted fixed editorial flat-lay desktop & mobile backdrop (60 FPS scroll) */
+.theme-wayang-kulit::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #231012;
+  background-image:
+    radial-gradient(ellipse at 50% 48%, rgba(28, 11, 13, 0.34) 0%, rgba(24, 10, 12, 0.16) 54%, rgba(18, 7, 9, 0.42) 100%),
+    url("/images/wayang-kulit/table-bg-wide.jpg");
+  background-repeat: no-repeat, no-repeat;
+  background-position: center center, center center;
+  background-size: cover, cover;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.theme-wayang-kulit.is-preview::before {
+  position: absolute;
+}
+
+.theme-wayang-kulit * {
+  box-sizing: border-box;
+}
+
+/* Shared Blencong Oil Lamp Flame Animation */
+.theme-wayang-kulit .wk-blencong-flame {
+  transform-origin: 136px 72px;
+  animation: wkFlameFlicker 1.9s ease-in-out infinite alternate;
+}
+
+.theme-wayang-kulit .wk-blencong-halo {
+  transform-origin: 136px 70px;
+  animation: wkHaloPulse 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes wkFlameFlicker {
+  0% {
+    transform: scale(0.92, 0.94) rotate(-2deg);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06, 1.1) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.96, 1.02) rotate(-1deg);
+    opacity: 0.94;
+  }
+}
+
+@keyframes wkHaloPulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+}
+
+/* Shared Carved Teakwood Gebyok Side Pillars */
+.theme-wayang-kulit .wk-stage-pillar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(20px, 5.4%, 28px);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.theme-wayang-kulit .wk-stage-pillar.is-left {
+  left: 0;
+}
+
+.theme-wayang-kulit .wk-stage-pillar.is-right {
+  right: 0;
+}
+
+.theme-wayang-kulit .wk-pillar-cap,
+.theme-wayang-kulit .wk-pillar-base {
+  height: 16px;
+  background: linear-gradient(90deg, #3c1812 0%, #834427 42%, #d4a857 54%, #5d291a 78%, #2c100c 100%);
+  border-top: 1px solid rgba(243, 220, 155, 0.45);
+  border-bottom: 1px solid rgba(28, 10, 8, 0.85);
+}
+
+.theme-wayang-kulit .wk-pillar-shaft {
+  flex: 1;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(212, 168, 87, 0.14) 0px,
+      rgba(212, 168, 87, 0.14) 2px,
+      transparent 2px,
+      transparent 14px
+    ),
+    linear-gradient(90deg, #2d110d 0%, #6e3520 34%, #8d4b2d 50%, #5a2718 76%, #260d0a 100%);
+  box-shadow:
+    inset 1px 0 0 rgba(243, 220, 155, 0.25),
+    inset -1px 0 0 rgba(0, 0, 0, 0.55);
+}
+
+/* Shared Swaying Roncean Melati Garlands */
+.theme-wayang-kulit .wk-gebyok-crown-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(10, 3, 4, 0.72));
+}
+
+.theme-wayang-kulit .wk-melati-valance {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: calc(100% - 3px);
+  width: 90%;
+  height: 28px;
+  z-index: 7;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(24, 9, 10, 0.32));
+}
+
+.theme-wayang-kulit .wk-melati-side {
+  position: absolute;
+  top: 2px;
+  width: clamp(26px, 7.6%, 38px);
+  height: auto;
+  max-height: 78%;
+  z-index: 8;
+  pointer-events: none;
+  transform-origin: top center;
+  filter: drop-shadow(0 4px 8px rgba(20, 7, 8, 0.34));
+  animation: wkMelatiSway 5.4s ease-in-out infinite alternate;
+}
+
+.theme-wayang-kulit .wk-melati-side.is-left {
+  left: clamp(14px, 3.8%, 22px);
+}
+
+.theme-wayang-kulit .wk-melati-side.is-right {
+  right: clamp(14px, 3.8%, 22px);
+  animation-delay: -2.4s;
+}
+
+@keyframes wkMelatiSway {
+  0% {
+    transform: rotate(-1.6deg);
+  }
+  100% {
+    transform: rotate(1.6deg);
+  }
+}
+
+.theme-wayang-kulit .wk-debog-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+/* ============================================================================
+   SECTION 0: COVER — LIVING WAYANG KULIT KELIR STAGE (FIT 100DVH)
+   ============================================================================ */
+.theme-wayang-kulit .wk-cover-viewport {
+  position: relative;
+  z-index: 3;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 14px 14px;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(28, 11, 13, 0.42) 0%,
+    rgba(28, 11, 13, 0.14) 55%,
+    transparent 85%
+  );
+}
+
+.theme-wayang-kulit.is-preview .wk-cover-viewport {
+  height: 100%;
+  min-height: 680px;
+  max-height: 700px;
+  padding: 10px 10px;
+}
+
+.theme-wayang-kulit .wk-cover-shell {
+  width: 100%;
+  max-width: 430px;
+  height: 100%;
+  max-height: min(820px, calc(100dvh - 26px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.theme-wayang-kulit.is-preview .wk-cover-shell {
+  max-height: 100%;
+  gap: 8px;
+}
+
+.theme-wayang-kulit .wk-cover-shell.is-opening .wk-guest-card {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+
+.theme-wayang-kulit .wk-cover-theater {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.theme-wayang-kulit .wk-cover-gebyok-top {
+  position: relative;
+  z-index: 9;
+  flex-shrink: 0;
+  width: 100%;
+  margin-bottom: -2px;
+}
+
+.theme-wayang-kulit .wk-cover-stage-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 190px;
+  width: 96%;
+  margin: 0 auto;
+  display: flex;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(8, 2, 3, 0.8);
+}
+
+.theme-wayang-kulit .wk-kelir-screen {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse at 50% 24%, #fffef8 0%, #f6efe1 56%, #e7d7bc 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 10px 30px 0;
+  overflow: hidden;
+}
+
+.theme-wayang-kulit .wk-kelir-lamp-glow {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  width: 82%;
+  height: 46%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 224, 138, 0.44) 0%,
+    rgba(212, 168, 87, 0.14) 55%,
+    transparent 80%
+  );
+  pointer-events: none;
+  animation: wkHaloPulse 3.2s ease-in-out infinite alternate;
+}
+
+.theme-wayang-kulit .wk-cover-blencong {
+  position: relative;
+  z-index: 4;
+  width: clamp(58px, 18%, 82px);
+  height: auto;
+  margin-top: 6px;
+  flex-shrink: 0;
+  transform-origin: top center;
+  animation: wkLanternSwing 5.8s ease-in-out infinite alternate;
+}
+
+@keyframes wkLanternSwing {
+  0% {
+    transform: rotate(-1.8deg);
+  }
+  100% {
+    transform: rotate(1.8deg);
+  }
+}
+
+.theme-wayang-kulit .wk-kelir-custom-frame {
+  position: relative;
+  z-index: 4;
+  width: clamp(68px, 22%, 88px);
+  aspect-ratio: 3 / 4;
+  margin-top: 4px;
+  border-radius: 999px 999px 10px 10px;
+  padding: 2.5px;
+  background: linear-gradient(135deg, #f3dc9b 0%, #9b6e24 100%);
+  box-shadow: 0 8px 18px rgba(46, 22, 20, 0.24);
+  flex-shrink: 0;
+}
+
+.theme-wayang-kulit .wk-kelir-custom-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 999px 999px 8px 8px;
+  display: block;
+}
+
+.theme-wayang-kulit .wk-kelir-copy {
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  margin-top: 2px;
+  padding: 0 6px;
+  width: 100%;
+  max-width: 300px;
+}
+
+.theme-wayang-kulit .wk-aksara-jawa {
+  font-size: 0.66rem;
+  color: rgba(107, 74, 62, 0.72);
+  letter-spacing: 0.08em;
+  margin-bottom: 1px;
+}
+
+.theme-wayang-kulit .wk-kelir-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--wk-muted);
+}
+
+.theme-wayang-kulit .wk-kelir-couple {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.62rem, 6vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.06;
+  color: var(--wk-sogan);
+  margin: 3px 0 3px;
+}
+
+.theme-wayang-kulit .wk-kelir-date {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--wk-ink);
+  margin-bottom: 7px;
+}
+
+/* Consistent Pernikahan Cover Schedule Strip (Akad Nikah & Resepsi) */
+.theme-wayang-kulit .wk-kelir-sched {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin: 0 auto;
+  border-radius: 8px;
+  background: rgba(251, 246, 236, 0.86);
+  border: 1px solid rgba(155, 110, 36, 0.34);
+  box-shadow: 0 4px 12px rgba(46, 22, 20, 0.08);
+}
+
+.theme-wayang-kulit .wk-kelir-sched-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.theme-wayang-kulit .wk-kelir-sched-lbl {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--wk-gold-deep);
+}
+
+.theme-wayang-kulit .wk-kelir-sched-time {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--wk-sogan);
+  line-height: 1.15;
+}
+
+.theme-wayang-kulit .wk-kelir-sched-div {
+  width: 1px;
+  height: 24px;
+  background: rgba(155, 110, 36, 0.38);
+}
+
+/* Living Shadow Puppets on the Backlit Kelir */
+.theme-wayang-kulit .wk-cover-puppets {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -6px;
+  height: 36%;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.theme-wayang-kulit .wk-cover-puppet {
+  height: 92%;
+  width: auto;
+  max-width: 34%;
+  object-fit: contain;
+  transform-origin: bottom center;
+  /* Authentic backlit leather shadow silhouette on the Gading kelir */
+  filter: brightness(0.08) contrast(1.55) drop-shadow(0 0 6px rgba(138, 94, 34, 0.28));
+  will-change: transform;
+}
+
+.theme-wayang-kulit .wk-cover-puppet.is-rama {
+  animation: wkPuppetIdleLeft 4.8s ease-in-out infinite alternate;
+}
+
+.theme-wayang-kulit .wk-cover-puppet.is-shinta {
+  animation: wkPuppetIdleRight 5.2s ease-in-out infinite alternate;
+}
+
+.theme-wayang-kulit .wk-cover-gunungan {
+  height: 76%;
+  width: auto;
+  max-width: 30%;
+  object-fit: contain;
+  margin-bottom: 4px;
+  transform-origin: bottom center;
+  /* Translucent backlit buffalo-hide leather silhouette so the tree-of-life perforations glow subtly */
+  filter: brightness(0.46) contrast(1.48) sepia(0.32) drop-shadow(0 0 10px rgba(212, 168, 87, 0.36));
+  animation: wkGununganBreathe 6.4s ease-in-out infinite;
+}
+
+@keyframes wkPuppetIdleLeft {
+  0% {
+    transform: rotate(-1.6deg) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: rotate(2.2deg) translate3d(2px, -2px, 0);
+  }
+}
+
+@keyframes wkPuppetIdleRight {
+  0% {
+    transform: rotate(1.8deg) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: rotate(-2.2deg) translate3d(-2px, -2px, 0);
+  }
+}
+
+@keyframes wkGununganBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+/* Stacked Photorealistic Debog Pisang Stage Floor */
+.theme-wayang-kulit .wk-cover-debog {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  width: 100%;
+  height: clamp(54px, 9.5dvh, 78px);
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow:
+    0 -4px 12px rgba(20, 7, 8, 0.35),
+    0 12px 24px rgba(10, 3, 4, 0.72);
+}
+
+/* Floating Gading Guest Card below Debog */
+.theme-wayang-kulit .wk-guest-card {
+  width: min(86%, 326px);
+  flex-shrink: 0;
+  padding: 12px 18px 14px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fdf9f1 0%, #f3e8d4 100%);
+  border: 1px solid rgba(212, 168, 87, 0.65);
+  box-shadow:
+    0 16px 36px rgba(10, 3, 4, 0.62),
+    inset 0 0 0 3px rgba(255, 253, 247, 0.65);
+  text-align: center;
+  transition: opacity 0.42s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-wayang-kulit .wk-guest-label {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--wk-muted);
+}
+
+.theme-wayang-kulit .wk-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--wk-ink);
+  margin: 2px 0 9px;
+  line-height: 1.15;
+}
+
+.theme-wayang-kulit .wk-open-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 220, 155, 0.52);
+  background: linear-gradient(135deg, #74222b 0%, #4b1218 100%);
+  color: #fbf6ec;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(58, 16, 20, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.theme-wayang-kulit .wk-open-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(58, 16, 20, 0.55);
+}
+
+/* ============================================================================
+   4-STAGE LIVING WAYANG KULIT OPENING OVERLAY ("BUKA KELIR & LAKON PENDOPO")
+   100% Full-Bleed Multi-Layer Flat 2D GPU Parallax
+   ============================================================================ */
+.theme-wayang-kulit .wk-open-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  overflow: hidden;
+  background: #231012;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.52s cubic-bezier(0.32, 0, 0.24, 1);
+}
+
+.theme-wayang-kulit .wk-open-overlay.is-contained {
+  position: absolute;
+}
+
+.theme-wayang-kulit .wk-open-overlay.phase-fadeout {
+  opacity: 0;
+}
+
+/* Layer 1: Photorealistic Sunlit Pendopo Agung Joglo World */
+.theme-wayang-kulit .wk-open-world {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-origin: 50% 48%;
+  transform: scale(1) translate3d(0, 0, 0);
+  will-change: transform;
+  transition: transform 1.48s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.theme-wayang-kulit .wk-open-overlay.phase-dive .wk-open-world,
+.theme-wayang-kulit .wk-open-overlay.phase-veil .wk-open-world,
+.theme-wayang-kulit .wk-open-overlay.phase-fadeout .wk-open-world {
+  transform: scale(1.68) translate3d(0, 2%, 0);
+}
+
+.theme-wayang-kulit .wk-open-world-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  display: block;
+}
+
+.theme-wayang-kulit .wk-open-sunbeams {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 34%,
+    rgba(255, 244, 206, 0.44) 0%,
+    rgba(212, 168, 87, 0.14) 50%,
+    transparent 82%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+
+.theme-wayang-kulit .wk-open-overlay.phase-illuminate .wk-open-sunbeams,
+.theme-wayang-kulit .wk-open-overlay.phase-dive .wk-open-sunbeams {
+  opacity: 1;
+}
+
+/* Layer 2: Backlit Gading Kelir Cotton Screen (dissolves open in Stage 2!) */
+.theme-wayang-kulit .wk-open-kelir {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(ellipse at 50% 30%, #fffef8 0%, #f6efe1 56%, #e7d7bc 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 1.05s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.theme-wayang-kulit .wk-open-kelir-copy {
+  text-align: center;
+  transform: translateY(-6vh);
+  transition: opacity 0.55s ease, transform 0.65s ease;
+}
+
+.theme-wayang-kulit .wk-open-overlay.phase-illuminate .wk-open-kelir-copy,
+.theme-wayang-kulit .wk-open-overlay.phase-dive .wk-open-kelir-copy,
+.theme-wayang-kulit .wk-open-overlay.phase-veil .wk-open-kelir-copy {
+  opacity: 0;
+  transform: translateY(-10vh) scale(0.95);
+}
+
+.theme-wayang-kulit .wk-open-overlay.phase-illuminate .wk-open-kelir,
+.theme-wayang-kulit .wk-open-overlay.phase-dive .wk-open-kelir,
+.theme-wayang-kulit .wk-open-overlay.phase-veil .wk-open-kelir,
+.theme-wayang-kulit .wk-open-overlay.phase-fadeout .wk-open-kelir {
+  opacity: 0;
+}
+
+/* Layer 3: Wayang Kulit Trio (Dalang Gunungan Sweep + Shadow-to-Gold Illumination + Outward Parting) */
+.theme-wayang-kulit .wk-open-puppets {
+  position: absolute;
+  left: 50%;
+  bottom: 72px;
+  width: min(480px, 94vw);
+  height: min(46vh, 360px);
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 18px;
+}
+
+.theme-wayang-kulit .wk-open-gunungan {
+  height: 78%;
+  width: auto;
+  object-fit: contain;
+  transform-origin: bottom center;
+  filter: brightness(0.46) contrast(1.48) sepia(0.32) drop-shadow(0 0 10px rgba(212, 168, 87, 0.36));
+  will-change: transform, opacity;
+  animation: wkDalangGununganSweep 0.95s cubic-bezier(0.36, 0, 0.22, 1) 0.12s forwards;
+}
+
+@keyframes wkDalangGununganSweep {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(-12%, -6%, 0) rotate(-10deg) scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-145%, -14%, 0) rotate(-24deg) scale(0.96);
+  }
+}
+
+.theme-wayang-kulit .wk-open-puppet {
+  height: 92%;
+  width: auto;
+  max-width: 38%;
+  object-fit: contain;
+  transform-origin: bottom center;
+  /* Starts as black shadow silhouette on the kelir */
+  filter: brightness(0.08) contrast(1.55) drop-shadow(0 0 8px rgba(138, 94, 34, 0.28));
+  will-change: transform, filter, opacity;
+  transition:
+    filter 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.25s cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 0.9s ease;
+}
+
+/* Stage 2: Shadow puppets illuminate into genuine golden buffalo-hide Wayang Kulit & part slightly */
+.theme-wayang-kulit .wk-open-overlay.phase-illuminate .wk-open-puppet.is-rama {
+  filter: brightness(1) contrast(1.04) drop-shadow(0 12px 22px rgba(20, 6, 8, 0.6));
+  transform: translate3d(-14%, 0, 0) rotate(-2deg);
+}
+
+.theme-wayang-kulit .wk-open-overlay.phase-illuminate .wk-open-puppet.is-shinta {
+  filter: brightness(1) contrast(1.04) drop-shadow(0 12px 22px rgba(20, 6, 8, 0.6));
+  transform: translate3d(14%, 0, 0) rotate(2deg);
+}
+
+/* Stage 3: Puppets fly past left & right edges during camera plunge */
+.theme-wayang-kulit .wk-open-overlay.phase-dive .wk-open-puppet.is-rama,
+.theme-wayang-kulit .wk-open-overlay.phase-veil .wk-open-puppet.is-rama,
+.theme-wayang-kulit .wk-open-overlay.phase-fadeout .wk-open-puppet.is-rama {
+  filter: brightness(1) contrast(1.04);
+  transform: translate3d(-155%, 18%, 0) scale(1.9);
+  opacity: 0;
+}
+
+.theme-wayang-kulit .wk-open-overlay.phase-dive .wk-open-puppet.is-shinta,
+.theme-wayang-kulit .wk-open-overlay.phase-veil .wk-open-puppet.is-shinta,
+.theme-wayang-kulit .wk-open-overlay.phase-fadeout .wk-open-puppet.is-shinta {
+  filter: brightness(1) contrast(1.04);
+  transform: translate3d(155%, 18%, 0) scale(1.9);
+  opacity: 0;
+}
+
+/* Layer 4: Hanging Glowing Blencong Oil Lamp (glides up & overhead during dive!) */
+.theme-wayang-kulit .wk-open-blencong-wrap {
+  position: absolute;
+  left: 50%;
+  top: clamp(78px, 14vh, 142px);
+  z-index: 6;
+  transform: translate3d(-50%, 0, 0) scale(1);
+  will-change: transform, opacity;
+  transition:
+    transform 1.38s cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 1s ease;
+}
+
+.theme-wayang-kulit .wk-open-blencong-svg {
+  width: clamp(84px, 24vw, 126px);
+  height: auto;
+  display: block;
+}
+
+.theme-wayang-kulit .wk-open-overlay.phase-dive .wk-open-blencong-wrap,
+.theme-wayang-kulit .wk-open-overlay.phase-veil .wk-open-blencong-wrap,
+.theme-wayang-kulit .wk-open-overlay.phase-fadeout .wk-open-blencong-wrap {
+  transform: translate3d(-50%, -185%, 0) scale(2.25);
+  opacity: 0;
+}
+
+/* Layer 5: Foreground Carved Gebyok Arch + Melati + Debog Pisang (zooms past lens!) */
+.theme-wayang-kulit .wk-open-proscenium {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  transform-origin: 50% 48%;
+  transform: scale(1) translate3d(0, 0, 0);
+  will-change: transform, opacity;
+  transition:
+    transform 1.36s cubic-bezier(0.2, 0.68, 0.28, 1),
+    opacity 0.95s ease 0.18s;
+}
+
+.theme-wayang-kulit .wk-open-overlay.phase-dive .wk-open-proscenium,
+.theme-wayang-kulit .wk-open-overlay.phase-veil .wk-open-proscenium,
+.theme-wayang-kulit .wk-open-overlay.phase-fadeout .wk-open-proscenium {
+  transform: scale(2.55) translate3d(0, 4%, 0);
+  opacity: 0;
+}
+
+.theme-wayang-kulit .wk-open-gebyok-top {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(560px, 100vw);
+  transform: translateX(-50%);
+}
+
+.theme-wayang-kulit .wk-open-debog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(68px, 12vh, 108px);
+  overflow: hidden;
+  box-shadow: 0 -8px 22px rgba(20, 7, 8, 0.45);
+}
+
+/* Layer 6: Warm Sunlit Gading Mist Veil Dissolving Directly Into Section 1 */
+.theme-wayang-kulit .wk-open-gading-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    rgba(255, 252, 242, 0.96) 0%,
+    rgba(246, 239, 225, 0.98) 72%
+  );
+  opacity: 0;
+  transition: opacity 0.46s ease;
+}
+
+.theme-wayang-kulit .wk-open-overlay.phase-veil .wk-open-gading-veil {
+  opacity: 1;
+}
+
+.theme-wayang-kulit .wk-open-overlay.phase-fadeout .wk-open-gading-veil {
+  opacity: 0;
+}
+
+/* ============================================================================
+   MAIN INVITATION: CONTINUOUS HERITAGE GADING & MAROON SOGAN SCROLL
+   ============================================================================ */
+.theme-wayang-kulit .wk-scroll-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  background: rgba(35, 16, 18, 0.25);
+  pointer-events: none;
+}
+
+.theme-wayang-kulit .wk-scroll-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #5a181f 0%, #d4a857 52%, #f3dc9b 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.theme-wayang-kulit .wk-main {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  min-height: 100vh;
+  padding: 20px 12px 96px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@media (max-width: 540px) {
+  .theme-wayang-kulit .wk-main {
+    padding: 0 0 88px;
+  }
+}
+
+.theme-wayang-kulit.is-preview .wk-main {
+  padding: 0;
+}
+
+.theme-wayang-kulit .wk-scroll-column {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  border-radius: 16px;
+  background-color: var(--wk-gading);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 253, 247, 0.72) 0%, transparent 45%),
+    repeating-linear-gradient(
+      135deg,
+      rgba(155, 110, 36, 0.028) 0px,
+      rgba(155, 110, 36, 0.028) 1px,
+      transparent 1px,
+      transparent 22px
+    );
+  box-shadow:
+    0 24px 72px rgba(8, 2, 3, 0.78),
+    0 0 0 1px rgba(212, 168, 87, 0.48);
+  overflow: hidden;
+}
+
+@media (max-width: 540px) {
+  .theme-wayang-kulit .wk-scroll-column {
+    border-radius: 0;
+  }
+}
+
+.theme-wayang-kulit.is-preview .wk-scroll-column {
+  max-width: 100%;
+  box-shadow: none;
+}
+
+.theme-wayang-kulit .wk-sec {
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-wayang-kulit .wk-sec-pad {
+  position: relative;
+  z-index: 3;
+  padding: 40px 24px 28px;
+}
+
+.theme-wayang-kulit .wk-sec-head {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.theme-wayang-kulit .wk-sec-head.is-flanked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.theme-wayang-kulit .wk-sec-head-center {
+  flex: 1;
+  min-width: 0;
+}
+
+.theme-wayang-kulit .wk-flank-dove {
+  width: 44px;
+  height: auto;
+  flex-shrink: 0;
+  opacity: 0.75;
+  animation: wkDoveHover 4.8s ease-in-out infinite alternate;
+}
+
+.theme-wayang-kulit .wk-flank-dove.is-right {
+  animation-delay: -2.1s;
+}
+
+@keyframes wkDoveHover {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.theme-wayang-kulit .wk-gunungan-badge {
+  width: 42px;
+  margin: 0 auto 10px;
+}
+
+.theme-wayang-kulit .wk-gunungan-badge.is-hero {
+  width: 66px;
+  margin-bottom: 14px;
+}
+
+.theme-wayang-kulit .wk-gunungan-badge.is-mini {
+  width: 30px;
+  margin-bottom: 8px;
+}
+
+.theme-wayang-kulit .wk-gunungan-badge img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(90, 24, 31, 0.2));
+}
+
+.theme-wayang-kulit .wk-sec-kicker {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--wk-gold-deep);
+  margin-bottom: 4px;
+}
+
+.theme-wayang-kulit .wk-sec-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.95rem, 7vw, 2.45rem);
+  font-weight: 700;
+  line-height: 1.12;
+  color: var(--wk-sogan);
+  margin: 0;
+}
+
+/* Seamless Fine-Art Gading Mist Panoramas (Candi, Pendopo, Beringin, Sawah) */
+.theme-wayang-kulit .wk-panorama-band {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-top: 6px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.theme-wayang-kulit .wk-panorama-band.is-pendopo {
+  aspect-ratio: 16 / 10;
+}
+
+.theme-wayang-kulit .wk-panorama-band::before,
+.theme-wayang-kulit .wk-panorama-band::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 32%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.theme-wayang-kulit .wk-panorama-band::before {
+  top: 0;
+  background: linear-gradient(180deg, var(--wk-gading) 0%, rgba(246, 239, 225, 0) 100%);
+}
+
+.theme-wayang-kulit .wk-panorama-band::after {
+  bottom: 0;
+  background: linear-gradient(0deg, var(--wk-gading) 0%, rgba(246, 239, 225, 0) 100%);
+}
+
+.theme-wayang-kulit .wk-panorama-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform-origin: center center;
+  animation: wkPanoramaBreathe 16s ease-in-out infinite;
+}
+
+@keyframes wkPanoramaBreathe {
+  0%,
+  100% {
+    transform: scale(1.01);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* 1. SALAM PEMBUKA */
+.theme-wayang-kulit .wk-sec-salam {
+  text-align: center;
+}
+
+.theme-wayang-kulit .wk-top-melati {
+  width: 100%;
+  padding: 0 8px;
+}
+
+.theme-wayang-kulit .wk-top-melati-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.theme-wayang-kulit .wk-bismillah-ar {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.78rem;
+  color: var(--wk-sogan);
+  line-height: 1.45;
+  margin-bottom: 4px;
+}
+
+.theme-wayang-kulit .wk-bismillah-latin {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--wk-gold-deep);
+  margin-bottom: 10px;
+}
+
+.theme-wayang-kulit .wk-salam-greeting {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: var(--wk-ink);
+  margin: 0 0 12px;
+}
+
+.theme-wayang-kulit .wk-sogan-dot {
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: 0 auto 14px;
+  transform: rotate(45deg);
+  background: var(--wk-gold);
+}
+
+.theme-wayang-kulit .wk-salam-body {
+  font-size: 0.88rem;
+  color: var(--wk-muted);
+  max-width: 380px;
+  margin: 0 auto;
+  line-height: 1.75;
+}
+
+/* 2. PASANGAN PENGANTIN + HANGING LANTERNS + WAYANG PEAKING */
+.theme-wayang-kulit .wk-side-lantern {
+  position: absolute;
+  top: 66px;
+  width: 46px;
+  height: auto;
+  z-index: 2;
+  opacity: 0.85;
+  transform-origin: top center;
+  animation: wkLanternSwing 5.6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.theme-wayang-kulit .wk-side-lantern.is-left {
+  left: 6px;
+}
+
+.theme-wayang-kulit .wk-side-lantern.is-right {
+  right: 6px;
+  animation-delay: -2.8s;
+}
+
+.theme-wayang-kulit .wk-person-block {
+  text-align: center;
+  margin: 12px 0;
+}
+
+.theme-wayang-kulit .wk-person-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.theme-wayang-kulit .wk-person-arch {
+  position: relative;
+  z-index: 2;
+  width: 178px;
+  height: 228px;
+  border-radius: 999px 999px 14px 14px;
+  padding: 5px;
+  background: linear-gradient(155deg, #f3dc9b 0%, #c8983e 45%, #5a181f 100%);
+  box-shadow:
+    0 16px 34px rgba(46, 22, 20, 0.24),
+    0 0 0 4px rgba(246, 239, 225, 0.92),
+    0 0 0 5px rgba(212, 168, 87, 0.5);
+  overflow: hidden;
+}
+
+.theme-wayang-kulit .wk-person-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 999px 999px 10px 10px;
+  display: block;
+}
+
+.theme-wayang-kulit .wk-person-monogram {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px 999px 10px 10px;
+  background: radial-gradient(circle at 50% 34%, #6d2229 0%, #2b1013 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: 4.4rem;
+  color: var(--wk-gold-hi);
+}
+
+.theme-wayang-kulit .wk-person-wayang {
+  position: absolute;
+  bottom: -6px;
+  height: 174px;
+  width: auto;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(46, 22, 20, 0.28));
+}
+
+.theme-wayang-kulit .wk-person-wayang.is-right {
+  right: -68px;
+}
+
+.theme-wayang-kulit .wk-person-wayang.is-left {
+  left: -74px;
+}
+
+.theme-wayang-kulit .wk-person-role {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--wk-gold-deep);
+}
+
+.theme-wayang-kulit .wk-person-script {
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: clamp(2.4rem, 9vw, 3.1rem);
+  font-weight: 400;
+  line-height: 1.08;
+  color: var(--wk-sogan);
+  margin: 4px 0 6px;
+}
+
+.theme-wayang-kulit .wk-person-parents {
+  font-size: 0.82rem;
+  color: var(--wk-muted);
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.theme-wayang-kulit .wk-couple-amp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 22px auto;
+  max-width: 210px;
+}
+
+.theme-wayang-kulit .wk-couple-amp span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(155, 110, 36, 0.65), transparent);
+}
+
+.theme-wayang-kulit .wk-couple-amp em {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.9rem;
+  color: var(--wk-gold-deep);
+  line-height: 1;
+}
+
+/* 3. KISAH KAMI + VERTICAL BATIK RAIL */
+.theme-wayang-kulit .wk-story-layout {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.theme-wayang-kulit .wk-story-rail {
+  width: 24px;
+}
+
+.theme-wayang-kulit .wk-story-rail-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 6px;
+}
+
+.theme-wayang-kulit .wk-story-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.theme-wayang-kulit .wk-story-card {
+  position: relative;
+  border-radius: 14px;
+  background: var(--wk-gading-soft);
+  border: 1px solid rgba(212, 168, 87, 0.45);
+  box-shadow: 0 10px 26px rgba(46, 22, 20, 0.08);
+  overflow: hidden;
+}
+
+.theme-wayang-kulit .wk-story-branch {
+  width: 100%;
+  height: auto;
+  display: block;
+  padding: 8px 12px 0;
+}
+
+.theme-wayang-kulit .wk-story-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(212, 168, 87, 0.32);
+}
+
+.theme-wayang-kulit .wk-story-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.theme-wayang-kulit .wk-story-body {
+  padding: 14px 16px 16px;
+}
+
+.theme-wayang-kulit .wk-story-year {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--wk-gold-deep);
+  margin-bottom: 2px;
+}
+
+.theme-wayang-kulit .wk-story-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.38rem;
+  font-weight: 700;
+  color: var(--wk-sogan);
+  margin: 0 0 6px;
+}
+
+.theme-wayang-kulit .wk-story-desc {
+  font-size: 0.83rem;
+  color: var(--wk-muted);
+  margin: 0;
+  line-height: 1.65;
+}
+
+/* 4. MENUJU HARI BAHAGIA (COUNTDOWN) */
+.theme-wayang-kulit .wk-cd-date {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--wk-muted);
+  margin: 4px 0 0;
+}
+
+.theme-wayang-kulit .wk-cd-wrap {
+  text-align: center;
+}
+
+.theme-wayang-kulit .wk-cd-crown {
+  width: min(260px, 82%);
+  height: auto;
+  margin: 0 auto -6px;
+  display: block;
+}
+
+.theme-wayang-kulit .wk-cd-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.theme-wayang-kulit .wk-cd-box {
+  padding: 12px 6px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fffdf8 0%, #f1e5cf 100%);
+  border: 1px solid rgba(212, 168, 87, 0.56);
+  box-shadow: 0 8px 18px rgba(46, 22, 20, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.theme-wayang-kulit .wk-cd-num {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--wk-sogan);
+}
+
+.theme-wayang-kulit .wk-cd-lbl {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--wk-gold-deep);
+  margin-top: 4px;
+}
+
+.theme-wayang-kulit .wk-sogan-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 220, 155, 0.48);
+  background: linear-gradient(135deg, #74222b 0%, #4d1319 100%);
+  color: #fbf6ec;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(77, 19, 25, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.theme-wayang-kulit .wk-sogan-pill.is-full {
+  width: 100%;
+  padding: 12px 20px;
+}
+
+.theme-wayang-kulit .wk-sogan-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px rgba(77, 19, 25, 0.42);
+}
+
+/* 5. RANGKAIAN ACARA (AKAD & RESEPSI CARDS) */
+.theme-wayang-kulit .wk-events-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.theme-wayang-kulit .wk-event-card {
+  position: relative;
+  padding: 20px 20px 24px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffdf9 0%, #f5ebd7 100%);
+  border: 1px solid rgba(212, 168, 87, 0.62);
+  box-shadow:
+    0 14px 30px rgba(46, 22, 20, 0.09),
+    inset 0 0 0 4px rgba(255, 253, 248, 0.72);
+  text-align: center;
+}
+
+.theme-wayang-kulit .wk-event-crown {
+  width: min(210px, 76%);
+  height: auto;
+  margin: -6px auto 8px;
+  display: block;
+}
+
+.theme-wayang-kulit .wk-event-tag {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--wk-gold-deep);
+}
+
+.theme-wayang-kulit .wk-event-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.72rem;
+  font-weight: 700;
+  color: var(--wk-sogan);
+  margin: 2px 0 8px;
+}
+
+.theme-wayang-kulit .wk-event-date {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--wk-ink);
+  margin: 0;
+}
+
+.theme-wayang-kulit .wk-event-time {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--wk-sogan);
+  margin: 3px 0 12px;
+}
+
+.theme-wayang-kulit .wk-event-rule {
+  display: block;
+  width: 68px;
+  height: 1px;
+  margin: 0 auto 12px;
+  background: linear-gradient(90deg, transparent, #c8983e, transparent);
+}
+
+.theme-wayang-kulit .wk-event-venue {
+  font-size: 0.84rem;
+  color: var(--wk-muted);
+  max-width: 310px;
+  margin: 0 auto 16px;
+}
+
+.theme-wayang-kulit .wk-outline-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(90, 24, 31, 0.45);
+  background: rgba(90, 24, 31, 0.06);
+  color: var(--wk-sogan);
+  text-decoration: none;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.theme-wayang-kulit .wk-outline-pill:hover {
+  background: var(--wk-sogan);
+  color: #fbf6ec;
+}
+
+.theme-wayang-kulit .wk-dresscode-box {
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(251, 246, 236, 0.86);
+  border: 1px dashed rgba(155, 110, 36, 0.48);
+  text-align: center;
+}
+
+.theme-wayang-kulit .wk-dresscode-note {
+  font-size: 0.82rem;
+  color: var(--wk-muted);
+  margin: 4px 0 10px;
+}
+
+.theme-wayang-kulit .wk-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-wayang-kulit .wk-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #fffdf8;
+  box-shadow: 0 3px 8px rgba(46, 22, 20, 0.22);
+}
+
+/* 6. GALERI + KERIS EDGES + LIGHTBOX */
+.theme-wayang-kulit .wk-side-keris {
+  position: absolute;
+  top: 120px;
+  width: 30px;
+  height: auto;
+  opacity: 0.34;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.theme-wayang-kulit .wk-side-keris.is-left {
+  left: -4px;
+}
+
+.theme-wayang-kulit .wk-side-keris.is-right {
+  right: -4px;
+}
+
+.theme-wayang-kulit .wk-gallery-mosaic {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 132px;
+  gap: 10px;
+}
+
+.theme-wayang-kulit .wk-gal-tile {
+  position: relative;
+  border-radius: 12px;
+  padding: 0;
+  border: 1.5px solid rgba(212, 168, 87, 0.56);
+  background: #231012;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(46, 22, 20, 0.14);
+}
+
+.theme-wayang-kulit .wk-gal-tile.is-tall {
+  grid-row: span 2;
+}
+
+.theme-wayang-kulit .wk-gal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-wayang-kulit .wk-gal-tile:hover .wk-gal-img {
+  transform: scale(1.06);
+}
+
+.theme-wayang-kulit .wk-gal-zoom-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(35, 16, 18, 0.72);
+  color: var(--wk-gold-hi);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 7. WEDDING GIFT (LUXURY MAROON SOGAN BANK CARDS) */
+.theme-wayang-kulit .wk-gratitude-wrap {
+  padding-top: 18px;
+  padding-bottom: 8px;
+}
+
+.theme-wayang-kulit .wk-back-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 210px;
+  margin: 0 auto 18px;
+}
+
+.theme-wayang-kulit .wk-back-divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(155, 110, 36, 0.58), transparent);
+}
+
+.theme-wayang-kulit .wk-back-divider em {
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: var(--wk-gold);
+  box-shadow: 0 0 0 2px var(--wk-gading), 0 0 0 3px rgba(155, 110, 36, 0.55);
+}
+
+.theme-wayang-kulit .wk-gratitude-card {
+  position: relative;
+  padding: 24px 22px 26px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffdf9 0%, #f6ecda 100%);
+  border: 1px solid rgba(212, 168, 87, 0.58);
+  box-shadow:
+    0 12px 28px rgba(46, 22, 20, 0.08),
+    inset 0 0 0 4px rgba(255, 253, 248, 0.72);
+  text-align: center;
+}
+
+.theme-wayang-kulit .wk-gratitude-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  height: 112px;
+  margin: 0 auto 16px;
+}
+
+.theme-wayang-kulit .wk-gratitude-gunungan {
+  height: 104px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(90, 24, 31, 0.22));
+}
+
+.theme-wayang-kulit .wk-gratitude-wayang {
+  height: 92px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(46, 22, 20, 0.22));
+}
+
+.theme-wayang-kulit .wk-gratitude-note {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--wk-muted);
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.theme-wayang-kulit .wk-gift-intro {
+  font-size: 0.84rem;
+  color: var(--wk-muted);
+  max-width: 360px;
+  margin: 8px auto 0;
+}
+
+.theme-wayang-kulit .wk-gift-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.theme-wayang-kulit .wk-sogan-bank-card {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 92% 14%, rgba(243, 220, 155, 0.18) 0%, transparent 52%),
+    linear-gradient(135deg, #6b1d25 0%, #441117 58%, #2a0c10 100%);
+  border: 1px solid rgba(212, 168, 87, 0.65);
+  box-shadow: 0 16px 32px rgba(46, 16, 18, 0.28);
+  color: #fbf6ec;
+  text-align: center;
+}
+
+.theme-wayang-kulit .wk-bank-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.theme-wayang-kulit .wk-bank-chip {
+  width: 36px;
+  height: 26px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #f5de9b 0%, #c8963e 58%, #8f621e 100%);
+  box-shadow: inset 0 0 0 1px rgba(68, 17, 23, 0.35);
+}
+
+.theme-wayang-kulit .wk-bank-label {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--wk-gold-hi);
+}
+
+.theme-wayang-kulit .wk-bank-no {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.32rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.theme-wayang-kulit .wk-bank-holder {
+  font-size: 0.8rem;
+  color: rgba(251, 246, 236, 0.8);
+  margin-bottom: 14px;
+}
+
+.theme-wayang-kulit .wk-gold-copy-btn {
+  padding: 7px 20px;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(135deg, #f3dc9b 0%, #c8983e 100%);
+  color: #2c1012;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+}
+
+.theme-wayang-kulit .wk-kado-card {
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--wk-gading-soft);
+  border: 1px solid rgba(212, 168, 87, 0.55);
+  text-align: center;
+}
+
+.theme-wayang-kulit .wk-kado-icon {
+  font-size: 1.8rem;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.theme-wayang-kulit .wk-kado-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--wk-sogan);
+  margin: 0 0 4px;
+}
+
+.theme-wayang-kulit .wk-kado-name {
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin: 0 0 4px;
+}
+
+.theme-wayang-kulit .wk-kado-addr {
+  font-size: 0.8rem;
+  color: var(--wk-muted);
+  margin: 0 0 12px;
+}
+
+/* 8. UCAPAN & DOA — BUKU TAMU KERATON */
+.theme-wayang-kulit .wk-rsvp-card {
+  padding: 18px 18px 22px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffdf9 0%, #f5ebd8 100%);
+  border: 1px solid rgba(212, 168, 87, 0.62);
+  box-shadow: 0 16px 34px rgba(46, 22, 20, 0.1);
+}
+
+.theme-wayang-kulit .wk-rsvp-crown {
+  width: min(210px, 76%);
+  height: auto;
+  margin: -4px auto 4px;
+  display: block;
+}
+
+.theme-wayang-kulit .wk-rsvp-subtitle {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--wk-sogan);
+  text-align: center;
+  margin: 0 0 16px;
+}
+
+.theme-wayang-kulit .wk-rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.theme-wayang-kulit .wk-input,
+.theme-wayang-kulit .wk-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(155, 110, 36, 0.36);
+  background: #ffffff;
+  color: var(--wk-ink);
+  font-family: inherit;
+  font-size: 0.86rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.theme-wayang-kulit .wk-input:focus,
+.theme-wayang-kulit .wk-textarea:focus {
+  border-color: var(--wk-sogan);
+  box-shadow: 0 0 0 3px rgba(90, 24, 31, 0.12);
+}
+
+.theme-wayang-kulit .wk-presence-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.theme-wayang-kulit .wk-presence-btn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(155, 110, 36, 0.42);
+  background: #fbf6ec;
+  color: var(--wk-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.theme-wayang-kulit .wk-presence-btn.is-active {
+  background: linear-gradient(135deg, #74222b 0%, #4d1319 100%);
+  border-color: var(--wk-sogan);
+  color: #fbf6ec;
+}
+
+.theme-wayang-kulit .wk-rsvp-feedback {
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--wk-sogan);
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(90, 24, 31, 0.08);
+}
+
+.theme-wayang-kulit .wk-wishes-list {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(212, 168, 87, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.theme-wayang-kulit .wk-wish-item {
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: rgba(246, 239, 225, 0.72);
+  border: 1px solid rgba(212, 168, 87, 0.28);
+}
+
+.theme-wayang-kulit .wk-wish-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.theme-wayang-kulit .wk-wish-name {
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--wk-ink);
+}
+
+.theme-wayang-kulit .wk-wish-badge {
+  font-size: 0.66rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(107, 74, 62, 0.14);
+  color: var(--wk-muted);
+}
+
+.theme-wayang-kulit .wk-wish-badge.is-hadir {
+  background: rgba(90, 24, 31, 0.12);
+  color: var(--wk-sogan);
+}
+
+.theme-wayang-kulit .wk-wish-text {
+  font-size: 0.78rem;
+  color: var(--wk-muted);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* 9. MATUR NUWUN + GRAND LIVING CLOSING WAYANG STAGE */
+.theme-wayang-kulit .wk-sec-closing {
+  text-align: center;
+  padding-bottom: 32px;
+}
+
+.theme-wayang-kulit .wk-matur-script {
+  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
+  font-size: clamp(2.6rem, 10vw, 3.4rem);
+  font-weight: 400;
+  color: var(--wk-sogan);
+  line-height: 1.08;
+  margin: 0 0 10px;
+}
+
+.theme-wayang-kulit .wk-matur-body {
+  font-size: 0.84rem;
+  color: var(--wk-muted);
+  max-width: 360px;
+  margin: 0 auto 18px;
+}
+
+.theme-wayang-kulit .wk-turut-box {
+  margin: 0 auto 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(251, 246, 236, 0.82);
+  border: 1px solid rgba(212, 168, 87, 0.38);
+}
+
+.theme-wayang-kulit .wk-turut-list {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.8rem;
+  color: var(--wk-ink);
+}
+
+.theme-wayang-kulit .wk-closing-sig {
+  margin-bottom: 10px;
+}
+
+.theme-wayang-kulit .wk-closing-couple {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--wk-sogan);
+  margin: 2px 0;
+}
+
+.theme-wayang-kulit .wk-closing-date {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  color: var(--wk-gold-deep);
+  margin-bottom: 8px;
+}
+
+.theme-wayang-kulit .wk-closing-salam {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--wk-muted);
+  margin: 0;
+}
+
+/* Grand Closing Living Wayang Stage (Gebyok + Sunlit Pendopo + Full-Color Puppets + Debog) */
+.theme-wayang-kulit .wk-closing-stage {
+  position: relative;
+  width: 100%;
+  padding: 16px 12px 0;
+  background: linear-gradient(180deg, var(--wk-gading) 0%, #231012 18%, #231012 100%);
+}
+
+.theme-wayang-kulit .wk-closing-gebyok-top {
+  position: relative;
+  z-index: 9;
+  margin-bottom: -2px;
+}
+
+.theme-wayang-kulit .wk-closing-window {
+  position: relative;
+  width: 96%;
+  aspect-ratio: 4 / 5;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #231012;
+}
+
+.theme-wayang-kulit .wk-closing-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+  animation: wkPanoramaBreathe 14s ease-in-out infinite;
+}
+
+.theme-wayang-kulit .wk-closing-blencong {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 82px;
+  height: auto;
+  transform: translateX(-50%);
+  z-index: 5;
+}
+
+.theme-wayang-kulit .wk-closing-puppets {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: -4px;
+  height: 52%;
+  z-index: 6;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.theme-wayang-kulit .wk-closing-puppet {
+  height: 92%;
+  width: auto;
+  max-width: 36%;
+  object-fit: contain;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 8px 16px rgba(16, 5, 6, 0.65));
+}
+
+.theme-wayang-kulit .wk-closing-puppet.is-rama {
+  animation: wkPuppetIdleLeft 5s ease-in-out infinite alternate;
+}
+
+.theme-wayang-kulit .wk-closing-puppet.is-shinta {
+  animation: wkPuppetIdleRight 5.4s ease-in-out infinite alternate;
+}
+
+.theme-wayang-kulit .wk-closing-gunungan {
+  height: 76%;
+  width: auto;
+  max-width: 30%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(16, 5, 6, 0.58));
+}
+
+.theme-wayang-kulit .wk-closing-debog {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 62px;
+  overflow: hidden;
+}
+
+.theme-wayang-kulit .wk-closing-proverb {
+  padding: 24px 20px 36px;
+  background: var(--wk-gading);
+  text-align: center;
+}
+
+.theme-wayang-kulit .wk-closing-proverb p {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--wk-muted);
+  margin: 0;
+}
+
+.theme-wayang-kulit .wk-closing-back {
+  margin-top: 18px;
+}
+
+.theme-wayang-kulit .wk-section-cta {
+  padding: 10px 24px 36px;
+  text-align: center;
+}
+
+/* Sticky Maroon Sogan & Antique Gold Bottom Navigation (Consistent 2-Section Bar) */
+.theme-wayang-kulit .wk-bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(35, 16, 18, 0.97);
+  border: 1px solid rgba(212, 168, 87, 0.64);
+  box-shadow: 0 12px 30px rgba(10, 3, 4, 0.72);
+}
+
+.theme-wayang-kulit.is-preview .wk-bottom-nav {
+  position: sticky;
+  margin: 18px auto 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  width: fit-content;
+}
+
+.theme-wayang-kulit .wk-nav-tab {
+  padding: 9px 17px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: rgba(246, 239, 225, 0.8);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.theme-wayang-kulit .wk-nav-tab.is-active {
+  background: linear-gradient(135deg, #f3dc9b 0%, #c8983e 100%);
+  color: #231012;
+  box-shadow: 0 4px 12px rgba(212, 168, 87, 0.42);
+}
+
+/* Floating Auto-Scroll Toggle Pill */
+.theme-wayang-kulit .wk-autoscroll-fab {
+  position: fixed;
+  left: 16px;
+  bottom: 20px;
+  z-index: 48;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 168, 87, 0.62);
+  background: rgba(35, 16, 18, 0.94);
+  color: #f3dc9b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(12, 4, 5, 0.45);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+@media (max-width: 640px) {
+  .theme-wayang-kulit .wk-autoscroll-fab {
+    left: 12px;
+    bottom: 74px;
+    padding: 7px 12px;
+  }
+}
+
+.theme-wayang-kulit .wk-autoscroll-fab.is-active {
+  background: linear-gradient(135deg, #74222b 0%, #4d1319 100%);
+  color: #ffffff;
+}
+
+/* Interactive Full-Screen Lightbox Modal */
+.theme-wayang-kulit .wk-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(20, 8, 9, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.theme-wayang-kulit .wk-lightbox-panel {
+  width: min(560px, 100%);
+  background: #231012;
+  border: 1px solid rgba(212, 168, 87, 0.56);
+  border-radius: 16px;
+  padding: 14px;
+  color: #fbf6ec;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72);
+}
+
+.theme-wayang-kulit .wk-lightbox-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.theme-wayang-kulit .wk-lightbox-count {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: var(--wk-gold-hi);
+}
+
+.theme-wayang-kulit .wk-lightbox-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 168, 87, 0.5);
+  background: rgba(90, 24, 31, 0.45);
+  color: #fbf6ec;
+  cursor: pointer;
+}
+
+.theme-wayang-kulit .wk-lightbox-frame {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #140809;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-wayang-kulit .wk-lightbox-img {
+  width: 100%;
+  max-height: 66vh;
+  object-fit: contain;
+  display: block;
+}
+
+.theme-wayang-kulit .wk-lightbox-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.theme-wayang-kulit .wk-lightbox-caption {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: #f6efe1;
+  margin: 0;
+}
+
+.theme-wayang-kulit .wk-lightbox-nav {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.theme-wayang-kulit .wk-lightbox-nav button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 168, 87, 0.58);
+  background: #341317;
+  color: var(--wk-gold-hi);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ============================================================================
+   BESPOKE WAYANG KULIT HERITAGE SCROLL MOTION CHOREOGRAPHY
+   ============================================================================ */
+.theme-wayang-kulit [data-wk-reveal] {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.94s cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path 0.96s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-wayang-kulit [data-wk-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+.theme-wayang-kulit [data-wk-delay="1"] { transition-delay: 0.08s; }
+.theme-wayang-kulit [data-wk-delay="2"] { transition-delay: 0.16s; }
+.theme-wayang-kulit [data-wk-delay="3"] { transition-delay: 0.24s; }
+.theme-wayang-kulit [data-wk-delay="4"] { transition-delay: 0.32s; }
+
+.theme-wayang-kulit [data-wk-reveal="melati-drop"] {
+  transform: translate3d(0, -24px, 0);
+}
+
+.theme-wayang-kulit [data-wk-reveal="gunungan-rise"] {
+  transform: translate3d(0, 24px, 0) scale(0.9);
+}
+
+.theme-wayang-kulit [data-wk-reveal="kelir-fade"] {
+  transform: translate3d(0, 20px, 0);
+}
+
+.theme-wayang-kulit [data-wk-reveal="panorama-veil"] {
+  transform: scale(1.06);
+}
+
+.theme-wayang-kulit [data-wk-reveal="arch-bloom"] {
+  transform: translate3d(0, 26px, 0) scale(0.94);
+}
+
+.theme-wayang-kulit [data-wk-reveal="wayang-peek-right"] {
+  transform: translate3d(38px, 12px, 0) rotate(5deg);
+}
+
+.theme-wayang-kulit [data-wk-reveal="wayang-peek-left"] {
+  transform: translate3d(-38px, 12px, 0) rotate(-5deg);
+}
+
+.theme-wayang-kulit [data-wk-reveal="scroll-card"] {
+  transform: translate3d(0, 28px, 0) scale(0.97);
+}
+
+.theme-wayang-kulit [data-wk-reveal="countdown-cascade"] {
+  transform: translate3d(0, 24px, 0);
+}
+
+.theme-wayang-kulit [data-wk-reveal="countdown-cascade"] .wk-cd-box {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.92);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-wayang-kulit [data-wk-reveal="countdown-cascade"].is-revealed .wk-cd-box {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.theme-wayang-kulit [data-wk-reveal="countdown-cascade"].is-revealed .wk-cd-box:nth-child(1) { transition-delay: 0.08s; }
+.theme-wayang-kulit [data-wk-reveal="countdown-cascade"].is-revealed .wk-cd-box:nth-child(2) { transition-delay: 0.16s; }
+.theme-wayang-kulit [data-wk-reveal="countdown-cascade"].is-revealed .wk-cd-box:nth-child(3) { transition-delay: 0.24s; }
+.theme-wayang-kulit [data-wk-reveal="countdown-cascade"].is-revealed .wk-cd-box:nth-child(4) { transition-delay: 0.32s; }
+
+.theme-wayang-kulit [data-wk-reveal="event-arch-left"] {
+  transform: translate3d(-26px, 22px, 0) scale(0.96);
+}
+
+.theme-wayang-kulit [data-wk-reveal="event-arch-right"] {
+  transform: translate3d(26px, 22px, 0) scale(0.96);
+}
+
+.theme-wayang-kulit [data-wk-reveal="gallery-mosaic"] {
+  opacity: 1;
+  transform: none;
+}
+
+.theme-wayang-kulit [data-wk-reveal="gallery-mosaic"] .wk-gal-tile {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.94);
+  transition:
+    opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.78s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-wayang-kulit [data-wk-reveal="gallery-mosaic"].is-revealed .wk-gal-tile {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.theme-wayang-kulit [data-wk-reveal="gallery-mosaic"].is-revealed .wk-gal-tile:nth-child(2) { transition-delay: 0.08s; }
+.theme-wayang-kulit [data-wk-reveal="gallery-mosaic"].is-revealed .wk-gal-tile:nth-child(3) { transition-delay: 0.16s; }
+.theme-wayang-kulit [data-wk-reveal="gallery-mosaic"].is-revealed .wk-gal-tile:nth-child(4) { transition-delay: 0.22s; }
+.theme-wayang-kulit [data-wk-reveal="gallery-mosaic"].is-revealed .wk-gal-tile:nth-child(5) { transition-delay: 0.28s; }
+
+/* Metallic Maroon Sogan Bank Card Gold Sheen Sweep */
+.theme-wayang-kulit [data-wk-reveal="sogan-card"] {
+  transform: translate3d(0, 26px, 0) scale(0.96);
+}
+
+.theme-wayang-kulit [data-wk-reveal="sogan-card"].is-revealed::after {
+  content: "";
+  position: absolute;
+  inset: -15% -60%;
+  background: linear-gradient(
+    114deg,
+    transparent 38%,
+    rgba(243, 220, 155, 0.24) 50%,
+    transparent 62%
+  );
+  pointer-events: none;
+  animation: wkGoldSweep 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+
+@keyframes wkGoldSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-55%, 0, 0);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(55%, 0, 0);
+  }
+}
+
+.theme-wayang-kulit [data-wk-reveal="buku-tamu-rise"] {
+  transform: translate3d(0, 28px, 0) scale(0.97);
+}
+
+.theme-wayang-kulit [data-wk-reveal="closing-stage"] {
+  transform: translate3d(0, 32px, 0) scale(0.96);
+}
+
+@media (max-width: 420px) {
+  .theme-wayang-kulit .wk-person-wayang {
+    height: 146px;
+  }
+  .theme-wayang-kulit .wk-person-wayang.is-right {
+    right: -46px;
+  }
+  .theme-wayang-kulit .wk-person-wayang.is-left {
+    left: -50px;
+  }
+  .theme-wayang-kulit .wk-cover-viewport {
+    padding: 8px 10px 10px;
+  }
+  .theme-wayang-kulit .wk-guest-card {
+    padding: 10px 14px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-wayang-kulit .wk-blencong-flame,
+  .theme-wayang-kulit .wk-blencong-halo,
+  .theme-wayang-kulit .wk-melati-side,
+  .theme-wayang-kulit .wk-cover-blencong,
+  .theme-wayang-kulit .wk-cover-puppet,
+  .theme-wayang-kulit .wk-cover-gunungan,
+  .theme-wayang-kulit .wk-panorama-img,
+  .theme-wayang-kulit .wk-closing-bg,
+  .theme-wayang-kulit .wk-closing-puppet,
+  .theme-wayang-kulit .wk-side-lantern,
+  .theme-wayang-kulit .wk-flank-dove,
+  .theme-wayang-kulit .wk-open-gunungan {
+    animation: none !important;
+  }
+
+  .theme-wayang-kulit [data-wk-reveal],
+  .theme-wayang-kulit [data-wk-reveal] .wk-cd-box,
+  .theme-wayang-kulit [data-wk-reveal] .wk-gal-tile {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

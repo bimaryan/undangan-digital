@@ -1,4 +1,5 @@
 import type { ThemeManifest } from "@/themes/types";
+import { wayangKulitHeritageManifest } from "./wayang-kulit-heritage/manifest";
 import { celestialTideManifest } from "./celestial-tide/manifest";
 import { buttercupGardenManifest } from "./buttercup-garden/manifest";
 import { versaillesGoldManifest } from "./versailles-gold/manifest";
@@ -9,6 +10,7 @@ import { royalAmethystManifest } from "./royal-amethyst/manifest";
 import { heirloomRomanceManifest } from "./heirloom-romance/manifest";
 
 export const pernikahanThemes: ThemeManifest[] = [
+  wayangKulitHeritageManifest,
   celestialTideManifest,
   buttercupGardenManifest,
   versaillesGoldManifest,

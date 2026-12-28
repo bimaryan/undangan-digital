@@ -15,6 +15,7 @@ import {
 import type { SiteSettings } from "@/lib/siteSettings";
 import {
   DEFAULT_INACTIVE_REASON,
+  parsePriceDigits,
   type SerializedThemePriceMap,
 } from "@/lib/themePriceFormat";
 import type { ResolvedFeaturedTheme } from "@/lib/featuredThemeFormat";
@@ -29,9 +30,11 @@ import {
   type OptionalFeatureId,
 } from "@/lib/orderPresets";
 import { ThemeCover } from "@/themes/ThemeCover";
+import { IconWhatsApp } from "@/components/icons";
 import { prefetchMusicAsset } from "@/themes/shared/musicPreload";
 import {
   OrderModal,
+  type AppliedVoucherInfo,
   type CreatedOrderSummary,
   type OrderStep,
 } from "./_components/OrderModal";
@@ -57,6 +60,37 @@ export default function HomeClient({
 }: Props) {
   const router = useRouter();
   const adminWhatsapp = siteSettings.whatsapp || "6287892603030";
+  const normalizedAdminWa = (() => {
+    const digits = adminWhatsapp.replace(/[^0-9]/g, "");
+    if (digits.startsWith("0")) return `62${digits.slice(1)}`;
+    if (digits.startsWith("8")) return `62${digits}`;
+    return digits;
+  })();
+
+  const buildCustomThemeWaUrl = (options?: {
+    categoryLabel?: string;
+    query?: string;
+  }) => {
+    const catValue = options?.categoryLabel
+      ? options.categoryLabel
+      : "[Pernikahan / Khitanan / Ulang Tahun / Syukuran / Reuni / Event]";
+    const conceptValue = options?.query?.trim()
+      ? options.query.trim()
+      : "[mis. Adat Jawa, Modern Minimalis, Botanical, dll.]";
+    const msg =
+      `Halo Admin InovaInvite, saya ingin *request tema undangan kustom*. Berikut detail konsep yang saya inginkan:\n\n` +
+      `*FORM REQUEST TEMA KUSTOM*\n` +
+      `• *Nama:* \n` +
+      `• *Kategori Acara:* ${catValue}\n` +
+      `• *Konsep / Nuansa Tema:* ${conceptValue}\n` +
+      `• *Perpaduan Warna:* \n` +
+      `• *Ornamen / Animasi Pembuka:* \n` +
+      `• *Referensi Tema / Link Inspirasi (opsional):* \n` +
+      `• *Rencana Tanggal Acara:* \n` +
+      `• *Catatan Tambahan:* \n\n` +
+      `Mohon bantuannya untuk konsultasi & estimasi pembuatannya. Terima kasih.`;
+    return `https://api.whatsapp.com/send?phone=${normalizedAdminWa}&text=${encodeURIComponent(msg)}`;
+  };
   const allThemes: Array<ThemeItem & { isActive: boolean; inactiveReason: string }> = useMemo(() => {
     return THEMES.flatMap((theme) => {
       const override = themePrices?.[theme.id];
@@ -110,6 +144,10 @@ export default function HomeClient({
   const [eventTitle, setEventTitle] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [orderNotes, setOrderNotes] = useState("");
+  const [voucherInput, setVoucherInput] = useState("");
+  const [appliedVoucher, setAppliedVoucher] = useState<AppliedVoucherInfo | null>(null);
+  const [voucherError, setVoucherError] = useState("");
+  const [applyingVoucher, setApplyingVoucher] = useState(false);
   const [orderError, setOrderError] = useState("");
   const [submittingOrder, setSubmittingOrder] = useState(false);
   const [createdOrder, setCreatedOrder] = useState<CreatedOrderSummary | null>(null);
@@ -261,6 +299,9 @@ export default function HomeClient({
     }
     setOrderStep(1);
     setOrderError("");
+    setVoucherInput("");
+    setAppliedVoucher(null);
+    setVoucherError("");
     setCreatedOrder(null);
     setOrderModalOpen(true);
   };
@@ -350,6 +391,52 @@ export default function HomeClient({
       ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
   };
 
+  const currentOrderBasePrice = useMemo(() => {
+    const dbEntry = themePrices?.[orderThemeId];
+    if (dbEntry && dbEntry.nominal > 0) return dbEntry.nominal;
+    const matched = allThemes.find((t) => t.id === orderThemeId);
+    return parsePriceDigits(matched?.priceLabel);
+  }, [themePrices, orderThemeId, allThemes]);
+
+  const handleApplyVoucher = async () => {
+    const clean = voucherInput.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    if (clean.length < 3) {
+      setVoucherError("Masukkan kode voucher minimal 3 karakter.");
+      return;
+    }
+    setVoucherError("");
+    setApplyingVoucher(true);
+    try {
+      const res = await fetch("/api/vouchers/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kode: clean,
+          tema_id: orderThemeId,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.voucher) {
+        setAppliedVoucher(null);
+        setVoucherError(data.error || "Kode voucher tidak dapat digunakan.");
+        return;
+      }
+      setAppliedVoucher(data.voucher as AppliedVoucherInfo);
+      setVoucherInput((data.voucher as AppliedVoucherInfo).kode);
+      setVoucherError("");
+    } catch {
+      setVoucherError("Tidak dapat memverifikasi kode voucher. Coba lagi.");
+    } finally {
+      setApplyingVoucher(false);
+    }
+  };
+
+  const handleRemoveVoucher = () => {
+    setAppliedVoucher(null);
+    setVoucherInput("");
+    setVoucherError("");
+  };
+
   const handleSubmitOrder = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!customerName.trim() || !customerWhatsapp.trim()) {
@@ -386,6 +473,7 @@ export default function HomeClient({
           judul_acara: eventTitle.trim(),
           tanggal_acara: eventDate,
           catatan: orderNotes.trim(),
+          voucher_kode: appliedVoucher?.kode || undefined,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -395,6 +483,11 @@ export default function HomeClient({
       }
 
       const kodePesanan: string = data.order.kode_pesanan;
+      const usedVoucher: string | null = data.order.voucher_kode || null;
+      const usedDiskonPersen = Number(data.order.diskon_persen) || 0;
+      const usedDiskonNominal = Number(data.order.diskon_nominal) || 0;
+      const usedHargaAwal = Number(data.order.harga_awal) || Number(data.paymentAmount) || 0;
+      const finalPaymentAmount = Number(data.paymentAmount ?? data.order.nominal ?? 0);
       const featureLabels = orderFeatures.map((id) => getFeatureLabel(id)).join(", ");
       const message =
         `Halo Admin InovaInvite, saya sudah mengirim pesanan undangan digital:\n\n` +
@@ -402,12 +495,15 @@ export default function HomeClient({
         `• *Tema:* ${resolvedThemeName} (${categoryLabel})\n` +
         `• *Tampilan Grid:* ${layoutLabel}\n` +
         `• *Fitur Dipilih:* ${featureLabels}\n` +
+        (usedVoucher ? `• *Voucher Promo:* ${usedVoucher} (-${usedDiskonPersen}%)\n` : "") +
         (eventTitle.trim() ? `• *Acara:* ${eventTitle.trim()}\n` : "") +
         `• *Nama Pemesan:* ${customerName.trim()}\n` +
         `• *WhatsApp:* ${customerWhatsapp.trim()}\n` +
         (eventDate ? `• *Rencana Tanggal:* ${eventDate}\n` : "") +
         (orderNotes.trim() ? `• *Catatan:* ${orderNotes.trim()}\n` : "") +
-        `\nSaya akan segera menyelesaikan pembayaran QRIS. Mohon bantuannya ya, terima kasih.`;
+        (finalPaymentAmount > 0
+          ? `\nSaya akan segera menyelesaikan pembayaran QRIS. Mohon bantuannya ya, terima kasih.`
+          : `\nPesanan menggunakan voucher promo diskon 100%. Mohon konfirmasinya ya, terima kasih.`);
 
       const cleanWa = adminWhatsapp.replace(/[^0-9]/g, "");
       const waUrl = `https://api.whatsapp.com/send?phone=${cleanWa}&text=${encodeURIComponent(message)}`;
@@ -420,7 +516,11 @@ export default function HomeClient({
         featureCount: orderFeatures.length,
         nama_pemesan: customerName.trim(),
         waUrl,
-        nominal: Number(data.paymentAmount) || 0,
+        nominal: finalPaymentAmount,
+        harga_awal: usedHargaAwal,
+        voucher_kode: usedVoucher,
+        diskon_persen: usedDiskonPersen,
+        diskon_nominal: usedDiskonNominal,
       });
       setNotice(`${resolvedThemeName} (${kodePesanan})`);
       setCustomerName("");
@@ -428,6 +528,9 @@ export default function HomeClient({
       setEventTitle("");
       setEventDate("");
       setOrderNotes("");
+      setVoucherInput("");
+      setAppliedVoucher(null);
+      setVoucherError("");
     } catch {
       setOrderError("Tidak dapat terhubung ke server. Periksa koneksi Anda lalu coba lagi.");
     } finally {
@@ -552,6 +655,15 @@ export default function HomeClient({
             <div className={styles.heroMeta}>
               <span>Pratinjau terbuka untuk semua</span>
               <span>Panel khusus kelola tamu &amp; RSVP</span>
+              <a
+                href={buildCustomThemeWaUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.heroCustomLink}
+              >
+                <span>Punya konsep sendiri? Request Tema Kustom</span>
+                <span aria-hidden="true">→</span>
+              </a>
             </div>
           </div>
 
@@ -1167,20 +1279,96 @@ export default function HomeClient({
               </div>
             </div>
           ) : (
-            <div className={styles.emptyCatalog}>
-              Tidak ada tema yang cocok
-              {searchQuery.trim() ? ` dengan pencarian “${searchQuery.trim()}”` : ""}
-              {selectedCategory !== "semua" ? ` di kategori ${activeCategoryMeta.label}` : ""}.{" "}
-              <button
-                type="button"
-                onClick={handleResetCatalogFilters}
-                className={styles.searchActionBtn}
-                style={{ marginLeft: 10 }}
-              >
-                Tampilkan semua
-              </button>
+            <div className={`${styles.emptyCatalog} ${styles.emptyCatalogCategory}`}>
+              <p style={{ margin: 0 }}>
+                Tidak ada tema yang cocok
+                {searchQuery.trim() ? ` dengan pencarian “${searchQuery.trim()}”` : ""}
+                {selectedCategory !== "semua" ? ` di kategori ${activeCategoryMeta.label}` : ""}.
+              </p>
+              <div className={styles.emptyCatalogActions}>
+                <a
+                  href={buildCustomThemeWaUrl({
+                    categoryLabel:
+                      selectedCategory !== "semua" ? activeCategoryMeta.label : undefined,
+                    query: searchQuery.trim() || undefined,
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.customWaBtn}
+                >
+                  <IconWhatsApp size={16} />
+                  <span>
+                    {searchQuery.trim()
+                      ? `Request Tema “${searchQuery.trim()}” via WhatsApp`
+                      : "Request Tema Kustom via WhatsApp"}
+                  </span>
+                  <span aria-hidden="true">→</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleResetCatalogFilters}
+                  className={styles.showAllBtn}
+                >
+                  Tampilkan Semua Tema
+                </button>
+              </div>
             </div>
           )}
+
+          {/* BANNER REQUEST TEMA KUSTOM (MENGGUNAKAN PROPORSI & GAYA IDENTIK CTA BANNER) */}
+          <aside className={styles.ctaBanner} aria-label="Request tema undangan kustom">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/flora-tr.png"
+              alt=""
+              aria-hidden="true"
+              className={styles.ctaFloraLeft}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/flora-br.png"
+              alt=""
+              aria-hidden="true"
+              className={styles.ctaFlora}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/petal-white.png"
+              alt=""
+              aria-hidden="true"
+              className={styles.ctaPetal}
+            />
+            <div className={styles.ctaCopy}>
+              <p className={styles.ctaEyebrow}>Layanan Desain Kustom</p>
+              <h3 className={styles.ctaTitle}>
+                Ingin tema khusus sesuai{" "}
+                <em className={styles.ctaTitleEm}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/flora-tr.png"
+                    alt=""
+                    aria-hidden="true"
+                    className={styles.ctaTitleFlora}
+                  />
+                  <span className={styles.heroEmText}>keinginan</span>
+                </em>{" "}
+                Anda?
+              </h3>
+            </div>
+            <a
+              href={buildCustomThemeWaUrl({
+                categoryLabel:
+                  selectedCategory !== "semua" ? activeCategoryMeta.label : undefined,
+              })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.ctaBtn}
+            >
+              <IconWhatsApp size={15} />
+              <span>Request Tema</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </aside>
         </div>
       </section>
 
@@ -1365,11 +1553,16 @@ export default function HomeClient({
         orderCategory={orderCategory}
         orderFeatures={orderFeatures}
         orderLayoutId={orderLayoutId}
+        basePriceNominal={currentOrderBasePrice}
         customerName={customerName}
         customerWhatsapp={customerWhatsapp}
         eventTitle={eventTitle}
         eventDate={eventDate}
         orderNotes={orderNotes}
+        voucherInput={voucherInput}
+        appliedVoucher={appliedVoucher}
+        voucherError={voucherError}
+        applyingVoucher={applyingVoucher}
         orderError={orderError}
         submitting={submittingOrder}
         createdOrder={createdOrder}
@@ -1390,6 +1583,12 @@ export default function HomeClient({
         onChangeEventTitle={setEventTitle}
         onChangeDate={setEventDate}
         onChangeNotes={setOrderNotes}
+        onChangeVoucherInput={(val) => {
+          setVoucherInput(val);
+          if (voucherError) setVoucherError("");
+        }}
+        onApplyVoucher={() => void handleApplyVoucher()}
+        onRemoveVoucher={handleRemoveVoucher}
         onClose={() => setOrderModalOpen(false)}
         onSubmit={handleSubmitOrder}
         onPayOrder={handlePayOrder}

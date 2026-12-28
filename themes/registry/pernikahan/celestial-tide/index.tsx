@@ -1,15 +1,12 @@
 "use client";
 
-import React, { FormEvent, useEffect, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingCelestialTide } from "@/themes/shared/FallingCelestialTide";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import {
-  resolveWeddingCoverPhoto,
-  WeddingCoverBlank,
-} from "@/themes/shared/WeddingCoverBlank";
+import { resolveWeddingCoverPhoto } from "@/themes/shared/WeddingCoverBlank";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
 import { extractCoordsFromMapsUrl, extractLocationRegion } from "../../reuni/locationMeta";
 import {
@@ -21,7 +18,10 @@ import {
   CelestialResepsiIconSvg,
 } from "./CelestialOrnamentsSvg";
 import { CelestialTideGallery } from "./CelestialTideGallery";
-import { CelestialTideOverlay } from "./CelestialTideOverlay";
+import {
+  CelestialTideOverlay,
+  type CelestialOriginRect,
+} from "./CelestialTideOverlay";
 import "./celestial-tide.css";
 
 const DEFAULT_ACCOUNTS: AccountItem[] = [
@@ -223,8 +223,12 @@ export default function CelestialTideTheme({
   const [isOpen, setIsOpen] = useState(Boolean(previewMode && previewSection && previewSection > 1));
   const [isOpening, setIsOpening] = useState(false);
   const [doorsActive, setDoorsActive] = useState(false);
+  const [originRect, setOriginRect] = useState<CelestialOriginRect | null>(null);
   const [section, setSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
   const [burstKey, setBurstKey] = useState(0);
+  const archRef = useRef<HTMLDivElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   const [countdown, setCountdown] = useState({ days: "00", hours: "00", mins: "00", secs: "00" });
   const [selectedAccIdx, setSelectedAccIdx] = useState(0);
@@ -348,37 +352,166 @@ export default function CelestialTideTheme({
     return () => window.clearInterval(id);
   }, [eventTargetMs]);
 
-  const handleOpenDoors = () => {
-    if (previewMode) {
-      onPreviewSectionChange?.(2);
+  // 1. Choreographed Scroll-Triggered Reveal Observer ("Tidal Horizon Swell & Celestial Orbit")
+  useEffect(() => {
+    if (effectiveShowCover) return;
+    const container = mainRef.current;
+    if (!container) return;
+
+    // Guarantee top=0 instantly on slide switch (overriding global html { scroll-behavior: smooth })
+    if (!previewMode && typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    }
+
+    const nodes = Array.from(container.querySelectorAll<HTMLElement>("[data-ct-reveal]"));
+    if (nodes.length === 0) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
+      nodes.forEach((el) => el.classList.add("is-revealed"));
       return;
     }
-    if (isOpening || isOpen) return;
+
+    nodes.forEach((el) => el.classList.remove("is-revealed"));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.14,
+        rootMargin: "0px 0px -60px 0px",
+      }
+    );
+
+    let raf1 = 0;
+    let raf2 = 0;
+    let foldTimer = 0;
+
+    raf1 = window.requestAnimationFrame(() => {
+      if (!previewMode && window.scrollY > 2) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      }
+      raf2 = window.requestAnimationFrame(() => {
+        nodes.forEach((el) => observer.observe(el));
+
+        foldTimer = window.setTimeout(() => {
+          const vh = window.innerHeight || 800;
+          nodes.forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.top >= -20 && r.top < vh * 0.74 && r.bottom > 0) {
+              el.classList.add("is-revealed");
+              observer.unobserve(el);
+            }
+          });
+        }, 70);
+      });
+    });
+
+    return () => {
+      if (raf1) window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      if (foldTimer) window.clearTimeout(foldTimer);
+      observer.disconnect();
+    };
+  }, [effectiveShowCover, effectiveSection, previewMode]);
+
+  // 2. Smooth 60 FPS Midnight-Gold Starlight Scroll Progress Thread (cached maxScroll)
+  useEffect(() => {
+    if (effectiveShowCover) return;
+    let raf = 0;
+    let maxScroll = 1;
+
+    const recalcMaxScroll = () => {
+      const docEl = document.documentElement;
+      maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+    };
+
+    const updateProgress = () => {
+      raf = 0;
+      const bar = progressBarRef.current;
+      if (bar) {
+        const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(updateProgress);
+    };
+
+    const onResize = () => {
+      recalcMaxScroll();
+      onScroll();
+    };
+
+    recalcMaxScroll();
+    updateProgress();
+
+    let ro: ResizeObserver | null = null;
+    if (mainRef.current && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(onResize);
+      ro.observe(mainRef.current);
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [effectiveShowCover, effectiveSection]);
+
+  const handleOpenDoors = () => {
+    if (doorsActive) return;
+    const rect = archRef.current?.getBoundingClientRect();
+    if (rect && rect.width > 0 && rect.height > 0) {
+      setOriginRect({
+        top: rect.top,
+        left: rect.left,
+        width: rect.width,
+        height: rect.height,
+      });
+    } else {
+      setOriginRect(null);
+    }
     setIsOpening(true);
     setBurstKey((k) => k + 1);
     setDoorsActive(true);
   };
 
-  const handleDoorsPeak = () => {
+  const handleDoorsPeak = useCallback(() => {
     setIsOpen(true);
     setIsOpening(false);
     setSection(2);
-    onPreviewSectionChange?.(2);
-    if (!previewMode) {
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    if (previewMode) {
+      onPreviewSectionChange?.(2);
+    } else if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     }
-  };
+  }, [previewMode, onPreviewSectionChange]);
 
-  const handleDoorsComplete = () => {
+  const handleDoorsComplete = useCallback(() => {
     setDoorsActive(false);
-  };
+    setIsOpening(false);
+  }, []);
 
   const goSection = (next: 2 | 3) => {
+    if (!previewMode && typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    }
     setSection(next);
     onPreviewSectionChange?.(next);
-    if (!previewMode) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
   };
 
   const activeAccount = accounts[selectedAccIdx] || accounts[0];
@@ -431,6 +564,13 @@ export default function CelestialTideTheme({
     `Assalamu'alaikum, saya ingin mengonfirmasi pengiriman tanda kasih untuk pernikahan ${coupleDisplay}.`
   )}`;
 
+  const resolvedCoverPhoto = resolveWeddingCoverPhoto({
+    data,
+    previewMode,
+    demoSrc: "/images/celestial-tide-editorial-cover.jpg",
+  });
+  const coverPhotoSrc = resolvedCoverPhoto.src || "/images/celestial-tide-editorial-cover.jpg";
+
   return (
     <div className={`theme-celestial-tide${previewMode ? " is-preview" : ""}`}>
       <FallingCelestialTide
@@ -439,14 +579,21 @@ export default function CelestialTideTheme({
         burstKey={burstKey}
       />
 
-      {/* Cinema-Grade HD 3D Hinged Midnight-Navy & Brass Seaside Pavilion Double Doors */}
+      {/* Signature Celestial Tide Living Cover Opening — Astrolabe Alignment & Moonlit Tide */}
       <CelestialTideOverlay
         active={doorsActive}
+        contained={previewMode}
+        photoSrc={coverPhotoSrc}
+        isCustomPhoto={resolvedCoverPhoto.hasCustomPhoto}
+        originRect={originRect}
+        judulSampul={judulSampul}
+        coupleLabel={coupleDisplay}
+        tempatSingkat={regionLabel}
         onDoorsPeak={handleDoorsPeak}
         onComplete={handleDoorsComplete}
       />
 
-      {showMusik && musikUrl && !previewMode && !effectiveShowCover ? (
+      {showMusik && musikUrl && !previewMode && (isOpen || doorsActive) ? (
         <MusicPlayer
           src={musikUrl}
           title={musikJudul}
@@ -474,46 +621,52 @@ export default function CelestialTideTheme({
                   <span className="ct-atlas-meta">{celestialMeta}</span>
                 </div>
 
-                {/* Arched Cover Photo: Demo Editorial Pavilion or Admin Couple Photo (Blank Placeholder if empty on live wedding) */}
-                <div className="ct-arch-window">
-                  {(() => {
-                    const coverPhoto = resolveWeddingCoverPhoto({
-                      data,
-                      previewMode,
-                      demoSrc: "/images/celestial-tide-editorial-cover.jpg",
-                    });
-                    if (coverPhoto.src) {
-                      return (
-                        <>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={coverPhoto.src}
-                            alt={
-                              coverPhoto.hasCustomPhoto
-                                ? `Foto Mempelai ${coupleDisplay}`
-                                : "Paviliun Pernikahan Tepi Laut Malam Berbintang Celestial Tide"
-                            }
-                            className="ct-arch-photo"
-                            style={
-                              coverPhoto.hasCustomPhoto
-                                ? { objectPosition: "center 24%" }
-                                : undefined
-                            }
-                          />
-                          <div className="ct-arch-vignette" aria-hidden="true" />
-                          <div className="ct-arch-filigree" aria-hidden="true" />
-                          <div className="ct-moon-sheen" aria-hidden="true" />
-                        </>
-                      );
+                {/* Arched Cover Photo: Admin Couple Photo or Built-In Moonlit Oceanfront Pavilion Artwork */}
+                <div
+                  ref={archRef}
+                  className="ct-arch-window"
+                  onClick={handleOpenDoors}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleOpenDoors();
                     }
-                    return (
-                      <WeddingCoverBlank
-                        bg="linear-gradient(165deg, #172A44 0%, #0E1B2E 100%)"
-                        ink="#EFE6D5"
-                        accent="#D8B262"
-                      />
-                    );
-                  })()}
+                  }}
+                  style={{ cursor: "pointer" }}
+                  aria-label="Ketuk gerbang paviliun tepi laut untuk membuka undangan"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={coverPhotoSrc}
+                    alt={
+                      resolvedCoverPhoto.hasCustomPhoto
+                        ? `Foto Mempelai ${coupleDisplay}`
+                        : "Paviliun Pernikahan Tepi Laut Malam Berbintang Celestial Tide"
+                    }
+                    className="ct-arch-photo"
+                    style={
+                      resolvedCoverPhoto.hasCustomPhoto
+                        ? { objectPosition: "center 24%" }
+                        : undefined
+                    }
+                  />
+                  <div className="ct-arch-vignette" aria-hidden="true" />
+                  <div className="ct-arch-filigree" aria-hidden="true" />
+                  <div className="ct-moon-sheen" aria-hidden="true" />
+                  {!resolvedCoverPhoto.hasCustomPhoto ? (
+                    <>
+                      <span className="ct-cover-moon-glow" aria-hidden="true" />
+                      <span className="ct-cover-star is-s1" aria-hidden="true" />
+                      <span className="ct-cover-star is-s2" aria-hidden="true" />
+                      <span className="ct-cover-star is-s3" aria-hidden="true" />
+                      <span className="ct-cover-star is-s4" aria-hidden="true" />
+                      <span className="ct-cover-tide-shimmer" aria-hidden="true" />
+                      <span className="ct-cover-lantern is-left" aria-hidden="true" />
+                      <span className="ct-cover-lantern is-right" aria-hidden="true" />
+                    </>
+                  ) : null}
                 </div>
 
                 {/* Split Frosted Vellum Constellation Astrolabe Band + Antique Gold Sea-Fan Wax Seal */}
@@ -590,7 +743,14 @@ export default function CelestialTideTheme({
         /* =============================================================
            MAIN INVITATION: SECTION 2 (ACARA & KISAH) & SECTION 3 (RSVP)
            ============================================================= */
-        <main className="ct-main">
+        <main ref={mainRef} className="ct-main">
+          {/* Delicate Celestial-Gold & Periwinkle Starlight Top Scroll Progress Ribbon */}
+          {!previewMode ? (
+            <div className="ct-scroll-progress-track" aria-hidden="true">
+              <div ref={progressBarRef} className="ct-scroll-progress-bar" />
+            </div>
+          ) : null}
+
           <div className="ct-folio-stage">
             <article className="ct-folio" aria-label="Lembar Undangan Celestial Tide">
               <div className="ct-folio-inner-rule" aria-hidden="true" />
@@ -625,19 +785,25 @@ export default function CelestialTideTheme({
                 className="ct-corner-marine is-br"
               />
 
-              <div className="ct-folio-inner">
+              <div key={effectiveSection} className="ct-folio-inner">
                 {effectiveSection === 2 ? (
                   <>
                     {/* 1. CELESTIAL OBSERVATORY HERO CHAPTER */}
                     <section className="ct-chapter ct-chapter-hero" aria-label="Kartu Utama Celestial Tide">
-                      <div className="ct-hero-topmeta">
+                      <div className="ct-hero-topmeta" data-ct-reveal="compass-draw" data-ct-delay="1">
                         <span>{regionLabel}</span>
                         <span>{celestialMeta}</span>
                       </div>
 
-                      <CelestialObservatoryCrestSvg className="ct-hero-crest" />
+                      <div data-ct-reveal="astrolabe-orbit" data-ct-delay="1">
+                        <CelestialObservatoryCrestSvg className="ct-hero-crest" />
+                      </div>
 
-                      <div className="ct-hero-pavilion-arch">
+                      <div
+                        className="ct-hero-pavilion-arch"
+                        data-ct-reveal="horizon-swell"
+                        data-ct-delay="2"
+                      >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src="/images/celestial-tide-editorial-cover.jpg"
@@ -646,26 +812,32 @@ export default function CelestialTideTheme({
                         />
                       </div>
 
-                      <CoralShieldMonogram
-                        firstInitial={firstInitial}
-                        secondInitial={secondInitial}
-                        compact
-                      />
+                      <div data-ct-reveal="astrolabe-orbit" data-ct-delay="3">
+                        <CoralShieldMonogram
+                          firstInitial={firstInitial}
+                          secondInitial={secondInitial}
+                          compact
+                        />
+                      </div>
 
-                      <p className="ct-hero-kicker">{judulSampul}</p>
-                      <h1 className="ct-hero-couple">{coupleDisplay}</h1>
+                      <p className="ct-hero-kicker" data-ct-reveal="tide-float" data-ct-delay="3">
+                        {judulSampul}
+                      </p>
+                      <h1 className="ct-hero-couple" data-ct-reveal="tide-float" data-ct-delay="4">
+                        {coupleDisplay}
+                      </h1>
 
-                      <p className="ct-hero-date">
+                      <p className="ct-hero-date" data-ct-reveal="tide-float">
                         {hariAcara}, {tanggalAcara}
                       </p>
 
-                      <p className="ct-hero-intro">
+                      <p className="ct-hero-intro" data-ct-reveal="tide-float">
                         {data?.ayat ||
                           "Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i pada perayaan pernikahan kami:"}
                       </p>
 
                       {/* Dual-Column Divided Gold-Framed Event Summary Box */}
-                      <div className="ct-hero-events-box">
+                      <div className="ct-hero-events-box" data-ct-reveal="horizon-swell">
                         <span className="ct-box-corner tl" aria-hidden="true" />
                         <span className="ct-box-corner tr" aria-hidden="true" />
                         <span className="ct-box-corner bl" aria-hidden="true" />
@@ -684,7 +856,7 @@ export default function CelestialTideTheme({
                       </div>
 
                       {/* Astrolabe Monthly Calendar */}
-                      <div className="ct-mini-cal">
+                      <div className="ct-mini-cal" data-ct-reveal="star-cal">
                         <div className="ct-mini-cal-month">{cal.monthYear}</div>
                         <div className="ct-mini-cal-grid">
                           {["S", "M", "T", "W", "T", "F", "S"].map((d, idx) => (
@@ -705,14 +877,18 @@ export default function CelestialTideTheme({
                         </div>
                       </div>
 
-                      <p className="ct-hero-closing">
+                      <p className="ct-hero-closing" data-ct-reveal="tide-float">
                         Kami yang berbahagia, Keluarga Kedua Mempelai
                       </p>
                     </section>
 
                     {/* 2. CELESTIAL COUNTDOWN */}
                     {showCountdown ? (
-                      <section className="ct-countdown-band" aria-label="Hitung Mundur Hari Bahagia">
+                      <section
+                        className="ct-countdown-band"
+                        aria-label="Hitung Mundur Hari Bahagia"
+                        data-ct-reveal="tide-countdown"
+                      >
                         <div className="ct-sec-kicker">Menuju Hari Bahagia</div>
                         <div className="ct-countdown-strip">
                           <div className="ct-cd-cell">
@@ -734,20 +910,20 @@ export default function CelestialTideTheme({
                         </div>
                       </section>
                     ) : (
-                      <div className="ct-chapter-sep" aria-hidden="true">
+                      <div className="ct-chapter-sep" data-ct-reveal="compass-draw" aria-hidden="true">
                         <CelestialCompassDividerSvg className="ct-sep-svg" />
                       </div>
                     )}
 
                     {/* 3. PROFIL MEMPELAI */}
                     <section className="ct-chapter" aria-label="Profil Mempelai">
-                      <div className="ct-sec-head">
+                      <div className="ct-sec-head" data-ct-reveal="tide-float">
                         <div className="ct-sec-kicker">Assalamu&apos;alaikum Wr. Wb.</div>
                         <h2 className="ct-sec-title">Mempelai Berbahagia</h2>
                       </div>
 
                       <div className="ct-couple-spread">
-                        <div className="ct-person">
+                        <div className="ct-person" data-ct-reveal="constellation-left">
                           <div className="ct-person-arch">
                             {fotoPria ? (
                               /* eslint-disable-next-line @next/next/no-img-element */
@@ -765,11 +941,15 @@ export default function CelestialTideTheme({
                           <p className="ct-person-parents">{groomParents}</p>
                         </div>
 
-                        <div className="ct-couple-amp-center" aria-hidden="true">
+                        <div
+                          className="ct-couple-amp-center"
+                          data-ct-reveal="astrolabe-orbit"
+                          aria-hidden="true"
+                        >
                           &amp;
                         </div>
 
-                        <div className="ct-person">
+                        <div className="ct-person" data-ct-reveal="constellation-right">
                           <div className="ct-person-arch">
                             {fotoWanita ? (
                               /* eslint-disable-next-line @next/next/no-img-element */
@@ -791,18 +971,18 @@ export default function CelestialTideTheme({
                       </div>
                     </section>
 
-                    <div className="ct-chapter-sep" aria-hidden="true">
+                    <div className="ct-chapter-sep" data-ct-reveal="compass-draw" aria-hidden="true">
                       <CelestialCompassDividerSvg className="ct-sep-svg" />
                     </div>
 
                     {/* 4. KARTU DETAILS KUBAH LENGKUNG IVORY + BESPOKE CELESTIAL SVG ICONS */}
                     <section className="ct-chapter" aria-label="Detail Acara dan Lokasi">
-                      <div className="ct-ivory-details-arch">
+                      <div className="ct-ivory-details-arch" data-ct-reveal="horizon-swell">
                         <div className="ct-details-script">Details</div>
                         <div className="ct-details-kicker">Rangkaian Acara &amp; Lokasi</div>
 
                         <div className="ct-details-grid">
-                          <div className="ct-details-col">
+                          <div className="ct-details-col" data-ct-reveal="constellation-left">
                             <span className="ct-details-badge" aria-hidden="true">
                               <CelestialAkadIconSvg className="ct-details-svg" />
                             </span>
@@ -817,7 +997,7 @@ export default function CelestialTideTheme({
 
                           <div className="ct-details-vline" aria-hidden="true" />
 
-                          <div className="ct-details-col">
+                          <div className="ct-details-col" data-ct-reveal="constellation-right">
                             <span className="ct-details-badge" aria-hidden="true">
                               <CelestialResepsiIconSvg className="ct-details-svg" />
                             </span>
@@ -832,7 +1012,7 @@ export default function CelestialTideTheme({
                         </div>
 
                         {showMaps ? (
-                          <div className="ct-details-map">
+                          <div className="ct-details-map" data-ct-reveal="tide-float">
                             <a
                               href={mapsUrl}
                               target="_blank"
@@ -845,10 +1025,14 @@ export default function CelestialTideTheme({
                           </div>
                         ) : null}
 
-                        <div className="ct-details-dresscode">
+                        <div className="ct-details-dresscode" data-ct-reveal="tide-float">
                           <div className="ct-details-dc-label">Dresscode</div>
                           <p className="ct-details-dc-text">{dresscodeNote}</p>
-                          <div className="ct-swatches" aria-label="Palet warna dresscode">
+                          <div
+                            className="ct-swatches"
+                            aria-label="Palet warna dresscode"
+                            data-ct-reveal="pearl-swatches"
+                          >
                             {dresscodeSwatches.map((hex, idx) => (
                               <div key={`sw-${idx}`} className="ct-swatch-chip">
                                 <span
@@ -864,13 +1048,13 @@ export default function CelestialTideTheme({
                       </div>
                     </section>
 
-                    <div className="ct-chapter-sep" aria-hidden="true">
+                    <div className="ct-chapter-sep" data-ct-reveal="compass-draw" aria-hidden="true">
                       <CelestialCompassDividerSvg className="ct-sep-svg" />
                     </div>
 
                     {/* 5. VELLUM CONSTELLATION CARD — KISAH CINTA */}
                     <section className="ct-chapter" aria-label="Kisah Cinta">
-                      <div className="ct-vellum-story-card">
+                      <div className="ct-vellum-story-card" data-ct-reveal="tide-float">
                         <span className="ct-vellum-eyelet-top" aria-hidden="true" />
                         <div className="ct-sec-head">
                           <div className="ct-sec-kicker">Rasi Perjalanan Hati</div>
@@ -879,7 +1063,12 @@ export default function CelestialTideTheme({
 
                         <div className="ct-story-stem">
                           {timelineItems.map((item, idx) => (
-                            <div key={`tl-${idx}`} className="ct-stem-item">
+                            <div
+                              key={`tl-${idx}`}
+                              className="ct-stem-item"
+                              data-ct-reveal="constellation-node"
+                              style={{ transitionDelay: `${0.06 + idx * 0.08}s` }}
+                            >
                               <span className="ct-stem-dot" aria-hidden="true" />
                               <div className="ct-stem-year">{item.time}</div>
                               <div className="ct-stem-title">{item.title}</div>
@@ -914,26 +1103,28 @@ export default function CelestialTideTheme({
                     {/* 6. BESPOKE 8-PHOTO CELESTIAL TIDE GALLERY (100% Preserved!) */}
                     {showGaleri && gridSpec.gallerySlotCount > 0 ? (
                       <>
-                        <div className="ct-chapter-sep" aria-hidden="true">
+                        <div className="ct-chapter-sep" data-ct-reveal="compass-draw" aria-hidden="true">
                           <CelestialCompassDividerSvg className="ct-sep-svg" />
                         </div>
                         <section className="ct-chapter" aria-label="Galeri Foto Prewedding">
-                          <div className="ct-sec-head">
+                          <div className="ct-sec-head" data-ct-reveal="tide-float">
                             <div className="ct-sec-kicker">{gridSpec.galleryKicker}</div>
                             <h2 className="ct-sec-title">{gridSpec.galleryTitle}</h2>
                           </div>
 
-                          <CelestialTideGallery
-                            items={galleryItems}
-                            coupleDisplay={coupleDisplay}
-                            weddingYear={String(eventDate.getFullYear())}
-                            maxSlots={
-                              layoutId === "ringkas"
-                                ? Math.min(2, gridSpec.gallerySlotCount || 2)
-                                : 8
-                            }
-                            previewMode={previewMode}
-                          />
+                          <div data-ct-reveal="horizon-swell">
+                            <CelestialTideGallery
+                              items={galleryItems}
+                              coupleDisplay={coupleDisplay}
+                              weddingYear={String(eventDate.getFullYear())}
+                              maxSlots={
+                                layoutId === "ringkas"
+                                  ? Math.min(2, gridSpec.gallerySlotCount || 2)
+                                  : 8
+                              }
+                              previewMode={previewMode}
+                            />
+                          </div>
                         </section>
                       </>
                     ) : null}
@@ -941,15 +1132,15 @@ export default function CelestialTideTheme({
                     {/* 7. KAMI YANG BERBAHAGIA */}
                     {orangBerbahagiaList.length > 0 || alamatKeluarga ? (
                       <>
-                        <div className="ct-chapter-sep" aria-hidden="true">
+                        <div className="ct-chapter-sep" data-ct-reveal="compass-draw" aria-hidden="true">
                           <CelestialCompassDividerSvg className="ct-sep-svg" />
                         </div>
                         <section className="ct-chapter" aria-label="Kami yang Berbahagia">
-                          <div className="ct-sec-head">
+                          <div className="ct-sec-head" data-ct-reveal="tide-float">
                             <div className="ct-sec-kicker">Keluarga Tuan Rumah</div>
                             <h2 className="ct-sec-title">Kami yang Berbahagia</h2>
                           </div>
-                          <div className="ct-family-list">
+                          <div className="ct-family-list" data-ct-reveal="tide-float">
                             {orangBerbahagiaList.map((p, idx) => (
                               <div key={`host-${idx}`}>
                                 {p.nama ? <div className="ct-family-name">{p.nama}</div> : null}
@@ -969,7 +1160,7 @@ export default function CelestialTideTheme({
                       </>
                     ) : null}
 
-                    <div className="ct-nav-bar">
+                    <div className="ct-nav-bar" data-ct-reveal="tide-float">
                       <button
                         type="button"
                         className="ct-btn ct-btn-gold"
@@ -982,7 +1173,7 @@ export default function CelestialTideTheme({
                 ) : (
                   <>
                     {/* SECTION 3: CELESTIAL GUESTBOOK MASTHEAD + TURUT + THANK-YOU + AMPLOP + RSVP */}
-                    <header className="ct-rsvp-masthead">
+                    <header className="ct-rsvp-masthead" data-ct-reveal="astrolabe-orbit" data-ct-delay="1">
                       <div className="ct-hero-topmeta">
                         <span>{regionLabel}</span>
                         <span>GUESTBOOK &amp; GIFT</span>
@@ -1001,12 +1192,13 @@ export default function CelestialTideTheme({
                     {turutMengundangList.length > 0 ? (
                       <>
                         <section className="ct-chapter" aria-label="Turut Mengundang">
-                          <div className="ct-sec-head">
+                          <div className="ct-sec-head" data-ct-reveal="tide-float">
                             <div className="ct-sec-kicker">Keluarga Besar</div>
                             <h2 className="ct-sec-title">Turut Mengundang</h2>
                           </div>
                           <ol
                             className="ct-turut-list"
+                            data-ct-reveal="turut-stars"
                             style={{
                               listStyle: "decimal",
                               paddingLeft: 22,
@@ -1014,18 +1206,23 @@ export default function CelestialTideTheme({
                             }}
                           >
                             {turutMengundangList.map((nama, idx) => (
-                              <li key={`tm-${idx}`}>{nama}</li>
+                              <li
+                                key={`tm-${idx}`}
+                                style={{ transitionDelay: `${0.06 + idx * 0.065}s` }}
+                              >
+                                {nama}
+                              </li>
                             ))}
                           </ol>
                         </section>
-                        <div className="ct-chapter-sep" aria-hidden="true">
+                        <div className="ct-chapter-sep" data-ct-reveal="compass-draw" aria-hidden="true">
                           <CelestialCompassDividerSvg className="ct-sep-svg" />
                         </div>
                       </>
                     ) : null}
 
                     {/* Kartu Lipat Ucapan Terima Kasih Ivory + Delphinium Corner */}
-                    <div className="ct-thankyou-card">
+                    <div className="ct-thankyou-card" data-ct-reveal="thankyou-tide" data-ct-delay="2">
                       <div className="ct-thankyou-inner">
                         <div className="ct-thankyou-kicker">THANK YOU NOTE</div>
                         <h3 className="ct-thankyou-title">{coupleDisplay}</h3>
@@ -1046,17 +1243,22 @@ export default function CelestialTideTheme({
                     {/* AMPLOP DIGITAL */}
                     {showAmplop ? (
                       <section className="ct-chapter" aria-label="Amplop Digital">
-                        <div className="ct-sec-head">
+                        <div className="ct-sec-head" data-ct-reveal="tide-float">
                           <div className="ct-sec-kicker">Tanda Kasih</div>
                           <h2 className="ct-sec-title">Amplop Digital</h2>
                         </div>
 
-                        <p className="ct-gift-intro">
+                        <p className="ct-gift-intro" data-ct-reveal="tide-float">
                           Doa restu Anda adalah anugerah terindah bagi kami. Apabila ingin
                           mengirimkan tanda kasih, dapat disalurkan melalui rekening berikut:
                         </p>
 
-                        <div className="ct-acc-pills" role="tablist" aria-label="Pilih rekening">
+                        <div
+                          className="ct-acc-pills"
+                          role="tablist"
+                          aria-label="Pilih rekening"
+                          data-ct-reveal="pills-wave"
+                        >
                           {accounts.map((acc, idx) => (
                             <button
                               key={`${acc.label}-${idx}`}
@@ -1075,7 +1277,7 @@ export default function CelestialTideTheme({
                         </div>
 
                         {activeAccount ? (
-                          <div className="ct-gift-panel">
+                          <div className="ct-gift-panel" data-ct-reveal="starlight-panel">
                             <div className="ct-gift-bank">{activeAccount.label}</div>
                             <div className="ct-gift-no">{activeAccount.no}</div>
                             <div className="ct-gift-name">a.n. {activeAccount.name}</div>
@@ -1104,17 +1306,22 @@ export default function CelestialTideTheme({
                     {/* RSVP */}
                     {showRsvp ? (
                       <>
-                        <div className="ct-chapter-sep" aria-hidden="true">
+                        <div className="ct-chapter-sep" data-ct-reveal="compass-draw" aria-hidden="true">
                           <CelestialCompassDividerSvg className="ct-sep-svg" />
                         </div>
 
                         <section className="ct-chapter" aria-label="Konfirmasi Kehadiran">
-                          <div className="ct-sec-head">
+                          <div className="ct-sec-head ct-rsvp-head" data-ct-reveal="rsvp-head">
                             <div className="ct-sec-kicker">RSVP &amp; Doa Restu</div>
                             <h2 className="ct-sec-title">Konfirmasi Kehadiran</h2>
+                            <span className="ct-rsvp-horizon-rule" aria-hidden="true" />
                           </div>
 
-                          <form className="ct-rsvp-form" onSubmit={handleSubmitRsvp}>
+                          <form
+                            className="ct-rsvp-form"
+                            data-ct-reveal="rsvp-constellation"
+                            onSubmit={handleSubmitRsvp}
+                          >
                             <div className="ct-field">
                               <label htmlFor="ct-rsvp-nama">Nama Tamu</label>
                               <input
@@ -1175,7 +1382,7 @@ export default function CelestialTideTheme({
                       </>
                     ) : null}
 
-                    <div className="ct-nav-bar">
+                    <div className="ct-nav-bar" data-ct-reveal="tide-float">
                       <button
                         type="button"
                         className="ct-btn"
@@ -1186,8 +1393,13 @@ export default function CelestialTideTheme({
                     </div>
 
                     {/* CLOSING FOOTER */}
-                    <footer className="ct-folio-footer">
-                      <CelestialCompassDividerSvg className="ct-sep-svg" />
+                    <footer className="ct-folio-footer" data-ct-reveal="celestial-finale">
+                      <div className="ct-footer-compass-wrap">
+                        <span className="ct-footer-moon-halo" aria-hidden="true" />
+                        <div className="ct-footer-compass-inner">
+                          <CelestialCompassDividerSvg className="ct-sep-svg" />
+                        </div>
+                      </div>
                       <div className="ct-footer-couple">{coupleDisplay}</div>
                       <p className="ct-footer-sub">
                         {dj.footer_text ||

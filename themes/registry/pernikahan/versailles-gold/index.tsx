@@ -1,15 +1,12 @@
 "use client";
 
-import React, { FormEvent, useEffect, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingVersaillesGold } from "@/themes/shared/FallingVersaillesGold";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import {
-  resolveWeddingCoverPhoto,
-  WeddingCoverBlank,
-} from "@/themes/shared/WeddingCoverBlank";
+import { resolveWeddingCoverPhoto } from "@/themes/shared/WeddingCoverBlank";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
 import { extractCoordsFromMapsUrl, extractLocationRegion } from "../../reuni/locationMeta";
 import { VersaillesGallery } from "./VersaillesGallery";
@@ -20,7 +17,10 @@ import {
   VersaillesMapPinSvg,
   VersaillesPalaceCrestSvg,
 } from "./VersaillesOrnamentsSvg";
-import { VersaillesPalaceOverlay } from "./VersaillesPalaceOverlay";
+import {
+  VersaillesPalaceOverlay,
+  type VersaillesOriginRect,
+} from "./VersaillesPalaceOverlay";
 import "./versailles-gold.css";
 
 const DEFAULT_ACCOUNTS: AccountItem[] = [
@@ -272,19 +272,200 @@ function RoyalCrestMedallion({
   secondInitial: string;
   compact?: boolean;
 }) {
+  const uid = useId().replace(/:/g, "");
   return (
     <div
-      className="vg-crest-wrap"
-      style={compact ? { width: 156, marginBottom: 8 } : undefined}
+      className={`vg-crest-wrap${compact ? " is-compact" : ""}`}
       aria-label={`Royal Crest Monogram ${firstInitial} & ${secondInitial}`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/versailles-gold-crest.png"
-        alt=""
+      <svg
+        viewBox="0 0 320 200"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="vg-crest-svg"
         aria-hidden="true"
-        className="vg-crest-img"
-      />
+      >
+        <defs>
+          <linearGradient id={`${uid}-g1`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFF4CE" />
+            <stop offset="32%" stopColor="#E6C26A" />
+            <stop offset="68%" stopColor="#C29438" />
+            <stop offset="100%" stopColor="#8C6520" />
+          </linearGradient>
+          <linearGradient id={`${uid}-g2`} x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#FFF1C2" />
+            <stop offset="50%" stopColor="#D9B258" />
+            <stop offset="100%" stopColor="#7E591B" />
+          </linearGradient>
+          <linearGradient id={`${uid}-rib`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#9A7228" />
+            <stop offset="35%" stopColor="#F5DE9B" />
+            <stop offset="65%" stopColor="#D1A64B" />
+            <stop offset="100%" stopColor="#8C6520" />
+          </linearGradient>
+          <radialGradient id={`${uid}-velvet`} cx="50%" cy="42%" r="60%">
+            <stop offset="0%" stopColor="#1F1D18" />
+            <stop offset="65%" stopColor="#121317" />
+            <stop offset="100%" stopColor="#0A0B0E" />
+          </radialGradient>
+        </defs>
+
+        {/* Left & Right Symmetric Royal Laurel Branches */}
+        <g stroke={`url(#${uid}-g1)`} fill={`url(#${uid}-g2)`}>
+          {/* Left stem & leaves */}
+          <path
+            d="M118 144 C92 138 66 124 44 102 C35 93 28 84 22 76"
+            fill="none"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M104 134 C90 120 82 104 78 86"
+            fill="none"
+            strokeWidth="1.35"
+            strokeLinecap="round"
+          />
+          <path
+            d="M84 124 C66 118 50 112 34 110"
+            fill="none"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
+          {/* Left laurel leaves */}
+          <path d="M22 76 C14 70 15 61 24 63 C28 64 29 72 22 76 Z" strokeWidth="0.6" />
+          <path d="M35 90 C25 84 24 73 34 74 C40 75 41 84 35 90 Z" strokeWidth="0.6" />
+          <path d="M46 102 C37 97 34 86 43 85 C50 84 52 94 46 102 Z" strokeWidth="0.6" />
+          <path d="M58 112 C48 109 44 99 53 96 C60 94 64 103 58 112 Z" strokeWidth="0.6" />
+          <path d="M72 122 C61 120 57 110 66 106 C74 103 78 113 72 122 Z" strokeWidth="0.6" />
+          <path d="M78 86 C70 76 74 64 82 69 C87 72 86 82 78 86 Z" strokeWidth="0.6" />
+          <path d="M84 104 C74 96 76 84 85 87 C91 89 92 99 84 104 Z" strokeWidth="0.6" />
+          <path d="M93 118 C83 112 84 100 93 102 C99 104 100 113 93 118 Z" strokeWidth="0.6" />
+          <path d="M42 110 C30 113 22 106 28 99 C33 94 42 99 42 110 Z" strokeWidth="0.6" />
+          <path d="M56 116 C44 122 36 116 42 108 C47 103 56 107 56 116 Z" strokeWidth="0.6" />
+          <circle cx="67" cy="96" r="2.1" fill="#F8E5AA" stroke="none" />
+          <circle cx="52" cy="84" r="1.8" fill="#F8E5AA" stroke="none" />
+
+          {/* Right stem & leaves (mirrored symmetrically around x=160) */}
+          <g transform="translate(320 0) scale(-1 1)">
+            <path
+              d="M118 144 C92 138 66 124 44 102 C35 93 28 84 22 76"
+              fill="none"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+            <path
+              d="M104 134 C90 120 82 104 78 86"
+              fill="none"
+              strokeWidth="1.35"
+              strokeLinecap="round"
+            />
+            <path
+              d="M84 124 C66 118 50 112 34 110"
+              fill="none"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+            />
+            <path d="M22 76 C14 70 15 61 24 63 C28 64 29 72 22 76 Z" strokeWidth="0.6" />
+            <path d="M35 90 C25 84 24 73 34 74 C40 75 41 84 35 90 Z" strokeWidth="0.6" />
+            <path d="M46 102 C37 97 34 86 43 85 C50 84 52 94 46 102 Z" strokeWidth="0.6" />
+            <path d="M58 112 C48 109 44 99 53 96 C60 94 64 103 58 112 Z" strokeWidth="0.6" />
+            <path d="M72 122 C61 120 57 110 66 106 C74 103 78 113 72 122 Z" strokeWidth="0.6" />
+            <path d="M78 86 C70 76 74 64 82 69 C87 72 86 82 78 86 Z" strokeWidth="0.6" />
+            <path d="M84 104 C74 96 76 84 85 87 C91 89 92 99 84 104 Z" strokeWidth="0.6" />
+            <path d="M93 118 C83 112 84 100 93 102 C99 104 100 113 93 118 Z" strokeWidth="0.6" />
+            <path d="M42 110 C30 113 22 106 28 99 C33 94 42 99 42 110 Z" strokeWidth="0.6" />
+            <path d="M56 116 C44 122 36 116 42 108 C47 103 56 107 56 116 Z" strokeWidth="0.6" />
+            <circle cx="67" cy="96" r="2.1" fill="#F8E5AA" stroke="none" />
+            <circle cx="52" cy="84" r="1.8" fill="#F8E5AA" stroke="none" />
+          </g>
+        </g>
+
+        {/* Flowing Golden Royal Ribbon Tails */}
+        <path
+          d="M114 142 C96 135 78 134 62 145 C50 153 38 152 28 145 L36 155 L26 164 C40 167 54 164 68 155 C82 147 98 148 114 155 Z"
+          fill={`url(#${uid}-rib)`}
+          stroke="#FFF1C2"
+          strokeOpacity="0.45"
+          strokeWidth="0.7"
+        />
+        <g transform="translate(320 0) scale(-1 1)">
+          <path
+            d="M114 142 C96 135 78 134 62 145 C50 153 38 152 28 145 L36 155 L26 164 C40 167 54 164 68 155 C82 147 98 148 114 155 Z"
+            fill={`url(#${uid}-rib)`}
+            stroke="#FFF1C2"
+            strokeOpacity="0.45"
+            strokeWidth="0.7"
+          />
+        </g>
+
+        {/* Outer Baroque Acanthus Scrollwork Frame */}
+        <path
+          d="M160 28 C196 28 224 59 224 100 C224 141 196 172 160 172 C124 172 96 141 96 100 C96 59 124 28 160 28 Z"
+          fill={`url(#${uid}-velvet)`}
+          stroke={`url(#${uid}-g1)`}
+          strokeWidth="5.2"
+        />
+
+        {/* Delicate Inner Double Bevel Hairlines */}
+        <ellipse
+          cx="160"
+          cy="100"
+          rx="57"
+          ry="65"
+          fill="none"
+          stroke="#FFF4CE"
+          strokeOpacity="0.55"
+          strokeWidth="0.95"
+        />
+        <ellipse
+          cx="160"
+          cy="100"
+          rx="52"
+          ry="60"
+          fill="none"
+          stroke={`url(#${uid}-g2)`}
+          strokeOpacity="0.7"
+          strokeWidth="1.1"
+          strokeDasharray="2.2 3.2"
+        />
+
+        {/* Baroque C-Scroll Ears Left & Right */}
+        <path
+          d="M104 66 C90 54 78 59 83 70 C86 77 95 75 94 69 M97 128 C82 135 78 148 89 151 C96 153 102 146 98 140"
+          fill="none"
+          stroke={`url(#${uid}-g1)`}
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        <g transform="translate(320 0) scale(-1 1)">
+          <path
+            d="M104 66 C90 54 78 59 83 70 C86 77 95 75 94 69 M97 128 C82 135 78 148 89 151 C96 153 102 146 98 140"
+            fill="none"
+            stroke={`url(#${uid}-g1)`}
+            strokeWidth="2.8"
+            strokeLinecap="round"
+          />
+        </g>
+
+        {/* Top Versailles Royal Shell & Acanthus Crown Finial */}
+        <g fill={`url(#${uid}-g1)`} stroke="#FFF5D4" strokeOpacity="0.45" strokeWidth="0.65">
+          <path d="M160 7 C165 14 167 22 164 29 L156 29 C153 22 155 14 160 7 Z" />
+          <path d="M150 13 C156 17 159 23 157 30 L149 30 C146 25 145 18 150 13 Z" />
+          <path d="M170 13 C164 17 161 23 163 30 L171 30 C174 25 175 18 170 13 Z" />
+          <path d="M138 22 C145 21 151 25 152 32 L143 33 C139 30 136 26 138 22 Z" />
+          <path d="M182 22 C175 21 169 25 168 32 L177 33 C181 30 184 26 182 22 Z" />
+          <circle cx="160" cy="27" r="2.6" fill="#FFF7DC" stroke="none" />
+        </g>
+
+        {/* Bottom Baroque Scroll & Fleur-de-lis Finial */}
+        <g fill={`url(#${uid}-g1)`} stroke="#FFF5D4" strokeOpacity="0.42" strokeWidth="0.65">
+          <path d="M160 193 C165 186 166 179 164 172 L156 172 C154 179 155 186 160 193 Z" />
+          <path d="M148 184 C154 181 157 176 156 171 L148 171 C145 175 144 181 148 184 Z" />
+          <path d="M172 184 C166 181 163 176 164 171 L172 171 C175 175 176 181 172 184 Z" />
+          <circle cx="160" cy="173" r="2.4" fill="#FFF7DC" stroke="none" />
+        </g>
+      </svg>
+
       <div className="vg-crest-initials">
         <span className="vg-crest-a">{firstInitial}</span>
         <span className="vg-crest-amp">&amp;</span>
@@ -394,14 +575,18 @@ export default function VersaillesGoldTheme({
     dj.footer_text ||
     "Merupakan kehormatan & kebahagiaan bagi kami atas kehadiran dan doa restu Anda.";
 
-  // HD 3D Hinged Palace Doors state
+  // Living Hall of Mirrors Illumination Opening State
   const [isOpen, setIsOpen] = useState(
     Boolean(previewMode && previewSection && previewSection > 1)
   );
   const [isOpening, setIsOpening] = useState(false);
   const [doorsActive, setDoorsActive] = useState(false);
+  const [originRect, setOriginRect] = useState<VersaillesOriginRect | null>(null);
   const [activeSection, setActiveSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
   const [goldBurstKey, setGoldBurstKey] = useState(0);
+  const mirrorRef = useRef<HTMLDivElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpen;
   const effectiveSection: 2 | 3 = previewMode
@@ -410,37 +595,152 @@ export default function VersaillesGoldTheme({
       : 2
     : activeSection;
 
-  const handleOpenDoors = () => {
-    if (previewMode) {
-      onPreviewSectionChange?.(2);
+  // Bespoke Versailles Gold Scroll Motion ("Galerie des Glaces Mirror Bevel & Chandelier")
+  // Waits 2 frames after an instant top reset so Slide 2 (Amplop & RSVP) never pre-triggers
+  useEffect(() => {
+    if (effectiveShowCover) return;
+    const root = mainRef.current;
+    if (!root) return;
+
+    if (!previewMode && typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    }
+
+    const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-vg-reveal]"));
+    if (targets.length === 0) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced || previewMode || typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => el.classList.add("is-revealed"));
       return;
     }
-    if (isOpening || isOpen) return;
+
+    let io: IntersectionObserver | null = null;
+    let raf1 = 0;
+    let raf2 = 0;
+
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        const vh = window.innerHeight || 800;
+
+        io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-revealed");
+                io?.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.14, rootMargin: "0px 0px -60px 0px" }
+        );
+
+        targets.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < vh * 0.74 && rect.bottom > 0) {
+            el.classList.add("is-revealed");
+          } else {
+            io?.observe(el);
+          }
+        });
+      });
+    });
+
+    return () => {
+      if (raf1) window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      io?.disconnect();
+    };
+  }, [effectiveShowCover, effectiveSection, previewMode]);
+
+  // 24K Gold Top Scroll Progress Thread (cached maxScroll — zero layout reflow on scroll)
+  useEffect(() => {
+    if (effectiveShowCover || previewMode) return;
+    const bar = progressBarRef.current;
+    if (!bar) return;
+
+    let maxScroll = Math.max(
+      1,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    let rafId = 0;
+
+    const updateBar = () => {
+      rafId = 0;
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateBar);
+    };
+
+    const recalcMax = () => {
+      maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      onScroll();
+    };
+
+    updateBar();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", recalcMax, { passive: true });
+    const settleTimer = window.setTimeout(recalcMax, 450);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.clearTimeout(settleTimer);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", recalcMax);
+    };
+  }, [effectiveShowCover, effectiveSection, previewMode]);
+
+  const handleOpenDoors = () => {
+    if (doorsActive) return;
+    const rect = mirrorRef.current?.getBoundingClientRect();
+    if (rect && rect.width > 0 && rect.height > 0) {
+      setOriginRect({
+        top: rect.top,
+        left: rect.left,
+        width: rect.width,
+        height: rect.height,
+      });
+    } else {
+      setOriginRect(null);
+    }
     setIsOpening(true);
     setGoldBurstKey((k) => k + 1);
     setDoorsActive(true);
   };
 
-  const handleDoorsPeak = () => {
+  const handleDoorsPeak = useCallback(() => {
     setIsOpen(true);
     setIsOpening(false);
     setActiveSection(2);
-    onPreviewSectionChange?.(2);
-    if (!previewMode) {
+    if (previewMode) {
+      onPreviewSectionChange?.(2);
+    } else if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
-  };
+  }, [previewMode, onPreviewSectionChange]);
 
-  const handleDoorsComplete = () => {
+  const handleDoorsComplete = useCallback(() => {
     setDoorsActive(false);
-  };
+    setIsOpening(false);
+  }, []);
 
   const handleGoSection = (nextSec: 2 | 3) => {
     if (previewMode && onPreviewSectionChange) {
       onPreviewSectionChange(nextSec);
     } else {
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      }
       setActiveSection(nextSec);
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -578,6 +878,13 @@ export default function VersaillesGoldTheme({
     </>
   );
 
+  const resolvedCoverPhoto = resolveWeddingCoverPhoto({
+    data,
+    previewMode,
+    demoSrc: "/images/versailles-gold-editorial-cover.jpg",
+  });
+  const coverPhotoSrc = resolvedCoverPhoto.src || "/images/versailles-gold-editorial-cover.jpg";
+
   return (
     <div className={`theme-versailles-gold${previewMode ? " is-preview" : ""}`}>
       <FallingVersaillesGold
@@ -586,14 +893,22 @@ export default function VersaillesGoldTheme({
         burstKey={goldBurstKey}
       />
 
-      {/* Cinema-Grade HD 3D Hinged Jet-Black & 24K Gold Versailles Palace Double Doors */}
+      {/* Signature Versailles Gold Living Cover Opening — Illumination de la Galerie des Glaces */}
       <VersaillesPalaceOverlay
         active={doorsActive}
+        contained={previewMode}
+        photoSrc={coverPhotoSrc}
+        isCustomPhoto={resolvedCoverPhoto.hasCustomPhoto}
+        originRect={originRect}
+        monogram={`${firstInitial} & ${secondInitial}`}
+        judulSampul={judulSampul}
+        coupleLabel={coupleDisplay}
+        tempatSingkat={regionLabel}
         onDoorsPeak={handleDoorsPeak}
         onComplete={handleDoorsComplete}
       />
 
-      {musikUrl && showMusik && !previewMode && !effectiveShowCover ? (
+      {musikUrl && showMusik && !previewMode && (isOpen || doorsActive) ? (
         <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
       ) : null}
 
@@ -624,46 +939,50 @@ export default function VersaillesGoldTheme({
                   <span className="vg-royal-meta">{palaceMeta}</span>
                 </div>
 
-                {/* Chamfered Octagonal Royal Mirror Frame: Demo Photo or Admin Couple Photo (Blank if empty on live wedding) */}
-                <div className="vg-mirror-bezel">
+                {/* Chamfered Octagonal Royal Mirror Frame: Admin Couple Photo or Built-In Hall of Mirrors Artwork */}
+                <div
+                  ref={mirrorRef}
+                  className="vg-mirror-bezel"
+                  onClick={handleOpenDoors}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleOpenDoors();
+                    }
+                  }}
+                  style={{ cursor: "pointer" }}
+                  aria-label="Ketuk cermin oktagonal istana untuk membuka undangan"
+                >
                   <div className="vg-mirror-window">
-                    {(() => {
-                      const coverPhoto = resolveWeddingCoverPhoto({
-                        data,
-                        previewMode,
-                        demoSrc: "/images/versailles-gold-editorial-cover.jpg",
-                      });
-                      if (coverPhoto.src) {
-                        return (
-                          <>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={coverPhoto.src}
-                              alt={
-                                coverPhoto.hasCustomPhoto
-                                  ? `Foto Mempelai ${coupleDisplay}`
-                                  : "Hall of Mirrors Istana Versailles Gold"
-                              }
-                              className="vg-mirror-photo"
-                              style={
-                                coverPhoto.hasCustomPhoto
-                                  ? { objectPosition: "center 24%" }
-                                  : undefined
-                              }
-                            />
-                            <div className="vg-mirror-vignette" aria-hidden="true" />
-                            <div className="vg-mirror-sheen" aria-hidden="true" />
-                          </>
-                        );
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coverPhotoSrc}
+                      alt={
+                        resolvedCoverPhoto.hasCustomPhoto
+                          ? `Foto Mempelai ${coupleDisplay}`
+                          : "Hall of Mirrors Istana Versailles Gold"
                       }
-                      return (
-                        <WeddingCoverBlank
-                          bg="linear-gradient(160deg, #1B1712 0%, #100D09 100%)"
-                          ink="#F3E5C5"
-                          accent="#D4AF62"
-                        />
-                      );
-                    })()}
+                      className="vg-mirror-photo"
+                      style={
+                        resolvedCoverPhoto.hasCustomPhoto
+                          ? { objectPosition: "center 24%" }
+                          : undefined
+                      }
+                    />
+                    <div className="vg-mirror-vignette" aria-hidden="true" />
+                    {!resolvedCoverPhoto.hasCustomPhoto ? (
+                      <>
+                        <span className="vg-cover-chandelier is-c1" aria-hidden="true" />
+                        <span className="vg-cover-chandelier is-c2" aria-hidden="true" />
+                        <span className="vg-cover-chandelier is-c3" aria-hidden="true" />
+                        <span className="vg-cover-sconce is-left" aria-hidden="true" />
+                        <span className="vg-cover-sconce is-right" aria-hidden="true" />
+                        <div className="vg-cover-marble-glow" aria-hidden="true" />
+                      </>
+                    ) : null}
+                    <div className="vg-mirror-sheen" aria-hidden="true" />
                   </div>
                 </div>
 
@@ -744,25 +1063,33 @@ export default function VersaillesGoldTheme({
         /* =============================================================
            MAIN INVITATION: UNIFIED JET-BLACK 24K BAROQUE FOLIO
            ============================================================= */
-        <main className="vg-main">
+        <main ref={mainRef} className="vg-main">
+          {!previewMode ? (
+            <div className="vg-scroll-progress-track" aria-hidden="true">
+              <div ref={progressBarRef} className="vg-scroll-progress-bar" />
+            </div>
+          ) : null}
+
           <div className="vg-folio-stage">
             <article className="vg-folio" aria-label="Lembar Undangan Versailles Gold">
               {/* Seamless 9-slice 3D Baroque 24K Gold Foil Frame */}
               <div className="vg-baroque-frame" aria-hidden="true" />
 
-              <div className="vg-folio-inner">
+              <div key={effectiveSection} className="vg-folio-inner">
                 {effectiveSection === 2 ? (
                   <>
                     {/* 1. ROYAL HALL OF MIRRORS HERO CHAPTER */}
                     <section className="vg-chapter vg-chapter-hero" aria-label="Kartu Utama Versailles">
-                      <div className="vg-hero-topmeta">
+                      <div className="vg-hero-topmeta" data-vg-reveal="laurel-gild" data-vg-delay="1">
                         <span>{regionLabel}</span>
                         <span>{palaceMeta}</span>
                       </div>
 
-                      <VersaillesPalaceCrestSvg className="vg-hero-crest" />
+                      <div data-vg-reveal="royal-seal" data-vg-delay="1">
+                        <VersaillesPalaceCrestSvg className="vg-hero-crest" />
+                      </div>
 
-                      <div className="vg-hero-mirror-frame">
+                      <div className="vg-hero-mirror-frame" data-vg-reveal="mirror-iris" data-vg-delay="2">
                         <div className="vg-hero-mirror-inner">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
@@ -773,26 +1100,32 @@ export default function VersaillesGoldTheme({
                         </div>
                       </div>
 
-                      <RoyalCrestMedallion
-                        firstInitial={firstInitial}
-                        secondInitial={secondInitial}
-                        compact
-                      />
+                      <div data-vg-reveal="royal-seal" data-vg-delay="2">
+                        <RoyalCrestMedallion
+                          firstInitial={firstInitial}
+                          secondInitial={secondInitial}
+                          compact
+                        />
+                      </div>
 
-                      <p className="vg-hero-kicker">{judulSampul}</p>
-                      <h1 className="vg-hero-couple">{coupleDisplay}</h1>
+                      <p className="vg-hero-kicker" data-vg-reveal="sovereign-rise" data-vg-delay="3">
+                        {judulSampul}
+                      </p>
+                      <h1 className="vg-hero-couple" data-vg-reveal="sovereign-rise" data-vg-delay="3">
+                        {coupleDisplay}
+                      </h1>
 
-                      <p className="vg-hero-date">
+                      <p className="vg-hero-date" data-vg-reveal="sovereign-rise" data-vg-delay="4">
                         {hariAcara}, {tanggalAcara}
                       </p>
 
-                      <p className="vg-hero-intro">
+                      <p className="vg-hero-intro" data-vg-reveal="sovereign-rise" data-vg-delay="4">
                         {data?.ayat ||
                           "Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i pada perayaan pernikahan kami:"}
                       </p>
 
                       {/* Twin Crisp Vector Baroque Cartouche Event Frames */}
-                      <div className="vg-cartouche-grid">
+                      <div className="vg-cartouche-grid" data-vg-reveal="cartouche-set">
                         <BaroqueCartoucheBox
                           title="AKAD NIKAH"
                           time={akadJam}
@@ -806,7 +1139,7 @@ export default function VersaillesGoldTheme({
                       </div>
 
                       {/* Monthly Calendar */}
-                      <div className="vg-mini-cal">
+                      <div className="vg-mini-cal" data-vg-reveal="gilded-cal">
                         <div className="vg-mini-cal-month">{cal.monthYear}</div>
                         <div className="vg-mini-cal-grid">
                           {["S", "M", "T", "W", "T", "F", "S"].map((d, idx) => (
@@ -827,20 +1160,29 @@ export default function VersaillesGoldTheme({
                         </div>
                       </div>
 
-                      <div className="vg-chapter-sep" style={{ maxWidth: 160 }} aria-hidden="true">
+                      <div
+                        className="vg-chapter-sep"
+                        style={{ maxWidth: 160 }}
+                        data-vg-reveal="laurel-gild"
+                        aria-hidden="true"
+                      >
                         <span />
                         <BaroqueLaurelMini />
                         <span />
                       </div>
 
-                      <p className="vg-hero-closing">
+                      <p className="vg-hero-closing" data-vg-reveal="sovereign-rise">
                         Kami yang berbahagia, Keluarga Kedua Mempelai
                       </p>
                     </section>
 
                     {/* 2. SEAMLESS 24K GOLD COUNTDOWN BAND */}
                     {showCountdown ? (
-                      <section className="vg-countdown-band" aria-label="Hitung Mundur Hari Bahagia">
+                      <section
+                        className="vg-countdown-band"
+                        data-vg-reveal="chandelier-countdown"
+                        aria-label="Hitung Mundur Hari Bahagia"
+                      >
                         <div className="vg-sec-kicker">Menuju Hari Bahagia</div>
                         <div className="vg-countdown-strip">
                           <div className="vg-cd-cell">
@@ -862,7 +1204,7 @@ export default function VersaillesGoldTheme({
                         </div>
                       </section>
                     ) : (
-                      <div className="vg-chapter-sep" aria-hidden="true">
+                      <div className="vg-chapter-sep" data-vg-reveal="laurel-gild" aria-hidden="true">
                         <span />
                         <BaroqueLaurelMini />
                         <span />
@@ -871,13 +1213,13 @@ export default function VersaillesGoldTheme({
 
                     {/* 3. PROFIL MEMPELAI */}
                     <section className="vg-chapter" aria-label="Profil Mempelai">
-                      <div className="vg-sec-head">
+                      <div className="vg-sec-head" data-vg-reveal="sovereign-rise">
                         <div className="vg-sec-kicker">Assalamu&apos;alaikum Wr. Wb.</div>
                         <h2 className="vg-sec-title">Mempelai Berbahagia</h2>
                       </div>
 
                       <div className="vg-couple-spread">
-                        <div className="vg-person">
+                        <div className="vg-person" data-vg-reveal="mirror-left" data-vg-delay="1">
                           <div className="vg-person-arch">
                             {fotoPria ? (
                               /* eslint-disable-next-line @next/next/no-img-element */
@@ -895,11 +1237,16 @@ export default function VersaillesGoldTheme({
                           <p className="vg-person-parents">{groomParents}</p>
                         </div>
 
-                        <div className="vg-couple-amp-center" aria-hidden="true">
+                        <div
+                          className="vg-couple-amp-center"
+                          data-vg-reveal="royal-seal"
+                          data-vg-delay="2"
+                          aria-hidden="true"
+                        >
                           &amp;
                         </div>
 
-                        <div className="vg-person">
+                        <div className="vg-person" data-vg-reveal="mirror-right" data-vg-delay="2">
                           <div className="vg-person-arch">
                             {fotoWanita ? (
                               /* eslint-disable-next-line @next/next/no-img-element */
@@ -921,7 +1268,7 @@ export default function VersaillesGoldTheme({
                       </div>
                     </section>
 
-                    <div className="vg-chapter-sep" aria-hidden="true">
+                    <div className="vg-chapter-sep" data-vg-reveal="laurel-gild" aria-hidden="true">
                       <span />
                       <BaroqueLaurelMini />
                       <span />
@@ -929,13 +1276,13 @@ export default function VersaillesGoldTheme({
 
                     {/* 4. DETAIL ACARA & DRESSCODE WITH BESPOKE ROYAL BAROQUE SVG BADGES */}
                     <section className="vg-chapter" aria-label="Detail Acara dan Lokasi">
-                      <div className="vg-sec-head">
+                      <div className="vg-sec-head" data-vg-reveal="sovereign-rise">
                         <div className="vg-sec-kicker">Rangkaian Acara</div>
                         <h2 className="vg-sec-title">Akad &amp; Resepsi</h2>
                       </div>
 
                       <div className="vg-events-editorial">
-                        <div className="vg-event-col">
+                        <div className="vg-event-col" data-vg-reveal="mirror-left" data-vg-delay="1">
                           <span className="vg-event-badge" aria-hidden="true">
                             <VersaillesAkadIconSvg className="vg-event-svg" />
                           </span>
@@ -948,9 +1295,9 @@ export default function VersaillesGoldTheme({
                           <p className="vg-event-addr">{akadLokasi}</p>
                         </div>
 
-                        <div className="vg-events-vline" aria-hidden="true" />
+                        <div className="vg-events-vline" data-vg-reveal="baroque-vline" aria-hidden="true" />
 
-                        <div className="vg-event-col">
+                        <div className="vg-event-col" data-vg-reveal="mirror-right" data-vg-delay="2">
                           <span className="vg-event-badge" aria-hidden="true">
                             <VersaillesChandelierIconSvg className="vg-event-svg" />
                           </span>
@@ -965,7 +1312,7 @@ export default function VersaillesGoldTheme({
                       </div>
 
                       {showMaps ? (
-                        <div className="vg-map-action">
+                        <div className="vg-map-action" data-vg-reveal="sovereign-rise" data-vg-delay="2">
                           <a
                             href={mapsUrl}
                             target="_blank"
@@ -978,7 +1325,7 @@ export default function VersaillesGoldTheme({
                         </div>
                       ) : null}
 
-                      <div className="vg-dresscode-strip">
+                      <div className="vg-dresscode-strip" data-vg-reveal="baroque-swatches">
                         <div className="vg-dresscode-title">Dresscode</div>
                         <p className="vg-dresscode-text">{dresscodeNote}</p>
                         <div className="vg-swatches" aria-label="Palet warna dresscode">
@@ -996,7 +1343,7 @@ export default function VersaillesGoldTheme({
                       </div>
                     </section>
 
-                    <div className="vg-chapter-sep" aria-hidden="true">
+                    <div className="vg-chapter-sep" data-vg-reveal="laurel-gild" aria-hidden="true">
                       <span />
                       <BaroqueLaurelMini />
                       <span />
@@ -1004,14 +1351,19 @@ export default function VersaillesGoldTheme({
 
                     {/* 5. KISAH CINTA */}
                     <section className="vg-chapter" aria-label="Kisah Cinta">
-                      <div className="vg-sec-head">
+                      <div className="vg-sec-head" data-vg-reveal="sovereign-rise">
                         <div className="vg-sec-kicker">Our Royal Chronicle</div>
                         <h2 className="vg-sec-title">Kisah Perjalanan Kami</h2>
                       </div>
 
                       <div className="vg-story-stem">
                         {timelineItems.map((item, idx) => (
-                          <div key={`tl-${idx}`} className="vg-stem-item">
+                          <div
+                            key={`tl-${idx}`}
+                            className="vg-stem-item"
+                            data-vg-reveal="chronicle-step"
+                            data-vg-delay={String((idx % 4) + 1)}
+                          >
                             <span className="vg-stem-dot" aria-hidden="true" />
                             <div className="vg-stem-year">{item.time}</div>
                             <div className="vg-stem-title">{item.title}</div>
@@ -1024,28 +1376,30 @@ export default function VersaillesGoldTheme({
                     {/* 6. BESPOKE 8-PHOTO VERSAILLES PALACE SALON GALLERY (100% Preserved!) */}
                     {showGaleri && gridSpec.gallerySlotCount > 0 ? (
                       <>
-                        <div className="vg-chapter-sep" aria-hidden="true">
+                        <div className="vg-chapter-sep" data-vg-reveal="laurel-gild" aria-hidden="true">
                           <span />
                           <BaroqueLaurelMini />
                           <span />
                         </div>
                         <section className="vg-chapter" aria-label="Galeri Foto Prewedding">
-                          <div className="vg-sec-head">
+                          <div className="vg-sec-head" data-vg-reveal="sovereign-rise">
                             <div className="vg-sec-kicker">{gridSpec.galleryKicker}</div>
                             <h2 className="vg-sec-title">{gridSpec.galleryTitle}</h2>
                           </div>
 
-                          <VersaillesGallery
-                            items={galleryItems}
-                            coupleDisplay={coupleDisplay}
-                            weddingYear={String(eventDate.getFullYear())}
-                            maxSlots={
-                              layoutId === "ringkas"
-                                ? Math.min(2, gridSpec.gallerySlotCount || 2)
-                                : 8
-                            }
-                            previewMode={previewMode}
-                          />
+                          <div data-vg-reveal="mirror-iris">
+                            <VersaillesGallery
+                              items={galleryItems}
+                              coupleDisplay={coupleDisplay}
+                              weddingYear={String(eventDate.getFullYear())}
+                              maxSlots={
+                                layoutId === "ringkas"
+                                  ? Math.min(2, gridSpec.gallerySlotCount || 2)
+                                  : 8
+                              }
+                              previewMode={previewMode}
+                            />
+                          </div>
                         </section>
                       </>
                     ) : null}
@@ -1053,17 +1407,17 @@ export default function VersaillesGoldTheme({
                     {/* 7. KAMI YANG BERBAHAGIA */}
                     {orangBerbahagiaList.length > 0 || alamatKeluarga ? (
                       <>
-                        <div className="vg-chapter-sep" aria-hidden="true">
+                        <div className="vg-chapter-sep" data-vg-reveal="laurel-gild" aria-hidden="true">
                           <span />
                           <BaroqueLaurelMini />
                           <span />
                         </div>
                         <section className="vg-chapter" aria-label="Kami yang Berbahagia">
-                          <div className="vg-sec-head">
+                          <div className="vg-sec-head" data-vg-reveal="sovereign-rise">
                             <div className="vg-sec-kicker">Keluarga Tuan Rumah</div>
                             <h2 className="vg-sec-title">Kami yang Berbahagia</h2>
                           </div>
-                          <div className="vg-family-list">
+                          <div className="vg-family-list" data-vg-reveal="sovereign-rise" data-vg-delay="1">
                             {orangBerbahagiaList.map((p, idx) => (
                               <div key={`host-${idx}`}>
                                 {p.nama ? <div className="vg-family-name">{p.nama}</div> : null}
@@ -1083,12 +1437,12 @@ export default function VersaillesGoldTheme({
                       </>
                     ) : null}
 
-                    <div className="vg-chapter-sep" aria-hidden="true">
+                    <div className="vg-chapter-sep" data-vg-reveal="laurel-gild" aria-hidden="true">
                       <span />
                       <BaroqueLaurelMini />
                       <span />
                     </div>
-                    <div className="vg-nav-bar">
+                    <div className="vg-nav-bar" data-vg-reveal="sovereign-rise">
                       <button
                         type="button"
                         onClick={() => handleGoSection(3)}
@@ -1101,7 +1455,7 @@ export default function VersaillesGoldTheme({
                 ) : (
                   <>
                     {/* SECTION 3: ROYAL GUESTBOOK MASTHEAD + TURUT + AMPLOP + RSVP */}
-                    <header className="vg-rsvp-masthead">
+                    <header className="vg-rsvp-masthead" data-vg-reveal="royal-seal" data-vg-delay="1">
                       <div className="vg-hero-topmeta">
                         <span>{regionLabel}</span>
                         <span>ROYAL GUESTBOOK</span>
@@ -1120,17 +1474,17 @@ export default function VersaillesGoldTheme({
                     {turutMengundangList.length > 0 ? (
                       <>
                         <section className="vg-chapter" aria-label="Turut Mengundang">
-                          <div className="vg-sec-head">
+                          <div className="vg-sec-head" data-vg-reveal="sovereign-rise">
                             <div className="vg-sec-kicker">Keluarga Besar</div>
                             <h2 className="vg-sec-title">Turut Mengundang</h2>
                           </div>
-                          <ol className="vg-turut-list">
+                          <ol className="vg-turut-list" data-vg-reveal="turut-decree">
                             {turutMengundangList.map((item, idx) => (
                               <li key={`tm-${idx}`}>{item}</li>
                             ))}
                           </ol>
                         </section>
-                        <div className="vg-chapter-sep" aria-hidden="true">
+                        <div className="vg-chapter-sep" data-vg-reveal="laurel-gild" aria-hidden="true">
                           <span />
                           <BaroqueLaurelMini />
                           <span />
@@ -1141,18 +1495,23 @@ export default function VersaillesGoldTheme({
                     {/* AMPLOP DIGITAL */}
                     {showAmplop && safeActiveAcc ? (
                       <section className="vg-chapter" aria-label="Amplop Digital">
-                        <div className="vg-sec-head">
+                        <div className="vg-sec-head" data-vg-reveal="sovereign-rise">
                           <div className="vg-sec-kicker">Tanda Kasih</div>
                           <h2 className="vg-sec-title">Amplop Digital</h2>
                         </div>
-                        <p className="vg-gift-intro">
+                        <p className="vg-gift-intro" data-vg-reveal="sovereign-rise" data-vg-delay="1">
                           Doa restu Bapak/Ibu/Saudara/i merupakan karunia terindah bagi kami. Namun
                           jika berkenan memberikan tanda kasih, dapat disalurkan melalui rekening
                           berikut:
                         </p>
 
                         {accounts.length > 1 ? (
-                          <div className="vg-acc-tabs" role="tablist" aria-label="Pilih rekening">
+                          <div
+                            className="vg-acc-tabs"
+                            role="tablist"
+                            aria-label="Pilih rekening"
+                            data-vg-reveal="tabs-gild"
+                          >
                             {accounts.map((acc, idx) => (
                               <button
                                 key={acc.id || `${acc.label}-${idx}`}
@@ -1168,7 +1527,7 @@ export default function VersaillesGoldTheme({
                           </div>
                         ) : null}
 
-                        <div className="vg-gift-card">
+                        <div className="vg-gift-card" data-vg-reveal="bullion-card" data-vg-delay="1">
                           <div className="vg-gift-type">
                             {safeActiveAcc.type === "wallet" ? "E-Wallet" : "Transfer Bank"}
                           </div>
@@ -1212,7 +1571,7 @@ export default function VersaillesGoldTheme({
                     ) : null}
 
                     {showAmplop && showRsvp ? (
-                      <div className="vg-chapter-sep" aria-hidden="true">
+                      <div className="vg-chapter-sep" data-vg-reveal="laurel-gild" aria-hidden="true">
                         <span />
                         <BaroqueLaurelMini />
                         <span />
@@ -1222,22 +1581,29 @@ export default function VersaillesGoldTheme({
                     {/* KONFIRMASI KEHADIRAN */}
                     {showRsvp ? (
                       <section className="vg-chapter" aria-label="Konfirmasi Kehadiran">
-                        <div className="vg-sec-head">
+                        <div className="vg-sec-head vg-rsvp-head" data-vg-reveal="rsvp-head">
                           <div className="vg-sec-kicker">Konfirmasi Kehadiran</div>
                           <h2 className="vg-sec-title">RSVP &amp; Doa Restu</h2>
+                          <span className="vg-rsvp-head-rule" aria-hidden="true" />
                         </div>
 
                         {previewMode ? (
-                          <div className="vg-rsvp-form">{rsvpFields}</div>
+                          <div className="vg-rsvp-form" data-vg-reveal="rsvp-decree">
+                            {rsvpFields}
+                          </div>
                         ) : (
-                          <form className="vg-rsvp-form" onSubmit={handleSubmitRsvp}>
+                          <form
+                            className="vg-rsvp-form"
+                            onSubmit={handleSubmitRsvp}
+                            data-vg-reveal="rsvp-decree"
+                          >
                             {rsvpFields}
                           </form>
                         )}
                       </section>
                     ) : null}
 
-                    <div className="vg-nav-bar">
+                    <div className="vg-nav-bar" data-vg-reveal="sovereign-rise">
                       <button
                         type="button"
                         onClick={() => handleGoSection(2)}
@@ -1248,17 +1614,19 @@ export default function VersaillesGoldTheme({
                     </div>
 
                     {/* ROYAL CREST CLOSING FOOTER */}
-                    <div className="vg-chapter-sep" aria-hidden="true">
+                    <div className="vg-chapter-sep" data-vg-reveal="laurel-gild" aria-hidden="true">
                       <span />
                       <BaroqueLaurelMini />
                       <span />
                     </div>
-                    <footer className="vg-folio-footer">
-                      <RoyalCrestMedallion
-                        firstInitial={firstInitial}
-                        secondInitial={secondInitial}
-                        compact
-                      />
+                    <footer className="vg-folio-footer" data-vg-reveal="versailles-finale">
+                      <div className="vg-finale-crest-halo">
+                        <RoyalCrestMedallion
+                          firstInitial={firstInitial}
+                          secondInitial={secondInitial}
+                          compact
+                        />
+                      </div>
                       <div className="vg-footer-couple">{coupleDisplay}</div>
                       <p className="vg-footer-sub">{footerText}</p>
                     </footer>
