@@ -9,6 +9,7 @@ import OttomanCourtyardCover from "./registry/khitanan/ottoman-courtyard/cover";
 import MarrakechMosaicCover from "./registry/khitanan/marrakech-mosaic/cover";
 import SisingaanPayungMasCover from "./registry/khitanan/sisingaan-payung-mas/cover";
 import CelestialTideCover from "./registry/pernikahan/celestial-tide/cover";
+import WayangKulitHeritageCover from "./registry/pernikahan/wayang-kulit-heritage/cover";
 import ButtercupGardenCover from "./registry/pernikahan/buttercup-garden/cover";
 import VersaillesGoldCover from "./registry/pernikahan/versailles-gold/cover";
 import VelvetTulipCover from "./registry/pernikahan/velvet-tulip/cover";
@@ -64,6 +65,7 @@ const THEME_COVERS: Record<string, ComponentType> = {
   "marrakech-mosaic": MarrakechMosaicCover,
   "sisingaan-payung-mas": SisingaanPayungMasCover,
   "celestial-tide": CelestialTideCover,
+  "wayang-kulit-heritage": WayangKulitHeritageCover,
   "buttercup-garden": ButtercupGardenCover,
   "versailles-gold": VersaillesGoldCover,
   "velvet-tulip": VelvetTulipCover,

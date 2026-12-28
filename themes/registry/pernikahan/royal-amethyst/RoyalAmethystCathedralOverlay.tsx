@@ -1,112 +1,75 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
-
-export type RoyalAmethystOriginRect = {
-  top: number;
-  left: number;
-  width: number;
-  height: number;
-};
+import React, { useEffect, useRef, useState } from "react";
+import {
+  ChateauChandelierLampSvg,
+  ChateauIronPillar,
+  RoyalAmethystSealSvg,
+  WisteriaSideCascadeSvg,
+  WisteriaValanceSvg,
+} from "./RoyalAmethystOrnamentsSvg";
 
 type RoyalAmethystCathedralOverlayProps = {
-  open: boolean;
+  active: boolean;
   contained?: boolean;
-  photoSrc: string;
-  isCustomPhoto?: boolean;
-  originRect?: RoyalAmethystOriginRect | null;
   judulSampul?: string;
-  coupleLabel?: string;
-  tempatSingkat?: string;
-  onPeak?: () => void;
+  coupleDisplay?: string;
+  dateLabel?: string;
+  akadJam?: string;
+  resepsiJam?: string;
+  onDoorsPeak?: () => void;
   onComplete?: () => void;
 };
 
-type Phase = "awake" | "promenade" | "enter" | "fadeout";
-
-const WISTERIA_BLOSSOMS = [
-  { id: 1, left: "18%", top: "14%", dx: "36px", dy: "165px", delay: "0.04s", size: 11, rot: "54deg", tone: "wisteria" },
-  { id: 2, left: "31%", top: "18%", dx: "-28px", dy: "180px", delay: "0.14s", size: 9, rot: "-46deg", tone: "lavender" },
-  { id: 3, left: "44%", top: "12%", dx: "24px", dy: "195px", delay: "0.22s", size: 10, rot: "38deg", tone: "wisteria" },
-  { id: 4, left: "58%", top: "15%", dx: "-34px", dy: "175px", delay: "0.09s", size: 11, rot: "-62deg", tone: "amethyst" },
-  { id: 5, left: "72%", top: "19%", dx: "26px", dy: "160px", delay: "0.28s", size: 9, rot: "48deg", tone: "lavender" },
-  { id: 6, left: "82%", top: "16%", dx: "-42px", dy: "172px", delay: "0.18s", size: 10, rot: "-35deg", tone: "wisteria" },
-  { id: 7, left: "38%", top: "26%", dx: "18px", dy: "140px", delay: "0.34s", size: 6, rot: "20deg", tone: "gold" },
-  { id: 8, left: "63%", top: "28%", dx: "-22px", dy: "148px", delay: "0.42s", size: 6, rot: "-24deg", tone: "gold" },
-  { id: 9, left: "49%", top: "22%", dx: "12px", dy: "156px", delay: "0.5s", size: 8, rot: "64deg", tone: "lavender" },
-  { id: 10, left: "26%", top: "30%", dx: "30px", dy: "130px", delay: "0.38s", size: 5, rot: "12deg", tone: "gold" },
-];
+type StagePhase = "unseal" | "veil-open" | "dive" | "mist" | "fadeout";
 
 /**
- * Signature Royal Amethyst Living Cover Opening — "Wisteria Promenade & Sunlit Château Arch":
+ * Signature 4-Stage Royal Amethyst Living Gate Dive-In — "Le Portail d'Améthyste":
  *
- * Brings the exact cover photograph alive with zero blur:
- * 1. "awake" (0–540ms):
- *    Expands directly from the cover's sculpted Gothic Lancet frame (`originRect`) into a
- *    razor-sharp portrait cinema viewport framed by sheer amethyst-silk side veils & a gilded crest.
- * 2. "promenade" (540–1860ms):
- *    - The amethyst-gold royal crest dissolves in a champagne-lavender light bloom;
- *    - Twin sheer amethyst drapes glide gracefully outward;
- *    - Flat GPU camera glides forward down the sunlit limestone Wisteria Promenade straight
- *      toward the French Château arch (50% 53%) with ZERO preserve-3d blur;
- *    - Diagonal afternoon sunbeams shimmer through the overhead iron Wisteria pergola;
- *    - Both brass garden lanterns (24.5% 61% & 75.5% 61%) ignite with warm candlelight;
- *    - Fresh lavender wisteria blossoms & gold dust motes drift from the canopy.
- * 3. "enter" -> "fadeout" (1860–2480ms):
- *    The Imperial Royal Amethyst Couple Plaque rises cleanly before Section 2 reveals.
+ * 1. "unseal" (0–900ms):
+ *    The centered Royal Amethyst & Antique Gold Fleur-de-Lis Wax Seal gleams, rises, and blossoms
+ *    into a luminous crystal ring to unlock the château garden gate!
+ * 2. "veil-open" (900–2100ms):
+ *    Couple typography & schedule dissolve gently; the sheer cream-lavender silk veil fades open,
+ *    revealing the sunlit French Wisteria Pergola & Château Dawn (`ra-chateau-dawn.jpg`) behind it.
+ *    Simultaneously, both Medici stone urns (`ra-urn-left.png` & `ra-urn-right.png`) brighten from
+ *    twilight shadow into lush botanical color and glide gracefully outward!
+ * 3. "dive" (2100–3400ms):
+ *    Full-bleed multi-layer flat 2D GPU parallax plunge: the wrought-iron amethyst gate crown,
+ *    iron pilasters, swaying wisteria cascades, crystal chandelier, twin floral urns, and stone
+ *    balustrade rush smoothly past the camera edges while the sunlit Château Promenade zooms in
+ *    (`scale(1.72)`, zero blur).
+ * 4. "mist" -> "fadeout" (3400–4120ms):
+ *    A warm cream-lavender morning mist veil rises over the climax, mounts Section 1 seamlessly
+ *    underneath, and dissolves cleanly onto Salam Pembuka!
  */
-function RoyalAmethystLivingStage({
+function RoyalAmethystOpeningSequence({
   contained,
-  photoSrc,
-  isCustomPhoto,
-  originRect,
   judulSampul,
-  coupleLabel,
-  tempatSingkat,
-  onPeak,
+  coupleDisplay,
+  dateLabel,
+  akadJam,
+  resepsiJam,
+  onDoorsPeak,
   onComplete,
 }: {
   contained: boolean;
-  photoSrc: string;
-  isCustomPhoto: boolean;
-  originRect: RoyalAmethystOriginRect | null;
   judulSampul: string;
-  coupleLabel: string;
-  tempatSingkat: string;
-  onPeak?: () => void;
+  coupleDisplay: string;
+  dateLabel: string;
+  akadJam: string;
+  resepsiJam: string;
+  onDoorsPeak?: () => void;
   onComplete?: () => void;
 }) {
-  const [phase, setPhase] = useState<Phase>("awake");
-  const peakRef = useRef(onPeak);
+  const [phase, setPhase] = useState<StagePhase>("unseal");
+  const peakRef = useRef(onDoorsPeak);
   const completeRef = useRef(onComplete);
 
   useEffect(() => {
-    peakRef.current = onPeak;
+    peakRef.current = onDoorsPeak;
     completeRef.current = onComplete;
-  }, [onPeak, onComplete]);
-
-  const stageCssVars = useMemo(() => {
-    if (typeof window === "undefined" || !originRect || contained) {
-      return {
-        "--ra-dx": "0px",
-        "--ra-dy": "-6vh",
-        "--ra-start-scale": "0.48",
-      } as React.CSSProperties;
-    }
-
-    const vw = window.innerWidth || 1280;
-    const vh = window.innerHeight || 800;
-    const stageW = Math.min(720, vw * 0.96, (vh * 0.92 * 3) / 4);
-    const dx = originRect.left + originRect.width / 2 - vw / 2;
-    const dy = originRect.top + originRect.height / 2 - vh / 2;
-    const startScale = Math.max(0.32, Math.min(0.76, originRect.width / Math.max(240, stageW)));
-
-    return {
-      "--ra-dx": `${dx.toFixed(1)}px`,
-      "--ra-dy": `${dy.toFixed(1)}px`,
-      "--ra-start-scale": startScale.toFixed(3),
-    } as React.CSSProperties;
-  }, [originRect, contained]);
+  }, [onDoorsPeak, onComplete]);
 
   useEffect(() => {
     const prefersReduced =
@@ -124,15 +87,17 @@ function RoyalAmethystLivingStage({
       };
     }
 
-    const tPromenade = window.setTimeout(() => setPhase("promenade"), 540);
-    const tEnter = window.setTimeout(() => setPhase("enter"), 1840);
-    const tPeak = window.setTimeout(() => peakRef.current?.(), 1940);
-    const tFade = window.setTimeout(() => setPhase("fadeout"), 2060);
-    const tDone = window.setTimeout(() => completeRef.current?.(), 2520);
+    const tVeil = window.setTimeout(() => setPhase("veil-open"), 900);
+    const tDive = window.setTimeout(() => setPhase("dive"), 2100);
+    const tMist = window.setTimeout(() => setPhase("mist"), 3240);
+    const tPeak = window.setTimeout(() => peakRef.current?.(), 3460);
+    const tFade = window.setTimeout(() => setPhase("fadeout"), 3580);
+    const tDone = window.setTimeout(() => completeRef.current?.(), 4120);
 
     return () => {
-      window.clearTimeout(tPromenade);
-      window.clearTimeout(tEnter);
+      window.clearTimeout(tVeil);
+      window.clearTimeout(tDive);
+      window.clearTimeout(tMist);
       window.clearTimeout(tPeak);
       window.clearTimeout(tFade);
       window.clearTimeout(tDone);
@@ -142,162 +107,130 @@ function RoyalAmethystLivingStage({
   return (
     <div
       className={[
-        "ra-living-overlay",
+        "ra-open-overlay",
         contained ? "is-contained" : "",
-        `is-${phase}`,
+        `phase-${phase}`,
       ]
         .filter(Boolean)
         .join(" ")}
-      style={stageCssVars}
       aria-hidden="true"
-      role="presentation"
     >
-      {/* Royal Plum-Amethyst & Warm Champagne Atmospheric Surround */}
-      <div className="ra-living-surround" />
+      {/* Layer 1: Photorealistic Sunlit Wisteria Pergola & French Château Dawn World */}
+      <div className="ra-open-world">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/royal-amethyst/ra-chateau-dawn.jpg"
+          alt=""
+          decoding="sync"
+          className="ra-open-world-img"
+        />
+        <div className="ra-open-sunbeams" />
+      </div>
 
-      {/* Aspect-Locked 3:4 Portrait Wisteria Promenade Cinema Viewport */}
-      <div className="ra-living-camera">
-        <div className="ra-living-stage">
-          {/* Flat Razor-Sharp Motion Layer (ZERO preserve-3d blur!) */}
-          <div className={`ra-stage-motion${isCustomPhoto ? " is-custom-motion" : ""}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={photoSrc}
-              alt=""
-              decoding="sync"
-              className={`ra-stage-photo${isCustomPhoto ? " is-custom" : ""}`}
-              style={{ objectPosition: isCustomPhoto ? "center 24%" : "center 50%" }}
-            />
-
-            {/* Diagonal Sunbeams Filtering Through the Overhead Wisteria Pergola */}
-            <div className="ra-sunbeam-ray is-ray1" />
-            <div className="ra-sunbeam-ray is-ray2" />
-
-            {/* Calibrated Living Lights on Default Wisteria Château Cover */}
-            {!isCustomPhoto ? (
-              <>
-                {/* Warm Candlelight Glow on Left & Right Brass Garden Lanterns */}
-                <span className="ra-garden-lantern is-left" />
-                <span className="ra-garden-lantern is-right" />
-
-                {/* Inviting Champagne-Gold Radiance Blooming at the Château Archway */}
-                <div className="ra-chateau-arch-glow" />
-
-                {/* Overhead Wisteria Canopy Shimmer */}
-                <div className="ra-canopy-shimmer" />
-              </>
-            ) : (
-              <div className="ra-custom-halo" />
-            )}
-
-            {/* Drifting Wisteria Petals & Champagne-Gold Pollen Motes */}
-            <div className="ra-blossom-layer">
-              {WISTERIA_BLOSSOMS.map((p) => (
-                <span
-                  key={p.id}
-                  className={`ra-blossom-petal is-${p.tone}`}
-                  style={
-                    {
-                      left: p.left,
-                      top: p.top,
-                      width: `${p.size}px`,
-                      height: `${Math.round(p.size * 1.45)}px`,
-                      "--dx": p.dx,
-                      "--dy": p.dy,
-                      "--rot": p.rot,
-                      animationDelay: p.delay,
-                    } as React.CSSProperties
-                  }
-                />
-              ))}
+      {/* Layer 2: Sheer Cream-Lavender Silk Veil (dissolves open in Stage 2!) */}
+      <div className="ra-open-veil">
+        <div className="ra-open-veil-copy">
+          <div className="ra-veil-monogram">✦ LE PORTAIL D&apos;AMÉTHYSTE ✦</div>
+          <div className="ra-veil-kicker">{judulSampul}</div>
+          <div className="ra-veil-couple">{coupleDisplay}</div>
+          <div className="ra-veil-date">{dateLabel}</div>
+          <div className="ra-veil-sched">
+            <div className="ra-veil-sched-col">
+              <span className="ra-veil-sched-lbl">AKAD NIKAH</span>
+              <span className="ra-veil-sched-time">{akadJam}</span>
+            </div>
+            <span className="ra-veil-sched-div" aria-hidden="true" />
+            <div className="ra-veil-sched-col">
+              <span className="ra-veil-sched-lbl">RESEPSI</span>
+              <span className="ra-veil-sched-time">{resepsiJam}</span>
             </div>
           </div>
-
-          {/* Twin Sheer Royal Amethyst Velvet-Silk Drapes Parting Outward */}
-          <div className="ra-silk-veil is-left" />
-          <div className="ra-silk-veil is-right" />
-
-          {/* Center Amethyst-Gold Crown Crest Dissolving into Lavender Light */}
-          <div className="ra-crest-hub">
-            <span className="ra-crest-flare" />
-            <div className="ra-crest-medallion">
-              <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
-                <circle
-                  cx="32"
-                  cy="32"
-                  r="28"
-                  fill="none"
-                  stroke="#E5C98E"
-                  strokeWidth="1.4"
-                  strokeDasharray="3 2.5"
-                  opacity="0.82"
-                />
-                <path
-                  d="M17 40 L21 24 L28 31 L32 19 L36 31 L43 24 L47 40 Z"
-                  fill="none"
-                  stroke="#F5DFB0"
-                  strokeWidth="2.1"
-                  strokeLinejoin="round"
-                />
-                <circle cx="32" cy="16" r="2.2" fill="#E5C98E" />
-                <circle cx="20.5" cy="21.5" r="1.7" fill="#E5C98E" />
-                <circle cx="43.5" cy="21.5" r="1.7" fill="#E5C98E" />
-                <line
-                  x1="18"
-                  y1="44"
-                  x2="46"
-                  y2="44"
-                  stroke="#D9B672"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </div>
-          </div>
-
-          {/* Soft Gilded Gothic Inner Vignette */}
-          <div className="ra-living-vignette" />
         </div>
       </div>
 
-      {/* Imperial Royal Amethyst Greeting Plaque */}
-      <div className="ra-greeting-plaque">
-        <span className="ra-greeting-kicker">
-          <span className="ra-live-dot" />
-          <span>{judulSampul}</span>
-        </span>
-        <strong className="ra-greeting-title">{coupleLabel}</strong>
-        {tempatSingkat ? (
-          <span className="ra-greeting-venue">{tempatSingkat}</span>
-        ) : null}
+      {/* Layer 3: Twin French Medici Floral Urns + Central Royal Amethyst Wax Seal */}
+      <div className="ra-open-urns">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/royal-amethyst/ra-urn-left.png"
+          alt=""
+          decoding="sync"
+          className="ra-open-urn is-left"
+        />
+        <div className="ra-open-seal-wrap">
+          <span className="ra-open-prism-ring" />
+          <RoyalAmethystSealSvg className="ra-open-seal-svg" />
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/royal-amethyst/ra-urn-right.png"
+          alt=""
+          decoding="sync"
+          className="ra-open-urn is-right"
+        />
       </div>
+
+      {/* Layer 4: Hanging Antique Gold & Amethyst Crystal Chandelier */}
+      <div className="ra-open-chandelier-wrap">
+        <ChateauChandelierLampSvg className="ra-open-chandelier-svg" />
+      </div>
+
+      {/* Layer 5: Foreground Wrought-Iron Amethyst Gate Arch + Wisteria + Limestone Balustrade */}
+      <div className="ra-open-proscenium">
+        <div className="ra-open-gate-top">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/royal-amethyst/ra-gate-crown.png"
+            alt=""
+            decoding="sync"
+            className="ra-gate-crown-img"
+          />
+          <WisteriaValanceSvg className="ra-wisteria-valance" />
+        </div>
+
+        <ChateauIronPillar side="left" />
+        <ChateauIronPillar side="right" />
+        <WisteriaSideCascadeSvg className="ra-wisteria-side is-left" />
+        <WisteriaSideCascadeSvg className="ra-wisteria-side is-right" />
+
+        <div className="ra-open-balustrade">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/royal-amethyst/ra-balustrade.jpg"
+            alt=""
+            decoding="sync"
+            className="ra-balustrade-img"
+          />
+        </div>
+      </div>
+
+      {/* Layer 6: Warm Sunlit Cream-Lavender Mist Veil Dissolving Into Section 1 */}
+      <div className="ra-open-mist-veil" />
     </div>
   );
 }
 
 export function RoyalAmethystCathedralOverlay({
-  open,
+  active,
   contained = false,
-  photoSrc,
-  isCustomPhoto = false,
-  originRect = null,
   judulSampul = "THE WEDDING OF",
-  coupleLabel = "Royal Amethyst",
-  tempatSingkat = "",
-  onPeak,
+  coupleDisplay = "Raka & Nadia",
+  dateLabel = "Sabtu, 12 Desember 2026",
+  akadJam = "Pukul 09.00 WIB",
+  resepsiJam = "Pukul 11.00 WIB",
+  onDoorsPeak,
   onComplete,
 }: RoyalAmethystCathedralOverlayProps) {
-  if (!open) return null;
+  if (!active) return null;
   return (
-    <RoyalAmethystLivingStage
+    <RoyalAmethystOpeningSequence
       contained={contained}
-      photoSrc={photoSrc}
-      isCustomPhoto={isCustomPhoto}
-      originRect={originRect}
       judulSampul={judulSampul}
-      coupleLabel={coupleLabel}
-      tempatSingkat={tempatSingkat}
-      onPeak={onPeak}
+      coupleDisplay={coupleDisplay}
+      dateLabel={dateLabel}
+      akadJam={akadJam}
+      resepsiJam={resepsiJam}
+      onDoorsPeak={onDoorsPeak}
       onComplete={onComplete}
     />
   );

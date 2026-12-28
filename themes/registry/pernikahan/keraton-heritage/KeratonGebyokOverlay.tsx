@@ -22,65 +22,76 @@ type KeratonGebyokOverlayProps = {
   onComplete?: () => void;
 };
 
-type Phase = "tancep" | "buka" | "sowan" | "fadeout";
+type Phase = "portal" | "dive" | "arrive" | "fadeout";
 
 /**
  * Individual candlelight points mapped directly onto the brass Lampu Robyong
  * chandelier inside `/images/keraton-heritage-editorial-cover.jpg`.
  */
 const ROBYONG_CANDLES = [
-  { id: 1, left: "42.5%", top: "32.5%", delay: "0.06s", size: 22 },
-  { id: 2, left: "45.8%", top: "28.2%", delay: "0.18s", size: 26 },
-  { id: 3, left: "50.0%", top: "25.4%", delay: "0.02s", size: 30 },
-  { id: 4, left: "54.2%", top: "28.2%", delay: "0.24s", size: 26 },
-  { id: 5, left: "57.5%", top: "32.5%", delay: "0.12s", size: 22 },
-  { id: 6, left: "50.0%", top: "32.8%", delay: "0.30s", size: 24 },
+  { id: 1, left: "42.5%", top: "32.5%", delay: "0.04s", size: 26 },
+  { id: 2, left: "45.8%", top: "28.2%", delay: "0.16s", size: 30 },
+  { id: 3, left: "50.0%", top: "25.4%", delay: "0.02s", size: 34 },
+  { id: 4, left: "54.2%", top: "28.2%", delay: "0.22s", size: 30 },
+  { id: 5, left: "57.5%", top: "32.5%", delay: "0.10s", size: 26 },
+  { id: 6, left: "50.0%", top: "32.8%", delay: "0.28s", size: 28 },
 ];
 
 /**
- * Drifting Melati petals & Prada gold-leaf embers rising softly through
- * the warm air of the Pendopo Agung.
+ * Foreground depth-parallax bokeh orbs & melati petals that sweep past the camera
+ * lens at 2.4x speed during the dive — creating a real 3D "flying into the world" feeling!
+ */
+const FOREGROUND_FLYBY = [
+  { id: "fg1", left: "14%", top: "26%", tx: "-28vw", ty: "-14vh", size: 46, delay: "0.02s", tone: "bokeh" },
+  { id: "fg2", left: "86%", top: "28%", tx: "28vw", ty: "-14vh", size: 44, delay: "0.06s", tone: "bokeh" },
+  { id: "fg3", left: "22%", top: "74%", tx: "-32vw", ty: "22vh", size: 22, delay: "0.10s", tone: "melati" },
+  { id: "fg4", left: "78%", top: "74%", tx: "32vw", ty: "22vh", size: 22, delay: "0.12s", tone: "melati" },
+  { id: "fg5", left: "30%", top: "44%", tx: "-24vw", ty: "8vh", size: 32, delay: "0.18s", tone: "bokeh" },
+  { id: "fg6", left: "70%", top: "44%", tx: "24vw", ty: "8vh", size: 32, delay: "0.20s", tone: "bokeh" },
+];
+
+/**
+ * Rising Melati petals & Prada gold-leaf embers drifting through the living Pendopo air.
  */
 const PENDOPO_MOTES = [
-  { id: 1, left: "26%", top: "68%", dx: "24px", dy: "-135px", delay: "0.08s", size: 9, rot: "-38deg", tone: "melati" },
-  { id: 2, left: "34%", top: "74%", dx: "-18px", dy: "-155px", delay: "0.18s", size: 7, rot: "46deg", tone: "gold" },
-  { id: 3, left: "42%", top: "60%", dx: "28px", dy: "-120px", delay: "0.26s", size: 8, rot: "-54deg", tone: "prada" },
-  { id: 4, left: "58%", top: "62%", dx: "-26px", dy: "-130px", delay: "0.14s", size: 9, rot: "42deg", tone: "melati" },
-  { id: 5, left: "66%", top: "74%", dx: "22px", dy: "-150px", delay: "0.22s", size: 7, rot: "-32deg", tone: "gold" },
-  { id: 6, left: "74%", top: "68%", dx: "-24px", dy: "-140px", delay: "0.32s", size: 8, rot: "58deg", tone: "melati" },
-  { id: 7, left: "48%", top: "48%", dx: "-16px", dy: "-96px", delay: "0.36s", size: 6, rot: "22deg", tone: "gold" },
-  { id: 8, left: "53%", top: "50%", dx: "18px", dy: "-104px", delay: "0.42s", size: 6, rot: "-24deg", tone: "prada" },
-  { id: 9, left: "38%", top: "42%", dx: "14px", dy: "110px", delay: "0.28s", size: 8, rot: "64deg", tone: "melati" },
-  { id: 10, left: "62%", top: "42%", dx: "-16px", dy: "115px", delay: "0.34s", size: 8, rot: "-50deg", tone: "melati" },
+  { id: 1, left: "24%", top: "70%", dx: "26px", dy: "-155px", delay: "0.06s", size: 10, rot: "-38deg", tone: "melati" },
+  { id: 2, left: "33%", top: "76%", dx: "-20px", dy: "-170px", delay: "0.14s", size: 8, rot: "46deg", tone: "gold" },
+  { id: 3, left: "41%", top: "62%", dx: "30px", dy: "-135px", delay: "0.22s", size: 9, rot: "-54deg", tone: "prada" },
+  { id: 4, left: "59%", top: "64%", dx: "-28px", dy: "-142px", delay: "0.10s", size: 10, rot: "42deg", tone: "melati" },
+  { id: 5, left: "67%", top: "76%", dx: "24px", dy: "-164px", delay: "0.18s", size: 8, rot: "-32deg", tone: "gold" },
+  { id: 6, left: "76%", top: "70%", dx: "-26px", dy: "-152px", delay: "0.26s", size: 9, rot: "58deg", tone: "melati" },
+  { id: 7, left: "47%", top: "48%", dx: "-18px", dy: "-110px", delay: "0.30s", size: 7, rot: "22deg", tone: "gold" },
+  { id: 8, left: "54%", top: "50%", dx: "20px", dy: "-116px", delay: "0.36s", size: 7, rot: "-24deg", tone: "prada" },
+  { id: 9, left: "37%", top: "40%", dx: "16px", dy: "120px", delay: "0.24s", size: 9, rot: "64deg", tone: "melati" },
+  { id: 10, left: "63%", top: "40%", dx: "-18px", dy: "124px", delay: "0.28s", size: 9, rot: "-50deg", tone: "melati" },
+  { id: 11, left: "50%", top: "68%", dx: "-14px", dy: "-138px", delay: "0.32s", size: 6, rot: "18deg", tone: "gold" },
+  { id: 12, left: "45%", top: "36%", dx: "22px", dy: "-94px", delay: "0.40s", size: 6, rot: "-28deg", tone: "gold" },
 ];
 
 /**
- * Signature Keraton Heritage Living Cover Opening — "Buka Kayon & Cahaya Pendopo Agung":
+ * Signature Keraton Heritage Living World Dive-In Opening:
+ * "Menyelam ke Dunia Pendopo Agung Keraton (Full-Bleed Living World Portal Dive)"
  *
- * Distinct from Royal Amethyst (French side-drape garden walk) — deeply rooted in
- * authentic Javanese royal court ceremony (*Tancep Kayon* -> *Bedhol Kayon* -> *Panggih*):
- *
- * 1. "tancep" (0–520ms):
- *    The cinema viewport rises directly out of the sculpted Gunungan window (`originRect`),
- *    framed vertically by dark Sogan & Prada-Gold *Kelir Keraton* silk bands, while the
- *    carved golden Gunungan Wayang (`keraton-heritage-gunungan.png`) stands poised at center.
- * 2. "buka" (520–1880ms):
- *    - *Bedhol Kayon*: The ceremonial golden Gunungan tilts gracefully like a Dalang opening
- *      the sacred stage, lifting upward & gliding aside with a trail of gilded *prada* dust;
- *    - Vertical *Kelir* bands part smoothly upward & downward to unveil the full Tumpangsari
- *      teakwood ceiling and polished marble aisle;
- *    - Flat 2D GPU camera procession (`scale(1) -> scale(1.26)`, ZERO preserve-3d blur) glides
- *      solemnly down the marble aisle toward the Prada-Gold Gunungan Gebyok altar (`50% 54%`);
- *    - On built-in Pendopo artwork: the overhead brass **Lampu Robyong** chandelier (`50% 28%`)
- *      ignites with breathing candlelight & 6 starlight candle glints, a warm downward light
- *      cone washes the aisle, a golden metallic *prada* sheen sweeps across the carved altar
- *      Gunungan (`50% 55%`), the polished marble floor reflects the warm glow (`50% 82%`), and
- *      *melati* petals & gold embers rise gently from the floral bokor bowls.
- * 3. "sowan" -> "fadeout" (1880–2540ms):
- *    The dark-sogan & prada-gold *Prasasti Pahargyan* plaque rises smoothly while `onPeak`
- *    mounts Section 2 cleanly underneath before the stage dissolves.
+ * 1. "portal" (0–480ms):
+ *    Expands straight from the cover's sculpted Gunungan window (`originRect`) all the way
+ *    to FULL-BLEED 100vw x 100dvh, breaking out of the card into the living Pendopo world
+ *    as the carved Prada-Gold Gunungan Kayon stands poised at center.
+ * 2. "dive" (480–2040ms):
+ *    - *Bedhol Kayon*: The ceremonial golden Gunungan lifts & arcs gracefully upward;
+ *    - Deep Full-Bleed Camera Plunge (`scale(1.0) -> scale(1.74)`, flat 2D GPU, ZERO blur)
+ *      glides deep down the polished marble aisle past the floral bokors toward the glowing
+ *      Gunungan Gebyok altar (`50% 54%`);
+ *    - Foreground Depth-Parallax Fly-By: Soft-focus teakwood side framing & warm bokeh/melati
+ *      orbs sweep outward past the camera lens at 2.4x speed, creating an authentic 3D sensation
+ *      of stepping right into the living Pendopo;
+ *    - Living Chandelier & Altar Lighting: Overhead brass Lampu Robyong (`50% 28%`) blazes
+ *      with 6 twinkling candle points & downward golden shafts, molten prada-gold sheen sweeps
+ *      across the altar Gunungan (`50% 55%`), and the marble floor glows warmly (`50% 82%`).
+ * 3. "arrive" -> "fadeout" (2040–2660ms):
+ *    Golden light immersion + dark-sogan *Prasasti Pahargyan* rises cleanly while `onPeak`
+ *    mounts Section 2 underneath (launching its choreographed Hero reveal seamlessly!).
  */
-function KeratonLivingStage({
+function KeratonLivingWorldStage({
   contained,
   photoSrc,
   isCustomPhoto,
@@ -101,7 +112,7 @@ function KeratonLivingStage({
   onPeak?: () => void;
   onComplete?: () => void;
 }) {
-  const [phase, setPhase] = useState<Phase>("tancep");
+  const [phase, setPhase] = useState<Phase>("portal");
   const peakRef = useRef(onPeak);
   const completeRef = useRef(onComplete);
 
@@ -114,17 +125,19 @@ function KeratonLivingStage({
     if (typeof window === "undefined" || !originRect || contained) {
       return {
         "--kh-dx": "0px",
-        "--kh-dy": "-5vh",
-        "--kh-start-scale": "0.48",
+        "--kh-dy": "-6vh",
+        "--kh-start-scale": "0.42",
       } as React.CSSProperties;
     }
 
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
-    const stageW = Math.min(720, vw * 0.96, (vh * 0.92 * 3) / 4);
     const dx = originRect.left + originRect.width / 2 - vw / 2;
     const dy = originRect.top + originRect.height / 2 - vh / 2;
-    const startScale = Math.max(0.32, Math.min(0.76, originRect.width / Math.max(240, stageW)));
+    const startScale = Math.max(
+      0.28,
+      Math.min(0.68, Math.max(originRect.width / vw, originRect.height / vh))
+    );
 
     return {
       "--kh-dx": `${dx.toFixed(1)}px`,
@@ -149,15 +162,15 @@ function KeratonLivingStage({
       };
     }
 
-    const tBuka = window.setTimeout(() => setPhase("buka"), 520);
-    const tSowan = window.setTimeout(() => setPhase("sowan"), 1880);
-    const tPeak = window.setTimeout(() => peakRef.current?.(), 1980);
-    const tFade = window.setTimeout(() => setPhase("fadeout"), 2100);
-    const tDone = window.setTimeout(() => completeRef.current?.(), 2560);
+    const tDive = window.setTimeout(() => setPhase("dive"), 480);
+    const tArrive = window.setTimeout(() => setPhase("arrive"), 2040);
+    const tPeak = window.setTimeout(() => peakRef.current?.(), 2140);
+    const tFade = window.setTimeout(() => setPhase("fadeout"), 2240);
+    const tDone = window.setTimeout(() => completeRef.current?.(), 2680);
 
     return () => {
-      window.clearTimeout(tBuka);
-      window.clearTimeout(tSowan);
+      window.clearTimeout(tDive);
+      window.clearTimeout(tArrive);
       window.clearTimeout(tPeak);
       window.clearTimeout(tFade);
       window.clearTimeout(tDone);
@@ -175,12 +188,9 @@ function KeratonLivingStage({
         .join(" ")}
       aria-hidden="true"
     >
-      {/* Warm sogan-espresso cinema backdrop */}
-      <div className="kh-living-backdrop" />
-
-      {/* Living Pendopo Portrait Stage — expands cleanly from cover's Gunungan frame */}
+      {/* Full-Bleed Living Pendopo World Viewport — expands from cover's Gunungan Arch */}
       <div className="kh-living-stage" style={stageCssVars}>
-        {/* Flat GPU 2D Camera Procession Layer — razor-sharp HD, ZERO preserve-3d blur */}
+        {/* Deep Flat 2D GPU Camera Plunge Layer — razor-sharp HD, ZERO preserve-3d blur */}
         <div
           className={`kh-stage-motion${isCustomPhoto ? " is-custom-photo" : ""}`}
         >
@@ -191,20 +201,20 @@ function KeratonLivingStage({
             decoding="sync"
             className="kh-living-photo"
             style={{
-              objectPosition: isCustomPhoto ? "center 22%" : "center center",
+              objectPosition: isCustomPhoto ? "center 22%" : "center 48%",
             }}
           />
 
-          {/* Warm Pendopo amber atmospheric vignette */}
+          {/* Warm Pendopo amber atmospheric depth vignette */}
           <div className="kh-living-vignette" />
 
-          {/* Living Architectural Overlays synced to /images/keraton-heritage-editorial-cover.jpg */}
+          {/* Living World Lighting synced to /images/keraton-heritage-editorial-cover.jpg */}
           {!isCustomPhoto ? (
             <>
-              {/* Downward golden Pendopo chandelier light wash */}
+              {/* Downward golden Lampu Robyong chandelier light cone */}
               <div className="kh-robyong-cone" />
 
-              {/* Overhead Brass Lampu Robyong Chandelier Core Glow (50%, 28%) */}
+              {/* Overhead Brass Lampu Robyong Chandelier Blazing Halo (50%, 28%) */}
               <div className="kh-robyong-halo" />
 
               {/* 6 Individual Candlelight Glints twinkling on the Lampu Robyong arms */}
@@ -222,7 +232,7 @@ function KeratonLivingStage({
                 />
               ))}
 
-              {/* Prada-Gold Carved Gunungan Altar Rim Radiance & Metallic Sheen (50%, 55%) */}
+              {/* Prada-Gold Carved Gunungan Altar Molten Radiance & Metallic Sheen (50%, 55%) */}
               <div className="kh-altar-gunungan-glow" />
               <div className="kh-altar-prada-sweep" />
 
@@ -233,7 +243,7 @@ function KeratonLivingStage({
             <div className="kh-custom-pendopo-aura" />
           )}
 
-          {/* Rising Melati petals & Prada gold embers in the Pendopo air */}
+          {/* Rising Melati petals & Prada gold-leaf embers inside the Pendopo */}
           <div className="kh-motes-layer">
             {PENDOPO_MOTES.map((m) => (
               <span
@@ -259,7 +269,30 @@ function KeratonLivingStage({
           </div>
         </div>
 
-        {/* Vertical Sogan & Prada-Gold Kelir Keraton Silk Bands (Top & Bottom — distinct from side drapes!) */}
+        {/* Foreground 2.4x Speed Parallax Fly-By Layer (Pillars + Bokeh/Melati sweeping past camera!) */}
+        <div className="kh-fg-flyby">
+          <div className="kh-fg-pillar is-left" />
+          <div className="kh-fg-pillar is-right" />
+          {FOREGROUND_FLYBY.map((fg) => (
+            <span
+              key={fg.id}
+              className={`kh-fg-orb is-${fg.tone}`}
+              style={
+                {
+                  left: fg.left,
+                  top: fg.top,
+                  width: `${fg.size}px`,
+                  height: fg.tone === "melati" ? `${Math.round(fg.size * 1.4)}px` : `${fg.size}px`,
+                  "--fg-tx": fg.tx,
+                  "--fg-ty": fg.ty,
+                  transitionDelay: fg.delay,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
+
+        {/* Vertical Sogan & Prada-Gold Kelir Bands parting cleanly top & bottom */}
         <div className="kh-kelir-band kh-kelir-top">
           <span className="kh-kelir-gold-trim" />
         </div>
@@ -267,7 +300,7 @@ function KeratonLivingStage({
           <span className="kh-kelir-gold-trim" />
         </div>
 
-        {/* Ceremonial Gunungan Kayon Seal — Tancep at center, then Bedhol Kayon lift & arc out */}
+        {/* Ceremonial Gunungan Kayon Seal — lifts smoothly aside (Bedhol Kayon) as you dive in */}
         <div className="kh-kayon-seal">
           <span className="kh-kayon-halo" />
           <div className="kh-kayon-figure">
@@ -282,9 +315,6 @@ function KeratonLivingStage({
           </div>
         </div>
 
-        {/* Subtle Inner Prada-Gold Keraton Hairline Frame */}
-        <div className="kh-living-gilt-frame" />
-
         {/* Imperial Keraton Prasasti Pahargyan Greeting Plaque */}
         <div className="kh-prasasti-plaque">
           <div className="kh-prasasti-mustaka" />
@@ -296,7 +326,7 @@ function KeratonLivingStage({
         </div>
       </div>
 
-      {/* Soft warm prada-ivory dissolution veil at climax */}
+      {/* Golden sanctuary light immersion veil melting smoothly into Section 2 */}
       <div className="kh-living-climax-veil" />
     </div>
   );
@@ -316,7 +346,7 @@ export function KeratonGebyokOverlay({
 }: KeratonGebyokOverlayProps) {
   if (!open) return null;
   return (
-    <KeratonLivingStage
+    <KeratonLivingWorldStage
       contained={contained}
       photoSrc={photoSrc}
       isCustomPhoto={isCustomPhoto}

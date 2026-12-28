@@ -10,6 +10,10 @@ const KERATON_COLORS = [
   "#A9792E", // warm sogan gold
 ];
 
+const SPRITE_CANVAS_SIZE = 48;
+const SPRITE_DRAW_SIZE = 30;
+const SPRITE_HALF = SPRITE_CANVAS_SIZE / 2;
+
 type FallingKeratonGoldProps = {
   count?: number;
   contained?: boolean;
@@ -18,14 +22,17 @@ type FallingKeratonGoldProps = {
 
 type ParticleKind = "melati" | "goldleaf" | "sparkle";
 
-function drawKeratonParticle(
-  ctx: CanvasRenderingContext2D,
-  size: number,
-  color: string,
-  kind: ParticleKind
-) {
+function createParticleSprite(kind: ParticleKind, color: string): HTMLCanvasElement {
+  const off = document.createElement("canvas");
+  off.width = SPRITE_CANVAS_SIZE;
+  off.height = SPRITE_CANVAS_SIZE;
+  const ctx = off.getContext("2d");
+  if (!ctx) return off;
+
+  ctx.translate(SPRITE_HALF, SPRITE_HALF);
+
   if (kind === "sparkle") {
-    const r = size * 0.44;
+    const r = SPRITE_DRAW_SIZE * 0.44;
     ctx.beginPath();
     ctx.moveTo(0, -r * 1.55);
     ctx.quadraticCurveTo(r * 0.2, -r * 0.2, r * 1.55, 0);
@@ -35,10 +42,10 @@ function drawKeratonParticle(
     ctx.closePath();
     ctx.fillStyle = "#F5DB9A";
     ctx.fill();
-    return;
+    return off;
   }
 
-  const s = size / 2;
+  const s = SPRITE_DRAW_SIZE / 2;
 
   if (kind === "melati") {
     // Delicate Javanese Melati (jasmine) petal
@@ -49,10 +56,10 @@ function drawKeratonParticle(
     ctx.closePath();
     ctx.fillStyle = color;
     ctx.fill();
-    ctx.strokeStyle = "rgba(244, 223, 170, 0.45)";
-    ctx.lineWidth = 0.6;
+    ctx.strokeStyle = "rgba(244, 223, 170, 0.48)";
+    ctx.lineWidth = 1.1;
     ctx.stroke();
-    return;
+    return off;
   }
 
   // Faceted antique gold leaf diamond flake
@@ -64,6 +71,7 @@ function drawKeratonParticle(
   ctx.closePath();
   ctx.fillStyle = color;
   ctx.fill();
+  return off;
 }
 
 type AmbientPiece = {
@@ -76,7 +84,7 @@ type AmbientPiece = {
   angleSpeed: number;
   swaySpeed: number;
   swayDist: number;
-  color: string;
+  sprite: HTMLCanvasElement;
   kind: ParticleKind;
   opacity: number;
   flipPhase: number;
@@ -92,8 +100,7 @@ type BurstPiece = {
   maxSize: number;
   angle: number;
   angleSpeed: number;
-  color: string;
-  kind: ParticleKind;
+  sprite: HTMLCanvasElement;
   life: number;
   maxLife: number;
 };
@@ -115,12 +122,26 @@ export function FallingKeratonGold({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
+
+    // Pre-render particle sprites once so every frame only issues fast drawImage blits
+    const spriteCache = new Map<string, HTMLCanvasElement>();
+    const getSprite = (kind: ParticleKind, color: string) => {
+      const key = kind === "sparkle" ? "sparkle" : `${kind}:${color}`;
+      let cached = spriteCache.get(key);
+      if (!cached) {
+        cached = createParticleSprite(kind, color);
+        spriteCache.set(key, cached);
+      }
+      return cached;
+    };
+
+    const getDpr = () => Math.min(window.devicePixelRatio || 1, 1.5);
 
     const measure = () => {
       if (contained && canvas.parentElement) {
@@ -129,19 +150,41 @@ export function FallingKeratonGold({
           h: Math.max(300, canvas.parentElement.clientHeight || 700),
         };
       }
-      return { w: window.innerWidth, h: window.innerHeight };
+      return {
+        w: Math.max(200, document.documentElement.clientWidth || window.innerWidth),
+        h: Math.max(300, window.innerHeight),
+      };
     };
 
-    let animId: number;
-    const initial = measure();
-    let width = (canvas.width = initial.w);
-    let height = (canvas.height = initial.h);
+    let dpr = getDpr();
+    let width = 0;
+    let height = 0;
 
+    const applySize = (nextW: number, nextH: number) => {
+      dpr = getDpr();
+      width = nextW;
+      height = nextH;
+      canvas.width = Math.round(nextW * dpr);
+      canvas.height = Math.round(nextH * dpr);
+    };
+
+    const initial = measure();
+    applySize(initial.w, initial.h);
+
+    let resizeTimer: number | null = null;
     const handleResize = () => {
-      if (!canvas) return;
-      const next = measure();
-      width = canvas.width = next.w;
-      height = canvas.height = next.h;
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resizeTimer = null;
+        if (!canvasRef.current) return;
+        const next = measure();
+        // Ignore mobile browser URL-bar height shifts during scroll so canvas never resets mid-scroll
+        if (!contained && next.w === width && Math.abs(next.h - height) < 140) {
+          return;
+        }
+        if (next.w === width && next.h === height) return;
+        applySize(next.w, next.h);
+      }, 150);
     };
 
     let ro: ResizeObserver | null = null;
@@ -149,13 +192,14 @@ export function FallingKeratonGold({
       ro = new ResizeObserver(handleResize);
       ro.observe(canvas.parentElement);
     } else {
-      window.addEventListener("resize", handleResize);
+      window.addEventListener("resize", handleResize, { passive: true });
     }
 
     const particles: AmbientPiece[] = [];
     for (let i = 0; i < count; i++) {
       const kind: ParticleKind =
         i % 3 === 0 ? "sparkle" : i % 2 === 0 ? "goldleaf" : "melati";
+      const color = KERATON_COLORS[i % KERATON_COLORS.length];
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -169,7 +213,7 @@ export function FallingKeratonGold({
         angleSpeed: (Math.random() - 0.5) * 0.02,
         swaySpeed: 0.013 + Math.random() * 0.016,
         swayDist: 0.45 + Math.random() * 0.8,
-        color: KERATON_COLORS[i % KERATON_COLORS.length],
+        sprite: getSprite(kind, color),
         kind,
         opacity: kind === "sparkle" ? 0.52 + Math.random() * 0.38 : 0.44 + Math.random() * 0.34,
         flipPhase: Math.random() * Math.PI * 2,
@@ -188,6 +232,7 @@ export function FallingKeratonGold({
         const speed = (contained ? 1.8 : 2.5) + Math.random() * (contained ? 3.2 : 4.6);
         const kind: ParticleKind =
           i % 3 === 0 ? "sparkle" : i % 2 === 0 ? "goldleaf" : "melati";
+        const color = KERATON_COLORS[i % KERATON_COLORS.length];
         burstParticles.push({
           x: ox + (Math.random() - 0.5) * 28,
           y: oy + (Math.random() - 0.5) * 28,
@@ -200,30 +245,43 @@ export function FallingKeratonGold({
               : (contained ? 10 : 13) + Math.random() * (contained ? 7 : 10),
           angle: Math.random() * Math.PI * 2,
           angleSpeed: (Math.random() - 0.5) * 0.06,
-          color: KERATON_COLORS[i % KERATON_COLORS.length],
-          kind,
+          sprite: getSprite(kind, color),
           life: 0,
           maxLife: 115 + Math.random() * 65,
         });
       }
     };
 
-    let tick = 0;
-    const render = () => {
-      tick++;
-      ctx.clearRect(0, 0, width, height);
+    let animId = 0;
+    let lastTime = performance.now();
+    let elapsedFrames = 0;
+    let isHidden = document.hidden;
+
+    const render = (now: number) => {
+      if (isHidden) return;
+
+      // Delta-time normalized to 60fps frames (clamped so scroll spikes/tab resume never jump)
+      const rawMs = now - lastTime;
+      lastTime = now;
+      const dt = rawMs > 0 ? Math.min(rawMs, 40) / 16.6667 : 1;
+      elapsedFrames += dt;
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       while (burstQueueRef.current > 0) {
         burstQueueRef.current -= 1;
         spawnGoldenRadiance();
       }
 
+      const scaleUnit = dpr / SPRITE_DRAW_SIZE;
+
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-        p.y += p.speedY;
-        p.x += Math.sin(tick * p.swaySpeed + i) * p.swayDist + p.speedX;
-        p.angle += p.angleSpeed;
-        p.flipPhase += p.flipSpeed;
+        p.y += p.speedY * dt;
+        p.x += (Math.sin(elapsedFrames * p.swaySpeed + i) * p.swayDist + p.speedX) * dt;
+        p.angle += p.angleSpeed * dt;
+        p.flipPhase += p.flipSpeed * dt;
 
         if (p.y > height + 24) {
           p.y = -20;
@@ -236,48 +294,69 @@ export function FallingKeratonGold({
         const pulse =
           p.kind === "sparkle" ? 0.45 + Math.abs(Math.sin(p.flipPhase * 1.4)) * 0.55 : 1;
 
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.angle);
-        ctx.scale(scaleX, 1);
+        const cos = Math.cos(p.angle);
+        const sin = Math.sin(p.angle);
+        const sy = p.size * scaleUnit;
+        const sx = sy * scaleX;
+
+        ctx.setTransform(cos * sx, sin * sx, -sin * sy, cos * sy, p.x * dpr, p.y * dpr);
         ctx.globalAlpha = p.opacity * pulse;
-        drawKeratonParticle(ctx, p.size, p.color, p.kind);
-        ctx.restore();
+        ctx.drawImage(p.sprite, -SPRITE_HALF, -SPRITE_HALF);
       }
 
-      for (let i = burstParticles.length - 1; i >= 0; i--) {
-        const b = burstParticles[i];
-        b.life += 1;
-        if (b.life >= b.maxLife) {
-          burstParticles.splice(i, 1);
-          continue;
+      if (burstParticles.length > 0) {
+        const drag = Math.pow(0.985, dt);
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+          const b = burstParticles[i];
+          b.life += dt;
+          if (b.life >= b.maxLife) {
+            burstParticles.splice(i, 1);
+            continue;
+          }
+          b.vx *= drag;
+          b.vy = b.vy * drag + b.gravity * dt;
+          b.x += (b.vx + Math.sin(b.life * 0.08 + i) * 0.4) * dt;
+          b.y += b.vy * dt;
+          b.angle += b.angleSpeed * dt;
+
+          const progress = b.life / b.maxLife;
+          const bloom =
+            progress < 0.18 ? 0.25 + (progress / 0.18) * 0.9 : 1.15 - progress * 0.25;
+          const alpha =
+            progress < 0.1 ? progress / 0.1 : Math.max(0, 1 - (progress - 0.36) / 0.64);
+
+          const cos = Math.cos(b.angle);
+          const sin = Math.sin(b.angle);
+          const s = b.maxSize * bloom * scaleUnit;
+
+          ctx.setTransform(cos * s, sin * s, -sin * s, cos * s, b.x * dpr, b.y * dpr);
+          ctx.globalAlpha = Math.min(0.94, alpha);
+          ctx.drawImage(b.sprite, -SPRITE_HALF, -SPRITE_HALF);
         }
-        b.vx *= 0.985;
-        b.vy = b.vy * 0.985 + b.gravity;
-        b.x += b.vx + Math.sin(b.life * 0.08 + i) * 0.4;
-        b.y += b.vy;
-        b.angle += b.angleSpeed;
-
-        const progress = b.life / b.maxLife;
-        const bloom = progress < 0.18 ? 0.25 + (progress / 0.18) * 0.9 : 1.15 - progress * 0.25;
-        const alpha = progress < 0.1 ? progress / 0.1 : Math.max(0, 1 - (progress - 0.36) / 0.64);
-
-        ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.rotate(b.angle);
-        ctx.scale(bloom, bloom);
-        ctx.globalAlpha = Math.min(0.94, alpha);
-        drawKeratonParticle(ctx, b.maxSize, b.color, b.kind);
-        ctx.restore();
       }
 
       animId = requestAnimationFrame(render);
     };
 
-    animId = requestAnimationFrame(render);
+    const handleVisibility = () => {
+      isHidden = document.hidden;
+      if (isHidden) {
+        cancelAnimationFrame(animId);
+      } else {
+        lastTime = performance.now();
+        animId = requestAnimationFrame(render);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    if (!isHidden) {
+      animId = requestAnimationFrame(render);
+    }
 
     return () => {
       cancelAnimationFrame(animId);
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      document.removeEventListener("visibilitychange", handleVisibility);
       if (ro) {
         ro.disconnect();
       } else {
@@ -291,12 +370,15 @@ export function FallingKeratonGold({
       ref={canvasRef}
       style={{
         position: contained ? "absolute" : "fixed",
-        top: 0,
-        left: 0,
-        width: contained ? "100%" : "100vw",
-        height: contained ? "100%" : "100vh",
+        inset: 0,
+        width: "100%",
+        height: "100%",
         pointerEvents: "none",
         zIndex: 30,
+        transform: "translate3d(0, 0, 0)",
+        willChange: "transform",
+        contain: "strict",
+        backfaceVisibility: "hidden",
       }}
       aria-hidden="true"
     />

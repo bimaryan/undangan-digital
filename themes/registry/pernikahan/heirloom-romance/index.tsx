@@ -1,6 +1,6 @@
 "use client";
 
-import React, { FormEvent, useEffect, useId, useMemo, useState } from "react";
+import React, { FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
@@ -10,6 +10,26 @@ import { extractLocationRegion } from "../../reuni/locationMeta";
 import { HeirloomGallery } from "./HeirloomGallery";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
 import "./heirloom-romance.css";
+
+const CURTAIN_AMBIENT_BOKEH = [
+  { id: 1, left: "16%", top: "20%", size: 54, delay: "0s", dur: "7.2s" },
+  { id: 2, left: "82%", top: "24%", size: 48, delay: "1.4s", dur: "6.8s" },
+  { id: 3, left: "24%", top: "68%", size: 42, delay: "0.7s", dur: "8.1s" },
+  { id: 4, left: "78%", top: "64%", size: 52, delay: "2.1s", dur: "7.5s" },
+  { id: 5, left: "42%", top: "14%", size: 34, delay: "1.1s", dur: "6.2s" },
+  { id: 6, left: "60%", top: "78%", size: 38, delay: "2.6s", dur: "7.8s" },
+];
+
+const CURTAIN_MOTES = [
+  { id: 1, left: "48%", top: "24%", dx: "-68px", dy: "94px", delay: "0.08s", size: 6, rot: "-32deg", tone: "gold" },
+  { id: 2, left: "52%", top: "28%", dx: "74px", dy: "88px", delay: "0.14s", size: 9, rot: "44deg", tone: "rose" },
+  { id: 3, left: "49%", top: "42%", dx: "-92px", dy: "48px", delay: "0.18s", size: 8, rot: "-54deg", tone: "rose" },
+  { id: 4, left: "51%", top: "46%", dx: "88px", dy: "56px", delay: "0.22s", size: 6, rot: "28deg", tone: "gold" },
+  { id: 5, left: "47%", top: "58%", dx: "-78px", dy: "-36px", delay: "0.26s", size: 5, rot: "18deg", tone: "gold" },
+  { id: 6, left: "53%", top: "62%", dx: "82px", dy: "-28px", delay: "0.30s", size: 9, rot: "-42deg", tone: "rose" },
+  { id: 7, left: "50%", top: "36%", dx: "-42px", dy: "112px", delay: "0.34s", size: 5, rot: "24deg", tone: "gold" },
+  { id: 8, left: "50%", top: "52%", dx: "48px", dy: "102px", delay: "0.38s", size: 8, rot: "-36deg", tone: "rose" },
+];
 
 const DEFAULT_ACCOUNTS: AccountItem[] = [
   { id: "bca", type: "bank", label: "BCA", no: "1234 5678 90", name: "Raka & Nadia" },
@@ -324,42 +344,225 @@ export default function HeirloomRomanceTheme({
   const guestIdParam = previewMode ? null : searchParams.get("tid") || searchParams.get("tamu_id");
   const guest = guestParam || initialGuest || "Tamu Undangan";
 
-  const [curtainState, setCurtainState] = useState<"closed" | "opening" | "open">(
-    previewMode ? (previewSection === 1 ? "closed" : "open") : "closed"
+  const [isOpened, setIsOpened] = useState(
+    Boolean(previewMode && previewSection && previewSection > 1)
+  );
+  const [curtainPhase, setCurtainPhase] = useState<"idle" | "unclasp" | "parting" | "settling">(
+    "idle"
   );
   const [internalSection, setInternalSection] = useState<2 | 3>(2);
   const [heartBurstKey, setHeartBurstKey] = useState(0);
+  const curtainTimersRef = useRef<number[]>([]);
+  const shellRef = useRef<HTMLElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+
+  const clearCurtainTimers = () => {
+    curtainTimersRef.current.forEach((id) => window.clearTimeout(id));
+    curtainTimersRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => {
+      curtainTimersRef.current.forEach((id) => window.clearTimeout(id));
+      curtainTimersRef.current = [];
+    };
+  }, []);
 
   // Sinkronkan section antara mode pratinjau dan halaman undangan asli:
   // 1 = Tirai Sampul, 2 = Isi & Galeri, 3 = Penutup, RSVP & Amplop
   const activeSection: 1 | 2 | 3 = previewMode ? (previewSection ?? 2) : internalSection;
+  const isAnimatingCurtain = curtainPhase !== "idle";
   const showCurtainOverlay = previewMode
-    ? activeSection === 1 || curtainState === "opening"
-    : curtainState !== "open";
+    ? activeSection === 1 || isAnimatingCurtain
+    : !isOpened || isAnimatingCurtain;
+
+  // Content is actively visible once the velvet curtains start parting or have opened
+  const isContentLive =
+    !showCurtainOverlay || curtainPhase === "parting" || curtainPhase === "settling";
+
+  // 1. Choreographed Scroll-Triggered Reveal Observer ("Heirloom Keepsake & Velvet Love-Letter")
+  useEffect(() => {
+    if (!isContentLive) return;
+    const container = shellRef.current;
+    if (!container) return;
+
+    // Guarantee top=0 instantly on slide switch (overriding global html { scroll-behavior: smooth })
+    if (!previewMode && typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    }
+
+    const nodes = Array.from(container.querySelectorAll<HTMLElement>("[data-hr-reveal]"));
+    if (nodes.length === 0) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
+      nodes.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    nodes.forEach((el) => el.classList.remove("is-revealed"));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.14,
+        rootMargin: "0px 0px -60px 0px",
+      }
+    );
+
+    let raf1 = 0;
+    let raf2 = 0;
+    let foldTimer = 0;
+
+    raf1 = window.requestAnimationFrame(() => {
+      if (!previewMode && window.scrollY > 2) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      }
+      raf2 = window.requestAnimationFrame(() => {
+        nodes.forEach((el) => observer.observe(el));
+
+        foldTimer = window.setTimeout(() => {
+          const vh = window.innerHeight || 800;
+          nodes.forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.top >= -20 && r.top < vh * 0.74 && r.bottom > 0) {
+              el.classList.add("is-revealed");
+              observer.unobserve(el);
+            }
+          });
+        }, 70);
+      });
+    });
+
+    return () => {
+      if (raf1) window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      if (foldTimer) window.clearTimeout(foldTimer);
+      observer.disconnect();
+    };
+  }, [isContentLive, activeSection, previewMode]);
+
+  // 2. Smooth 60 FPS Burgundy-Gold Silk Ribbon Scroll Progress Thread (cached maxScroll)
+  useEffect(() => {
+    if (showCurtainOverlay) return;
+    let raf = 0;
+    let maxScroll = 1;
+
+    const recalcMaxScroll = () => {
+      const docEl = document.documentElement;
+      maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+    };
+
+    const updateProgress = () => {
+      raf = 0;
+      const bar = progressBarRef.current;
+      if (bar) {
+        const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(updateProgress);
+    };
+
+    const onResize = () => {
+      recalcMaxScroll();
+      onScroll();
+    };
+
+    recalcMaxScroll();
+    updateProgress();
+
+    let ro: ResizeObserver | null = null;
+    if (shellRef.current && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(onResize);
+      ro.observe(shellRef.current);
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [showCurtainOverlay, activeSection]);
 
   const goToSection = (next: 2 | 3) => {
-    setInternalSection(next);
     if (previewMode) {
+      setInternalSection(next);
       onPreviewSectionChange?.(next);
       return;
     }
     if (typeof window !== "undefined") {
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     }
+    setInternalSection(next);
   };
 
   const handleOpenInvitation = () => {
-    setCurtainState("opening");
-    setHeartBurstKey((k) => k + 1);
-    window.setTimeout(() => {
-      setCurtainState("open");
+    if (curtainPhase !== "idle") return;
+    clearCurtainTimers();
+
+    if (!previewMode && typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      setCurtainPhase("settling");
+      const t1 = window.setTimeout(() => {
+        setIsOpened(true);
+        setInternalSection(2);
+        if (previewMode) onPreviewSectionChange?.(2);
+      }, 180);
+      const t2 = window.setTimeout(() => setCurtainPhase("idle"), 320);
+      curtainTimersRef.current = [t1, t2];
+      return;
+    }
+
+    // Phase 1 (0–420ms): Locket & cover text rise away gently while golden seam light blooms
+    setCurtainPhase("unclasp");
+
+    // Phase 2 (420–2020ms): Weighted burgundy velvet drapes, sliding brass rings & trailing lace sheers part smoothly
+    const tParting = window.setTimeout(() => {
+      setCurtainPhase("parting");
+      setHeartBurstKey((k) => k + 1);
+    }, 420);
+
+    // Phase 3 (2020–2440ms): Brass rod lifts cleanly after drapes fully exit; Section 2 is already in place underneath
+    const tSettling = window.setTimeout(() => {
+      setCurtainPhase("settling");
+    }, 2020);
+
+    const tCommit = window.setTimeout(() => {
+      setIsOpened(true);
       setInternalSection(2);
       if (previewMode) {
         onPreviewSectionChange?.(2);
       }
-    }, 1150);
+    }, 2280);
+
+    const tDone = window.setTimeout(() => {
+      setCurtainPhase("idle");
+    }, 2440);
+
+    curtainTimersRef.current = [tParting, tSettling, tCommit, tDone];
   };
 
   const dj = data?.data_json || {};
@@ -545,24 +748,33 @@ export default function HeirloomRomanceTheme({
   const weddingYear = String(eventDateObj.getFullYear());
   const galleryMaxSlots = layoutId === "ringkas" ? Math.min(2, gridSpec.gallerySlotCount || 2) : 8;
 
-  const showMainBody = activeSection === 2;
-  const showClosingBody = activeSection === 3;
+  const showClosingBody = activeSection === 3 && !showCurtainOverlay;
+  // Render Section 2 smoothly underneath the parting velvet curtains so there is ZERO sudden pop/jump!
+  const showMainBody = !showClosingBody;
 
   const rsvpInner = (
     <>
-      <h2 style={{ textAlign: "center", fontSize: 27, color: "var(--hr-maroon)" }}>
-        Konfirmasi Kehadiran
-      </h2>
-      <label htmlFor={previewMode ? "hr-prev-nama" : "hr-nama"}>Nama Tamu</label>
-      <input
-        id={previewMode ? "hr-prev-nama" : "hr-nama"}
-        name="nama"
-        type="text"
-        placeholder="Nama lengkap Anda"
-        required={!previewMode}
-        defaultValue={guest !== "Tamu Undangan" ? guest : ""}
-      />
-      <div style={{ display: "flex", gap: 20, margin: "12px 0 6px", fontSize: 16 }}>
+      <div className="hr-rsvp-head-block">
+        <h2 style={{ textAlign: "center", fontSize: 27, color: "var(--hr-maroon)" }}>
+          Konfirmasi Kehadiran
+        </h2>
+        <span className="hr-rsvp-lace-rule" aria-hidden="true" />
+      </div>
+      <div className="hr-rsvp-field-group">
+        <label htmlFor={previewMode ? "hr-prev-nama" : "hr-nama"}>Nama Tamu</label>
+        <input
+          id={previewMode ? "hr-prev-nama" : "hr-nama"}
+          name="nama"
+          type="text"
+          placeholder="Nama lengkap Anda"
+          required={!previewMode}
+          defaultValue={guest !== "Tamu Undangan" ? guest : ""}
+        />
+      </div>
+      <div
+        className="hr-rsvp-field-group"
+        style={{ display: "flex", gap: 20, margin: "12px 0 6px", fontSize: 16 }}
+      >
         <label style={{ display: "flex", alignItems: "center", gap: 6, margin: 0, cursor: "pointer" }}>
           <input type="radio" name={previewMode ? "hr-prev-hadir" : "hadir"} value="Hadir" defaultChecked />
           Hadir
@@ -572,20 +784,24 @@ export default function HeirloomRomanceTheme({
           Berhalangan
         </label>
       </div>
-      <label htmlFor={previewMode ? "hr-prev-ucapan" : "hr-ucapan"}>Ucapan &amp; Doa Restu</label>
-      <textarea
-        id={previewMode ? "hr-prev-ucapan" : "hr-ucapan"}
-        name="ucapan"
-        placeholder={`Tulis doa terbaik untuk ${coupleParts.first} & ${coupleParts.second}...`}
-      />
-      <button
-        type={previewMode ? "button" : "submit"}
-        onClick={previewMode ? () => setSubmitted(true) : undefined}
-        className="hr-btn"
-        style={{ width: "100%", marginTop: 16 }}
-      >
-        Kirim Ucapan ♥
-      </button>
+      <div className="hr-rsvp-field-group">
+        <label htmlFor={previewMode ? "hr-prev-ucapan" : "hr-ucapan"}>Ucapan &amp; Doa Restu</label>
+        <textarea
+          id={previewMode ? "hr-prev-ucapan" : "hr-ucapan"}
+          name="ucapan"
+          placeholder={`Tulis doa terbaik untuk ${coupleParts.first} & ${coupleParts.second}...`}
+        />
+      </div>
+      <div className="hr-rsvp-field-group">
+        <button
+          type={previewMode ? "button" : "submit"}
+          onClick={previewMode ? () => setSubmitted(true) : undefined}
+          className="hr-btn"
+          style={{ width: "100%", marginTop: 16 }}
+        >
+          Kirim Ucapan ♥
+        </button>
+      </div>
       {submitted ? (
         <p style={{ marginTop: 12, textAlign: "center", fontWeight: 700, color: "#246348" }}>
           Terima kasih, konfirmasi &amp; doa Anda telah tercatat.
@@ -595,51 +811,140 @@ export default function HeirloomRomanceTheme({
   );
 
   return (
-    <div className={`theme-heirloom-romance${previewMode ? " preview-mobile" : ""}`}>
+    <div
+      className={[
+        "theme-heirloom-romance",
+        previewMode ? "preview-mobile" : "",
+        showCurtainOverlay ? "is-curtain-active" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
       {/* Animasi guguran hati + ledakan hati bermekaran saat tirai terbuka */}
       <FallingHearts contained={previewMode} count={previewMode ? 11 : 18} burstKey={heartBurstKey} />
 
-      {musikUrl && showMusik && !previewMode ? (
+      {musikUrl && showMusik && !previewMode && (isOpened || isAnimatingCurtain) ? (
         <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
       ) : null}
 
-      {/* TIRAI VELVET BURGUNDY REALISTIS BEREMBUS ANGIN SEBELUM DIBUKA */}
+      {/* TIRAI VELVET BURGUNDY REALISTIS BERLAPIS RENDA KRIM — TERBUKA HALUS TANPA LONCATAN */}
       {showCurtainOverlay ? (
         <div
-          className={`hr-curtain-stage${curtainState === "opening" ? " is-opening" : ""}`}
+          className={[
+            "hr-curtain-stage",
+            curtainPhase !== "idle" ? `phase-${curtainPhase}` : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           role="region"
           aria-label="Sampul Tirai Undangan"
         >
-          {/* Warm candlelit air gap & fluttering antique cream lace sheer under-veil behind center seam */}
+          {/* Warm candlelit air gap glowing gently behind center velvet seam */}
           <div className="hr-curtain-breeze-glow" aria-hidden="true" />
-          <div className="hr-curtain-sheer hr-curtain-sheer-left" aria-hidden="true" />
-          <div className="hr-curtain-sheer hr-curtain-sheer-right" aria-hidden="true" />
 
-          {/* Left Crisp HD Velvet Wing (Single Sharp Layer — Zero Ghosting) */}
-          <div className="hr-curtain-wing hr-curtain-wing-left" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/heirloom-curtain-left.jpg" alt="" className="hr-velvet-img" />
-            <div className="hr-curtain-wind-shadow is-left" />
+          {/* Layer 1 (Trailing +160ms): Translucent Antique Cream Lace Sheer Under-Curtains */}
+          <div
+            className="hr-curtain-sheer-track hr-curtain-sheer-track-left"
+            aria-hidden="true"
+          >
+            <div className="hr-curtain-sheer hr-curtain-sheer-left" />
+          </div>
+          <div
+            className="hr-curtain-sheer-track hr-curtain-sheer-track-right"
+            aria-hidden="true"
+          >
+            <div className="hr-curtain-sheer hr-curtain-sheer-right" />
           </div>
 
-          {/* Right Crisp HD Velvet Wing (Single Sharp Layer — Zero Ghosting) */}
-          <div className="hr-curtain-wing hr-curtain-wing-right" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/heirloom-curtain-right.jpg" alt="" className="hr-velvet-img" />
-            <div className="hr-curtain-wind-shadow is-right" />
+          {/* Layer 2 (Weighted Primary): Left Crisp HD Burgundy Velvet Drape */}
+          <div className="hr-curtain-track hr-curtain-track-left" aria-hidden="true">
+            <div className="hr-curtain-wing hr-curtain-wing-left">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/heirloom-curtain-left.jpg"
+                alt=""
+                decoding="sync"
+                className="hr-velvet-img"
+              />
+              <div className="hr-curtain-wind-shadow is-left" />
+              <div className="hr-curtain-edge-glow" />
+            </div>
           </div>
 
-          {/* Brushed Antique-Brass Curtain Rod & Rings casting realistic header shadow */}
+          {/* Layer 2 (Weighted Primary): Right Crisp HD Burgundy Velvet Drape */}
+          <div className="hr-curtain-track hr-curtain-track-right" aria-hidden="true">
+            <div className="hr-curtain-wing hr-curtain-wing-right">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/heirloom-curtain-right.jpg"
+                alt=""
+                decoding="sync"
+                className="hr-velvet-img"
+              />
+              <div className="hr-curtain-wind-shadow is-right" />
+              <div className="hr-curtain-edge-glow" />
+            </div>
+          </div>
+
+          {/* Candlelit Gold Motes & Velvet Rose Petals sweeping out from the parting seam */}
+          <div className="hr-curtain-motes" aria-hidden="true">
+            {CURTAIN_MOTES.map((m) => (
+              <span
+                key={m.id}
+                className={`hr-curtain-mote is-${m.tone}`}
+                style={
+                  {
+                    left: m.left,
+                    top: m.top,
+                    width: `${m.size}px`,
+                    height:
+                      m.tone === "rose"
+                        ? `${Math.round(m.size * 1.4)}px`
+                        : `${m.size}px`,
+                    "--dx": m.dx,
+                    "--dy": m.dy,
+                    "--rot": m.rot,
+                    animationDelay: m.delay,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+          </div>
+
+          {/* Brushed Antique-Brass Curtain Rod & Synchronized Sliding Brass Rings */}
           <div className="hr-curtain-rod-wrap" aria-hidden="true">
             <div className="hr-curtain-rod" />
-            <div className="hr-curtain-rings">
-              {Array.from({ length: 12 }).map((_, idx) => (
-                <span key={`ring-${idx}`} className="hr-curtain-ring" />
+            <div className="hr-curtain-rings-half hr-rings-left">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <span key={`ring-l-${idx}`} className="hr-curtain-ring" />
+              ))}
+            </div>
+            <div className="hr-curtain-rings-half hr-rings-right">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <span key={`ring-r-${idx}`} className="hr-curtain-ring" />
               ))}
             </div>
           </div>
 
           <div className="hr-curtain-spotlight" aria-hidden="true" />
+
+          {/* Living Candlelit Opera-House Chandelier Bokeh Breathing Across the Velvet Cover */}
+          <div className="hr-curtain-ambient-bokeh" aria-hidden="true">
+            {CURTAIN_AMBIENT_BOKEH.map((b) => (
+              <span
+                key={b.id}
+                className="hr-ambient-orb"
+                style={{
+                  left: b.left,
+                  top: b.top,
+                  width: `${b.size}px`,
+                  height: `${b.size}px`,
+                  animationDelay: b.delay,
+                  animationDuration: b.dur,
+                }}
+              />
+            ))}
+          </div>
 
           <div className="hr-curtain-center">
             <div className="hr-curtain-region-pill">{dynamicRegion}</div>
@@ -781,8 +1086,28 @@ export default function HeirloomRomanceTheme({
         </div>
       ) : null}
 
-      {/* ISI UNDANGAN BERBINGKAI RENDA KREM ANTIK */}
-      <main className="hr-shell">
+      {/* ISI UNDANGAN BERBINGKAI RENDA KREM ANTIK — TERSINGKAP LANGSUNG DI BALIK TIRAI */}
+      <main
+        ref={shellRef}
+        className={[
+          "hr-shell",
+          showCurtainOverlay && (curtainPhase === "idle" || curtainPhase === "unclasp")
+            ? "is-behind-curtain"
+            : "",
+          showCurtainOverlay && (curtainPhase === "parting" || curtainPhase === "settling")
+            ? "is-unveiling"
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        {/* Delicate Burgundy-Gold Silk Ribbon Reading Progress Thread */}
+        {!previewMode && !showCurtainOverlay ? (
+          <div className="hr-scroll-progress-track" aria-hidden="true">
+            <div ref={progressBarRef} className="hr-scroll-progress-bar" />
+          </div>
+        ) : null}
+
         <div className="hr-lace-frame">
           <div className="hr-sheet">
             {/* Watermark karangan hati samar di belakang kaligrafi */}
@@ -799,31 +1124,37 @@ export default function HeirloomRomanceTheme({
               />
             </svg>
 
-            <div key={activeSection} className="hr-content hr-reveal-animate">
+            <div key={showClosingBody ? "closing" : "main"} className="hr-content">
               {showMainBody ? (
                 <>
                   {/* 1. LIONTIN HATI GANDA + KALIGRAFI */}
-                  <TwinHeartLocketHero
-                    groomPhoto={fotoMempelaiPria}
-                    bridePhoto={fotoMempelaiWanita}
-                    groomLabel="Mempelai Pria"
-                    brideLabel="Mempelai Wanita"
-                  />
+                  <div data-hr-reveal="locket-swing" data-hr-delay="1">
+                    <TwinHeartLocketHero
+                      groomPhoto={fotoMempelaiPria}
+                      bridePhoto={fotoMempelaiWanita}
+                      groomLabel="Mempelai Pria"
+                      brideLabel="Mempelai Wanita"
+                    />
+                  </div>
 
-                  <div className="hr-couple-stagger">
+                  <div
+                    className="hr-couple-stagger"
+                    data-hr-reveal="calligraphy-sweep"
+                    data-hr-delay="2"
+                  >
                     <div className="hr-script hr-name-first">{coupleParts.first}</div>
                     <div className="hr-name-amp">&amp;</div>
                     <div className="hr-script hr-name-second">{coupleParts.second}</div>
                   </div>
 
-                  <p className="hr-opening-quote">
+                  <p className="hr-opening-quote" data-hr-reveal="ribbon-float" data-hr-delay="3">
                     Di hari istimewa ini kami akan mengucap janji suci di hadapan keluarga dan
                     sahabat tercinta. Kami sangat berharap kehadiran &amp; doa restu Anda.
                   </p>
 
                   {/* 2. MINI KALENDER + DUA MEDALI HATI BURGUNDY (IKONIK!) */}
                   <div className="hr-cal-hearts-grid">
-                    <div className="hr-mini-cal">
+                    <div className="hr-mini-cal" data-hr-reveal="keepsake-flip">
                       <div className="hr-cal-month">{calendarData.title}</div>
                       <div className="hr-cal-grid">
                         {["SN", "SL", "RB", "KM", "JM", "SB", "MG"].map((d) => (
@@ -844,7 +1175,7 @@ export default function HeirloomRomanceTheme({
                       </div>
                     </div>
 
-                    <div className="hr-hearts-pair">
+                    <div className="hr-hearts-pair" data-hr-reveal="heart-wax-stamp">
                       <ScallopedHeartBadge
                         title="AKAD"
                         subtitle={hariAcara}
@@ -861,7 +1192,7 @@ export default function HeirloomRomanceTheme({
 
                   {/* 3. COUNTDOWN */}
                   {showCountdown ? (
-                    <div className="hr-card">
+                    <div className="hr-card" data-hr-reveal="countdown-keepsake">
                       <p className="hr-eyebrow">Menuju Hari Bahagia</p>
                       <div className="hr-countdown">
                         <div className="hr-countdown-box">
@@ -883,11 +1214,11 @@ export default function HeirloomRomanceTheme({
                   {/* 4. PROFIL 2 MEMPELAI */}
                   {showCoupleProfile ? (
                     <>
-                      <div className="hr-divider" aria-hidden="true">
+                      <div className="hr-divider" data-hr-reveal="lace-stitch" aria-hidden="true">
                         <span>♥</span>
                       </div>
                       <div className="hr-couple-profiles">
-                        <div>
+                        <div data-hr-reveal="cameo-left">
                           <div className="hr-profile-avatar">
                             {fotoMempelaiPria ? (
                               /* eslint-disable-next-line @next/next/no-img-element */
@@ -909,11 +1240,12 @@ export default function HeirloomRomanceTheme({
                         <span
                           className="hr-script"
                           style={{ fontSize: 32, color: "var(--hr-maroon)", marginTop: -24 }}
+                          data-hr-reveal="heart-pop"
                           aria-hidden="true"
                         >
                           &amp;
                         </span>
-                        <div>
+                        <div data-hr-reveal="cameo-right">
                           <div className="hr-profile-avatar">
                             {fotoMempelaiWanita ? (
                               /* eslint-disable-next-line @next/next/no-img-element */
@@ -939,7 +1271,7 @@ export default function HeirloomRomanceTheme({
                   {/* 5. DETAIL JADWAL & LOKASI MAPS */}
                   {showAkadResepsi ? (
                     <div className="hr-dual-cards">
-                      <div className="hr-event-card">
+                      <div className="hr-event-card" data-hr-reveal="keepsake-flip">
                         <p className="hr-eyebrow" style={{ fontSize: 11, color: "var(--hr-maroon)" }}>
                           Akad Nikah
                         </p>
@@ -953,7 +1285,11 @@ export default function HeirloomRomanceTheme({
                           {akadLokasi}
                         </p>
                       </div>
-                      <div className="hr-event-card">
+                      <div
+                        className="hr-event-card"
+                        data-hr-reveal="keepsake-flip"
+                        data-hr-delay="2"
+                      >
                         <p className="hr-eyebrow" style={{ fontSize: 11, color: "var(--hr-maroon)" }}>
                           Resepsi
                         </p>
@@ -969,7 +1305,7 @@ export default function HeirloomRomanceTheme({
                       </div>
                     </div>
                   ) : (
-                    <div className="hr-card">
+                    <div className="hr-card" data-hr-reveal="keepsake-flip">
                       <p className="hr-eyebrow" style={{ color: "var(--hr-maroon)" }}>
                         Waktu &amp; Tempat
                       </p>
@@ -983,7 +1319,10 @@ export default function HeirloomRomanceTheme({
                     </div>
                   )}
 
-                  <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 14 }}>
+                  <div
+                    style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 14 }}
+                    data-hr-reveal="ribbon-float"
+                  >
                     <a
                       href={previewMode ? undefined : mapsUrl}
                       target={previewMode ? undefined : "_blank"}
@@ -1006,26 +1345,33 @@ export default function HeirloomRomanceTheme({
 
                   {/* 6. GALERI PREWEDDING BESPOKE HEIRLOOM ROMANCE (8 FOTO) */}
                   {showGallery && !gridSpec.timelineBeforeGallery ? (
-                    <HeirloomGallery
-                      items={galleryItems}
-                      kicker={gridSpec.galleryKicker}
-                      title={gridSpec.galleryTitle}
-                      coupleDisplay={coupleDisplay}
-                      weddingYear={weddingYear}
-                      maxSlots={galleryMaxSlots}
-                      previewMode={previewMode}
-                    />
+                    <div data-hr-reveal="keepsake-flip">
+                      <HeirloomGallery
+                        items={galleryItems}
+                        kicker={gridSpec.galleryKicker}
+                        title={gridSpec.galleryTitle}
+                        coupleDisplay={coupleDisplay}
+                        weddingYear={weddingYear}
+                        maxSlots={galleryMaxSlots}
+                        previewMode={previewMode}
+                      />
+                    </div>
                   ) : null}
 
                   {/* 7. KISAH CINTA / RUNDOWN */}
                   {showLoveStory || showRundown ? (
-                    <div className="hr-card">
+                    <div className="hr-card" data-hr-reveal="ribbon-float">
                       <p className="hr-eyebrow" style={{ color: "var(--hr-maroon)" }}>
                         {showLoveStory ? "Kisah Cinta Kami" : "Susunan Acara"}
                       </p>
                       <div className="hr-timeline">
                         {timelineItems.map((item, idx) => (
-                          <div key={`${item.time}-${idx}`} className="hr-timeline-item">
+                          <div
+                            key={`${item.time}-${idx}`}
+                            className="hr-timeline-item"
+                            data-hr-reveal="timeline-stitch"
+                            style={{ transitionDelay: `${0.06 + idx * 0.08}s` }}
+                          >
                             <span className="hr-timeline-dot" aria-hidden="true" />
                             <strong style={{ display: "block", fontSize: 16 }}>
                               {item.time ? `${item.time} · ` : ""}
@@ -1042,14 +1388,18 @@ export default function HeirloomRomanceTheme({
 
                   {/* 8. DRESSCODE */}
                   {showDresscode ? (
-                    <div className="hr-card">
+                    <div className="hr-card" data-hr-reveal="ribbon-float">
                       <p className="hr-eyebrow" style={{ color: "var(--hr-maroon)" }}>
                         Dresscode Tamu
                       </p>
                       <p style={{ marginTop: 6, fontSize: 14.5, color: "var(--hr-muted)" }}>
                         {dresscodeNote}
                       </p>
-                      <div className="hr-swatches" aria-hidden="true">
+                      <div
+                        className="hr-swatches"
+                        data-hr-reveal="swatch-beads"
+                        aria-hidden="true"
+                      >
                         {dresscodeColors.map((hex, idx) => (
                           <span key={`${hex}-${idx}`} style={{ background: hex }} />
                         ))}
@@ -1058,20 +1408,26 @@ export default function HeirloomRomanceTheme({
                   ) : null}
 
                   {showGallery && gridSpec.timelineBeforeGallery ? (
-                    <HeirloomGallery
-                      items={galleryItems}
-                      kicker={gridSpec.galleryKicker}
-                      title={gridSpec.galleryTitle}
-                      coupleDisplay={coupleDisplay}
-                      weddingYear={weddingYear}
-                      maxSlots={galleryMaxSlots}
-                      previewMode={previewMode}
-                    />
+                    <div data-hr-reveal="keepsake-flip">
+                      <HeirloomGallery
+                        items={galleryItems}
+                        kicker={gridSpec.galleryKicker}
+                        title={gridSpec.galleryTitle}
+                        coupleDisplay={coupleDisplay}
+                        weddingYear={weddingYear}
+                        maxSlots={galleryMaxSlots}
+                        previewMode={previewMode}
+                      />
+                    </div>
                   ) : null}
 
                   {/* KAMI YANG BERBAHAGIA (Section Keluarga & Doa) */}
                   {orangBerbahagiaList.length > 0 || alamatKeluarga ? (
-                    <div className="hr-card" style={{ textAlign: "center" }}>
+                    <div
+                      className="hr-card"
+                      style={{ textAlign: "center" }}
+                      data-hr-reveal="keepsake-flip"
+                    >
                       <p className="hr-eyebrow" style={{ color: "var(--hr-maroon)", marginBottom: 10 }}>
                         Kami yang Berbahagia
                       </p>
@@ -1135,7 +1491,7 @@ export default function HeirloomRomanceTheme({
                     </div>
                   ) : null}
 
-                  <div style={{ marginTop: 24 }}>
+                  <div style={{ marginTop: 24 }} data-hr-reveal="ribbon-float">
                     <button
                       type="button"
                       className="hr-btn"
@@ -1151,7 +1507,7 @@ export default function HeirloomRomanceTheme({
               {/* 9. PENUTUP, TURUT MENGUNDANG, RSVP & AMPLOP */}
               {showClosingBody ? (
                 <>
-                  <div style={{ paddingTop: 18 }}>
+                  <div style={{ paddingTop: 18 }} data-hr-reveal="ribbon-float" data-hr-delay="1">
                     <button
                       type="button"
                       className="hr-btn hr-btn-ghost"
@@ -1163,13 +1519,21 @@ export default function HeirloomRomanceTheme({
                   </div>
 
                   {turutMengundangList.length > 0 ? (
-                    <div className="hr-card" style={{ textAlign: "left" }}>
+                    <div
+                      className="hr-card"
+                      style={{ textAlign: "left" }}
+                      data-hr-reveal="turut-letter"
+                      data-hr-delay="2"
+                    >
                       <p className="hr-eyebrow" style={{ textAlign: "center", color: "var(--hr-maroon)", marginBottom: 10 }}>
                         Turut Mengundang
                       </p>
                       <ol style={{ margin: 0, paddingLeft: 18, fontSize: 15.5, color: "var(--hr-ink)" }}>
                         {turutMengundangList.map((item, idx) => (
-                          <li key={idx} style={{ padding: "4px 0" }}>
+                          <li
+                            key={idx}
+                            style={{ padding: "4px 0", transitionDelay: `${0.06 + idx * 0.065}s` }}
+                          >
                             {item}
                           </li>
                         ))}
@@ -1185,12 +1549,14 @@ export default function HeirloomRomanceTheme({
                       color: "var(--hr-muted)",
                       padding: "0 8px",
                     }}
+                    data-hr-reveal="ribbon-float"
+                    data-hr-delay="2"
                   >
                     ” {ayat} ”
                   </p>
 
-                  {/* RSVP */}
-                  <div className="hr-card hr-rsvp-box">
+                  {/* RSVP LOVE-LETTER STATIONERY */}
+                  <div className="hr-card hr-rsvp-box" data-hr-reveal="rsvp-loveletter">
                     {previewMode ? (
                       <div>{rsvpInner}</div>
                     ) : (
@@ -1198,9 +1564,9 @@ export default function HeirloomRomanceTheme({
                     )}
                   </div>
 
-                  {/* AMPLOP DIGITAL */}
+                  {/* AMPLOP DIGITAL KEEPSAKE */}
                   {showAmplop ? (
-                    <div className="hr-card">
+                    <div className="hr-card hr-gift-keepsake" data-hr-reveal="gift-keepsake">
                       <p className="hr-eyebrow" style={{ color: "var(--hr-maroon)" }}>
                         Tanda Kasih
                       </p>
@@ -1210,7 +1576,7 @@ export default function HeirloomRomanceTheme({
                       <p style={{ marginTop: 6, fontSize: 14.5, color: "var(--hr-muted)" }}>
                         Doa restu Anda adalah hadiah terindah. Bila berkenan memberi tanda kasih:
                       </p>
-                      <div className="hr-chips">
+                      <div className="hr-chips" data-hr-reveal="chips-wave">
                         {accountList.map((item) => (
                           <button
                             key={item.id}
@@ -1224,7 +1590,7 @@ export default function HeirloomRomanceTheme({
                         ))}
                       </div>
                       {activeAcc ? (
-                        <div className="hr-acc-card">
+                        <div className="hr-acc-card" data-hr-reveal="velvet-card">
                           <div style={{ fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: "#E6D2B7" }}>
                             {activeAcc.type === "bank" ? "Transfer Bank" : "E-Wallet"}
                           </div>
@@ -1250,9 +1616,20 @@ export default function HeirloomRomanceTheme({
                     </div>
                   ) : null}
 
-                  <footer style={{ marginTop: 26, fontSize: 14.5, color: "var(--hr-muted)" }}>
-                    {footerText}
-                    <div className="hr-script" style={{ marginTop: 8, fontSize: 30, color: "var(--hr-maroon)" }}>
+                  <footer
+                    className="hr-heirloom-footer"
+                    style={{ marginTop: 26, fontSize: 14.5, color: "var(--hr-muted)" }}
+                    data-hr-reveal="heirloom-finale"
+                  >
+                    <div className="hr-footer-seal-wrap" aria-hidden="true">
+                      <span className="hr-footer-seal-halo" />
+                      <span className="hr-footer-seal-heart">♥</span>
+                    </div>
+                    <p className="hr-footer-note">{footerText}</p>
+                    <div
+                      className="hr-script hr-footer-couple"
+                      style={{ marginTop: 8, fontSize: 30, color: "var(--hr-maroon)" }}
+                    >
                       {coupleParts.first} &amp; {coupleParts.second}
                     </div>
                   </footer>

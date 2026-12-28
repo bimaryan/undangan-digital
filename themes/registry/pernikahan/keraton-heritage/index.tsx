@@ -123,7 +123,11 @@ function splitCoupleName(raw?: string): { first: string; second: string } {
 
 function FiligreeSeparator({ flipped = false }: { flipped?: boolean }) {
   return (
-    <div className={`kh-filigree-sep${flipped ? " is-flipped" : ""}`} aria-hidden="true">
+    <div
+      className={`kh-filigree-sep${flipped ? " is-flipped" : ""}`}
+      data-kh-reveal="unfold"
+      aria-hidden="true"
+    >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/images/keraton-heritage-divider.png" alt="" />
     </div>
@@ -238,6 +242,8 @@ export default function KeratonHeritageTheme({
   const [activeSection, setActiveSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
   const [goldBurstKey, setGoldBurstKey] = useState(0);
   const gununganRef = useRef<HTMLDivElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpened;
   const effectiveSection: 2 | 3 = previewMode
@@ -245,6 +251,131 @@ export default function KeratonHeritageTheme({
       ? 3
       : 2
     : activeSection;
+
+  // 1. Choreographed Scroll-Triggered Reveal Observer for Slide 2 (Acara & Kisah) & Slide 3 (Amplop & RSVP)
+  useEffect(() => {
+    if (effectiveShowCover) return;
+    const container = mainRef.current;
+    if (!container) return;
+
+    // Guarantee we start strictly at top=0 (instant, overriding global html { scroll-behavior: smooth })
+    // before observing, so switching from bottom of Slide 1 never sweeps upward and pre-triggers Slide 2!
+    if (!previewMode && typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    }
+
+    const nodes = Array.from(container.querySelectorAll<HTMLElement>("[data-kh-reveal]"));
+    if (nodes.length === 0) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
+      nodes.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    // Reset reveal state cleanly on slide switch so entrance choreography replays smoothly
+    nodes.forEach((el) => el.classList.remove("is-revealed"));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.14,
+        rootMargin: "0px 0px -64px 0px",
+      }
+    );
+
+    let raf1 = 0;
+    let raf2 = 0;
+    let foldTimer = 0;
+
+    // Wait 2 frames so scroll=0 and fresh slide layout are 100% settled before observing
+    raf1 = window.requestAnimationFrame(() => {
+      if (!previewMode && window.scrollY > 2) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      }
+      raf2 = window.requestAnimationFrame(() => {
+        nodes.forEach((el) => observer.observe(el));
+
+        // Reveal strictly above-the-fold items right after entering the slide
+        // (keeps lower sections like Amplop Card, RSVP & Doa Restu, and Closing waiting for scroll!)
+        foldTimer = window.setTimeout(() => {
+          const vh = window.innerHeight || 800;
+          nodes.forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.top >= -20 && r.top < vh * 0.74 && r.bottom > 0) {
+              el.classList.add("is-revealed");
+              observer.unobserve(el);
+            }
+          });
+        }, 70);
+      });
+    });
+
+    return () => {
+      if (raf1) window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      if (foldTimer) window.clearTimeout(foldTimer);
+      observer.disconnect();
+    };
+  }, [effectiveShowCover, effectiveSection, previewMode]);
+
+  // 2. Smooth 60 FPS Prada-Gold Top Scroll Progress Thread (cached maxScroll prevents layout thrash)
+  useEffect(() => {
+    if (effectiveShowCover) return;
+    let raf = 0;
+    let maxScroll = 1;
+
+    const recalcMaxScroll = () => {
+      const docEl = document.documentElement;
+      maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+    };
+
+    const updateProgress = () => {
+      raf = 0;
+      const bar = progressBarRef.current;
+      if (bar) {
+        const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(updateProgress);
+    };
+
+    const onResize = () => {
+      recalcMaxScroll();
+      onScroll();
+    };
+
+    recalcMaxScroll();
+    updateProgress();
+
+    let ro: ResizeObserver | null = null;
+    if (mainRef.current && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(onResize);
+      ro.observe(mainRef.current);
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [effectiveShowCover, effectiveSection]);
 
   const handleOpenDoors = () => {
     if (doorOpen) return;
@@ -283,8 +414,10 @@ export default function KeratonHeritageTheme({
     if (previewMode && onPreviewSectionChange) {
       onPreviewSectionChange(nextSec);
     } else {
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      }
       setActiveSection(nextSec);
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -453,7 +586,7 @@ export default function KeratonHeritageTheme({
         onComplete={handleDoorComplete}
       />
 
-      {musikUrl && showMusik && !previewMode && !effectiveShowCover ? (
+      {musikUrl && showMusik && !previewMode && (isOpened || doorOpen) ? (
         <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
       ) : null}
 
@@ -537,18 +670,37 @@ export default function KeratonHeritageTheme({
                   strokeWidth="2.3"
                 />
 
-                {/* Admin Couple Cover Photo or Built-In Pendopo Agung Cover Art */}
-                <image
-                  href={coverPhotoSrc}
-                  x="18"
-                  y="12"
-                  width="224"
-                  height="270"
-                  preserveAspectRatio={
-                    resolvedCoverPhoto.hasCustomPhoto ? "xMidYMin slice" : "xMidYMid slice"
-                  }
-                  clipPath="url(#kh-stage-gunungan-clip)"
-                />
+                {/* Admin Couple Cover Photo or Built-In Living Pendopo Agung World */}
+                <g clipPath="url(#kh-stage-gunungan-clip)">
+                  <g className="kh-cover-world-group">
+                    <image
+                      href={coverPhotoSrc}
+                      x="14"
+                      y="8"
+                      width="232"
+                      height="278"
+                      preserveAspectRatio={
+                        resolvedCoverPhoto.hasCustomPhoto ? "xMidYMin slice" : "xMidYMid slice"
+                      }
+                    />
+                  </g>
+                  {!resolvedCoverPhoto.hasCustomPhoto ? (
+                    <>
+                      <radialGradient id="kh-cover-robyong-glow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stopColor="#FFF7D6" stopOpacity="0.88" />
+                        <stop offset="45%" stopColor="#E6B856" stopOpacity="0.34" />
+                        <stop offset="100%" stopColor="#E6B856" stopOpacity="0" />
+                      </radialGradient>
+                      <circle
+                        cx="130"
+                        cy="92"
+                        r="48"
+                        fill="url(#kh-cover-robyong-glow)"
+                        className="kh-cover-lamp-pulse"
+                      />
+                    </>
+                  ) : null}
+                </g>
 
                 {/* Inner crisp prada-gold Gunungan line */}
                 <path
@@ -613,7 +765,14 @@ export default function KeratonHeritageTheme({
           SECTION 2 & 3: ONE UNIFIED ROYAL KERATON PENDOPO FOLIO
           ================================================================= */}
       {!effectiveShowCover ? (
-        <main className="kh-main">
+        <main ref={mainRef} className="kh-main">
+          {/* Delicate 24K Prada-Gold Top Scroll Reading Progress Thread */}
+          {!previewMode ? (
+            <div className="kh-scroll-progress-track" aria-hidden="true">
+              <div ref={progressBarRef} className="kh-scroll-progress-bar" />
+            </div>
+          ) : null}
+
           <article className="kh-folio" aria-label="Lembar Undangan Keraton Heritage">
             {/* Authentic carved gold outer border strips */}
             <div className="kh-edge-top" aria-hidden="true" />
@@ -653,19 +812,19 @@ export default function KeratonHeritageTheme({
                   className="kh-corner kh-corner-br"
                 />
 
-                <div className="kh-folio-body">
+                <div key={effectiveSection} className="kh-folio-body">
                   {effectiveSection === 2 ? (
                     <>
                       {/* 1. HERO CHAPTER: ROYAL KERATON PENDOPO MASTHEAD */}
                       <section className="kh-chapter kh-chapter-hero" aria-label="Kartu Utama Keraton">
-                        <div className="kh-masthead-bar">
+                        <div className="kh-masthead-bar" data-kh-reveal="rise">
                           <span>{dynamicRegion}</span>
                           <span className="kh-masthead-line" aria-hidden="true" />
                           <span>{dynamicCoords || `PAHARGYAN ${weddingYear}`}</span>
                         </div>
 
                         {/* Living Architectural Pendopo Agung Vignette */}
-                        <div className="kh-hero-vignette">
+                        <div className="kh-hero-vignette" data-kh-reveal="bloom" data-kh-delay="1">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src="/images/keraton-heritage-editorial-cover.jpg"
@@ -684,11 +843,13 @@ export default function KeratonHeritageTheme({
                           src="/images/keraton-heritage-gunungan.png"
                           alt="Gunungan Wayang Emas"
                           className="kh-hero-gunungan"
+                          data-kh-reveal="bloom"
+                          data-kh-delay="2"
                         />
 
                         <FiligreeSeparator />
 
-                        <h1 className="kh-hero-couple">
+                        <h1 className="kh-hero-couple" data-kh-reveal="rise" data-kh-delay="2">
                           {coupleParts.first}
                           {coupleParts.second ? (
                             <>
@@ -700,27 +861,27 @@ export default function KeratonHeritageTheme({
 
                         <FiligreeSeparator flipped />
 
-                        <p className="kh-hero-date">
+                        <p className="kh-hero-date" data-kh-reveal="rise" data-kh-delay="3">
                           {hariAcara}, {tanggalAcara}
                         </p>
 
-                        <p className="kh-hero-intro">
+                        <p className="kh-hero-intro" data-kh-reveal="rise" data-kh-delay="3">
                           {data?.ayat ||
                             "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pahargyan pernikahan putra-putri kami:"}
                         </p>
 
                         <div className="kh-hero-schedule">
-                          <div className="kh-hero-sched-item">
+                          <div className="kh-hero-sched-item" data-kh-reveal="left">
                             <div className="kh-hero-sched-title">AKAD NIKAH • {akadJam}</div>
                             <div className="kh-hero-sched-loc">{akadLokasi}</div>
                           </div>
-                          <div className="kh-hero-sched-item">
+                          <div className="kh-hero-sched-item" data-kh-reveal="right">
                             <div className="kh-hero-sched-title">RESEPSI • {resepsiJam}</div>
                             <div className="kh-hero-sched-loc">{resepsiLokasi}</div>
                           </div>
                         </div>
 
-                        <div className="kh-mini-cal">
+                        <div className="kh-mini-cal" data-kh-reveal="bloom">
                           <div className="kh-mini-cal-month">{cal.monthYear}</div>
                           <div className="kh-mini-cal-grid">
                             {["S", "M", "T", "W", "T", "F", "S"].map((d, idx) => (
@@ -744,7 +905,11 @@ export default function KeratonHeritageTheme({
 
                       {/* 2. SEAMLESS ROYAL GOLD COUNTDOWN BAND */}
                       {showCountdown ? (
-                        <section className="kh-countdown-band" aria-label="Hitung Mundur Hari Bahagia">
+                        <section
+                          className="kh-countdown-band"
+                          data-kh-reveal="countdown-wave"
+                          aria-label="Hitung Mundur Hari Bahagia"
+                        >
                           <div className="kh-sec-kicker">Menuju Hari Pahargyan</div>
                           <div className="kh-countdown-strip">
                             <div className="kh-cd-cell">
@@ -771,13 +936,13 @@ export default function KeratonHeritageTheme({
 
                       {/* 3. PROFIL MEMPELAI */}
                       <section className="kh-chapter" aria-label="Profil Mempelai">
-                        <div className="kh-sec-head">
+                        <div className="kh-sec-head" data-kh-reveal="rise">
                           <div className="kh-sec-kicker">Assalamu&apos;alaikum Wr. Wb.</div>
                           <h2 className="kh-sec-title">Mempelai Berbahagia</h2>
                         </div>
 
                         <div className="kh-couple-spread">
-                          <div className="kh-person">
+                          <div className="kh-person" data-kh-reveal="left">
                             <div className="kh-person-arch">
                               {fotoPria ? (
                                 /* eslint-disable-next-line @next/next/no-img-element */
@@ -795,11 +960,15 @@ export default function KeratonHeritageTheme({
                             <p className="kh-person-parents">{groomParents}</p>
                           </div>
 
-                          <div className="kh-couple-amp-center" aria-hidden="true">
+                          <div
+                            className="kh-couple-amp-center"
+                            data-kh-reveal="emblem"
+                            aria-hidden="true"
+                          >
                             &amp;
                           </div>
 
-                          <div className="kh-person">
+                          <div className="kh-person" data-kh-reveal="right">
                             <div className="kh-person-arch">
                               {fotoWanita ? (
                                 /* eslint-disable-next-line @next/next/no-img-element */
@@ -825,13 +994,13 @@ export default function KeratonHeritageTheme({
 
                       {/* 4. DETAIL ACARA & LABELED DRESSCODE PALETTE */}
                       <section className="kh-chapter" aria-label="Detail Acara dan Lokasi">
-                        <div className="kh-sec-head">
+                        <div className="kh-sec-head" data-kh-reveal="rise">
                           <div className="kh-sec-kicker">Rangkaian Pahargyan</div>
                           <h2 className="kh-sec-title">Akad &amp; Resepsi</h2>
                         </div>
 
                         <div className="kh-events-editorial">
-                          <div className="kh-event-col">
+                          <div className="kh-event-col" data-kh-reveal="left">
                             <div className="kh-event-icon-badge">
                               <KeratonRingsIcon size={22} />
                             </div>
@@ -851,9 +1020,13 @@ export default function KeratonHeritageTheme({
                             </div>
                           </div>
 
-                          <div className="kh-events-vline" aria-hidden="true" />
+                          <div
+                            className="kh-events-vline"
+                            data-kh-reveal="line-down"
+                            aria-hidden="true"
+                          />
 
-                          <div className="kh-event-col">
+                          <div className="kh-event-col" data-kh-reveal="right">
                             <div className="kh-event-icon-badge">
                               <KeratonPendopoIcon size={22} />
                             </div>
@@ -875,7 +1048,7 @@ export default function KeratonHeritageTheme({
                         </div>
 
                         {showMaps ? (
-                          <div className="kh-map-action">
+                          <div className="kh-map-action" data-kh-reveal="rise">
                             <a
                               href={mapsUrl}
                               target="_blank"
@@ -888,7 +1061,7 @@ export default function KeratonHeritageTheme({
                           </div>
                         ) : null}
 
-                        <div className="kh-dresscode-strip">
+                        <div className="kh-dresscode-strip" data-kh-reveal="swatches">
                           <div className="kh-dresscode-title">Panduan Busana &amp; Palet Warna</div>
                           <p className="kh-dresscode-text">{dresscodeNote}</p>
                           <div className="kh-swatches" aria-label="Palet warna dresscode">
@@ -912,14 +1085,18 @@ export default function KeratonHeritageTheme({
 
                       {/* 5. KISAH CINTA */}
                       <section className="kh-chapter" aria-label="Kisah Cinta">
-                        <div className="kh-sec-head">
+                        <div className="kh-sec-head" data-kh-reveal="rise">
                           <div className="kh-sec-kicker">Jejak Kasih</div>
                           <h2 className="kh-sec-title">Kisah Perjalanan Kami</h2>
                         </div>
 
                         <div className="kh-story-stem">
                           {timelineItems.map((item, idx) => (
-                            <div key={`tl-${idx}`} className="kh-stem-item">
+                            <div
+                              key={`tl-${idx}`}
+                              className="kh-stem-item"
+                              data-kh-reveal="left"
+                            >
                               <span className="kh-stem-dot" aria-hidden="true" />
                               <div className="kh-stem-year">{item.time}</div>
                               <div className="kh-stem-title">{item.title}</div>
@@ -934,22 +1111,24 @@ export default function KeratonHeritageTheme({
                         <>
                           <FiligreeSeparator />
                           <section className="kh-chapter" aria-label="Galeri Foto Prewedding">
-                            <div className="kh-sec-head">
+                            <div className="kh-sec-head" data-kh-reveal="rise">
                               <div className="kh-sec-kicker">{gridSpec.galleryKicker}</div>
                               <h2 className="kh-sec-title">{gridSpec.galleryTitle}</h2>
                             </div>
 
-                            <KeratonGallery
-                              items={galleryItems}
-                              coupleDisplay={coupleDisplay}
-                              weddingYear={weddingYear}
-                              maxSlots={
-                                layoutId === "ringkas"
-                                  ? Math.min(2, gridSpec.gallerySlotCount || 2)
-                                  : 8
-                              }
-                              previewMode={previewMode}
-                            />
+                            <div data-kh-reveal="bloom">
+                              <KeratonGallery
+                                items={galleryItems}
+                                coupleDisplay={coupleDisplay}
+                                weddingYear={weddingYear}
+                                maxSlots={
+                                  layoutId === "ringkas"
+                                    ? Math.min(2, gridSpec.gallerySlotCount || 2)
+                                    : 8
+                                }
+                                previewMode={previewMode}
+                              />
+                            </div>
                           </section>
                         </>
                       ) : null}
@@ -959,11 +1138,11 @@ export default function KeratonHeritageTheme({
                         <>
                           <FiligreeSeparator flipped />
                           <section className="kh-chapter" aria-label="Kami yang Berbahagia">
-                            <div className="kh-sec-head">
+                            <div className="kh-sec-head" data-kh-reveal="rise">
                               <div className="kh-sec-kicker">Keluarga Tuan Rumah</div>
                               <h2 className="kh-sec-title">Kami yang Berbahagia</h2>
                             </div>
-                            <div className="kh-host-list">
+                            <div className="kh-host-list" data-kh-reveal="bloom">
                               {orangBerbahagiaList.map((p, idx) => (
                                 <div key={`host-${idx}`}>
                                   {p.nama ? <div className="kh-host-name">{p.nama}</div> : null}
@@ -985,7 +1164,7 @@ export default function KeratonHeritageTheme({
 
                       {/* PAGINATION CTA TO SECTION 3 */}
                       <FiligreeSeparator />
-                      <div className="kh-nav-bar">
+                      <div className="kh-nav-bar" data-kh-reveal="rise">
                         <button
                           type="button"
                           onClick={() => handleGoSection(3)}
@@ -999,7 +1178,7 @@ export default function KeratonHeritageTheme({
                   ) : (
                     <>
                       {/* SECTION 3: ROYAL KERATON GUESTBOOK & GIFT MASTHEAD */}
-                      <div className="kh-s3-masthead">
+                      <div className="kh-s3-masthead" data-kh-reveal="bloom" data-kh-delay="1">
                         <div className="kh-s3-badge">
                           <KeratonQuillIcon size={18} />
                         </div>
@@ -1010,7 +1189,11 @@ export default function KeratonHeritageTheme({
                         </p>
                       </div>
 
-                      <div style={{ margin: "6px 0 10px" }}>
+                      <div
+                        style={{ margin: "6px 0 10px" }}
+                        data-kh-reveal="unfold"
+                        data-kh-delay="2"
+                      >
                         <KeratonKawungDivider />
                       </div>
 
@@ -1018,13 +1201,18 @@ export default function KeratonHeritageTheme({
                       {turutMengundangList.length > 0 ? (
                         <>
                           <section className="kh-chapter" aria-label="Turut Mengundang">
-                            <div className="kh-sec-head">
+                            <div className="kh-sec-head" data-kh-reveal="rise">
                               <div className="kh-sec-kicker">Keluarga Besar</div>
                               <h2 className="kh-sec-title">Turut Mengundang</h2>
                             </div>
-                            <ol className="kh-turut-list">
+                            <ol className="kh-turut-list" data-kh-reveal="turut-cascade">
                               {turutMengundangList.map((item, idx) => (
-                                <li key={`tm-${idx}`}>{item}</li>
+                                <li
+                                  key={`tm-${idx}`}
+                                  style={{ transitionDelay: `${0.06 + idx * 0.065}s` }}
+                                >
+                                  {item}
+                                </li>
                               ))}
                             </ol>
                           </section>
@@ -1035,21 +1223,26 @@ export default function KeratonHeritageTheme({
                       {/* AMPLOP DIGITAL */}
                       {showAmplop && safeActiveAcc ? (
                         <section className="kh-chapter" aria-label="Amplop Digital">
-                          <div className="kh-sec-head">
+                          <div className="kh-sec-head" data-kh-reveal="rise">
                             <div className="kh-sec-icon-row">
                               <KeratonGiftIcon size={20} />
                             </div>
                             <div className="kh-sec-kicker">Tanda Kasih</div>
                             <h2 className="kh-sec-title">Amplop Digital</h2>
                           </div>
-                          <p className="kh-gift-intro">
+                          <p className="kh-gift-intro" data-kh-reveal="rise">
                             Doa restu Bapak/Ibu/Saudara/i merupakan karunia terindah bagi kami. Namun
                             jika berkenan memberikan tanda kasih, dapat disalurkan melalui rekening
                             berikut:
                           </p>
 
                           {accounts.length > 1 ? (
-                            <div className="kh-acc-tabs" role="tablist" aria-label="Pilih rekening">
+                            <div
+                              className="kh-acc-tabs"
+                              role="tablist"
+                              aria-label="Pilih rekening"
+                              data-kh-reveal="tabs-wave"
+                            >
                               {accounts.map((acc, idx) => (
                                 <button
                                   key={acc.id || `${acc.label}-${idx}`}
@@ -1065,7 +1258,7 @@ export default function KeratonHeritageTheme({
                             </div>
                           ) : null}
 
-                          <div className="kh-gift-card">
+                          <div className="kh-gift-card" data-kh-reveal="bloom">
                             <div className="kh-gift-type">
                               {safeActiveAcc.type === "wallet" ? "E-Wallet" : "Transfer Bank"}
                             </div>
@@ -1118,34 +1311,47 @@ export default function KeratonHeritageTheme({
 
                       {showAmplop && showRsvp ? <FiligreeSeparator flipped /> : null}
 
-                      {/* RSVP & DOA RESTU */}
+                      {/* RSVP & DOA RESTU — PERSONALIZED QUILL & STAGGERED FORM MOTION */}
                       {showRsvp ? (
                         <section className="kh-chapter" aria-label="Konfirmasi Kehadiran dan Doa">
-                          <div className="kh-sec-head">
+                          <div className="kh-sec-head kh-rsvp-head" data-kh-reveal="rsvp-head">
+                            <div className="kh-sec-icon-row kh-rsvp-quill-badge">
+                              <KeratonQuillIcon size={18} />
+                            </div>
                             <div className="kh-sec-kicker">Konfirmasi Kehadiran</div>
                             <h2 className="kh-sec-title">RSVP &amp; Doa Restu</h2>
+                            <span className="kh-rsvp-gold-rule" aria-hidden="true" />
                           </div>
 
                           {previewMode ? (
-                            <div className="kh-rsvp-form">{rsvpFields}</div>
+                            <div className="kh-rsvp-form" data-kh-reveal="rsvp-cascade">
+                              {rsvpFields}
+                            </div>
                           ) : (
-                            <form className="kh-rsvp-form" onSubmit={handleSubmitRsvp}>
+                            <form
+                              className="kh-rsvp-form"
+                              data-kh-reveal="rsvp-cascade"
+                              onSubmit={handleSubmitRsvp}
+                            >
                               {rsvpFields}
                             </form>
                           )}
                         </section>
                       ) : null}
 
-                      {/* ROYAL GUNUNGAN CLOSING FOOTER */}
+                      {/* ROYAL GUNUNGAN CLOSING SANCTUARY FOOTER */}
                       <FiligreeSeparator />
-                      <footer className="kh-folio-footer">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src="/images/keraton-heritage-gunungan.png"
-                          alt=""
-                          aria-hidden="true"
-                          className="kh-footer-gunungan"
-                        />
+                      <footer className="kh-folio-footer" data-kh-reveal="closing-sanctuary">
+                        <div className="kh-footer-gunungan-wrap">
+                          <span className="kh-footer-gunungan-aura" aria-hidden="true" />
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src="/images/keraton-heritage-gunungan.png"
+                            alt=""
+                            aria-hidden="true"
+                            className="kh-footer-gunungan"
+                          />
+                        </div>
                         <div className="kh-footer-couple">{coupleDisplay}</div>
                         <p className="kh-footer-sub">{footerText}</p>
                       </footer>

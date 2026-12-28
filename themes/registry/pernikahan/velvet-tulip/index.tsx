@@ -1,15 +1,12 @@
 "use client";
 
-import React, { FormEvent, useEffect, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingTulipPetals } from "@/themes/shared/FallingTulipPetals";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import {
-  resolveWeddingCoverPhoto,
-  WeddingCoverBlank,
-} from "@/themes/shared/WeddingCoverBlank";
+import { resolveWeddingCoverPhoto } from "@/themes/shared/WeddingCoverBlank";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
 import { extractCoordsFromMapsUrl, extractLocationRegion } from "../../reuni/locationMeta";
 import { VelvetTulipGallery } from "./VelvetTulipGallery";
@@ -20,7 +17,10 @@ import {
   VelvetTulipReceptionIconSvg,
   VelvetTulipSalonCrestSvg,
 } from "./VelvetTulipOrnamentsSvg";
-import { VelvetTulipSalonOverlay } from "./VelvetTulipSalonOverlay";
+import {
+  VelvetTulipSalonOverlay,
+  type VelvetTulipOriginRect,
+} from "./VelvetTulipSalonOverlay";
 import "./velvet-tulip.css";
 
 const DEFAULT_ACCOUNTS: AccountItem[] = [
@@ -296,14 +296,16 @@ export default function VelvetTulipTheme({
     dj.footer_text ||
     "Merupakan kehormatan & kebahagiaan bagi kami atas kehadiran dan doa restu Anda.";
 
-  // HD 3D Hinged Parisian Salon Doors state
+  // Living Parisian Salon Unribboning Opening State
   const [isOpen, setIsOpen] = useState(
     Boolean(previewMode && previewSection && previewSection > 1)
   );
   const [isOpening, setIsOpening] = useState(false);
   const [doorsActive, setDoorsActive] = useState(false);
+  const [originRect, setOriginRect] = useState<VelvetTulipOriginRect | null>(null);
   const [activeSection, setActiveSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
   const [petalBurstKey, setPetalBurstKey] = useState(0);
+  const cameoRef = useRef<HTMLDivElement | null>(null);
 
   const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpen;
   const effectiveSection: 2 | 3 = previewMode
@@ -313,29 +315,38 @@ export default function VelvetTulipTheme({
     : activeSection;
 
   const handleOpenDoors = () => {
-    if (previewMode) {
-      onPreviewSectionChange?.(2);
-      return;
+    if (doorsActive) return;
+    const rect = cameoRef.current?.getBoundingClientRect();
+    if (rect && rect.width > 0 && rect.height > 0) {
+      setOriginRect({
+        top: rect.top,
+        left: rect.left,
+        width: rect.width,
+        height: rect.height,
+      });
+    } else {
+      setOriginRect(null);
     }
-    if (isOpening || isOpen) return;
     setIsOpening(true);
     setPetalBurstKey((k) => k + 1);
     setDoorsActive(true);
   };
 
-  const handleDoorsPeak = () => {
+  const handleDoorsPeak = useCallback(() => {
     setIsOpen(true);
     setIsOpening(false);
     setActiveSection(2);
-    onPreviewSectionChange?.(2);
-    if (!previewMode) {
+    if (previewMode) {
+      onPreviewSectionChange?.(2);
+    } else if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
-  };
+  }, [previewMode, onPreviewSectionChange]);
 
-  const handleDoorsComplete = () => {
+  const handleDoorsComplete = useCallback(() => {
     setDoorsActive(false);
-  };
+    setIsOpening(false);
+  }, []);
 
   const handleGoSection = (nextSec: 2 | 3) => {
     if (previewMode && onPreviewSectionChange) {
@@ -480,6 +491,13 @@ export default function VelvetTulipTheme({
     </>
   );
 
+  const resolvedCoverPhoto = resolveWeddingCoverPhoto({
+    data,
+    previewMode,
+    demoSrc: "/images/velvet-tulip-editorial-cover.jpg",
+  });
+  const coverPhotoSrc = resolvedCoverPhoto.src || "/images/velvet-tulip-editorial-cover.jpg";
+
   return (
     <div className={`theme-velvet-tulip${previewMode ? " is-preview" : ""}`}>
       <FallingTulipPetals
@@ -488,14 +506,21 @@ export default function VelvetTulipTheme({
         burstKey={petalBurstKey}
       />
 
-      {/* Cinema-Grade HD 3D Hinged Parisian Dusty-Rose Salon French Double Doors */}
+      {/* Signature Velvet Tulip Living Cover Opening — Parisian Salon Unribboning & Candlelight */}
       <VelvetTulipSalonOverlay
         active={doorsActive}
+        contained={previewMode}
+        photoSrc={coverPhotoSrc}
+        isCustomPhoto={resolvedCoverPhoto.hasCustomPhoto}
+        originRect={originRect}
+        judulSampul={judulSampul}
+        coupleLabel={coupleDisplay}
+        tempatSingkat={regionLabel}
         onDoorsPeak={handleDoorsPeak}
         onComplete={handleDoorsComplete}
       />
 
-      {musikUrl && showMusik && !previewMode && !effectiveShowCover ? (
+      {musikUrl && showMusik && !previewMode && (isOpen || doorsActive) ? (
         <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
       ) : null}
 
@@ -518,46 +543,40 @@ export default function VelvetTulipTheme({
                   <span className="vt-atelier-meta">{salonMeta}</span>
                 </div>
 
-                {/* Romantic Oval Cameo Medallion: Demo Photo or Admin Couple Photo (Blank if empty on live wedding) */}
-                <div className="vt-cameo-outer">
+                {/* Romantic Oval Cameo Medallion: Admin Couple Photo or Built-In Parisian Salon Artwork */}
+                <div
+                  ref={cameoRef}
+                  className="vt-cameo-outer"
+                  onClick={handleOpenDoors}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleOpenDoors();
+                    }
+                  }}
+                  style={{ cursor: "pointer" }}
+                  aria-label="Ketuk bingkai oval salon untuk membuka undangan"
+                >
                   <div className="vt-cameo-window">
-                    {(() => {
-                      const coverPhoto = resolveWeddingCoverPhoto({
-                        data,
-                        previewMode,
-                        demoSrc: "/images/velvet-tulip-editorial-cover.jpg",
-                      });
-                      if (coverPhoto.src) {
-                        return (
-                          <>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={coverPhoto.src}
-                              alt={
-                                coverPhoto.hasCustomPhoto
-                                  ? `Foto Mempelai ${coupleDisplay}`
-                                  : "Salon Pernikahan Paris & Bunga Tulip Beludru Velvet Tulip"
-                              }
-                              className="vt-cameo-photo"
-                              style={
-                                coverPhoto.hasCustomPhoto
-                                  ? { objectPosition: "center 24%" }
-                                  : undefined
-                              }
-                            />
-                            <div className="vt-cameo-vignette" aria-hidden="true" />
-                            <div className="vt-cameo-sheen" aria-hidden="true" />
-                          </>
-                        );
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coverPhotoSrc}
+                      alt={
+                        resolvedCoverPhoto.hasCustomPhoto
+                          ? `Foto Mempelai ${coupleDisplay}`
+                          : "Salon Pernikahan Paris & Bunga Tulip Beludru Velvet Tulip"
                       }
-                      return (
-                        <WeddingCoverBlank
-                          bg="linear-gradient(160deg, #FBF2F2 0%, #EFE0E2 100%)"
-                          ink="#5A2834"
-                          accent="#B68B57"
-                        />
-                      );
-                    })()}
+                      className="vt-cameo-photo"
+                      style={
+                        resolvedCoverPhoto.hasCustomPhoto
+                          ? { objectPosition: "center 24%" }
+                          : undefined
+                      }
+                    />
+                    <div className="vt-cameo-vignette" aria-hidden="true" />
+                    <div className="vt-cameo-sheen" aria-hidden="true" />
                   </div>
                 </div>
 

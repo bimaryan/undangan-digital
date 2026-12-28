@@ -7,55 +7,109 @@ import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingAmethystBlossoms } from "@/themes/shared/FallingAmethystBlossoms";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import { resolveWeddingCoverPhoto } from "@/themes/shared/WeddingCoverBlank";
-import {
-  extractCoordsFromMapsUrl,
-  extractLocationRegion,
-} from "../../reuni/locationMeta";
-import {
-  RoyalAmethystCathedralOverlay,
-  type RoyalAmethystOriginRect,
-} from "./RoyalAmethystCathedralOverlay";
-import { RoyalAmethystGallery } from "./RoyalAmethystGallery";
-import {
-  RoyalAmethystArrowIcon,
-  RoyalAmethystCalendarIcon,
-  RoyalAmethystCathedralIcon,
-  RoyalAmethystCheckIcon,
-  RoyalAmethystClockIcon,
-  RoyalAmethystCopyIcon,
-  RoyalAmethystCrownMark,
-  RoyalAmethystDivider,
-  RoyalAmethystGiftIcon,
-  RoyalAmethystPinIcon,
-  RoyalAmethystQuillIcon,
-  RoyalAmethystRingsIcon,
-} from "./RoyalAmethystOrnamentsSvg";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
+import { RoyalAmethystCathedralOverlay } from "./RoyalAmethystCathedralOverlay";
+import {
+  ChateauButterflySvg,
+  ChateauChandelierLampSvg,
+  ChateauIronPillar,
+  ChateauSconceSvg,
+  FrenchCrestArchSvg,
+  IronScrollEdgeSvg,
+  LavenderSilkRailSvg,
+  RoyalAmethystSealSvg,
+  TopWisteriaGarlandSvg,
+  WisteriaBranchDividerSvg,
+  WisteriaSideCascadeSvg,
+  WisteriaValanceSvg,
+} from "./RoyalAmethystOrnamentsSvg";
 import "./royal-amethyst.css";
 
-const DEFAULT_ACCOUNTS: AccountItem[] = [
-  { id: "bca", type: "bank", label: "BCA", no: "1234 5678 90", name: "Ananda & Amira" },
-  { id: "mandiri", type: "bank", label: "Mandiri", no: "0987 6543 21", name: "Ananda & Amira" },
-  { id: "dana", type: "wallet", label: "DANA", no: "0812 3456 7890", name: "Ananda & Amira" },
-];
-
-const DEFAULT_DRESSCODE_SWATCHES = ["#FBF7EE", "#D8BE88", "#A484BC", "#4E2A61"];
-const DEFAULT_SWATCH_LABELS = ["Ivory", "Antique Gold", "Wisteria", "Amethyst"];
-
 const MONTH_NAMES_ID = [
-  "JANUARI",
-  "FEBRUARI",
-  "MARET",
-  "APRIL",
-  "MEI",
-  "JUNI",
-  "JULI",
-  "AGUSTUS",
-  "SEPTEMBER",
-  "OKTOBER",
-  "NOVEMBER",
-  "DESEMBER",
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
 ];
+
+const DAY_NAMES_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+const DEFAULT_TIMELINE = [
+  {
+    time: "2020",
+    title: "Pertemuan Pertama",
+    desc: "Berawal dari perkenalan hangat di sebuah galeri seni, percakapan sederhana perlahan menumbuhkan rasa saling percaya dan kekaguman.",
+    img: "/images/royal-amethyst/ra-chateau-dawn.jpg",
+  },
+  {
+    time: "2022",
+    title: "Menapaki Kebersamaan",
+    desc: "Berbagai musim kami lalui bersama dalam doa, dukungan keluarga, serta tawa kecil yang selalu menghangatkan hati.",
+    img: "/images/royal-amethyst/ra-chateau-valley.jpg",
+  },
+  {
+    time: "2025",
+    title: "Lamaran & Restu Keluarga",
+    desc: "Dengan penuh haru dan syukur, kedua keluarga besar merestui langkah kami untuk mengikat janji suci di hadapan-Nya.",
+    img: "/images/royal-amethyst/ra-lavender-hills.jpg",
+  },
+  {
+    time: "2026",
+    title: "Hari Pernikahan",
+    desc: "Hari yang dinantikan pun tiba — memulai babak baru kehidupan berdua dalam ikatan suci pernikahan yang penuh berkah.",
+    img: "/images/royal-amethyst/ra-fountain-terrace.jpg",
+  },
+];
+
+const DEFAULT_ACCOUNTS: AccountItem[] = [
+  {
+    id: "bca",
+    type: "bank",
+    label: "Bank Central Asia (BCA)",
+    no: "1234 5678 90",
+    name: "Raka Pratama",
+  },
+  {
+    id: "mandiri",
+    type: "bank",
+    label: "Bank Mandiri",
+    no: "0987 6543 21",
+    name: "Nadia Putri",
+  },
+];
+
+const DEFAULT_DEMO_GALLERY = [
+  {
+    url: "/images/royal-amethyst/ra-chateau-dawn.jpg",
+    caption: "Lorong Pergola Wisteria Menuju Kastil Pagi",
+  },
+  {
+    url: "/images/royal-amethyst/ra-chateau-valley.jpg",
+    caption: "Kastil Pualam dalam Kabut Lembah Fajar",
+  },
+  {
+    url: "/images/royal-amethyst/ra-lavender-hills.jpg",
+    caption: "Hamparan Kebun Lavender & Rotunda Klasik",
+  },
+  {
+    url: "/images/royal-amethyst/ra-fountain-terrace.jpg",
+    caption: "Pelataran Paviliun Taman & Cemara Topiari",
+  },
+  {
+    url: "/images/royal-amethyst-editorial-cover.jpg",
+    caption: "Kemegahan Taman Wisteria Royal Amethyst",
+  },
+];
+
+const DEFAULT_DRESSCODE_SWATCHES = ["#3D1F46", "#8B5EB0", "#C8A055", "#FBF7EE"];
 
 function parseEventDateObj(tanggal?: string | Date): Date {
   if (tanggal instanceof Date && !isNaN(tanggal.getTime())) return tanggal;
@@ -64,1156 +118,1450 @@ function parseEventDateObj(tanggal?: string | Date): Date {
     const parsed = new Date(`${clean}T09:00:00+07:00`);
     if (!isNaN(parsed.getTime())) return parsed;
   }
-  return new Date("2026-09-12T09:00:00+07:00");
+  return new Date("2026-12-12T09:00:00+07:00");
 }
 
-function buildCalendarMonth(dateObj: Date) {
-  const year = dateObj.getFullYear();
-  const month = dateObj.getMonth();
-  const highlightDay = dateObj.getDate();
-  const firstDow = (new Date(year, month, 1).getDay() + 6) % 7;
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  const cells: Array<number | null> = [];
-  for (let i = 0; i < firstDow; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
-  while (cells.length % 7 !== 0) cells.push(null);
-
-  return {
-    monthYear: `${MONTH_NAMES_ID[month]} ${year}`,
-    fullDate: `${highlightDay} ${MONTH_NAMES_ID[month].charAt(0)}${MONTH_NAMES_ID[month].slice(1).toLowerCase()} ${year}`,
-    highlightDay,
-    cells,
-  };
+function formatEventTime(raw?: string, fallback = "Pukul 09.00 WIB"): string {
+  const clean = (raw || "").trim();
+  if (!clean) return fallback;
+  const hhmm = clean.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if (hhmm) {
+    return `Pukul ${hhmm[1].padStart(2, "0")}.${hhmm[2]} WIB`;
+  }
+  return clean;
 }
 
-function GoldenMonogramWreath({
-  firstInitial,
-  secondInitial,
-}: {
-  firstInitial: string;
-  secondInitial: string;
-}) {
-  return (
-    <div className="ra-wreath-wrap">
-      <svg
-        viewBox="0 0 130 130"
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
-        aria-hidden="true"
-      >
-        <circle
-          cx="65"
-          cy="60"
-          r="46"
-          fill="none"
-          stroke="#C29F5D"
-          strokeWidth="1.2"
-          strokeDasharray="3 4"
-          opacity="0.7"
-        />
-        <path
-          d="M 32 94 C 14 74 16 36 42 20 M 98 94 C 116 74 114 36 88 20"
-          fill="none"
-          stroke="#B89352"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        {[
-          { x: 24, y: 66, r: -35 },
-          { x: 24, y: 48, r: -10 },
-          { x: 33, y: 31, r: 20 },
-          { x: 106, y: 66, r: 35 },
-          { x: 106, y: 48, r: 10 },
-          { x: 97, y: 31, r: -20 },
-        ].map((leaf, i) => (
-          <ellipse
-            key={i}
-            cx={leaf.x}
-            cy={leaf.y}
-            rx="5.5"
-            ry="2.6"
-            transform={`rotate(${leaf.r} ${leaf.x} ${leaf.y})`}
-            fill="#C7AE77"
-            opacity="0.72"
-          />
-        ))}
-        <circle cx="29" cy="79" r="3" fill="#9E7CB8" opacity="0.82" />
-        <circle cx="101" cy="79" r="3" fill="#9E7CB8" opacity="0.82" />
-        <circle cx="65" cy="14" r="2.6" fill="#B89352" />
-        <path
-          d="M 65 104 C 52 96 42 103 48 110 C 54 115 62 108 65 106 C 68 108 76 115 82 110 C 88 103 78 96 65 104 Z"
-          fill="#A988C2"
-          stroke="#6A3E86"
-          strokeWidth="1"
-        />
-        <path
-          d="M 62 106 L 52 119 M 68 106 L 78 119"
-          stroke="#9E7CB8"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-      </svg>
-      <div className="ra-script ra-monogram-text" style={{ marginTop: -8 }}>
-        <span>{firstInitial}</span>
-        <span style={{ fontSize: 18, color: "var(--ra-gold)", margin: "0 2px" }}>&amp;</span>
-        <span>{secondInitial}</span>
-      </div>
-    </div>
-  );
+function splitCoupleName(raw?: string): { first: string; second: string } {
+  const text = (raw || "Raka & Nadia").trim();
+  const explicitParts = text
+    .split(/\s*(?:&|\+|\/|,|\s-\s|\bdan\b|\band\b)\s*/i)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (explicitParts.length >= 2) {
+    return { first: explicitParts[0], second: explicitParts.slice(1).join(" & ") };
+  }
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    return { first: words[0], second: words.slice(1).join(" ") };
+  }
+  return { first: text || "Raka", second: "Nadia" };
+}
+
+function formatGoogleCalendarUrl(title: string, dateObj: Date, location: string, details: string) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const y = dateObj.getFullYear();
+  const m = pad(dateObj.getMonth() + 1);
+  const d = pad(dateObj.getDate());
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: title,
+    dates: `${y}${m}${d}T090000/${y}${m}${d}T140000`,
+    details,
+    location,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
 export default function RoyalAmethystTheme({
   data,
-  guest: initialGuest,
+  guest: guestProp,
   previewMode = false,
   previewSection,
   onPreviewSectionChange,
 }: ThemeProps) {
   const searchParams = useSearchParams();
-  const guestParam = previewMode ? null : searchParams.get("to");
-  const guestIdParam = previewMode ? null : searchParams.get("tid") || searchParams.get("tamu_id");
-  const guest = guestParam || initialGuest || "Tamu Undangan";
-
-  const [isOpened, setIsOpened] = useState(
-    Boolean(previewMode && previewSection && previewSection > 1)
-  );
-  const [doorOpen, setDoorOpen] = useState(false);
-  const [originRect, setOriginRect] = useState<RoyalAmethystOriginRect | null>(null);
-  const [internalSection, setInternalSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
-  const [blossomBurstKey, setBlossomBurstKey] = useState(0);
-  const lancetRef = useRef<HTMLDivElement | null>(null);
-
-  const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpened;
-  const activeSection: 2 | 3 = previewMode
-    ? previewSection === 3
-      ? 3
-      : 2
-    : internalSection;
-
-  const goToSection = (next: 2 | 3) => {
-    setInternalSection(next);
-    if (previewMode) {
-      onPreviewSectionChange?.(next);
-      return;
-    }
-    if (typeof window !== "undefined") {
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    }
-  };
-
-  const handleOpenCathedral = () => {
-    if (doorOpen) return;
-    const rect = lancetRef.current?.getBoundingClientRect();
-    if (rect && rect.width > 0 && rect.height > 0) {
-      setOriginRect({
-        top: rect.top,
-        left: rect.left,
-        width: rect.width,
-        height: rect.height,
-      });
-    } else {
-      setOriginRect(null);
-    }
-    setBlossomBurstKey((k) => k + 1);
-    setDoorOpen(true);
-  };
-
-  const handleCathedralPeak = useCallback(() => {
-    setIsOpened(true);
-    setInternalSection(2);
-    if (previewMode) {
-      onPreviewSectionChange?.(2);
-    } else if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    }
-  }, [previewMode, onPreviewSectionChange]);
-
-  const handleDoorComplete = useCallback(() => {
-    setDoorOpen(false);
-  }, []);
+  const queryGuest = previewMode ? null : searchParams.get("to");
+  const guestName = (guestProp || queryGuest || "Tamu Undangan").trim();
 
   const dj = data?.data_json || {};
-  const rawFitur = Array.isArray(dj.fitur) && dj.fitur.length > 0 ? dj.fitur : null;
-  const fiturSet = useMemo(() => (rawFitur ? new Set(rawFitur) : null), [rawFitur]);
-  const hasFeature = (id: string, defaultOn = true) =>
-    fiturSet ? fiturSet.has(id) : defaultOn;
+  const categoryId: CategoryId = (data?.kategori || dj.kategori || "pernikahan") as CategoryId;
+  const layoutId = typeof dj.layout_id === "string" ? dj.layout_id : "editorial";
+  const gridSpec = getCategoryGridSpec(categoryId, layoutId);
 
-  const category = (data?.kategori || dj.kategori || "pernikahan") as CategoryId;
-  const layoutId: "ringkas" | "galeri" | "editorial" =
-    dj.layout_id === "galeri" || dj.layout_id === "editorial"
-      ? dj.layout_id
-      : rawFitur
-        ? "ringkas"
-        : "galeri";
-  const gridSpec = useMemo(() => getCategoryGridSpec(category, layoutId), [category, layoutId]);
+  const features = Array.isArray(dj.fitur) ? dj.fitur : null;
+  const hasFeature = (key: string) => (features ? features.includes(key) : true);
 
-  const showCoupleProfile = hasFeature("profil_mempelai", true);
-  const showCountdown = hasFeature("countdown", true);
-  const showAkadResepsi = hasFeature("akad_resepsi", true);
-  const showGallery =
-    gridSpec.galleryVariant !== "none" &&
-    (hasFeature("galeri", true) || layoutId !== "ringkas" || gridSpec.gallerySlotCount >= 2);
-  const showLoveStory = hasFeature("love_story", false);
-  const showRundown = hasFeature("rundown", false);
-  const showDresscode = hasFeature("dresscode", true);
-  const showAmplop = hasFeature("amplop", true);
-  const showMusik = hasFeature("musik", true);
+  const showMusik = !dj.musik_disabled && hasFeature("musik");
+  const showCountdown = hasFeature("countdown");
+  const showMaps = hasFeature("maps");
+  const showGaleri = hasFeature("galeri");
+  const showAmplop = hasFeature("amplop");
+  const showRsvp = hasFeature("rsvp");
+
+  const coupleDisplay = (data?.nama_anak || "Raka & Nadia").trim();
+  const coupleParts = splitCoupleName(coupleDisplay);
+  const firstInitial = (coupleParts.first.charAt(0) || "R").toUpperCase();
+  const secondInitial = (coupleParts.second.charAt(0) || "N").toUpperCase();
+
+  const eventDate = parseEventDateObj(data?.tanggal);
+  const eventTargetMs = eventDate.getTime();
+  const hariAcara = dj.hari_acara || DAY_NAMES_ID[eventDate.getDay()];
+  const tanggalAcara =
+    dj.tanggal_acara ||
+    `${eventDate.getDate()} ${MONTH_NAMES_ID[eventDate.getMonth()]} ${eventDate.getFullYear()}`;
+  const dateCode = `${String(eventDate.getDate()).padStart(2, "0")} · ${String(
+    eventDate.getMonth() + 1
+  ).padStart(2, "0")} · ${eventDate.getFullYear()}`;
+
+  const judulSampul = dj.judul_sampul || "THE WEDDING OF";
+  const akadJam = formatEventTime(dj.akad_jam || data?.jam, "Pukul 09.00 WIB");
+  const akadLokasi =
+    dj.akad_lokasi || data?.lokasi || "Grand Château Pavilion, Bandung";
+  const resepsiJam = formatEventTime(dj.resepsi_jam || data?.jam, "Pukul 11.00 WIB");
+  const resepsiLokasi =
+    dj.resepsi_lokasi || data?.lokasi || "Grand Château Ballroom, Bandung";
+  const mapsUrl =
+    data?.maps_url || `https://maps.google.com/?q=${encodeURIComponent(akadLokasi)}`;
 
   const orangBerbahagiaList = Array.isArray(data?.orang_berbahagia)
-    ? data.orang_berbahagia.filter((p) => (p?.nama || "").trim() || (p?.keterangan || "").trim())
+    ? data.orang_berbahagia.filter((p) => p && (p.nama || p.keterangan))
     : [];
-  const alamatKeluarga = (dj.alamat_keluarga || "").trim();
-  const sekeluarga = (dj.sekeluarga || "").trim();
+  const groomParents =
+    orangBerbahagiaList[0]?.nama
+      ? `Putra dari pasangan ${orangBerbahagiaList[0].nama}`
+      : data?.nama_orang_tua
+        ? `Putra dari ${data.nama_orang_tua}`
+        : "Putra pertama dari Bapak Hendra & Ibu Ratna";
+  const brideParents =
+    orangBerbahagiaList[1]?.nama
+      ? `Putri dari pasangan ${orangBerbahagiaList[1].nama}`
+      : "Putri kedua dari Bapak Suryadi & Ibu Lestari";
+
+  const fotoPria =
+    typeof dj.foto_mempelai_pria === "string" && dj.foto_mempelai_pria.trim()
+      ? dj.foto_mempelai_pria.trim()
+      : "";
+  const fotoWanita =
+    typeof dj.foto_mempelai_wanita === "string" && dj.foto_mempelai_wanita.trim()
+      ? dj.foto_mempelai_wanita.trim()
+      : "";
+
   const turutMengundangList = Array.isArray(data?.turut_mengundang)
-    ? data.turut_mengundang.map((s) => String(s || "").trim()).filter(Boolean)
+    ? data.turut_mengundang.filter(Boolean)
     : [];
-
-  const namaPasangan = data?.nama_anak || "Ananda & Amira";
-  const coupleParts = (() => {
-    const explicitParts = namaPasangan
-      .trim()
-      .split(/\s*(?:&|\+|\/|,|\s-\s|\bdan\b|\band\b)\s*/i)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (explicitParts.length >= 2) {
-      return { first: explicitParts[0], second: explicitParts.slice(1).join(" & ") };
-    }
-    const words = namaPasangan.trim().split(/\s+/).filter(Boolean);
-    if (words.length >= 2) {
-      return { first: words[0], second: words.slice(1).join(" ") };
-    }
-    return { first: namaPasangan.trim() || "Ananda", second: "" };
-  })();
-  const coupleDisplay = coupleParts.second
-    ? `${coupleParts.first} & ${coupleParts.second}`
-    : coupleParts.first;
-
-  const firstInitial = (coupleParts.first.trim().charAt(0) || "A").toUpperCase();
-  const secondInitial = (coupleParts.second.trim().charAt(0) || "M").toUpperCase();
-
-  const eventDateObj = useMemo(() => parseEventDateObj(data?.tanggal), [data?.tanggal]);
-  const calendarData = useMemo(() => buildCalendarMonth(eventDateObj), [eventDateObj]);
-  const weddingYear = String(eventDateObj.getFullYear());
-
-  const judulSampul = dj.judul_sampul || "The Wedding of";
-  const hariAcara = dj.hari_acara || "Minggu";
-  const tanggalAcara = dj.tanggal_acara || calendarData.fullDate;
-  const jamAcara =
-    dj.jam_acara ||
-    (data?.jam ? `Pkl. ${String(data.jam).slice(0, 5)} WIB s/d Selesai` : "Pukul 09.00 WIB s/d Selesai");
-  const lokasi = data?.lokasi || "Grand Ballroom Hotel Amethyst";
-  const mapsUrl =
-    data?.maps_url?.trim() ||
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lokasi)}`;
-  const akadJam = (typeof dj.akad_jam === "string" && dj.akad_jam.trim()) || "Pukul 09.00 WIB";
-  const akadLokasi =
-    (typeof dj.akad_lokasi === "string" && dj.akad_lokasi.trim()) || "Masjid Agung Al-Barkah";
-  const resepsiJam =
-    (typeof dj.resepsi_jam === "string" && dj.resepsi_jam.trim()) || "Pukul 11.00 – 14.00 WIB";
-  const resepsiLokasi =
-    (typeof dj.resepsi_lokasi === "string" && dj.resepsi_lokasi.trim()) || lokasi;
-
-  // 100% Dynamic Location Region & Coordinates from Admin input (ZERO hardcoded city/GPS!)
-  const dynamicRegion = extractLocationRegion(
-    resepsiLokasi || lokasi || akadLokasi,
-    "ROYAL WISTERIA GARDEN"
-  );
-  const dynamicCoords = extractCoordsFromMapsUrl(mapsUrl);
-
-  const ayat =
-    data?.ayat ||
-    "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya.";
+  const alamatKeluarga = typeof dj.alamat_keluarga === "string" ? dj.alamat_keluarga.trim() : "";
+  const sekeluarga = dj.sekeluarga || "Kami yang Berbahagia";
   const footerText =
-    dj.footer_text || "Kami yang berbahagia, Keluarga Kedua Mempelai.";
-
-  const fotoMempelaiPria =
-    (typeof dj.foto_mempelai_pria === "string" && dj.foto_mempelai_pria.trim()) ||
-    data?.foto_acara ||
-    "";
-  const fotoMempelaiWanita =
-    (typeof dj.foto_mempelai_wanita === "string" && dj.foto_mempelai_wanita.trim()) || "";
-
-  const galleryItems = useMemo(() => {
-    const fromData = Array.isArray(dj.gallery) ? dj.gallery : [];
-    return fromData.map((item) => ({
-      url: typeof item?.url === "string" ? item.url : "",
-      caption: typeof item?.caption === "string" ? item.caption : "",
-    }));
-  }, [dj.gallery]);
-
-  const timelineItems = useMemo(() => {
-    if (Array.isArray(dj.timeline) && dj.timeline.length > 0) return dj.timeline;
-    return showLoveStory
-      ? [
-          { time: "2022", title: "Awal Pertemuan", desc: "Pertemuan hangat yang menumbuhkan rasa." },
-          { time: "2025", title: "Lamaran", desc: "Mengikat janji bersama doa kedua keluarga." },
-          { time: "2026", title: "Hari Bahagia", desc: "Bersatu dalam ikatan suci pernikahan." },
-        ]
-      : [
-          { time: "09.00", title: "Akad Nikah", desc: "Prosesi ijab kabul khidmat di masjid." },
-          { time: "11.00", title: "Resepsi", desc: "Ramah tamah & perjamuan bersama tamu." },
-        ];
-  }, [dj.timeline, showLoveStory]);
+    dj.footer_text ||
+    "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kedua mempelai.";
 
   const dresscodeNote =
-    (typeof dj.dresscode_note === "string" && dj.dresscode_note.trim()) ||
-    "Nuansa Ivory Cream, Antique Gold, Wisteria & Royal Amethyst";
-  const dresscodeColors = useMemo(
-    () => resolveDresscodeColors(dj.dresscode_colors, dresscodeNote, DEFAULT_DRESSCODE_SWATCHES),
-    [dj.dresscode_colors, dresscodeNote]
+    dj.dresscode_note || "Royal Plum, Soft Lilac Wisteria, Champagne Gold & Warm Ivory";
+  const dresscodeSwatches = resolveDresscodeColors(
+    dj.dresscode_colors,
+    dresscodeNote,
+    DEFAULT_DRESSCODE_SWATCHES
   );
 
-  const rekeningData = data?.rekening;
-  const accountList = useMemo<AccountItem[]>(() => {
-    if (rekeningData && Array.isArray(rekeningData) && rekeningData.length > 0) {
-      return rekeningData.map((r, i) => ({
-        id: `ra-acc-${i}`,
-        type: r.type,
-        label: r.label,
-        no: r.no,
-        name: r.name,
+  const timelineItems = useMemo(() => {
+    if (Array.isArray(dj.timeline) && dj.timeline.length > 0) {
+      return dj.timeline.map((t, idx) => ({
+        time: t.time || "",
+        title: t.title || "",
+        desc: t.desc || "",
+        img: DEFAULT_TIMELINE[idx % DEFAULT_TIMELINE.length]?.img || "",
       }));
     }
-    return DEFAULT_ACCOUNTS.map((acc) => ({ ...acc, name: coupleDisplay }));
-  }, [rekeningData, coupleDisplay]);
+    return DEFAULT_TIMELINE;
+  }, [dj.timeline]);
 
-  const [selectedAccId, setSelectedAccId] = useState(DEFAULT_ACCOUNTS[0].id);
-  const [copied, setCopied] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [countdown, setCountdown] = useState({ days: "14", hours: "06", minutes: "20" });
+  const galleryItems = useMemo(() => {
+    const raw = Array.isArray(dj.gallery)
+      ? dj.gallery
+          .filter((g) => g && typeof g.url === "string" && g.url.trim())
+          .map((g) => ({ url: g.url!.trim(), caption: (g.caption || "").trim() }))
+      : [];
+    const base = raw.length > 0 ? raw : DEFAULT_DEMO_GALLERY;
+    const cap = layoutId === "ringkas" ? Math.min(3, gridSpec.gallerySlotCount || 3) : 6;
+    return base.slice(0, Math.max(2, cap));
+  }, [dj.gallery, gridSpec.gallerySlotCount, layoutId]);
 
-  const activeAcc = accountList.find((item) => item.id === selectedAccId) ?? accountList[0];
-
-  useEffect(() => {
-    const tick = () => {
-      const targetMs = eventDateObj.getTime();
-      const diff = Math.max(0, targetMs - Date.now());
-      const pad = (v: number) => String(v).padStart(2, "0");
-      setCountdown({
-        days: pad(Math.floor(diff / 86400000)),
-        hours: pad(Math.floor((diff % 86400000) / 3600000)),
-        minutes: pad(Math.floor((diff % 3600000) / 60000)),
-      });
-    };
-    tick();
-    const timer = window.setInterval(tick, 30000);
-    return () => window.clearInterval(timer);
-  }, [eventDateObj]);
-
-  const submitRsvp = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSubmitted(true);
-    if (previewMode) return;
-    const form = new FormData(event.currentTarget);
-    try {
-      await fetch("/api/rsvp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          slug: data?.slug || "royal-amethyst",
-          tamuId: guestIdParam ? Number(guestIdParam) : null,
-          nama: form.get("nama"),
-          hadir: form.get("hadir"),
-          ucapan: form.get("ucapan"),
-        }),
-      });
-    } catch {}
-  };
-
-  const copyAccount = async () => {
-    if (!activeAcc) return;
-    try {
-      await navigator.clipboard.writeText(activeAcc.no);
-    } finally {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    }
-  };
+  const accounts =
+    Array.isArray(data?.rekening) && data.rekening.length > 0
+      ? data.rekening
+      : DEFAULT_ACCOUNTS.map((acc, idx) => ({
+          ...acc,
+          name: idx === 0 ? coupleParts.first : coupleParts.second || coupleDisplay,
+        }));
 
   const musikUrl = typeof dj.musik_url === "string" ? dj.musik_url : "";
-  const musikJudul = typeof dj.musik_judul === "string" ? dj.musik_judul : "";
-  const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : "";
-  const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : "";
-
-  const galleryMaxSlots = layoutId === "ringkas" ? Math.min(2, gridSpec.gallerySlotCount || 2) : 8;
-
-  const showMainBody = activeSection === 2;
-  const showClosingBody = activeSection === 3;
-
-  const rsvpInner = (
-    <>
-      <h2 style={{ textAlign: "center", fontSize: 27, color: "var(--ra-amethyst)" }}>
-        Konfirmasi Kehadiran
-      </h2>
-      <label htmlFor={previewMode ? "ra-prev-nama" : "ra-nama"}>Nama Tamu</label>
-      <input
-        id={previewMode ? "ra-prev-nama" : "ra-nama"}
-        name="nama"
-        type="text"
-        placeholder="Nama lengkap Anda"
-        required={!previewMode}
-        defaultValue={guest !== "Tamu Undangan" ? guest : ""}
-      />
-      <div style={{ display: "flex", gap: 20, margin: "12px 0 6px", fontSize: 16 }}>
-        <label style={{ display: "flex", alignItems: "center", gap: 6, margin: 0, cursor: "pointer" }}>
-          <input type="radio" name={previewMode ? "ra-prev-hadir" : "hadir"} value="Hadir" defaultChecked />
-          Hadir
-        </label>
-        <label style={{ display: "flex", alignItems: "center", gap: 6, margin: 0, cursor: "pointer" }}>
-          <input type="radio" name={previewMode ? "ra-prev-hadir" : "hadir"} value="Berhalangan" />
-          Berhalangan
-        </label>
-      </div>
-      <label htmlFor={previewMode ? "ra-prev-ucapan" : "ra-ucapan"}>Ucapan &amp; Doa Restu</label>
-      <textarea
-        id={previewMode ? "ra-prev-ucapan" : "ra-ucapan"}
-        name="ucapan"
-        placeholder={`Tulis doa terbaik untuk ${coupleParts.first} & ${coupleParts.second}...`}
-      />
-      <button
-        type={previewMode ? "button" : "submit"}
-        onClick={previewMode ? () => setSubmitted(true) : undefined}
-        className="ra-btn"
-        style={{ width: "100%", marginTop: 16 }}
-      >
-        <span>Kirim Ucapan &amp; Doa</span>
-        <RoyalAmethystArrowIcon size={14} />
-      </button>
-      {submitted ? (
-        <p style={{ marginTop: 12, textAlign: "center", fontWeight: 700, color: "#246348" }}>
-          Terima kasih, konfirmasi &amp; doa Anda telah tercatat.
-        </p>
-      ) : null}
-    </>
-  );
+  const musikJudul = typeof dj.musik_judul === "string" ? dj.musik_judul : "Château Wisteria Waltz";
+  const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
+  const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
 
   const resolvedCoverPhoto = resolveWeddingCoverPhoto({
     data,
     previewMode,
-    demoSrc: "/images/royal-amethyst-editorial-cover.jpg",
+    demoSrc: "",
   });
-  const coverPhotoSrc = resolvedCoverPhoto.src || "/images/royal-amethyst-editorial-cover.jpg";
+
+  // Living Château Gate Opening & 2-Section State
+  const [isOpen, setIsOpen] = useState(
+    Boolean(previewMode && previewSection && previewSection > 1)
+  );
+  const [isOpening, setIsOpening] = useState(false);
+  const [openingActive, setOpeningActive] = useState(false);
+  const [activeSection, setActiveSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
+  const [burstKey, setBurstKey] = useState(0);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+
+  // Cinematic Auto-Scroll Mode (pauses automatically on user scroll/touch)
+  const [autoScroll, setAutoScroll] = useState(false);
+  const autoScrollRef = useRef(false);
+
+  const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpen;
+  const effectiveSection: 2 | 3 = previewMode
+    ? previewSection === 3
+      ? 3
+      : 2
+    : activeSection;
+
+  const handleOpenGate = () => {
+    if (openingActive) return;
+    setIsOpening(true);
+    setBurstKey((k) => k + 1);
+    setOpeningActive(true);
+  };
+
+  const handleDoorsPeak = useCallback(() => {
+    setIsOpen(true);
+    setIsOpening(false);
+    setActiveSection(2);
+    if (previewMode) {
+      onPreviewSectionChange?.(2);
+    } else if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    }
+  }, [previewMode, onPreviewSectionChange]);
+
+  const handleDoorsComplete = useCallback(() => {
+    setOpeningActive(false);
+    setIsOpening(false);
+  }, []);
+
+  const handleGoSection = (nextSec: 2 | 3) => {
+    setAutoScroll(false);
+    if (previewMode && onPreviewSectionChange) {
+      onPreviewSectionChange(nextSec);
+    } else {
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      }
+      setActiveSection(nextSec);
+    }
+  };
+
+  useEffect(() => {
+    autoScrollRef.current = autoScroll;
+  }, [autoScroll]);
+
+  useEffect(() => {
+    if (!autoScroll || effectiveShowCover || previewMode) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let rafId = 0;
+    let last = 0;
+    const stopAuto = () => setAutoScroll(false);
+
+    const step = (now: number) => {
+      if (!autoScrollRef.current) return;
+      const dt = last ? Math.min(40, now - last) : 16.67;
+      last = now;
+      const maxY = document.documentElement.scrollHeight - window.innerHeight;
+      if (window.scrollY >= maxY - 2) {
+        setAutoScroll(false);
+        return;
+      }
+      window.scrollBy({
+        top: (dt / 16.67) * 1.15,
+        left: 0,
+        behavior: "instant" as ScrollBehavior,
+      });
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    window.addEventListener("wheel", stopAuto, { passive: true });
+    window.addEventListener("touchstart", stopAuto, { passive: true });
+    window.addEventListener("keydown", stopAuto, { passive: true });
+    rafId = window.requestAnimationFrame(step);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("wheel", stopAuto);
+      window.removeEventListener("touchstart", stopAuto);
+      window.removeEventListener("keydown", stopAuto);
+    };
+  }, [autoScroll, effectiveShowCover, previewMode]);
+
+  // 2-Frame Settled IntersectionObserver for Royal Amethyst Scroll Choreography
+  useEffect(() => {
+    if (effectiveShowCover) return;
+    const root = mainRef.current;
+    if (!root) return;
+
+    if (!previewMode && typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    }
+
+    const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-ra-reveal]"));
+    if (targets.length === 0) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced || previewMode || typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    let io: IntersectionObserver | null = null;
+    let raf1 = 0;
+    let raf2 = 0;
+
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        const vh = window.innerHeight || 800;
+        io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-revealed");
+                io?.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.14, rootMargin: "0px 0px -56px 0px" }
+        );
+
+        targets.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < vh * 0.76 && rect.bottom > 0) {
+            el.classList.add("is-revealed");
+          } else {
+            io?.observe(el);
+          }
+        });
+      });
+    });
+
+    return () => {
+      if (raf1) window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      io?.disconnect();
+    };
+  }, [effectiveShowCover, effectiveSection, previewMode]);
+
+  // Top Amethyst & Gold Scroll Progress Thread (cached maxScroll)
+  useEffect(() => {
+    if (effectiveShowCover || previewMode) return;
+    const bar = progressBarRef.current;
+    if (!bar) return;
+
+    let maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    let rafId = 0;
+
+    const updateBar = () => {
+      rafId = 0;
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateBar);
+    };
+
+    const recalcMax = () => {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      onScroll();
+    };
+
+    updateBar();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", recalcMax, { passive: true });
+    const settleTimer = window.setTimeout(recalcMax, 450);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.clearTimeout(settleTimer);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", recalcMax);
+    };
+  }, [effectiveShowCover, effectiveSection, previewMode]);
+
+  // Live Countdown Timer
+  const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
+  useEffect(() => {
+    const update = () => {
+      const diff = Math.max(0, eventTargetMs - Date.now());
+      setCountdown({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        mins: Math.floor((diff / (1000 * 60)) % 60),
+        secs: Math.floor((diff / 1000) % 60),
+      });
+    };
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, [eventTargetMs]);
+
+  // Gallery Lightbox State
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxIdx(null);
+      if (e.key === "ArrowRight") {
+        setLightboxIdx((prev) => (prev === null ? null : (prev + 1) % galleryItems.length));
+      }
+      if (e.key === "ArrowLeft") {
+        setLightboxIdx((prev) =>
+          prev === null ? null : (prev - 1 + galleryItems.length) % galleryItems.length
+        );
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxIdx, galleryItems.length]);
+
+  // Copy state for Bank & Address
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const handleCopyText = async (key: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      // ignore clipboard fallback
+    }
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey(null), 2000);
+  };
+
+  // RSVP Form State (clean — no dummy guestbook wishes!)
+  const [rsvpName, setRsvpName] = useState(guestName === "Tamu Undangan" ? "" : guestName);
+  const [rsvpHadir, setRsvpHadir] = useState<"Hadir" | "Tidak Hadir">("Hadir");
+  const [rsvpMsg, setRsvpMsg] = useState("");
+  const [rsvpFeedback, setRsvpFeedback] = useState<string | null>(null);
+  const [rsvpSending, setRsvpSending] = useState(false);
+
+  const handleSubmitRsvp = async (e?: FormEvent) => {
+    if (e) e.preventDefault();
+    const cleanName = rsvpName.trim();
+    if (!cleanName) {
+      setRsvpFeedback("Mohon isi nama lengkap Anda terlebih dahulu.");
+      return;
+    }
+
+    const cleanMsg = rsvpMsg.trim();
+    if (previewMode || !data?.slug) {
+      setRsvpFeedback("Terima kasih, konfirmasi & doa restu Anda telah tercatat.");
+      setRsvpMsg("");
+      return;
+    }
+
+    setRsvpSending(true);
+    setRsvpFeedback(null);
+    try {
+      const res = await fetch("/api/rsvp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: data.slug,
+          nama: cleanName,
+          hadir: rsvpHadir === "Hadir" ? "Hadir" : "Berhalangan",
+          ucapan: cleanMsg,
+        }),
+      });
+      if (!res.ok) throw new Error("Gagal mengirim konfirmasi");
+      setRsvpFeedback("Terima kasih, konfirmasi & doa restu Anda telah tersimpan.");
+      setRsvpMsg("");
+    } catch {
+      setRsvpFeedback("Maaf, terjadi kendala saat mengirim ucapan. Silakan coba kembali.");
+    } finally {
+      setRsvpSending(false);
+    }
+  };
+
+  const gcalUrl = formatGoogleCalendarUrl(
+    `Pernikahan ${coupleDisplay}`,
+    eventDate,
+    akadLokasi,
+    `Akad Nikah (${akadJam}) & Resepsi (${resepsiJam}) — ${coupleDisplay}`
+  );
 
   return (
-    <div className={`theme-royal-amethyst${previewMode ? " preview-mobile" : ""}`}>
-      {/* Guguran kelopak Wisteria, Anggrek, Mawar Krem + kilau serbuk emas */}
+    <div className={`theme-royal-amethyst${previewMode ? " is-preview" : ""}`}>
       <FallingAmethystBlossoms
         contained={previewMode}
         count={previewMode ? 12 : 20}
-        burstKey={blossomBurstKey}
+        burstKey={burstKey}
       />
 
-      {/* Signature Royal Amethyst Living Cover Opening — Wisteria Promenade & Sunlit Château */}
+      {/* Signature 4-Stage Royal Amethyst Living Château Gate Dive-In Opening */}
       <RoyalAmethystCathedralOverlay
-        open={doorOpen}
+        active={openingActive}
         contained={previewMode}
-        photoSrc={coverPhotoSrc}
-        isCustomPhoto={resolvedCoverPhoto.hasCustomPhoto}
-        originRect={originRect}
         judulSampul={judulSampul}
-        coupleLabel={coupleDisplay}
-        tempatSingkat={dynamicRegion}
-        onPeak={handleCathedralPeak}
-        onComplete={handleDoorComplete}
+        coupleDisplay={coupleDisplay}
+        dateLabel={`${hariAcara}, ${tanggalAcara}`}
+        akadJam={akadJam}
+        resepsiJam={resepsiJam}
+        onDoorsPeak={handleDoorsPeak}
+        onComplete={handleDoorsComplete}
       />
 
-      {musikUrl && showMusik && !previewMode && !effectiveShowCover ? (
+      {musikUrl && showMusik && !previewMode && (isOpen || openingActive) ? (
         <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
       ) : null}
 
       {/* =================================================================
-          SECTION 1: IMPERIAL GOTHIC CATHEDRAL LANCET ARCH VELVET COVER
+          SECTION 0: COVER — LIVING FRENCH CHÂTEAU GATE STAGE (FIT 100DVH)
           ================================================================= */}
       {effectiveShowCover ? (
-        <section className="ra-cover-stage" aria-label="Sampul Undangan Royal Amethyst">
-          <div className="ra-cover-damask" aria-hidden="true" />
-
-          <article className="ra-velvet-folio" aria-label="Kartu Sampul Taman Wisteria Royal Amethyst">
-            {/* Signature 5-Flower Wisteria, Orchid, Rose & Lavender Corner Accents */}
-            <div className="ra-cover-flora ra-cover-flora-tl" aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/royal-amethyst-tl.jpg" alt="" />
-            </div>
-            <div className="ra-cover-flora ra-cover-flora-tr" aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/royal-amethyst-tr.jpg" alt="" />
-            </div>
-            <div className="ra-cover-flora ra-cover-flora-bl" aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/royal-amethyst-bl.jpg" alt="" />
-            </div>
-            <div className="ra-cover-flora ra-cover-flora-br" aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/royal-amethyst-br.jpg" alt="" />
-            </div>
-
-            {/* Top Royal Garden Index Bar */}
-            <div className="ra-velvet-topbar">
-              <span className="ra-velvet-region">{dynamicRegion}</span>
-              <RoyalAmethystCrownMark size={17} color="#B89352" />
-              <span className="ra-velvet-coords">
-                {dynamicCoords || `${firstInitial}·${secondInitial} / ${weddingYear}`}
-              </span>
-            </div>
-
-            {/* Sculpted Gothic Garden Pergola Pointed Lancet Arch Photo Window */}
+        <main className="ra-cover-viewport" aria-label="Sampul Undangan Royal Amethyst">
+          <div className={`ra-cover-shell${isOpening ? " is-opening" : ""}`}>
             <div
-              ref={lancetRef}
-              className="ra-lancet-frame-wrap"
-              onClick={handleOpenCathedral}
+              className="ra-cover-theater"
+              onClick={handleOpenGate}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  handleOpenCathedral();
+                  handleOpenGate();
                 }
               }}
-              aria-label="Ketuk gerbang taman wisteria untuk membuka undangan"
+              aria-label="Ketuk gerbang kastil Royal Amethyst untuk membuka undangan"
             >
-              <svg
-                viewBox="0 0 260 296"
-                className="ra-lancet-svg"
-                aria-hidden="true"
-              >
-                <defs>
-                  <clipPath id="ra-stage-lancet-clip">
-                    <path d="M 22 280 L 22 128 Q 22 50 130 18 Q 238 50 238 128 L 238 280 Z" />
-                  </clipPath>
-                  <linearGradient id="ra-stage-gold-stroke" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#D9B97A" />
-                    <stop offset="50%" stopColor="#A67E3E" />
-                    <stop offset="100%" stopColor="#D9B97A" />
-                  </linearGradient>
-                </defs>
-
-                {/* Outer pointed garden pergola gold rim */}
-                <path
-                  d="M 14 286 L 14 126 Q 14 42 130 10 Q 246 42 246 126 L 246 286 Z"
-                  fill="#FAF4E8"
-                  stroke="url(#ra-stage-gold-stroke)"
-                  strokeWidth="2.2"
+              {/* Wrought-Iron & Faceted Amethyst Fleur-de-Lis Gate Crown */}
+              <div className="ra-cover-gate-top">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/royal-amethyst/ra-gate-crown.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="ra-gate-crown-img"
                 />
+                <WisteriaValanceSvg className="ra-wisteria-valance" />
+              </div>
 
-                {/* Admin Couple Cover Photo or Built-In Royal Wisteria Garden Cover Art */}
-                <image
-                  href={coverPhotoSrc}
-                  x="18"
-                  y="14"
-                  width="224"
-                  height="270"
-                  preserveAspectRatio={
-                    resolvedCoverPhoto.hasCustomPhoto ? "xMidYMin slice" : "xMidYMid slice"
-                  }
-                  clipPath="url(#ra-stage-lancet-clip)"
-                />
+              {/* Luminous Silk Veil Gate Window flanked by Iron Pilasters & Swaying Wisteria */}
+              <div className="ra-cover-stage-body">
+                <ChateauIronPillar side="left" />
+                <ChateauIronPillar side="right" />
+                <WisteriaSideCascadeSvg className="ra-wisteria-side is-left" />
+                <WisteriaSideCascadeSvg className="ra-wisteria-side is-right" />
 
-                {/* Inner crisp gilt arch line */}
-                <path
-                  d="M 22 280 L 22 128 Q 22 50 130 18 Q 238 50 238 128 L 238 280 Z"
-                  fill="none"
-                  stroke="rgba(184, 147, 82, 0.88)"
-                  strokeWidth="1.4"
-                />
-
-                {/* Apex amethyst-gold diamond finial */}
-                <path
-                  d="M 130 3 L 136 10 L 130 17 L 124 10 Z"
-                  fill="#9E7CB8"
-                  stroke="#B89352"
-                  strokeWidth="1.1"
-                />
-              </svg>
-            </div>
-
-            {/* Couple Name & Date Cartouche */}
-            <div className="ra-velvet-title-block">
-              <p className="ra-eyebrow">
-                {judulSampul}
-              </p>
-              <h1 className="ra-script ra-velvet-couple">
-                {coupleParts.first} <span>&amp;</span> {coupleParts.second}
-              </h1>
-              <p className="ra-velvet-date">
-                {hariAcara}, {tanggalAcara}
-              </p>
-            </div>
-
-            {/* Guest Invitation Plaque */}
-            <div className="ra-cover-guest">
-              <small>Kepada Yth. Bapak/Ibu/Saudara/i</small>
-              <strong>{guest}</strong>
-            </div>
-
-            {/* Open CTA */}
-            <button
-              type="button"
-              onClick={handleOpenCathedral}
-              className="ra-btn ra-open-cta"
-              disabled={doorOpen}
-            >
-              <span>Buka Undangan</span>
-              <RoyalAmethystArrowIcon size={15} />
-            </button>
-          </article>
-        </section>
-      ) : null}
-
-      {/* =================================================================
-          SECTION 2 & 3: IMPERIAL ROYAL AMETHYST SOVEREIGN FOLIO
-          ================================================================= */}
-      {!effectiveShowCover ? (
-        <main className="ra-shell">
-          <div className="ra-paper">
-            <div className="ra-gold-outer">
-              <div className="ra-gold-inner">
-                {/* 4 Signature Wisteria, Orchid, Rose, Lavender & Olive Corner Botanicals */}
-                <div className="ra-flora ra-flora-tl" aria-hidden="true">
+                <div className="ra-veil-screen">
+                  {/* Soft sunlit château ghost breathing gently behind the sheer silk veil */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/images/royal-amethyst-tl.jpg" alt="" />
-                </div>
-                <div className="ra-flora ra-flora-tr" aria-hidden="true">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/images/royal-amethyst-tr.jpg" alt="" />
-                </div>
-                <div className="ra-flora ra-flora-bl" aria-hidden="true">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/images/royal-amethyst-bl.jpg" alt="" />
-                </div>
-                <div className="ra-flora ra-flora-br" aria-hidden="true">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/images/royal-amethyst-br.jpg" alt="" />
-                </div>
+                  <img
+                    src="/images/royal-amethyst/ra-chateau-dawn.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    className="ra-veil-bg-ghost"
+                  />
+                  <div className="ra-veil-lamp-glow" aria-hidden="true" />
 
-                <div key={activeSection} className="ra-content ra-animate">
-                  {/* ==================== SECTION 2: KARTU UTAMA & GALERI ==================== */}
-                  {showMainBody ? (
-                    <>
-                      {/* Imperial Sanctuary Masthead Header Bar */}
-                      <div className="ra-masthead-bar">
-                        <span>{dynamicRegion}</span>
-                        <span className="ra-masthead-line" aria-hidden="true" />
-                        <span>{dynamicCoords || `ROYAL FOLIO ${weddingYear}`}</span>
-                      </div>
+                  {/* Living Flickering French Crystal & Amethyst Chandelier Pendant */}
+                  <ChateauChandelierLampSvg className="ra-cover-chandelier" />
 
-                      {/* Crisp Sunlit Royal Wisteria Garden Vignette */}
-                      <div className="ra-hero-vignette">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src="/images/royal-amethyst-editorial-cover.jpg"
-                          alt="Taman Wisteria & Lavender Royal Amethyst"
-                          className="ra-hero-vignette-img"
-                        />
-                        <div className="ra-hero-vignette-pill">
-                          <RoyalAmethystCrownMark size={14} color="#DEC082" />
-                          <span>{judulSampul}</span>
-                        </div>
-                      </div>
-
-                      <GoldenMonogramWreath
-                        firstInitial={firstInitial}
-                        secondInitial={secondInitial}
+                  {/* Optional Admin Couple Photo Medallion */}
+                  {resolvedCoverPhoto.hasCustomPhoto && resolvedCoverPhoto.src ? (
+                    <div className="ra-veil-custom-frame">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={resolvedCoverPhoto.src}
+                        alt={`Foto ${coupleDisplay}`}
+                        className="ra-veil-custom-img"
                       />
-
-                      <h2 className="ra-script ra-couple-headline">
-                        {coupleParts.first} <span>&amp;</span> {coupleParts.second}
-                      </h2>
-
-                      <div style={{ margin: "10px 0 12px" }}>
-                        <RoyalAmethystDivider />
-                      </div>
-
-                      <p className="ra-date-gold">
-                        {hariAcara}, {tanggalAcara}
-                      </p>
-                      <p className="ra-opening-copy">
-                        Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i
-                        dalam perayaan pernikahan kami:
-                      </p>
-
-                      {/* DUA KOTAK ORNAMEN EMAS (AKAD NIKAH & RESEPSI) DENGAN IKON SVG KHUSUS */}
-                      {showAkadResepsi ? (
-                        <div className="ra-ornate-dual">
-                          <div className="ra-ornate-box">
-                            <div className="ra-ornate-icon">
-                              <RoyalAmethystRingsIcon size={20} />
-                            </div>
-                            <h3>Akad Nikah</h3>
-                            <p className="ra-ornate-time">
-                              <RoyalAmethystClockIcon size={13} />
-                              <span>{akadJam}</span>
-                            </p>
-                            <p className="ra-ornate-loc">
-                              <RoyalAmethystPinIcon size={13} />
-                              <span>{akadLokasi}</span>
-                            </p>
-                          </div>
-                          <div className="ra-ornate-box">
-                            <div className="ra-ornate-icon">
-                              <RoyalAmethystCathedralIcon size={20} />
-                            </div>
-                            <h3>Resepsi</h3>
-                            <p className="ra-ornate-time">
-                              <RoyalAmethystClockIcon size={13} />
-                              <span>{resepsiJam}</span>
-                            </p>
-                            <p className="ra-ornate-loc">
-                              <RoyalAmethystPinIcon size={13} />
-                              <span>{resepsiLokasi}</span>
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="ra-card">
-                          <p className="ra-eyebrow">Waktu &amp; Lokasi</p>
-                          <strong style={{ display: "block", marginTop: 6, fontSize: 19 }}>
-                            {hariAcara}, {tanggalAcara}
-                          </strong>
-                          <p style={{ fontSize: 16, fontWeight: 700, color: "var(--ra-gold)", marginTop: 2 }}>
-                            {jamAcara}
-                          </p>
-                          <p style={{ fontSize: 15, color: "var(--ra-muted)", marginTop: 6 }}>
-                            {lokasi}
-                          </p>
-                        </div>
-                      )}
-
-                      {/* MINI KALENDER DENGAN CINCIN EMAS PADA HARI-H */}
-                      <div className="ra-cal-box">
-                        <div className="ra-cal-title">{calendarData.monthYear}</div>
-                        <div className="ra-cal-grid">
-                          {["SN", "SL", "RB", "KM", "JM", "SB", "MG"].map((d) => (
-                            <span key={d} className="ra-cal-dow">
-                              {d}
-                            </span>
-                          ))}
-                          {calendarData.cells.map((dayNum, idx) => (
-                            <span
-                              key={idx}
-                              className={`ra-cal-day${
-                                dayNum === calendarData.highlightDay ? " is-wedding" : ""
-                              }`}
-                            >
-                              {dayNum ?? ""}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* COUNTDOWN */}
-                      {showCountdown ? (
-                        <div className="ra-card">
-                          <p className="ra-eyebrow">Menuju Hari Bahagia</p>
-                          <div className="ra-countdown">
-                            <div className="ra-countdown-box">
-                              <b>{countdown.days}</b>
-                              <small>Hari</small>
-                            </div>
-                            <div className="ra-countdown-box">
-                              <b>{countdown.hours}</b>
-                              <small>Jam</small>
-                            </div>
-                            <div className="ra-countdown-box">
-                              <b>{countdown.minutes}</b>
-                              <small>Menit</small>
-                            </div>
-                          </div>
-                        </div>
-                      ) : null}
-
-                      {/* PROFIL 2 MEMPELAI */}
-                      {showCoupleProfile ? (
-                        <div className="ra-couple-grid">
-                          <div>
-                            <div className="ra-avatar">
-                              {fotoMempelaiPria ? (
-                                /* eslint-disable-next-line @next/next/no-img-element */
-                                <img src={fotoMempelaiPria} alt={coupleParts.first} />
-                              ) : (
-                                <span style={{ fontSize: 13, fontWeight: 700 }}>Pria</span>
-                              )}
-                            </div>
-                            <h3
-                              className="ra-script"
-                              style={{ marginTop: 8, fontSize: 28, color: "var(--ra-amethyst)" }}
-                            >
-                              {coupleParts.first}
-                            </h3>
-                            <p style={{ fontSize: 13, color: "var(--ra-muted)" }}>
-                              Putra Keluarga Besar
-                            </p>
-                          </div>
-                          <span
-                            className="ra-script"
-                            style={{ fontSize: 32, color: "var(--ra-gold)", marginTop: -24 }}
-                            aria-hidden="true"
-                          >
-                            &amp;
-                          </span>
-                          <div>
-                            <div className="ra-avatar">
-                              {fotoMempelaiWanita ? (
-                                /* eslint-disable-next-line @next/next/no-img-element */
-                                <img src={fotoMempelaiWanita} alt={coupleParts.second} />
-                              ) : (
-                                <span style={{ fontSize: 13, fontWeight: 700 }}>Wanita</span>
-                              )}
-                            </div>
-                            <h3
-                              className="ra-script"
-                              style={{ marginTop: 8, fontSize: 28, color: "var(--ra-amethyst)" }}
-                            >
-                              {coupleParts.second}
-                            </h3>
-                            <p style={{ fontSize: 13, color: "var(--ra-muted)" }}>
-                              Putri Keluarga Besar
-                            </p>
-                          </div>
-                        </div>
-                      ) : null}
-
-                      {/* TOMBOL MAPS & KALENDER */}
-                      <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 18 }}>
-                        <a
-                          href={previewMode ? undefined : mapsUrl || "#"}
-                          target={previewMode ? undefined : "_blank"}
-                          rel={previewMode ? undefined : "noopener noreferrer"}
-                          onClick={previewMode ? (e) => e.preventDefault() : undefined}
-                          className="ra-btn"
-                          style={{ width: "100%" }}
-                        >
-                          <RoyalAmethystPinIcon size={15} />
-                          <span>Lihat Lokasi di Google Maps</span>
-                        </a>
-                        <a
-                          href={previewMode ? undefined : `/api/calendar/${data?.slug || "royal-amethyst"}`}
-                          onClick={previewMode ? (e) => e.preventDefault() : undefined}
-                          className="ra-btn ra-btn-ghost"
-                          style={{ width: "100%" }}
-                        >
-                          <RoyalAmethystCalendarIcon size={15} />
-                          <span>Simpan ke Kalender</span>
-                        </a>
-                      </div>
-
-                      {/* GALERI PREWEDDING BESPOKE ROYAL AMETHYST (8 FOTO — 100% UTUH) */}
-                      {showGallery && !gridSpec.timelineBeforeGallery ? (
-                        <RoyalAmethystGallery
-                          items={galleryItems}
-                          kicker={gridSpec.galleryKicker}
-                          title={gridSpec.galleryTitle}
-                          coupleDisplay={coupleDisplay}
-                          maxSlots={galleryMaxSlots}
-                          previewMode={previewMode}
-                        />
-                      ) : null}
-
-                      {/* KISAH CINTA / RUNDOWN */}
-                      {showLoveStory || showRundown ? (
-                        <div className="ra-card">
-                          <p className="ra-eyebrow">
-                            {showLoveStory ? "Kisah Cinta Kami" : "Susunan Acara"}
-                          </p>
-                          <div className="ra-timeline">
-                            {timelineItems.map((item, idx) => (
-                              <div key={`${item.time}-${idx}`} className="ra-timeline-item">
-                                <span className="ra-timeline-dot" aria-hidden="true" />
-                                <strong style={{ display: "block", fontSize: 16 }}>
-                                  {item.time ? `${item.time} · ` : ""}
-                                  {item.title}
-                                </strong>
-                                {item.desc ? (
-                                  <p style={{ fontSize: 14, color: "var(--ra-muted)" }}>{item.desc}</p>
-                                ) : null}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ) : null}
-
-                      {/* DRESSCODE WITH LABELED SWATCH PILLS */}
-                      {showDresscode ? (
-                        <div className="ra-card">
-                          <p className="ra-eyebrow">Panduan Busana &amp; Palet Warna</p>
-                          <p style={{ marginTop: 6, fontSize: 14.5, color: "var(--ra-muted)" }}>
-                            {dresscodeNote}
-                          </p>
-                          <div className="ra-swatches" aria-label="Palet warna dresscode">
-                            {dresscodeColors.map((hex, idx) => (
-                              <div key={`${hex}-${idx}`} className="ra-swatch-pill">
-                                <span className="ra-swatch-dot" style={{ background: hex }} />
-                                <span className="ra-swatch-label">
-                                  {DEFAULT_SWATCH_LABELS[idx] || hex}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ) : null}
-
-                      {showGallery && gridSpec.timelineBeforeGallery ? (
-                        <RoyalAmethystGallery
-                          items={galleryItems}
-                          kicker={gridSpec.galleryKicker}
-                          title={gridSpec.galleryTitle}
-                          coupleDisplay={coupleDisplay}
-                          maxSlots={galleryMaxSlots}
-                          previewMode={previewMode}
-                        />
-                      ) : null}
-
-                      {/* KAMI YANG BERBAHAGIA */}
-                      {orangBerbahagiaList.length > 0 || alamatKeluarga ? (
-                        <div className="ra-card" style={{ textAlign: "center" }}>
-                          <p className="ra-eyebrow" style={{ marginBottom: 10 }}>
-                            Kami yang Berbahagia
-                          </p>
-                          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                            {orangBerbahagiaList.map((p, idx) => (
-                              <div key={`host-${idx}`}>
-                                {p.nama ? (
-                                  <div
-                                    style={{
-                                      fontFamily: '"Cormorant Garamond", Georgia, serif',
-                                      fontSize: 20,
-                                      fontWeight: 700,
-                                      color: "var(--ra-amethyst)",
-                                    }}
-                                  >
-                                    {p.nama}
-                                  </div>
-                                ) : null}
-                                {p.keterangan ? (
-                                  <div
-                                    style={{
-                                      fontSize: 14.5,
-                                      color: "var(--ra-muted)",
-                                      marginTop: 2,
-                                      whiteSpace: "pre-line",
-                                    }}
-                                  >
-                                    {p.keterangan}
-                                  </div>
-                                ) : null}
-                              </div>
-                            ))}
-                          </div>
-                          {sekeluarga ? (
-                            <p
-                              style={{
-                                marginTop: 10,
-                                fontFamily: '"Cormorant Garamond", Georgia, serif',
-                                fontStyle: "italic",
-                                fontSize: 17,
-                                color: "var(--ra-amethyst)",
-                              }}
-                            >
-                              {sekeluarga}
-                            </p>
-                          ) : null}
-                          {alamatKeluarga ? (
-                            <p
-                              style={{
-                                marginTop: 10,
-                                paddingTop: 10,
-                                borderTop: "1px solid rgba(184, 147, 82, 0.25)",
-                                fontSize: 13.5,
-                                color: "var(--ra-muted)",
-                                whiteSpace: "pre-line",
-                              }}
-                            >
-                              {alamatKeluarga}
-                            </p>
-                          ) : null}
-                        </div>
-                      ) : null}
-
-                      <div style={{ marginTop: 24 }}>
-                        <button
-                          type="button"
-                          className="ra-btn"
-                          style={{ width: "100%" }}
-                          onClick={() => goToSection(3)}
-                        >
-                          <span>Lanjut ke Amplop &amp; RSVP</span>
-                          <RoyalAmethystArrowIcon size={15} />
-                        </button>
-                      </div>
-                    </>
+                    </div>
                   ) : null}
 
-                  {/* ==================== SECTION 3: PENUTUP, RSVP & AMPLOP ==================== */}
-                  {showClosingBody ? (
-                    <>
-                      {/* Themed Section 3 Royal Guestbook Masthead */}
-                      <div className="ra-s3-masthead">
-                        <div className="ra-s3-badge">
-                          <RoyalAmethystQuillIcon size={18} />
+                  {/* Couple Typography & Full Schedule Strip */}
+                  <div className="ra-veil-copy">
+                    <div className="ra-veil-monogram" aria-hidden="true">
+                      ✦ LE PORTAIL D&apos;AMÉTHYSTE ✦
+                    </div>
+                    <div className="ra-veil-kicker">{judulSampul}</div>
+                    <h1 className="ra-veil-couple">{coupleDisplay}</h1>
+                    <div className="ra-veil-date">
+                      {hariAcara}, {tanggalAcara}
+                    </div>
+
+                    <div className="ra-veil-sched">
+                      <div className="ra-veil-sched-col">
+                        <span className="ra-veil-sched-lbl">AKAD NIKAH</span>
+                        <span className="ra-veil-sched-time">{akadJam}</span>
+                      </div>
+                      <span className="ra-veil-sched-div" aria-hidden="true" />
+                      <div className="ra-veil-sched-col">
+                        <span className="ra-veil-sched-lbl">RESEPSI</span>
+                        <span className="ra-veil-sched-time">{resepsiJam}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Living Medici Stone Floral Urns & Central Royal Amethyst Wax Seal */}
+                  <div className="ra-cover-urns" aria-hidden="true">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/royal-amethyst/ra-urn-left.png"
+                      alt=""
+                      className="ra-cover-urn is-left"
+                    />
+                    <RoyalAmethystSealSvg className="ra-cover-seal" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/royal-amethyst/ra-urn-right.png"
+                      alt=""
+                      className="ra-cover-urn is-right"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Honed Limestone Château Balustrade with Fallen Wisteria Petals */}
+              <div className="ra-cover-balustrade">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/royal-amethyst/ra-balustrade.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="ra-balustrade-img"
+                />
+              </div>
+            </div>
+
+            {/* Bottom Floating Warm Cream Guest Card */}
+            <div className="ra-guest-card">
+              <span className="ra-guest-label">KEPADA YTH.</span>
+              <div className="ra-guest-name">{guestName}</div>
+              <button
+                type="button"
+                className="ra-open-btn"
+                onClick={handleOpenGate}
+                disabled={isOpening}
+              >
+                <span aria-hidden="true">✉</span>
+                <span>{isOpening ? "Membuka Gerbang..." : "Buka Undangan"}</span>
+              </button>
+            </div>
+          </div>
+        </main>
+      ) : (
+        /* =================================================================
+           MAIN INVITATION: 2-SECTION FRENCH CHÂTEAU & WISTERIA SCROLL
+           ================================================================= */
+        <main ref={mainRef} className="ra-main">
+          {!previewMode ? (
+            <div className="ra-scroll-progress-track" aria-hidden="true">
+              <div ref={progressBarRef} className="ra-scroll-progress-bar" />
+            </div>
+          ) : null}
+
+          <article
+            key={effectiveSection}
+            className="ra-scroll-column"
+            aria-label="Undangan Royal Amethyst"
+          >
+            {effectiveSection === 2 ? (
+              <>
+                {/* 1. SALAM PEMBUKA + MISTY FRENCH CHÂTEAU VALLEY PANORAMA */}
+                <section className="ra-sec ra-sec-salam" aria-label="Salam Pembuka">
+                  <div className="ra-top-garland" data-ra-reveal="garland-drop">
+                    <TopWisteriaGarlandSvg className="ra-top-garland-svg" />
+                  </div>
+
+                  <div className="ra-sec-pad">
+                    <div
+                      className="ra-seal-badge is-hero"
+                      data-ra-reveal="crest-bloom"
+                      data-ra-delay="1"
+                    >
+                      <RoyalAmethystSealSvg className="ra-seal-badge-svg" />
+                    </div>
+
+                    <div className="ra-bismillah-ar" data-ra-reveal="veil-rise" data-ra-delay="2">
+                      بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
+                    </div>
+                    <div
+                      className="ra-bismillah-latin"
+                      data-ra-reveal="veil-rise"
+                      data-ra-delay="2"
+                    >
+                      BISMILLAHIRRAHMANIRRAHIM
+                    </div>
+                    <p className="ra-salam-greeting" data-ra-reveal="veil-rise" data-ra-delay="3">
+                      Assalamu&apos;alaikum Warahmatullahi Wabarakatuh
+                    </p>
+                    <span
+                      className="ra-plum-diamond"
+                      data-ra-reveal="veil-rise"
+                      data-ra-delay="3"
+                      aria-hidden="true"
+                    />
+                    <p className="ra-salam-body" data-ra-reveal="veil-rise" data-ra-delay="4">
+                      {data?.ayat ||
+                        "Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri hari bahagia pernikahan putra-putri kami:"}
+                    </p>
+                  </div>
+
+                  {/* Seamless Fine-Art French Château Valley Morning Mist Panorama */}
+                  <div className="ra-panorama-band" data-ra-reveal="panorama-veil">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/royal-amethyst/ra-chateau-valley.jpg"
+                      alt="Kastil Prancis dalam Kabut Fajar"
+                      className="ra-panorama-img"
+                    />
+                  </div>
+                </section>
+
+                {/* 2. PASANGAN PENGANTIN + CHÂTEAU SCONCES + MEDICI FLORAL URNS */}
+                <section className="ra-sec ra-sec-couple" aria-label="Pasangan Pengantin">
+                  <ChateauSconceSvg className="ra-side-sconce is-left" />
+                  <ChateauSconceSvg className="ra-side-sconce is-right" />
+
+                  <div className="ra-sec-pad">
+                    <div className="ra-sec-head" data-ra-reveal="crest-bloom">
+                      <div className="ra-seal-badge">
+                        <RoyalAmethystSealSvg className="ra-seal-badge-svg" />
+                      </div>
+                      <span className="ra-sec-kicker">THE BRIDE &amp; GROOM</span>
+                      <h2 className="ra-sec-title">Pasangan Pengantin</h2>
+                    </div>
+
+                    {/* Mempelai Wanita */}
+                    <div className="ra-person-block">
+                      <div className="ra-person-stage" data-ra-reveal="arch-bloom">
+                        <div className="ra-person-arch">
+                          {fotoWanita ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={fotoWanita}
+                              alt={`Foto ${coupleParts.second || coupleParts.first}`}
+                              className="ra-person-photo"
+                            />
+                          ) : (
+                            <div className="ra-person-monogram">{secondInitial}</div>
+                          )}
                         </div>
-                        <p className="ra-eyebrow">Buku Tamu &amp; Tanda Kasih</p>
-                        <h2 className="ra-script ra-s3-title">
-                          {coupleParts.first} &amp; {coupleParts.second}
-                        </h2>
-                        <p className="ra-s3-sub">
-                          {dynamicRegion} · {hariAcara}, {tanggalAcara}
+                        {/* Medici Wisteria Urn peeking beside Bride Arch */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/royal-amethyst/ra-urn-right.png"
+                          alt=""
+                          aria-hidden="true"
+                          className="ra-person-urn is-right"
+                          data-ra-reveal="urn-peek-right"
+                        />
+                      </div>
+
+                      <div className="ra-person-info" data-ra-reveal="veil-rise" data-ra-delay="1">
+                        <span className="ra-person-role">CALON MEMPELAI WANITA</span>
+                        <h3 className="ra-person-script">
+                          {coupleParts.second || coupleParts.first}
+                        </h3>
+                        <p className="ra-person-parents">{brideParents}</p>
+                      </div>
+                    </div>
+
+                    <div className="ra-couple-amp" data-ra-reveal="crest-bloom" aria-hidden="true">
+                      <span />
+                      <em>&amp;</em>
+                      <span />
+                    </div>
+
+                    {/* Mempelai Pria */}
+                    <div className="ra-person-block">
+                      <div className="ra-person-stage" data-ra-reveal="arch-bloom">
+                        {/* Medici Wisteria Urn peeking beside Groom Arch */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/royal-amethyst/ra-urn-left.png"
+                          alt=""
+                          aria-hidden="true"
+                          className="ra-person-urn is-left"
+                          data-ra-reveal="urn-peek-left"
+                        />
+                        <div className="ra-person-arch">
+                          {fotoPria ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={fotoPria}
+                              alt={`Foto ${coupleParts.first}`}
+                              className="ra-person-photo"
+                            />
+                          ) : (
+                            <div className="ra-person-monogram">{firstInitial}</div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="ra-person-info" data-ra-reveal="veil-rise" data-ra-delay="1">
+                        <span className="ra-person-role">CALON MEMPELAI PRIA</span>
+                        <h3 className="ra-person-script">{coupleParts.first}</h3>
+                        <p className="ra-person-parents">{groomParents}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Sunlit Wisteria Pergola Château Transition Panorama */}
+                  <div className="ra-panorama-band is-chateau" data-ra-reveal="panorama-veil">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/royal-amethyst/ra-chateau-dawn.jpg"
+                      alt="Lorong Taman Pergola Wisteria Kastil"
+                      className="ra-panorama-img"
+                    />
+                  </div>
+                </section>
+
+                {/* 3. KISAH KAMI + BUTTERFLIES + VERTICAL LAVENDER SILK RAIL */}
+                <section className="ra-sec ra-sec-story" aria-label="Kisah Kami">
+                  <div className="ra-sec-pad">
+                    <div className="ra-sec-head is-flanked" data-ra-reveal="crest-bloom">
+                      <ChateauButterflySvg className="ra-flank-butterfly is-left" />
+                      <div className="ra-sec-head-center">
+                        <div className="ra-seal-badge">
+                          <RoyalAmethystSealSvg className="ra-seal-badge-svg" />
+                        </div>
+                        <span className="ra-sec-kicker">NOTRE HISTOIRE</span>
+                        <h2 className="ra-sec-title">Kisah Kami</h2>
+                      </div>
+                      <ChateauButterflySvg className="ra-flank-butterfly is-right" flip />
+                    </div>
+
+                    <div className="ra-story-layout">
+                      <div className="ra-story-rail" aria-hidden="true">
+                        <LavenderSilkRailSvg className="ra-story-rail-svg" />
+                      </div>
+
+                      <div className="ra-story-cards">
+                        {timelineItems.map((item, idx) => (
+                          <article
+                            key={`story-${idx}`}
+                            className="ra-story-card"
+                            data-ra-reveal="scroll-card"
+                            data-ra-delay={String((idx % 3) + 1)}
+                          >
+                            {idx === 0 || idx === timelineItems.length - 1 ? (
+                              <WisteriaBranchDividerSvg className="ra-story-branch" />
+                            ) : null}
+                            {item.img ? (
+                              <div className="ra-story-media">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={item.img} alt={item.title} className="ra-story-img" />
+                              </div>
+                            ) : null}
+                            <div className="ra-story-body">
+                              <div className="ra-story-year">{item.time}</div>
+                              <h3 className="ra-story-title">{item.title}</h3>
+                              <p className="ra-story-desc">{item.desc}</p>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* 4. MENUJU HARI BAHAGIA (COUNTDOWN + SYMMETRIC GARDEN PAVILIONS) */}
+                {showCountdown ? (
+                  <section className="ra-sec ra-sec-countdown" aria-label="Menuju Hari Bahagia">
+                    <div className="ra-sec-pad">
+                      <div className="ra-sec-head is-flanked" data-ra-reveal="crest-bloom">
+                        <ChateauButterflySvg className="ra-flank-butterfly is-left" />
+                        <div className="ra-sec-head-center">
+                          <div className="ra-seal-badge">
+                            <RoyalAmethystSealSvg className="ra-seal-badge-svg" />
+                          </div>
+                          <span className="ra-sec-kicker">HITUNG MUNDUR</span>
+                          <h2 className="ra-sec-title">Menuju Hari Bahagia</h2>
+                          <p className="ra-cd-date">
+                            {hariAcara}, {tanggalAcara}
+                          </p>
+                        </div>
+                        <ChateauButterflySvg className="ra-flank-butterfly is-right" flip />
+                      </div>
+
+                      <div className="ra-cd-wrap" data-ra-reveal="countdown-cascade">
+                        <FrenchCrestArchSvg className="ra-cd-crown" />
+                        <div className="ra-cd-grid">
+                          <div className="ra-cd-box">
+                            <span className="ra-cd-num">{countdown.days}</span>
+                            <span className="ra-cd-lbl">HARI</span>
+                          </div>
+                          <div className="ra-cd-box">
+                            <span className="ra-cd-num">{countdown.hours}</span>
+                            <span className="ra-cd-lbl">JAM</span>
+                          </div>
+                          <div className="ra-cd-box">
+                            <span className="ra-cd-num">{countdown.mins}</span>
+                            <span className="ra-cd-lbl">MENIT</span>
+                          </div>
+                          <div className="ra-cd-box">
+                            <span className="ra-cd-num">{countdown.secs}</span>
+                            <span className="ra-cd-lbl">DETIK</span>
+                          </div>
+                        </div>
+
+                        <a
+                          href={gcalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ra-plum-pill"
+                        >
+                          Simpan ke Kalender
+                        </a>
+                      </div>
+                    </div>
+
+                    {/* Symmetrical French Limestone Garden Pavilions & Topiary Terrace */}
+                    <div className="ra-panorama-band" data-ra-reveal="panorama-veil">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/royal-amethyst/ra-fountain-terrace.jpg"
+                        alt="Pelataran Paviliun Taman Kastil"
+                        className="ra-panorama-img"
+                      />
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* 5. RANGKAIAN ACARA (AKAD NIKAH & RESEPSI + FLEUR-DE-LIS CROWNS) */}
+                <section className="ra-sec ra-sec-events" aria-label="Rangkaian Acara">
+                  <div className="ra-sec-pad">
+                    <div className="ra-sec-head" data-ra-reveal="crest-bloom">
+                      <div className="ra-seal-badge">
+                        <RoyalAmethystSealSvg className="ra-seal-badge-svg" />
+                      </div>
+                      <span className="ra-sec-kicker">SAVE THE DATE</span>
+                      <h2 className="ra-sec-title">Rangkaian Acara</h2>
+                    </div>
+
+                    <div className="ra-events-stack">
+                      <div className="ra-event-card" data-ra-reveal="event-arch-left">
+                        <FrenchCrestArchSvg className="ra-event-crown" />
+                        <span className="ra-event-tag">IJAB KABUL</span>
+                        <h3 className="ra-event-name">Akad Nikah</h3>
+                        <p className="ra-event-date">
+                          {hariAcara}, {tanggalAcara}
+                        </p>
+                        <p className="ra-event-time">{akadJam}</p>
+                        <span className="ra-event-rule" aria-hidden="true" />
+                        <p className="ra-event-venue">{akadLokasi}</p>
+                        {showMaps ? (
+                          <a
+                            href={mapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ra-outline-pill"
+                          >
+                            Petunjuk Lokasi ↗
+                          </a>
+                        ) : null}
+                      </div>
+
+                      <div className="ra-event-card" data-ra-reveal="event-arch-right">
+                        <FrenchCrestArchSvg className="ra-event-crown" />
+                        <span className="ra-event-tag">ROYAL RECEPTION</span>
+                        <h3 className="ra-event-name">Resepsi</h3>
+                        <p className="ra-event-date">
+                          {hariAcara}, {tanggalAcara}
+                        </p>
+                        <p className="ra-event-time">{resepsiJam}</p>
+                        <span className="ra-event-rule" aria-hidden="true" />
+                        <p className="ra-event-venue">{resepsiLokasi}</p>
+                        {showMaps ? (
+                          <a
+                            href={mapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ra-outline-pill"
+                          >
+                            Petunjuk Lokasi ↗
+                          </a>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    {/* Dresscode Amethyst Palette Strip */}
+                    <div className="ra-dresscode-box" data-ra-reveal="veil-rise">
+                      <span className="ra-sec-kicker">BUSANA TAMU · DRESSCODE</span>
+                      <p className="ra-dresscode-note">{dresscodeNote}</p>
+                      <div className="ra-swatches">
+                        {dresscodeSwatches.map((hex, i) => (
+                          <span
+                            key={`dc-${i}`}
+                            className="ra-swatch"
+                            style={{ backgroundColor: hex }}
+                            title={hex}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* 6. GALERI + IRON SCROLLWORK EDGES + LIGHTBOX + LAVENDER HILLS PANORAMA */}
+                {showGaleri && gridSpec.gallerySlotCount > 0 ? (
+                  <section className="ra-sec ra-sec-gallery" aria-label="Galeri Foto">
+                    <IronScrollEdgeSvg className="ra-side-iron is-left" />
+                    <IronScrollEdgeSvg className="ra-side-iron is-right" flip />
+
+                    <div className="ra-sec-pad">
+                      <div className="ra-sec-head" data-ra-reveal="crest-bloom">
+                        <div className="ra-seal-badge">
+                          <RoyalAmethystSealSvg className="ra-seal-badge-svg" />
+                        </div>
+                        <span className="ra-sec-kicker">GALERIE D&apos;AMOUR</span>
+                        <h2 className="ra-sec-title">Galeri</h2>
+                      </div>
+
+                      <div className="ra-gallery-mosaic" data-ra-reveal="gallery-mosaic">
+                        {galleryItems.map((item, idx) => (
+                          <button
+                            key={`gal-${idx}`}
+                            type="button"
+                            className={`ra-gal-tile${idx === 0 || idx === 3 ? " is-tall" : ""}`}
+                            onClick={() => setLightboxIdx(idx)}
+                            aria-label={`Lihat foto ${idx + 1}: ${item.caption || coupleDisplay}`}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={item.url}
+                              alt={item.caption || `Galeri ${coupleDisplay}`}
+                              className="ra-gal-img"
+                            />
+                            <span className="ra-gal-zoom-badge" aria-hidden="true">
+                              ⤢
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Seamless Golden-Hour Provence Lavender Hills & Rotunda Panorama */}
+                    <div className="ra-panorama-band" data-ra-reveal="panorama-veil">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/royal-amethyst/ra-lavender-hills.jpg"
+                        alt="Kebun Lavender Provence dan Gazebo Pualam"
+                        className="ra-panorama-img"
+                      />
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Section 1 Bottom CTA -> Jump to Section 2 (Amplop & Ucapan) */}
+                <div className="ra-section-cta" data-ra-reveal="veil-rise">
+                  <button
+                    type="button"
+                    className="ra-plum-pill"
+                    onClick={() => handleGoSection(3)}
+                  >
+                    <span>Lanjut ke Amplop &amp; Ucapan</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* SECTION 2 MASTHEAD: AMPLOP & UCAPAN */}
+                <div className="ra-top-garland" data-ra-reveal="garland-drop">
+                  <TopWisteriaGarlandSvg className="ra-top-garland-svg" />
+                </div>
+
+                {/* Consistent Gratitude Welcome Card */}
+                <div className="ra-sec-pad ra-gratitude-wrap">
+                  <div className="ra-back-divider" data-ra-reveal="veil-rise" aria-hidden="true">
+                    <span />
+                    <em />
+                    <span />
+                  </div>
+                  <div className="ra-gratitude-card" data-ra-reveal="arch-bloom" data-ra-delay="1">
+                    <div className="ra-gratitude-art" aria-hidden="true">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/royal-amethyst/ra-urn-left.png"
+                        alt=""
+                        className="ra-gratitude-urn"
+                      />
+                      <RoyalAmethystSealSvg className="ra-gratitude-seal" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/royal-amethyst/ra-urn-right.png"
+                        alt=""
+                        className="ra-gratitude-urn"
+                      />
+                    </div>
+                    <p className="ra-gratitude-note">
+                      Merupakan kehormatan &amp; kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i
+                      berkenan hadir memberikan doa restu.
+                    </p>
+                  </div>
+                </div>
+
+                {/* 7. WEDDING GIFT (METALLIC ROYAL PLUM & 24K GOLD BANK CARDS) */}
+                {showAmplop && accounts.length > 0 ? (
+                  <section className="ra-sec ra-sec-gift" aria-label="Wedding Gift">
+                    <div className="ra-sec-pad">
+                      <div className="ra-sec-head" data-ra-reveal="crest-bloom">
+                        <div className="ra-seal-badge">
+                          <RoyalAmethystSealSvg className="ra-seal-badge-svg" />
+                        </div>
+                        <span className="ra-sec-kicker">TANDA KASIH</span>
+                        <h2 className="ra-sec-title">Wedding Gift</h2>
+                        <p className="ra-gift-intro">
+                          Doa restu Anda merupakan karunia terindah bagi kami. Namun jika berkenan
+                          memberikan tanda kasih, dapat melalui rekening berikut:
                         </p>
                       </div>
 
-                      <div style={{ margin: "6px 0 18px" }}>
-                        <RoyalAmethystDivider />
-                      </div>
-
-                      {turutMengundangList.length > 0 ? (
-                        <div className="ra-card" style={{ textAlign: "left" }}>
-                          <p className="ra-eyebrow" style={{ textAlign: "center", marginBottom: 10 }}>
-                            Turut Mengundang
-                          </p>
-                          <ol style={{ margin: 0, paddingLeft: 18, fontSize: 15.5, color: "var(--ra-ink)" }}>
-                            {turutMengundangList.map((item, idx) => (
-                              <li key={idx} style={{ padding: "4px 0" }}>
-                                {item}
-                              </li>
-                            ))}
-                          </ol>
-                        </div>
-                      ) : null}
-
-                      <p
-                        style={{
-                          marginTop: 18,
-                          fontStyle: "italic",
-                          fontSize: 16,
-                          color: "var(--ra-muted)",
-                          padding: "0 8px",
-                        }}
-                      >
-                        &ldquo;{ayat}&rdquo;
-                      </p>
-
-                      <div className="ra-card ra-rsvp-box">
-                        {previewMode ? (
-                          <div>{rsvpInner}</div>
-                        ) : (
-                          <form onSubmit={submitRsvp}>{rsvpInner}</form>
-                        )}
-                      </div>
-
-                      {showAmplop ? (
-                        <div className="ra-card">
-                          <div className="ra-s3-gift-icon">
-                            <RoyalAmethystGiftIcon size={20} />
-                          </div>
-                          <p className="ra-eyebrow">Tanda Kasih</p>
-                          <h2 style={{ fontSize: 27, marginTop: 4, color: "var(--ra-amethyst)" }}>
-                            Amplop Digital
-                          </h2>
-                          <p style={{ marginTop: 6, fontSize: 14.5, color: "var(--ra-muted)" }}>
-                            Doa restu Bapak/Ibu adalah hadiah terindah. Bila berkenan memberi tanda kasih:
-                          </p>
-                          <div className="ra-chips">
-                            {accountList.map((item) => (
-                              <button
-                                key={item.id}
-                                type="button"
-                                className="ra-chip"
-                                aria-pressed={activeAcc?.id === item.id}
-                                onClick={() => setSelectedAccId(item.id)}
-                              >
-                                {item.label}
-                              </button>
-                            ))}
-                          </div>
-                          {activeAcc ? (
-                            <div className="ra-acc-card">
-                              <div
-                                style={{
-                                  fontSize: 11,
-                                  letterSpacing: "0.2em",
-                                  textTransform: "uppercase",
-                                  color: "#DEC082",
-                                }}
-                              >
-                                {activeAcc.type === "bank" ? "Transfer Bank" : "E-Wallet"}
+                      <div className="ra-gift-stack">
+                        {accounts.map((acc, idx) => {
+                          const key = acc.id || `acc-${idx}`;
+                          return (
+                            <div
+                              key={key}
+                              className="ra-plum-bank-card"
+                              data-ra-reveal="plum-card"
+                              data-ra-delay={String((idx % 3) + 1)}
+                            >
+                              <div className="ra-bank-top">
+                                <span className="ra-bank-chip" aria-hidden="true" />
+                                <span className="ra-bank-label">{acc.label}</span>
                               </div>
-                              <div style={{ fontSize: 22, fontWeight: 700, marginTop: 6 }}>
-                                {activeAcc.type === "bank" ? `Bank ${activeAcc.label}` : activeAcc.label}
+                              <div className="ra-bank-no">{acc.no}</div>
+                              <div className="ra-bank-holder">a.n. {acc.name}</div>
+                              <div className="ra-bank-actions">
+                                <button
+                                  type="button"
+                                  className="ra-gold-copy-btn"
+                                  onClick={() => handleCopyText(key, acc.no.replace(/\s+/g, ""))}
+                                >
+                                  {copiedKey === key ? "✓ Tersalin" : "Salin Nomor"}
+                                </button>
                               </div>
-                              <div
-                                style={{
-                                  fontSize: 24,
-                                  fontWeight: 700,
-                                  letterSpacing: "0.08em",
-                                  marginTop: 4,
-                                }}
-                              >
-                                {activeAcc.no}
-                              </div>
-                              <div style={{ fontSize: 15, color: "#E9D9BA", marginTop: 4 }}>
-                                a.n. {activeAcc.name}
-                              </div>
-                              <button
-                                type="button"
-                                onClick={copyAccount}
-                                className="ra-btn ra-btn-gold"
-                                style={{ width: "100%", marginTop: 14 }}
-                              >
-                                {copied ? (
-                                  <>
-                                    <RoyalAmethystCheckIcon size={14} />
-                                    <span>Nomor Tersalin</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <RoyalAmethystCopyIcon size={14} />
-                                    <span>Salin Nomor Rekening</span>
-                                  </>
-                                )}
-                              </button>
                             </div>
-                          ) : null}
-                        </div>
-                      ) : null}
+                          );
+                        })}
 
-                      <footer style={{ marginTop: 26, fontSize: 14.5, color: "var(--ra-muted)" }}>
-                        <RoyalAmethystCrownMark size={18} color="#B89352" />
-                        <p style={{ marginTop: 8 }}>{footerText}</p>
-                        <div
-                          className="ra-script"
-                          style={{ marginTop: 6, fontSize: 30, color: "var(--ra-amethyst)" }}
+                        {alamatKeluarga ? (
+                          <div className="ra-kado-card" data-ra-reveal="scroll-card">
+                            <span className="ra-kado-icon" aria-hidden="true">
+                              🎁
+                            </span>
+                            <h3 className="ra-kado-title">Kirim Kado</h3>
+                            <p className="ra-kado-name">{coupleDisplay}</p>
+                            <p className="ra-kado-addr">{alamatKeluarga}</p>
+                            <button
+                              type="button"
+                              className="ra-outline-pill"
+                              onClick={() => handleCopyText("addr", alamatKeluarga)}
+                            >
+                              {copiedKey === "addr" ? "✓ Alamat Tersalin" : "Salin Alamat"}
+                            </button>
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* 8. UCAPAN & DOA — ROYAL GUESTBOOK (CLEAN FORM, NO DUMMY WISHES) */}
+                {showRsvp ? (
+                  <section className="ra-sec ra-sec-rsvp" aria-label="Ucapan dan Doa">
+                    <div className="ra-sec-pad">
+                      <div className="ra-sec-head" data-ra-reveal="crest-bloom">
+                        <div className="ra-seal-badge">
+                          <RoyalAmethystSealSvg className="ra-seal-badge-svg" />
+                        </div>
+                        <span className="ra-sec-kicker">KONFIRMASI KEHADIRAN</span>
+                        <h2 className="ra-sec-title">Ucapan &amp; Doa</h2>
+                      </div>
+
+                      <div className="ra-rsvp-card" data-ra-reveal="guestbook-rise">
+                        <FrenchCrestArchSvg className="ra-rsvp-crown" />
+                        <h3 className="ra-rsvp-subtitle">Buku Tamu Royal Amethyst</h3>
+
+                        <form
+                          className="ra-rsvp-form"
+                          onSubmit={
+                            previewMode
+                              ? (e) => {
+                                  e.preventDefault();
+                                  handleSubmitRsvp();
+                                }
+                              : handleSubmitRsvp
+                          }
                         >
-                          {coupleParts.first} &amp; {coupleParts.second}
-                        </div>
-                      </footer>
-                    </>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-          </div>
+                          <input
+                            type="text"
+                            className="ra-input"
+                            value={rsvpName}
+                            onChange={(e) => setRsvpName(e.target.value)}
+                            placeholder="Nama lengkap Anda"
+                            aria-label="Nama lengkap Anda"
+                            required={!previewMode}
+                          />
 
-          {/* Sleek Sticky Bottom Navigation (NO Back-to-Cover button!) */}
-          <nav
-            className={`ra-sticky-nav${previewMode ? " is-preview" : ""}`}
-            aria-label="Navigasi Halaman Undangan"
-          >
+                          <div
+                            className="ra-presence-row"
+                            role="radiogroup"
+                            aria-label="Konfirmasi Kehadiran"
+                          >
+                            <button
+                              type="button"
+                              className={`ra-presence-btn${rsvpHadir === "Hadir" ? " is-active" : ""}`}
+                              onClick={() => setRsvpHadir("Hadir")}
+                            >
+                              ✓ Hadir
+                            </button>
+                            <button
+                              type="button"
+                              className={`ra-presence-btn${
+                                rsvpHadir === "Tidak Hadir" ? " is-active" : ""
+                              }`}
+                              onClick={() => setRsvpHadir("Tidak Hadir")}
+                            >
+                              ✗ Tidak Hadir
+                            </button>
+                          </div>
+
+                          <textarea
+                            className="ra-textarea"
+                            value={rsvpMsg}
+                            onChange={(e) => setRsvpMsg(e.target.value)}
+                            placeholder={`Tulis ucapan & doa terbaik untuk ${coupleDisplay}...`}
+                            aria-label="Ucapan dan Doa"
+                            rows={3}
+                          />
+
+                          <button
+                            type="submit"
+                            className="ra-plum-pill is-full"
+                            disabled={rsvpSending}
+                          >
+                            {rsvpSending ? "Mengirim..." : "✦ Kirim Konfirmasi & Ucapan"}
+                          </button>
+
+                          {rsvpFeedback ? (
+                            <div className="ra-rsvp-feedback">{rsvpFeedback}</div>
+                          ) : null}
+                        </form>
+                      </div>
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* 9. TERIMA KASIH + TURUT MENGUNDANG + GRAND LIVING CLOSING CHÂTEAU STAGE */}
+                <footer className="ra-sec ra-sec-closing" aria-label="Terima Kasih">
+                  <div className="ra-sec-pad">
+                    <div className="ra-seal-badge" data-ra-reveal="crest-bloom">
+                      <RoyalAmethystSealSvg className="ra-seal-badge-svg" />
+                    </div>
+                    <h2 className="ra-closing-script" data-ra-reveal="veil-rise" data-ra-delay="1">
+                      Terima Kasih
+                    </h2>
+                    <p className="ra-closing-body" data-ra-reveal="veil-rise" data-ra-delay="2">
+                      {footerText}
+                    </p>
+
+                    {turutMengundangList.length > 0 ? (
+                      <div className="ra-turut-box" data-ra-reveal="veil-rise" data-ra-delay="2">
+                        <span className="ra-sec-kicker">TURUT MENGUNDANG</span>
+                        <ul className="ra-turut-list">
+                          {turutMengundangList.map((item, idx) => (
+                            <li key={`tm-${idx}`}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+
+                    <div className="ra-closing-sig" data-ra-reveal="veil-rise" data-ra-delay="3">
+                      <span className="ra-sec-kicker">{sekeluarga.toUpperCase()}</span>
+                      <div className="ra-closing-couple">{coupleDisplay}</div>
+                      <div className="ra-closing-date">{dateCode}</div>
+                      <p className="ra-closing-salam">
+                        Wassalamu&apos;alaikum Warahmatullahi Wabarakatuh
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Grand Living Closing Château Gate Stage */}
+                  <div className="ra-closing-stage" data-ra-reveal="closing-stage">
+                    <div className="ra-closing-gate-top">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/royal-amethyst/ra-gate-crown.png"
+                        alt=""
+                        aria-hidden="true"
+                        className="ra-gate-crown-img"
+                      />
+                      <WisteriaValanceSvg className="ra-wisteria-valance" />
+                    </div>
+
+                    <div className="ra-closing-window">
+                      <ChateauIronPillar side="left" />
+                      <ChateauIronPillar side="right" />
+                      <WisteriaSideCascadeSvg className="ra-wisteria-side is-left" />
+                      <WisteriaSideCascadeSvg className="ra-wisteria-side is-right" />
+
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/royal-amethyst/ra-chateau-dawn.jpg"
+                        alt="Taman Pergola Wisteria Kastil Royal Amethyst"
+                        className="ra-closing-bg"
+                      />
+                      <ChateauChandelierLampSvg className="ra-closing-chandelier" />
+
+                      <div className="ra-closing-urns" aria-hidden="true">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/royal-amethyst/ra-urn-left.png"
+                          alt=""
+                          className="ra-closing-urn is-left"
+                        />
+                        <RoyalAmethystSealSvg className="ra-closing-seal" />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/royal-amethyst/ra-urn-right.png"
+                          alt=""
+                          className="ra-closing-urn is-right"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="ra-closing-balustrade">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/royal-amethyst/ra-balustrade.jpg"
+                        alt=""
+                        aria-hidden="true"
+                        className="ra-balustrade-img"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Closing Poetic Quote & Back Button */}
+                  <div className="ra-closing-proverb" data-ra-reveal="veil-rise">
+                    <div className="ra-seal-badge is-mini">
+                      <RoyalAmethystSealSvg className="ra-seal-badge-svg" />
+                    </div>
+                    <p>&ldquo;L&apos;amour est la couronne la plus douce — cinta tumbuh abadi bersama waktu.&rdquo;</p>
+                    <div className="ra-closing-back">
+                      <button
+                        type="button"
+                        className="ra-outline-pill"
+                        onClick={() => handleGoSection(2)}
+                      >
+                        ← Kembali ke Acara &amp; Kisah
+                      </button>
+                    </div>
+                  </div>
+                </footer>
+              </>
+            )}
+          </article>
+
+          {/* Sticky Deep Royal Plum & Gold Bottom Navigation */}
+          <nav className="ra-bottom-nav" aria-label="Navigasi halaman undangan">
             <button
               type="button"
-              onClick={() => goToSection(2)}
-              className={`ra-sticky-tab${activeSection === 2 ? " is-active" : ""}`}
+              className={`ra-nav-tab${effectiveSection === 2 ? " is-active" : ""}`}
+              onClick={() => handleGoSection(2)}
             >
               Acara &amp; Kisah
             </button>
             <button
               type="button"
-              onClick={() => goToSection(3)}
-              className={`ra-sticky-tab${activeSection === 3 ? " is-active" : ""}`}
+              className={`ra-nav-tab${effectiveSection === 3 ? " is-active" : ""}`}
+              onClick={() => handleGoSection(3)}
             >
-              Amplop &amp; RSVP
+              Amplop &amp; Ucapan
             </button>
           </nav>
+
+          {/* Subtle Floating Auto-Scroll Toggle Pill */}
+          {!previewMode ? (
+            <button
+              type="button"
+              className={`ra-autoscroll-fab${autoScroll ? " is-active" : ""}`}
+              onClick={() => setAutoScroll((v) => !v)}
+              aria-label={autoScroll ? "Jeda auto-scroll" : "Mulai auto-scroll cerita"}
+              title={autoScroll ? "Jeda Auto-Scroll" : "Auto-Scroll"}
+            >
+              <span aria-hidden="true">{autoScroll ? "⏸" : "↓"}</span>
+              <span>{autoScroll ? "Jeda" : "Auto"}</span>
+            </button>
+          ) : null}
         </main>
+      )}
+
+      {/* Full-Screen Interactive Gallery Lightbox Modal */}
+      {lightboxIdx !== null && galleryItems[lightboxIdx] ? (
+        <div
+          className="ra-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pratinjau foto galeri"
+          onClick={() => setLightboxIdx(null)}
+        >
+          <div className="ra-lightbox-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="ra-lightbox-top">
+              <span className="ra-lightbox-count">
+                {lightboxIdx + 1} / {galleryItems.length}
+              </span>
+              <button
+                type="button"
+                className="ra-lightbox-close"
+                onClick={() => setLightboxIdx(null)}
+                aria-label="Tutup pratinjau"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="ra-lightbox-frame">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={galleryItems[lightboxIdx].url}
+                alt={galleryItems[lightboxIdx].caption || coupleDisplay}
+                className="ra-lightbox-img"
+              />
+            </div>
+
+            <div className="ra-lightbox-bar">
+              <p className="ra-lightbox-caption">
+                {galleryItems[lightboxIdx].caption || coupleDisplay}
+              </p>
+              {galleryItems.length > 1 ? (
+                <div className="ra-lightbox-nav">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxIdx((lightboxIdx - 1 + galleryItems.length) % galleryItems.length)
+                    }
+                    aria-label="Foto sebelumnya"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIdx((lightboxIdx + 1) % galleryItems.length)}
+                    aria-label="Foto berikutnya"
+                  >
+                    ›
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
       ) : null}
     </div>
   );
