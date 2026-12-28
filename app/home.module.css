@@ -1494,6 +1494,43 @@
   white-space: nowrap;
 }
 
+.catalogBadgePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.catalogBadgeGold {
+  background: rgba(197, 152, 62, 0.16);
+  border: 1px solid rgba(197, 152, 62, 0.48);
+  color: #8c6419;
+}
+
+.catalogBadgeIndigo {
+  background: rgba(59, 91, 219, 0.12);
+  border: 1px solid rgba(59, 91, 219, 0.36);
+  color: #2b45a8;
+}
+
+.catalogBadgeRose {
+  background: rgba(190, 49, 68, 0.12);
+  border: 1px solid rgba(190, 49, 68, 0.36);
+  color: #9b1c31;
+}
+
+.catalogBadgeTeal {
+  background: rgba(15, 118, 110, 0.12);
+  border: 1px solid rgba(15, 118, 110, 0.36);
+  color: #0f5f58;
+}
+
 .themeName {
   margin: 4px 0 0;
   font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;

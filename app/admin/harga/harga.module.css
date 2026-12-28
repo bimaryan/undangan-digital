@@ -1145,6 +1145,135 @@
   cursor: pointer;
 }
 
+/* =========================================
+   KONTROL URUTAN PER KATEGORI & LENCANA SOROTAN
+   ========================================= */
+.orderIndexPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #131b2e;
+  color: #f7f4ec;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.rowCatalogBadge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.rowCatalogBadgeGold {
+  background: rgba(197, 152, 62, 0.16);
+  border: 1px solid rgba(197, 152, 62, 0.48);
+  color: #8c6419;
+}
+
+.rowCatalogBadgeIndigo {
+  background: rgba(59, 91, 219, 0.12);
+  border: 1px solid rgba(59, 91, 219, 0.36);
+  color: #2b45a8;
+}
+
+.rowCatalogBadgeRose {
+  background: rgba(190, 49, 68, 0.12);
+  border: 1px solid rgba(190, 49, 68, 0.36);
+  color: #9b1c31;
+}
+
+.rowCatalogBadgeTeal {
+  background: rgba(15, 118, 110, 0.12);
+  border: 1px solid rgba(15, 118, 110, 0.36);
+  color: #0f5f58;
+}
+
+.catalogControlsBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 9px 16px;
+  border-top: 1px solid #f0eadc;
+  background: #faf8f2;
+}
+
+.orderControlsGroup,
+.badgeControlGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.catalogControlsLabel {
+  font-size: 11.5px;
+  color: #5a6378;
+  white-space: nowrap;
+}
+
+.catalogControlsLabel strong {
+  color: #131b2e;
+}
+
+.orderBtns {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.orderBtn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid #d8d0c0;
+  background: #ffffff;
+  color: #27324a;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.orderBtn:hover:not(:disabled) {
+  border-color: #131b2e;
+  background: #131b2e;
+  color: #f7f4ec;
+}
+
+.orderBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.badgeSelect {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #d4cdbd;
+  background: #ffffff;
+  color: #131b2e;
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.badgeSelect:focus {
+  border-color: #131b2e;
+  box-shadow: 0 0 0 3px rgba(19, 27, 46, 0.08);
+}
+
 @media (max-width: 960px) {
   .featuredModeGrid {
     grid-template-columns: 1fr;

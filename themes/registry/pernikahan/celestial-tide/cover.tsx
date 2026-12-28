@@ -1,15 +1,10 @@
 import React from "react";
 
 /**
- * Katalog Card Sampul — Celestial Tide (Pernikahan)
- * Format: Midnight Ocean Star-Chart & Moonlit Seaside Pavilion Atlas
- *
- * - Bingkai deep midnight-navy berlapis garis astrolabe emas & titik bintang/mutiara.
- * - Jendela lengkung observatorium samudra menampilkan foto HD paviliun pernikahan tepi laut
- *   bermandikan bulan sabit emas, bintang malam, bunga delphinium biru-ivory, dan lentera lilin.
- * - Segel lilin emas antik bermotif kipas laut membelah pangkal lengkungan menuju tipografi
- *   kaligrafi mempelai & plakat ringkas Akad / Resepsi.
- * - Pojok kanan atas dijaga bersih untuk lencana katalog "DEMO AKTIF".
+ * Katalog Card Sampul — Celestial Tide ("L'Observatoire Maritime" 8-Asset Edition)
+ * - Menampilkan Paviliun Samudra di bawah bulan sabit & bintang, mahkota lengkungan astrolabe & mutiara,
+ *   sepasang pilar lentera delphinium biru, serta langkan marmer biru malam berlis kompas emas.
+ * - Nama mempelai terkunci rapi 1 baris; pojok kanan atas bersih untuk lencana katalog "DEMO AKTIF".
  */
 export default function CelestialTideCover({ className }: { className?: string }) {
   return (
@@ -20,215 +15,185 @@ export default function CelestialTideCover({ className }: { className?: string }
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        background: "linear-gradient(165deg, #0D1B30 0%, #142844 52%, #091425 100%)",
-        padding: "8px",
-        boxSizing: "border-box",
+        backgroundColor: "#0A1626",
         fontFamily: '"Cormorant Garamond", Georgia, serif',
         userSelect: "none",
       }}
     >
-      {/* Subtle Celestial Meridian & Starlight Dot Texture */}
+      {/* Layer 1: Moonlit Seaside Pavilion Vista */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/celestial-tide/ct-moonlit-pavilion.jpg"
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: "center 44%",
+          transform: "scale(1.04)",
+        }}
+      />
+
+      {/* Nocturnal Midnight-Navy Scrim */}
       <div
         aria-hidden="true"
         style={{
           position: "absolute",
           inset: 0,
-          backgroundImage:
-            "radial-gradient(circle at 18% 14%, rgba(243, 217, 151, 0.22) 0 1px, transparent 1.6px), radial-gradient(circle at 82% 24%, rgba(250, 249, 245, 0.25) 0 1px, transparent 1.6px), radial-gradient(circle at 26% 86%, rgba(216, 178, 98, 0.2) 0 1px, transparent 1.6px)",
+          background:
+            "linear-gradient(180deg, rgba(8,18,34,0.56) 0%, rgba(10,22,38,0.22) 38%, rgba(8,18,34,0.88) 100%)",
+        }}
+      />
+
+      {/* Layer 2: Astrolabe, Crescent Moon & Ocean Pearl Arch Crown */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/celestial-tide/ct-astrolabe-arch.png"
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "104%",
+          maxHeight: "34%",
+          objectFit: "contain",
+          objectPosition: "top center",
+          filter: "drop-shadow(0 6px 12px rgba(3,8,18,0.88))",
+          zIndex: 3,
           pointerEvents: "none",
         }}
       />
 
-      {/* Gilded Celestial Star-Chart Inner Frame */}
-      <div
+      {/* Layer 3: Twin Fluted Marble Lantern & Delphinium Pillars */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/celestial-tide/ct-lantern-pillar-left.png"
+        alt=""
+        aria-hidden="true"
         style={{
-          position: "relative",
-          width: "100%",
-          height: "100%",
-          borderRadius: "8px",
-          border: "1.2px solid rgba(216, 178, 98, 0.7)",
-          background: "linear-gradient(180deg, rgba(16, 33, 57, 0.94) 0%, rgba(10, 21, 38, 0.98) 100%)",
-          boxShadow:
-            "inset 0 0 0 3px rgba(10, 22, 39, 0.88), inset 0 0 0 4px rgba(243, 217, 151, 0.22), 0 10px 24px rgba(3, 8, 18, 0.55)",
-          display: "flex",
-          flexDirection: "column",
-          padding: "7px 8px 8px",
-          boxSizing: "border-box",
+          position: "absolute",
+          bottom: 18,
+          left: -14,
+          height: "56%",
+          width: "auto",
+          filter: "drop-shadow(0 6px 14px rgba(3,8,18,0.88))",
+          zIndex: 4,
+          pointerEvents: "none",
+        }}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/celestial-tide/ct-lantern-pillar-right.png"
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          bottom: 18,
+          right: -14,
+          height: "56%",
+          width: "auto",
+          filter: "drop-shadow(0 6px 14px rgba(3,8,18,0.88))",
+          zIndex: 4,
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* Layer 4: Foreground Midnight Marble & Compass Ledge */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: "24px",
+          borderTop: "1px solid rgba(216, 178, 98, 0.8)",
           overflow: "hidden",
+          zIndex: 5,
         }}
       >
-        {/* Top-Left Celestial Crest Pill (Top-Right intentionally kept clear for DEMO AKTIF) */}
-        <div
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/celestial-tide/ct-marble-ledge.jpg"
+          alt=""
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-start",
-            paddingBottom: "5px",
-            position: "relative",
-            zIndex: 2,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center 46%",
           }}
-        >
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "4px",
-              padding: "2px 7px",
-              borderRadius: "999px",
-              background: "rgba(216, 178, 98, 0.14)",
-              border: "1px solid rgba(216, 178, 98, 0.44)",
-              fontSize: "0.45rem",
-              fontWeight: 700,
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
-              color: "#F3D997",
-              fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-            }}
-          >
-            <span style={{ color: "#FAF9F5" }}>☽</span>
-            CELESTIAL TIDE
-          </span>
-        </div>
+        />
+      </div>
 
-        {/* Arched Moonlit Seaside Wedding Pavilion Window */}
+      {/* Top-Left Celestial Badge (Top-Right intentionally clear for DEMO AKTIF) */}
+      <div
+        style={{
+          position: "absolute",
+          top: 9,
+          left: 9,
+          zIndex: 7,
+          padding: "2px 8px",
+          borderRadius: "999px",
+          background: "rgba(11, 24, 42, 0.9)",
+          border: "1px solid rgba(216, 178, 98, 0.72)",
+          color: "#F3D997",
+          fontFamily: '"Cinzel", Georgia, serif',
+          fontSize: "7.5px",
+          fontWeight: 600,
+          letterSpacing: "0.14em",
+          textTransform: "uppercase",
+        }}
+      >
+        ☽ CELESTIAL TIDE
+      </div>
+
+      {/* Center Deep Midnight-Navy & Celestial Gold Plaque (1-Line Couple Name) */}
+      <div
+        style={{
+          position: "absolute",
+          inset: "30% 11% 15% 11%",
+          zIndex: 6,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
         <div
           style={{
-            position: "relative",
-            flex: "1 1 auto",
-            minHeight: 0,
-            borderRadius: "999px 999px 10px 10px",
-            overflow: "hidden",
-            border: "1.5px solid rgba(216, 178, 98, 0.8)",
+            width: "100%",
+            padding: "11px 8px 10px",
+            borderRadius: "10px",
+            background: "rgba(13, 27, 48, 0.92)",
+            border: "1px solid rgba(216, 178, 98, 0.78)",
             boxShadow:
-              "0 8px 20px rgba(3, 9, 20, 0.55), inset 0 0 0 2px rgba(243, 217, 151, 0.28)",
-            background: "#0E1F36",
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/celestial-tide-editorial-cover.jpg"
-            alt="Paviliun Pernikahan Tepi Laut Malam Berbintang Celestial Tide"
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              objectPosition: "50% 44%",
-              display: "block",
-            }}
-          />
-
-          {/* Soft bottom gradient for clean gold wax seal separation */}
-          <div
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              inset: 0,
-              background:
-                "linear-gradient(180deg, rgba(9, 20, 38, 0.04) 0%, rgba(9, 20, 38, 0.02) 64%, rgba(9, 19, 34, 0.44) 100%)",
-              pointerEvents: "none",
-            }}
-          />
-
-          {/* Delicate gilded inner arch filigree */}
-          <div
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              inset: "4px",
-              borderRadius: "999px 999px 6px 6px",
-              border: "1px solid rgba(243, 217, 151, 0.48)",
-              pointerEvents: "none",
-            }}
-          />
-        </div>
-
-        {/* Antique Gold Sea-Fan Wax Seal flanked by Luminous Pearl Accents */}
-        <div
-          style={{
-            position: "relative",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            marginTop: "-17px",
-            marginBottom: "2px",
-            zIndex: 4,
-          }}
-        >
-          <span
-            aria-hidden="true"
-            style={{
-              width: "5px",
-              height: "5px",
-              borderRadius: "50%",
-              background: "radial-gradient(circle at 30% 30%, #FFFFFF, #D7D2C6)",
-              boxShadow: "0 0 6px rgba(250, 249, 245, 0.65)",
-            }}
-          />
-          <div
-            style={{
-              width: "34px",
-              height: "34px",
-              borderRadius: "50%",
-              background: "radial-gradient(circle, #10223A 56%, rgba(16, 34, 58, 0) 76%)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              filter: "drop-shadow(0 4px 8px rgba(3, 8, 18, 0.68))",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/celestial-tide-seal.png"
-              alt="Segel Lilin Emas Kipas Laut"
-              style={{
-                width: "31px",
-                height: "31px",
-                objectFit: "contain",
-                display: "block",
-              }}
-            />
-          </div>
-          <span
-            aria-hidden="true"
-            style={{
-              width: "5px",
-              height: "5px",
-              borderRadius: "50%",
-              background: "radial-gradient(circle at 30% 30%, #FFFFFF, #D7D2C6)",
-              boxShadow: "0 0 6px rgba(250, 249, 245, 0.65)",
-            }}
-          />
-        </div>
-
-        {/* Gilded Midnight-Navy Wedding Title & Maritime Schedule Footer */}
-        <div
-          style={{
+              "0 10px 26px rgba(3,8,18,0.85), inset 0 0 0 2.5px rgba(9,20,36,0.92), inset 0 0 0 3.2px rgba(243,217,151,0.22)",
             textAlign: "center",
-            padding: "0 3px 1px",
-            position: "relative",
-            zIndex: 3,
           }}
         >
           <div
             style={{
-              fontSize: "0.43rem",
+              fontFamily: '"Cinzel", Georgia, serif',
+              fontSize: "6.5px",
               letterSpacing: "0.22em",
+              color: "#D8B262",
               textTransform: "uppercase",
-              color: "#A8BCD6",
-              fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-              fontWeight: 600,
             }}
           >
             THE WEDDING OF
           </div>
           <div
             style={{
-              fontFamily: '"Pinyon Script", "Cormorant Garamond", cursive',
-              fontSize: "1.18rem",
-              lineHeight: 1.05,
+              marginTop: "3px",
+              fontFamily: '"Pinyon Script", "Cormorant Garamond", Georgia, serif',
+              fontSize: "17px",
+              lineHeight: 1.15,
+              whiteSpace: "nowrap",
               color: "#F3D997",
-              marginTop: "1px",
             }}
           >
             Ananda &amp; Amira
@@ -237,25 +202,30 @@ export default function CelestialTideCover({ className }: { className?: string }
             style={{
               marginTop: "4px",
               paddingTop: "4px",
-              borderTop: "1px solid rgba(216, 178, 98, 0.34)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "6px",
-              fontSize: "0.44rem",
+              borderTop: "1px solid rgba(216, 178, 98, 0.36)",
+              fontFamily: '"Cinzel", Georgia, serif',
+              fontSize: "7px",
               letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              color: "#DCE5F2",
-              fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-              fontWeight: 600,
+              color: "#F6F1E6",
             }}
           >
-            <span>MIDNIGHT NAVY</span>
-            <span style={{ color: "#D8B262" }}>✦</span>
-            <span>MOONLIT TIDE</span>
+            12 · 12 · 2026
           </div>
         </div>
       </div>
+
+      {/* Outer Celestial Gold Hairline Frame */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 5,
+          borderRadius: "8px",
+          border: "1px solid rgba(216, 178, 98, 0.44)",
+          pointerEvents: "none",
+          zIndex: 8,
+        }}
+      />
     </div>
   );
 }

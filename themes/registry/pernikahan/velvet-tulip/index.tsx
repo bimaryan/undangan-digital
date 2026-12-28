@@ -1,6 +1,6 @@
 "use client";
 
-import React, { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
@@ -8,69 +8,108 @@ import { FallingTulipPetals } from "@/themes/shared/FallingTulipPetals";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import { resolveWeddingCoverPhoto } from "@/themes/shared/WeddingCoverBlank";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
-import { extractCoordsFromMapsUrl, extractLocationRegion } from "../../reuni/locationMeta";
-import { VelvetTulipGallery } from "./VelvetTulipGallery";
 import {
-  VelvetTulipAkadIconSvg,
-  VelvetTulipBandSvg,
-  VelvetTulipMapPinSvg,
-  VelvetTulipReceptionIconSvg,
-  VelvetTulipSalonCrestSvg,
+  VelvetAkadIconSvg,
+  VelvetBoiseriePillarSvg,
+  VelvetChandelierSvg,
+  VelvetCornerBoiserieSvg,
+  VelvetReceptionIconSvg,
+  VelvetSalonCrestSvg,
+  VelvetTulipDividerSvg,
+  VelvetTulipSealSvg,
 } from "./VelvetTulipOrnamentsSvg";
-import {
-  VelvetTulipSalonOverlay,
-  type VelvetTulipOriginRect,
-} from "./VelvetTulipSalonOverlay";
+import { VelvetTulipSalonOverlay } from "./VelvetTulipSalonOverlay";
 import "./velvet-tulip.css";
 
-const DEFAULT_ACCOUNTS: AccountItem[] = [
-  { id: "bca", type: "bank", label: "BCA", no: "1234 5678 90", name: "Ananda & Amira" },
-  { id: "mandiri", type: "bank", label: "Mandiri", no: "0987 6543 21", name: "Ananda & Amira" },
-  { id: "dana", type: "wallet", label: "DANA", no: "0812 3456 7890", name: "Ananda & Amira" },
+const MONTH_NAMES_ID = [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
 ];
 
-const DEFAULT_DRESSCODE_SWATCHES = ["#fbf8f1", "#dfb4bc", "#c2a064", "#738b67", "#d8d0c3"];
-
-const SWATCH_NAMES: Record<string, string> = {
-  "#fbf8f1": "Warm Ivory",
-  "#dfb4bc": "Dusty Pink",
-  "#c2a064": "Champagne",
-  "#738b67": "Sage Green",
-  "#d8d0c3": "Warm Taupe",
-};
+const DAY_NAMES_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
 const DEFAULT_TIMELINE = [
   {
-    time: "2022",
+    time: "2020",
     title: "Awal Pertemuan",
-    desc: "Sebuah perjumpaan hangat yang perlahan menumbuhkan rasa nyaman dan kepercayaan di antara kami.",
+    desc: "Sebuah perjumpaan hangat di antara nuansa bunga dan percakapan tulus yang perlahan menumbuhkan rasa nyaman.",
+    img: "/images/velvet-tulip/vt-paris-salon.jpg",
+  },
+  {
+    time: "2022",
+    title: "Merangkai Cerita",
+    desc: "Setiap musim kami jalani dengan saling menjaga, berbagi doa, dan menguatkan komitmen bersama keluarga tercinta.",
+    img: "/images/velvet-tulip/vt-courtyard-terrace.jpg",
   },
   {
     time: "2025",
     title: "Khithbah & Lamaran",
-    desc: "Di hadapan kedua keluarga besar, kami memohon doa restu untuk melangkah bersama menuju jenjang pernikahan.",
+    desc: "Di hadapan kedua orang tua dan keluarga besar, kami memohon doa restu untuk melangkah menuju ikatan suci pernikahan.",
+    img: "/images/velvet-tulip/vt-tulip-orangery.jpg",
   },
   {
     time: "2026",
     title: "Hari Pernikahan",
-    desc: "Dengan memohon rahmat dan ridho Allah SWT, kami menyatukan dua hati dalam ikatan suci yang abadi.",
+    desc: "Dengan memohon rahmat dan ridho Allah SWT, kami merayakan penyatuan dua hati dalam ikatan kasih yang abadi.",
+    img: "/images/velvet-tulip/vt-tulip-meadow.jpg",
   },
 ];
 
-const MONTH_NAMES_ID = [
-  "JANUARI",
-  "FEBRUARI",
-  "MARET",
-  "APRIL",
-  "MEI",
-  "JUNI",
-  "JULI",
-  "AGUSTUS",
-  "SEPTEMBER",
-  "OKTOBER",
-  "NOVEMBER",
-  "DESEMBER",
+const DEFAULT_ACCOUNTS: AccountItem[] = [
+  {
+    id: "bca",
+    type: "bank",
+    label: "Bank Central Asia (BCA)",
+    no: "1234 5678 90",
+    name: "Ananda Pratama",
+  },
+  {
+    id: "mandiri",
+    type: "bank",
+    label: "Bank Mandiri",
+    no: "0987 6543 21",
+    name: "Amira Putri",
+  },
 ];
+
+const DEFAULT_DEMO_GALLERY = [
+  {
+    url: "/images/velvet-tulip/vt-paris-salon.jpg",
+    caption: "Salon Haussmann Paris & Lengkungan Tulip Pagi",
+  },
+  {
+    url: "/images/velvet-tulip/vt-tulip-orangery.jpg",
+    caption: "Paviliun Orangerie & Hamparan Taman Tulip Fajar",
+  },
+  {
+    url: "/images/velvet-tulip/vt-courtyard-terrace.jpg",
+    caption: "Teras Balkon Paris & Pintu Kaca Sutra Blush",
+  },
+  {
+    url: "/images/velvet-tulip/vt-tulip-meadow.jpg",
+    caption: "Kebun Tulip Beludru & Rotunda Batu Klasik",
+  },
+  {
+    url: "/images/velvet-tulip/vt-linen-ledge.jpg",
+    caption: "Detail Tulip Dusty-Pink & Pita Sutra Beludru",
+  },
+  {
+    url: "/images/velvet-tulip-editorial-cover.jpg",
+    caption: "Kemewahan Lembut Atelier Tulipe Paris",
+  },
+];
+
+const DEFAULT_DRESSCODE_SWATCHES = ["#FBF8F1", "#DFB4BC", "#844351", "#C2A064", "#738B67"];
 
 function parseEventDateObj(tanggal?: string | Date): Date {
   if (tanggal instanceof Date && !isNaN(tanggal.getTime())) return tanggal;
@@ -79,28 +118,17 @@ function parseEventDateObj(tanggal?: string | Date): Date {
     const parsed = new Date(`${clean}T09:00:00+07:00`);
     if (!isNaN(parsed.getTime())) return parsed;
   }
-  return new Date("2026-09-12T09:00:00+07:00");
+  return new Date("2026-12-12T09:00:00+07:00");
 }
 
-function buildCalendarMonth(dateObj: Date) {
-  const year = dateObj.getFullYear();
-  const month = dateObj.getMonth();
-  const highlightDay = dateObj.getDate();
-  const firstDow = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  const cells: Array<number | null> = [];
-  for (let i = 0; i < firstDow; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
-  while (cells.length % 7 !== 0) cells.push(null);
-
-  return {
-    monthYear: `${MONTH_NAMES_ID[month]} ${year}`,
-    year,
-    fullDate: `${highlightDay} ${MONTH_NAMES_ID[month].charAt(0)}${MONTH_NAMES_ID[month].slice(1).toLowerCase()} ${year}`,
-    highlightDay,
-    cells,
-  };
+function formatEventTime(raw?: string, fallback = "Pukul 09.00 WIB"): string {
+  const clean = (raw || "").trim();
+  if (!clean) return fallback;
+  const hhmm = clean.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if (hhmm) {
+    return `Pukul ${hhmm[1].padStart(2, "0")}.${hhmm[2]} WIB`;
+  }
+  return clean;
 }
 
 function splitCoupleName(raw?: string): { first: string; second: string } {
@@ -116,84 +144,22 @@ function splitCoupleName(raw?: string): { first: string; second: string } {
   if (words.length >= 2) {
     return { first: words[0], second: words.slice(1).join(" ") };
   }
-  return { first: text || "Ananda", second: "" };
+  return { first: text || "Ananda", second: "Amira" };
 }
 
-function getSwatchLabel(hex: string, idx: number): string {
-  const hit = SWATCH_NAMES[hex.trim().toLowerCase()];
-  if (hit) return hit;
-  return `Palet ${idx + 1}`;
-}
-
-function TulipWreathMonogram({
-  firstInitial,
-  secondInitial,
-}: {
-  firstInitial: string;
-  secondInitial: string;
-}) {
-  return (
-    <div className="vt-monogram-wrap" aria-label={`Monogram ${firstInitial} & ${secondInitial}`}>
-      <svg width="46" height="72" viewBox="0 0 46 72" fill="none" aria-hidden="true">
-        <path d="M38 66 C13 54 10 24 28 8" stroke="#C2A064" strokeWidth="1.25" strokeLinecap="round" />
-        <path
-          d="M27 8 C23 4 24 1 28 3 C30 1 33 4 29 8 Z"
-          stroke="#C2A064"
-          strokeWidth="1"
-          fill="rgba(194,160,100,0.16)"
-        />
-        <ellipse cx="16" cy="22" rx="7" ry="2.6" transform="rotate(-32 16 22)" stroke="#C2A064" strokeWidth="1" fill="rgba(194,160,100,0.12)" />
-        <ellipse cx="26" cy="29" rx="6.5" ry="2.4" transform="rotate(28 26 29)" stroke="#C2A064" strokeWidth="1" fill="rgba(194,160,100,0.12)" />
-        <ellipse cx="14" cy="39" rx="7.5" ry="2.7" transform="rotate(-10 14 39)" stroke="#C2A064" strokeWidth="1" fill="rgba(194,160,100,0.12)" />
-        <ellipse cx="25" cy="48" rx="7" ry="2.6" transform="rotate(38 25 48)" stroke="#C2A064" strokeWidth="1" fill="rgba(194,160,100,0.12)" />
-        <ellipse cx="22" cy="59" rx="7" ry="2.5" transform="rotate(22 22 59)" stroke="#C2A064" strokeWidth="1" fill="rgba(194,160,100,0.12)" />
-      </svg>
-
-      <div className="vt-monogram-letters">
-        <span className="vt-monogram-a">{firstInitial}</span>
-        <span className="vt-monogram-amp">&amp;</span>
-        <span className="vt-monogram-b">{secondInitial}</span>
-      </div>
-
-      <svg
-        width="46"
-        height="72"
-        viewBox="0 0 46 72"
-        fill="none"
-        style={{ transform: "scaleX(-1)" }}
-        aria-hidden="true"
-      >
-        <path d="M38 66 C13 54 10 24 28 8" stroke="#C2A064" strokeWidth="1.25" strokeLinecap="round" />
-        <path
-          d="M27 8 C23 4 24 1 28 3 C30 1 33 4 29 8 Z"
-          stroke="#C2A064"
-          strokeWidth="1"
-          fill="rgba(194,160,100,0.16)"
-        />
-        <ellipse cx="16" cy="22" rx="7" ry="2.6" transform="rotate(-32 16 22)" stroke="#C2A064" strokeWidth="1" fill="rgba(194,160,100,0.12)" />
-        <ellipse cx="26" cy="29" rx="6.5" ry="2.4" transform="rotate(28 26 29)" stroke="#C2A064" strokeWidth="1" fill="rgba(194,160,100,0.12)" />
-        <ellipse cx="14" cy="39" rx="7.5" ry="2.7" transform="rotate(-10 14 39)" stroke="#C2A064" strokeWidth="1" fill="rgba(194,160,100,0.12)" />
-        <ellipse cx="25" cy="48" rx="7" ry="2.6" transform="rotate(38 25 48)" stroke="#C2A064" strokeWidth="1" fill="rgba(194,160,100,0.12)" />
-        <ellipse cx="22" cy="59" rx="7" ry="2.5" transform="rotate(22 22 59)" stroke="#C2A064" strokeWidth="1" fill="rgba(194,160,100,0.12)" />
-      </svg>
-    </div>
-  );
-}
-
-function TulipSprigMini() {
-  return (
-    <svg width="24" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
-      <path d="M12 14 V5" stroke="#C2A064" strokeWidth="1.1" strokeLinecap="round" />
-      <path
-        d="M12 7 C9.5 6.5 8.5 3.5 9.5 1.5 C10.8 2.2 11.6 3.5 12 4.5 C12.4 3.5 13.2 2.2 14.5 1.5 C15.5 3.5 14.5 6.5 12 7 Z"
-        fill="#DFB4BC"
-        stroke="#C2A064"
-        strokeWidth="0.9"
-      />
-      <path d="M12 12 C9 11 7 9.5 6 8" stroke="#738B67" strokeWidth="1" strokeLinecap="round" />
-      <path d="M12 12 C15 11 17 9.5 18 8" stroke="#738B67" strokeWidth="1" strokeLinecap="round" />
-    </svg>
-  );
+function formatGoogleCalendarUrl(title: string, dateObj: Date, location: string, details: string) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const y = dateObj.getFullYear();
+  const m = pad(dateObj.getMonth() + 1);
+  const d = pad(dateObj.getDate());
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: title,
+    dates: `${y}${m}${d}T090000/${y}${m}${d}T140000`,
+    details,
+    location,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
 export default function VelvetTulipTheme({
@@ -214,98 +180,136 @@ export default function VelvetTulipTheme({
 
   const features = Array.isArray(dj.fitur) ? dj.fitur : null;
   const hasFeature = (key: string) => (features ? features.includes(key) : true);
-  const showMusik = !dj.musik_disabled && hasFeature("musik");
-  const showGaleri = hasFeature("galeri");
-  const showRsvp = hasFeature("rsvp");
-  const showAmplop = hasFeature("amplop");
-  const showMaps = hasFeature("maps");
-  const showCountdown = hasFeature("countdown");
 
-  const coupleParts = splitCoupleName(data?.nama_anak);
-  const coupleDisplay = coupleParts.second
-    ? `${coupleParts.first} & ${coupleParts.second}`
-    : coupleParts.first;
+  const showMusik = !dj.musik_disabled && hasFeature("musik");
+  const showCountdown = hasFeature("countdown");
+  const showMaps = hasFeature("maps");
+  const showGaleri = hasFeature("galeri");
+  const showAmplop = hasFeature("amplop");
+  const showRsvp = hasFeature("rsvp");
+
+  const coupleDisplay = (data?.nama_anak || "Ananda & Amira").trim();
+  const coupleParts = splitCoupleName(coupleDisplay);
   const firstInitial = (coupleParts.first.charAt(0) || "A").toUpperCase();
-  const secondInitial = (coupleParts.second.charAt(0) || firstInitial).toUpperCase();
+  const secondInitial = (coupleParts.second.charAt(0) || "A").toUpperCase();
+  const monogram = `${firstInitial}&${secondInitial}`;
 
   const eventDate = parseEventDateObj(data?.tanggal);
   const eventTargetMs = eventDate.getTime();
-  const cal = buildCalendarMonth(eventDate);
+  const hariAcara = dj.hari_acara || DAY_NAMES_ID[eventDate.getDay()];
+  const tanggalAcara =
+    dj.tanggal_acara ||
+    `${eventDate.getDate()} ${MONTH_NAMES_ID[eventDate.getMonth()]} ${eventDate.getFullYear()}`;
+  const fullDateLabel = `${hariAcara}, ${tanggalAcara}`;
+  const dateCode = `${String(eventDate.getDate()).padStart(2, "0")} · ${String(
+    eventDate.getMonth() + 1
+  ).padStart(2, "0")} · ${eventDate.getFullYear()}`;
 
   const judulSampul = dj.judul_sampul || "THE WEDDING OF";
-  const hariAcara = dj.hari_acara || "Minggu";
-  const tanggalAcara = dj.tanggal_acara || cal.fullDate;
-  const akadJam = dj.akad_jam || "Pukul 09.00 WIB";
-  const akadLokasi = dj.akad_lokasi || data?.lokasi || "Masjid Raya Al-Barkah";
-  const resepsiJam = dj.resepsi_jam || data?.jam || "Pukul 11.00 - 14.00 WIB";
-  const resepsiLokasi = dj.resepsi_lokasi || data?.lokasi || "Glasshouse Pavilion Garden";
-  const mapsUrl = data?.maps_url || "https://maps.google.com/?q=Jakarta";
+  const akadJam = formatEventTime(dj.akad_jam || data?.jam, "Pukul 09.00 WIB");
+  const akadLokasi =
+    dj.akad_lokasi || data?.lokasi || "Atelier Tulipe Salon & Orangerie, Jakarta";
+  const resepsiJam = formatEventTime(dj.resepsi_jam || data?.jam, "Pukul 11.00 WIB");
+  const resepsiLokasi =
+    dj.resepsi_lokasi || data?.lokasi || "Le Salon de Velours Ballroom, Jakarta";
+  const mapsUrl =
+    data?.maps_url || `https://maps.google.com/?q=${encodeURIComponent(akadLokasi)}`;
 
-  // 100% Dynamic location metadata derived strictly from admin inputs
-  const regionLabel = extractLocationRegion(
-    dj.resepsi_lokasi || dj.akad_lokasi,
-    data?.lokasi,
-    "ATELIER TULIPE"
-  );
-  const parsedCoords = extractCoordsFromMapsUrl(data?.maps_url);
-  const salonMeta = parsedCoords || cal.monthYear;
-
-  const parentInfo = data?.nama_orang_tua || "Putra & Putri Keluarga Tercinta";
   const orangBerbahagiaList = Array.isArray(data?.orang_berbahagia)
-    ? data.orang_berbahagia.filter((p) => (p?.nama || "").trim() || (p?.keterangan || "").trim())
+    ? data.orang_berbahagia.filter((p) => p && (p.nama || p.keterangan))
     : [];
-  const alamatKeluarga = (dj.alamat_keluarga || "").trim();
-  const sekeluarga = (dj.sekeluarga || "").trim();
+  const groomParents =
+    orangBerbahagiaList[0]?.nama
+      ? `Putra dari pasangan ${orangBerbahagiaList[0].nama}`
+      : data?.nama_orang_tua
+        ? `Putra dari ${data.nama_orang_tua}`
+        : "Putra pertama dari Bapak Hendra Wijaya & Ibu Ratna Dewi";
+  const brideParents =
+    orangBerbahagiaList[1]?.nama
+      ? `Putri dari pasangan ${orangBerbahagiaList[1].nama}`
+      : "Putri kedua dari Bapak Suryadi Pratama & Ibu Larasati";
+
+  const fotoPria =
+    typeof dj.foto_mempelai_pria === "string" && dj.foto_mempelai_pria.trim()
+      ? dj.foto_mempelai_pria.trim()
+      : "";
+  const fotoWanita =
+    typeof dj.foto_mempelai_wanita === "string" && dj.foto_mempelai_wanita.trim()
+      ? dj.foto_mempelai_wanita.trim()
+      : "";
+
   const turutMengundangList = Array.isArray(data?.turut_mengundang)
-    ? data.turut_mengundang.map((s) => String(s || "").trim()).filter(Boolean)
+    ? data.turut_mengundang.filter(Boolean)
     : [];
-  const groomParents = orangBerbahagiaList[0]?.keterangan || parentInfo;
-  const brideParents = orangBerbahagiaList[1]?.keterangan || parentInfo;
-
-  const fotoPria = typeof dj.foto_mempelai_pria === "string" ? dj.foto_mempelai_pria : "";
-  const fotoWanita = typeof dj.foto_mempelai_wanita === "string" ? dj.foto_mempelai_wanita : "";
-
-  const galleryItems = Array.isArray(dj.gallery)
-    ? dj.gallery.map((g) => ({
-        url: typeof g?.url === "string" ? g.url : "",
-        caption: typeof g?.caption === "string" ? g.caption : "",
-      }))
-    : [];
-
-  const timelineItems =
-    Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_TIMELINE;
+  const alamatKeluarga = typeof dj.alamat_keluarga === "string" ? dj.alamat_keluarga.trim() : "";
+  const sekeluarga = dj.sekeluarga || "Kami yang Berbahagia";
+  const footerText =
+    dj.footer_text ||
+    "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kedua mempelai.";
 
   const dresscodeNote =
-    dj.dresscode_note || "Putih Gading, Dusty Pink, Champagne Gold, Sage Green & Warm Beige";
+    dj.dresscode_note || "Warm Ivory, Dusty Pink, Velvet Mauve, Champagne Gold & Sage";
   const dresscodeSwatches = resolveDresscodeColors(
     dj.dresscode_colors,
     dresscodeNote,
     DEFAULT_DRESSCODE_SWATCHES
   );
 
+  const timelineItems = useMemo(() => {
+    if (Array.isArray(dj.timeline) && dj.timeline.length > 0) {
+      return dj.timeline.map((t, idx) => ({
+        time: t.time || "",
+        title: t.title || "",
+        desc: t.desc || "",
+        img: DEFAULT_TIMELINE[idx % DEFAULT_TIMELINE.length]?.img || "",
+      }));
+    }
+    return DEFAULT_TIMELINE;
+  }, [dj.timeline]);
+
+  const galleryItems = useMemo(() => {
+    const raw = Array.isArray(dj.gallery)
+      ? dj.gallery
+          .filter((g) => g && typeof g.url === "string" && g.url.trim())
+          .map((g) => ({ url: g.url!.trim(), caption: (g.caption || "").trim() }))
+      : [];
+    const base = raw.length > 0 ? raw : DEFAULT_DEMO_GALLERY;
+    const cap = layoutId === "ringkas" ? Math.min(3, gridSpec.gallerySlotCount || 3) : 6;
+    return base.slice(0, Math.max(2, cap));
+  }, [dj.gallery, gridSpec.gallerySlotCount, layoutId]);
+
   const accounts =
     Array.isArray(data?.rekening) && data.rekening.length > 0
       ? data.rekening
-      : DEFAULT_ACCOUNTS.map((acc) => ({ ...acc, name: coupleDisplay }));
+      : DEFAULT_ACCOUNTS.map((acc, idx) => ({
+          ...acc,
+          name: idx === 0 ? coupleParts.first : coupleParts.second || coupleDisplay,
+        }));
 
   const musikUrl = typeof dj.musik_url === "string" ? dj.musik_url : "";
-  const musikJudul = typeof dj.musik_judul === "string" ? dj.musik_judul : "Velvet Romance";
+  const musikJudul =
+    typeof dj.musik_judul === "string" ? dj.musik_judul : "Parisian Velvet Tulip Waltz";
   const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
   const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
-  const footerText =
-    dj.footer_text ||
-    "Merupakan kehormatan & kebahagiaan bagi kami atas kehadiran dan doa restu Anda.";
 
-  // Living Parisian Salon Unribboning Opening State
+  const resolvedCoverPhoto = resolveWeddingCoverPhoto({
+    data,
+    previewMode,
+    demoSrc: "",
+  });
+  const coverHeroSrc = resolvedCoverPhoto.src || "/images/velvet-tulip/vt-paris-salon.jpg";
+  const isCustomCoverPhoto = Boolean(resolvedCoverPhoto.src);
+
+  // Living Salon Opening & 2-Section State
   const [isOpen, setIsOpen] = useState(
     Boolean(previewMode && previewSection && previewSection > 1)
   );
   const [isOpening, setIsOpening] = useState(false);
-  const [doorsActive, setDoorsActive] = useState(false);
-  const [originRect, setOriginRect] = useState<VelvetTulipOriginRect | null>(null);
+  const [openingActive, setOpeningActive] = useState(false);
   const [activeSection, setActiveSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
-  const [petalBurstKey, setPetalBurstKey] = useState(0);
-  const cameoRef = useRef<HTMLDivElement | null>(null);
+  const [burstKey, setBurstKey] = useState(0);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpen;
   const effectiveSection: 2 | 3 = previewMode
@@ -315,21 +319,10 @@ export default function VelvetTulipTheme({
     : activeSection;
 
   const handleOpenDoors = () => {
-    if (doorsActive) return;
-    const rect = cameoRef.current?.getBoundingClientRect();
-    if (rect && rect.width > 0 && rect.height > 0) {
-      setOriginRect({
-        top: rect.top,
-        left: rect.left,
-        width: rect.width,
-        height: rect.height,
-      });
-    } else {
-      setOriginRect(null);
-    }
+    if (openingActive) return;
     setIsOpening(true);
-    setPetalBurstKey((k) => k + 1);
-    setDoorsActive(true);
+    setBurstKey((k) => k + 1);
+    setOpeningActive(true);
   };
 
   const handleDoorsPeak = useCallback(() => {
@@ -339,12 +332,12 @@ export default function VelvetTulipTheme({
     if (previewMode) {
       onPreviewSectionChange?.(2);
     } else if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     }
   }, [previewMode, onPreviewSectionChange]);
 
   const handleDoorsComplete = useCallback(() => {
-    setDoorsActive(false);
+    setOpeningActive(false);
     setIsOpening(false);
   }, []);
 
@@ -352,863 +345,1077 @@ export default function VelvetTulipTheme({
     if (previewMode && onPreviewSectionChange) {
       onPreviewSectionChange(nextSec);
     } else {
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      }
       setActiveSection(nextSec);
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
-  // Live countdown timer
-  const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
+  // Top Velvet Rose & Champagne Progress Bar
   useEffect(() => {
-    const update = () => {
-      const diff = Math.max(0, eventTargetMs - Date.now());
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const mins = Math.floor((diff / (1000 * 60)) % 60);
-      const secs = Math.floor((diff / 1000) % 60);
-      setCountdown({ days, hours, mins, secs });
+    if (effectiveShowCover || previewMode) return;
+    let rafId = 0;
+    const updateBar = () => {
+      rafId = 0;
+      const bar = progressBarRef.current;
+      if (!bar) return;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const pct = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      bar.style.transform = `scaleX(${pct.toFixed(4)})`;
     };
-    update();
-    const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
-  }, [eventTargetMs]);
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateBar);
+    };
+    updateBar();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [effectiveShowCover, effectiveSection, previewMode]);
 
-  // Digital gift tab state
-  const [activeAccIdx, setActiveAccIdx] = useState(0);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const safeActiveAcc = accounts[Math.min(activeAccIdx, accounts.length - 1)] || accounts[0];
+  // Two-Frame Settled Scroll-Reveal Choreography across Both Sections
+  useEffect(() => {
+    if (effectiveShowCover) return;
+    const root = mainRef.current;
+    if (!root) return;
+    const nodes = Array.from(root.querySelectorAll<HTMLElement>("[data-vt-reveal]"));
+    if (nodes.length === 0) return;
 
-  const handleCopyAccount = async (key: string, no: string) => {
-    try {
-      await navigator.clipboard.writeText(no.replace(/\s+/g, ""));
-      setCopiedId(key);
-      window.setTimeout(() => setCopiedId(null), 2000);
-    } catch {
-      setCopiedId(key);
-      window.setTimeout(() => setCopiedId(null), 2000);
+    if (
+      previewMode ||
+      (typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) ||
+      typeof IntersectionObserver === "undefined"
+    ) {
+      nodes.forEach((n) => n.classList.add("is-visible"));
+      return;
     }
+
+    nodes.forEach((n) => n.classList.remove("is-visible"));
+
+    let observer: IntersectionObserver | null = null;
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer?.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: "0px 0px -36px 0px" }
+        );
+
+        nodes.forEach((node) => {
+          const rect = node.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+            node.classList.add("is-visible");
+          } else {
+            observer?.observe(node);
+          }
+        });
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      observer?.disconnect();
+    };
+  }, [effectiveShowCover, effectiveSection, previewMode]);
+
+  // Live Countdown
+  const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  useEffect(() => {
+    if (!showCountdown) return;
+    const calc = () => {
+      const diff = Math.max(0, eventTargetMs - Date.now());
+      setCountdown({
+        days: Math.floor(diff / 86400000),
+        hours: Math.floor((diff % 86400000) / 3600000),
+        minutes: Math.floor((diff % 3600000) / 60000),
+        seconds: Math.floor((diff % 60000) / 1000),
+      });
+    };
+    calc();
+    const id = window.setInterval(calc, 1000);
+    return () => window.clearInterval(id);
+  }, [eventTargetMs, showCountdown]);
+
+  // Gallery Lightbox
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxIdx(null);
+      else if (e.key === "ArrowRight") {
+        setLightboxIdx((prev) =>
+          prev === null ? null : (prev + 1) % galleryItems.length
+        );
+      } else if (e.key === "ArrowLeft") {
+        setLightboxIdx((prev) =>
+          prev === null ? null : (prev - 1 + galleryItems.length) % galleryItems.length
+        );
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxIdx, galleryItems.length]);
+
+  // Copy Bank Account State
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const handleCopyAccount = async (id: string, text: string) => {
+    const clean = text.replace(/\s+/g, "");
+    try {
+      await navigator.clipboard.writeText(clean);
+    } catch {
+      // Fallback
+    }
+    setCopiedId(id);
+    window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2200);
   };
 
-  // RSVP form state
-  const [rsvpName, setRsvpName] = useState(guestName === "Tamu Undangan" ? "" : guestName);
-  const [rsvpHadir, setRsvpHadir] = useState<"Hadir" | "Berhalangan">("Hadir");
-  const [rsvpMsg, setRsvpMsg] = useState("");
-  const [rsvpFeedback, setRsvpFeedback] = useState<string | null>(null);
-  const [rsvpSending, setRsvpSending] = useState(false);
+  // Clean RSVP Form State (No dummy wishes list)
+  const [rsvpNama, setRsvpNama] = useState(
+    guestName !== "Tamu Undangan" ? guestName : ""
+  );
+  const [rsvpStatus, setRsvpStatus] = useState<"hadir" | "tidak">("hadir");
+  const [rsvpJumlah, setRsvpJumlah] = useState(1);
+  const [rsvpUcapan, setRsvpUcapan] = useState("");
+  const [rsvpLoading, setRsvpLoading] = useState(false);
+  const [rsvpSuccess, setRsvpSuccess] = useState<string | null>(null);
+  const [rsvpError, setRsvpError] = useState<string | null>(null);
 
-  const handleSubmitRsvp = async (e?: FormEvent) => {
-    if (e) e.preventDefault();
-    const cleanName = rsvpName.trim();
-    if (!cleanName) {
-      setRsvpFeedback("Mohon isi nama Anda terlebih dahulu.");
+  const handleRsvpSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setRsvpError(null);
+    setRsvpSuccess(null);
+
+    const nama = rsvpNama.trim();
+    if (!nama) {
+      setRsvpError("Mohon tuliskan nama Bapak/Ibu/Saudara/i terlebih dahulu.");
       return;
     }
+
     if (previewMode || !data?.slug) {
-      setRsvpFeedback("Terima kasih, konfirmasi & doa Anda telah tercatat.");
-      setRsvpMsg("");
+      setRsvpSuccess(
+        `Terima kasih, ${nama}. Konfirmasi kehadiran Anda telah tercatat (mode pratinjau).`
+      );
+      setRsvpUcapan("");
       return;
     }
 
-    setRsvpSending(true);
-    setRsvpFeedback(null);
+    setRsvpLoading(true);
     try {
       const res = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           slug: data.slug,
-          nama: cleanName,
-          hadir: rsvpHadir,
-          ucapan: rsvpMsg.trim(),
+          nama,
+          hadir: rsvpStatus === "hadir" ? "Hadir" : "Berhalangan",
+          jumlah: rsvpStatus === "hadir" ? rsvpJumlah : 0,
+          ucapan: rsvpUcapan.trim(),
         }),
       });
-      if (!res.ok) throw new Error("Gagal mengirim RSVP");
-      setRsvpFeedback("Terima kasih, konfirmasi & doa Anda telah tercatat.");
-      setRsvpMsg("");
-    } catch {
-      setRsvpFeedback("Maaf, terjadi kendala saat mengirim konfirmasi. Silakan coba lagi.");
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error || "Gagal mengirim konfirmasi.");
+      }
+      setRsvpSuccess(
+        `Terima kasih, ${nama}. Konfirmasi kehadiran & doa restu Anda telah kami terima.`
+      );
+      setRsvpUcapan("");
+    } catch (err) {
+      setRsvpError(
+        err instanceof Error ? err.message : "Terjadi kendala saat mengirim konfirmasi."
+      );
     } finally {
-      setRsvpSending(false);
+      setRsvpLoading(false);
     }
   };
 
-  const rsvpFields = (
-    <>
-      <div className="vt-field">
-        <label htmlFor={previewMode ? "vt-prev-nama" : "vt-rsvp-nama"}>Nama Tamu</label>
-        <input
-          id={previewMode ? "vt-prev-nama" : "vt-rsvp-nama"}
-          type="text"
-          value={rsvpName}
-          onChange={(e) => setRsvpName(e.target.value)}
-          placeholder="Nama lengkap Anda"
-          required={!previewMode}
-        />
-      </div>
-      <div className="vt-rsvp-radios" role="radiogroup" aria-label="Konfirmasi Kehadiran">
-        <label className="vt-radio-opt">
-          <input
-            type="radio"
-            name={previewMode ? "vt-prev-hadir" : "vt-hadir"}
-            value="Hadir"
-            checked={rsvpHadir === "Hadir"}
-            onChange={() => setRsvpHadir("Hadir")}
-          />
-          <span>Hadir</span>
-        </label>
-        <label className="vt-radio-opt">
-          <input
-            type="radio"
-            name={previewMode ? "vt-prev-hadir" : "vt-hadir"}
-            value="Berhalangan"
-            checked={rsvpHadir === "Berhalangan"}
-            onChange={() => setRsvpHadir("Berhalangan")}
-          />
-          <span>Berhalangan</span>
-        </label>
-      </div>
-      <div className="vt-field">
-        <label htmlFor={previewMode ? "vt-prev-ucapan" : "vt-rsvp-ucapan"}>
-          Ucapan &amp; Doa Restu
-        </label>
-        <textarea
-          id={previewMode ? "vt-prev-ucapan" : "vt-rsvp-ucapan"}
-          value={rsvpMsg}
-          onChange={(e) => setRsvpMsg(e.target.value)}
-          placeholder={`Tulis doa terbaik untuk ${coupleDisplay}...`}
-        />
-      </div>
-      <button
-        type={previewMode ? "button" : "submit"}
-        onClick={previewMode ? () => handleSubmitRsvp() : undefined}
-        disabled={rsvpSending}
-        className="vt-btn"
-        style={{ width: "100%" }}
-      >
-        {rsvpSending ? "Mengirim..." : "Kirim Ucapan ✦"}
-      </button>
-      {rsvpFeedback ? <div className="vt-rsvp-status">{rsvpFeedback}</div> : null}
-    </>
+  const gcalUrl = formatGoogleCalendarUrl(
+    `Pernikahan ${coupleDisplay}`,
+    eventDate,
+    akadLokasi,
+    `Akad Nikah: ${akadJam} (${akadLokasi}) | Resepsi: ${resepsiJam} (${resepsiLokasi})`
   );
 
-  const resolvedCoverPhoto = resolveWeddingCoverPhoto({
-    data,
-    previewMode,
-    demoSrc: "/images/velvet-tulip-editorial-cover.jpg",
-  });
-  const coverPhotoSrc = resolvedCoverPhoto.src || "/images/velvet-tulip-editorial-cover.jpg";
-
   return (
-    <div className={`theme-velvet-tulip${previewMode ? " is-preview" : ""}`}>
-      <FallingTulipPetals
-        contained={previewMode}
-        count={previewMode ? 12 : 18}
-        burstKey={petalBurstKey}
-      />
+    <div
+      className={[
+        "theme-velvet-tulip",
+        previewMode ? "is-preview" : "",
+        effectiveShowCover ? "is-cover-view" : "is-content-view",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {/* 60 FPS Falling Velvet Tulip Petals Canvas */}
+      <FallingTulipPetals burstKey={burstKey} />
 
-      {/* Signature Velvet Tulip Living Cover Opening — Parisian Salon Unribboning & Candlelight */}
+      {/* Background Music Player */}
+      {musikUrl && showMusik && !previewMode && (isOpen || openingActive) ? (
+        <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
+      ) : null}
+
+      {/* 4-Stage Full-Bleed Living Salon Opening Overlay */}
       <VelvetTulipSalonOverlay
-        active={doorsActive}
+        active={openingActive}
         contained={previewMode}
-        photoSrc={coverPhotoSrc}
-        isCustomPhoto={resolvedCoverPhoto.hasCustomPhoto}
-        originRect={originRect}
+        photoSrc={coverHeroSrc}
+        isCustomPhoto={isCustomCoverPhoto}
+        monogram={monogram}
         judulSampul={judulSampul}
-        coupleLabel={coupleDisplay}
-        tempatSingkat={regionLabel}
+        coupleDisplay={coupleDisplay}
+        dateLabel={fullDateLabel}
+        akadJam={akadJam}
+        resepsiJam={resepsiJam}
         onDoorsPeak={handleDoorsPeak}
         onComplete={handleDoorsComplete}
       />
 
-      {musikUrl && showMusik && !previewMode && (isOpen || doorsActive) ? (
-        <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
-      ) : null}
-
-      {/* =============================================================
-          SECTION 1: PARISIAN COUTURE DUSTY-ROSE OVAL CAMEO SALON COVER
-          ============================================================= */}
+      {/* =====================================================================
+          COVER: 1-SCREEN (100dvh) LIVING PARISIAN SALON STAGE
+         ===================================================================== */}
       {effectiveShowCover ? (
-        <main className="vt-cover-stage" aria-label="Sampul Undangan Velvet Tulip">
-          <div className={`vt-atelier-wrap${isOpening ? " is-opening" : ""}`}>
-            <section className="vt-atelier-velvet">
-              <div className="vt-atelier-card">
-                {/* Top Dynamic Parisian Salon Ribbon Header */}
-                <div className="vt-atelier-topbar">
-                  <span className="vt-atelier-pill">
-                    <span className="vt-atelier-dot" aria-hidden="true">
-                      ❀
-                    </span>
-                    {regionLabel}
-                  </span>
-                  <span className="vt-atelier-meta">{salonMeta}</span>
+        <section className={`vt-cover-viewport${isOpening ? " is-opening" : ""}`}>
+          <div className="vt-cover-frame">
+            {/* Layer 1: Sunlit Parisian Haussmann Bridal Salon World */}
+            <div className="vt-cover-world">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={coverHeroSrc}
+                alt=""
+                className={`vt-cover-world-img${isCustomCoverPhoto ? " is-custom-photo" : ""}`}
+              />
+              <div className="vt-cover-world-scrim" />
+              <div className="vt-cover-sun-aura" />
+            </div>
+
+            {/* Layer 2: Cream & Champagne Boiserie Flanking Pilasters */}
+            <VelvetBoiseriePillarSvg side="left" className="vt-cover-pillar is-left" />
+            <VelvetBoiseriePillarSvg side="right" className="vt-cover-pillar is-right" />
+
+            {/* Layer 3: Boiserie Tulip Arch Crown + Hanging Crystal Chandelier */}
+            <div className="vt-cover-arch-wrap">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/velvet-tulip/vt-salon-arch.png"
+                alt=""
+                className="vt-cover-arch-img"
+              />
+              <VelvetChandelierSvg className="vt-cover-chandelier-svg" />
+            </div>
+
+            {/* Layer 4: Twin Living Fluted Limestone Tulip Urns */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/velvet-tulip/vt-tulip-urn-left.png"
+              alt=""
+              className="vt-cover-urn is-left"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/velvet-tulip/vt-tulip-urn-right.png"
+              alt=""
+              className="vt-cover-urn is-right"
+            />
+
+            {/* Layer 5: Grounded Foreground Cream Limestone & Tulip Balustrade */}
+            <div className="vt-cover-ledge">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/velvet-tulip/vt-linen-ledge.jpg"
+                alt=""
+                className="vt-cover-ledge-img"
+              />
+            </div>
+
+            {/* Layer 6: Centered Warm Ivory Cotton & Dusty-Rose Couture Plaque */}
+            <div className="vt-cover-content">
+              <div className="vt-cover-plaque">
+                <VelvetCornerBoiserieSvg corner="tl" className="vt-corner-svg is-tl" />
+                <VelvetCornerBoiserieSvg corner="tr" className="vt-corner-svg is-tr" />
+                <VelvetCornerBoiserieSvg corner="bl" className="vt-corner-svg is-bl" />
+                <VelvetCornerBoiserieSvg corner="br" className="vt-corner-svg is-br" />
+
+                <div className="vt-cover-seal-badge">
+                  <VelvetTulipSealSvg className="vt-cover-seal-svg" monogram={monogram} />
                 </div>
 
-                {/* Romantic Oval Cameo Medallion: Admin Couple Photo or Built-In Parisian Salon Artwork */}
-                <div
-                  ref={cameoRef}
-                  className="vt-cameo-outer"
+                <p className="vt-cover-kicker">{judulSampul}</p>
+                <h1 className="vt-cover-couple">{coupleDisplay}</h1>
+                <p className="vt-cover-date">{fullDateLabel}</p>
+
+                {/* Consistent Twin-Column Schedule Strip */}
+                <div className="vt-cover-sched">
+                  <div className="vt-cover-sched-col">
+                    <span className="vt-cover-sched-lbl">AKAD NIKAH</span>
+                    <span className="vt-cover-sched-time">{akadJam}</span>
+                  </div>
+                  <span className="vt-cover-sched-sep" aria-hidden="true" />
+                  <div className="vt-cover-sched-col">
+                    <span className="vt-cover-sched-lbl">RESEPSI</span>
+                    <span className="vt-cover-sched-time">{resepsiJam}</span>
+                  </div>
+                </div>
+
+                <div className="vt-cover-guest-box">
+                  <span className="vt-cover-guest-lbl">Kepada Yth. Bapak/Ibu/Saudara/i</span>
+                  <strong className="vt-cover-guest-name">{guestName}</strong>
+                </div>
+
+                <button
+                  type="button"
+                  className="vt-open-btn"
                   onClick={handleOpenDoors}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      handleOpenDoors();
-                    }
-                  }}
-                  style={{ cursor: "pointer" }}
-                  aria-label="Ketuk bingkai oval salon untuk membuka undangan"
+                  disabled={isOpening}
                 >
-                  <div className="vt-cameo-window">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={coverPhotoSrc}
-                      alt={
-                        resolvedCoverPhoto.hasCustomPhoto
-                          ? `Foto Mempelai ${coupleDisplay}`
-                          : "Salon Pernikahan Paris & Bunga Tulip Beludru Velvet Tulip"
-                      }
-                      className="vt-cameo-photo"
-                      style={
-                        resolvedCoverPhoto.hasCustomPhoto
-                          ? { objectPosition: "center 24%" }
-                          : undefined
-                      }
-                    />
-                    <div className="vt-cameo-vignette" aria-hidden="true" />
-                    <div className="vt-cameo-sheen" aria-hidden="true" />
-                  </div>
-                </div>
-
-                {/* Split Frosted Vellum Tulip & Champagne Sash + Gold Tulip Wax Seal */}
-                <div className="vt-sash-wrap">
-                  <div className="vt-vellum-half is-left" aria-hidden="true">
-                    <VelvetTulipBandSvg className="vt-vellum-svg" />
-                  </div>
-                  <div className="vt-vellum-half is-right" aria-hidden="true">
-                    <VelvetTulipBandSvg className="vt-vellum-svg" />
-                  </div>
-                  <button
-                    type="button"
-                    className={`vt-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                    onClick={handleOpenDoors}
-                    aria-label="Ketuk segel lilin emas motif tulip untuk membuka pintu salon"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/velvet-tulip-seal.png"
-                      alt="Segel Lilin Emas Motif Tulip"
-                      className="vt-seal-img"
-                    />
-                  </button>
-                </div>
-
-                {/* Mauve Rose & Champagne Gold Salon Typography */}
-                <div className="vt-atelier-copy">
-                  <div className="vt-cover-kicker">{judulSampul}</div>
-                  <h1 className="vt-cover-couple">
-                    {coupleParts.first}
-                    {coupleParts.second ? (
-                      <>
-                        <span className="vt-cover-amp">&amp;</span>
-                        {coupleParts.second}
-                      </>
-                    ) : null}
-                  </h1>
-                  <div className="vt-cover-date">
-                    {hariAcara}, {tanggalAcara}
-                  </div>
-                  <div className="vt-cover-sprig" aria-hidden="true">
-                    <span />
-                    <TulipSprigMini />
-                    <span />
-                  </div>
-
-                  <div className="vt-cover-sched-grid">
-                    <div className="vt-cover-sched-box">
-                      <span className="vt-cover-sched-lbl">AKAD NIKAH</span>
-                      <span className="vt-cover-sched-time">{akadJam}</span>
-                    </div>
-                    <div className="vt-cover-sched-box">
-                      <span className="vt-cover-sched-lbl">RESEPSI</span>
-                      <span className="vt-cover-sched-time">{resepsiJam}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Dusty Rose Linen Guest Plaque & Open Salon Doors CTA */}
-                <div className="vt-cover-footer">
-                  <div className="vt-guest-plaque">
-                    <span className="vt-guest-kicker">Kepada Yth. Bapak / Ibu / Saudara/i</span>
-                    <span className="vt-guest-name">{guestName}</span>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="vt-open-btn"
-                    onClick={handleOpenDoors}
-                    disabled={isOpening}
-                  >
-                    <span>{isOpening ? "Membuka Pintu Salon..." : "Buka Undangan"}</span>
-                    <span aria-hidden="true">→</span>
-                  </button>
-                  <span className="vt-cover-hint">
-                    Ketuk segel lilin tulip emas atau tombol di atas untuk memasuki salon pernikahan
-                  </span>
-                </div>
+                  <span className="vt-open-btn-icon" aria-hidden="true">❀</span>
+                  <span>Buka Undangan</span>
+                  <span className="vt-open-btn-icon" aria-hidden="true">❀</span>
+                </button>
               </div>
-            </section>
+            </div>
           </div>
-        </main>
+        </section>
       ) : (
-        /* =============================================================
-           MAIN INVITATION: UNIFIED IVORY COTTON VELVET TULIP FOLIO
-           ============================================================= */
-        <main className="vt-main">
-          <div className="vt-folio-stage">
-            <article className="vt-folio" aria-label="Lembar Undangan Velvet Tulip">
-              <div className="vt-gold-outer">
-                <span className="vt-notch vt-notch-tl" aria-hidden="true" />
-                <span className="vt-notch vt-notch-tr" aria-hidden="true" />
-                <span className="vt-notch vt-notch-bl" aria-hidden="true" />
-                <span className="vt-notch vt-notch-br" aria-hidden="true" />
+        /* ===================================================================
+           MAIN INVITATION CONTENT — 2 CONSISTENT SECTIONS
+           Section 2 (index 2): Acara & Kisah
+           Section 3 (index 3): Amplop & Ucapan
+           =================================================================== */
+        <main className="vt-main-shell" ref={mainRef}>
+          {/* Top Velvet Mauve & Champagne Progress Bar */}
+          {!previewMode && (
+            <div className="vt-progress-track" aria-hidden="true">
+              <div className="vt-progress-fill" ref={progressBarRef} />
+            </div>
+          )}
 
-                <div className="vt-gold-inner">
-                  {effectiveSection === 2 ? (
-                    <>
-                      {/* 1. HERO CHAPTER WITH PARISIAN OVAL CAMEO SALON VIGNETTE */}
-                      <section className="vt-chapter vt-chapter-hero" aria-label="Kartu Utama Undangan">
-                        <div className="vt-hero-topmeta">
-                          <span>{regionLabel}</span>
-                          <span>{salonMeta}</span>
-                        </div>
+          <div className="vt-folio-column">
+            {effectiveSection === 2 ? (
+              /* =============================================================
+                 SECTION 1: ACARA & KISAH
+                 ============================================================= */
+              <div className="vt-section-stack" key="sec-acara">
+                {/* 1. GRAND LIVING TULIP ORANGERIE HERO STAGE */}
+                <section className="vt-hero-stage" data-vt-reveal="fade-up">
+                  <div className="vt-hero-vista">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/velvet-tulip/vt-tulip-orangery.jpg"
+                      alt="Paviliun Orangerie & Taman Tulip Paris"
+                      className="vt-hero-vista-img"
+                    />
+                    <div className="vt-hero-vista-scrim" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/velvet-tulip/vt-salon-arch.png"
+                      alt=""
+                      className="vt-hero-arch-img"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/velvet-tulip/vt-tulip-urn-left.png"
+                      alt=""
+                      className="vt-hero-urn is-left"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/velvet-tulip/vt-tulip-urn-right.png"
+                      alt=""
+                      className="vt-hero-urn is-right"
+                    />
+                  </div>
 
-                        <VelvetTulipSalonCrestSvg className="vt-hero-crest" />
+                  <div className="vt-hero-body">
+                    <VelvetSalonCrestSvg className="vt-crest-svg" />
+                    <span className="vt-eyebrow">{judulSampul}</span>
+                    <h2 className="vt-hero-couple">{coupleDisplay}</h2>
+                    <div className="vt-hero-date-pill">{dateCode}</div>
+                    <p className="vt-hero-subdate">{fullDateLabel}</p>
 
-                        <div className="vt-hero-cameo-frame">
-                          <div className="vt-hero-cameo-inner">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src="/images/velvet-tulip-editorial-cover.jpg"
-                              alt="Salon Pernikahan Paris & Bunga Tulip Beludru"
-                              className="vt-hero-cameo-img"
+                    {showCountdown && (
+                      <div className="vt-countdown-grid" aria-label="Hitung mundur acara">
+                        {[
+                          { val: countdown.days, lbl: "Hari" },
+                          { val: countdown.hours, lbl: "Jam" },
+                          { val: countdown.minutes, lbl: "Menit" },
+                          { val: countdown.seconds, lbl: "Detik" },
+                        ].map((item) => (
+                          <div className="vt-cd-box" key={item.lbl}>
+                            <span className="vt-cd-num">
+                              {String(item.val).padStart(2, "0")}
+                            </span>
+                            <span className="vt-cd-lbl">{item.lbl}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </section>
+
+                {/* 2. SALAM PEMBUKA & AYAT SUCI */}
+                <section className="vt-ivory-card vt-quote-card" data-vt-reveal="fade-up">
+                  <VelvetCornerBoiserieSvg corner="tl" className="vt-corner-svg is-tl" />
+                  <VelvetCornerBoiserieSvg corner="tr" className="vt-corner-svg is-tr" />
+                  <VelvetCornerBoiserieSvg corner="bl" className="vt-corner-svg is-bl" />
+                  <VelvetCornerBoiserieSvg corner="br" className="vt-corner-svg is-br" />
+
+                  <p className="vt-salam-arabic">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
+                  <p className="vt-salam-latin">Assalamu&apos;alaikum Warahmatullahi Wabarakatuh</p>
+                  <VelvetTulipDividerSvg className="vt-divider-svg" />
+                  <blockquote className="vt-verse-quote">
+                    &ldquo;Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan
+                    untukmu pasangan-pasangan dari jenismu sendiri, supaya kamu cenderung dan
+                    merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan
+                    sayang.&rdquo;
+                  </blockquote>
+                  <p className="vt-verse-source">— QS. Ar-Rum : 21 —</p>
+                </section>
+
+                {/* 3. MEMPELAI BERBAHAGIA */}
+                <section className="vt-ivory-card" data-vt-reveal="fade-up">
+                  <VelvetCornerBoiserieSvg corner="tl" className="vt-corner-svg is-tl" />
+                  <VelvetCornerBoiserieSvg corner="tr" className="vt-corner-svg is-tr" />
+                  <VelvetCornerBoiserieSvg corner="bl" className="vt-corner-svg is-bl" />
+                  <VelvetCornerBoiserieSvg corner="br" className="vt-corner-svg is-br" />
+
+                  <div className="vt-sec-head">
+                    <span className="vt-eyebrow">MEMPELAI BERBAHAGIA</span>
+                    <h3 className="vt-sec-title">Pasangan Pengantin</h3>
+                    <VelvetTulipDividerSvg className="vt-divider-svg" />
+                  </div>
+
+                  <div className="vt-couple-stack">
+                    {/* Mempelai Pria */}
+                    <article className="vt-person-card" data-vt-reveal="slide-left">
+                      <div className="vt-portrait-frame">
+                        {fotoPria ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img src={fotoPria} alt={coupleParts.first} className="vt-portrait-img" />
+                        ) : (
+                          <div className="vt-portrait-monogram">
+                            <VelvetTulipSealSvg
+                              className="vt-portrait-seal-svg"
+                              monogram={firstInitial}
                             />
                           </div>
-                        </div>
+                        )}
+                      </div>
+                      <span className="vt-person-role">Mempelai Pria</span>
+                      <h4 className="vt-person-name">{coupleParts.first}</h4>
+                      <p className="vt-person-parents">{groomParents}</p>
+                    </article>
 
-                        <TulipWreathMonogram
-                          firstInitial={firstInitial}
-                          secondInitial={secondInitial}
+                    <div className="vt-couple-amp" aria-hidden="true">
+                      <span>&amp;</span>
+                    </div>
+
+                    {/* Mempelai Wanita */}
+                    <article className="vt-person-card" data-vt-reveal="slide-right">
+                      <div className="vt-portrait-frame">
+                        {fotoWanita ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={fotoWanita}
+                            alt={coupleParts.second}
+                            className="vt-portrait-img"
+                          />
+                        ) : (
+                          <div className="vt-portrait-monogram">
+                            <VelvetTulipSealSvg
+                              className="vt-portrait-seal-svg"
+                              monogram={secondInitial}
+                            />
+                          </div>
+                        )}
+                      </div>
+                      <span className="vt-person-role">Mempelai Wanita</span>
+                      <h4 className="vt-person-name">{coupleParts.second}</h4>
+                      <p className="vt-person-parents">{brideParents}</p>
+                    </article>
+                  </div>
+                </section>
+
+                {/* 4. SCENIC INTERLUDE: PARISIAN COURTYARD TERRACE + RANGKAIAN ACARA */}
+                <section className="vt-ivory-card vt-events-card" data-vt-reveal="fade-up">
+                  <VelvetCornerBoiserieSvg corner="tl" className="vt-corner-svg is-tl" />
+                  <VelvetCornerBoiserieSvg corner="tr" className="vt-corner-svg is-tr" />
+                  <VelvetCornerBoiserieSvg corner="bl" className="vt-corner-svg is-bl" />
+                  <VelvetCornerBoiserieSvg corner="br" className="vt-corner-svg is-br" />
+
+                  <div className="vt-scenic-banner">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/velvet-tulip/vt-courtyard-terrace.jpg"
+                      alt="Teras Balkon Salon Paris"
+                      className="vt-scenic-banner-img"
+                    />
+                    <div className="vt-scenic-banner-fade" />
+                  </div>
+
+                  <div className="vt-sec-head">
+                    <span className="vt-eyebrow">RANGKAIAN ACARA</span>
+                    <h3 className="vt-sec-title">Jadwal &amp; Lokasi</h3>
+                    <p className="vt-sec-sub">{fullDateLabel}</p>
+                    <VelvetTulipDividerSvg className="vt-divider-svg" />
+                  </div>
+
+                  <div className="vt-events-grid">
+                    <div className="vt-event-box" data-vt-reveal="slide-left">
+                      <div className="vt-event-icon-ring">
+                        <VelvetAkadIconSvg className="vt-event-icon-svg" />
+                      </div>
+                      <h4 className="vt-event-title">Akad Nikah</h4>
+                      <p className="vt-event-date">{fullDateLabel}</p>
+                      <p className="vt-event-time">{akadJam}</p>
+                      <p className="vt-event-loc">{akadLokasi}</p>
+                    </div>
+
+                    <div className="vt-event-box" data-vt-reveal="slide-right">
+                      <div className="vt-event-icon-ring">
+                        <VelvetReceptionIconSvg className="vt-event-icon-svg" />
+                      </div>
+                      <h4 className="vt-event-title">Resepsi Pernikahan</h4>
+                      <p className="vt-event-date">{fullDateLabel}</p>
+                      <p className="vt-event-time">{resepsiJam}</p>
+                      <p className="vt-event-loc">{resepsiLokasi}</p>
+                    </div>
+                  </div>
+
+                  <div className="vt-event-actions">
+                    <a
+                      href={gcalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="vt-btn-velvet"
+                    >
+                      Simpan ke Kalender
+                    </a>
+                    {showMaps && (
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="vt-btn-outline"
+                      >
+                        Buka Google Maps
+                      </a>
+                    )}
+                  </div>
+
+                  {/* Couture Dress Code Palette */}
+                  <div className="vt-dresscode-box" data-vt-reveal="fade-up">
+                    <span className="vt-eyebrow">DRESS CODE</span>
+                    <p className="vt-dresscode-note">{dresscodeNote}</p>
+                    <div className="vt-swatch-row">
+                      {dresscodeSwatches.map((hex, idx) => (
+                        <span
+                          key={`${hex}-${idx}`}
+                          className="vt-swatch-dot"
+                          style={{ backgroundColor: hex }}
+                          title={hex}
                         />
+                      ))}
+                    </div>
+                  </div>
+                </section>
 
-                        <p className="vt-hero-kicker">{judulSampul}</p>
-                        <h1 className="vt-hero-couple">
-                          {coupleParts.first}
-                          {coupleParts.second ? (
-                            <>
-                              <span className="vt-hero-amp">&amp;</span>
-                              {coupleParts.second}
-                            </>
-                          ) : null}
-                        </h1>
+                {/* 5. KISAH CINTA */}
+                {timelineItems.length > 0 && (
+                  <section className="vt-ivory-card" data-vt-reveal="fade-up">
+                    <VelvetCornerBoiserieSvg corner="tl" className="vt-corner-svg is-tl" />
+                    <VelvetCornerBoiserieSvg corner="tr" className="vt-corner-svg is-tr" />
+                    <VelvetCornerBoiserieSvg corner="bl" className="vt-corner-svg is-bl" />
+                    <VelvetCornerBoiserieSvg corner="br" className="vt-corner-svg is-br" />
 
-                        <p className="vt-hero-date">
-                          {hariAcara}, {tanggalAcara}
-                        </p>
+                    <div className="vt-sec-head">
+                      <span className="vt-eyebrow">NOTRE HISTOIRE</span>
+                      <h3 className="vt-sec-title">Kisah Cinta Kami</h3>
+                      <VelvetTulipDividerSvg className="vt-divider-svg" />
+                    </div>
 
-                        <p className="vt-hero-intro">
-                          {data?.ayat ||
-                            "Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i pada perayaan pernikahan kami:"}
-                        </p>
-
-                        {/* Twin Champagne-Gold Geometric Event Boxes */}
-                        <div className="vt-hero-boxes">
-                          <div className="vt-hero-box">
-                            <div className="vt-hero-box-title">AKAD NIKAH</div>
-                            <div className="vt-hero-box-time">{akadJam}</div>
-                            <div className="vt-hero-box-loc">{akadLokasi}</div>
+                    <div className="vt-timeline-list">
+                      {timelineItems.map((item, idx) => (
+                        <article
+                          key={`${item.title}-${idx}`}
+                          className="vt-story-card"
+                          data-vt-reveal={idx % 2 === 0 ? "slide-left" : "slide-right"}
+                        >
+                          {item.img && (
+                            <div className="vt-story-media">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={item.img} alt={item.title} className="vt-story-img" />
+                              <div className="vt-story-media-fade" />
+                            </div>
+                          )}
+                          <div className="vt-story-body">
+                            {item.time && <span className="vt-story-year">{item.time}</span>}
+                            <h4 className="vt-story-title">{item.title}</h4>
+                            <p className="vt-story-desc">{item.desc}</p>
                           </div>
-                          <div className="vt-hero-box">
-                            <div className="vt-hero-box-title">RESEPSI</div>
-                            <div className="vt-hero-box-time">{resepsiJam}</div>
-                            <div className="vt-hero-box-loc">{resepsiLokasi}</div>
-                          </div>
-                        </div>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )}
 
-                        {/* Minimalist Monthly Calendar */}
-                        <div className="vt-mini-cal">
-                          <div className="vt-mini-cal-month">{cal.monthYear}</div>
-                          <div className="vt-mini-cal-grid">
-                            {["S", "M", "T", "W", "T", "F", "S"].map((d, idx) => (
-                              <span key={`dow-${idx}`} className="vt-mini-cal-dow">
-                                {d}
+                {/* 6. GALERI POTRET + LIGHTBOX */}
+                {showGaleri && galleryItems.length > 0 && (
+                  <section className="vt-ivory-card" data-vt-reveal="fade-up">
+                    <VelvetCornerBoiserieSvg corner="tl" className="vt-corner-svg is-tl" />
+                    <VelvetCornerBoiserieSvg corner="tr" className="vt-corner-svg is-tr" />
+                    <VelvetCornerBoiserieSvg corner="bl" className="vt-corner-svg is-bl" />
+                    <VelvetCornerBoiserieSvg corner="br" className="vt-corner-svg is-br" />
+
+                    <div className="vt-sec-head">
+                      <span className="vt-eyebrow">GALERIE COUTURE</span>
+                      <h3 className="vt-sec-title">Galeri Momen</h3>
+                      <VelvetTulipDividerSvg className="vt-divider-svg" />
+                    </div>
+
+                    <div className="vt-gallery-grid">
+                      {galleryItems.map((item, idx) => (
+                        <button
+                          key={`${item.url}-${idx}`}
+                          type="button"
+                          className={`vt-gallery-tile${idx === 0 ? " is-featured" : ""}`}
+                          onClick={() => setLightboxIdx(idx)}
+                          data-vt-reveal="scale-in"
+                          aria-label={item.caption || `Buka foto galeri ${idx + 1}`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={item.url}
+                            alt={item.caption || `Galeri ${idx + 1}`}
+                            className="vt-gallery-img"
+                            loading="lazy"
+                          />
+                          <div className="vt-gallery-overlay">
+                            <span className="vt-gallery-cap">
+                              {item.caption || `Momen ${idx + 1}`}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* 7. NEXT SECTION BRIDGE */}
+                <div className="vt-next-bridge" data-vt-reveal="fade-up">
+                  <button
+                    type="button"
+                    className="vt-btn-velvet is-wide"
+                    onClick={() => handleGoSection(3)}
+                  >
+                    Lanjut ke Amplop Digital &amp; Ucapan →
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* =============================================================
+                 SECTION 2: AMPLOP & UCAPAN
+                 ============================================================= */
+              <div className="vt-section-stack" key="sec-amplop">
+                {/* 1. TURUT MENGUNDANG (TAMU KEHORMATAN — PALING ATAS DI SECTION 2) */}
+                {turutMengundangList.length > 0 && (
+                  <section
+                    className="vt-ivory-card vt-turut-section"
+                    data-vt-reveal="fade-up"
+                    aria-label="Turut Mengundang"
+                  >
+                    <div className="vt-sec-head">
+                      <span className="vt-eyebrow">TAMU KEHORMATAN</span>
+                      <h3 className="vt-sec-title">Turut Mengundang</h3>
+                      <VelvetTulipDividerSvg className="vt-divider-svg" />
+                    </div>
+                    <div className="vt-turut-box">
+                      <ul className="vt-turut-list">
+                        {turutMengundangList.map((item, idx) => (
+                          <li key={`${item}-${idx}`}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </section>
+                )}
+
+                {/* 2. CONSISTENT GRATITUDE WELCOME CARD + TULIP MEADOW STAGE */}
+                <section className="vt-ivory-card vt-gratitude-card" data-vt-reveal="fade-up">
+                  <VelvetCornerBoiserieSvg corner="tl" className="vt-corner-svg is-tl" />
+                  <VelvetCornerBoiserieSvg corner="tr" className="vt-corner-svg is-tr" />
+                  <VelvetCornerBoiserieSvg corner="bl" className="vt-corner-svg is-bl" />
+                  <VelvetCornerBoiserieSvg corner="br" className="vt-corner-svg is-br" />
+
+                  <div className="vt-gratitude-stage">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/velvet-tulip/vt-tulip-meadow.jpg"
+                      alt="Kebun Tulip Beludru & Rotunda"
+                      className="vt-gratitude-bg-img"
+                    />
+                    <div className="vt-gratitude-scrim" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/velvet-tulip/vt-tulip-urn-left.png"
+                      alt=""
+                      className="vt-gratitude-urn is-left"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/velvet-tulip/vt-tulip-urn-right.png"
+                      alt=""
+                      className="vt-gratitude-urn is-right"
+                    />
+                    <div className="vt-gratitude-seal">
+                      <VelvetTulipSealSvg className="vt-gratitude-seal-svg" monogram={monogram} />
+                    </div>
+                  </div>
+
+                  <div className="vt-gratitude-copy">
+                    <span className="vt-eyebrow">DOA RESTU &amp; KEHADIRAN</span>
+                    <p className="vt-gratitude-quote">
+                      &ldquo;Merupakan kehormatan &amp; kebahagiaan bagi kami apabila
+                      Bapak/Ibu/Saudara/i berkenan hadir memberikan doa restu.&rdquo;
+                    </p>
+                    <VelvetTulipDividerSvg className="vt-divider-svg" />
+                  </div>
+                </section>
+
+                {/* 2. AMPLOP DIGITAL */}
+                {showAmplop && (
+                  <section className="vt-ivory-card" data-vt-reveal="fade-up">
+                    <VelvetCornerBoiserieSvg corner="tl" className="vt-corner-svg is-tl" />
+                    <VelvetCornerBoiserieSvg corner="tr" className="vt-corner-svg is-tr" />
+                    <VelvetCornerBoiserieSvg corner="bl" className="vt-corner-svg is-bl" />
+                    <VelvetCornerBoiserieSvg corner="br" className="vt-corner-svg is-br" />
+
+                    <div className="vt-sec-head">
+                      <span className="vt-eyebrow">TANDA KASIH</span>
+                      <h3 className="vt-sec-title">Amplop Digital</h3>
+                      <p className="vt-sec-sub">
+                        Doa restu Anda merupakan karunia terindah bagi kami. Namun apabila
+                        berkenan memberikan tanda kasih, dapat disalurkan melalui rekening berikut:
+                      </p>
+                      <VelvetTulipDividerSvg className="vt-divider-svg" />
+                    </div>
+
+                    <div className="vt-accounts-list">
+                      {accounts.map((acc, idx) => {
+                        const accKey = acc.id || `${acc.label}-${idx}`;
+                        const isCopied = copiedId === accKey;
+                        return (
+                          <div className="vt-account-card" key={accKey} data-vt-reveal="scale-in">
+                            <div className="vt-account-top">
+                              <span className="vt-account-bank">{acc.label}</span>
+                              <span className="vt-account-chip">
+                                {acc.type === "wallet" ? "E-WALLET" : "TRANSFER BANK"}
                               </span>
-                            ))}
-                            {cal.cells.map((day, idx) => (
-                              <span
-                                key={`cell-${idx}`}
-                                className={`vt-mini-cal-day${
-                                  day === cal.highlightDay ? " is-highlight" : ""
-                                }`}
+                            </div>
+                            <div className="vt-account-number">{acc.no}</div>
+                            <div className="vt-account-bottom">
+                              <span className="vt-account-holder">a.n. {acc.name}</span>
+                              <button
+                                type="button"
+                                className={`vt-copy-btn${isCopied ? " is-copied" : ""}`}
+                                onClick={() => handleCopyAccount(accKey, acc.no)}
                               >
-                                {day ?? ""}
-                              </span>
-                            ))}
+                                {isCopied ? "✓ Tersalin" : "Salin Nomor"}
+                              </button>
+                            </div>
                           </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                {/* 3. KONFIRMASI KEHADIRAN & DOA RESTU (CLEAN RSVP FORM ONLY — NO DUMMY WISHES) */}
+                {showRsvp && (
+                  <section className="vt-ivory-card" data-vt-reveal="fade-up">
+                    <VelvetCornerBoiserieSvg corner="tl" className="vt-corner-svg is-tl" />
+                    <VelvetCornerBoiserieSvg corner="tr" className="vt-corner-svg is-tr" />
+                    <VelvetCornerBoiserieSvg corner="bl" className="vt-corner-svg is-bl" />
+                    <VelvetCornerBoiserieSvg corner="br" className="vt-corner-svg is-br" />
+
+                    <div className="vt-sec-head">
+                      <span className="vt-eyebrow">RESERVASI &amp; DOA</span>
+                      <h3 className="vt-sec-title">RSVP &amp; Doa Restu</h3>
+                      <p className="vt-sec-sub">
+                        Konfirmasikan kehadiran Bapak/Ibu/Saudara/i beserta doa terbaik untuk kedua
+                        mempelai.
+                      </p>
+                      <VelvetTulipDividerSvg className="vt-divider-svg" />
+                    </div>
+
+                    <form className="vt-rsvp-form" onSubmit={handleRsvpSubmit}>
+                      <div className="vt-field">
+                        <label htmlFor="vt-rsvp-nama" className="vt-label">
+                          Nama Lengkap
+                        </label>
+                        <input
+                          id="vt-rsvp-nama"
+                          type="text"
+                          className="vt-input"
+                          placeholder="Tuliskan nama Anda"
+                          value={rsvpNama}
+                          onChange={(e) => setRsvpNama(e.target.value)}
+                          required
+                        />
+                      </div>
+
+                      <div className="vt-field">
+                        <span className="vt-label">Konfirmasi Kehadiran</span>
+                        <div className="vt-status-row">
+                          {[
+                            { key: "hadir" as const, label: "Hadir" },
+                            { key: "tidak" as const, label: "Tidak Hadir" },
+                          ].map((opt) => (
+                            <button
+                              key={opt.key}
+                              type="button"
+                              className={`vt-status-btn${rsvpStatus === opt.key ? " is-active" : ""}`}
+                              onClick={() => setRsvpStatus(opt.key)}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
                         </div>
+                      </div>
 
-                        <p className="vt-hero-closing">
-                          Kami yang berbahagia, Keluarga Kedua Mempelai
-                        </p>
-                      </section>
-
-                      {/* 2. SEAMLESS BLUSH-MIST COUNTDOWN BAND */}
-                      {showCountdown ? (
-                        <section className="vt-countdown-band" aria-label="Hitung Mundur Hari Bahagia">
-                          <div className="vt-sec-kicker">Menuju Hari Bahagia</div>
-                          <div className="vt-countdown-strip">
-                            <div className="vt-cd-cell">
-                              <div className="vt-cd-num">{countdown.days}</div>
-                              <div className="vt-cd-label">Hari</div>
-                            </div>
-                            <div className="vt-cd-cell">
-                              <div className="vt-cd-num">{countdown.hours}</div>
-                              <div className="vt-cd-label">Jam</div>
-                            </div>
-                            <div className="vt-cd-cell">
-                              <div className="vt-cd-num">{countdown.mins}</div>
-                              <div className="vt-cd-label">Menit</div>
-                            </div>
-                            <div className="vt-cd-cell">
-                              <div className="vt-cd-num">{countdown.secs}</div>
-                              <div className="vt-cd-label">Detik</div>
-                            </div>
-                          </div>
-                        </section>
-                      ) : (
-                        <div className="vt-chapter-sep" aria-hidden="true">
-                          <span />
-                          <TulipSprigMini />
-                          <span />
+                      {rsvpStatus === "hadir" && (
+                        <div className="vt-field">
+                          <label htmlFor="vt-rsvp-jumlah" className="vt-label">
+                            Jumlah Tamu
+                          </label>
+                          <select
+                            id="vt-rsvp-jumlah"
+                            className="vt-input"
+                            value={rsvpJumlah}
+                            onChange={(e) => setRsvpJumlah(Number(e.target.value))}
+                          >
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <option key={n} value={n}>
+                                {n} Orang
+                              </option>
+                            ))}
+                          </select>
                         </div>
                       )}
 
-                      {/* 3. PROFIL MEMPELAI */}
-                      <section className="vt-chapter" aria-label="Profil Mempelai">
-                        <div className="vt-sec-head">
-                          <div className="vt-sec-kicker">Assalamu&apos;alaikum Wr. Wb.</div>
-                          <h2 className="vt-sec-title">Mempelai Berbahagia</h2>
-                        </div>
-
-                        <div className="vt-couple-spread">
-                          <div className="vt-person">
-                            <div className="vt-person-arch">
-                              {fotoPria ? (
-                                /* eslint-disable-next-line @next/next/no-img-element */
-                                <img
-                                  src={fotoPria}
-                                  alt={`Foto ${coupleParts.first}`}
-                                  className="vt-person-avatar"
-                                />
-                              ) : (
-                                <div className="vt-person-placeholder">{firstInitial}</div>
-                              )}
-                            </div>
-                            <span className="vt-person-role">Mempelai Pria</span>
-                            <h3 className="vt-person-name">{coupleParts.first}</h3>
-                            <p className="vt-person-parents">{groomParents}</p>
-                          </div>
-
-                          <div className="vt-couple-amp-center" aria-hidden="true">
-                            &amp;
-                          </div>
-
-                          <div className="vt-person">
-                            <div className="vt-person-arch">
-                              {fotoWanita ? (
-                                /* eslint-disable-next-line @next/next/no-img-element */
-                                <img
-                                  src={fotoWanita}
-                                  alt={`Foto ${coupleParts.second || coupleParts.first}`}
-                                  className="vt-person-avatar"
-                                />
-                              ) : (
-                                <div className="vt-person-placeholder">{secondInitial}</div>
-                              )}
-                            </div>
-                            <span className="vt-person-role">Mempelai Wanita</span>
-                            <h3 className="vt-person-name">
-                              {coupleParts.second || coupleParts.first}
-                            </h3>
-                            <p className="vt-person-parents">{brideParents}</p>
-                          </div>
-                        </div>
-                      </section>
-
-                      <div className="vt-chapter-sep" aria-hidden="true">
-                        <span />
-                        <TulipSprigMini />
-                        <span />
+                      <div className="vt-field">
+                        <label htmlFor="vt-rsvp-ucapan" className="vt-label">
+                          Ucapan &amp; Doa Restu
+                        </label>
+                        <textarea
+                          id="vt-rsvp-ucapan"
+                          className="vt-textarea"
+                          rows={4}
+                          placeholder="Tuliskan ucapan selamat & doa terbaik untuk mempelai..."
+                          value={rsvpUcapan}
+                          onChange={(e) => setRsvpUcapan(e.target.value)}
+                        />
                       </div>
 
-                      {/* 4. DETAIL ACARA & DRESSCODE WITH BESPOKE MAUVE-GOLD SVG BADGES */}
-                      <section className="vt-chapter" aria-label="Detail Acara dan Lokasi">
-                        <div className="vt-sec-head">
-                          <div className="vt-sec-kicker">Rangkaian Acara</div>
-                          <h2 className="vt-sec-title">Akad &amp; Resepsi</h2>
-                        </div>
+                      {rsvpError && <p className="vt-form-msg is-error">{rsvpError}</p>}
+                      {rsvpSuccess && <p className="vt-form-msg is-success">{rsvpSuccess}</p>}
 
-                        <div className="vt-events-editorial">
-                          <div className="vt-event-col">
-                            <span className="vt-event-badge" aria-hidden="true">
-                              <VelvetTulipAkadIconSvg className="vt-event-svg" />
-                            </span>
-                            <div className="vt-event-tag">Ijab Qabul</div>
-                            <h3 className="vt-event-title">Akad Nikah</h3>
-                            <div className="vt-event-meta">
-                              {hariAcara}, {tanggalAcara}
-                            </div>
-                            <div className="vt-event-meta">{akadJam}</div>
-                            <p className="vt-event-addr">{akadLokasi}</p>
-                          </div>
+                      <button
+                        type="submit"
+                        className="vt-btn-velvet is-wide"
+                        disabled={rsvpLoading}
+                      >
+                        {rsvpLoading ? "Mengirim Konfirmasi..." : "Kirim Konfirmasi & Doa"}
+                      </button>
+                    </form>
+                  </section>
+                )}
 
-                          <div className="vt-events-vline" aria-hidden="true" />
+                {/* 5. TERIMA KASIH -> KAMI YANG BERBAHAGIA -> GRAND CLOSING STAGE */}
+                <footer className="vt-closing-footer" data-vt-reveal="fade-up" aria-label="Terima Kasih">
+                  <div className="vt-ivory-card vt-closing-text-card">
+                    <VelvetCornerBoiserieSvg corner="tl" className="vt-corner-svg is-tl" />
+                    <VelvetCornerBoiserieSvg corner="tr" className="vt-corner-svg is-tr" />
+                    <VelvetCornerBoiserieSvg corner="bl" className="vt-corner-svg is-bl" />
+                    <VelvetCornerBoiserieSvg corner="br" className="vt-corner-svg is-br" />
 
-                          <div className="vt-event-col">
-                            <span className="vt-event-badge" aria-hidden="true">
-                              <VelvetTulipReceptionIconSvg className="vt-event-svg" />
-                            </span>
-                            <div className="vt-event-tag">Walimatul Ursy</div>
-                            <h3 className="vt-event-title">Resepsi Pernikahan</h3>
-                            <div className="vt-event-meta">
-                              {hariAcara}, {tanggalAcara}
-                            </div>
-                            <div className="vt-event-meta">{resepsiJam}</div>
-                            <p className="vt-event-addr">{resepsiLokasi}</p>
-                          </div>
-                        </div>
+                    <VelvetSalonCrestSvg className="vt-crest-svg" />
+                    <h2 className="vt-closing-script">Terima Kasih</h2>
+                    <p className="vt-closing-text">{footerText}</p>
 
-                        {showMaps ? (
-                          <div className="vt-map-action">
-                            <a
-                              href={mapsUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="vt-btn"
-                            >
-                              <VelvetTulipMapPinSvg className="vt-btn-pin-svg" />
-                              <span>Lihat Lokasi di Google Maps ↗</span>
-                            </a>
-                          </div>
-                        ) : null}
+                    <div className="vt-closing-sig">
+                      <span className="vt-closing-family-lbl">{sekeluarga}</span>
+                      <h3 className="vt-closing-couple">{coupleDisplay}</h3>
+                      <div className="vt-closing-date">{dateCode}</div>
+                      <p className="vt-closing-salam">
+                        Wassalamu&apos;alaikum Warahmatullahi Wabarakatuh
+                      </p>
+                      {alamatKeluarga && <p className="vt-closing-addr">{alamatKeluarga}</p>}
+                    </div>
+                  </div>
 
-                        <div className="vt-dresscode-strip">
-                          <div className="vt-dresscode-title">Dresscode</div>
-                          <p className="vt-dresscode-text">{dresscodeNote}</p>
-                          <div className="vt-swatches" aria-label="Palet warna dresscode">
-                            {dresscodeSwatches.map((hex, idx) => (
-                              <div key={`sw-${idx}`} className="vt-swatch-chip">
-                                <span
-                                  className="vt-swatch"
-                                  style={{ backgroundColor: hex }}
-                                  title={hex}
-                                />
-                                <span className="vt-swatch-lbl">{getSwatchLabel(hex, idx)}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </section>
+                  {/* Grand Living Closing Parisian Salon Proscenium Stage */}
+                  <div className="vt-closing-theater" data-vt-reveal="scale-in">
+                    <div className="vt-closing-arch-top">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/velvet-tulip/vt-salon-arch.png"
+                        alt=""
+                        aria-hidden="true"
+                        className="vt-closing-arch-crown"
+                      />
+                    </div>
 
-                      <div className="vt-chapter-sep" aria-hidden="true">
-                        <span />
-                        <TulipSprigMini />
-                        <span />
-                      </div>
+                    <div className="vt-closing-window">
+                      <VelvetBoiseriePillarSvg side="left" className="vt-closing-pillar is-left" />
+                      <VelvetBoiseriePillarSvg side="right" className="vt-closing-pillar is-right" />
 
-                      {/* 5. KISAH CINTA */}
-                      <section className="vt-chapter" aria-label="Kisah Cinta">
-                        <div className="vt-sec-head">
-                          <div className="vt-sec-kicker">Our Love Story</div>
-                          <h2 className="vt-sec-title">Kisah Perjalanan Kami</h2>
-                        </div>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/velvet-tulip/vt-paris-salon.jpg"
+                        alt="Salon Haussmann Velvet Tulip"
+                        className="vt-closing-bg-img"
+                      />
+                      <div className="vt-closing-window-scrim" />
+                      <VelvetChandelierSvg className="vt-closing-chandelier" />
 
-                        <div className="vt-story-stem">
-                          {timelineItems.map((item, idx) => (
-                            <div key={`tl-${idx}`} className="vt-stem-item">
-                              <span className="vt-stem-dot" aria-hidden="true" />
-                              <div className="vt-stem-year">{item.time}</div>
-                              <div className="vt-stem-title">{item.title}</div>
-                              <div className="vt-stem-desc">{item.desc}</div>
-                            </div>
-                          ))}
-                        </div>
-                      </section>
-
-                      {/* 6. BESPOKE 8-PHOTO VELVET TULIP FILMSTRIP & DECKLE GALLERY (100% Preserved!) */}
-                      {showGaleri && gridSpec.gallerySlotCount > 0 ? (
-                        <>
-                          <div className="vt-chapter-sep" aria-hidden="true">
-                            <span />
-                            <TulipSprigMini />
-                            <span />
-                          </div>
-                          <section className="vt-chapter" aria-label="Galeri Foto Prewedding">
-                            <div className="vt-sec-head">
-                              <div className="vt-sec-kicker">{gridSpec.galleryKicker}</div>
-                              <h2 className="vt-sec-title">{gridSpec.galleryTitle}</h2>
-                            </div>
-
-                            <VelvetTulipGallery
-                              items={galleryItems}
-                              coupleDisplay={coupleDisplay}
-                              weddingYear={String(eventDate.getFullYear())}
-                              maxSlots={
-                                layoutId === "ringkas"
-                                  ? Math.min(2, gridSpec.gallerySlotCount || 2)
-                                  : 8
-                              }
-                              previewMode={previewMode}
-                            />
-                          </section>
-                        </>
-                      ) : null}
-
-                      {/* 7. KAMI YANG BERBAHAGIA */}
-                      {orangBerbahagiaList.length > 0 || alamatKeluarga ? (
-                        <>
-                          <div className="vt-chapter-sep" aria-hidden="true">
-                            <span />
-                            <TulipSprigMini />
-                            <span />
-                          </div>
-                          <section className="vt-chapter" aria-label="Kami yang Berbahagia">
-                            <div className="vt-sec-head">
-                              <div className="vt-sec-kicker">Keluarga Tuan Rumah</div>
-                              <h2 className="vt-sec-title">Kami yang Berbahagia</h2>
-                            </div>
-                            <div className="vt-family-list">
-                              {orangBerbahagiaList.map((p, idx) => (
-                                <div key={`host-${idx}`}>
-                                  {p.nama ? <div className="vt-family-name">{p.nama}</div> : null}
-                                  {p.keterangan ? (
-                                    <div className="vt-family-desc">{p.keterangan}</div>
-                                  ) : null}
-                                </div>
-                              ))}
-                              {sekeluarga ? (
-                                <div className="vt-family-sub">{sekeluarga}</div>
-                              ) : null}
-                              {alamatKeluarga ? (
-                                <p className="vt-family-addr">{alamatKeluarga}</p>
-                              ) : null}
-                            </div>
-                          </section>
-                        </>
-                      ) : null}
-
-                      <div className="vt-chapter-sep" aria-hidden="true">
-                        <span />
-                        <TulipSprigMini />
-                        <span />
-                      </div>
-                      <div className="vt-nav-bar">
-                        <button
-                          type="button"
-                          onClick={() => handleGoSection(3)}
-                          className="vt-btn"
-                        >
-                          Lanjut ke RSVP &amp; Amplop →
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      {/* SECTION 3: PARISIAN SALON GUESTBOOK MASTHEAD + TURUT + AMPLOP + RSVP */}
-                      <header className="vt-rsvp-masthead">
-                        <div className="vt-hero-topmeta">
-                          <span>{regionLabel}</span>
-                          <span>SALON GUESTBOOK</span>
-                        </div>
-                        <VelvetTulipSalonCrestSvg className="vt-hero-crest" />
+                      <div className="vt-closing-trio" aria-hidden="true">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src="/images/velvet-tulip-seal.png"
-                          alt="Segel Lilin Emas Motif Tulip"
-                          className="vt-rsvp-seal"
+                          src="/images/velvet-tulip/vt-tulip-urn-left.png"
+                          alt=""
+                          className="vt-closing-urn is-left"
                         />
-                        <h2 className="vt-rsvp-masthead-title">Doa Restu &amp; Tanda Kasih</h2>
-                      </header>
-
-                      {/* TURUT MENGUNDANG */}
-                      {turutMengundangList.length > 0 ? (
-                        <>
-                          <section className="vt-chapter" aria-label="Turut Mengundang">
-                            <div className="vt-sec-head">
-                              <div className="vt-sec-kicker">Keluarga Besar</div>
-                              <h2 className="vt-sec-title">Turut Mengundang</h2>
-                            </div>
-                            <ol className="vt-turut-list">
-                              {turutMengundangList.map((item, idx) => (
-                                <li key={`tm-${idx}`}>{item}</li>
-                              ))}
-                            </ol>
-                          </section>
-                          <div className="vt-chapter-sep" aria-hidden="true">
-                            <span />
-                            <TulipSprigMini />
-                            <span />
-                          </div>
-                        </>
-                      ) : null}
-
-                      {/* AMPLOP DIGITAL */}
-                      {showAmplop && safeActiveAcc ? (
-                        <section className="vt-chapter" aria-label="Amplop Digital">
-                          <div className="vt-sec-head">
-                            <div className="vt-sec-kicker">Tanda Kasih</div>
-                            <h2 className="vt-sec-title">Amplop Digital</h2>
-                          </div>
-                          <p className="vt-gift-intro">
-                            Doa restu Bapak/Ibu/Saudara/i merupakan karunia terindah bagi kami. Namun
-                            jika berkenan memberikan tanda kasih, dapat disalurkan melalui rekening
-                            berikut:
-                          </p>
-
-                          {accounts.length > 1 ? (
-                            <div className="vt-acc-tabs" role="tablist" aria-label="Pilih rekening">
-                              {accounts.map((acc, idx) => (
-                                <button
-                                  key={acc.id || `${acc.label}-${idx}`}
-                                  type="button"
-                                  role="tab"
-                                  aria-selected={idx === activeAccIdx}
-                                  className={`vt-acc-tab${idx === activeAccIdx ? " is-active" : ""}`}
-                                  onClick={() => setActiveAccIdx(idx)}
-                                >
-                                  {acc.label}
-                                </button>
-                              ))}
-                            </div>
-                          ) : null}
-
-                          <div className="vt-gift-card">
-                            <div className="vt-gift-type">
-                              {safeActiveAcc.type === "wallet" ? "E-Wallet" : "Transfer Bank"}
-                            </div>
-                            <div className="vt-gift-bank">
-                              {safeActiveAcc.type === "wallet"
-                                ? safeActiveAcc.label
-                                : `Bank ${safeActiveAcc.label}`}
-                            </div>
-                            <div className="vt-gift-no">{safeActiveAcc.no}</div>
-                            <div className="vt-gift-name">a.n. {safeActiveAcc.name}</div>
-                            <div className="vt-gift-actions">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleCopyAccount(
-                                    safeActiveAcc.id || `${safeActiveAcc.label}-${activeAccIdx}`,
-                                    safeActiveAcc.no
-                                  )
-                                }
-                                className="vt-btn vt-btn-ivory"
-                                style={{ width: "100%" }}
-                              >
-                                {copiedId ===
-                                (safeActiveAcc.id || `${safeActiveAcc.label}-${activeAccIdx}`)
-                                  ? "Nomor Tersalin ✓"
-                                  : "Salin Nomor Rekening"}
-                              </button>
-                              <a
-                                href={`https://wa.me/?text=${encodeURIComponent(
-                                  `Halo ${coupleDisplay}, saya ${guestName} ingin mengonfirmasi tanda kasih ke ${safeActiveAcc.label} (${safeActiveAcc.no}). Selamat berbahagia!`
-                                )}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="vt-gift-wa"
-                              >
-                                Konfirmasi Bukti Transfer via WhatsApp ↗
-                              </a>
-                            </div>
-                          </div>
-                        </section>
-                      ) : null}
-
-                      {showAmplop && showRsvp ? (
-                        <div className="vt-chapter-sep" aria-hidden="true">
-                          <span />
-                          <TulipSprigMini />
-                          <span />
-                        </div>
-                      ) : null}
-
-                      {/* KONFIRMASI KEHADIRAN */}
-                      {showRsvp ? (
-                        <section className="vt-chapter" aria-label="Konfirmasi Kehadiran">
-                          <div className="vt-sec-head">
-                            <div className="vt-sec-kicker">Konfirmasi Kehadiran</div>
-                            <h2 className="vt-sec-title">RSVP &amp; Doa Restu</h2>
-                          </div>
-
-                          {previewMode ? (
-                            <div className="vt-rsvp-form">{rsvpFields}</div>
-                          ) : (
-                            <form className="vt-rsvp-form" onSubmit={handleSubmitRsvp}>
-                              {rsvpFields}
-                            </form>
-                          )}
-                        </section>
-                      ) : null}
-
-                      <div className="vt-nav-bar">
-                        <button
-                          type="button"
-                          onClick={() => handleGoSection(2)}
-                          className="vt-btn vt-btn-outline"
-                        >
-                          ← Kembali ke Acara &amp; Kisah
-                        </button>
-                      </div>
-
-                      {/* CLOSING FOOTER */}
-                      <div className="vt-chapter-sep" aria-hidden="true">
-                        <span />
-                        <TulipSprigMini />
-                        <span />
-                      </div>
-                      <footer className="vt-folio-footer">
-                        <TulipWreathMonogram
-                          firstInitial={firstInitial}
-                          secondInitial={secondInitial}
+                        <VelvetTulipSealSvg
+                          className="vt-closing-seal-svg"
+                          monogram={monogram}
                         />
-                        <div className="vt-footer-couple">{coupleDisplay}</div>
-                        <p className="vt-footer-sub">{footerText}</p>
-                      </footer>
-                    </>
-                  )}
-                </div>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/velvet-tulip/vt-tulip-urn-right.png"
+                          alt=""
+                          className="vt-closing-urn is-right"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="vt-closing-ledge">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/velvet-tulip/vt-linen-ledge.jpg"
+                        alt=""
+                        aria-hidden="true"
+                        className="vt-closing-ledge-img"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Closing Parisian Proverb & Back Button */}
+                  <div className="vt-closing-proverb" data-vt-reveal="fade-up">
+                    <VelvetTulipSealSvg className="vt-proverb-seal" monogram={monogram} />
+                    <p>
+                      &ldquo;Comme une tulipe en velours — notre amour fleurit avec douceur et
+                      grâce.&rdquo;
+                    </p>
+                    <button
+                      type="button"
+                      className="vt-btn-outline"
+                      onClick={() => handleGoSection(2)}
+                    >
+                      ← Kembali ke Acara &amp; Kisah
+                    </button>
+                  </div>
+                </footer>
               </div>
-            </article>
-
-            {/* Sticky Mauve Rose & Champagne Gold Bottom Navigation (NO Back-to-Cover button!) */}
-            <nav className="vt-bottom-nav" aria-label="Navigasi halaman undangan">
-              <button
-                type="button"
-                className={`vt-nav-tab${effectiveSection === 2 ? " is-active" : ""}`}
-                onClick={() => handleGoSection(2)}
-              >
-                Acara &amp; Kisah
-              </button>
-              <button
-                type="button"
-                className={`vt-nav-tab${effectiveSection === 3 ? " is-active" : ""}`}
-                onClick={() => handleGoSection(3)}
-              >
-                Amplop &amp; RSVP
-              </button>
-            </nav>
+            )}
           </div>
+
+          {/* STICKY OPAQUE 2-TAB BOTTOM NAVIGATION (NO BACK-TO-COVER, NO BACKDROP-FILTER OVER CANVAS) */}
+          <nav className="vt-bottom-nav" aria-label="Navigasi bagian undangan">
+            <button
+              type="button"
+              className={`vt-nav-btn${effectiveSection === 2 ? " is-active" : ""}`}
+              onClick={() => handleGoSection(2)}
+            >
+              Acara &amp; Kisah
+            </button>
+            <button
+              type="button"
+              className={`vt-nav-btn${effectiveSection === 3 ? " is-active" : ""}`}
+              onClick={() => handleGoSection(3)}
+            >
+              Amplop &amp; Ucapan
+            </button>
+          </nav>
+
+          {/* FULL-SCREEN GALLERY LIGHTBOX */}
+          {lightboxIdx !== null && galleryItems[lightboxIdx] && (
+            <div
+              className="vt-lightbox"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Pratinjau foto galeri"
+              onClick={() => setLightboxIdx(null)}
+            >
+              <div className="vt-lightbox-inner" onClick={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  className="vt-lightbox-close"
+                  onClick={() => setLightboxIdx(null)}
+                  aria-label="Tutup galeri"
+                >
+                  ✕
+                </button>
+                {galleryItems.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className="vt-lightbox-nav is-prev"
+                      onClick={() =>
+                        setLightboxIdx(
+                          (lightboxIdx - 1 + galleryItems.length) % galleryItems.length
+                        )
+                      }
+                      aria-label="Foto sebelumnya"
+                    >
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      className="vt-lightbox-nav is-next"
+                      onClick={() => setLightboxIdx((lightboxIdx + 1) % galleryItems.length)}
+                      aria-label="Foto berikutnya"
+                    >
+                      ›
+                    </button>
+                  </>
+                )}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={galleryItems[lightboxIdx].url}
+                  alt={galleryItems[lightboxIdx].caption || "Galeri Pernikahan"}
+                  className="vt-lightbox-img"
+                />
+                {galleryItems[lightboxIdx].caption && (
+                  <p className="vt-lightbox-caption">{galleryItems[lightboxIdx].caption}</p>
+                )}
+              </div>
+            </div>
+          )}
         </main>
       )}
     </div>

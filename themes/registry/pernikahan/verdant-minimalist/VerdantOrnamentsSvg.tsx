@@ -1,207 +1,409 @@
-import React from "react";
+"use client";
 
-export function VerdantRegistrationMark({
-  size = 18,
-  color = "#C7B07B",
-}: {
-  size?: number;
-  color?: string;
-}) {
+import React, { useId } from "react";
+
+/**
+ * Minimalist Brushed-Brass & Clear-Glass Conservatory Pendant Lantern
+ * with warm sunlit glow for the Verdant Minimalist Glasshouse stage.
+ */
+export function ConservatoryGlassLampSvg({ className }: { className?: string }) {
+  const uid = useId().replace(/:/g, "");
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="5.5" stroke={color} strokeWidth="1.15" />
-      <circle cx="12" cy="12" r="1.4" fill={color} />
-      <path d="M12 2V5.5M12 18.5V22M2 12H5.5M18.5 12H22" stroke={color} strokeWidth="1.1" strokeLinecap="round" />
+    <svg
+      viewBox="0 0 150 120"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={`${uid}-br`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F2DFB4" />
+          <stop offset="50%" stopColor="#B89B67" />
+          <stop offset="100%" stopColor="#7C6338" />
+        </linearGradient>
+        <radialGradient id={`${uid}-glow`} cx="50%" cy="56%" r="50%">
+          <stop offset="0%" stopColor="#FFFDF2" stopOpacity="0.96" />
+          <stop offset="40%" stopColor="#E4EFE8" stopOpacity="0.52" />
+          <stop offset="72%" stopColor="#D7C093" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#D7C093" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      <circle cx="75" cy="68" r="42" fill={`url(#${uid}-glow)`} className="vm-lamp-halo" />
+
+      {/* Minimalist brass downrod */}
+      <line x1="75" y1="0" x2="75" y2="32" stroke={`url(#${uid}-br)`} strokeWidth="2" />
+      <circle cx="75" cy="34" r="4" fill={`url(#${uid}-br)`} />
+
+      {/* Geometric glasshouse lantern cage */}
+      <path d="M56 44 L75 34 L94 44 Z" fill="#1E3E36" stroke={`url(#${uid}-br)`} strokeWidth="1.5" />
+      <rect
+        x="56"
+        y="44"
+        width="38"
+        height="46"
+        rx="3"
+        fill="rgba(255, 253, 245, 0.56)"
+        stroke={`url(#${uid}-br)`}
+        strokeWidth="1.8"
+      />
+      <line x1="75" y1="44" x2="75" y2="90" stroke={`url(#${uid}-br)`} strokeWidth="1" opacity="0.65" />
+      <path d="M56 90 L75 99 L94 90 Z" fill="#1E3E36" stroke={`url(#${uid}-br)`} strokeWidth="1.3" />
+
+      {/* Warm inner pillar candle flame */}
+      <rect x="71" y="66" width="8" height="22" rx="1.5" fill="#FAF7F0" stroke="#D7C093" strokeWidth="0.9" />
+      <path
+        d="M75 54 C79 60 80 64 75 67 C70 64 71 60 75 54 Z"
+        fill="#FFF9DA"
+        stroke="#E6B24F"
+        strokeWidth="1"
+        className="vm-lamp-flame"
+      />
     </svg>
   );
 }
 
-export function VerdantLeafDivider({
-  width = 160,
-  color = "#B89B67",
-  leafColor = "#345F55",
+/**
+ * Cascading Silver Eucalyptus & Maidenhair Fern Vines framing the left & right emerald steel mullions.
+ */
+export function EucalyptusSideCascadeSvg({ className }: { className?: string }) {
+  const nodes = Array.from({ length: 15 }, (_, i) => i);
+  return (
+    <svg
+      viewBox="0 0 64 340"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="32" cy="12" r="7" fill="#B89B67" stroke="#152E28" strokeWidth="1.4" />
+      <circle cx="32" cy="12" r="3" fill="#FAF7F0" />
+      <path d="M24 18 Q18 128 24 268 M34 20 Q38 152 32 314" stroke="#4E7363" strokeWidth="1.4" />
+      {nodes.map((i) => {
+        const y = 26 + i * 18.5;
+        const scale = Math.max(0.5, 1 - i * 0.036);
+        return (
+          <g key={i} opacity={Math.max(0.7, 1 - i * 0.018)}>
+            <ellipse
+              cx="18"
+              cy={y}
+              rx={7.2 * scale}
+              ry={5.6 * scale}
+              transform={`rotate(-24 18 ${y})`}
+              fill={i % 2 === 0 ? "#7E9E8B" : "#5F8371"}
+              stroke="#FAF7F0"
+              strokeWidth="0.65"
+            />
+            <ellipse
+              cx="42"
+              cy={y + 7}
+              rx={6.8 * scale}
+              ry={5.2 * scale}
+              transform={`rotate(26 42 ${y + 7})`}
+              fill={i % 2 === 0 ? "#6A8F7C" : "#96B3A1"}
+              stroke="#FAF7F0"
+              strokeWidth="0.65"
+            />
+            {i % 3 === 1 ? <circle cx="30" cy={y + 4} r="2.2" fill="#FFFDF7" stroke="#B89B67" strokeWidth="0.6" /> : null}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/**
+ * Clean Architectural Botanical Valance (Eucalyptus Sprigs & Brass Hairlines) under the Glasshouse Arch.
+ */
+export function BotanicalValanceSvg({ className }: { className?: string }) {
+  const nodes = Array.from({ length: 15 }, (_, i) => i);
+  return (
+    <svg
+      viewBox="0 0 380 48"
+      preserveAspectRatio="none"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <line x1="0" y1="3" x2="380" y2="3" stroke="#B89B67" strokeWidth="1.5" opacity="0.85" />
+      <path d="M12 4 Q190 28 368 4" stroke="#6E917E" strokeWidth="1.3" opacity="0.72" />
+      {nodes.map((i) => {
+        const x = 18 + i * 24.5;
+        const arc = Math.sin((i / 14) * Math.PI) * 16;
+        const y = 8 + arc;
+        return (
+          <g key={i}>
+            <ellipse cx={x - 5} cy={y} rx="5.2" ry="3.4" transform={`rotate(-18 ${x - 5} ${y})`} fill="#88A695" stroke="#FAF7F0" strokeWidth="0.5" />
+            <ellipse cx={x + 5} cy={y + 2} rx="4.8" ry="3.2" transform={`rotate(18 ${x + 5} ${y + 2})`} fill="#5B8070" stroke="#FAF7F0" strokeWidth="0.5" />
+            {i % 2 === 0 ? <circle cx={x} cy={y + 1} r="2.1" fill="#FFFDF7" stroke="#B89B67" strokeWidth="0.55" /> : null}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/**
+ * Overhead Minimalist Eucalyptus & Olive Garland for Section 1 & Section 2.
+ */
+export function TopEucalyptusGarlandSvg({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 420 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M10 8 Q110 40 210 14 Q310 40 410 8" stroke="#5A7F6E" strokeWidth="1.5" strokeLinecap="round" opacity="0.78" />
+      <path d="M10 12 Q110 44 210 18 Q310 44 410 12" stroke="#B89B67" strokeWidth="0.95" strokeDasharray="3 4" opacity="0.68" />
+      {[34, 68, 102, 138, 174, 210, 246, 282, 318, 352, 386].map((x, idx) => {
+        const t = idx <= 5 ? idx / 5 : (10 - idx) / 5;
+        const y = idx === 5 ? 17 : 13 + Math.sin(t * Math.PI) * 22;
+        return (
+          <g key={x}>
+            <ellipse cx={x - 5} cy={y} rx="5.5" ry="3.2" transform={`rotate(-16 ${x - 5} ${y})`} fill="#86A391" stroke="#FAF7F0" strokeWidth="0.6" />
+            <ellipse cx={x + 5} cy={y + 2} rx="5.2" ry="3" transform={`rotate(16 ${x + 5} ${y + 2})`} fill="#4E7565" stroke="#FAF7F0" strokeWidth="0.6" />
+            {idx % 2 === 0 ? <circle cx={x} cy={y + 1} r="2.2" fill="#FFFDF7" stroke="#B89B67" strokeWidth="0.65" /> : null}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/**
+ * Sculpted Emerald-Sage Wax Seal embossed with Brushed-Brass Olive Wreath.
+ */
+export function VerdantOliveSealSvg({ className }: { className?: string }) {
+  const uid = useId().replace(/:/g, "");
+  return (
+    <svg
+      viewBox="0 0 120 120"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={`${uid}-g`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F5E4BC" />
+          <stop offset="50%" stopColor="#B89B67" />
+          <stop offset="100%" stopColor="#7C6236" />
+        </linearGradient>
+        <radialGradient id={`${uid}-w`} cx="38%" cy="32%" r="68%">
+          <stop offset="0%" stopColor="#3B6C5E" />
+          <stop offset="56%" stopColor="#1E3E36" />
+          <stop offset="100%" stopColor="#112420" />
+        </radialGradient>
+      </defs>
+      <circle cx="60" cy="60" r="54" fill={`url(#${uid}-w)`} stroke={`url(#${uid}-g)`} strokeWidth="2.6" />
+      <circle cx="60" cy="60" r="46" fill="none" stroke="#E8D4A4" strokeOpacity="0.58" strokeWidth="1" strokeDasharray="3 3" />
+      {/* Olive wreath branches */}
+      <path d="M58 88 C32 76 28 46 44 26 M62 88 C88 76 92 46 76 26" stroke={`url(#${uid}-g)`} strokeWidth="2.2" strokeLinecap="round" />
+      {[
+        [37, 68, -32],
+        [33, 52, -16],
+        [38, 36, 12],
+        [83, 68, 32],
+        [87, 52, 16],
+        [82, 36, -12],
+      ].map(([cx, cy, rot], idx) => (
+        <ellipse
+          key={idx}
+          cx={cx}
+          cy={cy}
+          rx="7.5"
+          ry="3.6"
+          transform={`rotate(${rot} ${cx} ${cy})`}
+          fill={`url(#${uid}-g)`}
+        />
+      ))}
+      <polygon points="60,46 67,58 60,70 53,58" fill="none" stroke="#F5E4BC" strokeWidth="1.5" />
+      <circle cx="60" cy="58" r="3" fill="#F5E4BC" />
+    </svg>
+  );
+}
+
+/**
+ * Minimalist Brass Conservatory Wall Sconce flanking the Couple Portraits.
+ */
+export function ConservatorySconceSvg({ className }: { className?: string }) {
+  const uid = useId().replace(/:/g, "");
+  return (
+    <svg
+      viewBox="0 0 64 116"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id={`${uid}-s`} cx="50%" cy="52%" r="50%">
+          <stop offset="0%" stopColor="#FFFDF2" />
+          <stop offset="52%" stopColor="#DCEAE3" stopOpacity="0.58" />
+          <stop offset="100%" stopColor="#B89B67" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <line x1="32" y1="0" x2="32" y2="26" stroke="#8F7345" strokeWidth="1.5" />
+      <circle cx="32" cy="58" r="24" fill={`url(#${uid}-s)`} />
+      <path d="M22 36 L32 27 L42 36 Z" fill="#1E3E36" stroke="#B89B67" strokeWidth="1.2" />
+      <rect x="22" y="36" width="20" height="40" rx="2" fill="rgba(255, 253, 245, 0.78)" stroke="#9C7E4D" strokeWidth="1.6" />
+      <path d="M22 76 L32 85 L42 76 Z" fill="#1E3E36" stroke="#B89B67" strokeWidth="1.1" />
+      <line x1="32" y1="85" x2="32" y2="100" stroke="#B89B67" strokeWidth="1.2" />
+      <circle cx="32" cy="102" r="2.6" fill="#B89B67" />
+    </svg>
+  );
+}
+
+/**
+ * Delicate Botanical Dragonfly / Olive Leaf Motifs flanking Kisah Kami & Countdown.
+ */
+export function BotanicalOliveSprigSvg({
+  className,
+  flip = false,
 }: {
-  width?: number;
-  color?: string;
-  leafColor?: string;
+  className?: string;
+  flip?: boolean;
 }) {
   return (
     <svg
-      width={width}
-      height="16"
-      viewBox="0 0 180 16"
+      viewBox="0 0 60 44"
       fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      style={flip ? { transform: "scaleX(-1)" } : undefined}
       aria-hidden="true"
-      style={{ display: "block", margin: "0 auto" }}
     >
-      <line x1="0" y1="8" x2="70" y2="8" stroke={color} strokeOpacity="0.48" strokeWidth="0.9" />
-      <line x1="110" y1="8" x2="180" y2="8" stroke={color} strokeOpacity="0.48" strokeWidth="0.9" />
-      <path d="M90 8 C84 8 79 5.2 76 3.5 C79.5 6.8 83 10.5 90 8Z" fill={leafColor} fillOpacity="0.82" />
-      <path d="M90 8 C96 8 101 5.2 104 3.5 C100.5 6.8 97 10.5 90 8Z" fill={leafColor} fillOpacity="0.82" />
-      <path d="M90 8 C85 9.2 81.5 11.4 79 13 C82.5 11.2 86 9.8 90 8Z" fill={color} fillOpacity="0.85" />
-      <path d="M90 8 C95 9.2 98.5 11.4 101 13 C97.5 11.2 94 9.8 90 8Z" fill={color} fillOpacity="0.85" />
-      <circle cx="90" cy="8" r="1.8" fill={color} />
+      <path d="M6 34 Q24 22 52 14" stroke="#567067" strokeWidth="1.3" strokeLinecap="round" />
+      <ellipse cx="22" cy="20" rx="7" ry="3.2" transform="rotate(-32 22 20)" fill="#86A391" />
+      <ellipse cx="34" cy="16" rx="6.8" ry="3" transform="rotate(-24 34 16)" fill="#4E8074" />
+      <ellipse cx="28" cy="30" rx="6.5" ry="3" transform="rotate(14 28 30)" fill="#86A391" />
+      <ellipse cx="44" cy="22" rx="6" ry="2.8" transform="rotate(16 44 22)" fill="#6E9281" />
+      <circle cx="48" cy="13" r="2.2" fill="#B89B67" />
     </svg>
   );
 }
 
-export function VerdantMonogramCrest({
-  firstInitial,
-  secondInitial,
-  compact = false,
+/**
+ * Clean Architectural Botanical Branch Divider for Kisah Kami Story Cards.
+ */
+export function OliveBranchDividerSvg({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 280 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M16 28 Q94 18 140 24 Q186 30 264 20" stroke="#567067" strokeWidth="1.4" strokeLinecap="round" />
+      {[52, 92, 140, 188, 228].map((x, idx) => (
+        <g key={x}>
+          <ellipse cx={x} cy={24} rx="7.2" ry="3.6" transform={`rotate(${idx % 2 === 0 ? -18 : 18} ${x} 24)`} fill={idx % 2 === 0 ? "#86A391" : "#4E8074"} />
+          {idx === 2 ? <circle cx={x} cy={24} r="2.4" fill="#B89B67" /> : null}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * Architectural Emerald-Steel & Champagne Brass Radial Glasshouse Crown Arch
+ * crowning Countdown, Event Cards, and Conservatory Guestbook RSVP.
+ */
+export function GlasshouseArchCrestSvg({ className }: { className?: string }) {
+  const uid = useId().replace(/:/g, "");
+  return (
+    <svg
+      viewBox="0 0 280 54"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={`${uid}-g`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#EBD6A7" />
+          <stop offset="50%" stopColor="#B89B67" />
+          <stop offset="100%" stopColor="#7C6236" />
+        </linearGradient>
+      </defs>
+      <path d="M18 46 C76 46 102 26 140 16 C178 26 204 46 262 46" stroke={`url(#${uid}-g)`} strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M62 46 C96 42 114 28 140 10 C166 28 184 42 218 46" fill="rgba(134, 163, 145, 0.14)" stroke="#2F5B50" strokeWidth="1.2" />
+      <line x1="140" y1="10" x2="140" y2="46" stroke={`url(#${uid}-g)`} strokeWidth="1.2" />
+      <line x1="112" y1="24" x2="100" y2="46" stroke={`url(#${uid}-g)`} strokeWidth="0.9" opacity="0.7" />
+      <line x1="168" y1="24" x2="180" y2="46" stroke={`url(#${uid}-g)`} strokeWidth="0.9" opacity="0.7" />
+      <circle cx="140" cy="24" r="4" fill="#1E3E36" stroke="#EBD6A7" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
+/**
+ * Continuous Vertical Architectural Brass & Sage Botanical Rail for Kisah Kami.
+ */
+export function BotanicalDraftRailSvg({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 28 240"
+      preserveAspectRatio="none"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="2" y="0" width="24" height="240" fill="#EBF2EE" stroke="#B89B67" strokeWidth="1.2" />
+      <line x1="6" y1="0" x2="6" y2="240" stroke="#1E3E36" strokeWidth="0.85" opacity="0.45" />
+      <line x1="22" y1="0" x2="22" y2="240" stroke="#1E3E36" strokeWidth="0.85" opacity="0.45" />
+      {[20, 60, 100, 140, 180, 220].map((y) => (
+        <g key={y}>
+          <path d={`M14 ${y - 9} L19 ${y} L14 ${y + 9} L9 ${y} Z`} fill="#2F5B50" fillOpacity="0.84" stroke="#D7C093" strokeWidth="0.85" />
+          <circle cx="14" cy={y} r="1.9" fill="#FAF7F0" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * Clean Architectural Emerald Mullion Line Filigree Flanking the Gallery Section.
+ */
+export function ConservatoryMullionEdgeSvg({
+  className,
+  flip = false,
 }: {
-  firstInitial: string;
-  secondInitial: string;
-  compact?: boolean;
+  className?: string;
+  flip?: boolean;
 }) {
   return (
-    <div
-      className={`vm-crest-monogram${compact ? " is-compact" : ""}`}
-      aria-label={`Monogram ${firstInitial} & ${secondInitial}`}
+    <svg
+      viewBox="0 0 46 280"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      style={flip ? { transform: "scaleX(-1)" } : undefined}
+      aria-hidden="true"
     >
-      <svg
-        width={compact ? 26 : 38}
-        height={compact ? 42 : 62}
-        viewBox="0 0 42 68"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path d="M32 62 C13 48 12 22 27 6" stroke="#B89B67" strokeWidth="1.2" strokeLinecap="round" />
-        <ellipse cx="20" cy="14" rx="6" ry="2.2" transform="rotate(-48 20 14)" stroke="#B89B67" strokeWidth="0.95" fill="rgba(184,155,103,0.14)" />
-        <ellipse cx="13" cy="26" rx="6.5" ry="2.4" transform="rotate(-24 13 26)" stroke="#B89B67" strokeWidth="0.95" fill="rgba(184,155,103,0.14)" />
-        <ellipse cx="23" cy="31" rx="5.8" ry="2.1" transform="rotate(32 23 31)" stroke="#B89B67" strokeWidth="0.95" fill="rgba(184,155,103,0.14)" />
-        <ellipse cx="13" cy="42" rx="6.5" ry="2.4" transform="rotate(10 13 42)" stroke="#B89B67" strokeWidth="0.95" fill="rgba(184,155,103,0.14)" />
-        <ellipse cx="22" cy="51" rx="6" ry="2.2" transform="rotate(38 22 51)" stroke="#B89B67" strokeWidth="0.95" fill="rgba(184,155,103,0.14)" />
-      </svg>
+      <path d="M14 14 L14 266 M22 24 L22 256" stroke="#1E3E36" strokeWidth="1.4" />
+      <path d="M14 68 L34 68 M14 140 L34 140 M14 212 L34 212" stroke="#B89B67" strokeWidth="1.2" />
+      <circle cx="34" cy="68" r="2.6" fill="#4E8074" />
+      <circle cx="34" cy="140" r="2.6" fill="#4E8074" />
+      <circle cx="34" cy="212" r="2.6" fill="#4E8074" />
+    </svg>
+  );
+}
 
-      <div className="vm-crest-letters">
-        <span className="vm-crest-first">{firstInitial}</span>
-        <span className="vm-crest-amp">&amp;</span>
-        <span className="vm-crest-second">{secondInitial}</span>
-      </div>
-
-      <svg
-        width={compact ? 26 : 38}
-        height={compact ? 42 : 62}
-        viewBox="0 0 42 68"
-        fill="none"
-        style={{ transform: "scaleX(-1)" }}
-        aria-hidden="true"
-      >
-        <path d="M32 62 C13 48 12 22 27 6" stroke="#B89B67" strokeWidth="1.2" strokeLinecap="round" />
-        <ellipse cx="20" cy="14" rx="6" ry="2.2" transform="rotate(-48 20 14)" stroke="#B89B67" strokeWidth="0.95" fill="rgba(184,155,103,0.14)" />
-        <ellipse cx="13" cy="26" rx="6.5" ry="2.4" transform="rotate(-24 13 26)" stroke="#B89B67" strokeWidth="0.95" fill="rgba(184,155,103,0.14)" />
-        <ellipse cx="23" cy="31" rx="5.8" ry="2.1" transform="rotate(32 23 31)" stroke="#B89B67" strokeWidth="0.95" fill="rgba(184,155,103,0.14)" />
-        <ellipse cx="13" cy="42" rx="6.5" ry="2.4" transform="rotate(10 13 42)" stroke="#B89B67" strokeWidth="0.95" fill="rgba(184,155,103,0.14)" />
-        <ellipse cx="22" cy="51" rx="6" ry="2.2" transform="rotate(38 22 51)" stroke="#B89B67" strokeWidth="0.95" fill="rgba(184,155,103,0.14)" />
-      </svg>
+/**
+ * Architectural Matte Emerald-Steel & Champagne Brass Conservatory Side Pillar.
+ */
+export function ConservatorySteelPillar({ side }: { side: "left" | "right" }) {
+  return (
+    <div className={`vm-stage-pillar is-${side}`} aria-hidden="true">
+      <div className="vm-pillar-cap" />
+      <div className="vm-pillar-shaft" />
+      <div className="vm-pillar-base" />
     </div>
-  );
-}
-
-export function VerdantRingsIcon({ size = 22 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="9.2" cy="13.5" r="5.2" stroke="#264A41" strokeWidth="1.45" />
-      <circle cx="14.8" cy="13.5" r="5.2" stroke="#B89B67" strokeWidth="1.45" />
-      <path d="M12 4.2L13.5 6.4L12 8.2L10.5 6.4L12 4.2Z" stroke="#B89B67" strokeWidth="1.2" fill="rgba(184,155,103,0.2)" />
-    </svg>
-  );
-}
-
-export function VerdantPavilionIcon({ size = 22 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M3.5 10.5L12 4.5L20.5 10.5" stroke="#264A41" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M5 10.5V19.5H19V10.5" stroke="#264A41" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M9.5 19.5V13.8C9.5 12.4 10.6 11.3 12 11.3C13.4 11.3 14.5 12.4 14.5 13.8V19.5" stroke="#B89B67" strokeWidth="1.35" />
-      <line x1="2.5" y1="19.5" x2="21.5" y2="19.5" stroke="#264A41" strokeWidth="1.35" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export function VerdantCalendarIcon({ size = 15 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="3.5" y="5" width="17" height="15.5" rx="2" stroke="currentColor" strokeWidth="1.5" />
-      <line x1="3.5" y1="9.8" x2="20.5" y2="9.8" stroke="currentColor" strokeWidth="1.35" />
-      <line x1="8" y1="3" x2="8" y2="6.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="16" y1="3" x2="16" y2="6.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="12" cy="14.8" r="1.8" fill="#B89B67" />
-    </svg>
-  );
-}
-
-export function VerdantClockIcon({ size = 15 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M12 7.5V12L15.2 13.8" stroke="#B89B67" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-export function VerdantPinIcon({ size = 15 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M12 20.5C12 20.5 18 14.9 18 9.8C18 6.4 15.3 3.8 12 3.8C8.7 3.8 6 6.4 6 9.8C6 14.9 12 20.5 12 20.5Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <circle cx="12" cy="9.8" r="2.2" stroke="#B89B67" strokeWidth="1.4" />
-    </svg>
-  );
-}
-
-export function VerdantGiftIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="4" y="9.5" width="16" height="10.5" rx="1.6" stroke="currentColor" strokeWidth="1.45" />
-      <line x1="12" y1="9.5" x2="12" y2="20" stroke="#B89B67" strokeWidth="1.4" />
-      <line x1="3" y1="9.5" x2="21" y2="9.5" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
-      <path d="M12 9.5C12 6.8 9.9 5 8.1 5.8C6.6 6.5 7.4 9.5 12 9.5Z" stroke="#B89B67" strokeWidth="1.35" />
-      <path d="M12 9.5C12 6.8 14.1 5 15.9 5.8C17.4 6.5 16.6 9.5 12 9.5Z" stroke="#B89B67" strokeWidth="1.35" />
-    </svg>
-  );
-}
-
-export function VerdantQuillIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M19.5 4.5C14.2 5.2 9.8 8.7 7.6 13.8L5 19.5L10.7 16.9C15.8 14.7 19.3 10.3 19.5 4.5Z"
-        stroke="currentColor"
-        strokeWidth="1.45"
-        strokeLinejoin="round"
-      />
-      <path d="M5 19.5L13.5 11" stroke="#B89B67" strokeWidth="1.35" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export function VerdantCopyIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="8.5" y="8.5" width="11" height="11" rx="1.8" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M15.5 8.5V6.3C15.5 5.3 14.7 4.5 13.7 4.5H6.3C5.3 4.5 4.5 5.3 4.5 6.3V13.7C4.5 14.7 5.3 15.5 6.3 15.5H8.5" stroke="currentColor" strokeWidth="1.6" />
-    </svg>
-  );
-}
-
-export function VerdantCheckIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M5 12.6L9.6 17.2L19 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-export function VerdantArrowIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M5 12H19M13.5 6.5L19 12L13.5 17.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
@@ -8,79 +8,107 @@ import { FallingButtercupPetals } from "@/themes/shared/FallingButtercupPetals";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import { resolveWeddingCoverPhoto } from "@/themes/shared/WeddingCoverBlank";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
-import { extractCoordsFromMapsUrl, extractLocationRegion } from "../../reuni/locationMeta";
-import { ButtercupGallery } from "./ButtercupGallery";
-import {
-  ButtercupGlasshouseOverlay,
-  type ButtercupOriginRect,
-} from "./ButtercupGlasshouseOverlay";
+import { ButtercupGlasshouseOverlay } from "./ButtercupGlasshouseOverlay";
 import {
   ButtercupAkadIconSvg,
+  ButtercupBranchDividerSvg,
   ButtercupConservatoryCrestSvg,
-  ButtercupMapPinSvg,
+  ButtercupGardenLampSvg,
   ButtercupReceptionIconSvg,
-  ButtercupWildflowerBandSvg,
+  ButtercupSagePillarSvg,
+  ButtercupWaxSealSvg,
 } from "./ButtercupOrnamentsSvg";
 import "./buttercup-garden.css";
 
-const DEFAULT_ACCOUNTS: AccountItem[] = [
-  { id: "bca", type: "bank", label: "BCA", no: "1234 5678 90", name: "Ananda & Amira" },
-  { id: "mandiri", type: "bank", label: "Mandiri", no: "0987 6543 21", name: "Ananda & Amira" },
-  { id: "dana", type: "wallet", label: "DANA", no: "0812 3456 7890", name: "Ananda & Amira" },
+const MONTH_NAMES_ID = [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
 ];
 
-const DEFAULT_DRESSCODE_SWATCHES = ["#fbf8ef", "#f6df96", "#82967a", "#5c523c"];
-
-const SWATCH_NAMES: Record<string, string> = {
-  "#fbf8ef": "Warm Ivory",
-  "#f6df96": "Butter Yellow",
-  "#82967a": "Sage Green",
-  "#5c523c": "Warm Olive",
-  "#d9b45a": "Meadow Gold",
-};
+const DAY_NAMES_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
 const DEFAULT_TIMELINE = [
   {
-    time: "2022",
+    time: "2020",
     title: "Awal Pertemuan",
-    desc: "Sebuah perjumpaan sederhana di pagi yang cerah, menumbuhkan rasa hangat dan saling memahami.",
+    desc: "Sebuah perjumpaan sederhana di pagi yang cerah, menumbuhkan rasa hangat, tawa tulus, dan saling memahami.",
+    img: "/images/buttercup-garden/bg-meadow-dawn.jpg",
+  },
+  {
+    time: "2022",
+    title: "Bertumbuh Bersama",
+    desc: "Seperti bunga liar yang mekar di padang mentari, kebersamaan kami tumbuh dalam doa dan restu keluarga.",
+    img: "/images/buttercup-garden/bg-garden-pergola.jpg",
   },
   {
     time: "2025",
     title: "Khitbah & Lamaran",
-    desc: "Di hadapan kedua keluarga besar tercinta, kami memohon doa restu untuk melangkah menuju ikatan suci.",
+    desc: "Di hadapan kedua orang tua dan keluarga besar tercinta, kami memohon doa restu untuk melangkah ke pelaminan.",
+    img: "/images/buttercup-garden/bg-english-orangery.jpg",
   },
   {
     time: "2026",
     title: "Hari Pernikahan",
-    desc: "Dengan memohon rahmat dan ridho Allah SWT, kami menyatukan dua hati dalam ikatan pernikahan yang abadi.",
+    desc: "Dengan memohon rahmat dan ridho Allah SWT, kami menyatukan dua hati dalam ikatan suci yang abadi.",
+    img: "/images/buttercup-garden/bg-meadow-gazebo.jpg",
   },
 ];
 
-const MONTH_NAMES_ID = [
-  "JANUARI",
-  "FEBRUARI",
-  "MARET",
-  "APRIL",
-  "MEI",
-  "JUNI",
-  "JULI",
-  "AGUSTUS",
-  "SEPTEMBER",
-  "OKTOBER",
-  "NOVEMBER",
-  "DESEMBER",
+const DEFAULT_ACCOUNTS: AccountItem[] = [
+  {
+    id: "bca",
+    type: "bank",
+    label: "Bank Central Asia (BCA)",
+    no: "1234 5678 90",
+    name: "Ananda Pratama",
+  },
+  {
+    id: "mandiri",
+    type: "bank",
+    label: "Bank Mandiri",
+    no: "0987 6543 21",
+    name: "Amira Putri",
+  },
 ];
 
-function formatEventTime(raw: unknown, fallback: string): string {
-  if (typeof raw !== "string" || !raw.trim()) return fallback;
-  const trimmed = raw.trim();
-  const sqlTime = trimmed.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
-  if (sqlTime) {
-    return `Pukul ${sqlTime[1].padStart(2, "0")}.${sqlTime[2]} WIB`;
-  }
-  return trimmed;
-}
+const DEFAULT_DEMO_GALLERY = [
+  {
+    url: "/images/buttercup-garden/bg-meadow-dawn.jpg",
+    caption: "Lorong Taman Orangerie & Hamparan Bunga Buttercup",
+  },
+  {
+    url: "/images/buttercup-garden/bg-english-orangery.jpg",
+    caption: "Paviliun Orangerie Inggris di Cahaya Pagi",
+  },
+  {
+    url: "/images/buttercup-garden/bg-garden-pergola.jpg",
+    caption: "Pergola Taman Mawar Kuning & Tangga Batu Cotswold",
+  },
+  {
+    url: "/images/buttercup-garden/bg-meadow-gazebo.jpg",
+    caption: "Rotunda Padang Bunga & Lentera Taman Senja",
+  },
+  {
+    url: "/images/buttercup-garden/bg-cotswold-ledge.jpg",
+    caption: "Detail Batu Cotswold, Buttercup & Chamomile",
+  },
+  {
+    url: "/images/buttercup-garden-editorial-cover.jpg",
+    caption: "Suasana Hangat Taman Buttercup Garden",
+  },
+];
+
+const DEFAULT_DRESSCODE_SWATCHES = ["#FBF8EF", "#F6DF96", "#82967A", "#5C523C"];
 
 function parseEventDateObj(tanggal?: string | Date): Date {
   if (tanggal instanceof Date && !isNaN(tanggal.getTime())) return tanggal;
@@ -89,187 +117,60 @@ function parseEventDateObj(tanggal?: string | Date): Date {
     const parsed = new Date(`${clean}T09:00:00+07:00`);
     if (!isNaN(parsed.getTime())) return parsed;
   }
-  return new Date("2026-09-12T09:00:00+07:00");
+  return new Date("2026-12-12T09:00:00+07:00");
 }
 
-function buildCalendarMonth(dateObj: Date) {
-  const year = dateObj.getFullYear();
-  const month = dateObj.getMonth();
-  const highlightDay = dateObj.getDate();
-  const firstDow = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  const cells: Array<number | null> = [];
-  for (let i = 0; i < firstDow; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
-  while (cells.length % 7 !== 0) cells.push(null);
-
-  return {
-    monthYear: `${MONTH_NAMES_ID[month]} ${year}`,
-    year,
-    fullDate: `${highlightDay} ${MONTH_NAMES_ID[month].charAt(0)}${MONTH_NAMES_ID[month].slice(1).toLowerCase()} ${year}`,
-    highlightDay,
-    cells,
-  };
-}
-
-function splitCoupleName(raw?: string) {
+function formatEventTime(raw?: string, fallback = "Pukul 09.00 WIB"): string {
   const clean = (raw || "").trim();
-  if (!clean) return { first: "Ananda", second: "Amira" };
-  const explicitParts = clean
+  if (!clean) return fallback;
+  const hhmm = clean.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if (hhmm) {
+    return `Pukul ${hhmm[1].padStart(2, "0")}.${hhmm[2]} WIB`;
+  }
+  return clean;
+}
+
+function splitCoupleName(raw?: string): { first: string; second: string } {
+  const text = (raw || "Ananda & Amira").trim();
+  const explicitParts = text
     .split(/\s*(?:&|\+|\/|,|\s-\s|\bdan\b|\band\b)\s*/i)
     .map((s) => s.trim())
     .filter(Boolean);
   if (explicitParts.length >= 2) {
     return { first: explicitParts[0], second: explicitParts.slice(1).join(" & ") };
   }
-  const words = clean.split(/\s+/).filter(Boolean);
+  const words = text.split(/\s+/).filter(Boolean);
   if (words.length >= 2) {
     return { first: words[0], second: words.slice(1).join(" ") };
   }
-  return { first: clean, second: "" };
+  return { first: text || "Ananda", second: "Amira" };
 }
 
-function getSwatchLabel(hex: string, idx: number): string {
-  const hit = SWATCH_NAMES[hex.trim().toLowerCase()];
-  if (hit) return hit;
-  return `Palet ${idx + 1}`;
-}
-
-/** Karangan bunga buttercup & daun sage melingkari inisial mempelai */
-function ButtercupCrestMonogram({
-  firstInitial,
-  secondInitial,
-  compact = false,
-}: {
-  firstInitial: string;
-  secondInitial: string;
-  compact?: boolean;
-}) {
-  return (
-    <div className={`bg-monogram${compact ? " is-compact" : ""}`} aria-hidden="true">
-      <svg viewBox="0 0 140 132" className="bg-monogram-svg">
-        <path
-          d="M68 114 C40 109 22 86 24 58 C25 38 36 22 52 14"
-          fill="none"
-          stroke="#b8a16b"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M72 114 C100 109 118 86 116 58 C115 38 104 22 88 14"
-          fill="none"
-          stroke="#b8a16b"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M54 118 L86 110 M86 118 L54 110"
-          fill="none"
-          stroke="#b8a16b"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-        />
-        <g fill="rgba(130, 150, 122, 0.28)" stroke="#82967a" strokeWidth="0.9">
-          <ellipse cx="26" cy="76" rx="6" ry="2.8" transform="rotate(-38 26 76)" />
-          <ellipse cx="20" cy="59" rx="6" ry="2.8" transform="rotate(-14 20 59)" />
-          <ellipse cx="27" cy="40" rx="5.5" ry="2.6" transform="rotate(20 27 40)" />
-          <ellipse cx="40" cy="24" rx="5" ry="2.5" transform="rotate(42 40 24)" />
-          <ellipse cx="38" cy="94" rx="6" ry="2.8" transform="rotate(-58 38 94)" />
-        </g>
-        <g fill="rgba(130, 150, 122, 0.28)" stroke="#82967a" strokeWidth="0.9">
-          <ellipse cx="114" cy="76" rx="6" ry="2.8" transform="rotate(38 114 76)" />
-          <ellipse cx="120" cy="59" rx="6" ry="2.8" transform="rotate(14 120 59)" />
-          <ellipse cx="113" cy="40" rx="5.5" ry="2.6" transform="rotate(-20 113 40)" />
-          <ellipse cx="100" cy="24" rx="5" ry="2.5" transform="rotate(-42 100 24)" />
-          <ellipse cx="102" cy="94" rx="6" ry="2.8" transform="rotate(58 102 94)" />
-        </g>
-        <circle cx="52" cy="14" r="3.4" fill="#f3d67d" stroke="#c7a552" strokeWidth="0.7" />
-        <circle cx="88" cy="14" r="3.4" fill="#f3d67d" stroke="#c7a552" strokeWidth="0.7" />
-        <circle cx="24" cy="68" r="2.6" fill="#f6df96" />
-        <circle cx="116" cy="68" r="2.6" fill="#f6df96" />
-      </svg>
-      <div className="bg-monogram-letters">
-        <span className="bg-mono-l">{firstInitial}</span>
-        <span className="bg-mono-amp">&amp;</span>
-        <span className="bg-mono-r">{secondInitial}</span>
-      </div>
-    </div>
-  );
-}
-
-/** Pemisah antar-bab tipis bermotif bunga buttercup & tangkai sage */
-function ButtercupSprigMini() {
-  return (
-    <svg width="46" height="18" viewBox="0 0 46 18" fill="none" aria-hidden="true">
-      <path d="M5 10 Q14 7 23 10 Q32 13 41 10" stroke="#82967a" strokeWidth="1" />
-      <ellipse cx="13" cy="8.5" rx="4.2" ry="1.8" transform="rotate(-22 13 8.5)" fill="rgba(130,150,122,0.42)" />
-      <ellipse cx="33" cy="11.5" rx="4.2" ry="1.8" transform="rotate(22 33 11.5)" fill="rgba(130,150,122,0.42)" />
-      <circle cx="23" cy="9" r="3.2" fill="#f3d67d" stroke="#c4a65a" strokeWidth="0.9" />
-      <circle cx="23" cy="9" r="1.2" fill="#9c7e35" />
-    </svg>
-  );
-}
-
-/** Bingkai Berlekuk (Notched / Scalloped Garden Box) tajam berbasis vektor untuk Akad & Resepsi */
-function ScallopedEventCard({
-  title,
-  time,
-  location,
-}: {
-  title: string;
-  time: string;
-  location: string;
-}) {
-  return (
-    <div className="bg-event-box">
-      <span className="bg-event-notch tl" aria-hidden="true" />
-      <span className="bg-event-notch tr" aria-hidden="true" />
-      <span className="bg-event-notch bl" aria-hidden="true" />
-      <span className="bg-event-notch br" aria-hidden="true" />
-      <div className="bg-event-box-title">{title}</div>
-      <span className="bg-event-box-rule" aria-hidden="true" />
-      <div className="bg-event-box-time">{time}</div>
-      <div className="bg-event-box-loc">{location}</div>
-    </div>
-  );
+function formatGoogleCalendarUrl(title: string, dateObj: Date, location: string, details: string) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const y = dateObj.getFullYear();
+  const m = pad(dateObj.getMonth() + 1);
+  const d = pad(dateObj.getDate());
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: title,
+    dates: `${y}${m}${d}T090000/${y}${m}${d}T140000`,
+    details,
+    location,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
 export default function ButtercupGardenTheme({
   data,
-  guest: initialGuest,
+  guest: guestProp,
   previewMode = false,
   previewSection,
   onPreviewSectionChange,
 }: ThemeProps) {
   const searchParams = useSearchParams();
-  const guestFromUrl = previewMode ? null : searchParams.get("to");
-  const guest = (guestFromUrl || initialGuest || "Tamu Undangan").trim();
-
-  const [isOpen, setIsOpen] = useState(Boolean(previewMode && previewSection && previewSection > 1));
-  const [isOpening, setIsOpening] = useState(false);
-  const [doorsActive, setDoorsActive] = useState(false);
-  const [originRect, setOriginRect] = useState<ButtercupOriginRect | null>(null);
-  const [section, setSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
-  const [burstKey, setBurstKey] = useState(0);
-  const matRef = useRef<HTMLDivElement | null>(null);
-  const mainRef = useRef<HTMLElement | null>(null);
-  const progressBarRef = useRef<HTMLDivElement | null>(null);
-
-  const [countdown, setCountdown] = useState({ days: "00", hours: "00", mins: "00", secs: "00" });
-  const [selectedAccIdx, setSelectedAccIdx] = useState(0);
-  const [copiedAcc, setCopiedAcc] = useState(false);
-
-  const [rsvpNama, setRsvpNama] = useState(guest === "Tamu Undangan" ? "" : guest);
-  const [rsvpHadir, setRsvpHadir] = useState<"Hadir" | "Berhalangan">("Hadir");
-  const [rsvpUcapan, setRsvpUcapan] = useState("");
-  const [rsvpLoading, setRsvpLoading] = useState(false);
-  const [rsvpMsg, setRsvpMsg] = useState<string | null>(null);
-
-  const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpen;
-  const effectiveSection: 2 | 3 = previewMode
-    ? previewSection === 3
-      ? 3
-      : 2
-    : section;
+  const queryGuest = previewMode ? null : searchParams.get("to");
+  const guestName = (guestProp || queryGuest || "Tamu Undangan").trim();
 
   const dj = data?.data_json || {};
   const categoryId: CategoryId = (data?.kategori || dj.kategori || "pernikahan") as CategoryId;
@@ -278,246 +179,153 @@ export default function ButtercupGardenTheme({
 
   const features = Array.isArray(dj.fitur) ? dj.fitur : null;
   const hasFeature = (key: string) => (features ? features.includes(key) : true);
-  const showMusik = !dj.musik_disabled && hasFeature("musik");
-  const showGaleri = hasFeature("galeri");
-  const showRsvp = hasFeature("rsvp");
-  const showAmplop = hasFeature("amplop");
-  const showMaps = hasFeature("maps");
-  const showCountdown = hasFeature("countdown");
 
-  const coupleParts = splitCoupleName(data?.nama_anak);
-  const coupleDisplay = coupleParts.second
-    ? `${coupleParts.first} & ${coupleParts.second}`
-    : coupleParts.first;
+  const showMusik = !dj.musik_disabled && hasFeature("musik");
+  const showCountdown = hasFeature("countdown");
+  const showMaps = hasFeature("maps");
+  const showGaleri = hasFeature("galeri");
+  const showAmplop = hasFeature("amplop");
+  const showRsvp = hasFeature("rsvp");
+
+  const coupleDisplay = (data?.nama_anak || "Ananda & Amira").trim();
+  const coupleParts = splitCoupleName(coupleDisplay);
   const firstInitial = (coupleParts.first.charAt(0) || "A").toUpperCase();
-  const secondInitial = (coupleParts.second.charAt(0) || firstInitial).toUpperCase();
+  const secondInitial = (coupleParts.second.charAt(0) || "A").toUpperCase();
+  const monogram = `${firstInitial}&${secondInitial}`;
 
   const eventDate = parseEventDateObj(data?.tanggal);
   const eventTargetMs = eventDate.getTime();
-  const cal = buildCalendarMonth(eventDate);
+  const hariAcara = dj.hari_acara || DAY_NAMES_ID[eventDate.getDay()];
+  const tanggalAcara =
+    dj.tanggal_acara ||
+    `${eventDate.getDate()} ${MONTH_NAMES_ID[eventDate.getMonth()]} ${eventDate.getFullYear()}`;
+  const fullDateLabel = `${hariAcara}, ${tanggalAcara}`;
+  const dateCode = `${String(eventDate.getDate()).padStart(2, "0")} · ${String(
+    eventDate.getMonth() + 1
+  ).padStart(2, "0")} · ${eventDate.getFullYear()}`;
 
   const judulSampul = dj.judul_sampul || "THE WEDDING OF";
-  const hariAcara = dj.hari_acara || "Minggu";
-  const tanggalAcara = dj.tanggal_acara || cal.fullDate;
-  const akadJam = formatEventTime(dj.akad_jam, "Pukul 09.00 WIB");
-  const akadLokasi = dj.akad_lokasi || data?.lokasi || "Masjid Raya Al-Barkah";
-  const resepsiJam = formatEventTime(dj.resepsi_jam || data?.jam, "Pukul 11.00 - 14.00 WIB");
-  const resepsiLokasi = dj.resepsi_lokasi || data?.lokasi || "Glasshouse Pavilion Garden";
-  const mapsUrl = data?.maps_url || "https://maps.google.com/?q=Jakarta";
+  const akadJam = formatEventTime(dj.akad_jam || data?.jam, "Pukul 09.00 WIB");
+  const akadLokasi =
+    dj.akad_lokasi || data?.lokasi || "Buttercup Orangery Pavilion, Bandung";
+  const resepsiJam = formatEventTime(dj.resepsi_jam || data?.jam, "Pukul 11.00 WIB");
+  const resepsiLokasi =
+    dj.resepsi_lokasi || data?.lokasi || "Sunlit Meadow Conservatory, Bandung";
+  const mapsUrl =
+    data?.maps_url || `https://maps.google.com/?q=${encodeURIComponent(akadLokasi)}`;
 
-  // 100% Dynamic location metadata derived strictly from admin inputs
-  const regionLabel = extractLocationRegion(
-    dj.resepsi_lokasi || dj.akad_lokasi,
-    data?.lokasi,
-    "BOTANICAL GARDEN"
-  );
-  const parsedCoords = extractCoordsFromMapsUrl(data?.maps_url);
-  const gardenMeta = parsedCoords || cal.monthYear;
-
-  const parentInfo = data?.nama_orang_tua || "Putra & Putri Keluarga Tercinta";
   const orangBerbahagiaList = Array.isArray(data?.orang_berbahagia)
-    ? data.orang_berbahagia.filter((p) => (p?.nama || "").trim() || (p?.keterangan || "").trim())
+    ? data.orang_berbahagia.filter((p) => p && (p.nama || p.keterangan))
     : [];
-  const alamatKeluarga = (dj.alamat_keluarga || "").trim();
-  const sekeluarga = (dj.sekeluarga || "").trim();
+  const groomParents =
+    orangBerbahagiaList[0]?.nama
+      ? `Putra dari pasangan ${orangBerbahagiaList[0].nama}`
+      : data?.nama_orang_tua
+        ? `Putra dari ${data.nama_orang_tua}`
+        : "Putra pertama dari Bapak Hendra Wijaya & Ibu Ratna";
+  const brideParents =
+    orangBerbahagiaList[1]?.nama
+      ? `Putri dari pasangan ${orangBerbahagiaList[1].nama}`
+      : "Putri kedua dari Bapak Suryadi & Ibu Lestari";
+
+  const fotoPria =
+    typeof dj.foto_mempelai_pria === "string" && dj.foto_mempelai_pria.trim()
+      ? dj.foto_mempelai_pria.trim()
+      : "";
+  const fotoWanita =
+    typeof dj.foto_mempelai_wanita === "string" && dj.foto_mempelai_wanita.trim()
+      ? dj.foto_mempelai_wanita.trim()
+      : "";
+
   const turutMengundangList = Array.isArray(data?.turut_mengundang)
-    ? data.turut_mengundang.map((s) => String(s || "").trim()).filter(Boolean)
+    ? data.turut_mengundang.filter(Boolean)
     : [];
-  const groomParents = orangBerbahagiaList[0]?.keterangan || parentInfo;
-  const brideParents = orangBerbahagiaList[1]?.keterangan || parentInfo;
-
-  const fotoPria = typeof dj.foto_mempelai_pria === "string" ? dj.foto_mempelai_pria : "";
-  const fotoWanita = typeof dj.foto_mempelai_wanita === "string" ? dj.foto_mempelai_wanita : "";
-
-  const galleryItems = Array.isArray(dj.gallery)
-    ? dj.gallery.map((g) => ({
-        url: typeof g?.url === "string" ? g.url : "",
-        caption: typeof g?.caption === "string" ? g.caption : "",
-      }))
-    : [];
-
-  const timelineItems =
-    Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_TIMELINE;
+  const alamatKeluarga = typeof dj.alamat_keluarga === "string" ? dj.alamat_keluarga.trim() : "";
+  const sekeluarga = dj.sekeluarga || "Kami yang Berbahagia";
+  const footerText =
+    dj.footer_text ||
+    "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kedua mempelai.";
 
   const dresscodeNote =
-    dj.dresscode_note || "Putih Gading, Kuning Mentega (Butter Yellow), Hijau Sage & Warm Olive";
+    dj.dresscode_note || "Warm Ivory, Butter Yellow, English Sage & Warm Olive";
   const dresscodeSwatches = resolveDresscodeColors(
     dj.dresscode_colors,
     dresscodeNote,
     DEFAULT_DRESSCODE_SWATCHES
   );
 
+  const timelineItems = useMemo(() => {
+    if (Array.isArray(dj.timeline) && dj.timeline.length > 0) {
+      return dj.timeline.map((t, idx) => ({
+        time: t.time || "",
+        title: t.title || "",
+        desc: t.desc || "",
+        img: DEFAULT_TIMELINE[idx % DEFAULT_TIMELINE.length]?.img || "",
+      }));
+    }
+    return DEFAULT_TIMELINE;
+  }, [dj.timeline]);
+
+  const galleryItems = useMemo(() => {
+    const raw = Array.isArray(dj.gallery)
+      ? dj.gallery
+          .filter((g) => g && typeof g.url === "string" && g.url.trim())
+          .map((g) => ({ url: g.url!.trim(), caption: (g.caption || "").trim() }))
+      : [];
+    const base = raw.length > 0 ? raw : DEFAULT_DEMO_GALLERY;
+    const cap = layoutId === "ringkas" ? Math.min(3, gridSpec.gallerySlotCount || 3) : 6;
+    return base.slice(0, Math.max(2, cap));
+  }, [dj.gallery, gridSpec.gallerySlotCount, layoutId]);
+
   const accounts =
     Array.isArray(data?.rekening) && data.rekening.length > 0
       ? data.rekening
-      : DEFAULT_ACCOUNTS.map((acc) => ({ ...acc, name: coupleDisplay }));
+      : DEFAULT_ACCOUNTS.map((acc, idx) => ({
+          ...acc,
+          name: idx === 0 ? coupleParts.first : coupleParts.second || coupleDisplay,
+        }));
 
   const musikUrl = typeof dj.musik_url === "string" ? dj.musik_url : "";
-  const musikJudul = typeof dj.musik_judul === "string" ? dj.musik_judul : "Buttercup Garden Waltz";
+  const musikJudul =
+    typeof dj.musik_judul === "string" ? dj.musik_judul : "Morning Meadow Serenade";
   const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
   const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
 
-  useEffect(() => {
-    const update = () => {
-      const diff = Math.max(0, eventTargetMs - Date.now());
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const mins = Math.floor((diff / (1000 * 60)) % 60);
-      const secs = Math.floor((diff / 1000) % 60);
-      setCountdown({
-        days: String(days).padStart(2, "0"),
-        hours: String(hours).padStart(2, "0"),
-        mins: String(mins).padStart(2, "0"),
-        secs: String(secs).padStart(2, "0"),
-      });
-    };
-    update();
-    const id = window.setInterval(update, 1000);
-    return () => window.clearInterval(id);
-  }, [eventTargetMs]);
+  const resolvedCoverPhoto = resolveWeddingCoverPhoto({
+    data,
+    previewMode,
+    demoSrc: "",
+  });
 
-  // 1. Choreographed Scroll-Triggered Reveal Observer ("Botanical Postcard & Meadow Breeze Spring")
-  useEffect(() => {
-    if (effectiveShowCover) return;
-    const container = mainRef.current;
-    if (!container) return;
+  // Living Orangery Opening & 2-Section State
+  const [isOpen, setIsOpen] = useState(
+    Boolean(previewMode && previewSection && previewSection > 1)
+  );
+  const [isOpening, setIsOpening] = useState(false);
+  const [openingActive, setOpeningActive] = useState(false);
+  const [activeSection, setActiveSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
+  const [burstKey, setBurstKey] = useState(0);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
-    // Guarantee top=0 instantly on slide switch (overriding global html { scroll-behavior: smooth })
-    if (!previewMode && typeof window !== "undefined") {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
-    }
-
-    const nodes = Array.from(container.querySelectorAll<HTMLElement>("[data-bg-reveal]"));
-    if (nodes.length === 0) return;
-
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReduced || typeof IntersectionObserver === "undefined") {
-      nodes.forEach((el) => el.classList.add("is-revealed"));
-      return;
-    }
-
-    nodes.forEach((el) => el.classList.remove("is-revealed"));
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-revealed");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      {
-        threshold: 0.14,
-        rootMargin: "0px 0px -60px 0px",
-      }
-    );
-
-    let raf1 = 0;
-    let raf2 = 0;
-    let foldTimer = 0;
-
-    raf1 = window.requestAnimationFrame(() => {
-      if (!previewMode && window.scrollY > 2) {
-        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
-      }
-      raf2 = window.requestAnimationFrame(() => {
-        nodes.forEach((el) => observer.observe(el));
-
-        foldTimer = window.setTimeout(() => {
-          const vh = window.innerHeight || 800;
-          nodes.forEach((el) => {
-            const r = el.getBoundingClientRect();
-            if (r.top >= -20 && r.top < vh * 0.74 && r.bottom > 0) {
-              el.classList.add("is-revealed");
-              observer.unobserve(el);
-            }
-          });
-        }, 70);
-      });
-    });
-
-    return () => {
-      if (raf1) window.cancelAnimationFrame(raf1);
-      if (raf2) window.cancelAnimationFrame(raf2);
-      if (foldTimer) window.clearTimeout(foldTimer);
-      observer.disconnect();
-    };
-  }, [effectiveShowCover, effectiveSection, previewMode]);
-
-  // 2. Smooth 60 FPS Sage-Buttercup Top Scroll Progress Thread (cached maxScroll)
-  useEffect(() => {
-    if (effectiveShowCover) return;
-    let raf = 0;
-    let maxScroll = 1;
-
-    const recalcMaxScroll = () => {
-      const docEl = document.documentElement;
-      maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
-    };
-
-    const updateProgress = () => {
-      raf = 0;
-      const bar = progressBarRef.current;
-      if (bar) {
-        const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-        bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-      }
-    };
-
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(updateProgress);
-    };
-
-    const onResize = () => {
-      recalcMaxScroll();
-      onScroll();
-    };
-
-    recalcMaxScroll();
-    updateProgress();
-
-    let ro: ResizeObserver | null = null;
-    if (mainRef.current && typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(onResize);
-      ro.observe(mainRef.current);
-    }
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      if (ro) ro.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [effectiveShowCover, effectiveSection]);
+  const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpen;
+  const effectiveSection: 2 | 3 = previewMode
+    ? previewSection === 3
+      ? 3
+      : 2
+    : activeSection;
 
   const handleOpenDoors = () => {
-    if (doorsActive) return;
-    const rect = matRef.current?.getBoundingClientRect();
-    if (rect && rect.width > 0 && rect.height > 0) {
-      setOriginRect({
-        top: rect.top,
-        left: rect.left,
-        width: rect.width,
-        height: rect.height,
-      });
-    } else {
-      setOriginRect(null);
-    }
+    if (openingActive) return;
     setIsOpening(true);
     setBurstKey((k) => k + 1);
-    setDoorsActive(true);
+    setOpeningActive(true);
   };
 
   const handleDoorsPeak = useCallback(() => {
     setIsOpen(true);
     setIsOpening(false);
-    setSection(2);
+    setActiveSection(2);
     if (previewMode) {
       onPreviewSectionChange?.(2);
     } else if (typeof window !== "undefined") {
@@ -526,921 +334,1072 @@ export default function ButtercupGardenTheme({
   }, [previewMode, onPreviewSectionChange]);
 
   const handleDoorsComplete = useCallback(() => {
-    setDoorsActive(false);
+    setOpeningActive(false);
     setIsOpening(false);
   }, []);
 
-  const goSection = (next: 2 | 3) => {
-    if (!previewMode && typeof window !== "undefined") {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
-    }
-    setSection(next);
-    onPreviewSectionChange?.(next);
-  };
-
-  const activeAccount = accounts[selectedAccIdx] || accounts[0];
-  const handleCopyAccount = async () => {
-    if (!activeAccount?.no) return;
-    try {
-      await navigator.clipboard.writeText(activeAccount.no.replace(/\s+/g, ""));
-      setCopiedAcc(true);
-      window.setTimeout(() => setCopiedAcc(false), 2000);
-    } catch {
-      setCopiedAcc(false);
+  const handleGoSection = (nextSec: 2 | 3) => {
+    if (previewMode && onPreviewSectionChange) {
+      onPreviewSectionChange(nextSec);
+    } else {
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      }
+      setActiveSection(nextSec);
     }
   };
 
-  const handleSubmitRsvp = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!rsvpNama.trim() || !rsvpUcapan.trim()) {
-      setRsvpMsg("Mohon lengkapi nama tamu dan ucapan doa restu terlebih dahulu.");
+  // Top Sage & Buttercup Reading Progress Bar
+  useEffect(() => {
+    if (effectiveShowCover || previewMode) return;
+    let rafId = 0;
+    const updateBar = () => {
+      rafId = 0;
+      const bar = progressBarRef.current;
+      if (!bar) return;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const pct = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      bar.style.transform = `scaleX(${pct.toFixed(4)})`;
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateBar);
+    };
+    updateBar();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [effectiveShowCover, effectiveSection, previewMode]);
+
+  // Two-Frame Settled Scroll-Reveal Choreography across Both Sections
+  useEffect(() => {
+    if (effectiveShowCover) return;
+    const root = mainRef.current;
+    if (!root) return;
+    const nodes = Array.from(root.querySelectorAll<HTMLElement>("[data-bg-reveal]"));
+    if (nodes.length === 0) return;
+
+    if (
+      previewMode ||
+      (typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) ||
+      typeof IntersectionObserver === "undefined"
+    ) {
+      nodes.forEach((n) => n.classList.add("is-visible"));
       return;
     }
-    if (previewMode) {
-      setRsvpMsg("Terima kasih, konfirmasi & doa Anda telah tercatat.");
+
+    nodes.forEach((n) => n.classList.remove("is-visible"));
+
+    let observer: IntersectionObserver | null = null;
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer?.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: "0px 0px -36px 0px" }
+        );
+
+        nodes.forEach((node) => {
+          const rect = node.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+            node.classList.add("is-visible");
+          } else {
+            observer?.observe(node);
+          }
+        });
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      observer?.disconnect();
+    };
+  }, [effectiveShowCover, effectiveSection, previewMode]);
+
+  // Live Countdown
+  const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  useEffect(() => {
+    if (!showCountdown) return;
+    const calc = () => {
+      const diff = Math.max(0, eventTargetMs - Date.now());
+      setCountdown({
+        days: Math.floor(diff / 86400000),
+        hours: Math.floor((diff % 86400000) / 3600000),
+        minutes: Math.floor((diff % 3600000) / 60000),
+        seconds: Math.floor((diff % 60000) / 1000),
+      });
+    };
+    calc();
+    const id = window.setInterval(calc, 1000);
+    return () => window.clearInterval(id);
+  }, [eventTargetMs, showCountdown]);
+
+  // Gallery Lightbox
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxIdx(null);
+      else if (e.key === "ArrowRight") {
+        setLightboxIdx((prev) =>
+          prev === null ? null : (prev + 1) % galleryItems.length
+        );
+      } else if (e.key === "ArrowLeft") {
+        setLightboxIdx((prev) =>
+          prev === null ? null : (prev - 1 + galleryItems.length) % galleryItems.length
+        );
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxIdx, galleryItems.length]);
+
+  // Copy Bank Account State
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const handleCopyAccount = async (id: string, text: string) => {
+    const clean = text.replace(/\s+/g, "");
+    try {
+      await navigator.clipboard.writeText(clean);
+    } catch {
+      // Fallback
+    }
+    setCopiedId(id);
+    window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2200);
+  };
+
+  // Clean RSVP Form State (No dummy wishes list)
+  const [rsvpNama, setRsvpNama] = useState(
+    guestName !== "Tamu Undangan" ? guestName : ""
+  );
+  const [rsvpStatus, setRsvpStatus] = useState<"hadir" | "tidak">("hadir");
+  const [rsvpJumlah, setRsvpJumlah] = useState(1);
+  const [rsvpUcapan, setRsvpUcapan] = useState("");
+  const [rsvpLoading, setRsvpLoading] = useState(false);
+  const [rsvpSuccess, setRsvpSuccess] = useState<string | null>(null);
+  const [rsvpError, setRsvpError] = useState<string | null>(null);
+
+  const handleRsvpSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setRsvpError(null);
+    setRsvpSuccess(null);
+
+    const nama = rsvpNama.trim();
+    if (!nama) {
+      setRsvpError("Mohon tuliskan nama Bapak/Ibu/Saudara/i terlebih dahulu.");
+      return;
+    }
+
+    if (previewMode || !data?.slug) {
+      setRsvpSuccess(
+        `Terima kasih, ${nama}. Konfirmasi kehadiran Anda telah tercatat (mode pratinjau).`
+      );
       setRsvpUcapan("");
       return;
     }
+
     setRsvpLoading(true);
-    setRsvpMsg(null);
     try {
       const res = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          slug: data?.slug || "buttercup-garden",
-          nama: rsvpNama.trim(),
-          hadir: rsvpHadir,
+          slug: data.slug,
+          nama,
+          hadir: rsvpStatus === "hadir" ? "Hadir" : "Berhalangan",
+          jumlah: rsvpStatus === "hadir" ? rsvpJumlah : 0,
           ucapan: rsvpUcapan.trim(),
         }),
       });
-      if (!res.ok) throw new Error("Gagal mengirim ucapan");
-      setRsvpMsg("Terima kasih, konfirmasi & doa Anda telah tercatat.");
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error || "Gagal mengirim konfirmasi.");
+      }
+      setRsvpSuccess(
+        `Terima kasih, ${nama}. Konfirmasi kehadiran & doa restu Anda telah kami terima.`
+      );
       setRsvpUcapan("");
-    } catch {
-      setRsvpMsg("Gagal mengirim ucapan. Silakan coba beberapa saat lagi.");
+    } catch (err) {
+      setRsvpError(
+        err instanceof Error ? err.message : "Terjadi kendala saat mengirim konfirmasi."
+      );
     } finally {
       setRsvpLoading(false);
     }
   };
 
-  const waConfirmUrl = `https://wa.me/?text=${encodeURIComponent(
-    `Assalamu'alaikum, saya ingin mengonfirmasi pengiriman tanda kasih untuk pernikahan ${coupleDisplay}.`
-  )}`;
-
-  const resolvedCoverPhoto = resolveWeddingCoverPhoto({
-    data,
-    previewMode,
-    demoSrc: "/images/buttercup-garden-editorial-cover.jpg",
-  });
-  const coverPhotoSrc = resolvedCoverPhoto.src || "/images/buttercup-garden-editorial-cover.jpg";
+  const gcalUrl = formatGoogleCalendarUrl(
+    `Pernikahan ${coupleDisplay}`,
+    eventDate,
+    akadLokasi,
+    `Akad Nikah: ${akadJam} (${akadLokasi}) | Resepsi: ${resepsiJam} (${resepsiLokasi})`
+  );
 
   return (
-    <div className={`theme-buttercup-garden${previewMode ? " is-preview" : ""}`}>
-      <FallingButtercupPetals
-        count={previewMode ? 10 : 18}
-        contained={previewMode}
-        burstKey={burstKey}
-      />
+    <div
+      className={[
+        "theme-buttercup-garden",
+        previewMode ? "is-preview" : "",
+        effectiveShowCover ? "is-cover-view" : "is-content-view",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {/* 60 FPS Falling Buttercup Petals Canvas */}
+      <FallingButtercupPetals burstKey={burstKey} />
 
-      {/* Signature Buttercup Garden Living Cover Opening — Herbarium & Sunlit Orangery Meadow */}
+      {/* Background Music Player */}
+      {musikUrl && showMusik && !previewMode && (isOpen || openingActive) ? (
+        <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
+      ) : null}
+
+      {/* 4-Stage Full-Bleed Living Orangery Opening Overlay */}
       <ButtercupGlasshouseOverlay
-        active={doorsActive}
+        active={openingActive}
         contained={previewMode}
-        photoSrc={coverPhotoSrc}
-        isCustomPhoto={resolvedCoverPhoto.hasCustomPhoto}
-        originRect={originRect}
+        photoSrc="/images/buttercup-garden/bg-meadow-dawn.jpg"
+        monogram={monogram}
         judulSampul={judulSampul}
-        coupleLabel={coupleDisplay}
-        tempatSingkat={regionLabel}
+        coupleDisplay={coupleDisplay}
+        dateLabel={fullDateLabel}
+        akadJam={akadJam}
+        resepsiJam={resepsiJam}
         onDoorsPeak={handleDoorsPeak}
         onComplete={handleDoorsComplete}
       />
 
-      {showMusik && musikUrl && !previewMode && (isOpen || doorsActive) ? (
-        <MusicPlayer
-          src={musikUrl}
-          title={musikJudul}
-          startTime={musikStart}
-          endTime={musikEnd}
-        />
-      ) : null}
-
-      {/* =============================================================
-          SECTION 1: SUNLIT BUTTER-YELLOW HERBARIUM & CONSERVATORY COVER
-          ============================================================= */}
+      {/* =====================================================================
+          COVER: 1-SCREEN (100dvh) FROSTED ORANGERY THEATER (LIKE VERDANT / ROYAL AMETHYST)
+         ===================================================================== */}
       {effectiveShowCover ? (
-        <main className="bg-cover-stage" aria-label="Sampul Undangan Buttercup Garden">
-          <div className={`bg-herbarium-wrap${isOpening ? " is-opening" : ""}`}>
-            <section className="bg-herbarium-frame">
-              <div className="bg-herbarium-sheet">
-                {/* Top Vintage Botanical Stamp Bar */}
-                <div className="bg-herbarium-topbar">
-                  <span className="bg-stamp-pill">
-                    <span className="bg-stamp-dot" aria-hidden="true">
-                      ✿
-                    </span>
-                    {regionLabel}
-                  </span>
-                  <span className="bg-stamp-meta">{gardenMeta}</span>
-                </div>
+        <main className="bg-cover-viewport" aria-label="Sampul Undangan Buttercup Garden">
+          <div className={`bg-cover-shell${isOpening ? " is-opening" : ""}`}>
+            <div
+              className="bg-cover-theater"
+              onClick={handleOpenDoors}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleOpenDoors();
+                }
+              }}
+              aria-label="Ketuk rumah kaca Buttercup Garden untuk membuka undangan"
+            >
+              {/* Top Sage-Green English Orangery Fanlight Arch Crown */}
+              <div className="bg-cover-arch-top">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/buttercup-garden/bg-orangery-crown.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="bg-cover-arch-img"
+                />
+              </div>
 
-                {/* Rectangular Conservatory Garden Frame: Admin Couple Photo or Built-In English Orangery Artwork */}
-                <div
-                  ref={matRef}
-                  className="bg-conservatory-mat"
-                  onClick={handleOpenDoors}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      handleOpenDoors();
-                    }
-                  }}
-                  style={{ cursor: "pointer" }}
-                  aria-label="Ketuk jendela taman rumah kaca untuk membuka undangan"
-                >
-                  <div className="bg-conservatory-window">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={coverPhotoSrc}
-                      alt={
-                        resolvedCoverPhoto.hasCustomPhoto
-                          ? `Foto Mempelai ${coupleDisplay}`
-                          : "Rumah Kaca Inggris & Taman Bunga Buttercup Garden"
-                      }
-                      className="bg-conservatory-photo"
-                      style={
-                        resolvedCoverPhoto.hasCustomPhoto
-                          ? { objectPosition: "center 24%" }
-                          : undefined
-                      }
-                    />
-                    <div className="bg-conservatory-sheen" aria-hidden="true" />
-                    {!resolvedCoverPhoto.hasCustomPhoto ? (
-                      <>
-                        <span className="bg-cover-sunbeam" aria-hidden="true" />
-                        <span className="bg-cover-dome-glow" aria-hidden="true" />
-                        <span className="bg-cover-door-glow" aria-hidden="true" />
-                        <span className="bg-cover-pollen is-p1" aria-hidden="true" />
-                        <span className="bg-cover-pollen is-p2" aria-hidden="true" />
-                        <span className="bg-cover-pollen is-p3" aria-hidden="true" />
-                      </>
-                    ) : null}
-                  </div>
-                </div>
+              {/* Luminous Frosted Butter-Ivory Herbarium Screen flanked by Sage Timber Mullions */}
+              <div className="bg-cover-stage-body">
+                <ButtercupSagePillarSvg side="left" className="bg-cover-mullion is-left" />
+                <ButtercupSagePillarSvg side="right" className="bg-cover-mullion is-right" />
 
-                {/* Split Frosted Vellum Wildflower Sash + Sage-Green Leaf Wax Seal */}
-                <div className="bg-sash-wrap">
-                  <div className="bg-vellum-half is-left" aria-hidden="true">
-                    <ButtercupWildflowerBandSvg className="bg-vellum-svg" />
-                  </div>
-                  <div className="bg-vellum-half is-right" aria-hidden="true">
-                    <ButtercupWildflowerBandSvg className="bg-vellum-svg" />
-                  </div>
-                  <button
-                    type="button"
-                    className={`bg-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                    onClick={handleOpenDoors}
-                    aria-label="Ketuk segel lilin daun hijau sage untuk membuka pintu rumah kaca"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/buttercup-garden-seal.png"
-                      alt="Segel Lilin Daun Hijau Sage"
-                      className="bg-seal-img"
-                    />
-                  </button>
-                </div>
+                <div className="bg-frost-screen">
+                  {/* Soft sunlit Orangery Meadow breathing behind frosted glass */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/buttercup-garden/bg-meadow-dawn.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    className="bg-frost-bg-ghost"
+                  />
+                  <div className="bg-frost-lamp-glow" aria-hidden="true" />
 
-                {/* Warm Olive & Buttercup Typography */}
-                <div className="bg-herbarium-copy">
-                  <div className="bg-cover-kicker">{judulSampul}</div>
-                  <h1 className="bg-cover-couple">{coupleDisplay}</h1>
-                  <div className="bg-cover-date">
-                    {hariAcara}, {tanggalAcara}
-                  </div>
-                  <div className="bg-cover-sprig" aria-hidden="true">
-                    <span />
-                    <ButtercupSprigMini />
-                    <span />
-                  </div>
+                  {/* Living Hanging Brass Garden Lantern */}
+                  <ButtercupGardenLampSvg className="bg-cover-lamp" />
 
-                  <div className="bg-cover-sched-grid">
-                    <div className="bg-cover-sched-box">
-                      <span className="bg-cover-sched-lbl">AKAD NIKAH</span>
-                      <span className="bg-cover-sched-time">{akadJam}</span>
+                  {/* Optional Admin Custom Couple Photo Medallion */}
+                  {resolvedCoverPhoto.hasCustomPhoto && resolvedCoverPhoto.src ? (
+                    <div className="bg-frost-custom-frame">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={resolvedCoverPhoto.src}
+                        alt={`Foto ${coupleDisplay}`}
+                        className="bg-frost-custom-img"
+                      />
                     </div>
-                    <div className="bg-cover-sched-box">
-                      <span className="bg-cover-sched-lbl">RESEPSI</span>
-                      <span className="bg-cover-sched-time">{resepsiJam}</span>
+                  ) : null}
+
+                  {/* Couple Typography & Full Schedule Strip directly on Frosted Herbarium Glass */}
+                  <div className="bg-frost-copy">
+                    <div className="bg-frost-monogram" aria-hidden="true">
+                      ✿ BUTTERCUP GARDEN ✿
+                    </div>
+                    <div className="bg-frost-kicker">{judulSampul}</div>
+                    <h1 className="bg-frost-couple">{coupleDisplay}</h1>
+                    <div className="bg-frost-date">{fullDateLabel}</div>
+
+                    <div className="bg-frost-sched">
+                      <div className="bg-frost-sched-col">
+                        <span className="bg-frost-sched-lbl">AKAD NIKAH</span>
+                        <span className="bg-frost-sched-time">{akadJam}</span>
+                      </div>
+                      <span className="bg-frost-sched-div" aria-hidden="true" />
+                      <div className="bg-frost-sched-col">
+                        <span className="bg-frost-sched-lbl">RESEPSI</span>
+                        <span className="bg-frost-sched-time">{resepsiJam}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Vintage Postage Guest Plaque & Open Conservatory CTA */}
-                <div className="bg-cover-footer">
-                  <div className="bg-guest-plaque">
-                    <span className="bg-guest-kicker">Kepada Yth. Bapak / Ibu / Saudara/i</span>
-                    <span className="bg-guest-name">{guest}</span>
+                  {/* Twin Cotswold Buttercup Pillars & Central Wax Seal */}
+                  <div className="bg-cover-pillars" aria-hidden="true">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/buttercup-garden/bg-flower-pillar-left.png"
+                      alt=""
+                      className="bg-cover-pillar-img is-left"
+                    />
+                    <ButtercupWaxSealSvg className="bg-cover-seal" monogram={monogram} />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/buttercup-garden/bg-flower-pillar-right.png"
+                      alt=""
+                      className="bg-cover-pillar-img is-right"
+                    />
                   </div>
-
-                  <button
-                    type="button"
-                    className="bg-cover-open-btn"
-                    onClick={handleOpenDoors}
-                    disabled={isOpening}
-                  >
-                    <span>{isOpening ? "Membuka Pintu Rumah Kaca..." : "Buka Undangan"}</span>
-                    <span aria-hidden="true">→</span>
-                  </button>
-                  <span className="bg-cover-hint">
-                    Ketuk segel lilin hijau sage atau tombol di atas untuk memasuki taman kaca
-                  </span>
                 </div>
               </div>
-            </section>
+
+              {/* Grounded Sunlit Cotswold Limestone & Buttercup Ledge */}
+              <div className="bg-cover-ledge">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/buttercup-garden/bg-cotswold-ledge.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="bg-ledge-img"
+                />
+              </div>
+            </div>
+
+            {/* Bottom Floating Warm Ivory Guest Card (Matches Verdant Minimalist / Royal Amethyst) */}
+            <div className="bg-guest-card">
+              <span className="bg-guest-label">KEPADA YTH.</span>
+              <div className="bg-guest-name">{guestName}</div>
+              <button
+                type="button"
+                className="bg-open-btn"
+                onClick={handleOpenDoors}
+                disabled={isOpening}
+              >
+                <span aria-hidden="true">✉</span>
+                <span>{isOpening ? "Membuka Taman..." : "Buka Undangan"}</span>
+              </button>
+            </div>
           </div>
         </main>
       ) : (
-        /* =============================================================
-           MAIN INVITATION: UNIFIED IVORY DECKLE-EDGE BUTTERCUP FOLIO
-           ============================================================= */
-        <main ref={mainRef} className="bg-main">
-          {/* Delicate Sage-Green & Butter-Yellow Top Scroll Progress Thread */}
-          {!previewMode ? (
-            <div className="bg-scroll-progress-track" aria-hidden="true">
-              <div ref={progressBarRef} className="bg-scroll-progress-bar" />
+        /* ===================================================================
+           MAIN INVITATION CONTENT — ONE CONTINUOUS SEAMLESS FOLIO SHEET
+           Section 2 (index 2): Acara & Kisah
+           Section 3 (index 3): Amplop & Ucapan
+           =================================================================== */
+        <main className="bg-main-shell" ref={mainRef}>
+          {/* Top Sage & Meadow Gold Reading Progress Bar */}
+          {!previewMode && (
+            <div className="bg-progress-track" aria-hidden="true">
+              <div className="bg-progress-fill" ref={progressBarRef} />
             </div>
-          ) : null}
+          )}
 
-          <div className="bg-folio-stage">
-            <article className="bg-folio" aria-label="Lembar Undangan Buttercup Garden">
-              <div className="bg-folio-border-outer" aria-hidden="true" />
-              <div className="bg-folio-border-inner" aria-hidden="true" />
+          <div className="bg-folio-column">
+            {effectiveSection === 2 ? (
+              /* =============================================================
+                 SECTION 1: ACARA & KISAH
+                 ============================================================= */
+              <div className="bg-section-stack" key="sec-acara">
+                {/* 1. GRAND LIVING ENGLISH ORANGERY HERO STAGE */}
+                <section className="bg-hero-stage" data-bg-reveal="fade-up">
+                  <div className="bg-hero-arch-top">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/buttercup-garden/bg-orangery-crown.png"
+                      alt=""
+                      aria-hidden="true"
+                      className="bg-hero-arch-img"
+                    />
+                  </div>
+                  <div className="bg-hero-vista">
+                    <ButtercupSagePillarSvg side="left" className="bg-hero-mullion is-left" />
+                    <ButtercupSagePillarSvg side="right" className="bg-hero-mullion is-right" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/buttercup-garden/bg-english-orangery.jpg"
+                      alt="Paviliun Orangerie Inggris & Padang Buttercup"
+                      className="bg-hero-vista-img"
+                    />
+                    <div className="bg-hero-vista-scrim" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/buttercup-garden/bg-flower-pillar-left.png"
+                      alt=""
+                      className="bg-hero-pillar is-left"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/buttercup-garden/bg-flower-pillar-right.png"
+                      alt=""
+                      className="bg-hero-pillar is-right"
+                    />
+                  </div>
 
-              {/* 4 Watercolor Buttercup Rose Corners */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/buttercup-garden-corner.png"
-                alt=""
-                aria-hidden="true"
-                className="bg-corner-flora is-tl"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/buttercup-garden-corner.png"
-                alt=""
-                aria-hidden="true"
-                className="bg-corner-flora is-tr"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/buttercup-garden-corner.png"
-                alt=""
-                aria-hidden="true"
-                className="bg-corner-flora is-bl"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/buttercup-garden-corner.png"
-                alt=""
-                aria-hidden="true"
-                className="bg-corner-flora is-br"
-              />
+                  <div className="bg-hero-body">
+                    <ButtercupConservatoryCrestSvg className="bg-crest-svg" />
+                    <span className="bg-eyebrow">{judulSampul}</span>
+                    <h2 className="bg-hero-couple">{coupleDisplay}</h2>
+                    <div className="bg-hero-date-pill">{dateCode}</div>
+                    <p className="bg-hero-subdate">{fullDateLabel}</p>
 
-              <div key={effectiveSection} className="bg-folio-inner">
-                {effectiveSection === 2 ? (
-                  <>
-                    {/* 1. HERO CHAPTER WITH ENGLISH CONSERVATORY VIGNETTE */}
-                    <section
-                      className="bg-chapter bg-chapter-hero"
-                      aria-label="Kartu Utama Buttercup Garden"
-                    >
-                      <div className="bg-hero-topmeta" data-bg-reveal="sprig-grow" data-bg-delay="1">
-                        <span>{regionLabel}</span>
-                        <span>{gardenMeta}</span>
-                      </div>
-
-                      <div data-bg-reveal="meadow-bloom" data-bg-delay="1">
-                        <ButtercupConservatoryCrestSvg className="bg-hero-crest" />
-                      </div>
-
-                      <div
-                        className="bg-hero-conservatory-frame"
-                        data-bg-reveal="postcard-drop"
-                        data-bg-delay="2"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src="/images/buttercup-garden-editorial-cover.jpg"
-                          alt="Rumah Kaca Inggris & Taman Buttercup Garden"
-                          className="bg-hero-conservatory-img"
-                        />
-                      </div>
-
-                      <div data-bg-reveal="meadow-bloom" data-bg-delay="3">
-                        <ButtercupCrestMonogram
-                          firstInitial={firstInitial}
-                          secondInitial={secondInitial}
-                          compact
-                        />
-                      </div>
-
-                      <p className="bg-hero-kicker" data-bg-reveal="breeze-rise" data-bg-delay="3">
-                        {judulSampul}
-                      </p>
-                      <h1 className="bg-hero-couple" data-bg-reveal="breeze-rise" data-bg-delay="4">
-                        {coupleDisplay}
-                      </h1>
-
-                      <p className="bg-hero-date" data-bg-reveal="breeze-rise">
-                        {hariAcara}, {tanggalAcara}
-                      </p>
-
-                      <p className="bg-hero-intro" data-bg-reveal="breeze-rise">
-                        {data?.ayat ||
-                          "Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i pada perayaan pernikahan kami:"}
-                      </p>
-
-                      {/* Twin Scalloped / Notched Event Frames */}
-                      <div className="bg-events-hero-grid">
-                        <div data-bg-reveal="postcard-drop">
-                          <ScallopedEventCard
-                            title="AKAD NIKAH"
-                            time={akadJam}
-                            location={akadLokasi}
-                          />
-                        </div>
-                        <div data-bg-reveal="postcard-drop" data-bg-delay="2">
-                          <ScallopedEventCard
-                            title="RESEPSI"
-                            time={resepsiJam}
-                            location={resepsiLokasi}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Monthly Calendar */}
-                      <div className="bg-mini-cal" data-bg-reveal="garden-cal">
-                        <div className="bg-mini-cal-month">{cal.monthYear}</div>
-                        <div className="bg-mini-cal-grid">
-                          {["S", "M", "T", "W", "T", "F", "S"].map((d, idx) => (
-                            <span key={`dow-${idx}`} className="bg-mini-cal-dow">
-                              {d}
+                    {showCountdown && (
+                      <div className="bg-countdown-grid" aria-label="Hitung mundur acara">
+                        {[
+                          { val: countdown.days, lbl: "Hari" },
+                          { val: countdown.hours, lbl: "Jam" },
+                          { val: countdown.minutes, lbl: "Menit" },
+                          { val: countdown.seconds, lbl: "Detik" },
+                        ].map((item) => (
+                          <div className="bg-cd-box" key={item.lbl}>
+                            <span className="bg-cd-num">
+                              {String(item.val).padStart(2, "0")}
                             </span>
-                          ))}
-                          {cal.cells.map((day, idx) => (
-                            <span
-                              key={`cell-${idx}`}
-                              className={`bg-mini-cal-day${
-                                day === cal.highlightDay ? " is-highlight" : ""
-                              }`}
-                            >
-                              {day ?? ""}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <p className="bg-hero-closing" data-bg-reveal="breeze-rise">
-                        Kami yang berbahagia, Keluarga Kedua Mempelai
-                      </p>
-                    </section>
-
-                    {/* 2. COUNTDOWN */}
-                    {showCountdown ? (
-                      <section
-                        className="bg-countdown-band"
-                        aria-label="Hitung Mundur Hari Bahagia"
-                        data-bg-reveal="sunbeam-countdown"
-                      >
-                        <div className="bg-sec-kicker">Menuju Hari Bahagia</div>
-                        <div className="bg-countdown-strip">
-                          <div className="bg-cd-cell">
-                            <div className="bg-cd-num">{countdown.days}</div>
-                            <div className="bg-cd-label">Hari</div>
-                          </div>
-                          <div className="bg-cd-cell">
-                            <div className="bg-cd-num">{countdown.hours}</div>
-                            <div className="bg-cd-label">Jam</div>
-                          </div>
-                          <div className="bg-cd-cell">
-                            <div className="bg-cd-num">{countdown.mins}</div>
-                            <div className="bg-cd-label">Menit</div>
-                          </div>
-                          <div className="bg-cd-cell">
-                            <div className="bg-cd-num">{countdown.secs}</div>
-                            <div className="bg-cd-label">Detik</div>
-                          </div>
-                        </div>
-                      </section>
-                    ) : (
-                      <div className="bg-chapter-sep" data-bg-reveal="sprig-grow" aria-hidden="true">
-                        <span />
-                        <ButtercupSprigMini />
-                        <span />
-                      </div>
-                    )}
-
-                    {/* 3. PROFIL MEMPELAI */}
-                    <section className="bg-chapter" aria-label="Profil Mempelai">
-                      <div className="bg-sec-head" data-bg-reveal="breeze-rise">
-                        <div className="bg-sec-kicker">Assalamu&apos;alaikum Wr. Wb.</div>
-                        <h2 className="bg-sec-title">Mempelai Berbahagia</h2>
-                      </div>
-
-                      <div className="bg-couple-spread">
-                        <div className="bg-person" data-bg-reveal="petal-left">
-                          <div className="bg-person-arch">
-                            {fotoPria ? (
-                              /* eslint-disable-next-line @next/next/no-img-element */
-                              <img
-                                src={fotoPria}
-                                alt={`Foto ${coupleParts.first}`}
-                                className="bg-person-avatar"
-                              />
-                            ) : (
-                              <div className="bg-person-placeholder">{firstInitial}</div>
-                            )}
-                          </div>
-                          <span className="bg-person-role">Mempelai Pria</span>
-                          <h3 className="bg-person-name">{coupleParts.first}</h3>
-                          <p className="bg-person-parents">{groomParents}</p>
-                        </div>
-
-                        <div
-                          className="bg-couple-amp-center"
-                          data-bg-reveal="meadow-bloom"
-                          aria-hidden="true"
-                        >
-                          &amp;
-                        </div>
-
-                        <div className="bg-person" data-bg-reveal="petal-right">
-                          <div className="bg-person-arch">
-                            {fotoWanita ? (
-                              /* eslint-disable-next-line @next/next/no-img-element */
-                              <img
-                                src={fotoWanita}
-                                alt={`Foto ${coupleParts.second || coupleParts.first}`}
-                                className="bg-person-avatar"
-                              />
-                            ) : (
-                              <div className="bg-person-placeholder">{secondInitial}</div>
-                            )}
-                          </div>
-                          <span className="bg-person-role">Mempelai Wanita</span>
-                          <h3 className="bg-person-name">
-                            {coupleParts.second || coupleParts.first}
-                          </h3>
-                          <p className="bg-person-parents">{brideParents}</p>
-                        </div>
-                      </div>
-                    </section>
-
-                    <div className="bg-chapter-sep" data-bg-reveal="sprig-grow" aria-hidden="true">
-                      <span />
-                      <ButtercupSprigMini />
-                      <span />
-                    </div>
-
-                    {/* 4. DETAIL ACARA & DRESSCODE WITH BESPOKE BOTANICAL SVG BADGES */}
-                    <section className="bg-chapter" aria-label="Detail Acara dan Lokasi">
-                      <div className="bg-sec-head" data-bg-reveal="breeze-rise">
-                        <div className="bg-sec-kicker">Rangkaian Acara</div>
-                        <h2 className="bg-sec-title">Akad &amp; Resepsi</h2>
-                      </div>
-
-                      <div className="bg-events-editorial">
-                        <div className="bg-event-col" data-bg-reveal="petal-left">
-                          <span className="bg-event-badge" aria-hidden="true">
-                            <ButtercupAkadIconSvg className="bg-event-svg" />
-                          </span>
-                          <div className="bg-event-tag">Ijab Qabul</div>
-                          <h3 className="bg-event-title">Akad Nikah</h3>
-                          <div className="bg-event-meta">
-                            {hariAcara}, {tanggalAcara}
-                          </div>
-                          <div className="bg-event-meta">{akadJam}</div>
-                          <p className="bg-event-addr">{akadLokasi}</p>
-                        </div>
-
-                        <div className="bg-events-vline" aria-hidden="true" />
-
-                        <div className="bg-event-col" data-bg-reveal="petal-right">
-                          <span className="bg-event-badge" aria-hidden="true">
-                            <ButtercupReceptionIconSvg className="bg-event-svg" />
-                          </span>
-                          <div className="bg-event-tag">Garden Reception</div>
-                          <h3 className="bg-event-title">Resepsi Pernikahan</h3>
-                          <div className="bg-event-meta">
-                            {hariAcara}, {tanggalAcara}
-                          </div>
-                          <div className="bg-event-meta">{resepsiJam}</div>
-                          <p className="bg-event-addr">{resepsiLokasi}</p>
-                        </div>
-                      </div>
-
-                      {showMaps ? (
-                        <div className="bg-map-action" data-bg-reveal="breeze-rise">
-                          <a
-                            href={mapsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="bg-btn"
-                          >
-                            <ButtercupMapPinSvg className="bg-btn-pin-svg" />
-                            <span>Lihat Lokasi di Google Maps ↗</span>
-                          </a>
-                        </div>
-                      ) : null}
-
-                      <div className="bg-dresscode-strip" data-bg-reveal="breeze-rise">
-                        <div className="bg-dresscode-title">Dresscode</div>
-                        <p className="bg-dresscode-text">{dresscodeNote}</p>
-                        <div
-                          className="bg-swatches"
-                          aria-label="Palet warna dresscode"
-                          data-bg-reveal="wildflower-swatches"
-                        >
-                          {dresscodeSwatches.map((hex, idx) => (
-                            <div key={`sw-${idx}`} className="bg-swatch-chip">
-                              <span
-                                className="bg-swatch"
-                                style={{ backgroundColor: hex }}
-                                title={hex}
-                              />
-                              <span className="bg-swatch-lbl">{getSwatchLabel(hex, idx)}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </section>
-
-                    <div className="bg-chapter-sep" data-bg-reveal="sprig-grow" aria-hidden="true">
-                      <span />
-                      <ButtercupSprigMini />
-                      <span />
-                    </div>
-
-                    {/* 5. KISAH CINTA */}
-                    <section className="bg-chapter" aria-label="Kisah Cinta">
-                      <div className="bg-sec-head" data-bg-reveal="breeze-rise">
-                        <div className="bg-sec-kicker">Perjalanan Hati</div>
-                        <h2 className="bg-sec-title">Kisah Cinta Kami</h2>
-                      </div>
-
-                      <div className="bg-story-stem">
-                        {timelineItems.map((item, idx) => (
-                          <div
-                            key={`tl-${idx}`}
-                            className="bg-stem-item"
-                            data-bg-reveal="vine-stem"
-                            style={{ transitionDelay: `${0.06 + idx * 0.08}s` }}
-                          >
-                            <span className="bg-stem-dot" aria-hidden="true" />
-                            <div className="bg-stem-year">{item.time}</div>
-                            <div className="bg-stem-title">{item.title}</div>
-                            <div className="bg-stem-desc">{item.desc}</div>
+                            <span className="bg-cd-lbl">{item.lbl}</span>
                           </div>
                         ))}
                       </div>
-                    </section>
+                    )}
+                  </div>
+                </section>
 
-                    {/* 6. BESPOKE 8-PHOTO BUTTERCUP GARDEN PREWEDDING GALLERY (100% Preserved!) */}
-                    {showGaleri && gridSpec.gallerySlotCount > 0 ? (
-                      <>
-                        <div className="bg-chapter-sep" data-bg-reveal="sprig-grow" aria-hidden="true">
-                          <span />
-                          <ButtercupSprigMini />
-                          <span />
-                        </div>
-                        <section className="bg-chapter" aria-label="Galeri Foto Prewedding">
-                          <div className="bg-sec-head" data-bg-reveal="breeze-rise">
-                            <div className="bg-sec-kicker">{gridSpec.galleryKicker}</div>
-                            <h2 className="bg-sec-title">{gridSpec.galleryTitle}</h2>
-                          </div>
+                {/* 2. SALAM PEMBUKA & AYAT SUCI */}
+                <section className="bg-ivory-section bg-quote-card" data-bg-reveal="fade-up">
+                  <p className="bg-salam-arabic">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
+                  <p className="bg-salam-latin">Assalamu&apos;alaikum Warahmatullahi Wabarakatuh</p>
+                  <ButtercupBranchDividerSvg className="bg-divider-svg" />
+                  <blockquote className="bg-verse-quote">
+                    &ldquo;Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan
+                    untukmu pasangan-pasangan dari jenismu sendiri, supaya kamu cenderung dan
+                    merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan
+                    sayang.&rdquo;
+                  </blockquote>
+                  <p className="bg-verse-source">— QS. Ar-Rum : 21 —</p>
+                </section>
 
-                          <div data-bg-reveal="postcard-drop">
-                            <ButtercupGallery
-                              items={galleryItems}
-                              coupleDisplay={coupleDisplay}
-                              weddingYear={String(eventDate.getFullYear())}
-                              maxSlots={
-                                layoutId === "ringkas"
-                                  ? Math.min(2, gridSpec.gallerySlotCount || 2)
-                                  : 8
-                              }
-                              previewMode={previewMode}
+                {/* 3. MEMPELAI BERBAHAGIA */}
+                <section className="bg-ivory-section" data-bg-reveal="fade-up">
+                  <div className="bg-sec-head">
+                    <span className="bg-eyebrow">MEMPELAI BERBAHAGIA</span>
+                    <h3 className="bg-sec-title">Pasangan Pengantin</h3>
+                    <ButtercupBranchDividerSvg className="bg-divider-svg" />
+                  </div>
+
+                  <div className="bg-couple-stack">
+                    {/* Mempelai Pria */}
+                    <article className="bg-person-card" data-bg-reveal="slide-left">
+                      <div className="bg-portrait-frame">
+                        {fotoPria ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img src={fotoPria} alt={coupleParts.first} className="bg-portrait-img" />
+                        ) : (
+                          <div className="bg-portrait-monogram">
+                            <ButtercupWaxSealSvg
+                              className="bg-portrait-seal-svg"
+                              monogram={firstInitial}
                             />
                           </div>
-                        </section>
-                      </>
-                    ) : null}
-
-                    {/* 7. KAMI YANG BERBAHAGIA */}
-                    {orangBerbahagiaList.length > 0 || alamatKeluarga ? (
-                      <>
-                        <div className="bg-chapter-sep" data-bg-reveal="sprig-grow" aria-hidden="true">
-                          <span />
-                          <ButtercupSprigMini />
-                          <span />
-                        </div>
-                        <section className="bg-chapter" aria-label="Kami yang Berbahagia">
-                          <div className="bg-sec-head" data-bg-reveal="breeze-rise">
-                            <div className="bg-sec-kicker">Keluarga Tuan Rumah</div>
-                            <h2 className="bg-sec-title">Kami yang Berbahagia</h2>
-                          </div>
-                          <div className="bg-family-list" data-bg-reveal="breeze-rise">
-                            {orangBerbahagiaList.map((p, idx) => (
-                              <div key={`host-${idx}`}>
-                                {p.nama ? <div className="bg-family-name">{p.nama}</div> : null}
-                                {p.keterangan ? (
-                                  <div className="bg-family-desc">{p.keterangan}</div>
-                                ) : null}
-                              </div>
-                            ))}
-                            {sekeluarga ? (
-                              <div className="bg-family-sub">{sekeluarga}</div>
-                            ) : null}
-                            {alamatKeluarga ? (
-                              <p className="bg-family-addr">{alamatKeluarga}</p>
-                            ) : null}
-                          </div>
-                        </section>
-                      </>
-                    ) : null}
-
-                    <div className="bg-nav-bar" data-bg-reveal="breeze-rise">
-                      <button
-                        type="button"
-                        className="bg-btn bg-btn-solid"
-                        onClick={() => goSection(3)}
-                      >
-                        Amplop Digital &amp; Ucapan →
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    {/* SECTION 3: BOTANICAL GUESTBOOK MASTHEAD + TURUT + BOUQUET + AMPLOP + RSVP */}
-                    <header className="bg-rsvp-masthead" data-bg-reveal="meadow-bloom" data-bg-delay="1">
-                      <div className="bg-hero-topmeta">
-                        <span>{regionLabel}</span>
-                        <span>GUESTBOOK &amp; GIFT</span>
+                        )}
                       </div>
-                      <ButtercupConservatoryCrestSvg className="bg-hero-crest" />
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/images/buttercup-garden-seal.png"
-                        alt="Segel Lilin Daun Hijau Sage"
-                        className="bg-rsvp-seal"
-                      />
-                      <h2 className="bg-rsvp-masthead-title">Doa Restu &amp; Tanda Kasih</h2>
-                    </header>
+                      <span className="bg-person-role">Mempelai Pria</span>
+                      <h4 className="bg-person-name">{coupleParts.first}</h4>
+                      <p className="bg-person-parents">{groomParents}</p>
+                    </article>
 
-                    {/* TURUT MENGUNDANG */}
-                    {turutMengundangList.length > 0 ? (
-                      <>
-                        <section className="bg-chapter" aria-label="Turut Mengundang">
-                          <div className="bg-sec-head" data-bg-reveal="breeze-rise">
-                            <div className="bg-sec-kicker">Keluarga Besar</div>
-                            <h2 className="bg-sec-title">Turut Mengundang</h2>
-                          </div>
-                          <ol
-                            className="bg-turut-list"
-                            data-bg-reveal="turut-sprout"
-                            style={{
-                              listStyle: "decimal",
-                              paddingLeft: 22,
-                              textAlign: "left",
-                            }}
-                          >
-                            {turutMengundangList.map((nama, idx) => (
-                              <li
-                                key={`tm-${idx}`}
-                                style={{ transitionDelay: `${0.06 + idx * 0.065}s` }}
-                              >
-                                {nama}
-                              </li>
-                            ))}
-                          </ol>
-                        </section>
-                        <div className="bg-chapter-sep" data-bg-reveal="sprig-grow" aria-hidden="true">
-                          <span />
-                          <ButtercupSprigMini />
-                          <span />
-                        </div>
-                      </>
-                    ) : null}
-
-                    {/* Ilustrasi Buket Bunga Kuning Liar & Pita di Kartu Belakang */}
-                    <div className="bg-back-bouquet-card" data-bg-reveal="bouquet-bloom" data-bg-delay="2">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/images/buttercup-garden-bouquet.png"
-                        alt="Ilustrasi buket bunga kuning liar berpita Buttercup Garden"
-                        className="bg-back-bouquet-img"
-                      />
-                      <p className="bg-back-bouquet-note">
-                        Merupakan kehormatan &amp; kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i
-                        berkenan hadir memberikan doa restu.
-                      </p>
+                    <div className="bg-couple-amp" aria-hidden="true">
+                      <span>&amp;</span>
                     </div>
 
-                    {/* AMPLOP DIGITAL */}
-                    {showAmplop ? (
-                      <section className="bg-chapter" aria-label="Amplop Digital">
-                        <div className="bg-sec-head" data-bg-reveal="breeze-rise">
-                          <div className="bg-sec-kicker">Tanda Kasih</div>
-                          <h2 className="bg-sec-title">Amplop Digital</h2>
-                        </div>
+                    {/* Mempelai Wanita */}
+                    <article className="bg-person-card" data-bg-reveal="slide-right">
+                      <div className="bg-portrait-frame">
+                        {fotoWanita ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={fotoWanita}
+                            alt={coupleParts.second}
+                            className="bg-portrait-img"
+                          />
+                        ) : (
+                          <div className="bg-portrait-monogram">
+                            <ButtercupWaxSealSvg
+                              className="bg-portrait-seal-svg"
+                              monogram={secondInitial}
+                            />
+                          </div>
+                        )}
+                      </div>
+                      <span className="bg-person-role">Mempelai Wanita</span>
+                      <h4 className="bg-person-name">{coupleParts.second}</h4>
+                      <p className="bg-person-parents">{brideParents}</p>
+                    </article>
+                  </div>
+                </section>
 
-                        <p className="bg-gift-intro" data-bg-reveal="breeze-rise">
-                          Doa restu Anda merupakan karunia terindah bagi kami. Namun apabila ingin
-                          memberikan tanda kasih, dapat disalurkan melalui rekening berikut:
-                        </p>
+                {/* 4. SCENIC INTERLUDE: GARDEN PERGOLA TERRACE + RANGKAIAN ACARA */}
+                <section className="bg-ivory-section bg-events-section" data-bg-reveal="fade-up">
+                  <div className="bg-scenic-banner">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/buttercup-garden/bg-garden-pergola.jpg"
+                      alt="Pergola Taman & Tangga Batu Cotswold"
+                      className="bg-scenic-banner-img"
+                    />
+                    <div className="bg-scenic-banner-fade" />
+                  </div>
 
-                        <div
-                          className="bg-acc-pills"
-                          role="tablist"
-                          aria-label="Pilih rekening"
-                          data-bg-reveal="pills-bloom"
+                  <div className="bg-sec-head">
+                    <span className="bg-eyebrow">RANGKAIAN ACARA</span>
+                    <h3 className="bg-sec-title">Jadwal &amp; Lokasi</h3>
+                    <p className="bg-sec-sub">{fullDateLabel}</p>
+                    <ButtercupBranchDividerSvg className="bg-divider-svg" />
+                  </div>
+
+                  <div className="bg-events-grid">
+                    <div className="bg-event-box" data-bg-reveal="slide-left">
+                      <div className="bg-event-icon-ring">
+                        <ButtercupAkadIconSvg className="bg-event-icon-svg" />
+                      </div>
+                      <h4 className="bg-event-title">Akad Nikah</h4>
+                      <p className="bg-event-date">{fullDateLabel}</p>
+                      <p className="bg-event-time">{akadJam}</p>
+                      <p className="bg-event-loc">{akadLokasi}</p>
+                    </div>
+
+                    <div className="bg-event-box" data-bg-reveal="slide-right">
+                      <div className="bg-event-icon-ring">
+                        <ButtercupReceptionIconSvg className="bg-event-icon-svg" />
+                      </div>
+                      <h4 className="bg-event-title">Resepsi Pernikahan</h4>
+                      <p className="bg-event-date">{fullDateLabel}</p>
+                      <p className="bg-event-time">{resepsiJam}</p>
+                      <p className="bg-event-loc">{resepsiLokasi}</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-event-actions">
+                    <a
+                      href={gcalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-btn-sage"
+                    >
+                      Simpan ke Kalender
+                    </a>
+                    {showMaps && (
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bg-btn-outline"
+                      >
+                        Buka Google Maps
+                      </a>
+                    )}
+                  </div>
+
+                  {/* Botanical Dress Code Palette */}
+                  <div className="bg-dresscode-box" data-bg-reveal="fade-up">
+                    <span className="bg-eyebrow">DRESS CODE</span>
+                    <p className="bg-dresscode-note">{dresscodeNote}</p>
+                    <div className="bg-swatch-row">
+                      {dresscodeSwatches.map((hex, idx) => (
+                        <span
+                          key={`${hex}-${idx}`}
+                          className="bg-swatch-dot"
+                          style={{ backgroundColor: hex }}
+                          title={hex}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* 5. KISAH CINTA */}
+                {timelineItems.length > 0 && (
+                  <section className="bg-ivory-section" data-bg-reveal="fade-up">
+                    <div className="bg-sec-head">
+                      <span className="bg-eyebrow">MEADOW JOURNAL</span>
+                      <h3 className="bg-sec-title">Kisah Cinta Kami</h3>
+                      <ButtercupBranchDividerSvg className="bg-divider-svg" />
+                    </div>
+
+                    <div className="bg-timeline-list">
+                      {timelineItems.map((item, idx) => (
+                        <article
+                          key={`${item.title}-${idx}`}
+                          className="bg-story-card"
+                          data-bg-reveal={idx % 2 === 0 ? "slide-left" : "slide-right"}
                         >
-                          {accounts.map((acc, idx) => (
+                          {item.img && (
+                            <div className="bg-story-media">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={item.img} alt={item.title} className="bg-story-img" />
+                              <div className="bg-story-media-fade" />
+                            </div>
+                          )}
+                          <div className="bg-story-body">
+                            {item.time && <span className="bg-story-year">{item.time}</span>}
+                            <h4 className="bg-story-title">{item.title}</h4>
+                            <p className="bg-story-desc">{item.desc}</p>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* 6. GALERI POTRET + LIGHTBOX */}
+                {showGaleri && galleryItems.length > 0 && (
+                  <section className="bg-ivory-section" data-bg-reveal="fade-up">
+                    <div className="bg-sec-head">
+                      <span className="bg-eyebrow">HERBARIUM PORTRAITS</span>
+                      <h3 className="bg-sec-title">Galeri Momen</h3>
+                      <ButtercupBranchDividerSvg className="bg-divider-svg" />
+                    </div>
+
+                    <div className="bg-gallery-grid">
+                      {galleryItems.map((item, idx) => (
+                        <button
+                          key={`${item.url}-${idx}`}
+                          type="button"
+                          className={`bg-gallery-tile${idx === 0 ? " is-featured" : ""}`}
+                          onClick={() => setLightboxIdx(idx)}
+                          data-bg-reveal="scale-in"
+                          aria-label={item.caption || `Buka foto galeri ${idx + 1}`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={item.url}
+                            alt={item.caption || `Galeri ${idx + 1}`}
+                            className="bg-gallery-img"
+                            loading="lazy"
+                          />
+                          <div className="bg-gallery-overlay">
+                            <span className="bg-gallery-cap">
+                              {item.caption || `Momen ${idx + 1}`}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* 7. NEXT SECTION BRIDGE */}
+                <div className="bg-next-bridge" data-bg-reveal="fade-up">
+                  <button
+                    type="button"
+                    className="bg-btn-sage is-wide"
+                    onClick={() => handleGoSection(3)}
+                  >
+                    Lanjut ke Amplop Digital &amp; Ucapan →
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* =============================================================
+                 SECTION 2: AMPLOP & UCAPAN
+                 ============================================================= */
+              <div className="bg-section-stack" key="sec-amplop">
+                {/* 1. TURUT MENGUNDANG (TAMU KEHORMATAN — PALING ATAS DI SECTION 2) */}
+                {turutMengundangList.length > 0 && (
+                  <section
+                    className="bg-ivory-section bg-turut-section"
+                    data-bg-reveal="fade-up"
+                    aria-label="Turut Mengundang"
+                  >
+                    <div className="bg-sec-head">
+                      <span className="bg-eyebrow">TAMU KEHORMATAN</span>
+                      <h3 className="bg-sec-title">Turut Mengundang</h3>
+                      <ButtercupBranchDividerSvg className="bg-divider-svg" />
+                    </div>
+                    <div className="bg-turut-box">
+                      <ul className="bg-turut-list">
+                        {turutMengundangList.map((item, idx) => (
+                          <li key={`${item}-${idx}`}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </section>
+                )}
+
+                {/* 2. CONSISTENT GRATITUDE WELCOME CARD + MEADOW GAZEBO STAGE */}
+                <section className="bg-ivory-section bg-gratitude-section" data-bg-reveal="fade-up">
+                  <div className="bg-gratitude-stage">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/buttercup-garden/bg-meadow-gazebo.jpg"
+                      alt="Paviliun Padang Buttercup & Lentera"
+                      className="bg-gratitude-bg-img"
+                    />
+                    <div className="bg-gratitude-scrim" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/buttercup-garden/bg-flower-pillar-left.png"
+                      alt=""
+                      className="bg-gratitude-pillar is-left"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/buttercup-garden/bg-flower-pillar-right.png"
+                      alt=""
+                      className="bg-gratitude-pillar is-right"
+                    />
+                    <div className="bg-gratitude-seal">
+                      <ButtercupWaxSealSvg
+                        className="bg-gratitude-seal-svg"
+                        monogram={monogram}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="bg-gratitude-copy">
+                    <span className="bg-eyebrow">DOA RESTU &amp; KEHADIRAN</span>
+                    <p className="bg-gratitude-quote">
+                      &ldquo;Merupakan kehormatan &amp; kebahagiaan bagi kami apabila
+                      Bapak/Ibu/Saudara/i berkenan hadir memberikan doa restu.&rdquo;
+                    </p>
+                    <ButtercupBranchDividerSvg className="bg-divider-svg" />
+                  </div>
+                </section>
+
+                {/* 2. AMPLOP DIGITAL */}
+                {showAmplop && (
+                  <section className="bg-ivory-section" data-bg-reveal="fade-up">
+                    <div className="bg-sec-head">
+                      <span className="bg-eyebrow">TANDA KASIH</span>
+                      <h3 className="bg-sec-title">Amplop Digital</h3>
+                      <p className="bg-sec-sub">
+                        Doa restu Anda merupakan karunia terindah bagi kami. Namun apabila
+                        berkenan memberikan tanda kasih, dapat disalurkan melalui rekening berikut:
+                      </p>
+                      <ButtercupBranchDividerSvg className="bg-divider-svg" />
+                    </div>
+
+                    <div className="bg-accounts-list">
+                      {accounts.map((acc, idx) => {
+                        const accKey = acc.id || `${acc.label}-${idx}`;
+                        const isCopied = copiedId === accKey;
+                        return (
+                          <div className="bg-account-card" key={accKey} data-bg-reveal="scale-in">
+                            <div className="bg-account-top">
+                              <span className="bg-account-bank">{acc.label}</span>
+                              <span className="bg-account-chip">
+                                {acc.type === "wallet" ? "E-WALLET" : "TRANSFER BANK"}
+                              </span>
+                            </div>
+                            <div className="bg-account-number">{acc.no}</div>
+                            <div className="bg-account-bottom">
+                              <span className="bg-account-holder">a.n. {acc.name}</span>
+                              <button
+                                type="button"
+                                className={`bg-copy-btn${isCopied ? " is-copied" : ""}`}
+                                onClick={() => handleCopyAccount(accKey, acc.no)}
+                              >
+                                {isCopied ? "✓ Tersalin" : "Salin Nomor"}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                {/* 3. KONFIRMASI KEHADIRAN & DOA RESTU (CLEAN RSVP FORM ONLY — NO DUMMY WISHES) */}
+                {showRsvp && (
+                  <section className="bg-ivory-section" data-bg-reveal="fade-up">
+                    <div className="bg-sec-head">
+                      <span className="bg-eyebrow">RESERVASI &amp; DOA</span>
+                      <h3 className="bg-sec-title">RSVP &amp; Doa Restu</h3>
+                      <p className="bg-sec-sub">
+                        Konfirmasikan kehadiran Bapak/Ibu/Saudara/i beserta doa terbaik untuk kedua
+                        mempelai.
+                      </p>
+                      <ButtercupBranchDividerSvg className="bg-divider-svg" />
+                    </div>
+
+                    <form className="bg-rsvp-form" onSubmit={handleRsvpSubmit}>
+                      <div className="bg-field">
+                        <label htmlFor="bg-rsvp-nama" className="bg-label">
+                          Nama Lengkap
+                        </label>
+                        <input
+                          id="bg-rsvp-nama"
+                          type="text"
+                          className="bg-input"
+                          placeholder="Tuliskan nama Anda"
+                          value={rsvpNama}
+                          onChange={(e) => setRsvpNama(e.target.value)}
+                          required
+                        />
+                      </div>
+
+                      <div className="bg-field">
+                        <span className="bg-label">Konfirmasi Kehadiran</span>
+                        <div className="bg-status-row">
+                          {[
+                            { key: "hadir" as const, label: "Hadir" },
+                            { key: "tidak" as const, label: "Tidak Hadir" },
+                          ].map((opt) => (
                             <button
-                              key={`${acc.label}-${idx}`}
+                              key={opt.key}
                               type="button"
-                              role="tab"
-                              aria-selected={idx === selectedAccIdx}
-                              className={`bg-acc-pill${idx === selectedAccIdx ? " is-active" : ""}`}
-                              onClick={() => {
-                                setSelectedAccIdx(idx);
-                                setCopiedAcc(false);
-                              }}
+                              className={`bg-status-btn${rsvpStatus === opt.key ? " is-active" : ""}`}
+                              onClick={() => setRsvpStatus(opt.key)}
                             >
-                              {acc.label}
+                              {opt.label}
                             </button>
                           ))}
                         </div>
+                      </div>
 
-                        {activeAccount ? (
-                          <div className="bg-gift-panel" data-bg-reveal="sunshine-panel">
-                            <div className="bg-gift-bank">{activeAccount.label}</div>
-                            <div className="bg-gift-no">{activeAccount.no}</div>
-                            <div className="bg-gift-name">a.n. {activeAccount.name}</div>
-                            <div className="bg-gift-actions">
-                              <button
-                                type="button"
-                                className="bg-btn bg-btn-solid"
-                                onClick={handleCopyAccount}
-                              >
-                                {copiedAcc ? "✓ Nomor Rekening Disalin" : "Salin Nomor Rekening"}
-                              </button>
-                              <a
-                                href={waConfirmUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="bg-gift-wa"
-                              >
-                                Konfirmasi via WhatsApp ↗
-                              </a>
-                            </div>
-                          </div>
-                        ) : null}
-                      </section>
-                    ) : null}
-
-                    {/* RSVP */}
-                    {showRsvp ? (
-                      <>
-                        <div className="bg-chapter-sep" data-bg-reveal="sprig-grow" aria-hidden="true">
-                          <span />
-                          <ButtercupSprigMini />
-                          <span />
-                        </div>
-
-                        <section className="bg-chapter" aria-label="Konfirmasi Kehadiran">
-                          <div className="bg-sec-head bg-rsvp-head" data-bg-reveal="rsvp-head">
-                            <div className="bg-sec-kicker">RSVP &amp; Doa Restu</div>
-                            <h2 className="bg-sec-title">Konfirmasi Kehadiran</h2>
-                            <span className="bg-rsvp-meadow-rule" aria-hidden="true" />
-                          </div>
-
-                          <form
-                            className="bg-rsvp-form"
-                            data-bg-reveal="rsvp-postcard"
-                            onSubmit={handleSubmitRsvp}
+                      {rsvpStatus === "hadir" && (
+                        <div className="bg-field">
+                          <label htmlFor="bg-rsvp-jumlah" className="bg-label">
+                            Jumlah Tamu
+                          </label>
+                          <select
+                            id="bg-rsvp-jumlah"
+                            className="bg-input"
+                            value={rsvpJumlah}
+                            onChange={(e) => setRsvpJumlah(Number(e.target.value))}
                           >
-                            <div className="bg-field">
-                              <label htmlFor="bg-rsvp-nama">Nama Tamu</label>
-                              <input
-                                id="bg-rsvp-nama"
-                                type="text"
-                                value={rsvpNama}
-                                onChange={(e) => setRsvpNama(e.target.value)}
-                                placeholder="Nama lengkap Anda"
-                                required
-                              />
-                            </div>
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <option key={n} value={n}>
+                                {n} Orang
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
 
-                            <div className="bg-rsvp-radios" role="radiogroup" aria-label="Kehadiran">
-                              <label className="bg-radio-opt">
-                                <input
-                                  type="radio"
-                                  name="bg-hadir"
-                                  value="Hadir"
-                                  checked={rsvpHadir === "Hadir"}
-                                  onChange={() => setRsvpHadir("Hadir")}
-                                />
-                                <span>Hadir</span>
-                              </label>
-                              <label className="bg-radio-opt">
-                                <input
-                                  type="radio"
-                                  name="bg-hadir"
-                                  value="Berhalangan"
-                                  checked={rsvpHadir === "Berhalangan"}
-                                  onChange={() => setRsvpHadir("Berhalangan")}
-                                />
-                                <span>Berhalangan</span>
-                              </label>
-                            </div>
+                      <div className="bg-field">
+                        <label htmlFor="bg-rsvp-ucapan" className="bg-label">
+                          Ucapan &amp; Doa Restu
+                        </label>
+                        <textarea
+                          id="bg-rsvp-ucapan"
+                          className="bg-textarea"
+                          rows={4}
+                          placeholder="Tuliskan ucapan selamat & doa terbaik untuk mempelai..."
+                          value={rsvpUcapan}
+                          onChange={(e) => setRsvpUcapan(e.target.value)}
+                        />
+                      </div>
 
-                            <div className="bg-field">
-                              <label htmlFor="bg-rsvp-ucapan">Ucapan &amp; Doa Restu</label>
-                              <textarea
-                                id="bg-rsvp-ucapan"
-                                value={rsvpUcapan}
-                                onChange={(e) => setRsvpUcapan(e.target.value)}
-                                placeholder={`Tulis doa terbaik untuk ${coupleDisplay}...`}
-                                required
-                              />
-                            </div>
+                      {rsvpError && <p className="bg-form-msg is-error">{rsvpError}</p>}
+                      {rsvpSuccess && <p className="bg-form-msg is-success">{rsvpSuccess}</p>}
 
-                            <button
-                              type="submit"
-                              className="bg-btn bg-btn-solid"
-                              disabled={rsvpLoading}
-                            >
-                              {rsvpLoading ? "Mengirim..." : "Kirim Ucapan ✿"}
-                            </button>
-
-                            {rsvpMsg ? <div className="bg-rsvp-status">{rsvpMsg}</div> : null}
-                          </form>
-                        </section>
-                      </>
-                    ) : null}
-
-                    <div className="bg-nav-bar" data-bg-reveal="breeze-rise">
                       <button
-                        type="button"
-                        className="bg-btn"
-                        onClick={() => goSection(2)}
+                        type="submit"
+                        className="bg-btn-sage is-wide"
+                        disabled={rsvpLoading}
                       >
-                        ← Kembali ke Acara &amp; Kisah
+                        {rsvpLoading ? "Mengirim Konfirmasi..." : "Kirim Konfirmasi & Doa"}
                       </button>
+                    </form>
+                  </section>
+                )}
+
+                {/* 5. TERIMA KASIH -> KAMI YANG BERBAHAGIA -> GRAND CLOSING STAGE */}
+                <footer className="bg-closing-footer" data-bg-reveal="fade-up" aria-label="Terima Kasih">
+                  <div className="bg-ivory-section bg-closing-text-card">
+                    <ButtercupConservatoryCrestSvg className="bg-crest-svg" />
+                    <h2 className="bg-closing-script">Terima Kasih</h2>
+                    <p className="bg-closing-text">{footerText}</p>
+
+                    <div className="bg-closing-sig">
+                      <span className="bg-closing-family-lbl">{sekeluarga}</span>
+                      <h3 className="bg-closing-couple">{coupleDisplay}</h3>
+                      <div className="bg-closing-date">{dateCode}</div>
+                      <p className="bg-closing-salam">
+                        Wassalamu&apos;alaikum Warahmatullahi Wabarakatuh
+                      </p>
+                      {alamatKeluarga && <p className="bg-closing-addr">{alamatKeluarga}</p>}
+                    </div>
+                  </div>
+
+                  {/* Grand Living Closing English Orangery Proscenium Stage */}
+                  <div className="bg-closing-theater" data-bg-reveal="scale-in">
+                    <div className="bg-closing-arch-top">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/buttercup-garden/bg-orangery-crown.png"
+                        alt=""
+                        aria-hidden="true"
+                        className="bg-closing-arch-crown"
+                      />
                     </div>
 
-                    {/* CLOSING FOOTER */}
-                    <footer className="bg-folio-footer" data-bg-reveal="meadow-finale">
-                      <div className="bg-footer-sprig-wrap">
-                        <span className="bg-footer-sun-halo" aria-hidden="true" />
-                        <div className="bg-footer-sprig-inner">
-                          <ButtercupSprigMini />
-                        </div>
+                    <div className="bg-closing-window">
+                      <ButtercupSagePillarSvg side="left" className="bg-closing-mullion is-left" />
+                      <ButtercupSagePillarSvg side="right" className="bg-closing-mullion is-right" />
+
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/buttercup-garden/bg-meadow-dawn.jpg"
+                        alt="Taman Orangerie Buttercup Garden"
+                        className="bg-closing-bg-img"
+                      />
+                      <div className="bg-closing-window-scrim" />
+                      <ButtercupGardenLampSvg className="bg-closing-lamp" />
+
+                      <div className="bg-closing-trio" aria-hidden="true">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/buttercup-garden/bg-flower-pillar-left.png"
+                          alt=""
+                          className="bg-closing-pillar is-left"
+                        />
+                        <ButtercupWaxSealSvg
+                          className="bg-closing-seal-svg"
+                          monogram={monogram}
+                        />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/buttercup-garden/bg-flower-pillar-right.png"
+                          alt=""
+                          className="bg-closing-pillar is-right"
+                        />
                       </div>
-                      <div className="bg-footer-couple">{coupleDisplay}</div>
-                      <p className="bg-footer-sub">
-                        {dj.footer_text ||
-                          "Terima kasih atas kehadiran, kasih sayang, dan doa restu Bapak/Ibu/Saudara/i."}
-                      </p>
-                    </footer>
+                    </div>
+
+                    <div className="bg-closing-ledge">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/buttercup-garden/bg-cotswold-ledge.jpg"
+                        alt=""
+                        aria-hidden="true"
+                        className="bg-closing-ledge-img"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Closing Botanical Proverb & Back Button */}
+                  <div className="bg-closing-proverb" data-bg-reveal="fade-up">
+                    <ButtercupWaxSealSvg className="bg-proverb-seal" monogram={monogram} />
+                    <p>
+                      &ldquo;Where golden buttercups meet morning sun — may our love bloom in
+                      warmth forever.&rdquo;
+                    </p>
+                    <button
+                      type="button"
+                      className="bg-btn-outline"
+                      onClick={() => handleGoSection(2)}
+                    >
+                      ← Kembali ke Acara &amp; Kisah
+                    </button>
+                  </div>
+                </footer>
+              </div>
+            )}
+          </div>
+
+          {/* STICKY OPAQUE 2-TAB BOTTOM NAVIGATION (NO BACK-TO-COVER, NO BACKDROP-FILTER OVER CANVAS) */}
+          <nav className="bg-bottom-nav" aria-label="Navigasi bagian undangan">
+            <button
+              type="button"
+              className={`bg-nav-btn${effectiveSection === 2 ? " is-active" : ""}`}
+              onClick={() => handleGoSection(2)}
+            >
+              Acara &amp; Kisah
+            </button>
+            <button
+              type="button"
+              className={`bg-nav-btn${effectiveSection === 3 ? " is-active" : ""}`}
+              onClick={() => handleGoSection(3)}
+            >
+              Amplop &amp; Ucapan
+            </button>
+          </nav>
+
+          {/* FULL-SCREEN GALLERY LIGHTBOX */}
+          {lightboxIdx !== null && galleryItems[lightboxIdx] && (
+            <div
+              className="bg-lightbox"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Pratinjau foto galeri"
+              onClick={() => setLightboxIdx(null)}
+            >
+              <div className="bg-lightbox-inner" onClick={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  className="bg-lightbox-close"
+                  onClick={() => setLightboxIdx(null)}
+                  aria-label="Tutup galeri"
+                >
+                  ✕
+                </button>
+                {galleryItems.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className="bg-lightbox-nav is-prev"
+                      onClick={() =>
+                        setLightboxIdx(
+                          (lightboxIdx - 1 + galleryItems.length) % galleryItems.length
+                        )
+                      }
+                      aria-label="Foto sebelumnya"
+                    >
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      className="bg-lightbox-nav is-next"
+                      onClick={() => setLightboxIdx((lightboxIdx + 1) % galleryItems.length)}
+                      aria-label="Foto berikutnya"
+                    >
+                      ›
+                    </button>
                   </>
                 )}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={galleryItems[lightboxIdx].url}
+                  alt={galleryItems[lightboxIdx].caption || "Galeri Pernikahan"}
+                  className="bg-lightbox-img"
+                />
+                {galleryItems[lightboxIdx].caption && (
+                  <p className="bg-lightbox-caption">{galleryItems[lightboxIdx].caption}</p>
+                )}
               </div>
-            </article>
-
-            {/* Sticky Sage Green & Butter Yellow Bottom Navigation (NO Back-to-Cover button!) */}
-            <nav className="bg-bottom-nav" aria-label="Navigasi halaman undangan">
-              <button
-                type="button"
-                className={`bg-nav-tab${effectiveSection === 2 ? " is-active" : ""}`}
-                onClick={() => goSection(2)}
-              >
-                Acara &amp; Kisah
-              </button>
-              <button
-                type="button"
-                className={`bg-nav-tab${effectiveSection === 3 ? " is-active" : ""}`}
-                onClick={() => goSection(3)}
-              >
-                Amplop &amp; RSVP
-              </button>
-            </nav>
-          </div>
+            </div>
+          )}
         </main>
       )}
     </div>

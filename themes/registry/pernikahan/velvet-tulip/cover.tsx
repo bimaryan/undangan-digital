@@ -1,14 +1,9 @@
 import React from "react";
 
 /**
- * Katalog Card Sampul — Velvet Tulip (Pernikahan)
- * Format: Parisian Couture Dusty-Rose Velvet Oval Cameo & Linen Salon Booklet
- *
- * - Siluet fisik unik: papan beludru dusty-rose mauve dengan tekstur rib sutra lembut,
- *   membingkai kartu katun ivory berisi jendela MEDALION OVAL (Oval Cameo — berbeda dari
- *   lengkung Celestial Tide, persegi Buttercup Garden, & oktagonal Versailles Gold)
- *   menampilkan foto HD salon pernikahan Paris berhiaskan tulip beludru dusty-pink & ivory.
- * - Segel lilin emas motif tulip duduk di pangkal oval menuju kaligrafi mempelai mauve-rose.
+ * Katalog Card Sampul — Velvet Tulip ("Atelier Tulipe · Le Salon de Velours" 8-Asset Edition)
+ * - Menampilkan Salon Haussmann Paris bermandikan sinar pagi, mahkota boiserie tulip & pita beludru,
+ *   sepasang pilar guci tulip mauve, serta langkan marmer krim & pita sutra.
  * - Pojok kanan atas dijaga bersih untuk lencana katalog "DEMO AKTIF".
  */
 export default function VelvetTulipCover({ className }: { className?: string }) {
@@ -20,218 +15,217 @@ export default function VelvetTulipCover({ className }: { className?: string }) 
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        background: "linear-gradient(155deg, #CFA2AA 0%, #B17985 52%, #8A4F5D 100%)",
-        padding: "8px",
-        boxSizing: "border-box",
+        backgroundColor: "#F6EFE9",
         fontFamily: '"Cormorant Garamond", Georgia, serif',
         userSelect: "none",
       }}
     >
-      {/* Subtle silk-ribbed velvet sheen on outer dusty-rose frame */}
+      {/* Layer 1: Sunlit Parisian Haussmann Bridal Salon Vista */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/velvet-tulip/vt-paris-salon.jpg"
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: "center 44%",
+          transform: "scale(1.04)",
+        }}
+      />
+
+      {/* Soft Blush & Ivory Scrim */}
       <div
         aria-hidden="true"
         style={{
           position: "absolute",
           inset: 0,
-          backgroundImage:
-            "repeating-linear-gradient(90deg, rgba(255, 250, 245, 0.08) 0 1px, transparent 1px 6px)",
+          background:
+            "linear-gradient(180deg, rgba(251,248,241,0.34) 0%, rgba(251,248,241,0.12) 40%, rgba(92,46,56,0.52) 100%)",
+        }}
+      />
+
+      {/* Layer 2: Champagne Boiserie & French Tulip Arch Crown */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/velvet-tulip/vt-salon-arch.png"
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          top: -3,
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "104%",
+          maxHeight: "36%",
+          objectFit: "contain",
+          objectPosition: "top center",
+          filter: "drop-shadow(0 6px 12px rgba(74,34,44,0.28))",
+          zIndex: 3,
           pointerEvents: "none",
         }}
       />
 
-      {/* Inner Warm Ivory Cotton Parisian Salon Card */}
-      <div
+      {/* Layer 3: Twin Fluted Limestone Tulip Urns */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/velvet-tulip/vt-tulip-urn-left.png"
+        alt=""
+        aria-hidden="true"
         style={{
-          position: "relative",
-          width: "100%",
-          height: "100%",
-          borderRadius: "10px",
-          background: "linear-gradient(180deg, #FDFBF6 0%, #F5EFE4 100%)",
-          border: "1.2px solid rgba(194, 160, 100, 0.72)",
-          boxShadow:
-            "0 10px 24px rgba(72, 34, 44, 0.3), inset 0 0 0 3px rgba(223, 180, 188, 0.28)",
-          display: "flex",
-          flexDirection: "column",
-          padding: "7px 8px 8px",
-          boxSizing: "border-box",
+          position: "absolute",
+          bottom: 18,
+          left: -14,
+          height: "56%",
+          width: "auto",
+          filter: "drop-shadow(0 6px 14px rgba(74,34,44,0.34))",
+          zIndex: 4,
+          pointerEvents: "none",
+        }}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/velvet-tulip/vt-tulip-urn-right.png"
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          bottom: 18,
+          right: -14,
+          height: "56%",
+          width: "auto",
+          filter: "drop-shadow(0 6px 14px rgba(74,34,44,0.34))",
+          zIndex: 4,
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* Layer 4: Foreground Cream Limestone & Tulip Balustrade */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: "24px",
+          borderTop: "1px solid rgba(194, 160, 100, 0.8)",
           overflow: "hidden",
+          zIndex: 5,
         }}
       >
-        {/* Top-Left Parisian Atelier Silk Tag (Top-Right intentionally kept clear for DEMO AKTIF) */}
-        <div
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/velvet-tulip/vt-linen-ledge.jpg"
+          alt=""
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-start",
-            paddingBottom: "5px",
-            position: "relative",
-            zIndex: 2,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center 46%",
           }}
-        >
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "4px",
-              padding: "2px 7px",
-              borderRadius: "999px",
-              background: "rgba(132, 67, 81, 0.09)",
-              border: "1px solid rgba(194, 160, 100, 0.56)",
-              fontSize: "0.45rem",
-              fontWeight: 700,
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
-              color: "#844351",
-              fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-            }}
-          >
-            <span style={{ color: "#C2A064" }}>❀</span>
-            ATELIER TULIPE
-          </span>
-        </div>
+        />
+      </div>
 
-        {/* Romantic Oval Cameo Medallion Portrait Window (Distinct from Arch/Rect/Octagon!) */}
+      {/* Top-Left Parisian Badge (Top-Right intentionally clear for DEMO AKTIF) */}
+      <div
+        style={{
+          position: "absolute",
+          top: 9,
+          left: 9,
+          zIndex: 7,
+          padding: "2px 8px",
+          borderRadius: "999px",
+          background: "rgba(253, 250, 245, 0.92)",
+          border: "1px solid rgba(194, 160, 100, 0.72)",
+          color: "#844351",
+          fontFamily: '"Cinzel", Georgia, serif',
+          fontSize: "7.5px",
+          fontWeight: 600,
+          letterSpacing: "0.14em",
+          textTransform: "uppercase",
+        }}
+      >
+        ❀ ATELIER TULIPE
+      </div>
+
+      {/* Center Warm Ivory Cotton & Dusty-Rose Plaque */}
+      <div
+        style={{
+          position: "absolute",
+          inset: "30% 11% 15% 11%",
+          zIndex: 6,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
         <div
           style={{
-            position: "relative",
-            flex: "1 1 auto",
-            minHeight: 0,
-            padding: "4px",
-            borderRadius: "50% / 44%",
-            background: "linear-gradient(155deg, #F6E9EB 0%, #E7C9CF 100%)",
-            border: "1.5px solid rgba(194, 160, 100, 0.8)",
-            boxShadow: "0 8px 20px rgba(107, 50, 63, 0.16)",
-          }}
-        >
-          <div
-            style={{
-              position: "relative",
-              width: "100%",
-              height: "100%",
-              borderRadius: "50% / 44%",
-              overflow: "hidden",
-              border: "1.5px solid #FBF8F1",
-              background: "#F0E2E5",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/velvet-tulip-editorial-cover.jpg"
-              alt="Salon Pernikahan Paris & Bunga Tulip Beludru Velvet Tulip"
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: "50% 48%",
-                display: "block",
-              }}
-            />
-            <div
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                inset: 0,
-                background:
-                  "linear-gradient(180deg, rgba(251, 248, 241, 0.04) 0%, rgba(251, 248, 241, 0) 68%, rgba(107, 50, 63, 0.26) 100%)",
-                pointerEvents: "none",
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Champagne-Gold Embossed Tulip Wax Seal Straddling the Oval Cameo Base */}
-        <div
-          style={{
-            position: "relative",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            marginTop: "-17px",
-            marginBottom: "2px",
-            zIndex: 4,
-          }}
-        >
-          <div
-            style={{
-              width: "34px",
-              height: "34px",
-              borderRadius: "50%",
-              background: "radial-gradient(circle, #FDFBF6 58%, rgba(253, 251, 246, 0) 76%)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              filter: "drop-shadow(0 3px 6px rgba(96, 48, 56, 0.34))",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/velvet-tulip-seal.png"
-              alt="Segel Lilin Emas Motif Tulip"
-              style={{
-                width: "31px",
-                height: "31px",
-                objectFit: "contain",
-                display: "block",
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Mauve Rose & Champagne Gold Salon Footer */}
-        <div
-          style={{
+            width: "100%",
+            padding: "11px 8px 10px",
+            borderRadius: "10px",
+            background: "rgba(253, 250, 245, 0.94)",
+            border: "1px solid rgba(194, 160, 100, 0.8)",
+            boxShadow:
+              "0 10px 24px rgba(74,34,44,0.24), inset 0 0 0 2.5px rgba(253,250,245,0.92), inset 0 0 0 3.2px rgba(223,180,188,0.5)",
             textAlign: "center",
-            padding: "0 3px 1px",
-            position: "relative",
-            zIndex: 3,
           }}
         >
           <div
             style={{
-              fontSize: "0.43rem",
+              fontFamily: '"Cinzel", Georgia, serif',
+              fontSize: "6.5px",
               letterSpacing: "0.22em",
+              color: "#A5844B",
               textTransform: "uppercase",
-              color: "#7E6768",
-              fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-              fontWeight: 700,
             }}
           >
             THE WEDDING OF
           </div>
           <div
             style={{
-              fontFamily: '"Pinyon Script", "Cormorant Garamond", cursive',
-              fontSize: "1.18rem",
-              lineHeight: 1.05,
+              marginTop: "3px",
+              fontFamily: '"Pinyon Script", "Cormorant Garamond", Georgia, serif',
+              fontSize: "17px",
+              lineHeight: 1.15,
+              whiteSpace: "nowrap",
               color: "#844351",
-              marginTop: "1px",
             }}
           >
-            Ananda <span style={{ color: "#C2A064" }}>&amp;</span> Amira
+            Ananda &amp; Amira
           </div>
           <div
             style={{
               marginTop: "4px",
               paddingTop: "4px",
-              borderTop: "1px solid rgba(194, 160, 100, 0.36)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "6px",
-              fontSize: "0.43rem",
+              borderTop: "1px solid rgba(194, 160, 100, 0.4)",
+              fontFamily: '"Cinzel", Georgia, serif',
+              fontSize: "7px",
               letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              color: "#6F595A",
-              fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-              fontWeight: 600,
+              color: "#473336",
             }}
           >
-            <span>DUSTY ROSE</span>
-            <span style={{ color: "#C2A064" }}>❀</span>
-            <span>VELVET TULIP</span>
+            12 · 12 · 2026
           </div>
         </div>
       </div>
+
+      {/* Outer Champagne Gold Hairline Frame */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 5,
+          borderRadius: "8px",
+          border: "1px solid rgba(194, 160, 100, 0.5)",
+          pointerEvents: "none",
+          zIndex: 8,
+        }}
+      />
     </div>
   );
 }

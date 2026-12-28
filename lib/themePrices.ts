@@ -5,17 +5,22 @@ import {
   DEFAULT_INACTIVE_REASON,
   MAX_THEME_PRICE,
   MIN_THEME_PRICE,
+  THEME_CATALOG_BADGE_OPTIONS,
   formatRupiahPlain,
   formatThemePriceLabel,
+  getCatalogBadgeOption,
   getEffectiveInactiveReason,
+  normalizeCatalogBadge,
   normalizeCustomName,
   normalizeCustomTags,
   normalizeInactiveReason,
   normalizePreviewMusikJudul,
   normalizePreviewMusikTime,
   normalizePreviewMusikUrl,
+  normalizeSortOrder,
   parsePriceDigits,
   type SerializedThemePriceMap,
+  type ThemeCatalogBadge,
   type ThemePriceAdminItem,
   type ThemePriceEntry,
 } from "./themePriceFormat";
@@ -25,17 +30,22 @@ export {
   DEFAULT_INACTIVE_REASON,
   MAX_THEME_PRICE,
   MIN_THEME_PRICE,
+  THEME_CATALOG_BADGE_OPTIONS,
   formatRupiahPlain,
   formatThemePriceLabel,
+  getCatalogBadgeOption,
   getEffectiveInactiveReason,
+  normalizeCatalogBadge,
   normalizeCustomName,
   normalizeCustomTags,
   normalizeInactiveReason,
   normalizePreviewMusikJudul,
   normalizePreviewMusikTime,
   normalizePreviewMusikUrl,
+  normalizeSortOrder,
   parsePriceDigits,
   type SerializedThemePriceMap,
+  type ThemeCatalogBadge,
   type ThemePriceAdminItem,
   type ThemePriceEntry,
 };
@@ -89,6 +99,8 @@ export function ensureThemePricesSchema(): Promise<void> {
           preview_musik_judul VARCHAR(160) NOT NULL DEFAULT '',
           preview_musik_start VARCHAR(20) NOT NULL DEFAULT '',
           preview_musik_end VARCHAR(20) NOT NULL DEFAULT '',
+          sort_order INTEGER NOT NULL DEFAULT 0,
+          catalog_badge VARCHAR(30) NOT NULL DEFAULT '',
           updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW()
         )
       `);
@@ -103,18 +115,28 @@ export function ensureThemePricesSchema(): Promise<void> {
           ADD COLUMN IF NOT EXISTS preview_musik_url TEXT NOT NULL DEFAULT '',
           ADD COLUMN IF NOT EXISTS preview_musik_judul VARCHAR(160) NOT NULL DEFAULT '',
           ADD COLUMN IF NOT EXISTS preview_musik_start VARCHAR(20) NOT NULL DEFAULT '',
-          ADD COLUMN IF NOT EXISTS preview_musik_end VARCHAR(20) NOT NULL DEFAULT ''
+          ADD COLUMN IF NOT EXISTS preview_musik_end VARCHAR(20) NOT NULL DEFAULT '',
+          ADD COLUMN IF NOT EXISTS sort_order INTEGER NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS catalog_badge VARCHAR(30) NOT NULL DEFAULT ''
       `);
 
-      // Seed awal untuk tema yang belum ada di database (tidak pernah menimpa harga yang sudah diatur admin)
+      // Seed awal untuk tema yang belum ada di database (tidak pernah menimpa harga/urutan yang sudah diatur admin)
+      const categoryCounters = new Map<string, number>();
       for (const theme of THEME_LIST) {
+        const nextOrder = (categoryCounters.get(theme.category) || 0) + 1;
+        categoryCounters.set(theme.category, nextOrder);
         const seedNominal = parsePriceDigits(theme.priceLabel);
         const seedPrefix = /^mulai\b/i.test(theme.priceLabel.trim()) ? "Mulai" : "";
         await pool.query(
-          `INSERT INTO harga_tema (tema_id, nominal, label_prefix)
-           VALUES ($1, $2, $3)
+          `INSERT INTO harga_tema (tema_id, nominal, label_prefix, sort_order)
+           VALUES ($1, $2, $3, $4)
            ON CONFLICT (tema_id) DO NOTHING`,
-          [theme.id, seedNominal, seedPrefix]
+          [theme.id, seedNominal, seedPrefix, nextOrder]
+        );
+        // Backfill sort_order hanya untuk baris lama yang masih 0 (belum pernah diurutkan)
+        await pool.query(
+          `UPDATE harga_tema SET sort_order = $2 WHERE tema_id = $1 AND sort_order = 0`,
+          [theme.id, nextOrder]
         );
       }
     })().catch((err) => {
@@ -138,6 +160,8 @@ type RawPriceRow = {
   preview_musik_judul: string | null;
   preview_musik_start: string | null;
   preview_musik_end: string | null;
+  sort_order: number | null;
+  catalog_badge: string | null;
   updated_at: string | null;
 };
 
@@ -159,6 +183,7 @@ export async function getThemePriceMap(): Promise<Map<string, ThemePriceEntry>> 
         `SELECT tema_id, nominal, label_prefix, is_active, inactive_reason,
                 is_hidden, custom_name, custom_tags,
                 preview_musik_url, preview_musik_judul, preview_musik_start, preview_musik_end,
+                sort_order, catalog_badge,
                 updated_at::text AS updated_at
          FROM harga_tema`
       );
@@ -183,6 +208,8 @@ export async function getThemePriceMap(): Promise<Map<string, ThemePriceEntry>> 
         const previewMusikEnd = previewMusikUrl
           ? normalizePreviewMusikTime(row.preview_musik_end)
           : "";
+        const sortOrder = normalizeSortOrder(row.sort_order, 0);
+        const catalogBadge = normalizeCatalogBadge(row.catalog_badge);
         map.set(row.tema_id.toLowerCase(), {
           tema_id: row.tema_id,
           nominal,
@@ -197,6 +224,8 @@ export async function getThemePriceMap(): Promise<Map<string, ThemePriceEntry>> 
           preview_musik_judul: previewMusikJudul,
           preview_musik_start: previewMusikStart,
           preview_musik_end: previewMusikEnd,
+          sort_order: sortOrder,
+          catalog_badge: catalogBadge,
           updated_at: row.updated_at || null,
         });
       }
@@ -205,7 +234,10 @@ export async function getThemePriceMap(): Promise<Map<string, ThemePriceEntry>> 
     }
 
     // Fallback jika koneksi DB sementara gagal agar halaman tetap bisa render
+    const fallbackCatCounters = new Map<string, number>();
     for (const theme of THEME_LIST) {
+      const nextOrder = (fallbackCatCounters.get(theme.category) || 0) + 1;
+      fallbackCatCounters.set(theme.category, nextOrder);
       const key = theme.id.toLowerCase();
       if (!map.has(key)) {
         const nominal = parsePriceDigits(theme.priceLabel);
@@ -224,6 +256,8 @@ export async function getThemePriceMap(): Promise<Map<string, ThemePriceEntry>> 
           preview_musik_judul: "",
           preview_musik_start: "",
           preview_musik_end: "",
+          sort_order: nextOrder,
+          catalog_badge: "",
           updated_at: null,
         });
       }
@@ -254,6 +288,8 @@ export async function getSerializedThemePriceMap(): Promise<SerializedThemePrice
       custom_name: entry.custom_name,
       custom_tags: entry.custom_tags,
       preview_musik_url: entry.preview_musik_url,
+      sort_order: entry.sort_order,
+      catalog_badge: entry.catalog_badge,
     };
   }
   return out;
@@ -281,28 +317,50 @@ export async function getThemePrice(temaId?: string | null): Promise<ThemePriceE
     preview_musik_judul: "",
     preview_musik_start: "",
     preview_musik_end: "",
+    sort_order: 0,
+    catalog_badge: "",
     updated_at: null,
   };
 }
 
 export async function listThemePrices(): Promise<ThemePriceAdminItem[]> {
   const map = await getThemePriceMap();
-  return THEME_LIST.map((theme) => {
+  const categoryOrderMap = new Map<string, number>();
+  let nextCatIdx = 0;
+  for (const theme of THEME_LIST) {
+    if (!categoryOrderMap.has(theme.category)) {
+      categoryOrderMap.set(theme.category, nextCatIdx++);
+    }
+  }
+
+  return THEME_LIST.map((theme, originalIndex) => {
     const entry = map.get(theme.id.toLowerCase())!;
     return {
-      ...entry,
-      tema_id: theme.id,
-      name: entry.custom_name || theme.name,
-      default_name: theme.name,
-      category: theme.category,
-      tags: entry.custom_tags || theme.tags,
-      default_tags: theme.tags,
-      bg: theme.bg,
-      ink: theme.ink,
-      accent: theme.accent,
-      hasLiveDemo: Boolean(theme.hasLiveDemo),
+      item: {
+        ...entry,
+        tema_id: theme.id,
+        name: entry.custom_name || theme.name,
+        default_name: theme.name,
+        category: theme.category,
+        tags: entry.custom_tags || theme.tags,
+        default_tags: theme.tags,
+        bg: theme.bg,
+        ink: theme.ink,
+        accent: theme.accent,
+        hasLiveDemo: Boolean(theme.hasLiveDemo),
+      },
+      catIdx: categoryOrderMap.get(theme.category) ?? 999,
+      originalIndex,
     };
-  });
+  })
+    .sort((a, b) => {
+      if (a.catIdx !== b.catIdx) return a.catIdx - b.catIdx;
+      const ao = a.item.sort_order > 0 ? a.item.sort_order : 9999;
+      const bo = b.item.sort_order > 0 ? b.item.sort_order : 9999;
+      if (ao !== bo) return ao - bo;
+      return a.originalIndex - b.originalIndex;
+    })
+    .map((entry) => entry.item);
 }
 
 export type ThemePriceUpdateInput = {
@@ -318,6 +376,8 @@ export type ThemePriceUpdateInput = {
   preview_musik_judul?: string;
   preview_musik_start?: string;
   preview_musik_end?: string;
+  sort_order?: number;
+  catalog_badge?: string;
 };
 
 export async function bulkUpdateThemePrices(
@@ -325,6 +385,7 @@ export async function bulkUpdateThemePrices(
 ): Promise<ThemePriceAdminItem[]> {
   await ensureThemePricesSchema();
 
+  const existingMap = await getThemePriceMap();
   const themeById = new Map(THEME_LIST.map((t) => [t.id, t]));
   const cleaned: Array<{
     tema_id: string;
@@ -339,6 +400,8 @@ export async function bulkUpdateThemePrices(
     preview_musik_judul: string;
     preview_musik_start: string;
     preview_musik_end: string;
+    sort_order: number;
+    catalog_badge: ThemeCatalogBadge;
   }> = [];
 
   for (const item of updates) {
@@ -347,6 +410,7 @@ export async function bulkUpdateThemePrices(
     if (!manifest) {
       throw new Error(`Tema tidak dikenal: ${id}`);
     }
+    const existing = existingMap.get(id.toLowerCase());
     const nominal = Math.round(Number(item.nominal));
     if (!Number.isFinite(nominal) || nominal < MIN_THEME_PRICE || nominal > MAX_THEME_PRICE) {
       throw new Error(
@@ -377,6 +441,15 @@ export async function bulkUpdateThemePrices(
       ? normalizePreviewMusikTime(item.preview_musik_end)
       : "";
 
+    const sort_order =
+      item.sort_order !== undefined
+        ? normalizeSortOrder(item.sort_order, existing?.sort_order ?? 0)
+        : (existing?.sort_order ?? 0);
+    const catalog_badge =
+      item.catalog_badge !== undefined
+        ? normalizeCatalogBadge(item.catalog_badge)
+        : (existing?.catalog_badge ?? "");
+
     cleaned.push({
       tema_id: id,
       nominal,
@@ -390,6 +463,8 @@ export async function bulkUpdateThemePrices(
       preview_musik_judul,
       preview_musik_start,
       preview_musik_end,
+      sort_order,
+      catalog_badge,
     });
   }
 
@@ -406,9 +481,10 @@ export async function bulkUpdateThemePrices(
            tema_id, nominal, label_prefix, is_active, inactive_reason,
            is_hidden, custom_name, custom_tags,
            preview_musik_url, preview_musik_judul, preview_musik_start, preview_musik_end,
+           sort_order, catalog_badge,
            updated_at
          )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW())
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW())
          ON CONFLICT (tema_id) DO UPDATE SET
            nominal = EXCLUDED.nominal,
            label_prefix = EXCLUDED.label_prefix,
@@ -421,6 +497,8 @@ export async function bulkUpdateThemePrices(
            preview_musik_judul = EXCLUDED.preview_musik_judul,
            preview_musik_start = EXCLUDED.preview_musik_start,
            preview_musik_end = EXCLUDED.preview_musik_end,
+           sort_order = EXCLUDED.sort_order,
+           catalog_badge = EXCLUDED.catalog_badge,
            updated_at = NOW()`,
         [
           row.tema_id,
@@ -435,6 +513,8 @@ export async function bulkUpdateThemePrices(
           row.preview_musik_judul,
           row.preview_musik_start,
           row.preview_musik_end,
+          row.sort_order,
+          row.catalog_badge,
         ]
       );
     }

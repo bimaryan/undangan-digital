@@ -12,6 +12,47 @@ export const THEME_INACTIVE_REASONS: readonly string[] = [
   "Segera hadir (Coming Soon)",
 ] as const;
 
+export type ThemeCatalogBadge = "" | "unggulan" | "rekomendasi" | "terlaris" | "baru";
+
+export type ThemeCatalogBadgeOption = {
+  value: ThemeCatalogBadge;
+  label: string;
+  shortLabel: string;
+  symbol: string;
+};
+
+export const THEME_CATALOG_BADGE_OPTIONS: readonly ThemeCatalogBadgeOption[] = [
+  { value: "", label: "Tanpa Lencana", shortLabel: "", symbol: "" },
+  { value: "unggulan", label: "★ Unggulan", shortLabel: "Unggulan", symbol: "★" },
+  { value: "rekomendasi", label: "✦ Rekomendasi", shortLabel: "Rekomendasi", symbol: "✦" },
+  { value: "terlaris", label: "◆ Terlaris", shortLabel: "Terlaris", symbol: "◆" },
+  { value: "baru", label: "● Baru", shortLabel: "Baru", symbol: "●" },
+] as const;
+
+const VALID_CATALOG_BADGES = new Set<string>(
+  THEME_CATALOG_BADGE_OPTIONS.map((opt) => opt.value)
+);
+
+export function normalizeCatalogBadge(raw?: string | null): ThemeCatalogBadge {
+  if (typeof raw !== "string") return "";
+  const clean = raw.trim().toLowerCase();
+  return VALID_CATALOG_BADGES.has(clean) ? (clean as ThemeCatalogBadge) : "";
+}
+
+export function getCatalogBadgeOption(
+  badge?: string | null
+): ThemeCatalogBadgeOption | null {
+  const normalized = normalizeCatalogBadge(badge);
+  if (!normalized) return null;
+  return THEME_CATALOG_BADGE_OPTIONS.find((opt) => opt.value === normalized) ?? null;
+}
+
+export function normalizeSortOrder(raw?: number | string | null, fallback = 0): number {
+  const n = typeof raw === "string" ? Number(raw.trim()) : Number(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0, Math.min(9999, Math.round(n)));
+}
+
 export type ThemePriceEntry = {
   tema_id: string;
   nominal: number;
@@ -26,6 +67,8 @@ export type ThemePriceEntry = {
   preview_musik_judul: string;
   preview_musik_start: string;
   preview_musik_end: string;
+  sort_order: number;
+  catalog_badge: ThemeCatalogBadge;
   updated_at: string | null;
 };
 
@@ -53,6 +96,8 @@ export type SerializedThemePriceMap = Record<
     custom_name: string;
     custom_tags: string;
     preview_musik_url: string;
+    sort_order: number;
+    catalog_badge: ThemeCatalogBadge;
   }
 >;
 
