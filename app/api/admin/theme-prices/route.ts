@@ -109,6 +109,14 @@ export async function PUT(req: NextRequest) {
       const rawPreviewMusikEnd = (entry as Record<string, unknown>).preview_musik_end;
       const previewMusikEnd =
         typeof rawPreviewMusikEnd === "string" ? rawPreviewMusikEnd.trim().slice(0, 20) : "";
+      const rawSortOrder = (entry as Record<string, unknown>).sort_order;
+      const sortOrder =
+        rawSortOrder !== undefined && rawSortOrder !== null && rawSortOrder !== ""
+          ? Number(rawSortOrder)
+          : undefined;
+      const rawCatalogBadge = (entry as Record<string, unknown>).catalog_badge;
+      const catalogBadge =
+        typeof rawCatalogBadge === "string" ? rawCatalogBadge.trim().slice(0, 30) : undefined;
 
       updates.push({
         tema_id: temaId,
@@ -123,6 +131,8 @@ export async function PUT(req: NextRequest) {
         preview_musik_judul: previewMusikJudul,
         preview_musik_start: previewMusikStart,
         preview_musik_end: previewMusikEnd,
+        ...(sortOrder !== undefined && Number.isFinite(sortOrder) ? { sort_order: sortOrder } : {}),
+        ...(catalogBadge !== undefined ? { catalog_badge: catalogBadge } : {}),
       });
     }
 

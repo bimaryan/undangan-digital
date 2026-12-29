@@ -465,7 +465,6 @@
 .theme-wayang-kulit .wk-cover-puppet {
   height: 92%;
   width: auto;
-  max-width: 34%;
   object-fit: contain;
   transform-origin: bottom center;
   /* Authentic backlit leather shadow silhouette on the Gading kelir */
@@ -473,18 +472,21 @@
   will-change: transform;
 }
 
+/* Proportional max-width (640:486 = 1.317) keeps Rama & Shinta 100% equal visual height at all widths */
 .theme-wayang-kulit .wk-cover-puppet.is-rama {
+  max-width: 39%;
   animation: wkPuppetIdleLeft 4.8s ease-in-out infinite alternate;
 }
 
 .theme-wayang-kulit .wk-cover-puppet.is-shinta {
+  max-width: 29.6%;
   animation: wkPuppetIdleRight 5.2s ease-in-out infinite alternate;
 }
 
 .theme-wayang-kulit .wk-cover-gunungan {
   height: 76%;
   width: auto;
-  max-width: 30%;
+  max-width: 28%;
   object-fit: contain;
   margin-bottom: 4px;
   transform-origin: bottom center;
@@ -692,25 +694,27 @@
   opacity: 0;
 }
 
-/* Layer 3: Wayang Kulit Trio (Dalang Gunungan Sweep + Shadow-to-Gold Illumination + Outward Parting) */
+/* Layer 3: Wayang Kulit Trio (Symmetrically Anchored Left / Center / Right — Zero Mobile Clipping!) */
 .theme-wayang-kulit .wk-open-puppets {
   position: absolute;
   left: 50%;
-  bottom: 72px;
-  width: min(480px, 94vw);
-  height: min(46vh, 360px);
+  bottom: clamp(58px, 10vh, 92px);
+  width: min(460px, calc(100vw - 40px));
+  height: clamp(210px, 38vh, 340px);
   transform: translateX(-50%);
   z-index: 4;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding: 0 18px;
+  pointer-events: none;
 }
 
 .theme-wayang-kulit .wk-open-gunungan {
-  height: 78%;
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  height: 76%;
   width: auto;
+  max-width: 30%;
   object-fit: contain;
+  object-position: center bottom;
   transform-origin: bottom center;
   filter: brightness(0.46) contrast(1.48) sepia(0.32) drop-shadow(0 0 10px rgba(212, 168, 87, 0.36));
   will-change: transform, opacity;
@@ -720,22 +724,23 @@
 @keyframes wkDalangGununganSweep {
   0% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    transform: translate3d(-50%, 0, 0) rotate(0deg) scale(1);
   }
   30% {
     opacity: 1;
-    transform: translate3d(-12%, -6%, 0) rotate(-10deg) scale(1.04);
+    transform: translate3d(-62%, -6%, 0) rotate(-10deg) scale(1.04);
   }
   100% {
     opacity: 0;
-    transform: translate3d(-145%, -14%, 0) rotate(-24deg) scale(0.96);
+    transform: translate3d(-195%, -14%, 0) rotate(-24deg) scale(0.96);
   }
 }
 
 .theme-wayang-kulit .wk-open-puppet {
-  height: 92%;
+  position: absolute;
+  bottom: 0;
+  height: clamp(168px, min(35vh, 56vw), 300px);
   width: auto;
-  max-width: 38%;
   object-fit: contain;
   transform-origin: bottom center;
   /* Starts as black shadow silhouette on the kelir */
@@ -747,15 +752,28 @@
     opacity 0.9s ease;
 }
 
-/* Stage 2: Shadow puppets illuminate into genuine golden buffalo-hide Wayang Kulit & part slightly */
+/* Proportional max-width (640:486 = 1.317) guarantees Rama & Shinta stay identically tall on every screen */
+.theme-wayang-kulit .wk-open-puppet.is-rama {
+  left: clamp(6px, 2.5%, 16px);
+  max-width: 41%;
+  object-position: left bottom;
+}
+
+.theme-wayang-kulit .wk-open-puppet.is-shinta {
+  right: clamp(6px, 2.5%, 16px);
+  max-width: 31.1%;
+  object-position: right bottom;
+}
+
+/* Stage 2: Shadow puppets illuminate into genuine golden buffalo-hide Wayang Kulit & part symmetrically */
 .theme-wayang-kulit .wk-open-overlay.phase-illuminate .wk-open-puppet.is-rama {
   filter: brightness(1) contrast(1.04) drop-shadow(0 12px 22px rgba(20, 6, 8, 0.6));
-  transform: translate3d(-14%, 0, 0) rotate(-2deg);
+  transform: translate3d(-8%, 0, 0) rotate(-2deg);
 }
 
 .theme-wayang-kulit .wk-open-overlay.phase-illuminate .wk-open-puppet.is-shinta {
   filter: brightness(1) contrast(1.04) drop-shadow(0 12px 22px rgba(20, 6, 8, 0.6));
-  transform: translate3d(14%, 0, 0) rotate(2deg);
+  transform: translate3d(8%, 0, 0) rotate(2deg);
 }
 
 /* Stage 3: Puppets fly past left & right edges during camera plunge */
@@ -1984,21 +2002,22 @@
 }
 
 .theme-wayang-kulit .wk-turut-box {
-  margin: 0 auto 18px;
-  padding: 14px 16px;
+  margin: 0 auto 4px;
+  padding: 16px 16px;
   border-radius: 12px;
   background: rgba(251, 246, 236, 0.82);
   border: 1px solid rgba(212, 168, 87, 0.38);
+  text-align: center;
 }
 
 .theme-wayang-kulit .wk-turut-list {
   list-style: none;
   padding: 0;
-  margin: 6px 0 0;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  font-size: 0.8rem;
+  gap: 5px;
+  font-size: 0.84rem;
   color: var(--wk-ink);
 }
 
@@ -2088,24 +2107,25 @@
 .theme-wayang-kulit .wk-closing-puppet {
   height: 92%;
   width: auto;
-  max-width: 36%;
   object-fit: contain;
   transform-origin: bottom center;
   filter: drop-shadow(0 8px 16px rgba(16, 5, 6, 0.65));
 }
 
 .theme-wayang-kulit .wk-closing-puppet.is-rama {
+  max-width: 39%;
   animation: wkPuppetIdleLeft 5s ease-in-out infinite alternate;
 }
 
 .theme-wayang-kulit .wk-closing-puppet.is-shinta {
+  max-width: 29.6%;
   animation: wkPuppetIdleRight 5.4s ease-in-out infinite alternate;
 }
 
 .theme-wayang-kulit .wk-closing-gunungan {
   height: 76%;
   width: auto;
-  max-width: 30%;
+  max-width: 28%;
   object-fit: contain;
   filter: drop-shadow(0 8px 16px rgba(16, 5, 6, 0.58));
 }
@@ -2187,41 +2207,6 @@
   background: linear-gradient(135deg, #f3dc9b 0%, #c8983e 100%);
   color: #231012;
   box-shadow: 0 4px 12px rgba(212, 168, 87, 0.42);
-}
-
-/* Floating Auto-Scroll Toggle Pill */
-.theme-wayang-kulit .wk-autoscroll-fab {
-  position: fixed;
-  left: 16px;
-  bottom: 20px;
-  z-index: 48;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(212, 168, 87, 0.62);
-  background: rgba(35, 16, 18, 0.94);
-  color: #f3dc9b;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  box-shadow: 0 10px 24px rgba(12, 4, 5, 0.45);
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-@media (max-width: 640px) {
-  .theme-wayang-kulit .wk-autoscroll-fab {
-    left: 12px;
-    bottom: 74px;
-    padding: 7px 12px;
-  }
-}
-
-.theme-wayang-kulit .wk-autoscroll-fab.is-active {
-  background: linear-gradient(135deg, #74222b 0%, #4d1319 100%);
-  color: #ffffff;
 }
 
 /* Interactive Full-Screen Lightbox Modal */

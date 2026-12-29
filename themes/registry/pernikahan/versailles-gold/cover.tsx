@@ -1,14 +1,9 @@
 import React from "react";
 
 /**
- * Katalog Card Sampul — Versailles Gold (Pernikahan)
- * Format: Jet-Black Velvet & 24K Gold Damask Palace Chancellery Folio
- *
- * - Bingkai luar brokat 24K Gold Damask gelap mengapit papan Jet-Black beludru
- *   dengan 4 ukiran sudut Baroque emas & jendela cermin oktagonal (chamfered royal mirror)
- *   berisi foto HD Hall of Mirrors istana Versailles berlilin & anggrek putih.
- * - Segel lilin lambang kerajaan emas 24K duduk di pangkal cermin menuju kaligrafi emas
- *   timbul mempelai.
+ * Katalog Card Sampul — Versailles Gold ("La Galerie d'Or" 8-Asset Edition)
+ * - Menampilkan panggung hidup Hall of Mirrors berlilin, mahkota lengkungan Baroque Sun King 24K,
+ *   sepasang pilar kandelabra marmer & anggrek putih, serta langkan marmer hitam Nero Marquina.
  * - Pojok kanan atas dijaga bersih untuk lencana katalog "DEMO AKTIF".
  */
 export default function VersaillesGoldCover({ className }: { className?: string }) {
@@ -20,234 +15,185 @@ export default function VersaillesGoldCover({ className }: { className?: string 
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        backgroundColor: "#0F1013",
-        backgroundImage:
-          "linear-gradient(155deg, rgba(16, 17, 21, 0.72), rgba(28, 23, 14, 0.68)), url('/images/versailles-gold-damask.jpg')",
-        backgroundSize: "cover, 120px 96px",
-        padding: "8px",
-        boxSizing: "border-box",
+        backgroundColor: "#0B0C0E",
         fontFamily: '"Cormorant Garamond", Georgia, serif',
         userSelect: "none",
       }}
     >
-      {/* Inner Jet-Black Velvet Baroque Folio */}
-      <div
+      {/* Layer 1: Living Candlelit Hall of Mirrors Vista */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/versailles-gold/vg-hall-of-mirrors.jpg"
+        alt=""
+        aria-hidden="true"
         style={{
-          position: "relative",
+          position: "absolute",
+          inset: 0,
           width: "100%",
           height: "100%",
-          borderRadius: "6px",
-          background: "linear-gradient(170deg, #1A1B1F 0%, #101114 60%, #161410 100%)",
-          border: "1.2px solid rgba(217, 178, 88, 0.8)",
-          boxShadow:
-            "0 12px 28px rgba(0, 0, 0, 0.78), inset 0 0 0 3px #0E0F12, inset 0 0 0 4px rgba(245, 222, 155, 0.25)",
-          display: "flex",
-          flexDirection: "column",
-          padding: "7px 8px 8px",
-          boxSizing: "border-box",
+          objectFit: "cover",
+          objectPosition: "center 42%",
+          transform: "scale(1.04)",
+        }}
+      />
+
+      {/* Atmospheric Dark Velvet Scrim */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 0,
+          background:
+            "linear-gradient(180deg, rgba(10,11,15,0.58) 0%, rgba(12,13,18,0.22) 38%, rgba(10,11,15,0.86) 100%)",
+        }}
+      />
+
+      {/* Layer 2: Sun King 24K Gold Baroque Archway Crown */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/versailles-gold/vg-arch-crown.png"
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          top: -3,
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "104%",
+          maxHeight: "36%",
+          objectFit: "contain",
+          objectPosition: "top center",
+          filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.85))",
+          zIndex: 3,
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* Layer 3: Twin Marble & 24K Gold Candelabra Pedestals */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/versailles-gold/vg-candelabra-left.png"
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          bottom: 18,
+          left: -14,
+          height: "56%",
+          width: "auto",
+          filter: "drop-shadow(0 6px 14px rgba(0,0,0,0.85))",
+          zIndex: 4,
+          pointerEvents: "none",
+        }}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/versailles-gold/vg-candelabra-right.png"
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          bottom: 18,
+          right: -14,
+          height: "56%",
+          width: "auto",
+          filter: "drop-shadow(0 6px 14px rgba(0,0,0,0.85))",
+          zIndex: 4,
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* Layer 4: Foreground Nero Marquina Black Marble Balustrade */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: "24px",
+          borderTop: "1px solid rgba(217, 178, 88, 0.78)",
           overflow: "hidden",
+          zIndex: 5,
         }}
       >
-        {/* 4 Authentic Baroque 24K Gold Corner Filigrees */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/versailles-gold-corner.png"
+          src="/images/versailles-gold/vg-marble-balustrade.jpg"
           alt=""
-          aria-hidden="true"
           style={{
-            position: "absolute",
-            top: 2,
-            left: 2,
-            width: 24,
-            height: "auto",
-            opacity: 0.78,
-            pointerEvents: "none",
-            zIndex: 2,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center 46%",
           }}
         />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/versailles-gold-corner.png"
-          alt=""
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            bottom: 2,
-            left: 2,
-            width: 24,
-            height: "auto",
-            transform: "scaleY(-1)",
-            opacity: 0.78,
-            pointerEvents: "none",
-            zIndex: 2,
-          }}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/versailles-gold-corner.png"
-          alt=""
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            bottom: 2,
-            right: 2,
-            width: 24,
-            height: "auto",
-            transform: "scale(-1, -1)",
-            opacity: 0.78,
-            pointerEvents: "none",
-            zIndex: 2,
-          }}
-        />
+      </div>
 
-        {/* Top-Left Royal Chancellery Pill (Top-Right intentionally kept clear for DEMO AKTIF) */}
+      {/* Top-Left Royal Badge (Top-Right intentionally clear for DEMO AKTIF) */}
+      <div
+        style={{
+          position: "absolute",
+          top: 9,
+          left: 9,
+          zIndex: 7,
+          padding: "2px 8px",
+          borderRadius: "999px",
+          background: "rgba(15, 16, 21, 0.88)",
+          border: "1px solid rgba(217, 178, 88, 0.7)",
+          color: "#F6E2A0",
+          fontFamily: '"Cinzel", Georgia, serif',
+          fontSize: "7.5px",
+          fontWeight: 600,
+          letterSpacing: "0.14em",
+          textTransform: "uppercase",
+        }}
+      >
+        ✦ GALERIE D&apos;OR
+      </div>
+
+      {/* Center Jet-Black Velvet & 24K Gold Plaque */}
+      <div
+        style={{
+          position: "absolute",
+          inset: "30% 11% 15% 11%",
+          zIndex: 6,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-start",
-            paddingBottom: "5px",
-            position: "relative",
-            zIndex: 3,
-          }}
-        >
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "4px",
-              padding: "2px 7px",
-              borderRadius: "3px",
-              background: "rgba(217, 178, 88, 0.16)",
-              border: "1px solid rgba(217, 178, 88, 0.52)",
-              fontSize: "0.44rem",
-              fontWeight: 700,
-              letterSpacing: "0.2em",
-              textTransform: "uppercase",
-              color: "#F5DE9B",
-              fontFamily: '"Cinzel", Georgia, serif',
-            }}
-          >
-            <span>♛</span>
-            PALAIS ROYAL
-          </span>
-        </div>
-
-        {/* Chamfered Octagonal Royal Mirror Frame (Distinct from Arch & Rectangle!) */}
-        <div
-          style={{
-            position: "relative",
-            flex: "1 1 auto",
-            minHeight: 0,
-            padding: "2px",
-            background: "linear-gradient(135deg, #F8E5AA 0%, #B98C35 50%, #F5DE9B 100%)",
-            clipPath:
-              "polygon(12% 0%, 88% 0%, 100% 9%, 100% 91%, 88% 100%, 12% 100%, 0% 91%, 0% 9%)",
-            filter: "drop-shadow(0 8px 18px rgba(0, 0, 0, 0.68))",
-          }}
-        >
-          <div
-            style={{
-              position: "relative",
-              width: "100%",
-              height: "100%",
-              clipPath:
-                "polygon(12% 0%, 88% 0%, 100% 9%, 100% 91%, 88% 100%, 12% 100%, 0% 91%, 0% 9%)",
-              overflow: "hidden",
-              background: "#131418",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/versailles-gold-editorial-cover.jpg"
-              alt="Hall of Mirrors Istana Versailles Gold"
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: "50% 42%",
-                display: "block",
-              }}
-            />
-            <div
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                inset: 0,
-                background:
-                  "linear-gradient(180deg, rgba(12, 13, 16, 0.04) 0%, rgba(12, 13, 16, 0.02) 66%, rgba(12, 13, 16, 0.48) 100%)",
-                pointerEvents: "none",
-              }}
-            />
-          </div>
-        </div>
-
-        {/* 24K Gold Royal Crest Wax Seal Straddling the Mirror Base */}
-        <div
-          style={{
-            position: "relative",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            marginTop: "-17px",
-            marginBottom: "2px",
-            zIndex: 4,
-          }}
-        >
-          <div
-            style={{
-              width: "34px",
-              height: "34px",
-              borderRadius: "50%",
-              background: "radial-gradient(circle, #141518 58%, rgba(20, 21, 24, 0) 78%)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              filter: "drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8))",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/versailles-gold-seal.png"
-              alt="Segel Lilin Emas Lambang Kerajaan"
-              style={{
-                width: "31px",
-                height: "31px",
-                objectFit: "contain",
-                display: "block",
-              }}
-            />
-          </div>
-        </div>
-
-        {/* 24K Gold Foil Wedding Footer */}
-        <div
-          style={{
+            width: "100%",
+            padding: "11px 8px 10px",
+            borderRadius: "10px",
+            background: "rgba(14, 15, 20, 0.9)",
+            border: "1px solid rgba(217, 178, 88, 0.76)",
+            boxShadow:
+              "0 10px 26px rgba(0,0,0,0.82), inset 0 0 0 2.5px rgba(10,11,15,0.9), inset 0 0 0 3.2px rgba(246,226,160,0.22)",
             textAlign: "center",
-            padding: "0 3px 1px",
-            position: "relative",
-            zIndex: 3,
           }}
         >
           <div
             style={{
-              fontSize: "0.43rem",
-              letterSpacing: "0.24em",
-              textTransform: "uppercase",
-              color: "#D9B258",
               fontFamily: '"Cinzel", Georgia, serif',
-              fontWeight: 700,
+              fontSize: "6.5px",
+              letterSpacing: "0.22em",
+              color: "#D9B258",
+              textTransform: "uppercase",
             }}
           >
-            THE WEDDING OF
+            THE ROYAL WEDDING OF
           </div>
           <div
             style={{
-              fontFamily: '"Pinyon Script", "Cormorant Garamond", cursive',
-              fontSize: "1.2rem",
-              lineHeight: 1.05,
-              color: "#F6DF9C",
-              marginTop: "1px",
+              marginTop: "3px",
+              fontFamily: '"Pinyon Script", "Cormorant Garamond", Georgia, serif',
+              fontSize: "17px",
+              lineHeight: 1.15,
+              whiteSpace: "nowrap",
+              color: "#F8E5A8",
             }}
           >
             Ananda &amp; Amira
@@ -256,25 +202,30 @@ export default function VersaillesGoldCover({ className }: { className?: string 
             style={{
               marginTop: "4px",
               paddingTop: "4px",
-              borderTop: "1px solid rgba(217, 178, 88, 0.36)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "6px",
-              fontSize: "0.43rem",
-              letterSpacing: "0.15em",
-              textTransform: "uppercase",
-              color: "#D9C38C",
+              borderTop: "1px solid rgba(217, 178, 88, 0.34)",
               fontFamily: '"Cinzel", Georgia, serif',
-              fontWeight: 600,
+              fontSize: "7px",
+              letterSpacing: "0.14em",
+              color: "#F8F4EA",
             }}
           >
-            <span>JET BLACK VELVET</span>
-            <span style={{ color: "#D9B258" }}>✦</span>
-            <span>24K BAROQUE</span>
+            12 · 12 · 2026
           </div>
         </div>
       </div>
+
+      {/* Outer 24K Gold Hairline Frame */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 5,
+          borderRadius: "8px",
+          border: "1px solid rgba(217, 178, 88, 0.42)",
+          pointerEvents: "none",
+          zIndex: 8,
+        }}
+      />
     </div>
   );
 }

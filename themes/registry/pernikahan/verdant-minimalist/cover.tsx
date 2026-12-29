@@ -9,223 +9,238 @@ export default function VerdantMinimalistCover({ className }: { className?: stri
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        backgroundColor: "#284036",
+        backgroundColor: "#152E28",
         backgroundImage:
-          "radial-gradient(circle at 50% 45%, rgba(20, 44, 36, 0.16) 0%, rgba(12, 28, 22, 0.44) 100%), url('/images/verdant-minimalist-table.jpg')",
+          "radial-gradient(ellipse at 50% 42%, rgba(21, 46, 40, 0.34) 0%, rgba(12, 26, 22, 0.64) 100%), url('/images/verdant-minimalist-table.jpg')",
         backgroundSize: "cover",
         backgroundPosition: "center",
-        padding: 12,
+        padding: "10px 10px 9px",
         display: "flex",
+        flexDirection: "column",
         alignItems: "center",
-        justifyContent: "center",
+        justifyContent: "space-between",
       }}
     >
-      {/* Swiss-Botanical Architectural Pavilion Booklet (Asymmetric Spine + Leaf-Cut Aperture) */}
+      {/* Top-left subtle Conservatory micro-index (keeps top-right clear for DEMO AKTIF badge) */}
       <div
         style={{
           position: "relative",
-          zIndex: 2,
-          width: "90%",
-          height: "93%",
-          display: "grid",
-          gridTemplateColumns: "15% 85%",
-          borderRadius: 4,
-          overflow: "hidden",
-          boxShadow:
-            "0 14px 28px rgba(7, 17, 14, 0.56), 0 0 0 1px rgba(215, 192, 147, 0.28)",
-          background: "#FAF7F0",
+          zIndex: 4,
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          gap: 4,
+          fontFamily: '"Cinzel", Georgia, serif',
+          fontSize: 5,
+          fontWeight: 700,
+          letterSpacing: "0.2em",
+          textTransform: "uppercase",
+          color: "#EAD7AA",
+          paddingLeft: 2,
+          marginBottom: 2,
         }}
       >
-        {/* Left Vertical Matte Forest-Emerald Spine Rail (Top-right stays 100% clear for DEMO AKTIF!) */}
-        <div
+        <span
+          style={{
+            width: 4,
+            height: 4,
+            transform: "rotate(45deg)",
+            background: "#B89B67",
+            display: "inline-block",
+          }}
+        />
+        <span>VERDANT MINIMALIST</span>
+      </div>
+
+      {/* Miniature Living Emerald Glasshouse Conservatory Stage */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 3,
+          width: "92%",
+          flex: "1 1 auto",
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+        }}
+      >
+        {/* Emerald-Steel & Champagne Brass Radial Arch Crown */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/verdant-minimalist/vm-arch-crown.png"
+          alt=""
           aria-hidden="true"
           style={{
+            width: "100%",
+            height: "auto",
+            display: "block",
             position: "relative",
-            background: "linear-gradient(180deg, #1E3E36 0%, #152E28 100%)",
-            borderRight: "1px solid rgba(184, 155, 103, 0.45)",
+            zIndex: 4,
+            marginBottom: -2,
+            filter: "drop-shadow(0 4px 8px rgba(10, 24, 20, 0.72))",
+          }}
+        />
+
+        {/* Frosted Alabaster Glass Window with Glasshouse Dawn & Travertine Planters */}
+        <div
+          style={{
+            position: "relative",
+            width: "94%",
+            flex: "1 1 auto",
+            minHeight: 0,
+            background:
+              "radial-gradient(ellipse at 50% 24%, #FFFEF9 0%, #FAF7F0 58%, #E4EEE8 100%)",
+            borderLeft: "5px solid #1C3B33",
+            borderRight: "5px solid #1C3B33",
+            boxShadow: "inset 0 0 18px rgba(21, 46, 40, 0.22)",
+            overflow: "hidden",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            justifyContent: "space-between",
-            padding: "9px 2px",
-            color: "#D7C093",
+            justifyContent: "flex-start",
+            paddingTop: 8,
+            textAlign: "center",
           }}
         >
-          {/* Minimalist Swiss Registration Crosshair */}
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="5.5" stroke="#D7C093" strokeWidth="1.4" />
-            <circle cx="12" cy="12" r="1.5" fill="#D7C093" />
-            <path d="M12 2V5.5M12 18.5V22M2 12H5.5M18.5 12H22" stroke="#D7C093" strokeWidth="1.2" />
-          </svg>
-
-          {/* Vertical Rotated Pavilion Monograph Index */}
-          <span
+          {/* Subtle sunlit Glasshouse Dawn behind frost */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/verdant-minimalist/vm-glasshouse-dawn.jpg"
+            alt=""
+            aria-hidden="true"
             style={{
-              writingMode: "vertical-rl",
-              transform: "rotate(180deg)",
-              fontSize: 5.2,
-              fontWeight: 600,
-              letterSpacing: "0.28em",
-              textTransform: "uppercase",
-              color: "rgba(250, 247, 240, 0.78)",
-              whiteSpace: "nowrap",
-              fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
-            }}
-          >
-            BOTANICAL PAVILION
-          </span>
-
-          {/* Tiny vertical brass bar */}
-          <span
-            style={{
-              width: 1,
-              height: 14,
-              background: "linear-gradient(180deg, #D7C093, transparent)",
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              opacity: 0.24,
+              pointerEvents: "none",
             }}
           />
-        </div>
 
-        {/* Right Alabaster Cotton Architectural Field */}
-        <div
-          style={{
-            position: "relative",
-            minHeight: 0,
-            background: "linear-gradient(180deg, #FCF9F2 0%, #F5F0E4 100%)",
-            padding: "9px 9px 8px",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            color: "#1E3E36",
-          }}
-        >
-          {/* Top-left subtle edition micro-label (keeps top-right clear for DEMO AKTIF badge) */}
-          <div
+          <span
             style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "flex-start",
-              gap: 4,
-              fontSize: 5.4,
+              position: "relative",
+              zIndex: 2,
+              fontFamily: '"Cinzel", Georgia, serif',
+              fontSize: 4.8,
               fontWeight: 700,
-              letterSpacing: "0.2em",
-              textTransform: "uppercase",
-              color: "#577166",
-              fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+              letterSpacing: "0.22em",
+              color: "#567067",
             }}
           >
-            <span
-              style={{
-                width: 4,
-                height: 4,
-                borderRadius: "50%",
-                background: "#B89B67",
-                display: "inline-block",
-              }}
-            />
-            <span>THE WEDDING OF</span>
-          </div>
-
-          {/* Sculptural Asymmetric Leaf-Cut Aperture Window (UNIQUE SILHOUETTE: 30px 3px 30px 3px) */}
+            THE WEDDING OF
+          </span>
           <div
             style={{
               position: "relative",
-              width: "100%",
-              flex: "1 1 0",
-              minHeight: 0,
-              margin: "5px 0 6px",
-              padding: "0 4px 4px 0",
+              zIndex: 2,
+              fontFamily: '"Cormorant Garamond", Georgia, serif',
+              fontSize: 16,
+              fontWeight: 700,
+              lineHeight: 1.05,
+              color: "#1E3E36",
+              marginTop: 2,
             }}
           >
-            {/* Offset Champagne-Gold Architectural Frame Line */}
-            <div
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                top: 4,
-                left: 4,
-                right: 0,
-                bottom: 0,
-                borderRadius: "28px 3px 28px 3px",
-                border: "1px solid rgba(184, 155, 103, 0.72)",
-                pointerEvents: "none",
-              }}
-            />
-
-            {/* Razor-Sharp Architectural Glasshouse Cover Photo */}
-            <div
-              style={{
-                position: "relative",
-                width: "100%",
-                height: "100%",
-                borderRadius: "28px 3px 28px 3px",
-                overflow: "hidden",
-                border: "1px solid rgba(30, 62, 54, 0.25)",
-                background: "#D8E5DF",
-                boxShadow: "0 6px 14px rgba(17, 36, 31, 0.18)",
-              }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/verdant-minimalist-editorial-cover.jpg"
-                alt="Paviliun Kaca Botani Verdant Minimalist"
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  objectPosition: "center 42%",
-                  display: "block",
-                }}
-              />
-            </div>
+            Raka <span style={{ color: "#B89B67", fontStyle: "italic", fontWeight: 500 }}>&amp;</span> Nadia
           </div>
+          <span
+            style={{
+              position: "relative",
+              zIndex: 2,
+              fontFamily: '"Cinzel", Georgia, serif',
+              fontSize: 5,
+              letterSpacing: "0.16em",
+              color: "#567067",
+              marginTop: 1,
+            }}
+          >
+            12 DES 2026
+          </span>
 
-          {/* Swiss Minimalist Typography Footer Block (Single-Line Anti-Clip) */}
+          {/* Twin Fluted Travertine Planters */}
           <div
             style={{
-              flexShrink: 0,
-              borderTop: "1px solid rgba(30, 62, 54, 0.16)",
-              paddingTop: 5,
-              textAlign: "center",
+              position: "absolute",
+              left: 3,
+              right: 3,
+              bottom: -2,
+              height: "48%",
+              zIndex: 3,
+              display: "flex",
+              alignItems: "flex-end",
+              justifyContent: "space-between",
+              pointerEvents: "none",
             }}
           >
-            <div
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/verdant-minimalist/vm-planter-left.png"
+              alt=""
               style={{
-                fontFamily: '"Cormorant Garamond", Georgia, serif',
-                fontSize: 12.5,
-                fontWeight: 700,
-                lineHeight: 1.08,
-                letterSpacing: "0.03em",
-                color: "#1B3831",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
+                height: "94%",
+                width: "auto",
+                objectFit: "contain",
+                filter: "drop-shadow(0 2px 5px rgba(21, 46, 40, 0.3))",
               }}
-            >
-              ANANDA <span style={{ color: "#B89B67", fontStyle: "italic", fontWeight: 500 }}>&amp;</span> AMIRA
-            </div>
-
-            <div
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/verdant-minimalist/vm-planter-right.png"
+              alt=""
               style={{
-                marginTop: 2.5,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 5,
-                fontSize: 5.3,
-                fontWeight: 600,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
-                color: "#567067",
-                fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
-                whiteSpace: "nowrap",
+                height: "94%",
+                width: "auto",
+                objectFit: "contain",
+                filter: "drop-shadow(0 2px 5px rgba(21, 46, 40, 0.3))",
               }}
-            >
-              <span>12 SEP 2026</span>
-              <span style={{ color: "#B89B67" }}>•</span>
-              <span>GLASSHOUSE</span>
-            </div>
+            />
           </div>
         </div>
+
+        {/* Travertine Stone Ledge Base */}
+        <div
+          style={{
+            width: "100%",
+            height: 20,
+            overflow: "hidden",
+            borderRadius: "0 0 3px 3px",
+            boxShadow: "0 6px 14px rgba(10, 24, 20, 0.7)",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/verdant-minimalist/vm-travertine-ledge.jpg"
+            alt=""
+            aria-hidden="true"
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          />
+        </div>
+      </div>
+
+      {/* Miniature Alabaster Pill */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 4,
+          marginTop: 5,
+          padding: "3px 10px",
+          borderRadius: 999,
+          background: "linear-gradient(180deg, #FFFDF9 0%, #E7F0EB 100%)",
+          border: "1px solid rgba(184, 155, 103, 0.65)",
+          fontFamily: '"Cinzel", Georgia, serif',
+          fontSize: 5.2,
+          fontWeight: 700,
+          letterSpacing: "0.14em",
+          color: "#1E3E36",
+          textTransform: "uppercase",
+        }}
+      >
+        EMERALD CONSERVATORY · SAGE
       </div>
     </div>
   );
