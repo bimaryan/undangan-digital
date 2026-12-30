@@ -216,14 +216,16 @@ export default function WhatsAppClient({
         ) : null}
 
         <div className={waStyles.layout}>
-          <article className={styles.card}>
+          <article className={`${styles.card} ${waStyles.card}`}>
             <div className={styles.cardHeader}>
-              <span className={styles.sectionBadge}>01</span>
-              <div>
-                <h2 className={styles.cardTitle}>Koneksi Perangkat</h2>
-                <p className={styles.cardDesc}>
-                  Scan QR dari WhatsApp di HP: Perangkat tertaut → Tautkan perangkat.
-                </p>
+              <div className={styles.cardHeaderLeft}>
+                <span className={styles.sectionBadge}>01</span>
+                <div className={styles.cardHeaderText}>
+                  <h2 className={styles.cardTitle}>Koneksi Perangkat</h2>
+                  <p className={styles.cardDesc}>
+                    Scan QR dari WhatsApp di HP: Perangkat tertaut → Tautkan perangkat.
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -325,20 +327,22 @@ export default function WhatsAppClient({
               </button>
             </div>
 
-            <p className={styles.fieldHint} style={{ marginTop: 14 }}>
+            <p className={styles.fieldHint}>
               Bot berjalan sebagai proses Node terpisah di server ini. Jika server di-restart, bot
               perlu dijalankan ulang dari halaman ini.
             </p>
           </article>
 
-          <article className={styles.card}>
+          <article className={`${styles.card} ${waStyles.card}`}>
             <div className={styles.cardHeader}>
-              <span className={styles.sectionBadge}>02</span>
-              <div>
-                <h2 className={styles.cardTitle}>Balasan Otomatis</h2>
-                <p className={styles.cardDesc}>
-                  Pesan ini dikirim otomatis saat ada chat masuk, dengan jeda agar tidak spam.
-                </p>
+              <div className={styles.cardHeaderLeft}>
+                <span className={styles.sectionBadge}>02</span>
+                <div className={styles.cardHeaderText}>
+                  <h2 className={styles.cardTitle}>Balasan Otomatis</h2>
+                  <p className={styles.cardDesc}>
+                    Pesan ini dikirim otomatis saat ada chat masuk, dengan jeda agar tidak spam.
+                  </p>
+                </div>
               </div>
             </div>
 

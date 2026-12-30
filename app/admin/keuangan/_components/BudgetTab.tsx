@@ -107,16 +107,14 @@ export function BudgetTab({
             <h2 className={styles.cardTitle}>
               Target Pendapatan · {getMonthLabel(currentMonth, true)}
             </h2>
-            <p className={styles.cardSub}>
-              Pantau pencapaian omzet bulanan dan estimasi pendapatan harian yang dibutuhkan.
-            </p>
+            <p className={styles.cardSub}>Pencapaian dan sisa kebutuhan per hari.</p>
           </div>
           <span
-            className={`${shellStyles.pill} ${
-              monthStats.pct >= 100 ? shellStyles.pillSuccess : shellStyles.pillWarning
+            className={`${styles.deltaBadge} ${
+              monthStats.pct >= 100 ? styles.deltaPositive : styles.deltaNeutral
             }`}
           >
-            {monthStats.pct >= 100 ? "Target Tercapai!" : `${monthStats.pct}% Tercapai`}
+            {monthStats.pct}% dari target
           </span>
         </div>
 
@@ -124,10 +122,10 @@ export function BudgetTab({
           <div className={styles.breakdownRow} style={{ fontSize: 13.5 }}>
             <span>
               Realisasi Bulan Ini:{" "}
-              <strong style={{ color: "#1f6347" }}>{formatRupiah(monthStats.monthIncome)}</strong>
+              <strong style={{ color: "#177245" }}>{formatRupiah(monthStats.monthIncome)}</strong>
             </span>
             <span>
-              Target: <strong style={{ color: "#131b2e" }}>{formatRupiah(monthlyTarget)}</strong>
+              Target: <strong style={{ color: "#16191d" }}>{formatRupiah(monthlyTarget)}</strong>
             </span>
           </div>
 
@@ -136,21 +134,21 @@ export function BudgetTab({
           </div>
 
           <div className={styles.pnlMetricsStrip}>
-            <div className={styles.pnlMetricBox} style={{ background: "#ffffff" }}>
+            <div className={styles.pnlMetricBox} >
               <div className={styles.pnlMetricLabel}>Sisa Target</div>
               <div className={styles.pnlMetricVal}>{formatRupiah(monthStats.gap)}</div>
             </div>
-            <div className={styles.pnlMetricBox} style={{ background: "#ffffff" }}>
+            <div className={styles.pnlMetricBox} >
               <div className={styles.pnlMetricLabel}>Sisa Hari Bulan Ini</div>
               <div className={styles.pnlMetricVal}>{monthStats.daysRemaining} hari</div>
             </div>
-            <div className={styles.pnlMetricBox} style={{ background: "#ffffff" }}>
+            <div className={styles.pnlMetricBox} >
               <div className={styles.pnlMetricLabel}>Butuh Rata-Rata / Hari</div>
               <div className={styles.pnlMetricVal}>{formatRupiah(monthStats.dailyNeeded)}</div>
             </div>
-            <div className={styles.pnlMetricBox} style={{ background: "#ffffff" }}>
+            <div className={styles.pnlMetricBox} >
               <div className={styles.pnlMetricLabel}>Total Pengeluaran Bulan Ini</div>
-              <div className={styles.pnlMetricVal} style={{ color: "#a44b5c" }}>
+              <div className={styles.pnlMetricVal} style={{ color: "#b42318" }}>
                 {formatRupiah(monthStats.monthExpense)}
               </div>
             </div>
@@ -188,9 +186,7 @@ export function BudgetTab({
           <div>
             <h2 className={styles.cardTitle}>Anggaran Pengeluaran per Kategori</h2>
             <p className={styles.cardSub}>
-              Tetapkan batas pengeluaran bulanan agar biaya iklan, hosting, dan operasional tetap
-              terkendali. Total pagu:{" "}
-              <strong>{formatRupiah(totalBudgetAllocated)} / bulan</strong>.
+              Total pagu <strong>{formatRupiah(totalBudgetAllocated)} / bulan</strong>.
             </p>
           </div>
         </div>
@@ -250,8 +246,7 @@ export function BudgetTab({
 
         {budgets.length === 0 ? (
           <div className={styles.emptyInline}>
-            Belum ada anggaran kategori yang ditetapkan. Tambahkan batas pengeluaran bulanan di atas
-            untuk mulai memantau realisasi anggaran.
+            Belum ada anggaran kategori. Tetapkan batas bulanan di atas untuk mulai memantau realisasi.
           </div>
         ) : (
           <div className={styles.budgetGrid}>
@@ -271,8 +266,8 @@ export function BudgetTab({
                 >
                   <div className={styles.budgetHead}>
                     <div>
-                      <strong style={{ fontSize: 13.5, color: "#131b2e" }}>{b.kategori}</strong>
-                      <div style={{ fontSize: 11.5, color: "#767e92" }}>
+                      <strong style={{ fontSize: 13.5, color: "#16191d" }}>{b.kategori}</strong>
+                      <div style={{ fontSize: 11.5, color: "#6b7280" }}>
                         Terpakai {formatRupiah(spent)} dari {formatRupiah(b.batas_bulanan)}
                       </div>
                     </div>
@@ -313,7 +308,7 @@ export function BudgetTab({
                     />
                   </div>
 
-                  <div style={{ fontSize: 11.5, color: isOver ? "#a44b5c" : "#4e566a" }}>
+                  <div style={{ fontSize: 11.5, color: isOver ? "#b42318" : "#3f4750" }}>
                     {isOver
                       ? `Melebihi anggaran sebesar ${formatRupiah(Math.abs(remaining))}`
                       : `Sisa anggaran bulan ini: ${formatRupiah(remaining)}`}

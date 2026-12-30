@@ -221,7 +221,7 @@ export default function PreviewMusicPicker({
           className={styles.btnGhost}
           style={{ height: 34, padding: "0 12px" }}
         >
-          {uploading ? "Mengunggah..." : "⬆ Unggah MP3 / M4A"}
+          {uploading ? "Mengunggah..." : "Unggah MP3 / M4A"}
         </button>
 
         {hasTrack ? (
@@ -232,7 +232,7 @@ export default function PreviewMusicPicker({
               isPlayingCurrent ? styles.musicPlayBtnActive : ""
             }`}
           >
-            {isPlayingCurrent ? "■ Hentikan Tes" : "▶ Tes Putar"}
+            {isPlayingCurrent ? "Hentikan Tes" : "Tes Putar"}
           </button>
         ) : null}
 
@@ -241,7 +241,7 @@ export default function PreviewMusicPicker({
             type="button"
             onClick={handleClear}
             className={styles.btnGhost}
-            style={{ height: 34, padding: "0 12px", color: "#991b1b" }}
+            style={{ height: 34, padding: "0 12px", color: "#b42318" }}
           >
             Hapus Musik
           </button>
@@ -323,7 +323,7 @@ export default function PreviewMusicPicker({
                     <img src={r.thumbnail} alt="" className={styles.ytMiniThumb} />
                   ) : (
                     <span className={styles.ytMiniThumbFallback} aria-hidden="true">
-                      ♪
+                      —
                     </span>
                   )}
                   <div className={styles.ytMiniMeta}>
@@ -340,14 +340,14 @@ export default function PreviewMusicPicker({
                         isPlayingYt ? styles.musicPlayBtnActive : ""
                       }`}
                     >
-                      {isPlayingYt ? "■ Stop" : "▶ Dengar"}
+                      {isPlayingYt ? "Stop" : "Dengar"}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleSelectYouTube(r)}
                       className={isSelected ? styles.ytMiniUseSelected : styles.ytMiniUseBtn}
                     >
-                      {isSelected ? "✓ Dipakai" : "Pakai"}
+                      {isSelected ? "Dipakai" : "Pakai"}
                     </button>
                   </div>
                   {isPlayingYt ? (

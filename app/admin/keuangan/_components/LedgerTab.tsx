@@ -8,7 +8,6 @@ import {
   IconEdit,
   IconExternalLink,
   IconPlus,
-  IconReceipt,
   IconSearch,
   IconTrash,
 } from "@/components/icons";
@@ -219,23 +218,24 @@ export function LedgerTab({
     <section className={styles.card}>
       <div className={styles.cardHead}>
         <div>
-          <h2 className={styles.cardTitle}>Buku Kas &amp; Jurnal Transaksi</h2>
-          <p className={styles.cardSub}>
-            Dilengkapi saldo berjalan kronologis, status pembayaran, filter multi-dimensi, dan aksi
-            massal.
-          </p>
+          <h2 className={styles.cardTitle}>Buku Kas</h2>
+          <p className={styles.cardSub}>Saldo berjalan dihitung kronologis dari semua transaksi.</p>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div className={styles.headActions}>
           <button
             type="button"
             onClick={exportLedgerCsv}
             disabled={visibleEntries.length === 0}
-            className={shellStyles.btn}
+            className={`${shellStyles.btn} ${shellStyles.btnGhost}`}
           >
             <IconDownload size={13} />
-            <span>Ekspor Buku Kas</span>
+            <span>Ekspor CSV</span>
           </button>
-          <button type="button" onClick={onCreateIncome} className={shellStyles.btn}>
+          <button
+            type="button"
+            onClick={onCreateIncome}
+            className={`${shellStyles.btn} ${shellStyles.btnPrimary}`}
+          >
             <IconPlus size={13} />
             <span>Tambah Pemasukan</span>
           </button>
@@ -406,7 +406,7 @@ export function LedgerTab({
                           aria-label={`Pilih ${entry.deskripsi}`}
                         />
                       ) : (
-                        <span style={{ color: "#c9c2b4" }}>—</span>
+                        <span style={{ color: "#c8ccd2" }}>—</span>
                       )}
                     </td>
                     <td className={styles.dateCell}>{formatDateId(entry.tanggal)}</td>
@@ -422,9 +422,7 @@ export function LedgerTab({
                     </td>
                     <td>
                       {entry.source === "order" ? (
-                        <span className={styles.sourceBadgeOrder}>
-                          <IconReceipt size={10} /> Pesanan
-                        </span>
+                        <span className={styles.sourceBadgeOrder}>Pesanan</span>
                       ) : (
                         <span className={styles.sourceBadgeManual}>Manual</span>
                       )}
@@ -442,14 +440,14 @@ export function LedgerTab({
                           ) : null}
                         </>
                       ) : (
-                        <span style={{ color: "#b7b0a2" }}>—</span>
+                        <span style={{ color: "#c8ccd2" }}>—</span>
                       )}
                     </td>
                     <td className={styles.colRight}>
                       {entry.tipe === "expense" ? (
                         <div className={styles.amountExpense}>-{formatRupiah(entry.nominal)}</div>
                       ) : (
-                        <span style={{ color: "#b7b0a2" }}>—</span>
+                        <span style={{ color: "#c8ccd2" }}>—</span>
                       )}
                     </td>
                     <td className={`${styles.colRight} ${styles.balanceCell}`}>

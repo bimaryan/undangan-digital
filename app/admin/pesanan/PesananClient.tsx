@@ -6,14 +6,13 @@ import { useRouter } from "next/navigation";
 import {
   IconCheck,
   IconCheckCircle,
-  IconClock,
   IconCopy,
   IconEdit,
   IconExternalLink,
+  IconMessageSquare,
   IconRefresh,
   IconReceipt,
   IconSearch,
-  IconSparkles,
   IconTrash,
   IconWhatsApp,
   IconXCircle,
@@ -121,7 +120,7 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<
     "all" | "pending" | "confirmed" | "cancelled"
-  >("all");
+  >("pending");
   const [search, setSearch] = useState("");
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [notice, setNotice] = useState<{
@@ -244,6 +243,7 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                 }
               }
             } else if (searchKode) {
+              setFilter("all");
               setSearch(searchKode);
             }
           }
@@ -554,9 +554,11 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
       <AdminShell
         eyebrow="Manajemen Pesanan"
         title="Pesanan Masuk & Konfirmasi"
-        subtitle="Tinjau pesanan baru, aktifkan undangan, lalu kirim tautan ke pemesan"
+        subtitle="Antrian verifikasi pembayaran & konfirmasi undangan. Arsip semua pesanan ada di Riwayat Pesanan."
         status={
-          <span className={`${shellStyles.pill} ${shellStyles.pillWarning}`}>
+          <span
+            className={`${styles.headStatus} ${counts.pending > 0 ? styles.headStatusWarn : ""}`}
+          >
             {counts.pending} menunggu konfirmasi
           </span>
         }
@@ -564,7 +566,7 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
           <button
             type="button"
             onClick={loadOrders}
-            className={shellStyles.btn}
+            className={`${shellStyles.btn} ${shellStyles.btnGhost}`}
           >
             <IconRefresh size={14} />
             <span>Segarkan</span>
@@ -575,40 +577,10 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
         onLogout={logout}
       >
         <div className={styles.container}>
-          {/* STATS */}
-          <div className={styles.statsGrid}>
-            <div className={styles.statCard}>
-              <div className={`${styles.statBar} ${styles.statBarAmber}`} />
-              <span className={styles.statLabel}>Menunggu Konfirmasi</span>
-              <div className={`${styles.statVal} ${styles.statValAmber}`}>
-                {counts.pending}
-              </div>
-            </div>
-            <div className={styles.statCard}>
-              <div className={`${styles.statBar} ${styles.statBarSage}`} />
-              <span className={styles.statLabel}>Terkonfirmasi</span>
-              <div className={`${styles.statVal} ${styles.statValSage}`}>
-                {counts.confirmed}
-              </div>
-            </div>
-            <div className={styles.statCard}>
-              <div className={`${styles.statBar} ${styles.statBarRose}`} />
-              <span className={styles.statLabel}>Dibatalkan</span>
-              <div className={`${styles.statVal} ${styles.statValRose}`}>
-                {counts.cancelled}
-              </div>
-            </div>
-            <div className={styles.statCard}>
-              <div className={`${styles.statBar} ${styles.statBarNavy}`} />
-              <span className={styles.statLabel}>Total Pesanan</span>
-              <div className={styles.statVal}>{counts.total}</div>
-            </div>
-          </div>
-
           {justVerifiedOrder ? (
             <div role="status" className={`${styles.alert} ${styles.alertSuccess}`}>
               <span>
-                ✓ Pembayaran <strong>{justVerifiedOrder.kode_pesanan}</strong> (
+                Pembayaran <strong>{justVerifiedOrder.kode_pesanan}</strong> (
                 {justVerifiedOrder.nama_pemesan}) berhasil diverifikasi. Lanjutkan kirim tautan
                 formulir kelengkapan data ke WhatsApp pembeli:
               </span>
@@ -617,10 +589,9 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                   type="button"
                   onClick={() => sendIntakeFormLinkWa(justVerifiedOrder)}
                   className={styles.btnSage}
-                  style={{ height: 32, padding: "0 12px" }}
                 >
                   <IconWhatsApp size={14} />
-                  <span>Kirim Link Form ke WA Pembeli →</span>
+                  <span>Kirim Link Form ke WA</span>
                 </button>
                 <button
                   type="button"
@@ -643,10 +614,7 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                   : styles.alertError
               }`}
             >
-              <span>
-                {notice.type === "success" ? "✓ " : "⚠ "}
-                {notice.text}
-              </span>
+              <span>{notice.text}</span>
               <button
                 type="button"
                 onClick={() => setNotice(null)}
@@ -660,46 +628,52 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
 
           <div className={styles.mainCard}>
             <div className={styles.toolbar}>
-              <div className={styles.filterGroup}>
+              <div className={styles.tabs} role="tablist" aria-label="Filter status pesanan">
                 <button
                   type="button"
-                  onClick={() => setFilter("all")}
-                  className={`${styles.filterPill} ${filter === "all" ? styles.filterPillActive : ""}`}
-                >
-                  Semua ({counts.total})
-                </button>
-                <button
-                  type="button"
+                  role="tab"
+                  aria-selected={filter === "pending"}
                   onClick={() => setFilter("pending")}
-                  className={`${styles.filterPill} ${
-                    filter === "pending" ? styles.filterPillActive : ""
-                  }`}
+                  className={`${styles.tab} ${filter === "pending" ? styles.tabActive : ""}`}
                 >
-                  Menunggu ({counts.pending})
+                  Menunggu
+                  <span className={styles.tabCount}>{counts.pending}</span>
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={filter === "confirmed"}
                   onClick={() => setFilter("confirmed")}
-                  className={`${styles.filterPill} ${
-                    filter === "confirmed" ? styles.filterPillActive : ""
-                  }`}
+                  className={`${styles.tab} ${filter === "confirmed" ? styles.tabActive : ""}`}
                 >
-                  Terkonfirmasi ({counts.confirmed})
+                  Dikonfirmasi
+                  <span className={styles.tabCount}>{counts.confirmed}</span>
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={filter === "cancelled"}
                   onClick={() => setFilter("cancelled")}
-                  className={`${styles.filterPill} ${
-                    filter === "cancelled" ? styles.filterPillActive : ""
-                  }`}
+                  className={`${styles.tab} ${filter === "cancelled" ? styles.tabActive : ""}`}
                 >
-                  Dibatalkan ({counts.cancelled})
+                  Dibatalkan
+                  <span className={styles.tabCount}>{counts.cancelled}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === "all"}
+                  onClick={() => setFilter("all")}
+                  className={`${styles.tab} ${filter === "all" ? styles.tabActive : ""}`}
+                >
+                  Semua
+                  <span className={styles.tabCount}>{counts.total}</span>
                 </button>
               </div>
 
               <div className={styles.searchWrap}>
                 <span className={styles.searchIcon}>
-                  <IconSearch size={15} />
+                  <IconSearch size={14} />
                 </span>
                 <input
                   type="text"
@@ -707,7 +681,7 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Cari kode, nama, WA, tema..."
                   aria-label="Cari pesanan"
-                  className={`${styles.input} ${styles.searchInput}`}
+                  className={styles.searchInput}
                 />
               </div>
             </div>
@@ -723,7 +697,9 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                 <p className={styles.emptyTitle}>
                   {search
                     ? "Tidak ada pesanan yang cocok."
-                    : "Belum ada pesanan pada kategori ini."}
+                    : filter === "pending"
+                      ? "Tidak ada pesanan yang menunggu konfirmasi."
+                      : "Belum ada pesanan pada kategori ini."}
                 </p>
                 <p className={styles.emptyDesc}>
                   Pesanan yang dikirim calon pembeli melalui halaman depan
@@ -731,65 +707,93 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                 </p>
               </div>
             ) : (
-              <div className={styles.orderList}>
+              <>
+                <div className={styles.tableHead} aria-hidden="true">
+                  <span>Pesanan</span>
+                  <span>Kontak</span>
+                  <span>Pembayaran</span>
+                  <span>Status</span>
+                  <span className={styles.headActions}>Aksi</span>
+                </div>
+                <ul className={styles.rows}>
                 {filteredOrders.map((order) => {
                   const cat = getCategoryById(order.kategori);
-                  const cardClass =
-                    order.status === "pending"
-                      ? styles.orderCardPending
-                      : order.status === "confirmed"
-                        ? styles.orderCardConfirmed
-                        : "";
-
                   return (
-                    <article
-                      key={order.id}
-                      className={`${styles.orderCard} ${cardClass}`}
-                    >
-                      <div className={styles.orderHead}>
-                        <div className={styles.orderMetaLine}>
-                          <span className={styles.orderCode}>
-                            {order.kode_pesanan}
+                    <li key={order.id} className={styles.rowItem}>
+                    <article className={styles.orderCard}>
+                      <div className={styles.rowGrid}>
+                        <div className={styles.cellMain}>
+                          <h2 className={styles.orderTitle}>
+                            {order.judul_acara || order.nama_pemesan}
+                          </h2>
+                          {order.judul_acara ? (
+                            <p className={styles.orderSub}>{order.nama_pemesan}</p>
+                          ) : null}
+                          <code className={styles.orderCode}>{order.kode_pesanan}</code>
+                          <div className={styles.orderMetaLine}>
+                            <span className={`${styles.badge} ${styles.badgeTheme}`}>
+                              {order.nama_tema} · {cat.label}
+                            </span>
+                            {order.layout_id ? (
+                              <span className={`${styles.badge} ${styles.badgeTheme}`}>
+                                Grid: {getCategoryLayoutLabel(order.kategori, order.layout_id)}
+                              </span>
+                            ) : null}
+                            {order.voucher_kode ? (
+                              <span className={`${styles.badge} ${styles.badgeIntakeDone}`}>
+                                {order.voucher_kode} (-{order.diskon_persen || 0}%)
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+
+                        <div className={styles.cellContact}>
+                          <span className={styles.contactMain}>{order.whatsapp}</span>
+                          <span className={styles.contactSub}>
+                            {new Date(order.created_at).toLocaleDateString("id-ID", {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
                           </span>
+                          <span className={styles.contactSub}>
+                            {order.tanggal_acara
+                              ? `Acara: ${order.tanggal_acara}`
+                              : "Belum ada tanggal acara"}
+                          </span>
+                        </div>
+
+                        <div className={styles.cellPay}>
+                          <span className={styles.payMain}>
+                            {payStatusLabel(order.status_bayar)}
+                            {typeof order.nominal === "number"
+                              ? ` · ${formatRupiahCompact(order.nominal)}`
+                              : ""}
+                          </span>
+                          {order.voucher_kode && order.harga_awal ? (
+                            <span className={styles.payNote}>
+                              Awal {formatRupiahCompact(order.harga_awal)} · Hemat{" "}
+                              {formatRupiahCompact(order.diskon_nominal || 0)}
+                            </span>
+                          ) : null}
+                        </div>
+
+                        <div className={styles.cellStatus}>
                           {order.status === "pending" ? (
-                            <span
-                              className={`${styles.badge} ${styles.badgePending}`}
-                            >
-                              <IconClock size={12} />
-                              <span>Menunggu Konfirmasi</span>
+                            <span className={`${styles.badge} ${styles.badgePending}`}>
+                              Menunggu
                             </span>
                           ) : order.status === "confirmed" ? (
-                            <span
-                              className={`${styles.badge} ${styles.badgeConfirmed}`}
-                            >
-                              <IconCheckCircle size={12} />
-                              <span>Terkonfirmasi</span>
+                            <span className={`${styles.badge} ${styles.badgeConfirmed}`}>
+                              Dikonfirmasi
                             </span>
                           ) : (
-                            <span
-                              className={`${styles.badge} ${styles.badgeCancelled}`}
-                            >
-                              <IconXCircle size={12} />
-                              <span>Dibatalkan</span>
+                            <span className={`${styles.badge} ${styles.badgeCancelled}`}>
+                              Dibatalkan
                             </span>
                           )}
-                          <span
-                            className={`${styles.badge} ${styles.badgeTheme}`}
-                          >
-                            {order.nama_tema} · {cat.label}
-                          </span>
-                          {order.layout_id ? (
-                            <span
-                              className={`${styles.badge} ${styles.badgeTheme}`}
-                            >
-                              Grid: {getCategoryLayoutLabel(order.kategori, order.layout_id)}
-                            </span>
-                          ) : null}
-                          {order.voucher_kode ? (
-                            <span className={`${styles.badge} ${styles.badgeIntakeDone}`}>
-                              🎟 {order.voucher_kode} (-{order.diskon_persen || 0}%)
-                            </span>
-                          ) : null}
                           {order.status !== "cancelled" ? (() => {
                             const intakeState = normalizeIntakeStatus(order.intake_status);
                             const isUnread = hasUnreadIntakeUpdate(order);
@@ -805,95 +809,192 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                               >
                                 {intakeState === "submitted"
                                   ? isUnread
-                                    ? "● Data Pembeli Baru"
-                                    : "✓ Data Pembeli Masuk"
+                                    ? "Data pembeli baru"
+                                    : "Data pembeli masuk"
                                   : intakeState === "draft"
-                                    ? "✎ Draf Data Pembeli"
-                                    : "Belum Isi Data"}
+                                    ? "Draf data pembeli"
+                                    : "Belum isi data"}
                               </span>
                             );
                           })() : null}
                           {order.status === "confirmed" &&
                           order.undangan_status === "archived" ? (
-                            <span
-                              className={`${styles.badge} ${styles.badgePending}`}
-                            >
-                              Undangan Diarsipkan
+                            <span className={`${styles.badge} ${styles.badgeTheme}`}>
+                              Undangan diarsipkan
                             </span>
                           ) : null}
-                          {order.status === "confirmed" &&
-                          !order.undangan_slug ? (
-                            <span
-                              className={`${styles.badge} ${styles.badgeCancelled}`}
-                            >
-                              Undangan Dihapus
+                          {order.status === "confirmed" && !order.undangan_slug ? (
+                            <span className={`${styles.badge} ${styles.badgeCancelled}`}>
+                              Undangan dihapus
                             </span>
                           ) : null}
                         </div>
-                        <span className={styles.orderDate}>
-                          {new Date(order.created_at).toLocaleDateString(
-                            "id-ID",
-                            {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            },
-                          )}
-                        </span>
-                      </div>
 
-                      <div className={styles.orderGrid}>
-                        <div>
-                          <span className={styles.infoLabel}>
-                            Pemesan / Tuan Rumah
-                          </span>
-                          <div className={styles.infoVal}>
-                            {order.nama_pemesan}
-                          </div>
-                        </div>
-                        <div>
-                          <span className={styles.infoLabel}>
-                            Nomor WhatsApp
-                          </span>
-                          <div className={styles.infoVal}>{order.whatsapp}</div>
-                        </div>
-                        <div>
-                          <span className={styles.infoLabel}>
-                            Acara &amp; Rencana Tanggal
-                          </span>
-                          <div className={styles.infoVal}>
-                            {order.judul_acara || "—"}
-                            {order.tanggal_acara
-                              ? ` · ${order.tanggal_acara}`
-                              : ""}
-                          </div>
-                        </div>
-                        <div>
-                          <span className={styles.infoLabel}>
-                            Pembayaran
-                          </span>
-                          <div className={styles.infoVal}>
-                            {payStatusLabel(order.status_bayar)}
-                            {typeof order.nominal === "number"
-                              ? ` · ${formatRupiahCompact(order.nominal)}`
-                              : ""}
-                            {order.voucher_kode && order.harga_awal ? (
-                              <span
-                                style={{
-                                  display: "block",
-                                  fontSize: 11,
-                                  color: "#166534",
-                                  fontWeight: 600,
-                                  marginTop: 2,
-                                }}
+                        <div className={styles.cellActions}>
+                          {order.status !== "cancelled" ? (() => {
+                            const intakeState = normalizeIntakeStatus(order.intake_status);
+                            const hasIntake =
+                              intakeState === "submitted" || intakeState === "draft";
+                            const dataLabel =
+                              intakeState === "submitted"
+                                ? hasUnreadIntakeUpdate(order)
+                                  ? "Lihat data pembeli baru"
+                                  : "Lihat data pembeli"
+                                : intakeState === "draft"
+                                  ? "Lihat draf data pembeli"
+                                  : "Data pembeli masih kosong";
+                            return (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => sendIntakeFormLinkWa(order)}
+                                  className={`${styles.iconBtn} ${styles.iconBtnSage}`}
+                                  title="Kirim form data ke WhatsApp pembeli"
+                                  aria-label={`Kirim form data ke WhatsApp ${order.nama_pemesan}`}
+                                >
+                                  <IconWhatsApp size={14} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => openIntakeViewer(order)}
+                                  className={`${styles.iconBtn} ${
+                                    hasIntake ? styles.iconBtnNavy : ""
+                                  }`}
+                                  title={dataLabel}
+                                  aria-label={dataLabel}
+                                >
+                                  <IconReceipt size={14} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => copyIntakeFormLink(order)}
+                                  className={styles.iconBtn}
+                                  title={
+                                    copiedIntakeId === order.id
+                                      ? "Link form tersalin"
+                                      : "Salin link form data"
+                                  }
+                                  aria-label={`Salin link form data ${order.nama_pemesan}`}
+                                >
+                                  {copiedIntakeId === order.id ? (
+                                    <IconCheck size={14} />
+                                  ) : (
+                                    <IconCopy size={14} />
+                                  )}
+                                </button>
+                              </>
+                            );
+                          })() : null}
+
+                          {order.status === "pending" ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => openPayModal(order)}
+                                className={`${styles.iconBtn} ${styles.iconBtnAmber}`}
+                                title="Verifikasi pembayaran"
+                                aria-label={`Verifikasi pembayaran ${order.nama_pemesan}`}
                               >
-                                Awal {formatRupiahCompact(order.harga_awal)} · Hemat{" "}
-                                {formatRupiahCompact(order.diskon_nominal || 0)}
-                              </span>
-                            ) : null}
-                          </div>
+                                <IconCheckCircle size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openConfirmModal(order)}
+                                className={`${styles.iconBtn} ${styles.iconBtnPrimary}`}
+                                title="Konfirmasi & buat undangan"
+                                aria-label={`Konfirmasi dan buat undangan ${order.nama_pemesan}`}
+                              >
+                                <IconCheck size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleStatusChange(order, "cancelled")}
+                                className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+                                title="Batalkan pesanan"
+                                aria-label={`Batalkan pesanan ${order.nama_pemesan}`}
+                              >
+                                <IconXCircle size={14} />
+                              </button>
+                            </>
+                          ) : null}
+
+                          {order.status === "confirmed" && order.undangan_slug ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => sendLinksToCustomerWa(order)}
+                                className={`${styles.iconBtn} ${styles.iconBtnSage}`}
+                                title="Kirim link undangan ke WhatsApp pemesan"
+                                aria-label={`Kirim link undangan ke WhatsApp ${order.nama_pemesan}`}
+                              >
+                                <IconWhatsApp size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void resendTokenViaBot(order)}
+                                className={`${styles.iconBtn} ${styles.iconBtnAmber}`}
+                                title="Kirim token akses via bot WhatsApp"
+                                aria-label={`Kirim token akses via bot untuk ${order.nama_pemesan}`}
+                              >
+                                <IconMessageSquare size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => copyHostLink(order)}
+                                className={styles.iconBtn}
+                                title={copiedId === order.id ? "Link tuan rumah tersalin" : "Salin link tuan rumah"}
+                                aria-label={`Salin link tuan rumah ${order.nama_pemesan}`}
+                              >
+                                {copiedId === order.id ? (
+                                  <IconCheck size={14} />
+                                ) : (
+                                  <IconCopy size={14} />
+                                )}
+                              </button>
+                              <Link
+                                href={`/admin/editor/${encodeURIComponent(order.undangan_slug)}/identitas`}
+                                prefetch={false}
+                                className={styles.iconBtn}
+                                title="Edit undangan"
+                                aria-label={`Edit undangan ${order.nama_pemesan}`}
+                              >
+                                <IconEdit size={14} />
+                              </Link>
+                              <a
+                                href={`/u/${order.undangan_slug}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={styles.iconBtn}
+                                title="Lihat halaman publik"
+                                aria-label={`Lihat halaman publik ${order.nama_pemesan}`}
+                              >
+                                <IconExternalLink size={14} />
+                              </a>
+                            </>
+                          ) : null}
+
+                          {order.status === "cancelled" ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleStatusChange(order, "pending")}
+                                className={`${styles.iconBtn} ${styles.iconBtnSage}`}
+                                title="Pulihkan ke menunggu"
+                                aria-label={`Pulihkan pesanan ${order.nama_pemesan} ke menunggu`}
+                              >
+                                <IconRefresh size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteOrder(order)}
+                                className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+                                title="Hapus pesanan permanen"
+                                aria-label={`Hapus pesanan ${order.nama_pemesan} permanen`}
+                              >
+                                <IconTrash size={14} />
+                              </button>
+                            </>
+                          ) : null}
                         </div>
                       </div>
 
@@ -913,18 +1014,12 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                       {order.status === "confirmed" && order.undangan_slug ? (
                         <div className={styles.confirmedLinksBox}>
                           <div className={styles.linkRow}>
-                            <span className={styles.infoLabel}>
-                              URL Undangan Publik
-                            </span>
-                            <span className={styles.linkCode}>
-                              /u/{order.undangan_slug}
-                            </span>
+                            <span className={styles.infoLabel}>URL Undangan Publik</span>
+                            <span className={styles.linkCode}>/u/{order.undangan_slug}</span>
                           </div>
                           {order.undangan_akses_token ? (
                             <div className={styles.linkRow}>
-                              <span className={styles.infoLabel}>
-                                Tautan Panel Tuan Rumah
-                              </span>
+                              <span className={styles.infoLabel}>Tautan Panel Tuan Rumah</span>
                               <span className={styles.linkCode}>
                                 /kelola/{order.undangan_slug}/masuk#token=
                                 {order.undangan_akses_token}
@@ -934,180 +1029,12 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                         </div>
                       ) : null}
 
-                      <div className={styles.orderActions}>
-                        {order.status !== "cancelled" ? (() => {
-                          const intakeState = normalizeIntakeStatus(order.intake_status);
-                          const hasIntake = intakeState === "submitted" || intakeState === "draft";
-                          const isPayVerified =
-                            Boolean(order.metode_bayar?.trim()) &&
-                            (order.status_bayar === "paid" || order.status_bayar === "partial");
-                          return (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => sendIntakeFormLinkWa(order)}
-                                className={
-                                  isPayVerified && intakeState !== "submitted"
-                                    ? styles.btnSage
-                                    : styles.btnSecondary
-                                }
-                                title="Buka WhatsApp pembeli dengan pesan template & link formulir data undangan"
-                              >
-                                <IconWhatsApp size={14} />
-                                <span>Kirim Form ke WA</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => openIntakeViewer(order)}
-                                className={
-                                  hasIntake ? styles.btnIntakeHighlight : styles.btnSecondary
-                                }
-                                title="Lihat data isian pembeli sebagai acuan pengisian undangan"
-                              >
-                                <IconReceipt size={14} />
-                                <span>
-                                  {intakeState === "submitted"
-                                    ? hasUnreadIntakeUpdate(order)
-                                      ? "Lihat Data Baru ●"
-                                      : "Lihat Data Pembeli ✓"
-                                    : intakeState === "draft"
-                                      ? "Lihat Draf Data"
-                                      : "Data Pembeli (Kosong)"}
-                                </span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => copyIntakeFormLink(order)}
-                                className={styles.btnSecondary}
-                                title="Salin link formulir lanjutan untuk dikirim ke pembeli"
-                              >
-                                {copiedIntakeId === order.id ? (
-                                  <IconCheck size={14} />
-                                ) : (
-                                  <IconCopy size={14} />
-                                )}
-                                <span>
-                                  {copiedIntakeId === order.id
-                                    ? "Link Form Tersalin"
-                                    : "Salin Link Form"}
-                                </span>
-                              </button>
-                            </>
-                          );
-                        })() : null}
-
-                        {order.status === "pending" ? (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => openPayModal(order)}
-                              className={styles.btnSage}
-                            >
-                              <IconReceipt size={14} />
-                              <span>Verifikasi Pembayaran</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => openConfirmModal(order)}
-                              className={styles.btnPrimary}
-                            >
-                              <IconCheckCircle size={14} />
-                              <span>Konfirmasi &amp; Buat Undangan</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleStatusChange(order, "cancelled")
-                              }
-                              className={styles.btnDangerGhost}
-                            >
-                              <IconXCircle size={14} />
-                              <span>Batalkan</span>
-                            </button>
-                          </>
-                        ) : null}
-
-                        {order.status === "confirmed" && order.undangan_slug ? (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => sendLinksToCustomerWa(order)}
-                              className={styles.btnSage}
-                            >
-                              <IconWhatsApp size={15} />
-                              <span>Kirim Link ke WA Pemesan</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void resendTokenViaBot(order)}
-                              className={styles.btnSecondary}
-                            >
-                              <IconWhatsApp size={15} />
-                              <span>Kirim Token via Bot</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => copyHostLink(order)}
-                              className={styles.btnSecondary}
-                            >
-                              {copiedId === order.id ? (
-                                <IconCheck size={14} />
-                              ) : (
-                                <IconCopy size={14} />
-                              )}
-                              <span>
-                                {copiedId === order.id
-                                  ? "Tersalin"
-                                  : "Salin Link Tuan Rumah"}
-                              </span>
-                            </button>
-                            <Link
-                              href={`/admin/editor/${encodeURIComponent(order.undangan_slug)}/identitas`}
-                              prefetch={false}
-                              className={styles.btnSecondary}
-                            >
-                              <IconEdit size={14} />
-                              <span>Edit Undangan</span>
-                            </Link>
-                            <a
-                              href={`/u/${order.undangan_slug}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={styles.btnSecondary}
-                            >
-                              <span>Lihat</span>
-                              <IconExternalLink size={13} />
-                            </a>
-                          </>
-                        ) : null}
-
-                        {order.status === "cancelled" ? (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleStatusChange(order, "pending")
-                              }
-                              className={styles.btnSecondary}
-                            >
-                              <IconRefresh size={14} />
-                              <span>Pulihkan ke Menunggu</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteOrder(order)}
-                              className={styles.btnDangerGhost}
-                            >
-                              <IconTrash size={14} />
-                              <span>Hapus</span>
-                            </button>
-                          </>
-                        ) : null}
-                      </div>
                     </article>
+                    </li>
                   );
                 })}
-              </div>
+                </ul>
+              </>
             )}
           </div>
         </div>
@@ -1198,7 +1125,7 @@ export default function PesananClient({ adminEmail }: { adminEmail?: string }) {
                       onClick={() => setCustomToken(generateClientToken())}
                       className={styles.btnSecondary}
                     >
-                      <IconSparkles size={13} />
+                      <IconRefresh size={13} />
                       <span>Acak</span>
                     </button>
                   </div>

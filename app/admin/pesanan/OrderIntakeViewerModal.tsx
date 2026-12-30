@@ -149,10 +149,10 @@ export default function OrderIntakeViewerModal({
               }`}
             >
               {status === "submitted"
-                ? "✓ Data Lengkap Terkirim"
+                ? "Data lengkap terkirim"
                 : status === "draft"
-                  ? "✎ Masih Draf"
-                  : "Belum Diisi Pembeli"}
+                  ? "Masih draf"
+                  : "Belum diisi pembeli"}
             </span>
             <span className={`${styles.badge} ${styles.badgeTheme}`}>
               {cat.label}

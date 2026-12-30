@@ -1,0 +1,301 @@
+/*
+ * Riwayat Pesanan — flat table UI, bahasa visual sama dengan Laporan Keuangan:
+ * hairline border, radius kecil, tanpa shadow/gradien/serif/pill.
+ * Warna hanya untuk dot status. Semua angka tabular-nums.
+ */
+.page {
+  --ink: #16191d;
+  --ink-2: #3f4750;
+  --muted: #6b7280;
+  --faint: #9aa1ab;
+  --line: #e4e0d4;
+  --line-soft: #edeae1;
+  --line-strong: #d6d0bf;
+  --surface: #ffffff;
+  --surface-2: #faf9f5;
+  --pos: #177245;
+  --warn: #b54708;
+
+  min-height: 100vh;
+  background: transparent;
+  color: var(--ink);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page *,
+.page *::before,
+.page *::after {
+  box-sizing: border-box;
+}
+
+.container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Total di header AdminShell: teks polos, bukan pill */
+.headCount {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* =========================================
+   RINGKASAN (satu strip terbagi hairline)
+   ========================================= */
+.summaryStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.summaryCell {
+  background: var(--surface);
+  padding: 13px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.summaryLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.summaryVal {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+   TOOLBAR: segmented filter + search
+   ========================================= */
+.toolbar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filterGroup {
+  display: inline-flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.filterBtn {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-family: Inter, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.filterBtn:last-child { border-right: 0; }
+.filterBtn:hover { color: var(--ink); background: var(--surface-2); }
+.filterBtnActive { background: var(--ink); color: #fff; font-weight: 600; }
+.filterBtnActive:hover { background: var(--ink); color: #fff; }
+.filterCount { color: var(--faint); font-weight: 500; }
+.filterBtnActive .filterCount { color: rgba(255, 255, 255, 0.65); }
+
+.searchWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 220px;
+  flex: 0 1 300px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--faint);
+}
+.searchWrap:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px rgba(22, 25, 29, 0.08);
+  color: var(--muted);
+}
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: Inter, sans-serif;
+  font-size: 12.5px;
+}
+
+/* =========================================
+   TABEL RIWAYAT
+   ========================================= */
+.tablePanel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.table { width: 100%; border-collapse: collapse; min-width: 780px; }
+.table th {
+  padding: 8px 12px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+}
+.table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: middle;
+  font-size: 12.5px;
+}
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover td { background: var(--surface-2); }
+
+.colRight { text-align: right !important; }
+
+.orderTitle { font-weight: 600; color: var(--ink); line-height: 1.35; }
+.orderSub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.orderCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.tableMain { font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.tableSub { margin-top: 1px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+
+/* status: dot + teks, tanpa latar pill */
+.statusPending, .statusConfirmed, .statusCancelled {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.statusPending::before,
+.statusConfirmed::before,
+.statusCancelled::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.statusPending::before { background: var(--warn); }
+.statusConfirmed::before { background: var(--pos); }
+.statusCancelled::before { background: var(--faint); }
+.statusCancelled { color: var(--muted); }
+
+/* aksi baris: outline tipis */
+.rowActions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.rowBtn {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: Inter, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rowBtn:hover { border-color: var(--ink); color: var(--ink); }
+
+.emptyState {
+  padding: 22px 8px;
+  text-align: center;
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.tableFooter {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.tableFooter strong { color: var(--ink); font-weight: 600; }
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+@media (max-width: 900px) {
+  .summaryStrip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .summaryStrip { grid-template-columns: 1fr 1fr; }
+  .tablePanel { padding: 13px; }
+  .searchWrap { flex: 1 1 100%; }
+  .filterGroup { display: flex; width: 100%; overflow-x: auto; }
+  .filterBtn { flex: 1 0 auto; }
+}

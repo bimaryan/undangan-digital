@@ -663,14 +663,11 @@ export default function HargaTemaClient({
       loggingOut={loggingOut}
       eyebrow="Pengaturan Katalog"
       title="Kelola Tema & Harga"
-      subtitle="Atur nama tampil, tag orientasi, nominal harga, musik pratinjau, status aktif/nonaktif, dan tema unggulan tanpa mengubah kode. Tema nonaktif dapat tetap tampil untuk pratinjau atau disembunyikan sementara saat rombak total konsep."
+      subtitle="Nama tampil, tag, harga, musik pratinjau, status, urutan, dan tema unggulan. Perubahan berlaku setelah disimpan."
       status={
         <span
-          className={`${shellStyles.pill} ${
-            dirtyIds.size > 0 ? shellStyles.pillAmber : shellStyles.pillSage
-          }`}
+          className={`${styles.headStatus} ${dirtyIds.size > 0 ? styles.headStatusWarn : ""}`}
         >
-          <span className={shellStyles.pillDot} />
           {dirtyIds.size > 0 ? `${dirtyIds.size} perubahan belum disimpan` : "Semua tersimpan"}
         </span>
       }
@@ -679,7 +676,7 @@ export default function HargaTemaClient({
           href="/#katalog"
           target="_blank"
           rel="noopener noreferrer"
-          className={`${shellStyles.btn} ${shellStyles.btnPrimary}`}
+          className={`${shellStyles.btn} ${shellStyles.btnGhost}`}
         >
           <span>Lihat Katalog</span>
           <IconExternalLink size={13} />
@@ -691,18 +688,16 @@ export default function HargaTemaClient({
         <section className={styles.featuredCard} aria-label="Pengaturan Tema Unggulan">
           <div className={styles.featuredHeader}>
             <div className={styles.featuredHeaderLeft}>
-              <span className={styles.featuredEyebrow}>★ Hero Beranda · Mode Hybrid</span>
+              <span className={styles.featuredEyebrow}>Tema yang tampil di hero beranda</span>
               <h2 className={styles.featuredTitle}>Pengaturan Tema Unggulan</h2>
               <p className={styles.featuredDesc}>
-                Pilih apakah tema unggulan di Hero beranda ditentukan manual oleh admin, otomatis
-                dari tema terbanyak dibeli, atau otomatis dari skor gabungan pembelian &amp;
-                kunjungan pratinjau.
+                Manual oleh admin, otomatis dari pembelian terbanyak, atau skor pembelian + pratinjau.
               </p>
             </div>
 
             {activeFeaturedItem ? (
               <div className={styles.featuredLiveBox}>
-                <span className={styles.featuredLiveLabel}>Sedang Tampil di Hero</span>
+                <span className={styles.featuredLiveLabel}>Sedang tampil di hero</span>
                 <div className={styles.featuredLiveTheme}>
                   <span
                     className={styles.featuredLiveDot}
@@ -938,17 +933,16 @@ export default function HargaTemaClient({
             <div className={styles.bulkMusicHeader}>
               <div className={styles.bulkIntro}>
                 <span className={styles.bulkTitle}>
-                  ♪ Musik Pratinjau Massal ({statusCounts.withMusic}/{items.length} tema bermusik)
+                  Musik Pratinjau Massal ({statusCounts.withMusic}/{items.length} tema bermusik)
                 </span>
                 <span className={styles.bulkDesc}>
-                  Pasang satu lagu latar yang sama ke seluruh{" "}
+                  Satu lagu latar untuk{" "}
                   <strong>
                     {selectedCategory === "semua"
                       ? "tema yang sedang tampil"
                       : `tema ${getCategoryById(selectedCategory).label}`}
                   </strong>{" "}
-                  ({filteredItems.length} tema) agar calon pembeli langsung merasakan suasana audio
-                  saat membuka pratinjau.
+                  ({filteredItems.length} tema).
                 </span>
               </div>
 
@@ -966,7 +960,7 @@ export default function HargaTemaClient({
                 className={bulkMusicOpen ? styles.metaEditBtnOpen : styles.btnSecondary}
                 style={{ height: 36, padding: "0 14px", fontSize: 12 }}
               >
-                {bulkMusicOpen ? "Tutup Panel Musik Massal" : "♪ Atur Musik Massal"}
+                {bulkMusicOpen ? "Tutup" : "Atur Musik Massal"}
               </button>
             </div>
 
@@ -1093,11 +1087,11 @@ export default function HargaTemaClient({
                                   draft.preview_musik_judul.trim() || draft.preview_musik_url.trim()
                                 }
                               >
-                                ♪ {draft.preview_musik_judul.trim() || "Musik Aktif"}
+                                {draft.preview_musik_judul.trim() || "Musik aktif"}
                               </span>
                             ) : null}
                             {isLiveHero ? (
-                              <span className={styles.featuredRowBadge}>★ Hero</span>
+                              <span className={styles.featuredRowBadge}>Hero</span>
                             ) : null}
                             {!draft.is_active ? (
                               <span className={styles.inactiveBadge}>
@@ -1194,7 +1188,7 @@ export default function HargaTemaClient({
                           } ${musicOpen ? styles.musicBtnOpen : ""}`}
                           title="Atur musik latar untuk halaman pratinjau tema ini"
                         >
-                          {musicOpen ? "Tutup Musik" : hasPreviewMusic ? "♪ Musik" : "♪ + Musik"}
+                          {musicOpen ? "Tutup Musik" : hasPreviewMusic ? "Musik" : "+ Musik"}
                         </button>
                         <button
                           type="button"
@@ -1232,9 +1226,7 @@ export default function HargaTemaClient({
                         >
                           {pinningThemeId === item.tema_id
                             ? "..."
-                            : isPinnedManual
-                              ? "★ Unggulan"
-                              : "☆ Unggulan"}
+                            : "Unggulan"}
                         </button>
                         {isDirty ? (
                           <button
@@ -1261,7 +1253,7 @@ export default function HargaTemaClient({
                             className={styles.orderBtn}
                             title={`Pindahkan ${liveDisplayName} ke posisi paling atas di kategori ${cat.label}`}
                           >
-                            ⤒ Atas
+                            Paling Atas
                           </button>
                           <button
                             type="button"
@@ -1270,7 +1262,7 @@ export default function HargaTemaClient({
                             className={styles.orderBtn}
                             title="Geser naik 1 posisi"
                           >
-                            ↑ Naik
+                            Naik
                           </button>
                           <button
                             type="button"
@@ -1279,7 +1271,7 @@ export default function HargaTemaClient({
                             className={styles.orderBtn}
                             title="Geser turun 1 posisi"
                           >
-                            ↓ Turun
+                            Turun
                           </button>
                         </div>
                       </div>
@@ -1289,7 +1281,7 @@ export default function HargaTemaClient({
                           htmlFor={`badge-${item.tema_id}`}
                           className={styles.catalogControlsLabel}
                         >
-                          Lencana Sorotan:
+                          Lencana:
                         </label>
                         <select
                           id={`badge-${item.tema_id}`}
@@ -1506,10 +1498,7 @@ export default function HargaTemaClient({
                 ? `${dirtyIds.size} tema memiliki perubahan yang belum disimpan`
                 : "Semua nama, harga & status tema sudah tersimpan di database"}
             </strong>
-            <span>
-              Pesanan baru otomatis mengunci nama &amp; nominal saat dipesan; pesanan lama tetap
-              aman.
-            </span>
+            <span>Pesanan baru mengunci harga saat dipesan; pesanan lama tidak berubah.</span>
           </div>
           <div className={styles.saveBarActions}>
             {dirtyIds.size > 0 ? (

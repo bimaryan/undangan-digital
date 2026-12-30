@@ -3,16 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  IconCheckCircle,
-  IconClock,
-  IconExternalLink,
-  IconSearch,
-  IconXCircle,
-} from "@/components/icons";
+import { IconExternalLink, IconSearch } from "@/components/icons";
 import AdminShell from "../_components/AdminShell";
-import shellStyles from "../_components/AdminShell.module.css";
-import styles from "../pesanan/pesanan.module.css";
+import styles from "./riwayat-pesanan.module.css";
 import type { OrderRecord, OrderStatus } from "@/lib/orders";
 
 type RiwayatPesananClientProps = {
@@ -35,24 +28,14 @@ function formatDate(value: string): string {
   });
 }
 
-function statusBadge(status: OrderStatus) {
-  if (status === "pending")
-    return (
-      <span className={`${shellStyles.pill} ${shellStyles.pillWarning}`}>
-        <IconClock size={11} /> Menunggu
-      </span>
-    );
-  if (status === "confirmed")
-    return (
-      <span className={`${shellStyles.pill} ${shellStyles.pillSuccess}`}>
-        <IconCheckCircle size={11} /> Dikonfirmasi
-      </span>
-    );
-  return (
-    <span className={`${shellStyles.pill} ${shellStyles.pillWarning}`}>
-      <IconXCircle size={11} /> Dibatalkan
-    </span>
-  );
+function OrderStatusText({ status }: { status: OrderStatus }) {
+  if (status === "pending") {
+    return <span className={styles.statusPending}>Menunggu</span>;
+  }
+  if (status === "confirmed") {
+    return <span className={styles.statusConfirmed}>Dikonfirmasi</span>;
+  }
+  return <span className={styles.statusCancelled}>Dibatalkan</span>;
 }
 
 export default function RiwayatPesananClient({
@@ -95,150 +78,158 @@ export default function RiwayatPesananClient({
     });
   }, [orders, filter, search]);
 
+  const summary = [
+    { label: "Total Pesanan", value: counts.total },
+    { label: "Menunggu", value: counts.pending },
+    { label: "Dikonfirmasi", value: counts.confirmed },
+    { label: "Dibatalkan", value: counts.cancelled },
+  ];
+
+  const filters: Array<{ key: Filter; label: string; count: number }> = [
+    { key: "all", label: "Semua", count: counts.total },
+    { key: "pending", label: "Menunggu", count: counts.pending },
+    { key: "confirmed", label: "Dikonfirmasi", count: counts.confirmed },
+    { key: "cancelled", label: "Dibatalkan", count: counts.cancelled },
+  ];
+
   return (
     <main className={styles.page}>
       <AdminShell
         eyebrow="Manajemen Pesanan"
         title="Riwayat Pesanan"
-        subtitle="Seluruh riwayat pesanan masuk, status konfirmasi, dan tautan undangan terkait."
-        status={
-          <span className={`${shellStyles.pill} ${shellStyles.pillSuccess}`}>
-            {counts.total} pesanan
-          </span>
-        }
+        subtitle="Arsip semua pesanan, termasuk yang sudah selesai atau dibatalkan. Halaman ini hanya untuk mencari — pengelolaan ada di Pesanan Masuk."
+        status={<span className={styles.headCount}>{counts.total} pesanan</span>}
         email={adminEmail}
         pendingOrdersCount={pendingOrdersCount}
         onLogout={logout}
       >
         <div className={styles.container}>
-          <div className={styles.statsGrid}>
-            <div className={styles.statCard}>
-              <div className={`${styles.statBar} ${styles.statBarNavy}`} />
-              <span className={styles.statLabel}>Total Pesanan</span>
-              <div className={styles.statVal}>{counts.total}</div>
-            </div>
-            <div className={styles.statCard}>
-              <div className={`${styles.statBar} ${styles.statBarAmber}`} />
-              <span className={styles.statLabel}>Menunggu</span>
-              <div className={`${styles.statVal} ${styles.statValAmber}`}>{counts.pending}</div>
-            </div>
-            <div className={styles.statCard}>
-              <div className={`${styles.statBar} ${styles.statBarSage}`} />
-              <span className={styles.statLabel}>Dikonfirmasi</span>
-              <div className={`${styles.statVal} ${styles.statValSage}`}>{counts.confirmed}</div>
-            </div>
-            <div className={styles.statCard}>
-              <div className={`${styles.statBar} ${styles.statBarRose}`} />
-              <span className={styles.statLabel}>Dibatalkan</span>
-              <div className={`${styles.statVal} ${styles.statValRose}`}>{counts.cancelled}</div>
-            </div>
+          <div className={styles.summaryStrip}>
+            {summary.map((s) => (
+              <div key={s.label} className={styles.summaryCell}>
+                <span className={styles.summaryLabel}>{s.label}</span>
+                <span className={styles.summaryVal}>{s.value}</span>
+              </div>
+            ))}
           </div>
 
-          <div className={styles.mainCard}>
-            <div className={styles.filterGroup} role="tablist" aria-label="Filter status pesanan">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={filter === "all"}
-                onClick={() => setFilter("all")}
-                className={`${styles.filterPill} ${filter === "all" ? styles.filterPillActive : ""}`}
-              >
-                Semua ({counts.total})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={filter === "pending"}
-                onClick={() => setFilter("pending")}
-                className={`${styles.filterPill} ${filter === "pending" ? styles.filterPillActive : ""}`}
-              >
-                Menunggu ({counts.pending})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={filter === "confirmed"}
-                onClick={() => setFilter("confirmed")}
-                className={`${styles.filterPill} ${filter === "confirmed" ? styles.filterPillActive : ""}`}
-              >
-                Dikonfirmasi ({counts.confirmed})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={filter === "cancelled"}
-                onClick={() => setFilter("cancelled")}
-                className={`${styles.filterPill} ${filter === "cancelled" ? styles.filterPillActive : ""}`}
-              >
-                Dibatalkan ({counts.cancelled})
-              </button>
-            </div>
+          <section className={styles.tablePanel}>
+            <div className={styles.toolbar}>
+              <div className={styles.filterGroup} role="tablist" aria-label="Filter status pesanan">
+                {filters.map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === f.key}
+                    onClick={() => setFilter(f.key)}
+                    className={`${styles.filterBtn} ${
+                      filter === f.key ? styles.filterBtnActive : ""
+                    }`}
+                  >
+                    {f.label} <span className={styles.filterCount}>{f.count}</span>
+                  </button>
+                ))}
+              </div>
 
-            <div className={styles.searchWrap}>
-              <span className={styles.searchIcon}>
+              <div className={styles.searchWrap}>
                 <IconSearch size={14} />
-              </span>
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari kode pesanan, nama pemesan, acara, tema..."
-                aria-label="Cari riwayat pesanan"
-                className={styles.searchInput}
-              />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Cari kode, pemesan, acara, tema, WhatsApp…"
+                  aria-label="Cari riwayat pesanan"
+                  className={styles.searchInput}
+                />
+              </div>
             </div>
 
             {filtered.length === 0 ? (
               <div className={styles.emptyState}>
-                <p>Belum ada pesanan pada kategori ini.</p>
+                Tidak ada pesanan pada filter ini.
               </div>
             ) : (
-              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 }}>
-                {filtered.map((order) => (
-                  <li key={order.id} className={styles.orderCard}>
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-                      <div>
-                        <strong>{order.judul_acara || order.nama_pemesan}</strong>
-                        <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--ink-muted)" }}>
-                          {order.kode_pesanan} · {order.nama_pemesan} · {order.nama_tema}
-                        </p>
-                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--ink-muted)" }}>
-                          {formatDate(order.created_at)}
-                          {order.confirmed_at ? ` · dikonfirmasi ${formatDate(order.confirmed_at)}` : ""}
-                        </p>
-                      </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                        {statusBadge(order.status)}
-                        {order.undangan_slug ? (
-                          <Link
-                            href={`/admin/editor/${encodeURIComponent(order.undangan_slug)}/identitas`}
-                            prefetch={false}
-                            className={shellStyles.btn}
-                          >
-                            <span>Editor</span>
-                          </Link>
-                        ) : null}
-                        {order.undangan_slug ? (
-                          <a
-                            href={`/u/${order.undangan_slug}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={shellStyles.btn}
-                          >
-                            <IconExternalLink size={13} />
-                            <span>Publik</span>
-                          </a>
-                        ) : null}
-                        <Link href="/admin/pesanan" prefetch={false} className={shellStyles.btn}>
-                          <span>Kelola</span>
-                        </Link>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Pesanan</th>
+                      <th>Tema</th>
+                      <th>Tanggal</th>
+                      <th>Status</th>
+                      <th className={styles.colRight}>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map((order) => (
+                      <tr key={order.id}>
+                        <td>
+                          <div className={styles.orderTitle}>
+                            {order.judul_acara || order.nama_pemesan}
+                          </div>
+                          <div className={styles.orderSub}>
+                            <span className={styles.orderCode}>{order.kode_pesanan}</span>
+                            {order.judul_acara ? <span>· {order.nama_pemesan}</span> : null}
+                            {order.whatsapp ? <span>· {order.whatsapp}</span> : null}
+                          </div>
+                        </td>
+                        <td className={styles.tableMain}>{order.nama_tema || "—"}</td>
+                        <td>
+                          <div className={styles.tableMain}>{formatDate(order.created_at)}</div>
+                          {order.confirmed_at ? (
+                            <div className={styles.tableSub}>
+                              Dikonfirmasi {formatDate(order.confirmed_at)}
+                            </div>
+                          ) : null}
+                        </td>
+                        <td>
+                          <OrderStatusText status={order.status} />
+                        </td>
+                        <td className={styles.colRight}>
+                          <div className={styles.rowActions}>
+                            {order.undangan_slug ? (
+                              <>
+                                <Link
+                                  href={`/admin/editor/${encodeURIComponent(order.undangan_slug)}/identitas`}
+                                  prefetch={false}
+                                  className={styles.rowBtn}
+                                >
+                                  Editor
+                                </Link>
+                                <a
+                                  href={`/u/${order.undangan_slug}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={styles.rowBtn}
+                                >
+                                  <IconExternalLink size={11} />
+                                  Publik
+                                </a>
+                              </>
+                            ) : null}
+                            <Link
+                              href={`/admin/pesanan?kode=${encodeURIComponent(order.kode_pesanan)}`}
+                              prefetch={false}
+                              className={styles.rowBtn}
+                            >
+                              Kelola
+                            </Link>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
-          </div>
+
+            <div className={styles.tableFooter}>
+              <span>
+                Menampilkan <strong>{filtered.length}</strong> dari {orders.length} pesanan
+              </span>
+            </div>
+          </section>
         </div>
       </AdminShell>
     </main>
