@@ -1,6 +1,6 @@
 "use client";
 
-import React, { FormEvent, useEffect, useRef, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
@@ -8,75 +8,77 @@ import { FallingPrincessElsa } from "@/themes/shared/FallingPrincessElsa";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
 import {
-  BeadedIceCornerSvg,
-  CrystalCrownMonogramSvg,
+  CrystalSealSvg,
+  FrostDividerSvg,
+  IceCrystalPillarSvg,
+  IceTiaraCrestSvg,
+  SnowflakeChandelierSvg,
+  WinterPartyIconSvg,
   extractRoyalMonogram,
-  IceConstellationLinerSvg,
 } from "./FrostOrnamentsSvg";
 import { IceShatterOverlay } from "./IceShatterOverlay";
-import { PrincessElsaGallery } from "./PrincessElsaGallery";
 import "./princess-elsa.css";
 
 const DEFAULT_ACCOUNTS: AccountItem[] = [
-  { id: "bca", type: "bank", label: "BCA", no: "1234 5678 90", name: "Keluarga Elsa" },
-  { id: "mandiri", type: "bank", label: "Mandiri", no: "0987 6543 21", name: "Keluarga Elsa" },
+  { id: "bca", type: "bank", label: "Bank BCA", no: "1234 5678 90", name: "Keluarga Elsa" },
+  { id: "mandiri", type: "bank", label: "Bank Mandiri", no: "0987 6543 21", name: "Keluarga Elsa" },
   { id: "dana", type: "wallet", label: "DANA", no: "0812 3456 7890", name: "Keluarga Elsa" },
 ];
 
-const DEFAULT_DRESSCODE_SWATCHES = ["#CFE6F5", "#FAFDFE", "#C5D1DE", "#D7D2EE", "#2C3F56"];
+const DEFAULT_DRESSCODE_SWATCHES = ["#CFE6F5", "#FAFDFE", "#A7CDE8", "#D7D2EE", "#2C3F56"];
 
 const DEFAULT_RUNDOWN = [
   {
-    time: "15.00",
-    title: "Kedatangan Tamu & Arendelle Royal Pass",
-    desc: "Penyambutan tamu kecil, pembagian Arendelle Royal Pass berlapis pita organza, dan sesi foto.",
+    time: "15.00 WIB",
+    title: "Kedatangan Tamu & Royal Pass",
+    desc: "Penyambutan sahabat kecil, pembagian Royal Winter Pass berhias pita organza, dan sesi foto bersama.",
   },
   {
-    time: "16.00",
+    time: "16.00 WIB",
     title: "Tiup Lilin & Potong Kue Istana Es",
-    desc: "Sambutan hangat keluarga, doa ulang tahun, dan momen tiup lilin bersama sahabat.",
+    desc: "Sambutan hangat keluarga, doa ulang tahun, dan momen tiup lilin kue mahkota salju.",
   },
   {
-    time: "17.00",
-    title: "Winter Magic Games, Dinner & Goodie Bag",
+    time: "17.00 WIB",
+    title: "Winter Magic Games & Goodie Bag",
     desc: "Permainan salju seru, santap bersama, dan pembagian suvenir kristal kenangan.",
   },
 ];
 
+const DEFAULT_GALLERY = [
+  {
+    url: "/images/princess-elsa/pe-winter-party-hall.jpg",
+    caption: "Aula Pesta Kue Mahkota Salju & Balon Kristal",
+  },
+  {
+    url: "/images/princess-elsa/pe-ice-palace-world.jpg",
+    caption: "Jembatan Kristal Menuju Istana Es",
+  },
+  {
+    url: "/images/princess-elsa/pe-snow-stage-ledge.jpg",
+    caption: "Detail Pita Organza Biru Es & Kepingan Salju",
+  },
+  {
+    url: "/images/princess-elsa-bg-wide.jpg",
+    caption: "Nuansa Glacier Ice Silk & Mutiara Putih",
+  },
+];
+
+const DAY_NAMES_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
 const MONTH_NAMES_ID = [
-  "JANUARI",
-  "FEBRUARI",
-  "MARET",
-  "APRIL",
-  "MEI",
-  "JUNI",
-  "JULI",
-  "AGUSTUS",
-  "SEPTEMBER",
-  "OKTOBER",
-  "NOVEMBER",
-  "DESEMBER",
-];
-
-const UNSEAL_BURST_FLAKES = [
-  { tx: "-126px", ty: "-134px", rot: "-52deg", delay: "0.02s", scale: 1.1 },
-  { tx: "132px", ty: "-124px", rot: "48deg", delay: "0.05s", scale: 1.0 },
-  { tx: "-156px", ty: "-16px", rot: "-72deg", delay: "0.08s", scale: 0.92 },
-  { tx: "158px", ty: "-14px", rot: "64deg", delay: "0.06s", scale: 0.96 },
-  { tx: "-96px", ty: "96px", rot: "-40deg", delay: "0.10s", scale: 0.88 },
-  { tx: "112px", ty: "90px", rot: "54deg", delay: "0.11s", scale: 0.92 },
-  { tx: "10px", ty: "-170px", rot: "22deg", delay: "0.03s", scale: 1.14 },
-];
-
-const UNSEAL_BURST_SPARKS = [
-  { tx: "-88px", ty: "-78px", size: 8, delay: "0s" },
-  { tx: "86px", ty: "-94px", size: 7, delay: "0.04s" },
-  { tx: "-124px", ty: "26px", size: 8, delay: "0.06s" },
-  { tx: "120px", ty: "36px", size: 9, delay: "0.03s" },
-  { tx: "-44px", ty: "-138px", size: 7, delay: "0.05s" },
-  { tx: "52px", ty: "114px", size: 8, delay: "0.08s" },
-  { tx: "-58px", ty: "108px", size: 6, delay: "0.09s" },
-  { tx: "142px", ty: "-62px", size: 7, delay: "0.07s" },
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
 ];
 
 function formatEventTime(raw: unknown, fallback: string): string {
@@ -112,25 +114,25 @@ function buildCalendarMonth(dateObj: Date) {
   while (cells.length % 7 !== 0) cells.push(null);
 
   return {
-    monthYear: `${MONTH_NAMES_ID[month]} ${year}`,
+    monthYear: `${MONTH_NAMES_ID[month].toUpperCase()} ${year}`,
     highlightDay,
     cells,
   };
 }
 
-function SilverSnowflakeSvg() {
-  return (
-    <svg viewBox="0 0 24 24" width="100%" height="100%" fill="none">
-      <g stroke="#9EB9D6" strokeWidth="1.4" strokeLinecap="round">
-        <line x1="12" y1="2" x2="12" y2="22" />
-        <line x1="3.3" y1="7" x2="20.7" y2="17" />
-        <line x1="20.7" y1="7" x2="3.3" y2="17" />
-        <path d="M9.5 5 L12 7.5 L14.5 5" />
-        <path d="M9.5 19 L12 16.5 L14.5 19" />
-      </g>
-      <circle cx="12" cy="12" r="2.4" fill="#FFFFFF" stroke="#B6AEDB" strokeWidth="1" />
-    </svg>
-  );
+function formatGoogleCalendarUrl(title: string, dateObj: Date, location: string, details: string) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const y = dateObj.getFullYear();
+  const m = pad(dateObj.getMonth() + 1);
+  const d = pad(dateObj.getDate());
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: title,
+    dates: `${y}${m}${d}T150000/${y}${m}${d}T180000`,
+    details,
+    location,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
 export default function PrincessElsaTheme({
@@ -145,44 +147,8 @@ export default function PrincessElsaTheme({
 
   const guestName =
     guest?.trim() ||
-    searchParams?.get("to")?.trim() ||
-    searchParams?.get("tamu")?.trim() ||
+    (previewMode ? "" : searchParams?.get("to")?.trim() || searchParams?.get("tamu")?.trim()) ||
     "Sahabat & Keluarga";
-
-  const [isOpen, setIsOpen] = useState(Boolean(previewMode && previewSection && previewSection > 1));
-  const [sealPhase, setSealPhase] = useState<"sealed" | "unsealing" | "opened">(
-    previewMode && previewSection && previewSection > 1 ? "opened" : "sealed"
-  );
-  const [iceShatterActive, setIceShatterActive] = useState(false);
-  const [section, setSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
-  const [burstKey, setBurstKey] = useState(0);
-  const [pageTurn, setPageTurn] = useState<{
-    phase: "idle" | "leaving" | "entering" | "cover-enter";
-    dir: "next" | "prev";
-    sweepKey: number;
-  }>({ phase: "idle", dir: "next", sweepKey: 0 });
-  const timersRef = useRef<number[]>([]);
-  const [selectedAccIdx, setSelectedAccIdx] = useState(0);
-  const [copiedAcc, setCopiedAcc] = useState(false);
-
-  const [rsvpNama, setRsvpNama] = useState(
-    guestName !== "Sahabat & Keluarga" ? guestName : ""
-  );
-  const [rsvpHadir, setRsvpHadir] = useState(true);
-  const [rsvpUcapan, setRsvpUcapan] = useState("");
-  const [rsvpLoading, setRsvpLoading] = useState(false);
-  const [rsvpMsg, setRsvpMsg] = useState<string | null>(null);
-
-  const [countdown, setCountdown] = useState({
-    days: "00",
-    hours: "00",
-    mins: "00",
-    secs: "00",
-  });
-
-  const effectiveIsOpen = previewMode && previewSection ? previewSection > 1 : isOpen;
-  const effectiveSection: 2 | 3 =
-    previewMode && previewSection ? (previewSection === 3 ? 3 : 2) : section;
 
   // Feature flags compatible with ulangtahun personalization checklist
   const rawFitur = Array.isArray(dj.fitur) ? dj.fitur : [];
@@ -195,9 +161,9 @@ export default function PrincessElsaTheme({
   const showGallery = isOn("galeri", true);
   const showDresscode = isOn("dresscode", true);
   const showRundown = isOn("rundown", true);
-  const showHiburan = isOn("hiburan", false);
-  const showAmplop = isOn("amplop", false);
-  const showTurutMengundang = isOn("turut_mengundang", false);
+  const showHiburan = isOn("hiburan", true);
+  const showAmplop = isOn("amplop", true);
+  const showRsvp = isOn("rsvp", true);
   const showMusik = isOn("musik", true) && dj.musik_disabled !== true;
 
   const activeCategory: CategoryId = (data?.kategori || dj.kategori || "ulangtahun") as CategoryId;
@@ -207,12 +173,13 @@ export default function PrincessElsaTheme({
       : "galeri";
   const gridSpec = getCategoryGridSpec(activeCategory, layoutId);
 
-  // Content fields with ethereal Princess Elsa birthday defaults
+  // Content fields with Winter Ice Palace birthday defaults
   const judulSampul = (dj.judul_sampul || "YOU ARE INVITED TO").trim();
   const celebrantName = (data?.nama_anak || "ELSA").trim();
   const labelAcara = (dj.label_acara || "6th Royal Birthday").replace(/:$/, "").trim();
   const parentName = (data?.nama_orang_tua || "Keluarga Bpk. Dimas & Ibu Clara").trim();
   const sekeluargaText = (dj.sekeluarga || "Dengan penuh sukacita & keajaiban").trim();
+  const alamatKeluarga = typeof dj.alamat_keluarga === "string" ? dj.alamat_keluarga.trim() : "";
   const ayatOrGreeting =
     data?.ayat?.trim() ||
     "Mari melangkah masuk ke dalam keajaiban istana salju untuk merayakan hari ulang tahun yang penuh tawa, doa hangat, dan kenangan indah bersama sahabat!";
@@ -220,7 +187,6 @@ export default function PrincessElsaTheme({
     dj.footer_text || "Terima kasih telah hadir dan berbagi keajaiban di hari istimewa ini."
   ).trim();
 
-  // Dynamic Royal Monogram ([INITIAL] / [AGE], e.g. E / 6)
   const { initial: monogramInitial, age: monogramAge } = extractRoyalMonogram(
     celebrantName,
     labelAcara
@@ -230,770 +196,1145 @@ export default function PrincessElsaTheme({
   const eventTargetMs = eventDateObj.getTime();
   const calendar = buildCalendarMonth(eventDateObj);
 
-  const hariAcara = (dj.hari_acara || "Sabtu").trim();
-  const tanggalAcara = (dj.tanggal_acara || "19 Desember 2026").trim();
-  const tanggalSampul = (dj.tanggal_sampul || `${hariAcara}, ${tanggalAcara}`).trim();
+  const hariAcara = (dj.hari_acara || DAY_NAMES_ID[eventDateObj.getDay()]).trim();
+  const tanggalAcara = (
+    dj.tanggal_acara ||
+    `${eventDateObj.getDate()} ${MONTH_NAMES_ID[eventDateObj.getMonth()]} ${eventDateObj.getFullYear()}`
+  ).trim();
+  const fullDateLabel = (dj.tanggal_sampul || `${hariAcara}, ${tanggalAcara}`).trim();
   const jamAcara = formatEventTime(dj.jam_acara || data?.jam, "Pukul 15.00 WIB");
   const lokasiAcara = (data?.lokasi || "Crystal Ballroom Arendelle, Jakarta").trim();
-  const mapsUrl = (data?.maps_url || "").trim();
+  const mapsUrl =
+    (data?.maps_url || "").trim() ||
+    `https://maps.google.com/?q=${encodeURIComponent(lokasiAcara)}`;
   const hiburanText = (
     data?.hiburan || "Snowflake Magic Show, Princess Face Painting & Crystal Photo Booth"
   ).trim();
 
-  const rundownItems =
-    Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
-
-  const dresscodeNote = (
-    dj.dresscode_note || "Sentuhan Glacier Ice Blue, Snow White, Silver, atau Frosty Lavender"
-  ).trim();
+  const dresscodeNote =
+    (typeof dj.dresscode_note === "string" && dj.dresscode_note.trim()) ||
+    "Glacier Ice Blue, Snow White, Silver & Soft Lavender";
   const dresscodeSwatches = resolveDresscodeColors(
     dj.dresscode_colors,
     dresscodeNote,
     DEFAULT_DRESSCODE_SWATCHES
   );
 
-  const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
-  const profilePhotoUrl = (data?.foto_acara || data?.foto_cover || "").trim();
-  const turutList = Array.isArray(data?.turut_mengundang)
-    ? data.turut_mengundang.filter((s) => Boolean(s && s.trim()))
+  const childPhoto =
+    (typeof data?.foto_cover === "string" && data.foto_cover.trim()) ||
+    (typeof data?.foto_acara === "string" && data.foto_acara.trim()) ||
+    "";
+
+  const turutMengundangList = Array.isArray(data?.turut_mengundang)
+    ? data.turut_mengundang.filter(Boolean)
     : [];
+
+  const rundownItems =
+    Array.isArray(dj.timeline) && dj.timeline.length > 0
+      ? dj.timeline.map((t, idx) => ({
+          time: t.time || `Sesi ${idx + 1}`,
+          title: t.title || `Acara ${idx + 1}`,
+          desc: t.desc || "",
+        }))
+      : DEFAULT_RUNDOWN;
+
+  const rawGallery = Array.isArray(dj.gallery)
+    ? dj.gallery
+        .filter((g) => g && typeof g.url === "string" && g.url.trim())
+        .map((g) => ({ url: g.url!.trim(), caption: (g.caption || "").trim() }))
+    : [];
+  const galleryBase = rawGallery.length > 0 ? rawGallery : DEFAULT_GALLERY;
+  const galleryCap = layoutId === "ringkas" ? Math.min(3, gridSpec.gallerySlotCount || 3) : 6;
+  const galleryItems = galleryBase.slice(0, Math.max(2, galleryCap));
 
   const accounts =
     Array.isArray(data?.rekening) && data.rekening.length > 0
       ? data.rekening
-      : DEFAULT_ACCOUNTS.map((acc) => ({ ...acc, name: parentName }));
+      : DEFAULT_ACCOUNTS;
 
   const musikUrl = typeof dj.musik_url === "string" ? dj.musik_url : "";
-  const musikJudul = typeof dj.musik_judul === "string" ? dj.musik_judul : "Crystal Snow Waltz";
+  const musikJudul =
+    typeof dj.musik_judul === "string" ? dj.musik_judul : "Winter Crystal Wonderland";
   const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
   const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
 
-  useEffect(() => {
-    const update = () => {
-      const diff = Math.max(0, eventTargetMs - Date.now());
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const mins = Math.floor((diff / (1000 * 60)) % 60);
-      const secs = Math.floor((diff / 1000) % 60);
-      setCountdown({
-        days: String(days).padStart(2, "0"),
-        hours: String(hours).padStart(2, "0"),
-        mins: String(mins).padStart(2, "0"),
-        secs: String(secs).padStart(2, "0"),
-      });
-    };
-    update();
-    const id = window.setInterval(update, 1000);
-    return () => window.clearInterval(id);
-  }, [eventTargetMs]);
+  // Interactive Stage & Section State
+  const [isOpen, setIsOpen] = useState(
+    Boolean(previewMode && previewSection && previewSection > 1)
+  );
+  const [isOpening, setIsOpening] = useState(false);
+  const [openingActive, setOpeningActive] = useState(false);
+  const [activeSection, setActiveSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
+  const [burstKey, setBurstKey] = useState(0);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    const timers = timersRef.current;
-    return () => {
-      timers.forEach((id) => window.clearTimeout(id));
-    };
+  const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpen;
+  const effectiveSection: 2 | 3 = previewMode
+    ? previewSection === 3
+      ? 3
+      : 2
+    : activeSection;
+
+  const handleOpenPortal = () => {
+    if (openingActive) return;
+    setIsOpening(true);
+    setBurstKey((k) => k + 1);
+    setOpeningActive(true);
+  };
+
+  const handlePortalPeak = useCallback(() => {
+    setIsOpen(true);
+    setIsOpening(false);
+    setActiveSection(2);
+    if (previewMode) {
+      onPreviewSectionChange?.(2);
+    } else if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    }
+  }, [previewMode, onPreviewSectionChange]);
+
+  const handlePortalComplete = useCallback(() => {
+    setOpeningActive(false);
+    setIsOpening(false);
   }, []);
 
-  const scheduleTimer = (fn: () => void, ms: number) => {
-    const id = window.setTimeout(fn, ms);
-    timersRef.current.push(id);
-  };
-
-  const handleOpenInvitation = () => {
-    if (sealPhase !== "sealed") return;
-    setSealPhase("unsealing");
-    setIceShatterActive(true);
-
-    // Beat 1 (0ms-230ms): Canvas freezes & glowing glacial fracture web races outward
-    // Beat 2 (230ms-440ms): All 16 crystal shards shatter cleanly at 60-120fps; swap to Section 2 right behind shards!
-    scheduleTimer(() => {
-      setSealPhase("opened");
-      setIsOpen(true);
-      setSection(2);
-      setPageTurn((prev) => ({
-        phase: "cover-enter",
-        dir: "next",
-        sweepKey: prev.sweepKey + 1,
-      }));
-      onPreviewSectionChange?.(2);
-      if (!previewMode) {
-        window.scrollTo({ top: 0, behavior: "instant" });
+  const handleGoSection = (nextSec: 2 | 3) => {
+    if (previewMode && onPreviewSectionChange) {
+      onPreviewSectionChange(nextSec);
+    } else {
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
       }
-      scheduleTimer(() => {
-        setPageTurn((prev) => ({ ...prev, phase: "idle" }));
-      }, 880);
-    }, 440);
-
-    // Beat 3 (1250ms): Clean up canvas overlay after all ice shards clear viewport
-    scheduleTimer(() => {
-      setIceShatterActive(false);
-    }, 1250);
-  };
-
-  const goSection = (next: 2 | 3) => {
-    if (pageTurn.phase === "leaving" || next === effectiveSection) return;
-    const dir: "next" | "prev" = next > effectiveSection ? "next" : "prev";
-    setBurstKey((k) => k + 1);
-    setPageTurn((prev) => ({
-      phase: "leaving",
-      dir,
-      sweepKey: prev.sweepKey + 1,
-    }));
-
-    scheduleTimer(() => {
-      setSection(next);
-      onPreviewSectionChange?.(next);
-      setPageTurn((prev) => ({
-        ...prev,
-        phase: "entering",
-      }));
-      if (!previewMode) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-      scheduleTimer(() => {
-        setPageTurn((prev) => ({ ...prev, phase: "idle" }));
-      }, 720);
-    }, 430);
-  };
-
-  const activeAccount = accounts[selectedAccIdx] || accounts[0];
-  const handleCopyAccount = async () => {
-    if (!activeAccount?.no) return;
-    try {
-      await navigator.clipboard.writeText(activeAccount.no.replace(/\s+/g, ""));
-      setCopiedAcc(true);
-      window.setTimeout(() => setCopiedAcc(false), 2000);
-    } catch {
-      // Ignore clipboard failure in restricted contexts
+      setActiveSection(nextSec);
     }
   };
+
+  // Top Glacier Ice Reading Progress Bar
+  useEffect(() => {
+    if (effectiveShowCover || previewMode) return;
+    let rafId = 0;
+    const updateBar = () => {
+      rafId = 0;
+      const bar = progressBarRef.current;
+      if (!bar) return;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateBar);
+    };
+    updateBar();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [effectiveShowCover, effectiveSection, previewMode]);
+
+  // 2-Frame Settled IntersectionObserver Scroll-Reveal
+  useEffect(() => {
+    if (effectiveShowCover) return;
+    const root = mainRef.current;
+    if (!root) return;
+
+    const nodes = Array.from(root.querySelectorAll<HTMLElement>("[data-pe-reveal]"));
+    if (nodes.length === 0) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced || previewMode || typeof IntersectionObserver === "undefined") {
+      nodes.forEach((n) => n.classList.add("is-visible"));
+      return;
+    }
+
+    nodes.forEach((n) => n.classList.remove("is-visible"));
+
+    let observer: IntersectionObserver | null = null;
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        const vh = window.innerHeight || 800;
+        nodes.forEach((n) => {
+          const rect = n.getBoundingClientRect();
+          if (rect.top < vh * 0.94 && rect.bottom > 0) {
+            n.classList.add("is-visible");
+          }
+        });
+
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer?.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: "0px 0px -6% 0px", threshold: 0.06 }
+        );
+
+        nodes.forEach((n) => {
+          if (!n.classList.contains("is-visible")) {
+            observer?.observe(n);
+          }
+        });
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      observer?.disconnect();
+    };
+  }, [effectiveShowCover, effectiveSection, previewMode]);
+
+  // Live Countdown
+  const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  useEffect(() => {
+    if (!showCountdown) return;
+    const calc = () => {
+      const diff = Math.max(0, eventTargetMs - Date.now());
+      setCountdown({
+        days: Math.floor(diff / 86400000),
+        hours: Math.floor((diff % 86400000) / 3600000),
+        minutes: Math.floor((diff % 3600000) / 60000),
+        seconds: Math.floor((diff % 60000) / 1000),
+      });
+    };
+    calc();
+    const id = window.setInterval(calc, 1000);
+    return () => window.clearInterval(id);
+  }, [eventTargetMs, showCountdown]);
+
+  // Gallery Lightbox
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxIdx(null);
+      else if (e.key === "ArrowRight") {
+        setLightboxIdx((prev) =>
+          prev === null ? null : (prev + 1) % galleryItems.length
+        );
+      } else if (e.key === "ArrowLeft") {
+        setLightboxIdx((prev) =>
+          prev === null ? null : (prev - 1 + galleryItems.length) % galleryItems.length
+        );
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxIdx, galleryItems.length]);
+
+  // Copy Bank Account State
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const handleCopyAccount = async (id: string, text: string) => {
+    const clean = text.replace(/\s+/g, "");
+    try {
+      await navigator.clipboard.writeText(clean);
+    } catch {
+      // Fallback
+    }
+    setCopiedId(id);
+    window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2200);
+  };
+
+  // Clean 2-Option RSVP Form ("Hadir" & "Tidak Hadir")
+  const [rsvpNama, setRsvpNama] = useState(
+    guestName !== "Sahabat & Keluarga" ? guestName : ""
+  );
+  const [rsvpStatus, setRsvpStatus] = useState<"hadir" | "tidak">("hadir");
+  const [rsvpJumlah, setRsvpJumlah] = useState(1);
+  const [rsvpUcapan, setRsvpUcapan] = useState("");
+  const [rsvpLoading, setRsvpLoading] = useState(false);
+  const [rsvpSuccess, setRsvpSuccess] = useState<string | null>(null);
+  const [rsvpError, setRsvpError] = useState<string | null>(null);
 
   const handleRsvpSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!rsvpNama.trim() || rsvpLoading) return;
-    if (previewMode) {
-      setRsvpMsg("Pratinjau: Konfirmasi kehadiran & ucapan Anda berhasil dicatat!");
+    setRsvpError(null);
+    setRsvpSuccess(null);
+
+    const nama = rsvpNama.trim();
+    if (!nama) {
+      setRsvpError("Mohon tuliskan nama tamu terlebih dahulu.");
       return;
     }
+
+    if (previewMode || !data?.slug) {
+      setRsvpSuccess(
+        `Yeay! Terima kasih, ${nama}. Konfirmasi kehadiranmu telah tercatat (mode pratinjau).`
+      );
+      setRsvpUcapan("");
+      return;
+    }
+
     setRsvpLoading(true);
-    setRsvpMsg(null);
     try {
       const res = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          slug: data?.slug || "princess-elsa",
-          nama: rsvpNama.trim(),
-          hadir: rsvpHadir,
+          slug: data.slug,
+          nama,
+          hadir: rsvpStatus === "hadir" ? "Hadir" : "Berhalangan",
+          jumlah: rsvpStatus === "hadir" ? rsvpJumlah : 0,
           ucapan: rsvpUcapan.trim(),
         }),
       });
-      if (!res.ok) throw new Error("Gagal mengirim RSVP");
-      setRsvpMsg("Terima kasih! Konfirmasi kehadiran & ucapan hangat Anda sudah tercatat.");
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error || "Gagal mengirim konfirmasi.");
+      }
+      setRsvpSuccess(
+        `Yeay! Terima kasih, ${nama}. Konfirmasi kehadiran & ucapan ulang tahunmu sudah kami terima.`
+      );
       setRsvpUcapan("");
-    } catch {
-      setRsvpMsg("Gagal mengirim ucapan. Silakan coba beberapa saat lagi.");
+    } catch (err) {
+      setRsvpError(
+        err instanceof Error ? err.message : "Terjadi kendala saat mengirim konfirmasi."
+      );
     } finally {
       setRsvpLoading(false);
     }
   };
 
-  const gallerySectionBlock = showGallery ? (
-    <PrincessElsaGallery spec={gridSpec} items={galleryItems} previewMode={previewMode} />
-  ) : null;
+  const gcalUrl = formatGoogleCalendarUrl(
+    `Ulang Tahun ${celebrantName} — ${labelAcara}`,
+    eventDateObj,
+    lokasiAcara,
+    `${labelAcara} ${celebrantName} · ${fullDateLabel} ${jamAcara} di ${lokasiAcara}`
+  );
 
   return (
-    <div className={`theme-princess-elsa${previewMode ? " is-preview" : ""}`}>
-      <FallingPrincessElsa
-        count={previewMode ? 12 : 20}
-        contained={previewMode}
-        burstKey={burstKey}
-      />
+    <div
+      className={[
+        "theme-princess-elsa",
+        previewMode ? "is-preview" : "",
+        effectiveShowCover ? "is-cover-view" : "is-content-view",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {/* Floating Snowflakes & Ice Sparkles */}
+      <FallingPrincessElsa contained={previewMode} burstKey={burstKey} />
 
-      {showMusik && musikUrl && !previewMode ? (
-        <MusicPlayer
-          src={musikUrl}
-          title={musikJudul}
-          startTime={musikStart}
-          endTime={musikEnd}
-        />
+      {/* Background Music Player */}
+      {musikUrl && showMusik && !previewMode && (isOpen || openingActive) ? (
+        <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
       ) : null}
 
-      {/* ==================== 3D SHATTERING ICE CRYSTAL OPENING ANIMATION ==================== */}
-      <IceShatterOverlay active={iceShatterActive} contained={previewMode} />
+      {/* Snappy Kid-Friendly 4-Stage Crystal Ice Palace Portal Overlay */}
+      <IceShatterOverlay
+        active={openingActive}
+        contained={previewMode}
+        photoSrc="/images/princess-elsa/pe-ice-palace-world.jpg"
+        initial={monogramInitial}
+        age={monogramAge}
+        judulSampul={judulSampul}
+        celebrantName={celebrantName}
+        labelAcara={labelAcara}
+        dateLabel={fullDateLabel}
+        timeLabel={jamAcara}
+        onPeak={handlePortalPeak}
+        onComplete={handlePortalComplete}
+      />
 
-      {/* ==================== SECTION 1: 1:1 FROSTED WINTER COUTURE DIORAMA COVER ==================== */}
-      {!effectiveIsOpen ? (
-        <section
-          className={`pe-cover${sealPhase === "unsealing" ? " is-unsealing" : ""}`}
-          aria-label="Sampul Undangan Princess Elsa"
-        >
-          <div className="pe-diorama-stage">
-            {/* 1. TOP-LEFT OPEN MATTE GLACIER ICE BLUE ENVELOPE WITH CONSTELLATION LINER */}
-            <div className="pe-dio-envelope" aria-hidden="true">
-              <div className="pe-dio-env-flap">
-                <div className="pe-dio-env-liner">
-                  <IceConstellationLinerSvg uid="cover-env" />
-                </div>
-              </div>
-              <div className="pe-dio-env-body" />
-            </div>
-
-            {/* CLICKABLE METALLIC SILVER & PEARL SNOWFLAKE WAX SEAL */}
-            <div className="pe-dio-wax-wrap">
-              <span className="pe-seal-halo" aria-hidden="true" />
-              {sealPhase === "unsealing" ? (
-                <div className="pe-unseal-burst" aria-hidden="true">
-                  {UNSEAL_BURST_FLAKES.map((fl, idx) => (
-                    <span
-                      key={`fl-${idx}`}
-                      className="pe-burst-flake"
-                      style={
-                        {
-                          "--tx": fl.tx,
-                          "--ty": fl.ty,
-                          "--rot": fl.rot,
-                          "--sc": fl.scale,
-                          animationDelay: fl.delay,
-                        } as React.CSSProperties
-                      }
-                    >
-                      <SilverSnowflakeSvg />
-                    </span>
-                  ))}
-                  {UNSEAL_BURST_SPARKS.map((sp, idx) => (
-                    <span
-                      key={`sp-${idx}`}
-                      className="pe-burst-spark"
-                      style={
-                        {
-                          width: sp.size,
-                          height: sp.size,
-                          "--tx": sp.tx,
-                          "--ty": sp.ty,
-                          animationDelay: sp.delay,
-                        } as React.CSSProperties
-                      }
-                    />
-                  ))}
-                </div>
-              ) : null}
-              <button
-                type="button"
-                onClick={handleOpenInvitation}
-                className="pe-dio-wax-btn"
-                aria-label="Klik segel lilin perak kepingan salju untuk membuka undangan"
-              >
+      {effectiveShowCover ? (
+        /* ===================================================================
+           COVER — 1-SCREEN (100dvh) LIVING CRYSTAL ICE PALACE WONDERLAND
+           =================================================================== */
+        <main className="pe-cover-viewport" aria-label="Sampul Undangan Princess Elsa">
+          <div className={`pe-cover-shell${isOpening ? " is-opening" : ""}`}>
+            <div
+              className="pe-cover-theater"
+              role="button"
+              tabIndex={0}
+              aria-label={`Buka undangan ulang tahun ${celebrantName}`}
+              onClick={handleOpenPortal}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleOpenPortal();
+                }
+              }}
+            >
+              {/* Sculpted Glacier Ice & Silver Snowflake Tiara Arch Crown */}
+              <div className="pe-cover-arch-top">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/princess-elsa-wax-seal.png"
-                  alt="Segel Perak Kepingan Salju"
-                  className="pe-wax-seal-img"
+                  src="/images/princess-elsa/pe-ice-arch.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="pe-cover-arch-img"
                 />
-              </button>
-            </div>
+              </div>
 
-            {/* 2. CENTER SCALLOPED CRYSTAL-ARCH DIE-CUT SNOW WHITE CARD + FROSTED VELLUM OVERLAY */}
-            <div className="pe-dio-card-wrap">
-              <div className="pe-crystal-arch-card">
-                <BeadedIceCornerSvg className="pe-ice-corner is-bl" />
-                <BeadedIceCornerSvg className="pe-ice-corner is-br" />
+              {/* Living Frosted Ice Palace Stage (95.4% flush under 95.6% ice cornice) */}
+              <div className="pe-cover-stage-body">
+                <IceCrystalPillarSvg side="left" className="pe-cover-pilaster is-left" />
+                <IceCrystalPillarSvg side="right" className="pe-cover-pilaster is-right" />
 
-                <CrystalCrownMonogramSvg
-                  initial={monogramInitial}
-                  age={monogramAge}
-                  uid="cover"
-                  className="pe-crown-monogram"
-                />
-
-                <div className="pe-elsa-portrait-wrap">
+                <div className="pe-frost-window">
+                  {/* Breathing Crystal Ice Palace World */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/princess-elsa-hero.jpg"
-                    alt="Princess Elsa"
-                    className="pe-elsa-portrait-img"
+                    src="/images/princess-elsa/pe-ice-palace-world.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    className="pe-cover-world-bg"
                   />
-                </div>
+                  <div className="pe-cover-frost-veil" aria-hidden="true" />
 
-                <span className="pe-cover-kicker">{judulSampul}</span>
-                <h1 className="pe-cover-name">{celebrantName}</h1>
-                <p className="pe-cover-sub">{labelAcara}</p>
-                <p className="pe-cover-meta">
-                  {tanggalSampul} | {jamAcara}
-                  <br />
-                  {lokasiAcara}
-                </p>
+                  {/* Hanging Crystal Snowflake Chandelier */}
+                  <SnowflakeChandelierSvg className="pe-cover-lamp" />
 
-                {/* Interactive Frosted Vellum Mist Curtain + Shimmering Organza Ribbon */}
-                <div className="pe-vellum-wrap">
-                  <span className="pe-vellum-half is-left" aria-hidden="true" />
-                  <span className="pe-vellum-half is-right" aria-hidden="true" />
-                  <span className="pe-organza-band is-left" aria-hidden="true" />
-                  <span className="pe-organza-band is-right" aria-hidden="true" />
-                  <button
-                    type="button"
-                    onClick={handleOpenInvitation}
-                    className="pe-open-btn"
-                  >
-                    <span aria-hidden="true">❄</span>
-                    <span>Buka Undangan</span>
-                    <span aria-hidden="true">→</span>
-                  </button>
-                </div>
-
-                <span className="pe-cover-fold-sheen" aria-hidden="true" />
-              </div>
-            </div>
-
-            {/* 3. BOTTOM-LEFT FROSTED PEARL GUEST TAG */}
-            <div className="pe-dio-guest-tag">
-              <div className="pe-dio-guest-label">Kepada Yth.</div>
-              <div className="pe-dio-guest-name">{guestName}</div>
-            </div>
-
-            {/* 4. BOTTOM-RIGHT "ARENDELLE ROYAL PASS" ORGANZA LANYARD + CRYSTAL PENDANT */}
-            <div className="pe-dio-royal-pass" aria-hidden="true">
-              <div className="pe-pass-ribbon" />
-              <div className="pe-pass-clasp" />
-              <div className="pe-pass-shield">
-                <div className="pe-pass-flake">❄</div>
-                <div className="pe-pass-title">
-                  ARENDELLE
-                  <br />
-                  ROYAL PASS
-                </div>
-                <div className="pe-pass-sub">
-                  {monogramInitial} / {monogramAge}
-                </div>
-              </div>
-              <div className="pe-crystal-pendant" />
-            </div>
-          </div>
-        </section>
-      ) : (
-        <main className="pe-stage">
-          {/* Glacier Ice Mist & Frosty Lavender Sweep Veil during Section Switch */}
-          {pageTurn.phase !== "idle" && pageTurn.phase !== "cover-enter" ? (
-            <div
-              key={pageTurn.sweepKey}
-              className={`pe-page-veil is-${pageTurn.dir}${previewMode ? " is-contained" : ""}`}
-              aria-hidden="true"
-            >
-              <span className="pe-veil-mist" />
-              <span className="pe-veil-flake is-1">
-                <SilverSnowflakeSvg />
-              </span>
-              <span className="pe-veil-flake is-2">
-                <SilverSnowflakeSvg />
-              </span>
-              <span className="pe-veil-flake is-3">
-                <SilverSnowflakeSvg />
-              </span>
-            </div>
-          ) : null}
-
-          <div
-            className={`pe-main-card-outer${
-              pageTurn.phase !== "idle"
-                ? ` is-turn-${pageTurn.phase} is-dir-${pageTurn.dir}`
-                : ""
-            }`}
-          >
-            <div className="pe-main-card">
-              <span className="pe-card-sheen" aria-hidden="true" />
-              <BeadedIceCornerSvg className="pe-ice-corner is-tl" />
-              <BeadedIceCornerSvg className="pe-ice-corner is-tr" />
-              <BeadedIceCornerSvg className="pe-ice-corner is-bl" />
-              <BeadedIceCornerSvg className="pe-ice-corner is-br" />
-
-              <div
-                key={`sec-${effectiveSection}-${pageTurn.sweepKey}`}
-                className={`pe-body${
-                  pageTurn.phase === "entering" || pageTurn.phase === "cover-enter"
-                    ? " is-cascade"
-                    : ""
-                }`}
-              >
-                {effectiveSection === 2 ? (
-                  /* ==================== SECTION 2: DETAIL ACARA, RUNDOWN, DRESSCODE & GALERI ==================== */
-                  <>
-                    {showProfilUtama ? (
-                      <section className="pe-profile-section">
-                        <CrystalCrownMonogramSvg
-                          initial={monogramInitial}
-                          age={monogramAge}
-                          uid="sec2"
-                          className="pe-crown-monogram"
+                  {/* Luminous Frosted Vellum Birthday Plaque */}
+                  <div className="pe-cover-plaque">
+                    {childPhoto ? (
+                      <div className="pe-cover-photo-ring">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={childPhoto}
+                          alt={`Foto ${celebrantName}`}
+                          className="pe-cover-photo-img"
                         />
-
-                        {profilePhotoUrl ? (
-                          <div className="pe-profile-photo-wrap">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={profilePhotoUrl}
-                              alt={celebrantName}
-                              className="pe-profile-photo"
-                            />
-                          </div>
-                        ) : (
-                          <div className="pe-elsa-portrait-wrap">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src="/images/princess-elsa-hero.jpg"
-                              alt="Princess Elsa"
-                              className="pe-elsa-portrait-img"
-                            />
-                          </div>
-                        )}
-
-                        <span className="pe-kicker">{judulSampul}</span>
-                        <h2 className="pe-celebrant-name">{celebrantName}</h2>
-                        <p className="pe-event-script">{labelAcara}</p>
-
-                        <div className="pe-silver-rule" aria-hidden="true">
-                          <span className="pe-silver-rule-line" />
-                          <span className="pe-silver-flake">❄</span>
-                          <span className="pe-silver-rule-line" />
-                        </div>
-
-                        <p className="pe-parent-line">
-                          {sekeluargaText}
-                          <strong>{parentName}</strong>
-                        </p>
-
-                        <blockquote className="pe-greeting-quote">{ayatOrGreeting}</blockquote>
-                      </section>
-                    ) : null}
-
-                    {/* COUNTDOWN & WAKTU / LOKASI */}
-                    <section>
-                      <div className="pe-section-head">
-                        <span className="pe-kicker">Save The Royal Date</span>
-                        <h3 className="pe-section-title">Waktu &amp; Lokasi</h3>
-                        <div className="pe-silver-rule" aria-hidden="true">
-                          <span className="pe-silver-rule-line" />
-                          <span className="pe-silver-flake">❄</span>
-                          <span className="pe-silver-rule-line" />
-                        </div>
                       </div>
-
-                      {showCountdown ? (
-                        <div className="pe-countdown-grid" aria-label="Hitung mundur acara">
-                          <div className="pe-count-box">
-                            <span className="pe-count-val">{countdown.days}</span>
-                            <span className="pe-count-lbl">Hari</span>
-                          </div>
-                          <div className="pe-count-box">
-                            <span className="pe-count-val">{countdown.hours}</span>
-                            <span className="pe-count-lbl">Jam</span>
-                          </div>
-                          <div className="pe-count-box">
-                            <span className="pe-count-val">{countdown.mins}</span>
-                            <span className="pe-count-lbl">Menit</span>
-                          </div>
-                          <div className="pe-count-box">
-                            <span className="pe-count-val">{countdown.secs}</span>
-                            <span className="pe-count-lbl">Detik</span>
-                          </div>
-                        </div>
-                      ) : null}
-
-                      <div className="pe-event-card">
-                        <div className="pe-cal-head">{calendar.monthYear}</div>
-                        <div className="pe-cal-grid" aria-hidden="true">
-                          {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map((dow) => (
-                            <span key={dow} className="pe-cal-dow">
-                              {dow}
-                            </span>
-                          ))}
-                          {calendar.cells.map((day, idx) => (
-                            <span
-                              key={idx}
-                              className={`pe-cal-day${day === calendar.highlightDay ? " is-active" : ""}`}
-                            >
-                              {day ?? ""}
-                            </span>
-                          ))}
-                        </div>
-
-                        <div className="pe-detail-list">
-                          <div className="pe-detail-row">
-                            <strong>{tanggalSampul}</strong>
-                          </div>
-                          <div className="pe-detail-row">{jamAcara}</div>
-                          <div className="pe-detail-row">{lokasiAcara}</div>
-                        </div>
-
-                        {mapsUrl ? (
-                          <a
-                            href={mapsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="pe-maps-btn"
-                          >
-                            <span>Buka Google Maps</span>
-                            <span aria-hidden="true">↗</span>
-                          </a>
-                        ) : null}
-                      </div>
-                    </section>
-
-                    {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
-
-                    {/* RUNDOWN SESI ACARA (Standard Ulang Tahun, opsional dapat dimatikan) */}
-                    {showRundown ? (
-                      <section>
-                        <div className="pe-section-head">
-                          <span className="pe-kicker">Royal Programme</span>
-                          <h3 className="pe-section-title">Rundown Acara</h3>
-                          <div className="pe-silver-rule" aria-hidden="true">
-                            <span className="pe-silver-rule-line" />
-                            <span className="pe-silver-flake">❄</span>
-                            <span className="pe-silver-rule-line" />
-                          </div>
-                        </div>
-
-                        <div className="pe-rundown-list">
-                          {rundownItems.map((item, idx) => (
-                            <div key={idx} className="pe-rundown-item">
-                              {item.time ? (
-                                <span className="pe-rundown-time">{item.time}</span>
-                              ) : null}
-                              <h4 className="pe-rundown-title">{item.title}</h4>
-                              {item.desc ? <p className="pe-rundown-desc">{item.desc}</p> : null}
-                            </div>
-                          ))}
-                        </div>
-                      </section>
                     ) : null}
 
-                    {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
-
-                    {/* DRESSCODE PALETTE */}
-                    {showDresscode ? (
-                      <section>
-                        <div className="pe-section-head">
-                          <span className="pe-kicker">Winter Attire</span>
-                          <h3 className="pe-section-title">Dresscode</h3>
-                          <div className="pe-silver-rule" aria-hidden="true">
-                            <span className="pe-silver-rule-line" />
-                            <span className="pe-silver-flake">❄</span>
-                            <span className="pe-silver-rule-line" />
-                          </div>
-                        </div>
-
-                        <div className="pe-dresscode-box">
-                          <div className="pe-swatch-row">
-                            {dresscodeSwatches.map((hex, idx) => (
-                              <span
-                                key={`${hex}-${idx}`}
-                                className="pe-swatch-dot"
-                                style={{ backgroundColor: hex }}
-                                aria-hidden="true"
-                              />
-                            ))}
-                          </div>
-                          <p className="pe-dresscode-note">{dresscodeNote}</p>
-                        </div>
-                      </section>
-                    ) : null}
-
-                    {/* HIBURAN */}
-                    {showHiburan ? (
-                      <section>
-                        <div className="pe-section-head">
-                          <span className="pe-kicker">Frozen Magic</span>
-                          <h3 className="pe-section-title">Hiburan &amp; Sajian</h3>
-                          <div className="pe-silver-rule" aria-hidden="true">
-                            <span className="pe-silver-rule-line" />
-                            <span className="pe-silver-flake">❄</span>
-                            <span className="pe-silver-rule-line" />
-                          </div>
-                        </div>
-                        <div className="pe-hiburan-box">{hiburanText}</div>
-                      </section>
-                    ) : null}
-
-                    {/* TOMBOL LANJUT KE SECTION 3 (TANPA TOMBOL KEMBALI KE SAMPUL) */}
-                    <div className="pe-nav-row">
-                      <button
-                        type="button"
-                        onClick={() => goSection(3)}
-                        className="pe-nav-btn"
-                      >
-                        <span>Konfirmasi Kehadiran &amp; Ucapan</span>
-                        <span aria-hidden="true">→</span>
-                      </button>
+                    <div className="pe-cover-kicker">{judulSampul}</div>
+                    <h1 className="pe-cover-name">{celebrantName}</h1>
+                    <div className="pe-cover-age-pill">❄ {labelAcara} ❄</div>
+                    <div className="pe-cover-datetime">
+                      <span>{fullDateLabel}</span>
+                      <span className="pe-cover-dt-dot" aria-hidden="true">
+                        ·
+                      </span>
+                      <span>{jamAcara}</span>
                     </div>
-                  </>
-                ) : (
-                  /* ==================== SECTION 3: TURUT MENGUNDANG, AMPLOP DIGITAL & RSVP ==================== */
-                  <>
-                    {/* TURUT MENGUNDANG (selalu paling atas Section 3 bila aktif) */}
-                    {showTurutMengundang && turutList.length > 0 ? (
-                      <section>
-                        <div className="pe-section-head">
-                          <span className="pe-kicker">With Warmth</span>
-                          <h3 className="pe-section-title">Turut Mengundang</h3>
-                          <div className="pe-silver-rule" aria-hidden="true">
-                            <span className="pe-silver-rule-line" />
-                            <span className="pe-silver-flake">❄</span>
-                            <span className="pe-silver-rule-line" />
-                          </div>
-                        </div>
-                        <div className="pe-turut-box">
-                          <ul className="pe-turut-list">
-                            {turutList.map((name, idx) => (
-                              <li key={idx}>{name}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </section>
-                    ) : null}
+                  </div>
 
-                    {/* AMPLOP DIGITAL / BIRTHDAY GIFT */}
-                    {showAmplop && activeAccount ? (
-                      <section>
-                        <div className="pe-section-head">
-                          <span className="pe-kicker">Royal Gift</span>
-                          <h3 className="pe-section-title">Kirim Hadiah</h3>
-                          <div className="pe-silver-rule" aria-hidden="true">
-                            <span className="pe-silver-rule-line" />
-                            <span className="pe-silver-flake">❄</span>
-                            <span className="pe-silver-rule-line" />
-                          </div>
-                        </div>
-
-                        <div className="pe-gift-box">
-                          {accounts.length > 1 ? (
-                            <div className="pe-bank-tabs">
-                              {accounts.map((acc, idx) => (
-                                <button
-                                  key={`${acc.label}-${idx}`}
-                                  type="button"
-                                  onClick={() => {
-                                    setSelectedAccIdx(idx);
-                                    setCopiedAcc(false);
-                                  }}
-                                  className={`pe-bank-tab${selectedAccIdx === idx ? " is-active" : ""}`}
-                                >
-                                  {acc.label}
-                                </button>
-                              ))}
-                            </div>
-                          ) : null}
-
-                          <div className="pe-bank-number">{activeAccount.no}</div>
-                          <div className="pe-bank-holder">
-                            {activeAccount.label} · a.n. {activeAccount.name}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={handleCopyAccount}
-                            className="pe-copy-btn"
-                          >
-                            {copiedAcc ? "✓ Nomor Disalin" : "Salin Nomor Rekening"}
-                          </button>
-                        </div>
-                      </section>
-                    ) : null}
-
-                    {/* RSVP & UCAPAN (tanpa daftar riwayat ucapan publik tamu lain) */}
-                    <section>
-                      <div className="pe-section-head">
-                        <span className="pe-kicker">Royal Reply</span>
-                        <h3 className="pe-section-title">RSVP &amp; Ucapan</h3>
-                        <div className="pe-silver-rule" aria-hidden="true">
-                          <span className="pe-silver-rule-line" />
-                          <span className="pe-silver-flake">❄</span>
-                          <span className="pe-silver-rule-line" />
-                        </div>
-                      </div>
-
-                      <form onSubmit={handleRsvpSubmit} className="pe-rsvp-form">
-                        <div className="pe-field">
-                          <label htmlFor="pe-rsvp-nama">Nama Tamu</label>
-                          <input
-                            id="pe-rsvp-nama"
-                            type="text"
-                            className="pe-input"
-                            value={rsvpNama}
-                            onChange={(e) => setRsvpNama(e.target.value)}
-                            placeholder="Tuliskan nama Anda"
-                            required
-                          />
-                        </div>
-
-                        <div className="pe-field">
-                          <label>Konfirmasi Kehadiran</label>
-                          <div className="pe-attend-row">
-                            <button
-                              type="button"
-                              onClick={() => setRsvpHadir(true)}
-                              className={`pe-attend-btn${rsvpHadir ? " is-active" : ""}`}
-                            >
-                              ❄ Hadir Merayakan
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setRsvpHadir(false)}
-                              className={`pe-attend-btn${!rsvpHadir ? " is-active" : ""}`}
-                            >
-                              Maaf Berhalangan
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="pe-field">
-                          <label htmlFor="pe-rsvp-ucapan">Ucapan &amp; Doa</label>
-                          <textarea
-                            id="pe-rsvp-ucapan"
-                            className="pe-textarea"
-                            value={rsvpUcapan}
-                            onChange={(e) => setRsvpUcapan(e.target.value)}
-                            placeholder="Tuliskan doa dan ucapan manis untuk yang berulang tahun..."
-                          />
-                        </div>
-
-                        <button
-                          type="submit"
-                          disabled={rsvpLoading}
-                          className="pe-submit-btn"
-                        >
-                          {rsvpLoading ? "Mengirim..." : "Kirim Konfirmasi"}
-                        </button>
-
-                        {rsvpMsg ? <p className="pe-rsvp-msg">{rsvpMsg}</p> : null}
-                      </form>
-                    </section>
-
-                    <div className="pe-nav-row">
-                      <button
-                        type="button"
-                        onClick={() => goSection(2)}
-                        className="pe-nav-btn is-secondary"
-                      >
-                        <span aria-hidden="true">←</span>
-                        <span>Kembali ke Detail Acara</span>
-                      </button>
-                    </div>
-
-                    <footer className="pe-footer">
+                  {/* Twin Festive Balloon & Snow-Pine Ice Pedestals + Featured Princess Elsa Royal Cameo */}
+                  <div className="pe-cover-props">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/princess-elsa/pe-frost-prop-left.png"
+                      alt=""
+                      aria-hidden="true"
+                      className="pe-cover-prop-img is-left"
+                    />
+                    <div className="pe-cover-elsa-cameo">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src="/images/princess-elsa-wax-seal.png"
-                        alt=""
-                        aria-hidden="true"
-                        className="pe-footer-seal"
+                        src="/images/princess-elsa-hero.jpg"
+                        alt="Princess Elsa"
+                        className="pe-cover-elsa-img"
                       />
-                      <p className="pe-footer-text">{footerText}</p>
-                    </footer>
-                  </>
-                )}
+                    </div>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/princess-elsa/pe-frost-prop-right.png"
+                      alt=""
+                      aria-hidden="true"
+                      className="pe-cover-prop-img is-right"
+                    />
+                  </div>
+                </div>
               </div>
+
+              {/* Grounded Sculpted Snow, Pearls & Ice Organza Ledge */}
+              <div className="pe-cover-ledge">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/princess-elsa/pe-snow-stage-ledge.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="pe-ledge-img"
+                />
+              </div>
+            </div>
+
+            {/* Bottom Floating Snow-Pearl Guest Card */}
+            <div className="pe-guest-card">
+              <span className="pe-guest-label">UNDANGAN KHUSUS UNTUK</span>
+              <div className="pe-guest-name">{guestName}</div>
+              <button
+                type="button"
+                className="pe-open-btn"
+                onClick={handleOpenPortal}
+                disabled={isOpening}
+              >
+                <span aria-hidden="true">❄</span>
+                <span>{isOpening ? "Membuka Istana Es..." : "Masuk ke Pesta"}</span>
+              </button>
             </div>
           </div>
         </main>
+      ) : (
+        /* ===================================================================
+           MAIN INVITATION CONTENT — ONE CONTINUOUS SEAMLESS SNOW-PEARL FOLIO
+           Section 2 (index 2): Detail Pesta
+           Section 3 (index 3): Kado & RSVP
+           =================================================================== */
+        <main className="pe-main-shell" ref={mainRef}>
+          {/* Top Glacier Ice & Silver Reading Progress Bar */}
+          {!previewMode && (
+            <div className="pe-progress-track" aria-hidden="true">
+              <div className="pe-progress-fill" ref={progressBarRef} />
+            </div>
+          )}
+
+          <div className="pe-folio-column">
+            {effectiveSection === 2 ? (
+              /* =============================================================
+                 SECTION 1: DETAIL PESTA
+                 ============================================================= */
+              <div className="pe-section-stack" key="sec-pesta">
+                {/* 1. GRAND LIVING WINTER PARTY HALL HERO STAGE */}
+                <section className="pe-hero-stage" data-pe-reveal="fade-up">
+                  <div className="pe-hero-arch-top">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/princess-elsa/pe-ice-arch.png"
+                      alt=""
+                      aria-hidden="true"
+                      className="pe-hero-arch-img"
+                    />
+                  </div>
+                  <div className="pe-hero-vista">
+                    <IceCrystalPillarSvg side="left" className="pe-hero-pilaster is-left" />
+                    <IceCrystalPillarSvg side="right" className="pe-hero-pilaster is-right" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/princess-elsa/pe-winter-party-hall.jpg"
+                      alt="Aula Pesta Ulang Tahun Istana Es"
+                      className="pe-hero-vista-img"
+                    />
+                    <div className="pe-hero-vista-scrim" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/princess-elsa/pe-frost-prop-left.png"
+                      alt=""
+                      className="pe-hero-prop is-left"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/princess-elsa/pe-frost-prop-right.png"
+                      alt=""
+                      className="pe-hero-prop is-right"
+                    />
+                  </div>
+
+                  <div className="pe-hero-body">
+                    <IceTiaraCrestSvg className="pe-crest-svg" />
+                    <span className="pe-eyebrow">{judulSampul}</span>
+                    <h2 className="pe-hero-name">{celebrantName}</h2>
+                    <div className="pe-hero-age-pill">❄ {labelAcara} ❄</div>
+                    <p className="pe-hero-subdate">
+                      {fullDateLabel} · {jamAcara}
+                    </p>
+
+                    {showCountdown && (
+                      <div className="pe-countdown-grid" aria-label="Hitung mundur pesta">
+                        {[
+                          { val: countdown.days, lbl: "Hari" },
+                          { val: countdown.hours, lbl: "Jam" },
+                          { val: countdown.minutes, lbl: "Menit" },
+                          { val: countdown.seconds, lbl: "Detik" },
+                        ].map((item) => (
+                          <div className="pe-cd-box" key={item.lbl}>
+                            <span className="pe-cd-num">
+                              {String(item.val).padStart(2, "0")}
+                            </span>
+                            <span className="pe-cd-lbl">{item.lbl}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </section>
+
+                {/* 2. PROFIL ULANG TAHUN & SAMBUTAN CERIA */}
+                {showProfilUtama && (
+                  <section className="pe-snow-section pe-profile-section" data-pe-reveal="fade-up">
+                    <div className="pe-profile-card" data-pe-reveal="scale-in">
+                      <div className="pe-portrait-ring">
+                        {childPhoto ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={childPhoto}
+                            alt={celebrantName}
+                            className="pe-portrait-img"
+                          />
+                        ) : (
+                          <div className="pe-portrait-fallback">
+                            <CrystalSealSvg
+                              className="pe-portrait-seal-svg"
+                              initial={monogramInitial}
+                              age={monogramAge}
+                            />
+                          </div>
+                        )}
+                      </div>
+                      <span className="pe-eyebrow">WINTER PRINCESS CELEBRATION</span>
+                      <h3 className="pe-profile-name">{celebrantName}</h3>
+                      <p className="pe-profile-parents">Putri tercinta dari {parentName}</p>
+                      <FrostDividerSvg className="pe-divider-svg" />
+                      <p className="pe-greeting-quote">&ldquo;{ayatOrGreeting}&rdquo;</p>
+                    </div>
+                  </section>
+                )}
+
+                {/* 3. WAKTU, LOKASI, KALENDER & DRESS CODE */}
+                <section className="pe-snow-section" data-pe-reveal="fade-up">
+                  <div className="pe-sec-head">
+                    <span className="pe-eyebrow">SAVE THE ROYAL DATE</span>
+                    <h3 className="pe-sec-title">Waktu &amp; Lokasi Pesta</h3>
+                    <FrostDividerSvg className="pe-divider-svg" />
+                  </div>
+
+                  <div className="pe-party-info-card" data-pe-reveal="scale-in">
+                    <div className="pe-event-icon-wrap">
+                      <WinterPartyIconSvg kind="cake" className="pe-event-icon-svg" />
+                    </div>
+                    <h4 className="pe-event-title">{labelAcara.toUpperCase()}</h4>
+                    <p className="pe-event-date">{fullDateLabel}</p>
+                    <p className="pe-event-time">{jamAcara}</p>
+                    <p className="pe-event-loc">{lokasiAcara}</p>
+
+                    <div className="pe-event-actions">
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="pe-btn-glacier"
+                      >
+                        Buka Google Maps
+                      </a>
+                      <a
+                        href={gcalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="pe-btn-outline"
+                      >
+                        Simpan Kalender
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Mini Highlight Calendar */}
+                  <div className="pe-cal-card" data-pe-reveal="fade-up">
+                    <div className="pe-cal-month">❄ {calendar.monthYear} ❄</div>
+                    <div className="pe-cal-weekdays">
+                      {["M", "S", "S", "R", "K", "J", "S"].map((d, i) => (
+                        <span key={`${d}-${i}`}>{d}</span>
+                      ))}
+                    </div>
+                    <div className="pe-cal-grid">
+                      {calendar.cells.map((day, idx) => (
+                        <span
+                          key={idx}
+                          className={`pe-cal-cell${
+                            day === calendar.highlightDay ? " is-today" : ""
+                          }${day === null ? " is-empty" : ""}`}
+                        >
+                          {day ?? ""}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Hiburan & Dress Code */}
+                  {showHiburan && hiburanText && (
+                    <div className="pe-attraction-box" data-pe-reveal="fade-up">
+                      <div className="pe-event-icon-wrap is-small">
+                        <WinterPartyIconSvg kind="sparkles" className="pe-event-icon-svg" />
+                      </div>
+                      <span className="pe-eyebrow">KESERUAN PESTA</span>
+                      <p className="pe-attraction-text">{hiburanText}</p>
+                    </div>
+                  )}
+
+                  {showDresscode && dresscodeSwatches.length > 0 && (
+                    <div className="pe-dresscode-box" data-pe-reveal="fade-up">
+                      <span className="pe-eyebrow">DRESS CODE · NUANSA BUSANA</span>
+                      <p className="pe-dresscode-note">{dresscodeNote}</p>
+                      <div className="pe-swatch-row">
+                        {dresscodeSwatches.map((hex, i) => (
+                          <span
+                            key={`${hex}-${i}`}
+                            className="pe-swatch-dot"
+                            style={{ backgroundColor: hex }}
+                            title={hex}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </section>
+
+                {/* 4. RUNDOWN PESTA SERU */}
+                {showRundown && rundownItems.length > 0 && (
+                  <section className="pe-snow-section" data-pe-reveal="fade-up">
+                    <div className="pe-sec-head">
+                      <span className="pe-eyebrow">PARTY RUNDOWN</span>
+                      <h3 className="pe-sec-title">Rangkaian Acara Seru</h3>
+                      <FrostDividerSvg className="pe-divider-svg" />
+                    </div>
+
+                    <div className="pe-rundown-list">
+                      {rundownItems.map((item, idx) => (
+                        <article
+                          className="pe-rundown-card"
+                          key={`${item.title}-${idx}`}
+                          data-pe-reveal={idx % 2 === 0 ? "slide-left" : "slide-right"}
+                        >
+                          <span className="pe-rundown-time">❄ {item.time}</span>
+                          <h4 className="pe-rundown-title">{item.title}</h4>
+                          {item.desc && <p className="pe-rundown-desc">{item.desc}</p>}
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* 5. GALERI MOMEN */}
+                {showGallery && galleryItems.length > 0 && (
+                  <section className="pe-snow-section" data-pe-reveal="fade-up">
+                    <div className="pe-sec-head">
+                      <span className="pe-eyebrow">WINTER MEMORIES</span>
+                      <h3 className="pe-sec-title">Galeri Momen</h3>
+                      <FrostDividerSvg className="pe-divider-svg" />
+                    </div>
+
+                    <div className="pe-gallery-grid">
+                      {galleryItems.map((photo, idx) => (
+                        <button
+                          key={`${photo.url}-${idx}`}
+                          type="button"
+                          className={`pe-gallery-tile${idx === 0 ? " is-featured" : ""}`}
+                          onClick={() => setLightboxIdx(idx)}
+                          data-pe-reveal="scale-in"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={photo.url}
+                            alt={photo.caption || `Galeri ${idx + 1}`}
+                            className="pe-gallery-img"
+                          />
+                          <div className="pe-gallery-overlay">
+                            <span className="pe-gallery-cap">
+                              {photo.caption || "Lihat foto"}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* 6. NEXT SECTION BRIDGE */}
+                <div className="pe-next-bridge" data-pe-reveal="fade-up">
+                  <button
+                    type="button"
+                    className="pe-btn-glacier is-wide"
+                    onClick={() => handleGoSection(3)}
+                  >
+                    Lanjut ke Kado &amp; Konfirmasi Hadir →
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* =============================================================
+                 SECTION 2: KADO & RSVP
+                 ============================================================= */
+              <div className="pe-section-stack" key="sec-rsvp">
+                {/* 1. TURUT MENGUNDANG (TAMU KEHORMATAN — PALING ATAS DI SECTION 2) */}
+                {turutMengundangList.length > 0 && (
+                  <section
+                    className="pe-snow-section"
+                    data-pe-reveal="fade-up"
+                    aria-label="Turut Mengundang"
+                  >
+                    <div className="pe-sec-head">
+                      <span className="pe-eyebrow">TAMU KEHORMATAN</span>
+                      <h3 className="pe-sec-title">Turut Mengundang</h3>
+                      <FrostDividerSvg className="pe-divider-svg" />
+                    </div>
+                    <div className="pe-turut-box">
+                      <ul className="pe-turut-list">
+                        {turutMengundangList.map((item, idx) => (
+                          <li key={`${item}-${idx}`}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </section>
+                )}
+
+                {/* 2. ROYAL PASS & SAMBUTAN KEHADIRAN */}
+                <section className="pe-snow-section pe-pass-section" data-pe-reveal="fade-up">
+                  <div className="pe-pass-stage">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/princess-elsa/pe-ice-palace-world.jpg"
+                      alt="Istana Es Princess Elsa"
+                      className="pe-pass-bg-img"
+                    />
+                    <div className="pe-pass-scrim" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/princess-elsa/pe-frost-prop-left.png"
+                      alt=""
+                      className="pe-pass-prop is-left"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/princess-elsa/pe-frost-prop-right.png"
+                      alt=""
+                      className="pe-pass-prop is-right"
+                    />
+                    <div className="pe-pass-seal">
+                      <CrystalSealSvg
+                        className="pe-pass-seal-svg"
+                        initial={monogramInitial}
+                        age={monogramAge}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="pe-royal-pass-card" data-pe-reveal="scale-in">
+                    <div className="pe-event-icon-wrap is-small">
+                      <WinterPartyIconSvg kind="pass" className="pe-event-icon-svg" />
+                    </div>
+                    <span className="pe-eyebrow">ARENDELLE ROYAL PASS</span>
+                    <div className="pe-royal-pass-guest">{guestName}</div>
+                    <p className="pe-royal-pass-meta">
+                      {fullDateLabel} · {jamAcara}
+                    </p>
+                    <p className="pe-royal-pass-note">
+                      Kehadiranmu akan membuat pesta ulang tahun {celebrantName} semakin seru &amp;
+                      penuh keajaiban!
+                    </p>
+                  </div>
+                </section>
+
+                {/* 3. KADO DIGITAL / AMPLOP DIGITAL */}
+                {showAmplop && accounts.length > 0 && (
+                  <section className="pe-snow-section" data-pe-reveal="fade-up">
+                    <div className="pe-sec-head">
+                      <span className="pe-eyebrow">TANDA KASIH</span>
+                      <h3 className="pe-sec-title">Kado Digital</h3>
+                      <p className="pe-sec-sub">
+                        Kehadiran &amp; doa terbaik adalah hadiah paling berharga. Namun apabila
+                        berkenan mengirimkan tanda kasih, dapat melalui rekening berikut:
+                      </p>
+                      <FrostDividerSvg className="pe-divider-svg" />
+                    </div>
+
+                    <div className="pe-accounts-list">
+                      {accounts.map((acc, idx) => {
+                        const accKey = acc.id || `${acc.label}-${idx}`;
+                        const isCopied = copiedId === accKey;
+                        return (
+                          <div className="pe-account-card" key={accKey} data-pe-reveal="scale-in">
+                            <div className="pe-account-top">
+                              <span className="pe-account-bank">{acc.label}</span>
+                              <span className="pe-account-chip">
+                                {acc.type === "wallet" ? "E-WALLET" : "TRANSFER BANK"}
+                              </span>
+                            </div>
+                            <div className="pe-account-number">{acc.no}</div>
+                            <div className="pe-account-bottom">
+                              <span className="pe-account-holder">a.n. {acc.name}</span>
+                              <button
+                                type="button"
+                                className={`pe-copy-btn${isCopied ? " is-copied" : ""}`}
+                                onClick={() => handleCopyAccount(accKey, acc.no)}
+                              >
+                                {isCopied ? "✓ Tersalin" : "Salin Nomor"}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                {/* 4. KONFIRMASI KEHADIRAN & UCAPAN (2 OPSI: HADIR & TIDAK HADIR) */}
+                {showRsvp && (
+                  <section className="pe-snow-section" data-pe-reveal="fade-up">
+                    <div className="pe-sec-head">
+                      <span className="pe-eyebrow">RSVP &amp; WISHES</span>
+                      <h3 className="pe-sec-title">Konfirmasi &amp; Ucapan</h3>
+                      <p className="pe-sec-sub">
+                        Beri tahu kami apakah kamu bisa hadir dan tuliskan ucapan ulang tahun
+                        termanis untuk {celebrantName}!
+                      </p>
+                      <FrostDividerSvg className="pe-divider-svg" />
+                    </div>
+
+                    <form className="pe-rsvp-form" onSubmit={handleRsvpSubmit}>
+                      <div className="pe-field">
+                        <label htmlFor="pe-rsvp-nama" className="pe-label">
+                          Nama Tamu
+                        </label>
+                        <input
+                          id="pe-rsvp-nama"
+                          type="text"
+                          className="pe-input"
+                          placeholder="Tuliskan nama kamu / keluarga"
+                          value={rsvpNama}
+                          onChange={(e) => setRsvpNama(e.target.value)}
+                          required
+                        />
+                      </div>
+
+                      <div className="pe-field">
+                        <span className="pe-label">Konfirmasi Kehadiran</span>
+                        <div className="pe-status-row">
+                          {[
+                            { key: "hadir" as const, label: "Hadir" },
+                            { key: "tidak" as const, label: "Tidak Hadir" },
+                          ].map((opt) => (
+                            <button
+                              key={opt.key}
+                              type="button"
+                              className={`pe-status-btn${rsvpStatus === opt.key ? " is-active" : ""}`}
+                              onClick={() => setRsvpStatus(opt.key)}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {rsvpStatus === "hadir" && (
+                        <div className="pe-field">
+                          <label htmlFor="pe-rsvp-jumlah" className="pe-label">
+                            Jumlah Tamu
+                          </label>
+                          <select
+                            id="pe-rsvp-jumlah"
+                            className="pe-input"
+                            value={rsvpJumlah}
+                            onChange={(e) => setRsvpJumlah(Number(e.target.value))}
+                          >
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <option key={n} value={n}>
+                                {n} Orang
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+
+                      <div className="pe-field">
+                        <label htmlFor="pe-rsvp-ucapan" className="pe-label">
+                          Ucapan &amp; Doa Ulang Tahun
+                        </label>
+                        <textarea
+                          id="pe-rsvp-ucapan"
+                          className="pe-textarea"
+                          rows={4}
+                          placeholder={`Tuliskan ucapan selamat ulang tahun terbaik untuk ${celebrantName}...`}
+                          value={rsvpUcapan}
+                          onChange={(e) => setRsvpUcapan(e.target.value)}
+                        />
+                      </div>
+
+                      {rsvpError && <p className="pe-form-msg is-error">{rsvpError}</p>}
+                      {rsvpSuccess && <p className="pe-form-msg is-success">{rsvpSuccess}</p>}
+
+                      <button
+                        type="submit"
+                        className="pe-btn-glacier is-wide"
+                        disabled={rsvpLoading}
+                      >
+                        {rsvpLoading ? "Mengirim Konfirmasi..." : "Kirim Konfirmasi & Ucapan"}
+                      </button>
+                    </form>
+                  </section>
+                )}
+
+                {/* 5. TERIMA KASIH -> KELUARGA BERBAHAGIA -> GRAND CLOSING ICE PALACE STAGE */}
+                <footer className="pe-closing-footer" data-pe-reveal="fade-up" aria-label="Penutup">
+                  <div className="pe-snow-section pe-closing-text-card">
+                    <IceTiaraCrestSvg className="pe-crest-svg" />
+                    <h2 className="pe-closing-title">Terima Kasih</h2>
+                    <p className="pe-closing-text">{footerText}</p>
+
+                    <div className="pe-closing-sig">
+                      <span className="pe-closing-family-lbl">{sekeluargaText}</span>
+                      <h3 className="pe-closing-name">{celebrantName}</h3>
+                      <p className="pe-closing-parents">{parentName}</p>
+                      {alamatKeluarga && <p className="pe-closing-addr">{alamatKeluarga}</p>}
+                    </div>
+                  </div>
+
+                  {/* Grand Living Closing Crystal Ice Palace Stage */}
+                  <div className="pe-closing-theater" data-pe-reveal="scale-in">
+                    <div className="pe-closing-arch-top">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/princess-elsa/pe-ice-arch.png"
+                        alt=""
+                        aria-hidden="true"
+                        className="pe-closing-arch-crown"
+                      />
+                    </div>
+
+                    <div className="pe-closing-window">
+                      <IceCrystalPillarSvg side="left" className="pe-closing-pilaster is-left" />
+                      <IceCrystalPillarSvg side="right" className="pe-closing-pilaster is-right" />
+
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/princess-elsa/pe-ice-palace-world.jpg"
+                        alt="Istana Es Princess Elsa"
+                        className="pe-closing-bg-img"
+                      />
+                      <div className="pe-closing-window-scrim" />
+                      <SnowflakeChandelierSvg className="pe-closing-lamp" />
+
+                      <div className="pe-closing-trio" aria-hidden="true">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/princess-elsa/pe-frost-prop-left.png"
+                          alt=""
+                          className="pe-closing-prop is-left"
+                        />
+                        <CrystalSealSvg
+                          className="pe-closing-seal-svg"
+                          initial={monogramInitial}
+                          age={monogramAge}
+                        />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/princess-elsa/pe-frost-prop-right.png"
+                          alt=""
+                          className="pe-closing-prop is-right"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="pe-closing-ledge">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/princess-elsa/pe-snow-stage-ledge.jpg"
+                        alt=""
+                        aria-hidden="true"
+                        className="pe-closing-ledge-img"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Closing Sparkle Note & Back Button */}
+                  <div className="pe-closing-proverb" data-pe-reveal="fade-up">
+                    <CrystalSealSvg
+                      className="pe-proverb-seal"
+                      initial={monogramInitial}
+                      age={monogramAge}
+                    />
+                    <p>
+                      &ldquo;May every snowflake bring a wish come true — see you at the royal
+                      winter party!&rdquo;
+                    </p>
+                    <button
+                      type="button"
+                      className="pe-btn-outline"
+                      onClick={() => handleGoSection(2)}
+                    >
+                      ← Kembali ke Detail Pesta
+                    </button>
+                  </div>
+                </footer>
+              </div>
+            )}
+          </div>
+
+          {/* Sticky Opaque Arctic Navy & Glacier Ice 2-Tab Bottom Navigation */}
+          <nav className="pe-bottom-nav" aria-label="Navigasi section undangan">
+            <button
+              type="button"
+              className={`pe-nav-btn${effectiveSection === 2 ? " is-active" : ""}`}
+              onClick={() => handleGoSection(2)}
+            >
+              Detail Pesta
+            </button>
+            <button
+              type="button"
+              className={`pe-nav-btn${effectiveSection === 3 ? " is-active" : ""}`}
+              onClick={() => handleGoSection(3)}
+            >
+              Kado &amp; RSVP
+            </button>
+          </nav>
+        </main>
+      )}
+
+      {/* Full-Screen Gallery Lightbox */}
+      {lightboxIdx !== null && galleryItems[lightboxIdx] && (
+        <div
+          className="pe-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pratinjau foto galeri"
+          onClick={() => setLightboxIdx(null)}
+        >
+          <div className="pe-lightbox-inner" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="pe-lightbox-close"
+              onClick={() => setLightboxIdx(null)}
+              aria-label="Tutup galeri"
+            >
+              ✕
+            </button>
+            {galleryItems.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="pe-lightbox-nav is-prev"
+                  onClick={() =>
+                    setLightboxIdx(
+                      (lightboxIdx - 1 + galleryItems.length) % galleryItems.length
+                    )
+                  }
+                  aria-label="Foto sebelumnya"
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  className="pe-lightbox-nav is-next"
+                  onClick={() => setLightboxIdx((lightboxIdx + 1) % galleryItems.length)}
+                  aria-label="Foto selanjutnya"
+                >
+                  ›
+                </button>
+              </>
+            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={galleryItems[lightboxIdx].url}
+              alt={galleryItems[lightboxIdx].caption || "Foto Galeri"}
+              className="pe-lightbox-img"
+            />
+            {galleryItems[lightboxIdx].caption && (
+              <p className="pe-lightbox-caption">{galleryItems[lightboxIdx].caption}</p>
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

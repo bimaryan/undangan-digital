@@ -53,6 +53,16 @@ export function normalizeSortOrder(raw?: number | string | null, fallback = 0): 
   return Math.max(0, Math.min(9999, Math.round(n)));
 }
 
+export function normalizeRequestClient(raw?: string | null): string {
+  if (typeof raw !== "string") return "";
+  return raw.trim().slice(0, 120);
+}
+
+export function normalizeRequestNotes(raw?: string | null): string {
+  if (typeof raw !== "string") return "";
+  return raw.trim().slice(0, 255);
+}
+
 export type ThemePriceEntry = {
   tema_id: string;
   nominal: number;
@@ -69,6 +79,9 @@ export type ThemePriceEntry = {
   preview_musik_end: string;
   sort_order: number;
   catalog_badge: ThemeCatalogBadge;
+  is_custom_request: boolean;
+  request_client: string;
+  request_notes: string;
   updated_at: string | null;
 };
 
@@ -82,6 +95,7 @@ export type ThemePriceAdminItem = ThemePriceEntry & {
   ink: string;
   accent: string;
   hasLiveDemo: boolean;
+  default_is_custom_request: boolean;
 };
 
 export type SerializedThemePriceMap = Record<
@@ -98,6 +112,7 @@ export type SerializedThemePriceMap = Record<
     preview_musik_url: string;
     sort_order: number;
     catalog_badge: ThemeCatalogBadge;
+    is_custom_request: boolean;
   }
 >;
 

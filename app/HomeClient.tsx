@@ -109,6 +109,7 @@ export default function HomeClient({
     const enriched = THEMES.flatMap((theme, originalIndex) => {
       const override = themePrices?.[theme.id];
       if (!override) {
+        if (theme.isCustomRequest) return [];
         return [
           {
             item: {
@@ -122,6 +123,9 @@ export default function HomeClient({
             originalIndex,
           },
         ];
+      }
+      if (override.is_custom_request === true) {
+        return [];
       }
       const isActive = override.is_active !== false;
       const isHidden = !isActive && override.is_hidden === true;

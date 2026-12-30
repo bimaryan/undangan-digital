@@ -1,9 +1,17 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IconExternalLink, IconSave } from "@/components/icons";
-import { CATEGORIES, getCategoryById, type CategoryId } from "@/lib/catalog";
+import {
+  CATEGORIES,
+  THEMES,
+  getCategoryById,
+  getThemePreviewPath,
+  type CategoryId,
+} from "@/lib/catalog";
+import { ThemeCover } from "@/themes/ThemeCover";
 import { toastError, toastSuccess } from "@/lib/swal";
 import {
   CUSTOM_INACTIVE_REASON_KEY,
@@ -19,6 +27,8 @@ import {
   normalizePreviewMusikJudul,
   normalizePreviewMusikTime,
   normalizePreviewMusikUrl,
+  normalizeRequestClient,
+  normalizeRequestNotes,
   normalizeSortOrder,
   type ThemeCatalogBadge,
   type ThemePriceAdminItem,
@@ -50,6 +60,9 @@ type DraftEntry = {
   preview_musik_end: string;
   sort_order: number;
   catalog_badge: ThemeCatalogBadge;
+  is_custom_request: boolean;
+  request_client: string;
+  request_notes: string;
 };
 
 function resolveDraftReason(draft: DraftEntry): string {
@@ -88,6 +101,9 @@ function buildDraftFromItem(item: ThemePriceAdminItem): DraftEntry {
     preview_musik_end: item.preview_musik_end || "",
     sort_order: item.sort_order > 0 ? item.sort_order : 0,
     catalog_badge: normalizeCatalogBadge(item.catalog_badge),
+    is_custom_request: item.is_custom_request === true,
+    request_client: item.request_client || "",
+    request_notes: item.request_notes || "",
   };
 }
 
@@ -127,8 +143,12 @@ export default function HargaTemaClient({
   );
   const [savingFeatured, setSavingFeatured] = useState(false);
   const [pinningThemeId, setPinningThemeId] = useState<string | null>(null);
+  const [catalogScope, setCatalogScope] = useState<"public" | "request">("public");
   const [selectedCategory, setSelectedCategory] = useState<"semua" | CategoryId>("semua");
   const [statusFilter, setStatusFilter] = useState<"semua" | "aktif" | "nonaktif">("semua");
+  const [requestCategory, setRequestCategory] = useState<"semua" | CategoryId>("semua");
+  const [requestSearch, setRequestSearch] = useState("");
+  const [copiedPreviewId, setCopiedPreviewId] = useState<string | null>(null);
   const [expandedMetaIds, setExpandedMetaIds] = useState<Record<string, boolean>>({});
   const [expandedMusicIds, setExpandedMusicIds] = useState<Record<string, boolean>>({});
   const [activeAudioPreviewKey, setActiveAudioPreviewKey] = useState<string | null>(null);
@@ -176,6 +196,9 @@ export default function HargaTemaClient({
       const nextMusikEnd = nextMusikUrl ? normalizePreviewMusikTime(d.preview_musik_end) : "";
       const nextSortOrder = normalizeSortOrder(d.sort_order, item.sort_order);
       const nextCatalogBadge = normalizeCatalogBadge(d.catalog_badge);
+      const nextIsCustomRequest = d.is_custom_request === true;
+      const nextRequestClient = normalizeRequestClient(d.request_client);
+      const nextRequestNotes = normalizeRequestNotes(d.request_notes);
       if (
         parsed !== item.nominal ||
         d.label_prefix.trim() !== item.label_prefix.trim() ||
@@ -189,7 +212,10 @@ export default function HargaTemaClient({
         nextMusikStart !== (item.preview_musik_start || "") ||
         nextMusikEnd !== (item.preview_musik_end || "") ||
         nextSortOrder !== item.sort_order ||
-        nextCatalogBadge !== normalizeCatalogBadge(item.catalog_badge)
+        nextCatalogBadge !== normalizeCatalogBadge(item.catalog_badge) ||
+        nextIsCustomRequest !== (item.is_custom_request === true) ||
+        nextRequestClient !== (item.request_client || "") ||
+        nextRequestNotes !== (item.request_notes || "")
       ) {
         set.add(item.tema_id);
       }
@@ -197,11 +223,33 @@ export default function HargaTemaClient({
     return set;
   }, [items, drafts]);
 
+  const manifestById = useMemo(() => {
+    const map = new Map<string, (typeof THEMES)[number]>();
+    for (const t of THEMES) map.set(t.id, t);
+    return map;
+  }, []);
+
+  const publicItems = useMemo(() => {
+    return items.filter((item) => {
+      const d = drafts[item.tema_id];
+      const isReq = d ? d.is_custom_request : item.is_custom_request === true;
+      return !isReq;
+    });
+  }, [items, drafts]);
+
+  const requestItems = useMemo(() => {
+    return items.filter((item) => {
+      const d = drafts[item.tema_id];
+      const isReq = d ? d.is_custom_request : item.is_custom_request === true;
+      return isReq;
+    });
+  }, [items, drafts]);
+
   const statusCounts = useMemo(() => {
     let aktif = 0;
     let nonaktif = 0;
     let withMusic = 0;
-    for (const item of items) {
+    for (const item of publicItems) {
       const d = drafts[item.tema_id];
       const active = d ? d.is_active : item.is_active !== false;
       if (active) aktif += 1;
@@ -210,7 +258,7 @@ export default function HargaTemaClient({
       if (musikUrl && musikUrl.trim()) withMusic += 1;
     }
     return { aktif, nonaktif, withMusic };
-  }, [items, drafts]);
+  }, [publicItems, drafts]);
 
   const categoryOrderIndex = useMemo(() => {
     const map = new Map<string, number>();
@@ -220,7 +268,7 @@ export default function HargaTemaClient({
 
   const orderedCategoryIdsMap = useMemo(() => {
     const byCat = new Map<CategoryId, ThemePriceAdminItem[]>();
-    for (const item of items) {
+    for (const item of publicItems) {
       const list = byCat.get(item.category) ?? [];
       list.push(item);
       byCat.set(item.category, list);
@@ -240,11 +288,11 @@ export default function HargaTemaClient({
       });
     }
     return indexMap;
-  }, [items, drafts]);
+  }, [publicItems, items, drafts]);
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return items
+    return publicItems
       .filter((item) => {
         if (selectedCategory !== "semua" && item.category !== selectedCategory) return false;
         const d = drafts[item.tema_id];
@@ -273,7 +321,63 @@ export default function HargaTemaClient({
         if (sa !== sb) return sa - sb;
         return items.indexOf(a) - items.indexOf(b);
       });
-  }, [items, drafts, selectedCategory, statusFilter, search, categoryOrderIndex]);
+  }, [publicItems, items, drafts, selectedCategory, statusFilter, search, categoryOrderIndex]);
+
+  const filteredRequestItems = useMemo(() => {
+    const q = requestSearch.trim().toLowerCase();
+    return requestItems
+      .filter((item) => {
+        if (requestCategory !== "semua" && item.category !== requestCategory) return false;
+        const d = drafts[item.tema_id];
+        const clientText = (d?.request_client ?? item.request_client ?? "").toLowerCase();
+        const notesText = (d?.request_notes ?? item.request_notes ?? "").toLowerCase();
+        const displayName = (d?.custom_name ?? item.name).toLowerCase();
+        if (
+          q &&
+          !displayName.includes(q) &&
+          !item.default_name.toLowerCase().includes(q) &&
+          !item.tema_id.toLowerCase().includes(q) &&
+          !clientText.includes(q) &&
+          !notesText.includes(q)
+        ) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const ca = categoryOrderIndex.get(a.category) ?? 999;
+        const cb = categoryOrderIndex.get(b.category) ?? 999;
+        if (ca !== cb) return ca - cb;
+        return items.indexOf(a) - items.indexOf(b);
+      });
+  }, [requestItems, items, drafts, requestCategory, requestSearch, categoryOrderIndex]);
+
+  const requestCategoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { semua: requestItems.length };
+    for (const it of requestItems) {
+      counts[it.category] = (counts[it.category] || 0) + 1;
+    }
+    return counts;
+  }, [requestItems]);
+
+  const handleCopyPreviewLink = async (item: ThemePriceAdminItem) => {
+    const manifest = manifestById.get(item.tema_id);
+    if (!manifest || typeof window === "undefined") return;
+    const url = `${window.location.origin}${getThemePreviewPath(manifest)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedPreviewId(item.tema_id);
+      window.setTimeout(() => {
+        setCopiedPreviewId((prev) => (prev === item.tema_id ? null : prev));
+      }, 2200);
+      void toastSuccess(
+        "Link pratinjau tersalin",
+        `Tautan ${url} siap ditempel ke WhatsApp klien untuk review.`
+      );
+    } catch {
+      void toastError("Gagal menyalin link", url);
+    }
+  };
 
   const moveThemeInCategory = (temaId: string, direction: "up" | "down" | "top") => {
     const target = originalById.get(temaId);
@@ -281,7 +385,13 @@ export default function HargaTemaClient({
 
     setDrafts((prev) => {
       const catItems = items
-        .filter((it) => it.category === target.category)
+        .filter((it) => {
+          if (it.category !== target.category) return false;
+          const isReq = prev[it.tema_id]
+            ? prev[it.tema_id].is_custom_request
+            : it.is_custom_request === true;
+          return !isReq;
+        })
         .sort((a, b) => {
           const ao = prev[a.tema_id]?.sort_order ?? a.sort_order;
           const bo = prev[b.tema_id]?.sort_order ?? b.sort_order;
@@ -324,12 +434,12 @@ export default function HargaTemaClient({
   };
 
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { semua: items.length };
-    for (const it of items) {
+    const counts: Record<string, number> = { semua: publicItems.length };
+    for (const it of publicItems) {
       counts[it.category] = (counts[it.category] || 0) + 1;
     }
     return counts;
-  }, [items]);
+  }, [publicItems]);
 
   const updateDraft = (temaId: string, patch: Partial<DraftEntry>) => {
     const orig = originalById.get(temaId);
@@ -354,6 +464,9 @@ export default function HargaTemaClient({
                 preview_musik_end: "",
                 sort_order: 0,
                 catalog_badge: "",
+                is_custom_request: false,
+                request_client: "",
+                request_notes: "",
               })),
         ...patch,
       },
@@ -505,6 +618,9 @@ export default function HargaTemaClient({
       preview_musik_end: string;
       sort_order: number;
       catalog_badge: ThemeCatalogBadge;
+      is_custom_request: boolean;
+      request_client: string;
+      request_notes: string;
     }> = [];
     for (const temaId of dirtyIds) {
       const orig = originalById.get(temaId);
@@ -547,6 +663,9 @@ export default function HargaTemaClient({
         preview_musik_end: nextMusikUrl ? normalizePreviewMusikTime(d?.preview_musik_end) : "",
         sort_order: normalizeSortOrder(d?.sort_order, orig?.sort_order ?? 0),
         catalog_badge: normalizeCatalogBadge(d?.catalog_badge),
+        is_custom_request: d ? d.is_custom_request === true : orig?.is_custom_request === true,
+        request_client: normalizeRequestClient(d?.request_client),
+        request_notes: normalizeRequestNotes(d?.request_notes),
       });
     }
 
@@ -687,6 +806,43 @@ export default function HargaTemaClient({
       }
     >
       <div className={styles.stack}>
+        {/* 2-TAB UTAMA: KATALOG PUBLIK VS KATALOG REQUEST (EKSKLUSIF) */}
+        <div className={styles.scopeTabs} role="tablist" aria-label="Pilih katalog tema">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={catalogScope === "public"}
+            onClick={() => setCatalogScope("public")}
+            className={`${styles.scopeTabBtn} ${
+              catalogScope === "public" ? styles.scopeTabBtnActive : ""
+            }`}
+          >
+            <span className={styles.scopeTabTitle}>Katalog Publik</span>
+            <span className={styles.scopeTabBadge}>{publicItems.length}</span>
+            <span className={styles.scopeTabDesc}>
+              Tampil di etalase beranda &amp; pemesanan umum
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={catalogScope === "request"}
+            onClick={() => setCatalogScope("request")}
+            className={`${styles.scopeTabBtn} ${
+              catalogScope === "request" ? styles.scopeTabBtnRequestActive : ""
+            }`}
+          >
+            <span className={styles.scopeTabTitle}>✦ Katalog Request (Eksklusif)</span>
+            <span className={styles.scopeTabBadge}>{requestItems.length}</span>
+            <span className={styles.scopeTabDesc}>
+              Khusus hasil request klien · tersembunyi dari publik
+            </span>
+          </button>
+        </div>
+
+        {catalogScope === "public" ? (
+          <>
         {/* PENGATURAN TEMA UNGGULAN (MODE HYBRID: MANUAL + OTOMATIS) */}
         <section className={styles.featuredCard} aria-label="Pengaturan Tema Unggulan">
           <div className={styles.featuredHeader}>
@@ -760,7 +916,7 @@ export default function HargaTemaClient({
                 className={styles.select}
               >
                 {CATEGORIES.map((cat) => {
-                  const catItems = items.filter((it) => it.category === cat.id);
+                  const catItems = publicItems.filter((it) => it.category === cat.id);
                   if (catItems.length === 0) return null;
                   return (
                     <optgroup key={cat.id} label={cat.label}>
@@ -1307,6 +1463,20 @@ export default function HargaTemaClient({
                             </option>
                           ))}
                         </select>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateDraft(item.tema_id, {
+                              is_custom_request: true,
+                              is_active: true,
+                              is_hidden: false,
+                            })
+                          }
+                          className={styles.moveScopeBtn}
+                          title="Pindahkan tema ini ke Katalog Request (Eksklusif) agar tidak tampil di etalase publik"
+                        >
+                          ✦ Pindah ke Request
+                        </button>
                       </div>
                     </div>
 
@@ -1498,6 +1668,329 @@ export default function HargaTemaClient({
             )}
           </div>
         </section>
+          </>
+        ) : (
+          /* ================================================================
+             TAB 2: KATALOG REQUEST (EKSKLUSIF ADMIN — HASIL REQUEST KLIEN)
+             ================================================================ */
+          <section className={styles.card} aria-label="Katalog Tema Request Eksklusif">
+            <div className={styles.requestHeroBanner}>
+              <div className={styles.requestHeroCopy}>
+                <span className={styles.requestHeroEyebrow}>
+                  ✦ Eksklusif Admin · Personalisasi Klien
+                </span>
+                <h2 className={styles.requestHeroTitle}>Katalog Tema Request</h2>
+                <p className={styles.requestHeroDesc}>
+                  Tema di katalog ini tetap <strong>aktif dipakai di Editor Undangan</strong> dan
+                  bisa dibuka lewat tautan pratinjau untuk dikirim ke WhatsApp klien, tetapi{" "}
+                  <strong>otomatis disembunyikan dari Katalog Publik beranda</strong>, pencarian
+                  umum, modal pemesanan publik, dan Hero Tema Unggulan.
+                </p>
+              </div>
+              <Link href="/admin/undangan" className={styles.btnSecondary}>
+                Buka Daftar Undangan →
+              </Link>
+            </div>
+
+            <div className={styles.toolbar}>
+              <div className={styles.tabs} role="tablist" aria-label="Filter kategori tema request">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={requestCategory === "semua"}
+                  className={`${styles.tabBtn} ${
+                    requestCategory === "semua" ? styles.tabBtnActive : ""
+                  }`}
+                  onClick={() => setRequestCategory("semua")}
+                >
+                  <span>Semua</span>
+                  <span className={styles.tabCount}>({requestCategoryCounts.semua || 0})</span>
+                </button>
+                {CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={requestCategory === cat.id}
+                    className={`${styles.tabBtn} ${
+                      requestCategory === cat.id ? styles.tabBtnActive : ""
+                    }`}
+                    onClick={() => setRequestCategory(cat.id)}
+                  >
+                    <span>{cat.label}</span>
+                    <span className={styles.tabCount}>
+                      ({requestCategoryCounts[cat.id] || 0})
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div className={styles.toolbarRight}>
+                <input
+                  type="search"
+                  value={requestSearch}
+                  onChange={(e) => setRequestSearch(e.target.value)}
+                  placeholder="Cari nama tema, klien, atau catatan..."
+                  className={styles.searchInput}
+                  aria-label="Cari tema request atau nama klien"
+                />
+              </div>
+            </div>
+
+            {filteredRequestItems.length === 0 ? (
+              <div className={styles.requestEmptyBox}>
+                <div className={styles.requestEmptyIcon} aria-hidden="true">
+                  ✦
+                </div>
+                <h3 className={styles.requestEmptyTitle}>
+                  {requestItems.length === 0
+                    ? "Belum ada tema di Katalog Request"
+                    : "Tidak ada tema request yang cocok dengan filter"}
+                </h3>
+                <p className={styles.requestEmptyDesc}>
+                  {requestItems.length === 0 ? (
+                    <>
+                      Saat membuat tema baru hasil request klien, tambahkan{" "}
+                      <code>isCustomRequest: true</code> pada file <code>manifest.ts</code> tema
+                      tersebut agar otomatis masuk ke sini — atau klik tombol{" "}
+                      <strong>✦ Pindah ke Request</strong> pada tema yang ada di tab{" "}
+                      <strong>Katalog Publik</strong>.
+                    </>
+                  ) : (
+                    "Coba ubah kata kunci pencarian atau pilih kategori Semua."
+                  )}
+                </p>
+                {requestItems.length === 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setCatalogScope("public")}
+                    className={styles.btnSecondary}
+                  >
+                    Lihat Katalog Publik
+                  </button>
+                ) : null}
+              </div>
+            ) : (
+              <div className={styles.requestGrid}>
+                {filteredRequestItems.map((item) => {
+                  const draft = drafts[item.tema_id] || buildDraftFromItem(item);
+                  const manifest = manifestById.get(item.tema_id);
+                  const cat = getCategoryById(item.category);
+                  const isDirty = dirtyIds.has(item.tema_id);
+                  const numericVal = Number(draft.nominal.replace(/[^0-9]/g, "")) || 0;
+                  const liveDisplayName = draft.custom_name.trim() || item.default_name;
+                  const musicOpen = Boolean(expandedMusicIds[item.tema_id]);
+                  const hasPreviewMusic = Boolean(draft.preview_musik_url.trim());
+                  const previewHref = manifest ? getThemePreviewPath(manifest) : "#";
+
+                  return (
+                    <article
+                      key={item.tema_id}
+                      className={`${styles.requestCard} ${isDirty ? styles.rowDirty : ""}`}
+                    >
+                      <div className={styles.requestCardTop}>
+                        <div className={styles.requestCoverThumb}>
+                          {manifest ? (
+                            <ThemeCover
+                              theme={{
+                                ...manifest,
+                                name: liveDisplayName,
+                              }}
+                            />
+                          ) : (
+                            <div
+                              className={styles.requestCoverFallback}
+                              style={{ background: item.bg, color: item.ink }}
+                            >
+                              {liveDisplayName}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className={styles.requestCardHeader}>
+                          <div className={styles.requestBadgeRow}>
+                            <span className={styles.requestExclusivePill}>✦ Eksklusif Request</span>
+                            <span className={styles.catBadge}>{cat.label}</span>
+                            {isDirty ? <span className={styles.dirtyBadge}>Diubah</span> : null}
+                          </div>
+                          <h3 className={styles.requestCardName}>{liveDisplayName}</h3>
+                          <span className={styles.themeSub}>
+                            ID: <code>{item.tema_id}</code> ·{" "}
+                            {numericVal > 0
+                              ? formatThemePriceLabel(numericVal, draft.label_prefix)
+                              : "Nominal belum valid"}
+                          </span>
+
+                          <div className={styles.requestQuickActions}>
+                            <a
+                              href={previewHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={styles.requestActionBtnPrimary}
+                            >
+                              <span>Pratinjau</span>
+                              <IconExternalLink size={12} />
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyPreviewLink(item)}
+                              className={styles.requestActionBtn}
+                            >
+                              {copiedPreviewId === item.tema_id
+                                ? "✓ Link Tersalin"
+                                : "Salin Link WA"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleMusicEditor(item.tema_id)}
+                              className={`${styles.musicBtn} ${
+                                hasPreviewMusic ? styles.musicBtnHasTrack : ""
+                              } ${musicOpen ? styles.musicBtnOpen : ""}`}
+                            >
+                              {musicOpen
+                                ? "Tutup Musik"
+                                : hasPreviewMusic
+                                  ? "♪ Musik"
+                                  : "♪ + Musik"}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className={styles.requestFieldsGrid}>
+                        <div className={styles.fieldCol}>
+                          <label
+                            htmlFor={`req-client-${item.tema_id}`}
+                            className={styles.fieldLabel}
+                          >
+                            Nama Klien / Pemesan
+                          </label>
+                          <input
+                            id={`req-client-${item.tema_id}`}
+                            type="text"
+                            maxLength={120}
+                            value={draft.request_client}
+                            onChange={(e) =>
+                              updateDraft(item.tema_id, { request_client: e.target.value })
+                            }
+                            placeholder="Contoh: Pernikahan Raka & Nadya"
+                            className={styles.customReasonInput}
+                          />
+                        </div>
+
+                        <div className={styles.fieldCol}>
+                          <label
+                            htmlFor={`req-price-${item.tema_id}`}
+                            className={styles.fieldLabel}
+                          >
+                            Harga Kesepakatan (Rp)
+                          </label>
+                          <div className={styles.priceInputWrap}>
+                            <span className={styles.pricePrefixRp}>Rp</span>
+                            <input
+                              id={`req-price-${item.tema_id}`}
+                              type="text"
+                              inputMode="numeric"
+                              value={draft.nominal}
+                              onChange={(e) =>
+                                updateDraft(item.tema_id, {
+                                  nominal: e.target.value.replace(/[^0-9]/g, ""),
+                                })
+                              }
+                              className={styles.priceInput}
+                            />
+                          </div>
+                        </div>
+
+                        <div className={styles.fieldCol} style={{ gridColumn: "1 / -1" }}>
+                          <label
+                            htmlFor={`req-name-${item.tema_id}`}
+                            className={styles.fieldLabel}
+                          >
+                            Nama Tampil Tema
+                          </label>
+                          <input
+                            id={`req-name-${item.tema_id}`}
+                            type="text"
+                            maxLength={120}
+                            value={draft.custom_name}
+                            onChange={(e) =>
+                              updateDraft(item.tema_id, { custom_name: e.target.value })
+                            }
+                            placeholder={item.default_name}
+                            className={styles.customReasonInput}
+                          />
+                        </div>
+
+                        <div className={styles.fieldCol} style={{ gridColumn: "1 / -1" }}>
+                          <label
+                            htmlFor={`req-notes-${item.tema_id}`}
+                            className={styles.fieldLabel}
+                          >
+                            Catatan Request / Eksklusivitas
+                          </label>
+                          <input
+                            id={`req-notes-${item.tema_id}`}
+                            type="text"
+                            maxLength={255}
+                            value={draft.request_notes}
+                            onChange={(e) =>
+                              updateDraft(item.tema_id, { request_notes: e.target.value })
+                            }
+                            placeholder="Contoh: Desain adat khusus keluarga, eksklusif hingga Des 2026"
+                            className={styles.customReasonInput}
+                          />
+                        </div>
+                      </div>
+
+                      {musicOpen ? (
+                        <div className={styles.musicEditBar}>
+                          <PreviewMusicPicker
+                            scopeId={`theme:${item.tema_id}`}
+                            value={{
+                              preview_musik_url: draft.preview_musik_url,
+                              preview_musik_judul: draft.preview_musik_judul,
+                              preview_musik_start: draft.preview_musik_start,
+                              preview_musik_end: draft.preview_musik_end,
+                            }}
+                            onChange={(patch) => updateDraft(item.tema_id, patch)}
+                            defaultQueryHint={`${cat.label.toLowerCase()} instrumental`}
+                            activePreviewKey={activeAudioPreviewKey}
+                            onTogglePreview={setActiveAudioPreviewKey}
+                          />
+                        </div>
+                      ) : null}
+
+                      <div className={styles.requestCardFooter}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateDraft(item.tema_id, {
+                              is_custom_request: false,
+                            })
+                          }
+                          className={styles.promotePublicBtn}
+                          title="Promosikan tema ini agar tampil di Katalog Publik beranda"
+                        >
+                          ↑ Promosikan ke Katalog Publik
+                        </button>
+                        {isDirty ? (
+                          <button
+                            type="button"
+                            onClick={() => resetOne(item.tema_id)}
+                            className={styles.btnGhost}
+                          >
+                            Batal
+                          </button>
+                        ) : null}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
 
         <div className={styles.saveBar}>
           <div className={styles.saveBarInfo}>

@@ -116,6 +116,15 @@ export async function PUT(req: NextRequest) {
       const rawCatalogBadge = (entry as Record<string, unknown>).catalog_badge;
       const catalogBadge =
         typeof rawCatalogBadge === "string" ? rawCatalogBadge.trim().slice(0, 30) : undefined;
+      const rawIsCustomRequest = (entry as Record<string, unknown>).is_custom_request;
+      const isCustomRequest =
+        typeof rawIsCustomRequest === "boolean" ? rawIsCustomRequest : undefined;
+      const rawRequestClient = (entry as Record<string, unknown>).request_client;
+      const requestClient =
+        typeof rawRequestClient === "string" ? rawRequestClient.trim().slice(0, 120) : undefined;
+      const rawRequestNotes = (entry as Record<string, unknown>).request_notes;
+      const requestNotes =
+        typeof rawRequestNotes === "string" ? rawRequestNotes.trim().slice(0, 255) : undefined;
 
       updates.push({
         tema_id: temaId,
@@ -132,6 +141,9 @@ export async function PUT(req: NextRequest) {
         preview_musik_end: previewMusikEnd,
         ...(sortOrder !== undefined && Number.isFinite(sortOrder) ? { sort_order: sortOrder } : {}),
         ...(catalogBadge !== undefined ? { catalog_badge: catalogBadge } : {}),
+        ...(isCustomRequest !== undefined ? { is_custom_request: isCustomRequest } : {}),
+        ...(requestClient !== undefined ? { request_client: requestClient } : {}),
+        ...(requestNotes !== undefined ? { request_notes: requestNotes } : {}),
       });
     }
 
