@@ -1,5 +1,11 @@
 import React from "react";
 
+/**
+ * Katalog Card Sampul — Keraton Heritage ("Pahargyan Pendopo Agung" 8-Asset Edition)
+ * - Menampilkan Pendopo Agung Joglo berlampu robyong, mahkota gebyok ukir prada & ronce melati,
+ *   sepasang pilar Kembar Mayang & bokor kuningan, serta langkan kayu jati ukir kawung.
+ * - Pojok kanan atas dijaga bersih untuk lencana katalog "DEMO AKTIF".
+ */
 export default function KeratonHeritageCover({ className }: { className?: string }) {
   return (
     <div
@@ -9,229 +15,217 @@ export default function KeratonHeritageCover({ className }: { className?: string
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        backgroundColor: "#1D0E07",
-        backgroundImage:
-          "radial-gradient(circle at 50% 45%, rgba(28, 13, 6, 0.14) 0%, rgba(14, 6, 2, 0.48) 100%), url('/images/keraton-heritage-bg.jpg')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        padding: 11,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+        backgroundColor: "#160903",
+        fontFamily: '"Cormorant Garamond", Georgia, serif',
+        userSelect: "none",
       }}
     >
-      {/* Carved Dark Sogan & Prada Gold Royal Keraton Folio Card */}
-      <div
+      {/* Layer 1: Living Pendopo Agung Joglo Vista */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/keraton-heritage/kh-pendopo-hall.jpg"
+        alt=""
+        aria-hidden="true"
         style={{
-          position: "relative",
-          zIndex: 2,
-          width: "92%",
-          height: "94%",
-          borderRadius: 5,
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: "center 44%",
+          transform: "scale(1.04)",
+        }}
+      />
+
+      {/* Atmospheric Dark Sogan Scrim */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 0,
           background:
-            "radial-gradient(circle at 50% 24%, rgba(68, 36, 18, 0.72) 0%, rgba(26, 12, 6, 0.96) 76%)",
-          border: "1px solid rgba(217, 174, 86, 0.65)",
-          boxShadow:
-            "0 14px 28px rgba(8, 3, 1, 0.68), inset 0 0 0 3px rgba(24, 11, 5, 0.92), inset 0 0 0 4px rgba(217, 174, 86, 0.28)",
-          padding: "8px 10px 8px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "space-between",
-          color: "#F8EBD0",
-          textAlign: "center",
+            "linear-gradient(180deg, rgba(18,8,3,0.58) 0%, rgba(22,10,4,0.22) 38%, rgba(16,7,2,0.88) 100%)",
+        }}
+      />
+
+      {/* Layer 2: Carved Gebyok Prada & Ronce Melati Crown */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/keraton-heritage/kh-gebyok-crown.png"
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "104%",
+          maxHeight: "34%",
+          objectFit: "contain",
+          objectPosition: "top center",
+          filter: "drop-shadow(0 6px 12px rgba(8,3,1,0.88))",
+          zIndex: 3,
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* Layer 3: Twin Kembar Mayang & Bokor Kuningan Pillars */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/keraton-heritage/kh-kembar-mayang-left.png"
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          bottom: 18,
+          left: -14,
+          height: "56%",
+          width: "auto",
+          filter: "drop-shadow(0 6px 14px rgba(8,3,1,0.88))",
+          zIndex: 4,
+          pointerEvents: "none",
+        }}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/keraton-heritage/kh-kembar-mayang-right.png"
+        alt=""
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          bottom: 18,
+          right: -14,
+          height: "56%",
+          width: "auto",
+          filter: "drop-shadow(0 6px 14px rgba(8,3,1,0.88))",
+          zIndex: 4,
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* Layer 4: Foreground Carved Teak Kawung Prada Ledge */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: "24px",
+          borderTop: "1px solid rgba(217, 174, 86, 0.8)",
           overflow: "hidden",
+          zIndex: 5,
         }}
       >
-        {/* Subtle Gilded Javanese Corner Filigree at Bottom Corners (Top-right stays clear for DEMO AKTIF!) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/keraton-heritage-corner.png"
+          src="/images/keraton-heritage/kh-teak-ledge.jpg"
           alt=""
-          aria-hidden="true"
           style={{
-            position: "absolute",
-            bottom: 3,
-            left: 3,
-            width: 34,
-            height: "auto",
-            transform: "scaleY(-1)",
-            opacity: 0.62,
-            pointerEvents: "none",
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center 48%",
           }}
         />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/keraton-heritage-corner.png"
-          alt=""
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            bottom: 3,
-            right: 3,
-            width: 34,
-            height: "auto",
-            transform: "scale(-1, -1)",
-            opacity: 0.62,
-            pointerEvents: "none",
-          }}
-        />
+      </div>
 
-        {/* Top-left subtle Keraton micro-index (keeps top-right clear for DEMO AKTIF badge) */}
+      {/* Top-Left Keraton Badge (Top-Right intentionally clear for DEMO AKTIF) */}
+      <div
+        style={{
+          position: "absolute",
+          top: 9,
+          left: 9,
+          zIndex: 7,
+          padding: "2px 8px",
+          borderRadius: "999px",
+          background: "rgba(26, 12, 5, 0.9)",
+          border: "1px solid rgba(217, 174, 86, 0.72)",
+          color: "#F4D999",
+          fontFamily: '"Cinzel", Georgia, serif',
+          fontSize: "7.5px",
+          fontWeight: 600,
+          letterSpacing: "0.14em",
+          textTransform: "uppercase",
+        }}
+      >
+        ✦ PENDOPO AGUNG
+      </div>
+
+      {/* Center Sogan Espresso & Prada Gold Plaque */}
+      <div
+        style={{
+          position: "absolute",
+          inset: "30% 15% 15% 15%",
+          zIndex: 6,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
         <div
           style={{
-            position: "relative",
-            zIndex: 3,
             width: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-start",
-            gap: 4,
-            fontFamily: '"Cinzel", Georgia, serif',
-            fontSize: 5.1,
-            fontWeight: 600,
-            letterSpacing: "0.2em",
-            textTransform: "uppercase",
-            color: "#E5C170",
-            paddingLeft: 2,
+            padding: "11px 10px 10px",
+            borderRadius: "10px",
+            background: "rgba(24, 11, 5, 0.92)",
+            border: "1px solid rgba(217, 174, 86, 0.78)",
+            boxShadow:
+              "0 10px 26px rgba(8,3,1,0.85), inset 0 0 0 2.5px rgba(18,8,3,0.92), inset 0 0 0 3.2px rgba(244,217,153,0.22)",
+            textAlign: "center",
           }}
         >
-          <span
-            style={{
-              width: 4,
-              height: 4,
-              transform: "rotate(45deg)",
-              background: "#F4D999",
-              display: "inline-block",
-            }}
-          />
-          <span>PAHARGYAN KERATON</span>
-        </div>
-
-        {/* Sculpted Javanese Gunungan / Pendopo Ogee Window (UNIQUE SILHOUETTE!) */}
-        <div
-          style={{
-            position: "relative",
-            zIndex: 3,
-            width: "84%",
-            flex: "1 1 auto",
-            minHeight: 0,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            margin: "2px 0 3px",
-          }}
-        >
-          <svg
-            viewBox="0 0 240 276"
-            style={{
-              width: "100%",
-              height: "100%",
-              maxHeight: "100%",
-              display: "block",
-              filter: "drop-shadow(0 8px 16px rgba(8, 3, 1, 0.65))",
-            }}
-            aria-label="Jendela Gunungan Pendopo Agung Keraton Heritage"
-          >
-            <defs>
-              <clipPath id="kh-cover-gunungan-clip">
-                <path d="M 22 262 L 22 142 C 22 104 54 88 78 60 C 95 40 107 26 120 15 C 133 26 145 40 162 60 C 186 88 218 104 218 142 L 218 262 Z" />
-              </clipPath>
-              <linearGradient id="kh-cover-gold-stroke" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#F8E2A8" />
-                <stop offset="50%" stopColor="#C8983E" />
-                <stop offset="100%" stopColor="#F0D28A" />
-              </linearGradient>
-            </defs>
-
-            {/* Outer stepped Javanese Gunungan ogee gold rim */}
-            <path
-              d="M 15 268 L 15 140 C 15 98 49 82 74 54 C 92 34 105 19 120 8 C 135 19 148 34 166 54 C 191 82 225 98 225 140 L 225 268 Z"
-              fill="rgba(22, 10, 4, 0.88)"
-              stroke="url(#kh-cover-gold-stroke)"
-              strokeWidth="2.3"
-            />
-
-            {/* Razor-sharp Royal Javanese Keraton Pendopo Agung Photo */}
-            <image
-              href="/images/keraton-heritage-editorial-cover.jpg"
-              x="16"
-              y="12"
-              width="208"
-              height="254"
-              preserveAspectRatio="xMidYMid slice"
-              clipPath="url(#kh-cover-gunungan-clip)"
-            />
-
-            {/* Inner fine prada-gold Gunungan outline */}
-            <path
-              d="M 22 262 L 22 142 C 22 104 54 88 78 60 C 95 40 107 26 120 15 C 133 26 145 40 162 60 C 186 88 218 104 218 142 L 218 262 Z"
-              fill="none"
-              stroke="rgba(244, 217, 153, 0.85)"
-              strokeWidth="1.4"
-            />
-
-            {/* Sacred Golden Mustaka Crown Apex Finial */}
-            <path
-              d="M 120 1 L 125 8 L 120 15 L 115 8 Z"
-              fill="#F8E2A8"
-              stroke="#5C351E"
-              strokeWidth="0.9"
-            />
-          </svg>
-        </div>
-
-        {/* Prada-Gold Royal Keraton Footer Typography */}
-        <div
-          style={{
-            position: "relative",
-            zIndex: 3,
-            width: "100%",
-            borderTop: "1px solid rgba(217, 174, 86, 0.36)",
-            paddingTop: 4,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 1,
-          }}
-        >
-          <span
-            style={{
-              fontFamily: '"Cinzel", Georgia, serif',
-              fontSize: 5.2,
-              fontWeight: 600,
-              letterSpacing: "0.22em",
-              textTransform: "uppercase",
-              color: "#D9AE56",
-            }}
-          >
-            THE ROYAL WEDDING OF
-          </span>
           <div
             style={{
-              fontFamily: '"Cormorant Garamond", Georgia, serif',
-              fontSize: 16.5,
-              fontWeight: 700,
-              lineHeight: 1.05,
-              letterSpacing: "0.05em",
-              color: "#F8E7C0",
-              textShadow: "0 2px 8px rgba(10, 4, 1, 0.85)",
-            }}
-          >
-            Rama <span style={{ color: "#D9AE56", fontStyle: "italic", fontWeight: 400 }}>&amp;</span> Shinta
-          </div>
-          <span
-            style={{
               fontFamily: '"Cinzel", Georgia, serif',
-              fontSize: 5.5,
-              letterSpacing: "0.14em",
-              color: "#CAB38A",
+              fontSize: "6.5px",
+              letterSpacing: "0.22em",
+              color: "#D9AE56",
+              textTransform: "uppercase",
             }}
           >
-            12 SEP 2026 · PENDOPO AGUNG
-          </span>
+            PAHARGYAN PERNIKAHAN
+          </div>
+          <div
+            style={{
+              marginTop: "3px",
+              fontFamily: '"Pinyon Script", "Cormorant Garamond", Georgia, serif',
+              fontSize: "19px",
+              lineHeight: 1.15,
+              whiteSpace: "nowrap",
+              color: "#F4D999",
+            }}
+          >
+            Rama &amp; Shinta
+          </div>
+          <div
+            style={{
+              marginTop: "4px",
+              paddingTop: "4px",
+              borderTop: "1px solid rgba(217, 174, 86, 0.36)",
+              fontFamily: '"Cinzel", Georgia, serif',
+              fontSize: "7px",
+              letterSpacing: "0.14em",
+              color: "#F8EBD0",
+            }}
+          >
+            12 · 12 · 2026
+          </div>
         </div>
       </div>
+
+      {/* Outer Prada Gold Hairline Frame */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 5,
+          borderRadius: "8px",
+          border: "1px solid rgba(217, 174, 86, 0.44)",
+          pointerEvents: "none",
+          zIndex: 8,
+        }}
+      />
     </div>
   );
 }

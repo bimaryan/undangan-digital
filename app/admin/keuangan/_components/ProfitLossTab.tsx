@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { IconDownload, IconReceipt } from "@/components/icons";
+import { IconDownload, IconPrinter } from "@/components/icons";
 import shellStyles from "../../_components/AdminShell.module.css";
 import type { FinanceEntry } from "@/lib/finance";
 import styles from "../keuangan.module.css";
@@ -92,24 +92,25 @@ export function ProfitLossTab({
       <section className={styles.card}>
         <div className={styles.cardHead}>
           <div>
-            <h2 className={styles.cardTitle}>Laporan Laba Rugi (Profit &amp; Loss)</h2>
-            <p className={styles.cardSub}>
-              Ikhtisar pendapatan usaha, beban operasional, dan laba bersih periode{" "}
-              <strong>{periodLabel}</strong>.
-            </p>
+            <h2 className={styles.cardTitle}>Laba Rugi</h2>
+            <p className={styles.cardSub}>Periode {periodLabel}.</p>
           </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button type="button" onClick={exportPnLCsv} className={shellStyles.btn}>
+          <div className={styles.headActions}>
+            <button
+              type="button"
+              onClick={exportPnLCsv}
+              className={`${shellStyles.btn} ${shellStyles.btnGhost}`}
+            >
               <IconDownload size={13} />
-              <span>Ekspor P&amp;L CSV</span>
+              <span>Ekspor CSV</span>
             </button>
             <button
               type="button"
               onClick={() => window.print()}
               className={`${shellStyles.btn} ${shellStyles.btnPrimary}`}
             >
-              <IconReceipt size={13} />
-              <span>Cetak / Simpan PDF</span>
+              <IconPrinter size={13} />
+              <span>Cetak</span>
             </button>
           </div>
         </div>
@@ -119,7 +120,7 @@ export function ProfitLossTab({
             <div className={styles.pnlMetricLabel}>Margin Laba Bersih</div>
             <div
               className={styles.pnlMetricVal}
-              style={{ color: statement.profitMargin >= 0 ? "#1f6347" : "#a44b5c" }}
+              style={{ color: statement.profitMargin >= 0 ? "#177245" : "#b42318" }}
             >
               {statement.profitMargin}%
             </div>
@@ -141,7 +142,7 @@ export function ProfitLossTab({
         <div className={styles.pnlStatement}>
           {/* A. REVENUE */}
           <div className={styles.pnlSectionHead}>
-            <span>A. Pendapatan Usaha</span>
+            <span>Pendapatan</span>
             <span>Nominal</span>
           </div>
 
@@ -154,7 +155,7 @@ export function ProfitLossTab({
             statement.orderByCat.items.map((item) => (
               <div key={`ord-${item.name}`} className={`${styles.pnlRow} ${styles.pnlRowIndent}`}>
                 <span>
-                  {item.name} <small style={{ color: "#767e92" }}>({item.count} pesanan)</small>
+                  {item.name} <small style={{ color: "#6b7280" }}>({item.count} pesanan)</small>
                 </span>
                 <span style={{ fontVariantNumeric: "tabular-nums" }}>{formatRupiah(item.total)}</span>
               </div>
@@ -164,37 +165,37 @@ export function ProfitLossTab({
           {statement.manualByCat.items.map((item) => (
             <div key={`man-${item.name}`} className={`${styles.pnlRow} ${styles.pnlRowIndent}`}>
               <span>
-                {item.name} <small style={{ color: "#767e92" }}>(Manual · {item.count}×)</small>
+                {item.name} <small style={{ color: "#6b7280" }}>(Manual · {item.count}×)</small>
               </span>
               <span style={{ fontVariantNumeric: "tabular-nums" }}>{formatRupiah(item.total)}</span>
             </div>
           ))}
 
           <div className={`${styles.pnlRow} ${styles.pnlRowSubtotal}`}>
-            <span>Total Pendapatan Kotor</span>
-            <span style={{ color: "#1f6347", fontVariantNumeric: "tabular-nums" }}>
+            <span>Total pendapatan</span>
+            <span style={{ color: "#177245", fontVariantNumeric: "tabular-nums" }}>
               {formatRupiah(statement.totalRevenue)}
             </span>
           </div>
 
           {/* B. EXPENSES */}
           <div className={styles.pnlSectionHead}>
-            <span>B. Beban &amp; Pengeluaran Operasional</span>
+            <span>Pengeluaran</span>
             <span>Nominal</span>
           </div>
 
           {statement.expenseByCat.items.length === 0 ? (
             <div className={`${styles.pnlRow} ${styles.pnlRowIndent}`}>
-              <span>Tidak ada beban operasional tercatat pada periode ini</span>
+              <span>Belum ada pengeluaran pada periode ini</span>
               <span>{formatRupiah(0)}</span>
             </div>
           ) : (
             statement.expenseByCat.items.map((item) => (
               <div key={`exp-${item.name}`} className={`${styles.pnlRow} ${styles.pnlRowIndent}`}>
                 <span>
-                  {item.name} <small style={{ color: "#767e92" }}>({item.count} transaksi)</small>
+                  {item.name} <small style={{ color: "#6b7280" }}>({item.count} transaksi)</small>
                 </span>
-                <span style={{ color: "#a44b5c", fontVariantNumeric: "tabular-nums" }}>
+                <span style={{ color: "#b42318", fontVariantNumeric: "tabular-nums" }}>
                   ({formatRupiah(item.total)})
                 </span>
               </div>
@@ -202,15 +203,15 @@ export function ProfitLossTab({
           )}
 
           <div className={`${styles.pnlRow} ${styles.pnlRowSubtotal}`}>
-            <span>Total Beban Operasional</span>
-            <span style={{ color: "#a44b5c", fontVariantNumeric: "tabular-nums" }}>
+            <span>Total pengeluaran</span>
+            <span style={{ color: "#b42318", fontVariantNumeric: "tabular-nums" }}>
               ({formatRupiah(statement.totalExpense)})
             </span>
           </div>
 
           {/* C. NET INCOME */}
           <div className={styles.pnlRowNet}>
-            <span>C. LABA / RUGI BERSIH ({periodLabel.toUpperCase()})</span>
+            <span>Laba bersih · {periodLabel}</span>
             <span style={{ fontVariantNumeric: "tabular-nums" }}>
               {formatRupiah(statement.netIncome)}
             </span>
@@ -222,11 +223,8 @@ export function ProfitLossTab({
       <section className={styles.card}>
         <div className={styles.cardHead}>
           <div>
-            <h2 className={styles.cardTitle}>Rekapitulasi Bulanan (12 Bulan)</h2>
-            <p className={styles.cardSub}>
-              Perbandingan kinerja bulanan termasuk jumlah pesanan, arus masuk/keluar, margin, dan
-              saldo kumulatif.
-            </p>
+            <h2 className={styles.cardTitle}>Rekap Bulanan</h2>
+            <p className={styles.cardSub}>12 bulan terakhir, terbaru di atas.</p>
           </div>
         </div>
 

@@ -23,8 +23,12 @@ import {
 import type { SiteSettings } from "@/lib/siteSettings";
 import {
   DEFAULT_INACTIVE_REASON,
+  getCatalogBadgeOption,
+  normalizeCatalogBadge,
+  normalizeSortOrder,
   parsePriceDigits,
   type SerializedThemePriceMap,
+  type ThemeCatalogBadge,
 } from "@/lib/themePriceFormat";
 import type { ResolvedFeaturedTheme } from "@/lib/featuredThemeFormat";
 import { themeUnavailableAlert } from "@/lib/swal";
@@ -99,11 +103,33 @@ export default function HomeClient({
       `Mohon bantuannya untuk konsultasi & estimasi pembuatannya. Terima kasih.`;
     return `https://api.whatsapp.com/send?phone=${normalizedAdminWa}&text=${encodeURIComponent(msg)}`;
   };
-  const allThemes: Array<ThemeItem & { isActive: boolean; inactiveReason: string }> = useMemo(() => {
-    return THEMES.flatMap((theme) => {
+  const allThemes: Array<
+    ThemeItem & {
+      isActive: boolean;
+      inactiveReason: string;
+      sortOrder: number;
+      catalogBadge: ThemeCatalogBadge;
+    }
+  > = useMemo(() => {
+    const categoryOrderMap = new Map<string, number>();
+    CATEGORIES.forEach((c, idx) => categoryOrderMap.set(c.id, idx));
+
+    const enriched = THEMES.flatMap((theme, originalIndex) => {
       const override = themePrices?.[theme.id];
       if (!override) {
-        return [{ ...theme, isActive: true, inactiveReason: "" }];
+        return [
+          {
+            item: {
+              ...theme,
+              isActive: true,
+              inactiveReason: "",
+              sortOrder: originalIndex + 1,
+              catalogBadge: "" as ThemeCatalogBadge,
+            },
+            catIdx: categoryOrderMap.get(theme.category) ?? 999,
+            originalIndex,
+          },
+        ];
       }
       const isActive = override.is_active !== false;
       const isHidden = !isActive && override.is_hidden === true;
@@ -112,15 +138,31 @@ export default function HomeClient({
       }
       return [
         {
-          ...theme,
-          name: override.custom_name?.trim() || theme.name,
-          tags: override.custom_tags?.trim() || theme.tags,
-          priceLabel: override.price_label,
-          isActive,
-          inactiveReason: !isActive ? override.inactive_reason : "",
+          item: {
+            ...theme,
+            name: override.custom_name?.trim() || theme.name,
+            tags: override.custom_tags?.trim() || theme.tags,
+            priceLabel: override.price_label,
+            isActive,
+            inactiveReason: !isActive ? override.inactive_reason : "",
+            sortOrder: normalizeSortOrder(override.sort_order, 0),
+            catalogBadge: normalizeCatalogBadge(override.catalog_badge),
+          },
+          catIdx: categoryOrderMap.get(theme.category) ?? 999,
+          originalIndex,
         },
       ];
     });
+
+    enriched.sort((a, b) => {
+      if (a.catIdx !== b.catIdx) return a.catIdx - b.catIdx;
+      const ao = a.item.sortOrder > 0 ? a.item.sortOrder : 9999;
+      const bo = b.item.sortOrder > 0 ? b.item.sortOrder : 9999;
+      if (ao !== bo) return ao - bo;
+      return a.originalIndex - b.originalIndex;
+    });
+
+    return enriched.map((entry) => entry.item);
   }, [themePrices]);
 
   const INITIAL_VISIBLE_THEMES = 8;
@@ -1335,12 +1377,35 @@ export default function HomeClient({
                         <p className={styles.themeCat} style={{ color: cat.color }}>
                           {cat.label}
                         </p>
-                        {theme.id === featuredThemeItem.id && theme.isActive ? (
-                          <span className={styles.catalogFeaturedPill}>
-                            <span aria-hidden="true">★</span>
-                            <span>{featuredBadgeLabel}</span>
-                          </span>
-                        ) : null}
+                        {(() => {
+                          if (!theme.isActive) return null;
+                          const customBadge = getCatalogBadgeOption(theme.catalogBadge);
+                          if (customBadge) {
+                            const toneClass =
+                              customBadge.value === "unggulan"
+                                ? styles.catalogBadgeGold
+                                : customBadge.value === "rekomendasi"
+                                  ? styles.catalogBadgeIndigo
+                                  : customBadge.value === "terlaris"
+                                    ? styles.catalogBadgeRose
+                                    : styles.catalogBadgeTeal;
+                            return (
+                              <span className={`${styles.catalogBadgePill} ${toneClass}`}>
+                                <span aria-hidden="true">{customBadge.symbol}</span>
+                                <span>{customBadge.shortLabel}</span>
+                              </span>
+                            );
+                          }
+                          if (theme.id === featuredThemeItem.id) {
+                            return (
+                              <span className={styles.catalogFeaturedPill}>
+                                <span aria-hidden="true">★</span>
+                                <span>{featuredBadgeLabel}</span>
+                              </span>
+                            );
+                          }
+                          return null;
+                        })()}
                       </div>
                       <h3 className={styles.themeName}>{theme.name}</h3>
                       <p className={styles.themeTags}>{theme.tags}</p>

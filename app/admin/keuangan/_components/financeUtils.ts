@@ -30,12 +30,12 @@ export const EXPENSE_PRESETS = [
 export const PAYMENT_METHODS = ["Transfer Bank", "QRIS", "E-Wallet", "Tunai", "Lainnya"];
 
 export const DONUT_PALETTE = [
-  "#1f6347",
-  "#131b2e",
-  "#a44b5c",
-  "#8a5a18",
-  "#3b6998",
-  "#6d5a7c",
+  "#177245",
+  "#16191d",
+  "#b42318",
+  "#b54708",
+  "#5b6b7c",
+  "#8a7a5b",
 ];
 
 export const MONTH_NAMES_SHORT = [

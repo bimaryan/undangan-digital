@@ -2,14 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  IconDownload,
-  IconFinance,
-  IconPlus,
-  IconReceipt,
-  IconRefresh,
-  IconSparkles,
-} from "@/components/icons";
+import { IconDownload, IconPlus, IconRefresh } from "@/components/icons";
 import AdminShell from "../_components/AdminShell";
 import shellStyles from "../_components/AdminShell.module.css";
 import styles from "./keuangan.module.css";
@@ -500,14 +493,15 @@ export default function KeuanganClient({
       <AdminShell
         eyebrow="Manajemen Keuangan"
         title="Laporan Keuangan"
-        subtitle="Analitik arus kas 12 bulan, laporan laba rugi formal, buku kas bersaldo berjalan, serta kontrol target & anggaran bulanan."
+        subtitle="Pemasukan, pengeluaran, laba rugi, dan buku kas."
         status={
           <span
-            className={`${shellStyles.pill} ${
-              periodNet >= 0 ? shellStyles.pillSuccess : shellStyles.pillDanger
+            className={`${styles.netStatus} ${
+              periodNet >= 0 ? styles.netStatusPos : styles.netStatusNeg
             }`}
           >
-            Laba {periodLabel}: {formatRupiah(periodNet)}
+            <span className={styles.netStatusLabel}>Laba bersih · {periodLabel}</span>
+            {formatRupiah(periodNet)}
           </span>
         }
         actions={
@@ -515,7 +509,7 @@ export default function KeuanganClient({
             <button
               type="button"
               onClick={exportFullCsv}
-              className={shellStyles.btn}
+              className={`${shellStyles.btn} ${shellStyles.btnGhost}`}
               disabled={periodEntries.length === 0}
             >
               <IconDownload size={14} />
@@ -524,11 +518,11 @@ export default function KeuanganClient({
             <button
               type="button"
               onClick={() => void refreshData()}
-              className={shellStyles.btn}
+              className={`${shellStyles.btn} ${shellStyles.btnGhost}`}
               disabled={refreshing}
             >
               <IconRefresh size={14} />
-              <span>{refreshing ? "Menyegarkan..." : "Segarkan"}</span>
+              <span>{refreshing ? "Menyegarkan…" : "Segarkan"}</span>
             </button>
             <span className={shellStyles.actionDivider} aria-hidden="true" />
             <button
@@ -546,12 +540,12 @@ export default function KeuanganClient({
         onLogout={logout}
       >
         <div className={styles.container}>
-          {/* Formal Print Header (Visible only when printing / Save as PDF) */}
+          {/* Header cetak */}
           <div className={styles.printOnlyHeader}>
-            <h1 style={{ margin: 0, fontFamily: '"Playfair Display", Georgia, serif', fontSize: 22 }}>
-              INOVAINVITE — Laporan Keuangan Resmi
+            <h1 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>
+              InovaInvite — Laporan Keuangan
             </h1>
-            <p style={{ margin: "4px 0 0", fontSize: 12, color: "#4e566a" }}>
+            <p style={{ margin: "4px 0 0", fontSize: 12, color: "#5b6472" }}>
               Periode: <strong>{periodLabel}</strong> · Dicetak pada {todayIso}
             </p>
           </div>
@@ -569,8 +563,7 @@ export default function KeuanganClient({
                     activeTab === "overview" ? styles.tabBtnActive : ""
                   }`}
                 >
-                  <IconFinance size={14} />
-                  <span>Ringkasan &amp; Analitik</span>
+                  <span>Ringkasan</span>
                 </button>
                 <button
                   type="button"
@@ -579,8 +572,7 @@ export default function KeuanganClient({
                   onClick={() => setActiveTab("pnl")}
                   className={`${styles.tabBtn} ${activeTab === "pnl" ? styles.tabBtnActive : ""}`}
                 >
-                  <IconReceipt size={14} />
-                  <span>Laba Rugi (P&amp;L)</span>
+                  <span>Laba Rugi</span>
                 </button>
                 <button
                   type="button"
@@ -603,11 +595,10 @@ export default function KeuanganClient({
                     activeTab === "budget" ? styles.tabBtnActive : ""
                   }`}
                 >
-                  <IconSparkles size={13} />
-                  <span>Anggaran &amp; Target</span>
+                  <span>Anggaran</span>
                   {overBudgetCount > 0 ? (
                     <span className={`${styles.tabBadge} ${styles.tabBadgeAlert}`}>
-                      {overBudgetCount} over
+                      {overBudgetCount} lewat batas
                     </span>
                   ) : null}
                 </button>

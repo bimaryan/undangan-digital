@@ -1959,21 +1959,22 @@
 }
 
 .theme-royal-amethyst .ra-turut-box {
-  margin: 0 auto 18px;
-  padding: 14px 16px;
+  margin: 0 auto 4px;
+  padding: 16px 16px;
   border-radius: 12px;
   background: rgba(255, 253, 249, 0.86);
   border: 1px solid rgba(184, 147, 82, 0.4);
+  text-align: center;
 }
 
 .theme-royal-amethyst .ra-turut-list {
   list-style: none;
   padding: 0;
-  margin: 6px 0 0;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  font-size: 0.8rem;
+  gap: 5px;
+  font-size: 0.84rem;
   color: var(--ra-ink);
 }
 
@@ -2156,41 +2157,6 @@
   background: linear-gradient(135deg, #f3dc9b 0%, #c8983e 100%);
   color: #240e2d;
   box-shadow: 0 4px 12px rgba(216, 190, 136, 0.42);
-}
-
-/* Floating Auto-Scroll Toggle Pill */
-.theme-royal-amethyst .ra-autoscroll-fab {
-  position: fixed;
-  left: 16px;
-  bottom: 20px;
-  z-index: 48;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(216, 190, 136, 0.62);
-  background: rgba(36, 14, 45, 0.94);
-  color: #f3dc9b;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  box-shadow: 0 10px 24px rgba(14, 4, 20, 0.45);
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.theme-royal-amethyst .ra-autoscroll-fab.is-active {
-  background: linear-gradient(135deg, #6e358f 0%, #3d1652 100%);
-  color: #ffffff;
-}
-
-@media (max-width: 640px) {
-  .theme-royal-amethyst .ra-autoscroll-fab {
-    left: 12px;
-    bottom: 74px;
-    padding: 7px 12px;
-  }
 }
 
 /* Interactive Full-Screen Lightbox Modal */

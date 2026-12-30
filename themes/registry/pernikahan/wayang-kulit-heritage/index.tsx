@@ -308,10 +308,6 @@ export default function WayangKulitHeritageTheme({
   const mainRef = useRef<HTMLElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
-  // Auto-Scroll Mode (inspired by the reference video's cinematic auto-scroll experience)
-  const [autoScroll, setAutoScroll] = useState(false);
-  const autoScrollRef = useRef(false);
-
   const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpen;
   const effectiveSection: 2 | 3 = previewMode
     ? previewSection === 3
@@ -343,7 +339,6 @@ export default function WayangKulitHeritageTheme({
   }, []);
 
   const handleGoSection = (nextSec: 2 | 3) => {
-    setAutoScroll(false);
     if (previewMode && onPreviewSectionChange) {
       onPreviewSectionChange(nextSec);
     } else {
@@ -353,51 +348,6 @@ export default function WayangKulitHeritageTheme({
       setActiveSection(nextSec);
     }
   };
-
-  // Sync autoScrollRef
-  useEffect(() => {
-    autoScrollRef.current = autoScroll;
-  }, [autoScroll]);
-
-  // Smooth Cinematic Auto-Scroll Loop (pauses immediately on any wheel, touch, or pointer drag)
-  useEffect(() => {
-    if (!autoScroll || effectiveShowCover || previewMode) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-
-    let rafId = 0;
-    let last = 0;
-
-    const stopAuto = () => {
-      setAutoScroll(false);
-    };
-
-    const step = (now: number) => {
-      if (!autoScrollRef.current) return;
-      const dt = last ? Math.min(40, now - last) : 16.67;
-      last = now;
-      const maxY = document.documentElement.scrollHeight - window.innerHeight;
-      if (window.scrollY >= maxY - 2) {
-        setAutoScroll(false);
-        return;
-      }
-      window.scrollBy({ top: (dt / 16.67) * 1.15, left: 0, behavior: "instant" as ScrollBehavior });
-      rafId = window.requestAnimationFrame(step);
-    };
-
-    window.addEventListener("wheel", stopAuto, { passive: true });
-    window.addEventListener("touchstart", stopAuto, { passive: true });
-    window.addEventListener("keydown", stopAuto, { passive: true });
-    rafId = window.requestAnimationFrame(step);
-
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("wheel", stopAuto);
-      window.removeEventListener("touchstart", stopAuto);
-      window.removeEventListener("keydown", stopAuto);
-    };
-  }, [autoScroll, effectiveShowCover, previewMode]);
 
   // 2-Frame Settled IntersectionObserver for Bespoke Wayang Kulit Scroll Choreography
   useEffect(() => {
@@ -1165,6 +1115,25 @@ export default function WayangKulitHeritageTheme({
                   <TopMelatiArchSvg className="wk-top-melati-svg" />
                 </div>
 
+                {/* 1. TURUT MENGUNDANG (TAMU KEHORMATAN — PALING ATAS DI SECTION 2) */}
+                {turutMengundangList.length > 0 ? (
+                  <section className="wk-sec wk-sec-turut" aria-label="Turut Mengundang">
+                    <div className="wk-sec-pad">
+                      <div className="wk-sec-head" data-wk-reveal="gunungan-rise">
+                        <span className="wk-sec-kicker">TAMU KEHORMATAN</span>
+                        <h2 className="wk-sec-title">Turut Mengundang</h2>
+                      </div>
+                      <div className="wk-turut-box" data-wk-reveal="kelir-fade" data-wk-delay="1">
+                        <ul className="wk-turut-list">
+                          {turutMengundangList.map((item, idx) => (
+                            <li key={`tm-${idx}`}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </section>
+                ) : null}
+
                 {/* Kartu Ucapan Kehormatan & Doa Restu (konsisten dengan tema Pernikahan lainnya) */}
                 <div className="wk-sec-pad wk-gratitude-wrap">
                   <div className="wk-back-divider" data-wk-reveal="kelir-fade" aria-hidden="true">
@@ -1342,7 +1311,7 @@ export default function WayangKulitHeritageTheme({
                   </section>
                 ) : null}
 
-                {/* 9. MATUR NUWUN + TURUT MENGUNDANG + GRAND CLOSING WAYANG STAGE */}
+                {/* 9. MATUR NUWUN + GRAND CLOSING WAYANG STAGE */}
                 <footer className="wk-sec wk-sec-closing" aria-label="Matur Nuwun">
                   <div className="wk-sec-pad">
                     <div className="wk-gunungan-badge" data-wk-reveal="gunungan-rise">
@@ -1355,17 +1324,6 @@ export default function WayangKulitHeritageTheme({
                     <p className="wk-matur-body" data-wk-reveal="kelir-fade" data-wk-delay="2">
                       {footerText}
                     </p>
-
-                    {turutMengundangList.length > 0 ? (
-                      <div className="wk-turut-box" data-wk-reveal="kelir-fade" data-wk-delay="2">
-                        <span className="wk-sec-kicker">TURUT MENGUNDANG</span>
-                        <ul className="wk-turut-list">
-                          {turutMengundangList.map((item, idx) => (
-                            <li key={`tm-${idx}`}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : null}
 
                     <div className="wk-closing-sig" data-wk-reveal="kelir-fade" data-wk-delay="3">
                       <span className="wk-sec-kicker">{sekeluarga.toUpperCase()}</span>
@@ -1477,20 +1435,6 @@ export default function WayangKulitHeritageTheme({
               Amplop &amp; Ucapan
             </button>
           </nav>
-
-          {/* Subtle Floating Auto-Scroll Toggle Pill (matches video UX; pauses on user scroll/touch) */}
-          {!previewMode ? (
-            <button
-              type="button"
-              className={`wk-autoscroll-fab${autoScroll ? " is-active" : ""}`}
-              onClick={() => setAutoScroll((v) => !v)}
-              aria-label={autoScroll ? "Jeda auto-scroll" : "Mulai auto-scroll cerita"}
-              title={autoScroll ? "Jeda Auto-Scroll" : "Auto-Scroll"}
-            >
-              <span aria-hidden="true">{autoScroll ? "⏸" : "↓"}</span>
-              <span>{autoScroll ? "Jeda" : "Auto"}</span>
-            </button>
-          ) : null}
         </main>
       )}
 

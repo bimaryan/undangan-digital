@@ -5,12 +5,15 @@
   align-items: start;
 }
 
+.layout > article.card.card {
+  margin-top: 0;
+}
+
 .statusRow {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
 }
 
 .meta {
@@ -22,7 +25,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 14px;
 }
 
 .queueChip {
@@ -126,7 +128,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 16px;
 }
 
 .form {

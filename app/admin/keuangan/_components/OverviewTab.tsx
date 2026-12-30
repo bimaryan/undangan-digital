@@ -2,14 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  IconArrowDown,
-  IconArrowUp,
-  IconClock,
-  IconFinance,
-  IconReceipt,
-  IconSparkles,
-} from "@/components/icons";
 import type { FinanceEntry, FinanceEntryType } from "@/lib/finance";
 import styles from "../keuangan.module.css";
 import {
@@ -192,48 +184,16 @@ export function OverviewTab({
   const activePoint =
     monthlySeries.find((r) => r.ym === hoveredYm) ?? monthlySeries[monthlySeries.length - 1];
 
-  // Donut Chart SVG arcs
-  const donutSegments = useMemo(() => {
-    const r = 48;
-    const c = 2 * Math.PI * r;
-    const segments: Array<{
-      name: string;
-      color: string;
-      dashArray: string;
-      dashOffset: number;
-    }> = [];
-    let offset = 0;
-
-    for (const item of breakdown.items.slice(0, 6)) {
-      const fraction = breakdown.total > 0 ? item.total / breakdown.total : 0;
-      const len = fraction * c;
-      segments.push({
-        name: item.name,
-        color: item.color,
-        dashArray: `${Math.max(1, len - 1.5)} ${c}`,
-        dashOffset: -offset,
-      });
-      offset += len;
-    }
-    return { r, c, segments };
-  }, [breakdown]);
-
   return (
     <>
-      {/* 6 Executive KPI Cards */}
+      {/* Ringkasan angka periode */}
       <div className={styles.kpiGrid}>
         <div className={styles.statCard}>
-          <div className={`${styles.statBar} ${styles.statBarSage}`} />
           <div className={styles.statHead}>
-            <span className={styles.statLabel}>Total Pemasukan</span>
-            <span className={`${styles.statIcon} ${styles.statIconSage}`}>
-              <IconArrowUp size={13} />
-            </span>
+            <span className={styles.statLabel}>Pemasukan</span>
           </div>
           <div className={styles.statValRow}>
-            <span className={`${styles.statVal} ${styles.statValSage}`}>
-              {formatRupiah(metrics.totalIncome)}
-            </span>
+            <span className={styles.statVal}>{formatRupiah(metrics.totalIncome)}</span>
             {metrics.incomeDelta !== null ? (
               <span
                 className={`${styles.deltaBadge} ${
@@ -252,17 +212,11 @@ export function OverviewTab({
         </div>
 
         <div className={styles.statCard}>
-          <div className={`${styles.statBar} ${styles.statBarRose}`} />
           <div className={styles.statHead}>
-            <span className={styles.statLabel}>Total Pengeluaran</span>
-            <span className={`${styles.statIcon} ${styles.statIconRose}`}>
-              <IconArrowDown size={13} />
-            </span>
+            <span className={styles.statLabel}>Pengeluaran</span>
           </div>
           <div className={styles.statValRow}>
-            <span className={`${styles.statVal} ${styles.statValRose}`}>
-              {formatRupiah(metrics.totalExpense)}
-            </span>
+            <span className={styles.statVal}>{formatRupiah(metrics.totalExpense)}</span>
             {metrics.expenseDelta !== null ? (
               <span
                 className={`${styles.deltaBadge} ${
@@ -280,12 +234,8 @@ export function OverviewTab({
         </div>
 
         <div className={styles.statCard}>
-          <div className={`${styles.statBar} ${styles.statBarNavy}`} />
           <div className={styles.statHead}>
             <span className={styles.statLabel}>Laba Bersih</span>
-            <span className={`${styles.statIcon} ${styles.statIconNavy}`}>
-              <IconFinance size={13} />
-            </span>
           </div>
           <div className={styles.statValRow}>
             <span
@@ -312,12 +262,8 @@ export function OverviewTab({
         </div>
 
         <div className={styles.statCard}>
-          <div className={`${styles.statBar} ${styles.statBarBlue}`} />
           <div className={styles.statHead}>
-            <span className={styles.statLabel}>Rata-Rata Pesanan (AOV)</span>
-            <span className={`${styles.statIcon} ${styles.statIconNavy}`}>
-              <IconReceipt size={13} />
-            </span>
+            <span className={styles.statLabel}>Rata-rata Pesanan</span>
           </div>
           <div className={styles.statValRow}>
             <span className={styles.statVal}>{formatRupiah(metrics.aov)}</span>
@@ -336,12 +282,8 @@ export function OverviewTab({
           className={`${styles.statCard} ${styles.statCardLink}`}
           style={{ textAlign: "left", cursor: "pointer" }}
         >
-          <div className={`${styles.statBar} ${styles.statBarPlum}`} />
           <div className={styles.statHead}>
             <span className={styles.statLabel}>Target Bulan Ini</span>
-            <span className={`${styles.statIcon} ${styles.statIconSage}`}>
-              <IconSparkles size={13} />
-            </span>
           </div>
           <div className={styles.statValRow}>
             <span className={styles.statVal}>{metrics.targetPct}%</span>
@@ -352,7 +294,7 @@ export function OverviewTab({
           <div className={styles.miniProgressTrack}>
             <div className={styles.miniProgressFill} style={{ width: `${metrics.targetPct}%` }} />
           </div>
-          <p className={styles.statMeta}>Klik untuk atur target &amp; anggaran bulanan →</p>
+          <p className={styles.statMeta}>Diatur di tab Anggaran</p>
         </button>
 
         <Link
@@ -360,15 +302,11 @@ export function OverviewTab({
           prefetch={false}
           className={`${styles.statCard} ${styles.statCardLink}`}
         >
-          <div className={`${styles.statBar} ${styles.statBarAmber}`} />
           <div className={styles.statHead}>
-            <span className={styles.statLabel}>Piutang &amp; Pending</span>
-            <span className={`${styles.statIcon} ${styles.statIconAmber}`}>
-              <IconClock size={13} />
-            </span>
+            <span className={styles.statLabel}>Belum Tertagih</span>
           </div>
           <div className={styles.statValRow}>
-            <span className={`${styles.statVal} ${styles.statValAmber}`}>
+            <span className={styles.statVal}>
               {formatRupiah(pendingOrdersValue + metrics.unpaidValue)}
             </span>
           </div>
@@ -379,28 +317,25 @@ export function OverviewTab({
         </Link>
       </div>
 
-      {/* 12-Month Dual-Series Cashflow + Net Profit Line Chart */}
+      {/* Arus kas 12 bulan */}
       <section className={styles.card}>
         <div className={styles.cardHead}>
           <div>
-            <h2 className={styles.cardTitle}>Tren Arus Kas 12 Bulan Terakhir</h2>
-            <p className={styles.cardSub}>
-              Arahkan kursor ke bulan tertentu untuk melihat detail pemasukan, pengeluaran, dan laba
-              bersih.
-            </p>
+            <h2 className={styles.cardTitle}>Arus Kas 12 Bulan</h2>
+            <p className={styles.cardSub}>Pemasukan, pengeluaran, dan laba bersih per bulan.</p>
           </div>
           <div className={styles.chartLegend}>
             <span className={styles.legendItem}>
-              <span className={styles.legendSwatch} style={{ background: "#1f6347" }} />
+              <span className={styles.legendSwatch} style={{ background: "#177245" }} />
               Pemasukan
             </span>
             <span className={styles.legendItem}>
-              <span className={styles.legendSwatch} style={{ background: "#a44b5c" }} />
+              <span className={styles.legendSwatch} style={{ background: "#b42318" }} />
               Pengeluaran
             </span>
             <span className={styles.legendItem}>
               <span className={styles.legendLine} />
-              Laba Bersih
+              Laba bersih
             </span>
           </div>
         </div>
@@ -410,20 +345,19 @@ export function OverviewTab({
             <span className={styles.chartInspectMonth}>{activePoint.fullLabel}</span>
             <div className={styles.chartInspectMetrics}>
               <span>
-                Masuk: <strong style={{ color: "#1f6347" }}>{formatRupiah(activePoint.income)}</strong>
+                Masuk <strong>{formatRupiah(activePoint.income)}</strong>
               </span>
               <span>
-                Keluar:{" "}
-                <strong style={{ color: "#a44b5c" }}>{formatRupiah(activePoint.expense)}</strong>
+                Keluar <strong>{formatRupiah(activePoint.expense)}</strong>
               </span>
               <span>
-                Laba: <strong style={{ color: "#131b2e" }}>{formatRupiah(activePoint.net)}</strong>
+                Laba <strong>{formatRupiah(activePoint.net)}</strong>
               </span>
               <span>
-                Margin: <strong>{activePoint.marginPct}%</strong>
+                Margin <strong>{activePoint.marginPct}%</strong>
               </span>
               <span>
-                Transaksi: <strong>{activePoint.txCount}</strong>
+                Transaksi <strong>{activePoint.txCount}</strong>
               </span>
             </div>
           </div>
@@ -444,7 +378,7 @@ export function OverviewTab({
                   y1={t.y}
                   x2={chartGeom.W - chartGeom.padR}
                   y2={t.y}
-                  stroke="#ebe6da"
+                  stroke="#edeae1"
                   strokeDasharray={t.val === 0 ? undefined : "3 3"}
                 />
                 <text
@@ -452,7 +386,7 @@ export function OverviewTab({
                   y={t.y + 3.5}
                   textAnchor="end"
                   fontSize="10"
-                  fill="#767e92"
+                  fill="#9aa1ab"
                 >
                   {t.val === 0 ? "0" : formatCompactRupiah(t.val)}
                 </text>
@@ -474,7 +408,7 @@ export function OverviewTab({
                     width={Math.max(10, p.colW - 6)}
                     height={chartGeom.plotH}
                     rx={6}
-                    fill={isHovered ? "rgba(19, 27, 46, 0.045)" : "transparent"}
+                    fill={isHovered ? "rgba(22, 25, 29, 0.05)" : "transparent"}
                   />
                   {/* Income bar */}
                   <rect
@@ -482,8 +416,8 @@ export function OverviewTab({
                     y={p.incY}
                     width={10}
                     height={p.incH}
-                    rx={3}
-                    fill="#1f6347"
+                    rx={2}
+                    fill="#177245"
                     opacity={isHovered ? 1 : 0.85}
                   />
                   {/* Expense bar */}
@@ -492,8 +426,8 @@ export function OverviewTab({
                     y={p.expY}
                     width={10}
                     height={p.expH}
-                    rx={3}
-                    fill="#a44b5c"
+                    rx={2}
+                    fill="#b42318"
                     opacity={isHovered ? 1 : 0.85}
                   />
                   {/* Month x-axis label */}
@@ -503,7 +437,7 @@ export function OverviewTab({
                     textAnchor="middle"
                     fontSize="10.5"
                     fontWeight={isHovered ? "700" : "500"}
-                    fill={isHovered ? "#131b2e" : "#767e92"}
+                    fill={isHovered ? "#16191d" : "#9aa1ab"}
                   >
                     {p.label}
                   </text>
@@ -515,8 +449,8 @@ export function OverviewTab({
             <path
               d={chartGeom.linePath}
               fill="none"
-              stroke="#131b2e"
-              strokeWidth="2.2"
+              stroke="#16191d"
+              strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -529,7 +463,7 @@ export function OverviewTab({
                   cy={p.netY}
                   r={isHovered ? 4.5 : 3}
                   fill="#ffffff"
-                  stroke="#131b2e"
+                  stroke="#16191d"
                   strokeWidth="2"
                   pointerEvents="none"
                 />
@@ -539,9 +473,9 @@ export function OverviewTab({
         </div>
       </section>
 
-      {/* 3-Column Deep Breakdown: Category Donut + Payment Methods + Top Themes */}
+      {/* Rincian: kategori, metode bayar, tema */}
       <div className={styles.grid3}>
-        {/* Category Donut */}
+        {/* Kategori */}
         <section className={styles.card}>
           <div className={styles.cardHead}>
             <div>
@@ -579,56 +513,31 @@ export function OverviewTab({
               Belum ada data {breakdownType === "income" ? "pemasukan" : "pengeluaran"}.
             </div>
           ) : (
-            <div className={styles.donutWrap}>
-              <div className={styles.donutSvgWrap}>
-                <svg width="132" height="132" viewBox="0 0 132 132">
-                  <circle
-                    cx="66"
-                    cy="66"
-                    r={donutSegments.r}
-                    fill="none"
-                    stroke="#f0ebe0"
-                    strokeWidth="16"
-                  />
-                  {donutSegments.segments.map((seg) => (
-                    <circle
-                      key={seg.name}
-                      cx="66"
-                      cy="66"
-                      r={donutSegments.r}
-                      fill="none"
-                      stroke={seg.color}
-                      strokeWidth="16"
-                      strokeDasharray={seg.dashArray}
-                      strokeDashoffset={seg.dashOffset}
-                      transform="rotate(-90 66 66)"
-                    />
-                  ))}
-                </svg>
-                <div className={styles.donutCenter}>
-                  <span className={styles.donutCenterLabel}>Total</span>
-                  <span className={styles.donutCenterVal}>
-                    {formatCompactRupiah(breakdown.total)}
-                  </span>
-                </div>
-              </div>
-
-              <div className={styles.breakdownList}>
-                {breakdown.items.slice(0, 5).map((item) => (
-                  <div key={item.name} className={styles.breakdownItem}>
-                    <div className={styles.breakdownRow}>
-                      <span className={styles.breakdownNameWrap}>
-                        <span className={styles.colorDot} style={{ background: item.color }} />
-                        <span className={styles.breakdownName}>{item.name}</span>
-                      </span>
-                      <span className={styles.breakdownAmount}>{item.pct}%</span>
-                    </div>
-                    <div className={styles.breakdownRow} style={{ fontSize: 11, color: "#767e92" }}>
-                      <span>{item.count} transaksi</span>
-                      <span>{formatRupiah(item.total)}</span>
-                    </div>
+            <div className={styles.breakdownList}>
+              {breakdown.items.slice(0, 6).map((item) => (
+                <div key={item.name} className={styles.breakdownItem}>
+                  <div className={styles.breakdownRow}>
+                    <span className={styles.breakdownNameWrap}>
+                      <span className={styles.colorDot} style={{ background: item.color }} />
+                      <span className={styles.breakdownName}>{item.name}</span>
+                    </span>
+                    <span className={styles.breakdownAmount}>{item.pct}%</span>
                   </div>
-                ))}
+                  <div className={styles.breakdownTrack}>
+                    <div
+                      className={styles.breakdownFill}
+                      style={{ width: `${Math.max(3, item.pct)}%`, background: item.color }}
+                    />
+                  </div>
+                  <div className={styles.breakdownRow} style={{ fontSize: 11.5, color: '#6b7280' }}>
+                    <span>{item.count} transaksi</span>
+                    <span>{formatRupiah(item.total)}</span>
+                  </div>
+                </div>
+              ))}
+              <div className={styles.breakdownRow} style={{ paddingTop: 8, fontWeight: 600 }}>
+                <span>Total</span>
+                <span>{formatRupiah(breakdown.total)}</span>
               </div>
             </div>
           )}
@@ -638,8 +547,8 @@ export function OverviewTab({
         <section className={styles.card}>
           <div className={styles.cardHead}>
             <div>
-              <h2 className={styles.cardTitle}>Kanal Pembayaran</h2>
-              <p className={styles.cardSub}>Volume transaksi per metode bayar</p>
+              <h2 className={styles.cardTitle}>Metode Pembayaran</h2>
+              <p className={styles.cardSub}>Volume per metode pada periode ini</p>
             </div>
           </div>
 
@@ -652,7 +561,7 @@ export function OverviewTab({
                   <div className={styles.breakdownRow}>
                     <span className={styles.breakdownName}>
                       {m.method}{" "}
-                      <small style={{ color: "#767e92", fontWeight: 500 }}>({m.count}×)</small>
+                      <small style={{ color: "#9aa1ab", fontWeight: 500 }}>({m.count}×)</small>
                     </span>
                     <span className={styles.breakdownAmount}>
                       {formatRupiah(m.totalVolume)} · {m.sharePct}%
@@ -661,10 +570,10 @@ export function OverviewTab({
                   <div className={styles.breakdownTrack}>
                     <div
                       className={styles.breakdownFill}
-                      style={{ width: `${Math.max(4, m.sharePct)}%`, background: "#131b2e" }}
+                      style={{ width: `${Math.max(4, m.sharePct)}%`, background: "#16191d" }}
                     />
                   </div>
-                  <div className={styles.breakdownRow} style={{ fontSize: 10.5, color: "#767e92" }}>
+                  <div className={styles.breakdownRow} style={{ fontSize: 10.5, color: "#9aa1ab" }}>
                     <span>Masuk: {formatCompactRupiah(m.income)}</span>
                     <span>Keluar: {formatCompactRupiah(m.expense)}</span>
                   </div>
@@ -678,8 +587,8 @@ export function OverviewTab({
         <section className={styles.card}>
           <div className={styles.cardHead}>
             <div>
-              <h2 className={styles.cardTitle}>Performa Tema Terlaris</h2>
-              <p className={styles.cardSub}>Kontribusi omzet per tema undangan</p>
+              <h2 className={styles.cardTitle}>Tema Terlaris</h2>
+              <p className={styles.cardSub}>Omzet per tema pada periode ini</p>
             </div>
           </div>
 

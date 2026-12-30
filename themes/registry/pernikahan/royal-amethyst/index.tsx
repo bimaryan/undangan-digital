@@ -307,9 +307,6 @@ export default function RoyalAmethystTheme({
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   // Cinematic Auto-Scroll Mode (pauses automatically on user scroll/touch)
-  const [autoScroll, setAutoScroll] = useState(false);
-  const autoScrollRef = useRef(false);
-
   const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpen;
   const effectiveSection: 2 | 3 = previewMode
     ? previewSection === 3
@@ -341,7 +338,6 @@ export default function RoyalAmethystTheme({
   }, []);
 
   const handleGoSection = (nextSec: 2 | 3) => {
-    setAutoScroll(false);
     if (previewMode && onPreviewSectionChange) {
       onPreviewSectionChange(nextSec);
     } else {
@@ -351,48 +347,6 @@ export default function RoyalAmethystTheme({
       setActiveSection(nextSec);
     }
   };
-
-  useEffect(() => {
-    autoScrollRef.current = autoScroll;
-  }, [autoScroll]);
-
-  useEffect(() => {
-    if (!autoScroll || effectiveShowCover || previewMode) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let rafId = 0;
-    let last = 0;
-    const stopAuto = () => setAutoScroll(false);
-
-    const step = (now: number) => {
-      if (!autoScrollRef.current) return;
-      const dt = last ? Math.min(40, now - last) : 16.67;
-      last = now;
-      const maxY = document.documentElement.scrollHeight - window.innerHeight;
-      if (window.scrollY >= maxY - 2) {
-        setAutoScroll(false);
-        return;
-      }
-      window.scrollBy({
-        top: (dt / 16.67) * 1.15,
-        left: 0,
-        behavior: "instant" as ScrollBehavior,
-      });
-      rafId = window.requestAnimationFrame(step);
-    };
-
-    window.addEventListener("wheel", stopAuto, { passive: true });
-    window.addEventListener("touchstart", stopAuto, { passive: true });
-    window.addEventListener("keydown", stopAuto, { passive: true });
-    rafId = window.requestAnimationFrame(step);
-
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("wheel", stopAuto);
-      window.removeEventListener("touchstart", stopAuto);
-      window.removeEventListener("keydown", stopAuto);
-    };
-  }, [autoScroll, effectiveShowCover, previewMode]);
 
   // 2-Frame Settled IntersectionObserver for Royal Amethyst Scroll Choreography
   useEffect(() => {
@@ -1175,6 +1129,25 @@ export default function RoyalAmethystTheme({
                   <TopWisteriaGarlandSvg className="ra-top-garland-svg" />
                 </div>
 
+                {/* 1. TURUT MENGUNDANG (TAMU KEHORMATAN — PALING ATAS DI SECTION 2) */}
+                {turutMengundangList.length > 0 ? (
+                  <section className="ra-sec ra-sec-turut" aria-label="Turut Mengundang">
+                    <div className="ra-sec-pad">
+                      <div className="ra-sec-head" data-ra-reveal="crest-bloom">
+                        <span className="ra-sec-kicker">TAMU KEHORMATAN</span>
+                        <h2 className="ra-sec-title">Turut Mengundang</h2>
+                      </div>
+                      <div className="ra-turut-box" data-ra-reveal="veil-rise" data-ra-delay="1">
+                        <ul className="ra-turut-list">
+                          {turutMengundangList.map((item, idx) => (
+                            <li key={`tm-${idx}`}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </section>
+                ) : null}
+
                 {/* Consistent Gratitude Welcome Card */}
                 <div className="ra-sec-pad ra-gratitude-wrap">
                   <div className="ra-back-divider" data-ra-reveal="veil-rise" aria-hidden="true">
@@ -1358,7 +1331,7 @@ export default function RoyalAmethystTheme({
                   </section>
                 ) : null}
 
-                {/* 9. TERIMA KASIH + TURUT MENGUNDANG + GRAND LIVING CLOSING CHÂTEAU STAGE */}
+                {/* 9. TERIMA KASIH + GRAND LIVING CLOSING CHÂTEAU STAGE */}
                 <footer className="ra-sec ra-sec-closing" aria-label="Terima Kasih">
                   <div className="ra-sec-pad">
                     <div className="ra-seal-badge" data-ra-reveal="crest-bloom">
@@ -1370,17 +1343,6 @@ export default function RoyalAmethystTheme({
                     <p className="ra-closing-body" data-ra-reveal="veil-rise" data-ra-delay="2">
                       {footerText}
                     </p>
-
-                    {turutMengundangList.length > 0 ? (
-                      <div className="ra-turut-box" data-ra-reveal="veil-rise" data-ra-delay="2">
-                        <span className="ra-sec-kicker">TURUT MENGUNDANG</span>
-                        <ul className="ra-turut-list">
-                          {turutMengundangList.map((item, idx) => (
-                            <li key={`tm-${idx}`}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : null}
 
                     <div className="ra-closing-sig" data-ra-reveal="veil-rise" data-ra-delay="3">
                       <span className="ra-sec-kicker">{sekeluarga.toUpperCase()}</span>
@@ -1485,20 +1447,6 @@ export default function RoyalAmethystTheme({
               Amplop &amp; Ucapan
             </button>
           </nav>
-
-          {/* Subtle Floating Auto-Scroll Toggle Pill */}
-          {!previewMode ? (
-            <button
-              type="button"
-              className={`ra-autoscroll-fab${autoScroll ? " is-active" : ""}`}
-              onClick={() => setAutoScroll((v) => !v)}
-              aria-label={autoScroll ? "Jeda auto-scroll" : "Mulai auto-scroll cerita"}
-              title={autoScroll ? "Jeda Auto-Scroll" : "Auto-Scroll"}
-            >
-              <span aria-hidden="true">{autoScroll ? "⏸" : "↓"}</span>
-              <span>{autoScroll ? "Jeda" : "Auto"}</span>
-            </button>
-          ) : null}
         </main>
       )}
 

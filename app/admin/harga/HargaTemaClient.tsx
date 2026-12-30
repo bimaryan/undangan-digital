@@ -8,14 +8,19 @@ import { toastError, toastSuccess } from "@/lib/swal";
 import {
   CUSTOM_INACTIVE_REASON_KEY,
   DEFAULT_INACTIVE_REASON,
+  THEME_CATALOG_BADGE_OPTIONS,
   THEME_INACTIVE_REASONS,
   formatThemePriceLabel,
+  getCatalogBadgeOption,
   getEffectiveInactiveReason,
   MAX_THEME_PRICE,
   MIN_THEME_PRICE,
+  normalizeCatalogBadge,
   normalizePreviewMusikJudul,
   normalizePreviewMusikTime,
   normalizePreviewMusikUrl,
+  normalizeSortOrder,
+  type ThemeCatalogBadge,
   type ThemePriceAdminItem,
 } from "@/lib/themePriceFormat";
 import {
@@ -43,6 +48,8 @@ type DraftEntry = {
   preview_musik_judul: string;
   preview_musik_start: string;
   preview_musik_end: string;
+  sort_order: number;
+  catalog_badge: ThemeCatalogBadge;
 };
 
 function resolveDraftReason(draft: DraftEntry): string {
@@ -79,6 +86,8 @@ function buildDraftFromItem(item: ThemePriceAdminItem): DraftEntry {
     preview_musik_judul: item.preview_musik_judul || "",
     preview_musik_start: item.preview_musik_start || "",
     preview_musik_end: item.preview_musik_end || "",
+    sort_order: item.sort_order > 0 ? item.sort_order : 0,
+    catalog_badge: normalizeCatalogBadge(item.catalog_badge),
   };
 }
 
@@ -165,6 +174,8 @@ export default function HargaTemaClient({
       const nextMusikJudul = nextMusikUrl ? normalizePreviewMusikJudul(d.preview_musik_judul) : "";
       const nextMusikStart = nextMusikUrl ? normalizePreviewMusikTime(d.preview_musik_start) : "";
       const nextMusikEnd = nextMusikUrl ? normalizePreviewMusikTime(d.preview_musik_end) : "";
+      const nextSortOrder = normalizeSortOrder(d.sort_order, item.sort_order);
+      const nextCatalogBadge = normalizeCatalogBadge(d.catalog_badge);
       if (
         parsed !== item.nominal ||
         d.label_prefix.trim() !== item.label_prefix.trim() ||
@@ -176,7 +187,9 @@ export default function HargaTemaClient({
         nextMusikUrl !== (item.preview_musik_url || "") ||
         nextMusikJudul !== (item.preview_musik_judul || "") ||
         nextMusikStart !== (item.preview_musik_start || "") ||
-        nextMusikEnd !== (item.preview_musik_end || "")
+        nextMusikEnd !== (item.preview_musik_end || "") ||
+        nextSortOrder !== item.sort_order ||
+        nextCatalogBadge !== normalizeCatalogBadge(item.catalog_badge)
       ) {
         set.add(item.tema_id);
       }
@@ -199,26 +212,116 @@ export default function HargaTemaClient({
     return { aktif, nonaktif, withMusic };
   }, [items, drafts]);
 
+  const categoryOrderIndex = useMemo(() => {
+    const map = new Map<string, number>();
+    CATEGORIES.forEach((c, idx) => map.set(c.id, idx));
+    return map;
+  }, []);
+
+  const orderedCategoryIdsMap = useMemo(() => {
+    const byCat = new Map<CategoryId, ThemePriceAdminItem[]>();
+    for (const item of items) {
+      const list = byCat.get(item.category) ?? [];
+      list.push(item);
+      byCat.set(item.category, list);
+    }
+    const indexMap = new Map<string, { pos: number; total: number }>();
+    for (const [, list] of byCat) {
+      const sorted = [...list].sort((a, b) => {
+        const ao = drafts[a.tema_id]?.sort_order ?? a.sort_order;
+        const bo = drafts[b.tema_id]?.sort_order ?? b.sort_order;
+        const sa = ao > 0 ? ao : 9999;
+        const sb = bo > 0 ? bo : 9999;
+        if (sa !== sb) return sa - sb;
+        return items.indexOf(a) - items.indexOf(b);
+      });
+      sorted.forEach((it, idx) => {
+        indexMap.set(it.tema_id, { pos: idx + 1, total: sorted.length });
+      });
+    }
+    return indexMap;
+  }, [items, drafts]);
+
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return items.filter((item) => {
-      if (selectedCategory !== "semua" && item.category !== selectedCategory) return false;
-      const d = drafts[item.tema_id];
-      const active = d ? d.is_active : item.is_active !== false;
-      if (statusFilter === "aktif" && !active) return false;
-      if (statusFilter === "nonaktif" && active) return false;
-      if (
-        q &&
-        !item.name.toLowerCase().includes(q) &&
-        !item.default_name.toLowerCase().includes(q) &&
-        !item.tags.toLowerCase().includes(q) &&
-        !item.tema_id.toLowerCase().includes(q)
-      ) {
-        return false;
+    return items
+      .filter((item) => {
+        if (selectedCategory !== "semua" && item.category !== selectedCategory) return false;
+        const d = drafts[item.tema_id];
+        const active = d ? d.is_active : item.is_active !== false;
+        if (statusFilter === "aktif" && !active) return false;
+        if (statusFilter === "nonaktif" && active) return false;
+        if (
+          q &&
+          !item.name.toLowerCase().includes(q) &&
+          !item.default_name.toLowerCase().includes(q) &&
+          !item.tags.toLowerCase().includes(q) &&
+          !item.tema_id.toLowerCase().includes(q)
+        ) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const ca = categoryOrderIndex.get(a.category) ?? 999;
+        const cb = categoryOrderIndex.get(b.category) ?? 999;
+        if (ca !== cb) return ca - cb;
+        const ao = drafts[a.tema_id]?.sort_order ?? a.sort_order;
+        const bo = drafts[b.tema_id]?.sort_order ?? b.sort_order;
+        const sa = ao > 0 ? ao : 9999;
+        const sb = bo > 0 ? bo : 9999;
+        if (sa !== sb) return sa - sb;
+        return items.indexOf(a) - items.indexOf(b);
+      });
+  }, [items, drafts, selectedCategory, statusFilter, search, categoryOrderIndex]);
+
+  const moveThemeInCategory = (temaId: string, direction: "up" | "down" | "top") => {
+    const target = originalById.get(temaId);
+    if (!target) return;
+
+    setDrafts((prev) => {
+      const catItems = items
+        .filter((it) => it.category === target.category)
+        .sort((a, b) => {
+          const ao = prev[a.tema_id]?.sort_order ?? a.sort_order;
+          const bo = prev[b.tema_id]?.sort_order ?? b.sort_order;
+          const sa = ao > 0 ? ao : 9999;
+          const sb = bo > 0 ? bo : 9999;
+          if (sa !== sb) return sa - sb;
+          return items.indexOf(a) - items.indexOf(b);
+        });
+
+      const idx = catItems.findIndex((it) => it.tema_id === temaId);
+      if (idx < 0) return prev;
+      if (direction === "up" && idx === 0) return prev;
+      if (direction === "top" && idx === 0) return prev;
+      if (direction === "down" && idx >= catItems.length - 1) return prev;
+
+      const reordered = [...catItems];
+      if (direction === "top") {
+        const [moved] = reordered.splice(idx, 1);
+        reordered.unshift(moved);
+      } else if (direction === "up") {
+        const tmp = reordered[idx - 1];
+        reordered[idx - 1] = reordered[idx];
+        reordered[idx] = tmp;
+      } else {
+        const tmp = reordered[idx + 1];
+        reordered[idx + 1] = reordered[idx];
+        reordered[idx] = tmp;
       }
-      return true;
+
+      const next = { ...prev };
+      reordered.forEach((it, orderIdx) => {
+        const cur = prev[it.tema_id] || buildDraftFromItem(it);
+        next[it.tema_id] = {
+          ...cur,
+          sort_order: orderIdx + 1,
+        };
+      });
+      return next;
     });
-  }, [items, drafts, selectedCategory, statusFilter, search]);
+  };
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { semua: items.length };
@@ -249,6 +352,8 @@ export default function HargaTemaClient({
                 preview_musik_judul: "",
                 preview_musik_start: "",
                 preview_musik_end: "",
+                sort_order: 0,
+                catalog_badge: "",
               })),
         ...patch,
       },
@@ -398,6 +503,8 @@ export default function HargaTemaClient({
       preview_musik_judul: string;
       preview_musik_start: string;
       preview_musik_end: string;
+      sort_order: number;
+      catalog_badge: ThemeCatalogBadge;
     }> = [];
     for (const temaId of dirtyIds) {
       const orig = originalById.get(temaId);
@@ -438,6 +545,8 @@ export default function HargaTemaClient({
         preview_musik_judul: nextMusikUrl ? normalizePreviewMusikJudul(d?.preview_musik_judul) : "",
         preview_musik_start: nextMusikUrl ? normalizePreviewMusikTime(d?.preview_musik_start) : "",
         preview_musik_end: nextMusikUrl ? normalizePreviewMusikTime(d?.preview_musik_end) : "",
+        sort_order: normalizeSortOrder(d?.sort_order, orig?.sort_order ?? 0),
+        catalog_badge: normalizeCatalogBadge(d?.catalog_badge),
       });
     }
 
@@ -472,7 +581,7 @@ export default function HargaTemaClient({
       }
       void toastSuccess(
         "Pengaturan tema tersimpan",
-        `${updates.length} tema diperbarui. Nama, tag, harga, musik pratinjau, dan status katalog langsung tersinkronisasi.`
+        `${updates.length} tema diperbarui. Urutan, lencana sorotan, nama, tag, harga, musik pratinjau, dan status katalog langsung tersinkronisasi.`
       );
     } catch {
       void toastError("Koneksi terputus", "Tidak dapat terhubung ke server. Coba lagi.");
@@ -554,14 +663,11 @@ export default function HargaTemaClient({
       loggingOut={loggingOut}
       eyebrow="Pengaturan Katalog"
       title="Kelola Tema & Harga"
-      subtitle="Atur nama tampil, tag orientasi, nominal harga, musik pratinjau, status aktif/nonaktif, dan tema unggulan tanpa mengubah kode. Tema nonaktif dapat tetap tampil untuk pratinjau atau disembunyikan sementara saat rombak total konsep."
+      subtitle="Nama tampil, tag, harga, musik pratinjau, status, urutan, dan tema unggulan. Perubahan berlaku setelah disimpan."
       status={
         <span
-          className={`${shellStyles.pill} ${
-            dirtyIds.size > 0 ? shellStyles.pillAmber : shellStyles.pillSage
-          }`}
+          className={`${styles.headStatus} ${dirtyIds.size > 0 ? styles.headStatusWarn : ""}`}
         >
-          <span className={shellStyles.pillDot} />
           {dirtyIds.size > 0 ? `${dirtyIds.size} perubahan belum disimpan` : "Semua tersimpan"}
         </span>
       }
@@ -570,7 +676,7 @@ export default function HargaTemaClient({
           href="/#katalog"
           target="_blank"
           rel="noopener noreferrer"
-          className={`${shellStyles.btn} ${shellStyles.btnPrimary}`}
+          className={`${shellStyles.btn} ${shellStyles.btnGhost}`}
         >
           <span>Lihat Katalog</span>
           <IconExternalLink size={13} />
@@ -582,18 +688,16 @@ export default function HargaTemaClient({
         <section className={styles.featuredCard} aria-label="Pengaturan Tema Unggulan">
           <div className={styles.featuredHeader}>
             <div className={styles.featuredHeaderLeft}>
-              <span className={styles.featuredEyebrow}>★ Hero Beranda · Mode Hybrid</span>
+              <span className={styles.featuredEyebrow}>Tema yang tampil di hero beranda</span>
               <h2 className={styles.featuredTitle}>Pengaturan Tema Unggulan</h2>
               <p className={styles.featuredDesc}>
-                Pilih apakah tema unggulan di Hero beranda ditentukan manual oleh admin, otomatis
-                dari tema terbanyak dibeli, atau otomatis dari skor gabungan pembelian &amp;
-                kunjungan pratinjau.
+                Manual oleh admin, otomatis dari pembelian terbanyak, atau skor pembelian + pratinjau.
               </p>
             </div>
 
             {activeFeaturedItem ? (
               <div className={styles.featuredLiveBox}>
-                <span className={styles.featuredLiveLabel}>Sedang Tampil di Hero</span>
+                <span className={styles.featuredLiveLabel}>Sedang tampil di hero</span>
                 <div className={styles.featuredLiveTheme}>
                   <span
                     className={styles.featuredLiveDot}
@@ -829,17 +933,16 @@ export default function HargaTemaClient({
             <div className={styles.bulkMusicHeader}>
               <div className={styles.bulkIntro}>
                 <span className={styles.bulkTitle}>
-                  ♪ Musik Pratinjau Massal ({statusCounts.withMusic}/{items.length} tema bermusik)
+                  Musik Pratinjau Massal ({statusCounts.withMusic}/{items.length} tema bermusik)
                 </span>
                 <span className={styles.bulkDesc}>
-                  Pasang satu lagu latar yang sama ke seluruh{" "}
+                  Satu lagu latar untuk{" "}
                   <strong>
                     {selectedCategory === "semua"
                       ? "tema yang sedang tampil"
                       : `tema ${getCategoryById(selectedCategory).label}`}
                   </strong>{" "}
-                  ({filteredItems.length} tema) agar calon pembeli langsung merasakan suasana audio
-                  saat membuka pratinjau.
+                  ({filteredItems.length} tema).
                 </span>
               </div>
 
@@ -857,7 +960,7 @@ export default function HargaTemaClient({
                 className={bulkMusicOpen ? styles.metaEditBtnOpen : styles.btnSecondary}
                 style={{ height: 36, padding: "0 14px", fontSize: 12 }}
               >
-                {bulkMusicOpen ? "Tutup Panel Musik Massal" : "♪ Atur Musik Massal"}
+                {bulkMusicOpen ? "Tutup" : "Atur Musik Massal"}
               </button>
             </div>
 
@@ -931,6 +1034,11 @@ export default function HargaTemaClient({
                 const metaOpen = Boolean(expandedMetaIds[item.tema_id]);
                 const musicOpen = Boolean(expandedMusicIds[item.tema_id]);
                 const hasPreviewMusic = Boolean(draft.preview_musik_url.trim());
+                const orderMeta = orderedCategoryIdsMap.get(item.tema_id) || {
+                  pos: 1,
+                  total: 1,
+                };
+                const catalogBadgeMeta = getCatalogBadgeOption(draft.catalog_badge);
 
                 return (
                   <div
@@ -949,8 +1057,26 @@ export default function HargaTemaClient({
                         </div>
                         <div className={styles.themeMeta}>
                           <div className={styles.themeNameRow}>
+                            <span className={styles.orderIndexPill} title={`Urutan ke-${orderMeta.pos} di kategori ${cat.label}`}>
+                              #{orderMeta.pos}
+                            </span>
                             <span className={styles.themeName}>{liveDisplayName}</span>
                             <span className={styles.catBadge}>{cat.label}</span>
+                            {catalogBadgeMeta ? (
+                              <span
+                                className={`${styles.rowCatalogBadge} ${
+                                  catalogBadgeMeta.value === "unggulan"
+                                    ? styles.rowCatalogBadgeGold
+                                    : catalogBadgeMeta.value === "rekomendasi"
+                                      ? styles.rowCatalogBadgeIndigo
+                                      : catalogBadgeMeta.value === "terlaris"
+                                        ? styles.rowCatalogBadgeRose
+                                        : styles.rowCatalogBadgeTeal
+                                }`}
+                              >
+                                {catalogBadgeMeta.label}
+                              </span>
+                            ) : null}
                             {hasCustomMeta ? (
                               <span className={styles.customMetaBadge}>Kustom</span>
                             ) : null}
@@ -961,11 +1087,11 @@ export default function HargaTemaClient({
                                   draft.preview_musik_judul.trim() || draft.preview_musik_url.trim()
                                 }
                               >
-                                ♪ {draft.preview_musik_judul.trim() || "Musik Aktif"}
+                                {draft.preview_musik_judul.trim() || "Musik aktif"}
                               </span>
                             ) : null}
                             {isLiveHero ? (
-                              <span className={styles.featuredRowBadge}>★ Hero</span>
+                              <span className={styles.featuredRowBadge}>Hero</span>
                             ) : null}
                             {!draft.is_active ? (
                               <span className={styles.inactiveBadge}>
@@ -1062,7 +1188,7 @@ export default function HargaTemaClient({
                           } ${musicOpen ? styles.musicBtnOpen : ""}`}
                           title="Atur musik latar untuk halaman pratinjau tema ini"
                         >
-                          {musicOpen ? "Tutup Musik" : hasPreviewMusic ? "♪ Musik" : "♪ + Musik"}
+                          {musicOpen ? "Tutup Musik" : hasPreviewMusic ? "Musik" : "+ Musik"}
                         </button>
                         <button
                           type="button"
@@ -1100,9 +1226,7 @@ export default function HargaTemaClient({
                         >
                           {pinningThemeId === item.tema_id
                             ? "..."
-                            : isPinnedManual
-                              ? "★ Unggulan"
-                              : "☆ Unggulan"}
+                            : "Unggulan"}
                         </button>
                         {isDirty ? (
                           <button
@@ -1113,6 +1237,68 @@ export default function HargaTemaClient({
                             Batal
                           </button>
                         ) : null}
+                      </div>
+                    </div>
+
+                    <div className={styles.catalogControlsBar}>
+                      <div className={styles.orderControlsGroup}>
+                        <span className={styles.catalogControlsLabel}>
+                          Urutan di {cat.label}: <strong>#{orderMeta.pos}</strong>/{orderMeta.total}
+                        </span>
+                        <div className={styles.orderBtns}>
+                          <button
+                            type="button"
+                            disabled={orderMeta.pos <= 1}
+                            onClick={() => moveThemeInCategory(item.tema_id, "top")}
+                            className={styles.orderBtn}
+                            title={`Pindahkan ${liveDisplayName} ke posisi paling atas di kategori ${cat.label}`}
+                          >
+                            Paling Atas
+                          </button>
+                          <button
+                            type="button"
+                            disabled={orderMeta.pos <= 1}
+                            onClick={() => moveThemeInCategory(item.tema_id, "up")}
+                            className={styles.orderBtn}
+                            title="Geser naik 1 posisi"
+                          >
+                            Naik
+                          </button>
+                          <button
+                            type="button"
+                            disabled={orderMeta.pos >= orderMeta.total}
+                            onClick={() => moveThemeInCategory(item.tema_id, "down")}
+                            className={styles.orderBtn}
+                            title="Geser turun 1 posisi"
+                          >
+                            Turun
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className={styles.badgeControlGroup}>
+                        <label
+                          htmlFor={`badge-${item.tema_id}`}
+                          className={styles.catalogControlsLabel}
+                        >
+                          Lencana:
+                        </label>
+                        <select
+                          id={`badge-${item.tema_id}`}
+                          value={draft.catalog_badge}
+                          onChange={(e) =>
+                            updateDraft(item.tema_id, {
+                              catalog_badge: normalizeCatalogBadge(e.target.value),
+                            })
+                          }
+                          className={styles.badgeSelect}
+                        >
+                          {THEME_CATALOG_BADGE_OPTIONS.map((opt) => (
+                            <option key={opt.value || "none"} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                     </div>
 
@@ -1312,10 +1498,7 @@ export default function HargaTemaClient({
                 ? `${dirtyIds.size} tema memiliki perubahan yang belum disimpan`
                 : "Semua nama, harga & status tema sudah tersimpan di database"}
             </strong>
-            <span>
-              Pesanan baru otomatis mengunci nama &amp; nominal saat dipesan; pesanan lama tetap
-              aman.
-            </span>
+            <span>Pesanan baru mengunci harga saat dipesan; pesanan lama tidak berubah.</span>
           </div>
           <div className={styles.saveBarActions}>
             {dirtyIds.size > 0 ? (

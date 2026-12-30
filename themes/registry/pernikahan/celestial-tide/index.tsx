@@ -1,6 +1,6 @@
 "use client";
 
-import React, { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
@@ -8,80 +8,108 @@ import { FallingCelestialTide } from "@/themes/shared/FallingCelestialTide";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import { resolveWeddingCoverPhoto } from "@/themes/shared/WeddingCoverBlank";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
-import { extractCoordsFromMapsUrl, extractLocationRegion } from "../../reuni/locationMeta";
 import {
   CelestialAkadIconSvg,
-  CelestialAstrolabeBandSvg,
+  CelestialAstrolabeSealSvg,
   CelestialCompassDividerSvg,
-  CelestialCompassPinSvg,
+  CelestialCornerSvg,
+  CelestialLanternPendantSvg,
   CelestialObservatoryCrestSvg,
+  CelestialObservatoryPillarSvg,
   CelestialResepsiIconSvg,
 } from "./CelestialOrnamentsSvg";
-import { CelestialTideGallery } from "./CelestialTideGallery";
-import {
-  CelestialTideOverlay,
-  type CelestialOriginRect,
-} from "./CelestialTideOverlay";
+import { CelestialTideOverlay } from "./CelestialTideOverlay";
 import "./celestial-tide.css";
 
-const DEFAULT_ACCOUNTS: AccountItem[] = [
-  { id: "bca", type: "bank", label: "BCA", no: "1234 5678 90", name: "Ananda & Amira" },
-  { id: "mandiri", type: "bank", label: "Mandiri", no: "0987 6543 21", name: "Ananda & Amira" },
-  { id: "dana", type: "wallet", label: "DANA", no: "0812 3456 7890", name: "Ananda & Amira" },
+const MONTH_NAMES_ID = [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
 ];
 
-const DEFAULT_DRESSCODE_SWATCHES = ["#13263e", "#d8b262", "#f6f1e6", "#5f82ad", "#faf9f5"];
-
-const SWATCH_NAMES: Record<string, string> = {
-  "#13263e": "Midnight Navy",
-  "#d8b262": "Celestial Gold",
-  "#f6f1e6": "Warm Ivory",
-  "#5f82ad": "Dusty Blue",
-  "#faf9f5": "Pearl White",
-};
+const DAY_NAMES_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
 const DEFAULT_TIMELINE = [
   {
-    time: "2022",
+    time: "2020",
     title: "Di Bawah Bintang Pertama",
-    desc: "Takdir mempertemukan dua jiwa yang tenang, bagai bintang yang menuntun arah pulang.",
+    desc: "Takdir mempertemukan dua jiwa yang tenang, bagai rasi bintang yang menuntun arah pulang melintasi malam.",
+    img: "/images/celestial-tide/ct-moonlit-pavilion.jpg",
+  },
+  {
+    time: "2022",
+    title: "Berlayar Bersama",
+    desc: "Setiap pasang surut kami lalui dalam doa, kepercayaan, serta hangatnya dukungan kedua keluarga tercinta.",
+    img: "/images/celestial-tide/ct-starlight-terrace.jpg",
   },
   {
     time: "2025",
     title: "Ikatan Lamaran",
-    desc: "Di hadapan kedua keluarga tercinta, kami mengikat janji setia untuk berlayar bersama.",
+    desc: "Di hadapan kedua orang tua dan keluarga besar, kami mengikat janji setia untuk melangkah menuju pernikahan.",
+    img: "/images/celestial-tide/ct-cliffside-observatory.jpg",
   },
   {
     time: "2026",
     title: "Hari Pernikahan",
-    desc: "Dengan memohon rahmat dan ridho Allah SWT, kami menyatukan dua hati dalam ikatan suci.",
+    desc: "Dengan memohon rahmat dan ridho Allah SWT, kami merayakan penyatuan dua hati dalam ikatan suci yang abadi.",
+    img: "/images/celestial-tide/ct-moonlit-cove.jpg",
   },
 ];
 
-const MONTH_NAMES_ID = [
-  "JANUARI",
-  "FEBRUARI",
-  "MARET",
-  "APRIL",
-  "MEI",
-  "JUNI",
-  "JULI",
-  "AGUSTUS",
-  "SEPTEMBER",
-  "OKTOBER",
-  "NOVEMBER",
-  "DESEMBER",
+const DEFAULT_ACCOUNTS: AccountItem[] = [
+  {
+    id: "bca",
+    type: "bank",
+    label: "Bank Central Asia (BCA)",
+    no: "1234 5678 90",
+    name: "Ananda Pratama",
+  },
+  {
+    id: "mandiri",
+    type: "bank",
+    label: "Bank Mandiri",
+    no: "0987 6543 21",
+    name: "Amira Putri",
+  },
 ];
 
-function formatEventTime(raw: unknown, fallback: string): string {
-  if (typeof raw !== "string" || !raw.trim()) return fallback;
-  const trimmed = raw.trim();
-  const sqlTime = trimmed.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
-  if (sqlTime) {
-    return `Pukul ${sqlTime[1].padStart(2, "0")}.${sqlTime[2]} WIB`;
-  }
-  return trimmed;
-}
+const DEFAULT_DEMO_GALLERY = [
+  {
+    url: "/images/celestial-tide/ct-moonlit-pavilion.jpg",
+    caption: "Paviliun Samudra di Bawah Bulan Sabit & Bintang",
+  },
+  {
+    url: "/images/celestial-tide/ct-cliffside-observatory.jpg",
+    caption: "Istana Tebing Samudra & Kubah Observatorium Malam",
+  },
+  {
+    url: "/images/celestial-tide/ct-starlight-terrace.jpg",
+    caption: "Teras Marmer Infinity & Pantulan Cahaya Bintang",
+  },
+  {
+    url: "/images/celestial-tide/ct-moonlit-cove.jpg",
+    caption: "Rotunda Teluk Bulan & Lentera Tepi Laut",
+  },
+  {
+    url: "/images/celestial-tide/ct-marble-ledge.jpg",
+    caption: "Detail Marmer Biru Malam, Kompas Emas & Mutiara",
+  },
+  {
+    url: "/images/celestial-tide-editorial-cover.jpg",
+    caption: "Kemegahan Malam Berbintang Celestial Tide",
+  },
+];
+
+const DEFAULT_DRESSCODE_SWATCHES = ["#13263E", "#D8B262", "#F6F1E6", "#5F82AD", "#FAF9F5"];
 
 function parseEventDateObj(tanggal?: string | Date): Date {
   if (tanggal instanceof Date && !isNaN(tanggal.getTime())) return tanggal;
@@ -90,162 +118,60 @@ function parseEventDateObj(tanggal?: string | Date): Date {
     const parsed = new Date(`${clean}T09:00:00+07:00`);
     if (!isNaN(parsed.getTime())) return parsed;
   }
-  return new Date("2026-09-12T09:00:00+07:00");
+  return new Date("2026-12-12T09:00:00+07:00");
 }
 
-function buildCalendarMonth(dateObj: Date) {
-  const year = dateObj.getFullYear();
-  const month = dateObj.getMonth();
-  const highlightDay = dateObj.getDate();
-  const firstDow = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  const cells: Array<number | null> = [];
-  for (let i = 0; i < firstDow; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
-  while (cells.length % 7 !== 0) cells.push(null);
-
-  return {
-    monthYear: `${MONTH_NAMES_ID[month]} ${year}`,
-    year,
-    fullDate: `${highlightDay} ${MONTH_NAMES_ID[month].charAt(0)}${MONTH_NAMES_ID[month].slice(1).toLowerCase()} ${year}`,
-    highlightDay,
-    cells,
-  };
-}
-
-function splitCoupleName(raw?: string) {
+function formatEventTime(raw?: string, fallback = "Pukul 09.00 WIB"): string {
   const clean = (raw || "").trim();
-  if (!clean) return { first: "Ananda", second: "Amira" };
-  const explicitParts = clean
+  if (!clean) return fallback;
+  const hhmm = clean.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if (hhmm) {
+    return `Pukul ${hhmm[1].padStart(2, "0")}.${hhmm[2]} WIB`;
+  }
+  return clean;
+}
+
+function splitCoupleName(raw?: string): { first: string; second: string } {
+  const text = (raw || "Ananda & Amira").trim();
+  const explicitParts = text
     .split(/\s*(?:&|\+|\/|,|\s-\s|\bdan\b|\band\b)\s*/i)
     .map((s) => s.trim())
     .filter(Boolean);
   if (explicitParts.length >= 2) {
     return { first: explicitParts[0], second: explicitParts.slice(1).join(" & ") };
   }
-  const words = clean.split(/\s+/).filter(Boolean);
+  const words = text.split(/\s+/).filter(Boolean);
   if (words.length >= 2) {
     return { first: words[0], second: words.slice(1).join(" ") };
   }
-  return { first: clean, second: "" };
+  return { first: text || "Ananda", second: "Amira" };
 }
 
-function getSwatchLabel(hex: string, idx: number): string {
-  const hit = SWATCH_NAMES[hex.trim().toLowerCase()];
-  if (hit) return hit;
-  return `Palet ${idx + 1}`;
-}
-
-/** Lambang Monogram Kerajaan Perisai Ganda & Ranting Emas (Floral & Coral Shield Crest) */
-function CoralShieldMonogram({
-  firstInitial,
-  secondInitial,
-  compact = false,
-}: {
-  firstInitial: string;
-  secondInitial: string;
-  compact?: boolean;
-}) {
-  const uid = React.useId().replace(/:/g, "");
-  const gradId = `ct-shield-gold-${uid}`;
-
-  return (
-    <div className={`ct-monogram${compact ? " is-compact" : ""}`} aria-hidden="true">
-      <svg viewBox="0 0 156 124" className="ct-monogram-svg">
-        <defs>
-          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#f7e2a4" />
-            <stop offset="50%" stopColor="#d8b262" />
-            <stop offset="100%" stopColor="#9c7830" />
-          </linearGradient>
-        </defs>
-
-        <path
-          d="M46 98 C28 92 18 76 18 52 C18 38 24 28 32 22"
-          fill="none"
-          stroke={`url(#${gradId})`}
-          strokeWidth="1.3"
-        />
-        <path
-          d="M110 98 C128 92 138 76 138 52 C138 38 132 28 124 22"
-          fill="none"
-          stroke={`url(#${gradId})`}
-          strokeWidth="1.3"
-        />
-        <g fill="rgba(216, 178, 98, 0.45)" stroke={`url(#${gradId})`} strokeWidth="0.9">
-          <ellipse cx="18" cy="64" rx="7" ry="3" transform="rotate(-35 18 64)" />
-          <ellipse cx="22" cy="46" rx="6.5" ry="2.8" transform="rotate(-18 22 46)" />
-          <ellipse cx="30" cy="82" rx="7" ry="3" transform="rotate(-55 30 82)" />
-          <ellipse cx="138" cy="64" rx="7" ry="3" transform="rotate(35 138 64)" />
-          <ellipse cx="134" cy="46" rx="6.5" ry="2.8" transform="rotate(18 134 46)" />
-          <ellipse cx="126" cy="82" rx="7" ry="3" transform="rotate(55 126 82)" />
-        </g>
-
-        <path
-          d="M 46 18 Q 78 10 110 18 L 116 26 L 116 74 Q 116 100 78 114 Q 40 100 40 74 L 40 26 Z"
-          fill="rgba(16, 33, 56, 0.85)"
-          stroke={`url(#${gradId})`}
-          strokeWidth="1.7"
-        />
-        <path
-          d="M 50 23 Q 78 16 106 23 L 110 29 L 110 72 Q 110 94 78 107 Q 46 94 46 72 L 46 29 Z"
-          fill="none"
-          stroke="rgba(243, 217, 151, 0.65)"
-          strokeWidth="0.95"
-        />
-        <path
-          d="M78 4 L80 9.5 L85.5 11.5 L80 13.5 L78 19 L76 13.5 L70.5 11.5 L76 9.5 Z"
-          fill={`url(#${gradId})`}
-        />
-      </svg>
-
-      <div className="ct-monogram-letters">
-        <span className="ct-mono-l">{firstInitial}</span>
-        <span className="ct-mono-amp">&amp;</span>
-        <span className="ct-mono-r">{secondInitial}</span>
-      </div>
-    </div>
-  );
+function formatGoogleCalendarUrl(title: string, dateObj: Date, location: string, details: string) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const y = dateObj.getFullYear();
+  const m = pad(dateObj.getMonth() + 1);
+  const d = pad(dateObj.getDate());
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: title,
+    dates: `${y}${m}${d}T090000/${y}${m}${d}T140000`,
+    details,
+    location,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
 export default function CelestialTideTheme({
   data,
-  guest: initialGuest,
+  guest: guestProp,
   previewMode = false,
   previewSection,
   onPreviewSectionChange,
 }: ThemeProps) {
   const searchParams = useSearchParams();
-  const guestFromUrl = previewMode ? null : searchParams.get("to");
-  const guest = (guestFromUrl || initialGuest || "Tamu Undangan").trim();
-
-  const [isOpen, setIsOpen] = useState(Boolean(previewMode && previewSection && previewSection > 1));
-  const [isOpening, setIsOpening] = useState(false);
-  const [doorsActive, setDoorsActive] = useState(false);
-  const [originRect, setOriginRect] = useState<CelestialOriginRect | null>(null);
-  const [section, setSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
-  const [burstKey, setBurstKey] = useState(0);
-  const archRef = useRef<HTMLDivElement | null>(null);
-  const mainRef = useRef<HTMLElement | null>(null);
-  const progressBarRef = useRef<HTMLDivElement | null>(null);
-
-  const [countdown, setCountdown] = useState({ days: "00", hours: "00", mins: "00", secs: "00" });
-  const [selectedAccIdx, setSelectedAccIdx] = useState(0);
-  const [copiedAcc, setCopiedAcc] = useState(false);
-
-  const [rsvpNama, setRsvpNama] = useState(guest === "Tamu Undangan" ? "" : guest);
-  const [rsvpHadir, setRsvpHadir] = useState<"Hadir" | "Berhalangan">("Hadir");
-  const [rsvpUcapan, setRsvpUcapan] = useState("");
-  const [rsvpLoading, setRsvpLoading] = useState(false);
-  const [rsvpMsg, setRsvpMsg] = useState<string | null>(null);
-
-  const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpen;
-  const effectiveSection: 2 | 3 = previewMode
-    ? previewSection === 3
-      ? 3
-      : 2
-    : section;
+  const queryGuest = previewMode ? null : searchParams.get("to");
+  const guestName = (guestProp || queryGuest || "Tamu Undangan").trim();
 
   const dj = data?.data_json || {};
   const categoryId: CategoryId = (data?.kategori || dj.kategori || "pernikahan") as CategoryId;
@@ -254,246 +180,155 @@ export default function CelestialTideTheme({
 
   const features = Array.isArray(dj.fitur) ? dj.fitur : null;
   const hasFeature = (key: string) => (features ? features.includes(key) : true);
-  const showMusik = !dj.musik_disabled && hasFeature("musik");
-  const showGaleri = hasFeature("galeri");
-  const showRsvp = hasFeature("rsvp");
-  const showAmplop = hasFeature("amplop");
-  const showMaps = hasFeature("maps");
-  const showCountdown = hasFeature("countdown");
 
-  const coupleParts = splitCoupleName(data?.nama_anak);
-  const coupleDisplay = coupleParts.second
-    ? `${coupleParts.first} & ${coupleParts.second}`
-    : coupleParts.first;
+  const showMusik = !dj.musik_disabled && hasFeature("musik");
+  const showCountdown = hasFeature("countdown");
+  const showMaps = hasFeature("maps");
+  const showGaleri = hasFeature("galeri");
+  const showAmplop = hasFeature("amplop");
+  const showRsvp = hasFeature("rsvp");
+
+  const coupleDisplay = (data?.nama_anak || "Ananda & Amira").trim();
+  const coupleParts = splitCoupleName(coupleDisplay);
   const firstInitial = (coupleParts.first.charAt(0) || "A").toUpperCase();
-  const secondInitial = (coupleParts.second.charAt(0) || firstInitial).toUpperCase();
+  const secondInitial = (coupleParts.second.charAt(0) || "A").toUpperCase();
+  const monogram = `${firstInitial}&${secondInitial}`;
 
   const eventDate = parseEventDateObj(data?.tanggal);
   const eventTargetMs = eventDate.getTime();
-  const cal = buildCalendarMonth(eventDate);
+  const hariAcara = dj.hari_acara || DAY_NAMES_ID[eventDate.getDay()];
+  const tanggalAcara =
+    dj.tanggal_acara ||
+    `${eventDate.getDate()} ${MONTH_NAMES_ID[eventDate.getMonth()]} ${eventDate.getFullYear()}`;
+  const fullDateLabel = `${hariAcara}, ${tanggalAcara}`;
+  const dateCode = `${String(eventDate.getDate()).padStart(2, "0")} · ${String(
+    eventDate.getMonth() + 1
+  ).padStart(2, "0")} · ${eventDate.getFullYear()}`;
 
   const judulSampul = dj.judul_sampul || "THE WEDDING OF";
-  const hariAcara = dj.hari_acara || "Minggu";
-  const tanggalAcara = dj.tanggal_acara || cal.fullDate;
-  const akadJam = formatEventTime(dj.akad_jam, "Pukul 09.00 WIB");
-  const akadLokasi = dj.akad_lokasi || data?.lokasi || "Masjid Raya Al-Barkah";
-  const resepsiJam = formatEventTime(dj.resepsi_jam || data?.jam, "Pukul 11.00 - 14.00 WIB");
-  const resepsiLokasi = dj.resepsi_lokasi || data?.lokasi || "Glasshouse Pavilion Garden";
-  const mapsUrl = data?.maps_url || "https://maps.google.com/?q=Jakarta";
+  const akadJam = formatEventTime(dj.akad_jam || data?.jam, "Pukul 09.00 WIB");
+  const akadLokasi =
+    dj.akad_lokasi || data?.lokasi || "Celestial Seaside Pavilion, Bali";
+  const resepsiJam = formatEventTime(dj.resepsi_jam || data?.jam, "Pukul 11.00 WIB");
+  const resepsiLokasi =
+    dj.resepsi_lokasi || data?.lokasi || "Starlight Ocean Terrace, Bali";
+  const mapsUrl =
+    data?.maps_url || `https://maps.google.com/?q=${encodeURIComponent(akadLokasi)}`;
 
-  // Dynamic location & coordinates strictly derived from admin inputs (ZERO hardcoded cities!)
-  const regionLabel = extractLocationRegion(
-    dj.resepsi_lokasi || dj.akad_lokasi,
-    data?.lokasi,
-    "MOONLIT PAVILION"
-  );
-  const parsedCoords = extractCoordsFromMapsUrl(data?.maps_url);
-  const celestialMeta = parsedCoords || cal.monthYear;
-
-  const parentInfo = data?.nama_orang_tua || "Putra & Putri Keluarga Tercinta";
   const orangBerbahagiaList = Array.isArray(data?.orang_berbahagia)
-    ? data.orang_berbahagia.filter((p) => (p?.nama || "").trim() || (p?.keterangan || "").trim())
+    ? data.orang_berbahagia.filter((p) => p && (p.nama || p.keterangan))
     : [];
-  const alamatKeluarga = (dj.alamat_keluarga || "").trim();
-  const sekeluarga = (dj.sekeluarga || "").trim();
+  const groomParents =
+    orangBerbahagiaList[0]?.nama
+      ? `Putra dari pasangan ${orangBerbahagiaList[0].nama}`
+      : data?.nama_orang_tua
+        ? `Putra dari ${data.nama_orang_tua}`
+        : "Putra pertama dari Bapak Hendra Wijaya & Ibu Kartika";
+  const brideParents =
+    orangBerbahagiaList[1]?.nama
+      ? `Putri dari pasangan ${orangBerbahagiaList[1].nama}`
+      : "Putri kedua dari Bapak Pratama Putra & Ibu Maharani";
+
+  const fotoPria =
+    typeof dj.foto_mempelai_pria === "string" && dj.foto_mempelai_pria.trim()
+      ? dj.foto_mempelai_pria.trim()
+      : "";
+  const fotoWanita =
+    typeof dj.foto_mempelai_wanita === "string" && dj.foto_mempelai_wanita.trim()
+      ? dj.foto_mempelai_wanita.trim()
+      : "";
+
   const turutMengundangList = Array.isArray(data?.turut_mengundang)
-    ? data.turut_mengundang.map((s) => String(s || "").trim()).filter(Boolean)
+    ? data.turut_mengundang.filter(Boolean)
     : [];
-  const groomParents = orangBerbahagiaList[0]?.keterangan || parentInfo;
-  const brideParents = orangBerbahagiaList[1]?.keterangan || parentInfo;
-
-  const fotoPria = typeof dj.foto_mempelai_pria === "string" ? dj.foto_mempelai_pria : "";
-  const fotoWanita = typeof dj.foto_mempelai_wanita === "string" ? dj.foto_mempelai_wanita : "";
-
-  const galleryItems = Array.isArray(dj.gallery)
-    ? dj.gallery.map((g) => ({
-        url: typeof g?.url === "string" ? g.url : "",
-        caption: typeof g?.caption === "string" ? g.caption : "",
-      }))
-    : [];
-
-  const timelineItems =
-    Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_TIMELINE;
+  const alamatKeluarga = typeof dj.alamat_keluarga === "string" ? dj.alamat_keluarga.trim() : "";
+  const sekeluarga = dj.sekeluarga || "Kami yang Berbahagia";
+  const footerText =
+    dj.footer_text ||
+    "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kedua mempelai.";
 
   const dresscodeNote =
-    dj.dresscode_note || "Midnight Navy, Metallic Gold, Ivory, Dusty Blue & Pearl White";
+    dj.dresscode_note || "Midnight Navy, Celestial Gold, Dusty Blue & Pearl Ivory";
   const dresscodeSwatches = resolveDresscodeColors(
     dj.dresscode_colors,
     dresscodeNote,
     DEFAULT_DRESSCODE_SWATCHES
   );
 
+  const timelineItems = useMemo(() => {
+    if (Array.isArray(dj.timeline) && dj.timeline.length > 0) {
+      return dj.timeline.map((t, idx) => ({
+        time: t.time || "",
+        title: t.title || "",
+        desc: t.desc || "",
+        img: DEFAULT_TIMELINE[idx % DEFAULT_TIMELINE.length]?.img || "",
+      }));
+    }
+    return DEFAULT_TIMELINE;
+  }, [dj.timeline]);
+
+  const galleryItems = useMemo(() => {
+    const raw = Array.isArray(dj.gallery)
+      ? dj.gallery
+          .filter((g) => g && typeof g.url === "string" && g.url.trim())
+          .map((g) => ({ url: g.url!.trim(), caption: (g.caption || "").trim() }))
+      : [];
+    const base = raw.length > 0 ? raw : DEFAULT_DEMO_GALLERY;
+    const cap = layoutId === "ringkas" ? Math.min(3, gridSpec.gallerySlotCount || 3) : 6;
+    return base.slice(0, Math.max(2, cap));
+  }, [dj.gallery, gridSpec.gallerySlotCount, layoutId]);
+
   const accounts =
     Array.isArray(data?.rekening) && data.rekening.length > 0
       ? data.rekening
-      : DEFAULT_ACCOUNTS.map((acc) => ({ ...acc, name: coupleDisplay }));
+      : DEFAULT_ACCOUNTS.map((acc, idx) => ({
+          ...acc,
+          name: idx === 0 ? coupleParts.first : coupleParts.second || coupleDisplay,
+        }));
 
   const musikUrl = typeof dj.musik_url === "string" ? dj.musik_url : "";
-  const musikJudul = typeof dj.musik_judul === "string" ? dj.musik_judul : "Celestial Nocturne";
+  const musikJudul =
+    typeof dj.musik_judul === "string" ? dj.musik_judul : "Moonlit Celestial Nocturne";
   const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
   const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
 
-  useEffect(() => {
-    const update = () => {
-      const diff = Math.max(0, eventTargetMs - Date.now());
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const mins = Math.floor((diff / (1000 * 60)) % 60);
-      const secs = Math.floor((diff / 1000) % 60);
-      setCountdown({
-        days: String(days).padStart(2, "0"),
-        hours: String(hours).padStart(2, "0"),
-        mins: String(mins).padStart(2, "0"),
-        secs: String(secs).padStart(2, "0"),
-      });
-    };
-    update();
-    const id = window.setInterval(update, 1000);
-    return () => window.clearInterval(id);
-  }, [eventTargetMs]);
+  const resolvedCoverPhoto = resolveWeddingCoverPhoto({
+    data,
+    previewMode,
+    demoSrc: "",
+  });
+  const coverHeroSrc = resolvedCoverPhoto.src || "/images/celestial-tide/ct-moonlit-pavilion.jpg";
+  const isCustomCoverPhoto = Boolean(resolvedCoverPhoto.src);
 
-  // 1. Choreographed Scroll-Triggered Reveal Observer ("Tidal Horizon Swell & Celestial Orbit")
-  useEffect(() => {
-    if (effectiveShowCover) return;
-    const container = mainRef.current;
-    if (!container) return;
+  // Living Observatory Opening & 2-Section State
+  const [isOpen, setIsOpen] = useState(
+    Boolean(previewMode && previewSection && previewSection > 1)
+  );
+  const [isOpening, setIsOpening] = useState(false);
+  const [openingActive, setOpeningActive] = useState(false);
+  const [activeSection, setActiveSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
+  const [burstKey, setBurstKey] = useState(0);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
-    // Guarantee top=0 instantly on slide switch (overriding global html { scroll-behavior: smooth })
-    if (!previewMode && typeof window !== "undefined") {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
-    }
-
-    const nodes = Array.from(container.querySelectorAll<HTMLElement>("[data-ct-reveal]"));
-    if (nodes.length === 0) return;
-
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReduced || typeof IntersectionObserver === "undefined") {
-      nodes.forEach((el) => el.classList.add("is-revealed"));
-      return;
-    }
-
-    nodes.forEach((el) => el.classList.remove("is-revealed"));
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-revealed");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      {
-        threshold: 0.14,
-        rootMargin: "0px 0px -60px 0px",
-      }
-    );
-
-    let raf1 = 0;
-    let raf2 = 0;
-    let foldTimer = 0;
-
-    raf1 = window.requestAnimationFrame(() => {
-      if (!previewMode && window.scrollY > 2) {
-        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
-      }
-      raf2 = window.requestAnimationFrame(() => {
-        nodes.forEach((el) => observer.observe(el));
-
-        foldTimer = window.setTimeout(() => {
-          const vh = window.innerHeight || 800;
-          nodes.forEach((el) => {
-            const r = el.getBoundingClientRect();
-            if (r.top >= -20 && r.top < vh * 0.74 && r.bottom > 0) {
-              el.classList.add("is-revealed");
-              observer.unobserve(el);
-            }
-          });
-        }, 70);
-      });
-    });
-
-    return () => {
-      if (raf1) window.cancelAnimationFrame(raf1);
-      if (raf2) window.cancelAnimationFrame(raf2);
-      if (foldTimer) window.clearTimeout(foldTimer);
-      observer.disconnect();
-    };
-  }, [effectiveShowCover, effectiveSection, previewMode]);
-
-  // 2. Smooth 60 FPS Midnight-Gold Starlight Scroll Progress Thread (cached maxScroll)
-  useEffect(() => {
-    if (effectiveShowCover) return;
-    let raf = 0;
-    let maxScroll = 1;
-
-    const recalcMaxScroll = () => {
-      const docEl = document.documentElement;
-      maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
-    };
-
-    const updateProgress = () => {
-      raf = 0;
-      const bar = progressBarRef.current;
-      if (bar) {
-        const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-        bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-      }
-    };
-
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(updateProgress);
-    };
-
-    const onResize = () => {
-      recalcMaxScroll();
-      onScroll();
-    };
-
-    recalcMaxScroll();
-    updateProgress();
-
-    let ro: ResizeObserver | null = null;
-    if (mainRef.current && typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(onResize);
-      ro.observe(mainRef.current);
-    }
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      if (ro) ro.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [effectiveShowCover, effectiveSection]);
+  const effectiveShowCover = previewMode ? (previewSection ?? 1) === 1 : !isOpen;
+  const effectiveSection: 2 | 3 = previewMode
+    ? previewSection === 3
+      ? 3
+      : 2
+    : activeSection;
 
   const handleOpenDoors = () => {
-    if (doorsActive) return;
-    const rect = archRef.current?.getBoundingClientRect();
-    if (rect && rect.width > 0 && rect.height > 0) {
-      setOriginRect({
-        top: rect.top,
-        left: rect.left,
-        width: rect.width,
-        height: rect.height,
-      });
-    } else {
-      setOriginRect(null);
-    }
+    if (openingActive) return;
     setIsOpening(true);
     setBurstKey((k) => k + 1);
-    setDoorsActive(true);
+    setOpeningActive(true);
   };
 
   const handleDoorsPeak = useCallback(() => {
     setIsOpen(true);
     setIsOpening(false);
-    setSection(2);
+    setActiveSection(2);
     if (previewMode) {
       onPreviewSectionChange?.(2);
     } else if (typeof window !== "undefined") {
@@ -502,933 +337,1043 @@ export default function CelestialTideTheme({
   }, [previewMode, onPreviewSectionChange]);
 
   const handleDoorsComplete = useCallback(() => {
-    setDoorsActive(false);
+    setOpeningActive(false);
     setIsOpening(false);
   }, []);
 
-  const goSection = (next: 2 | 3) => {
-    if (!previewMode && typeof window !== "undefined") {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
-    }
-    setSection(next);
-    onPreviewSectionChange?.(next);
-  };
-
-  const activeAccount = accounts[selectedAccIdx] || accounts[0];
-  const handleCopyAccount = async () => {
-    if (!activeAccount?.no) return;
-    try {
-      await navigator.clipboard.writeText(activeAccount.no.replace(/\s+/g, ""));
-      setCopiedAcc(true);
-      window.setTimeout(() => setCopiedAcc(false), 2000);
-    } catch {
-      setCopiedAcc(false);
+  const handleGoSection = (nextSec: 2 | 3) => {
+    if (previewMode && onPreviewSectionChange) {
+      onPreviewSectionChange(nextSec);
+    } else {
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      }
+      setActiveSection(nextSec);
     }
   };
 
-  const handleSubmitRsvp = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!rsvpNama.trim() || !rsvpUcapan.trim()) {
-      setRsvpMsg("Mohon lengkapi nama tamu dan ucapan doa restu terlebih dahulu.");
+  // Top Celestial Gold Progress Bar
+  useEffect(() => {
+    if (effectiveShowCover || previewMode) return;
+    let rafId = 0;
+    const updateBar = () => {
+      rafId = 0;
+      const bar = progressBarRef.current;
+      if (!bar) return;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const pct = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      bar.style.transform = `scaleX(${pct.toFixed(4)})`;
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateBar);
+    };
+    updateBar();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [effectiveShowCover, effectiveSection, previewMode]);
+
+  // Two-Frame Settled Scroll-Reveal Choreography across Both Sections
+  useEffect(() => {
+    if (effectiveShowCover) return;
+    const root = mainRef.current;
+    if (!root) return;
+    const nodes = Array.from(root.querySelectorAll<HTMLElement>("[data-ct-reveal]"));
+    if (nodes.length === 0) return;
+
+    if (
+      previewMode ||
+      (typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) ||
+      typeof IntersectionObserver === "undefined"
+    ) {
+      nodes.forEach((n) => n.classList.add("is-visible"));
       return;
     }
-    if (previewMode) {
-      setRsvpMsg("Terima kasih, konfirmasi & doa Anda telah tercatat.");
+
+    nodes.forEach((n) => n.classList.remove("is-visible"));
+
+    let observer: IntersectionObserver | null = null;
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer?.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: "0px 0px -36px 0px" }
+        );
+
+        nodes.forEach((node) => {
+          const rect = node.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+            node.classList.add("is-visible");
+          } else {
+            observer?.observe(node);
+          }
+        });
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      observer?.disconnect();
+    };
+  }, [effectiveShowCover, effectiveSection, previewMode]);
+
+  // Live Countdown
+  const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  useEffect(() => {
+    if (!showCountdown) return;
+    const calc = () => {
+      const diff = Math.max(0, eventTargetMs - Date.now());
+      setCountdown({
+        days: Math.floor(diff / 86400000),
+        hours: Math.floor((diff % 86400000) / 3600000),
+        minutes: Math.floor((diff % 3600000) / 60000),
+        seconds: Math.floor((diff % 60000) / 1000),
+      });
+    };
+    calc();
+    const id = window.setInterval(calc, 1000);
+    return () => window.clearInterval(id);
+  }, [eventTargetMs, showCountdown]);
+
+  // Gallery Lightbox
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxIdx(null);
+      else if (e.key === "ArrowRight") {
+        setLightboxIdx((prev) =>
+          prev === null ? null : (prev + 1) % galleryItems.length
+        );
+      } else if (e.key === "ArrowLeft") {
+        setLightboxIdx((prev) =>
+          prev === null ? null : (prev - 1 + galleryItems.length) % galleryItems.length
+        );
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxIdx, galleryItems.length]);
+
+  // Copy Bank Account State
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const handleCopyAccount = async (id: string, text: string) => {
+    const clean = text.replace(/\s+/g, "");
+    try {
+      await navigator.clipboard.writeText(clean);
+    } catch {
+      // Fallback
+    }
+    setCopiedId(id);
+    window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2200);
+  };
+
+  // Clean RSVP Form State (No dummy wishes list)
+  const [rsvpNama, setRsvpNama] = useState(
+    guestName !== "Tamu Undangan" ? guestName : ""
+  );
+  const [rsvpStatus, setRsvpStatus] = useState<"hadir" | "tidak">("hadir");
+  const [rsvpJumlah, setRsvpJumlah] = useState(1);
+  const [rsvpUcapan, setRsvpUcapan] = useState("");
+  const [rsvpLoading, setRsvpLoading] = useState(false);
+  const [rsvpSuccess, setRsvpSuccess] = useState<string | null>(null);
+  const [rsvpError, setRsvpError] = useState<string | null>(null);
+
+  const handleRsvpSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setRsvpError(null);
+    setRsvpSuccess(null);
+
+    const nama = rsvpNama.trim();
+    if (!nama) {
+      setRsvpError("Mohon tuliskan nama Bapak/Ibu/Saudara/i terlebih dahulu.");
+      return;
+    }
+
+    if (previewMode || !data?.slug) {
+      setRsvpSuccess(
+        `Terima kasih, ${nama}. Konfirmasi kehadiran Anda telah tercatat (mode pratinjau).`
+      );
       setRsvpUcapan("");
       return;
     }
+
     setRsvpLoading(true);
-    setRsvpMsg(null);
     try {
       const res = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          slug: data?.slug || "celestial-tide",
-          nama: rsvpNama.trim(),
-          hadir: rsvpHadir,
+          slug: data.slug,
+          nama,
+          hadir: rsvpStatus === "hadir" ? "Hadir" : "Berhalangan",
+          jumlah: rsvpStatus === "hadir" ? rsvpJumlah : 0,
           ucapan: rsvpUcapan.trim(),
         }),
       });
-      if (!res.ok) throw new Error("Gagal mengirim ucapan");
-      setRsvpMsg("Terima kasih, konfirmasi & doa Anda telah tercatat.");
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error || "Gagal mengirim konfirmasi.");
+      }
+      setRsvpSuccess(
+        `Terima kasih, ${nama}. Konfirmasi kehadiran & doa restu Anda telah kami terima.`
+      );
       setRsvpUcapan("");
-    } catch {
-      setRsvpMsg("Gagal mengirim ucapan. Silakan coba beberapa saat lagi.");
+    } catch (err) {
+      setRsvpError(
+        err instanceof Error ? err.message : "Terjadi kendala saat mengirim konfirmasi."
+      );
     } finally {
       setRsvpLoading(false);
     }
   };
 
-  const waConfirmUrl = `https://wa.me/?text=${encodeURIComponent(
-    `Assalamu'alaikum, saya ingin mengonfirmasi pengiriman tanda kasih untuk pernikahan ${coupleDisplay}.`
-  )}`;
-
-  const resolvedCoverPhoto = resolveWeddingCoverPhoto({
-    data,
-    previewMode,
-    demoSrc: "/images/celestial-tide-editorial-cover.jpg",
-  });
-  const coverPhotoSrc = resolvedCoverPhoto.src || "/images/celestial-tide-editorial-cover.jpg";
+  const gcalUrl = formatGoogleCalendarUrl(
+    `Pernikahan ${coupleDisplay}`,
+    eventDate,
+    akadLokasi,
+    `Akad Nikah: ${akadJam} (${akadLokasi}) | Resepsi: ${resepsiJam} (${resepsiLokasi})`
+  );
 
   return (
-    <div className={`theme-celestial-tide${previewMode ? " is-preview" : ""}`}>
-      <FallingCelestialTide
-        count={previewMode ? 12 : 20}
-        contained={previewMode}
-        burstKey={burstKey}
-      />
+    <div
+      className={[
+        "theme-celestial-tide",
+        previewMode ? "is-preview" : "",
+        effectiveShowCover ? "is-cover-view" : "is-content-view",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {/* 60 FPS Starlight & Pearl Dust Particles Canvas */}
+      <FallingCelestialTide burstKey={burstKey} />
 
-      {/* Signature Celestial Tide Living Cover Opening — Astrolabe Alignment & Moonlit Tide */}
+      {/* Background Music Player */}
+      {musikUrl && showMusik && !previewMode && (isOpen || openingActive) ? (
+        <MusicPlayer src={musikUrl} title={musikJudul} startTime={musikStart} endTime={musikEnd} />
+      ) : null}
+
+      {/* 4-Stage Full-Bleed Living Observatory Opening Overlay */}
       <CelestialTideOverlay
-        active={doorsActive}
+        active={openingActive}
         contained={previewMode}
-        photoSrc={coverPhotoSrc}
-        isCustomPhoto={resolvedCoverPhoto.hasCustomPhoto}
-        originRect={originRect}
+        photoSrc={coverHeroSrc}
+        isCustomPhoto={isCustomCoverPhoto}
+        monogram={monogram}
         judulSampul={judulSampul}
-        coupleLabel={coupleDisplay}
-        tempatSingkat={regionLabel}
+        coupleDisplay={coupleDisplay}
+        dateLabel={fullDateLabel}
+        akadJam={akadJam}
+        resepsiJam={resepsiJam}
         onDoorsPeak={handleDoorsPeak}
         onComplete={handleDoorsComplete}
       />
 
-      {showMusik && musikUrl && !previewMode && (isOpen || doorsActive) ? (
-        <MusicPlayer
-          src={musikUrl}
-          title={musikJudul}
-          startTime={musikStart}
-          endTime={musikEnd}
-        />
-      ) : null}
-
-      {/* =============================================================
-          SECTION 1: MIDNIGHT OCEAN STAR-CHART & MOONLIT PAVILION COVER
-          ============================================================= */}
+      {/* =====================================================================
+          COVER: 1-SCREEN (100dvh) LIVING MOONLIT PAVILION STAGE
+         ===================================================================== */}
       {effectiveShowCover ? (
-        <main className="ct-cover-stage" aria-label="Sampul Undangan Celestial Tide">
-          <div className={`ct-atlas-wrap${isOpening ? " is-opening" : ""}`}>
-            <section className="ct-atlas-frame">
-              <div className="ct-atlas-inner">
-                {/* Top Dynamic Star-Chart Header */}
-                <div className="ct-atlas-topbar">
-                  <span className="ct-atlas-pill">
-                    <span className="ct-atlas-moon" aria-hidden="true">
-                      ☽
-                    </span>
-                    {regionLabel}
-                  </span>
-                  <span className="ct-atlas-meta">{celestialMeta}</span>
+        <section className={`ct-cover-viewport${isOpening ? " is-opening" : ""}`}>
+          <div className="ct-cover-frame">
+            {/* Layer 1: Living Moonlit Seaside Pavilion World */}
+            <div className="ct-cover-world">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={coverHeroSrc}
+                alt=""
+                className={`ct-cover-world-img${isCustomCoverPhoto ? " is-custom-photo" : ""}`}
+              />
+              <div className="ct-cover-world-scrim" />
+              <div className="ct-cover-moon-aura" />
+            </div>
+
+            {/* Layer 2: Midnight-Navy & Gold Observatory Flanking Pilasters */}
+            <CelestialObservatoryPillarSvg side="left" className="ct-cover-pillar is-left" />
+            <CelestialObservatoryPillarSvg side="right" className="ct-cover-pillar is-right" />
+
+            {/* Layer 3: Astrolabe & Pearl Arch Crown + Hanging Brass Star-Lantern */}
+            <div className="ct-cover-arch-wrap">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/celestial-tide/ct-astrolabe-arch.png"
+                alt=""
+                className="ct-cover-arch-img"
+              />
+              <CelestialLanternPendantSvg className="ct-cover-pendant-svg" />
+            </div>
+
+            {/* Layer 4: Twin Living Fluted Marble Lantern & Delphinium Pillars */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/celestial-tide/ct-lantern-pillar-left.png"
+              alt=""
+              className="ct-cover-lantern is-left"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/celestial-tide/ct-lantern-pillar-right.png"
+              alt=""
+              className="ct-cover-lantern is-right"
+            />
+
+            {/* Layer 5: Grounded Foreground Midnight-Navy Marble Compass Ledge */}
+            <div className="ct-cover-ledge">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/celestial-tide/ct-marble-ledge.jpg"
+                alt=""
+                className="ct-cover-ledge-img"
+              />
+            </div>
+
+            {/* Layer 6: Centered Deep Midnight-Navy & Celestial Gold Plaque */}
+            <div className="ct-cover-content">
+              <div className="ct-cover-plaque">
+                <CelestialCornerSvg corner="tl" className="ct-corner-svg is-tl" />
+                <CelestialCornerSvg corner="tr" className="ct-corner-svg is-tr" />
+                <CelestialCornerSvg corner="bl" className="ct-corner-svg is-bl" />
+                <CelestialCornerSvg corner="br" className="ct-corner-svg is-br" />
+
+                <div className="ct-cover-seal-badge">
+                  <CelestialAstrolabeSealSvg className="ct-cover-seal-svg" monogram={monogram} />
                 </div>
 
-                {/* Arched Cover Photo: Admin Couple Photo or Built-In Moonlit Oceanfront Pavilion Artwork */}
-                <div
-                  ref={archRef}
-                  className="ct-arch-window"
+                <p className="ct-cover-kicker">{judulSampul}</p>
+                <h1 className="ct-cover-couple">{coupleDisplay}</h1>
+                <p className="ct-cover-date">{fullDateLabel}</p>
+
+                {/* Consistent Twin-Column Schedule Strip */}
+                <div className="ct-cover-sched">
+                  <div className="ct-cover-sched-col">
+                    <span className="ct-cover-sched-lbl">AKAD NIKAH</span>
+                    <span className="ct-cover-sched-time">{akadJam}</span>
+                  </div>
+                  <span className="ct-cover-sched-sep" aria-hidden="true" />
+                  <div className="ct-cover-sched-col">
+                    <span className="ct-cover-sched-lbl">RESEPSI</span>
+                    <span className="ct-cover-sched-time">{resepsiJam}</span>
+                  </div>
+                </div>
+
+                <div className="ct-cover-guest-box">
+                  <span className="ct-cover-guest-lbl">Kepada Yth. Bapak/Ibu/Saudara/i</span>
+                  <strong className="ct-cover-guest-name">{guestName}</strong>
+                </div>
+
+                <button
+                  type="button"
+                  className="ct-open-btn"
                   onClick={handleOpenDoors}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      handleOpenDoors();
-                    }
-                  }}
-                  style={{ cursor: "pointer" }}
-                  aria-label="Ketuk gerbang paviliun tepi laut untuk membuka undangan"
+                  disabled={isOpening}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={coverPhotoSrc}
-                    alt={
-                      resolvedCoverPhoto.hasCustomPhoto
-                        ? `Foto Mempelai ${coupleDisplay}`
-                        : "Paviliun Pernikahan Tepi Laut Malam Berbintang Celestial Tide"
-                    }
-                    className="ct-arch-photo"
-                    style={
-                      resolvedCoverPhoto.hasCustomPhoto
-                        ? { objectPosition: "center 24%" }
-                        : undefined
-                    }
-                  />
-                  <div className="ct-arch-vignette" aria-hidden="true" />
-                  <div className="ct-arch-filigree" aria-hidden="true" />
-                  <div className="ct-moon-sheen" aria-hidden="true" />
-                  {!resolvedCoverPhoto.hasCustomPhoto ? (
-                    <>
-                      <span className="ct-cover-moon-glow" aria-hidden="true" />
-                      <span className="ct-cover-star is-s1" aria-hidden="true" />
-                      <span className="ct-cover-star is-s2" aria-hidden="true" />
-                      <span className="ct-cover-star is-s3" aria-hidden="true" />
-                      <span className="ct-cover-star is-s4" aria-hidden="true" />
-                      <span className="ct-cover-tide-shimmer" aria-hidden="true" />
-                      <span className="ct-cover-lantern is-left" aria-hidden="true" />
-                      <span className="ct-cover-lantern is-right" aria-hidden="true" />
-                    </>
-                  ) : null}
-                </div>
+                  <span className="ct-open-btn-icon" aria-hidden="true">☽</span>
+                  <span>Buka Undangan</span>
+                  <span className="ct-open-btn-icon" aria-hidden="true">✦</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
+        /* ===================================================================
+           MAIN INVITATION CONTENT — ONE CONTINUOUS SEAMLESS FOLIO SHEET
+           Section 2 (index 2): Acara & Kisah
+           Section 3 (index 3): Amplop & Ucapan
+           =================================================================== */
+        <main className="ct-main-shell" ref={mainRef}>
+          {/* Top Celestial Gold Reading Progress Bar */}
+          {!previewMode && (
+            <div className="ct-progress-track" aria-hidden="true">
+              <div className="ct-progress-fill" ref={progressBarRef} />
+            </div>
+          )}
 
-                {/* Split Frosted Vellum Constellation Astrolabe Band + Antique Gold Sea-Fan Wax Seal */}
-                <div className="ct-sash-wrap">
-                  <div className="ct-vellum-half is-left" aria-hidden="true">
-                    <CelestialAstrolabeBandSvg className="ct-vellum-svg" />
-                  </div>
-                  <div className="ct-vellum-half is-right" aria-hidden="true">
-                    <CelestialAstrolabeBandSvg className="ct-vellum-svg" />
-                  </div>
-                  <button
-                    type="button"
-                    className={`ct-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                    onClick={handleOpenDoors}
-                    aria-label="Ketuk segel lilin emas kipas laut untuk membuka gerbang samudra"
-                  >
+          <div className="ct-folio-column">
+            {effectiveSection === 2 ? (
+              /* =============================================================
+                 SECTION 1: ACARA & KISAH
+                 ============================================================= */
+              <div className="ct-section-stack" key="sec-acara">
+                {/* 1. GRAND LIVING CLIFFSIDE OBSERVATORY HERO STAGE */}
+                <section className="ct-hero-stage" data-ct-reveal="fade-up">
+                  <div className="ct-hero-vista">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="/images/celestial-tide-seal.png"
-                      alt="Segel Lilin Emas Kipas Laut"
-                      className="ct-seal-img"
+                      src="/images/celestial-tide/ct-cliffside-observatory.jpg"
+                      alt="Istana Tebing Samudra & Kubah Observatorium"
+                      className="ct-hero-vista-img"
                     />
-                  </button>
-                </div>
-
-                {/* Gilded Wedding Title & Maritime Schedule Summary */}
-                <div className="ct-atlas-copy">
-                  <div className="ct-cover-kicker">{judulSampul}</div>
-                  <h1 className="ct-cover-couple">{coupleDisplay}</h1>
-                  <div className="ct-cover-date">
-                    {hariAcara}, {tanggalAcara}
-                  </div>
-                  <CelestialCompassDividerSvg className="ct-cover-divider" />
-
-                  <div className="ct-cover-sched-strip">
-                    <div className="ct-cover-sched-col">
-                      <span className="ct-cover-sched-lbl">AKAD NIKAH</span>
-                      <span className="ct-cover-sched-time">{akadJam}</span>
-                    </div>
-                    <span className="ct-cover-sched-div" aria-hidden="true" />
-                    <div className="ct-cover-sched-col">
-                      <span className="ct-cover-sched-lbl">RESEPSI</span>
-                      <span className="ct-cover-sched-time">{resepsiJam}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Ivory Deckle-Edge Hanging Guest Plaque & Open Pavilion CTA */}
-                <div className="ct-cover-footer">
-                  <div className="ct-guest-tag">
-                    <span className="ct-guest-tag-eyelet" aria-hidden="true" />
-                    <span className="ct-guest-kicker">Kepada Yth. Bapak / Ibu / Saudara/i</span>
-                    <span className="ct-guest-name">{guest}</span>
+                    <div className="ct-hero-vista-scrim" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/celestial-tide/ct-astrolabe-arch.png"
+                      alt=""
+                      className="ct-hero-arch-img"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/celestial-tide/ct-lantern-pillar-left.png"
+                      alt=""
+                      className="ct-hero-lantern is-left"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/celestial-tide/ct-lantern-pillar-right.png"
+                      alt=""
+                      className="ct-hero-lantern is-right"
+                    />
                   </div>
 
-                  <button
-                    type="button"
-                    className="ct-cover-open-btn"
-                    onClick={handleOpenDoors}
-                    disabled={isOpening}
-                  >
-                    <span>{isOpening ? "Membuka Gerbang Samudra..." : "Buka Undangan"}</span>
-                    <span aria-hidden="true">→</span>
-                  </button>
-                  <span className="ct-cover-hint">
-                    Ketuk segel lilin emas kipas laut atau tombol di atas untuk memasuki paviliun
-                  </span>
-                </div>
-              </div>
-            </section>
-          </div>
-        </main>
-      ) : (
-        /* =============================================================
-           MAIN INVITATION: SECTION 2 (ACARA & KISAH) & SECTION 3 (RSVP)
-           ============================================================= */
-        <main ref={mainRef} className="ct-main">
-          {/* Delicate Celestial-Gold & Periwinkle Starlight Top Scroll Progress Ribbon */}
-          {!previewMode ? (
-            <div className="ct-scroll-progress-track" aria-hidden="true">
-              <div ref={progressBarRef} className="ct-scroll-progress-bar" />
-            </div>
-          ) : null}
+                  <div className="ct-hero-body">
+                    <CelestialObservatoryCrestSvg className="ct-crest-svg" />
+                    <span className="ct-eyebrow">{judulSampul}</span>
+                    <h2 className="ct-hero-couple">{coupleDisplay}</h2>
+                    <div className="ct-hero-date-pill">{dateCode}</div>
+                    <p className="ct-hero-subdate">{fullDateLabel}</p>
 
-          <div className="ct-folio-stage">
-            <article className="ct-folio" aria-label="Lembar Undangan Celestial Tide">
-              <div className="ct-folio-inner-rule" aria-hidden="true" />
-
-              {/* Subtle 4 Marine Botanical + Pearl Corner Accents */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/celestial-tide-corner.png"
-                alt=""
-                aria-hidden="true"
-                className="ct-corner-marine is-tl"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/celestial-tide-corner.png"
-                alt=""
-                aria-hidden="true"
-                className="ct-corner-marine is-tr"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/celestial-tide-corner.png"
-                alt=""
-                aria-hidden="true"
-                className="ct-corner-marine is-bl"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/celestial-tide-corner.png"
-                alt=""
-                aria-hidden="true"
-                className="ct-corner-marine is-br"
-              />
-
-              <div key={effectiveSection} className="ct-folio-inner">
-                {effectiveSection === 2 ? (
-                  <>
-                    {/* 1. CELESTIAL OBSERVATORY HERO CHAPTER */}
-                    <section className="ct-chapter ct-chapter-hero" aria-label="Kartu Utama Celestial Tide">
-                      <div className="ct-hero-topmeta" data-ct-reveal="compass-draw" data-ct-delay="1">
-                        <span>{regionLabel}</span>
-                        <span>{celestialMeta}</span>
-                      </div>
-
-                      <div data-ct-reveal="astrolabe-orbit" data-ct-delay="1">
-                        <CelestialObservatoryCrestSvg className="ct-hero-crest" />
-                      </div>
-
-                      <div
-                        className="ct-hero-pavilion-arch"
-                        data-ct-reveal="horizon-swell"
-                        data-ct-delay="2"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src="/images/celestial-tide-editorial-cover.jpg"
-                          alt="Paviliun Pernikahan Tepi Laut Celestial Tide"
-                          className="ct-hero-pavilion-img"
-                        />
-                      </div>
-
-                      <div data-ct-reveal="astrolabe-orbit" data-ct-delay="3">
-                        <CoralShieldMonogram
-                          firstInitial={firstInitial}
-                          secondInitial={secondInitial}
-                          compact
-                        />
-                      </div>
-
-                      <p className="ct-hero-kicker" data-ct-reveal="tide-float" data-ct-delay="3">
-                        {judulSampul}
-                      </p>
-                      <h1 className="ct-hero-couple" data-ct-reveal="tide-float" data-ct-delay="4">
-                        {coupleDisplay}
-                      </h1>
-
-                      <p className="ct-hero-date" data-ct-reveal="tide-float">
-                        {hariAcara}, {tanggalAcara}
-                      </p>
-
-                      <p className="ct-hero-intro" data-ct-reveal="tide-float">
-                        {data?.ayat ||
-                          "Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i pada perayaan pernikahan kami:"}
-                      </p>
-
-                      {/* Dual-Column Divided Gold-Framed Event Summary Box */}
-                      <div className="ct-hero-events-box" data-ct-reveal="horizon-swell">
-                        <span className="ct-box-corner tl" aria-hidden="true" />
-                        <span className="ct-box-corner tr" aria-hidden="true" />
-                        <span className="ct-box-corner bl" aria-hidden="true" />
-                        <span className="ct-box-corner br" aria-hidden="true" />
-                        <div className="ct-hero-ev-col">
-                          <div className="ct-hero-ev-title">AKAD NIKAH</div>
-                          <div className="ct-hero-ev-time">{akadJam}</div>
-                          <div className="ct-hero-ev-loc">{akadLokasi}</div>
-                        </div>
-                        <div className="ct-hero-ev-divider" aria-hidden="true" />
-                        <div className="ct-hero-ev-col">
-                          <div className="ct-hero-ev-title">RESEPSI</div>
-                          <div className="ct-hero-ev-time">{resepsiJam}</div>
-                          <div className="ct-hero-ev-loc">{resepsiLokasi}</div>
-                        </div>
-                      </div>
-
-                      {/* Astrolabe Monthly Calendar */}
-                      <div className="ct-mini-cal" data-ct-reveal="star-cal">
-                        <div className="ct-mini-cal-month">{cal.monthYear}</div>
-                        <div className="ct-mini-cal-grid">
-                          {["S", "M", "T", "W", "T", "F", "S"].map((d, idx) => (
-                            <span key={`dow-${idx}`} className="ct-mini-cal-dow">
-                              {d}
+                    {showCountdown && (
+                      <div className="ct-countdown-grid" aria-label="Hitung mundur acara">
+                        {[
+                          { val: countdown.days, lbl: "Hari" },
+                          { val: countdown.hours, lbl: "Jam" },
+                          { val: countdown.minutes, lbl: "Menit" },
+                          { val: countdown.seconds, lbl: "Detik" },
+                        ].map((item) => (
+                          <div className="ct-cd-box" key={item.lbl}>
+                            <span className="ct-cd-num">
+                              {String(item.val).padStart(2, "0")}
                             </span>
-                          ))}
-                          {cal.cells.map((day, idx) => (
-                            <span
-                              key={`cell-${idx}`}
-                              className={`ct-mini-cal-day${
-                                day === cal.highlightDay ? " is-highlight" : ""
-                              }`}
-                            >
-                              {day ?? ""}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <p className="ct-hero-closing" data-ct-reveal="tide-float">
-                        Kami yang berbahagia, Keluarga Kedua Mempelai
-                      </p>
-                    </section>
-
-                    {/* 2. CELESTIAL COUNTDOWN */}
-                    {showCountdown ? (
-                      <section
-                        className="ct-countdown-band"
-                        aria-label="Hitung Mundur Hari Bahagia"
-                        data-ct-reveal="tide-countdown"
-                      >
-                        <div className="ct-sec-kicker">Menuju Hari Bahagia</div>
-                        <div className="ct-countdown-strip">
-                          <div className="ct-cd-cell">
-                            <div className="ct-cd-num">{countdown.days}</div>
-                            <div className="ct-cd-label">Hari</div>
+                            <span className="ct-cd-lbl">{item.lbl}</span>
                           </div>
-                          <div className="ct-cd-cell">
-                            <div className="ct-cd-num">{countdown.hours}</div>
-                            <div className="ct-cd-label">Jam</div>
-                          </div>
-                          <div className="ct-cd-cell">
-                            <div className="ct-cd-num">{countdown.mins}</div>
-                            <div className="ct-cd-label">Menit</div>
-                          </div>
-                          <div className="ct-cd-cell">
-                            <div className="ct-cd-num">{countdown.secs}</div>
-                            <div className="ct-cd-label">Detik</div>
-                          </div>
-                        </div>
-                      </section>
-                    ) : (
-                      <div className="ct-chapter-sep" data-ct-reveal="compass-draw" aria-hidden="true">
-                        <CelestialCompassDividerSvg className="ct-sep-svg" />
+                        ))}
                       </div>
                     )}
+                  </div>
+                </section>
 
-                    {/* 3. PROFIL MEMPELAI */}
-                    <section className="ct-chapter" aria-label="Profil Mempelai">
-                      <div className="ct-sec-head" data-ct-reveal="tide-float">
-                        <div className="ct-sec-kicker">Assalamu&apos;alaikum Wr. Wb.</div>
-                        <h2 className="ct-sec-title">Mempelai Berbahagia</h2>
-                      </div>
+                {/* 2. SALAM PEMBUKA & AYAT SUCI */}
+                <section className="ct-navy-section ct-quote-card" data-ct-reveal="fade-up">
+                  <p className="ct-salam-arabic">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
+                  <p className="ct-salam-latin">Assalamu&apos;alaikum Warahmatullahi Wabarakatuh</p>
+                  <CelestialCompassDividerSvg className="ct-divider-svg" />
+                  <blockquote className="ct-verse-quote">
+                    &ldquo;Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan
+                    untukmu pasangan-pasangan dari jenismu sendiri, supaya kamu cenderung dan
+                    merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan
+                    sayang.&rdquo;
+                  </blockquote>
+                  <p className="ct-verse-source">— QS. Ar-Rum : 21 —</p>
+                </section>
 
-                      <div className="ct-couple-spread">
-                        <div className="ct-person" data-ct-reveal="constellation-left">
-                          <div className="ct-person-arch">
-                            {fotoPria ? (
-                              /* eslint-disable-next-line @next/next/no-img-element */
-                              <img
-                                src={fotoPria}
-                                alt={`Foto ${coupleParts.first}`}
-                                className="ct-person-avatar"
-                              />
-                            ) : (
-                              <div className="ct-person-placeholder">{firstInitial}</div>
-                            )}
-                          </div>
-                          <span className="ct-person-role">Mempelai Pria</span>
-                          <h3 className="ct-person-name">{coupleParts.first}</h3>
-                          <p className="ct-person-parents">{groomParents}</p>
-                        </div>
+                {/* 3. MEMPELAI BERBAHAGIA */}
+                <section className="ct-navy-section" data-ct-reveal="fade-up">
+                  <div className="ct-sec-head">
+                    <span className="ct-eyebrow">MEMPELAI BERBAHAGIA</span>
+                    <h3 className="ct-sec-title">Pasangan Pengantin</h3>
+                    <CelestialCompassDividerSvg className="ct-divider-svg" />
+                  </div>
 
-                        <div
-                          className="ct-couple-amp-center"
-                          data-ct-reveal="astrolabe-orbit"
-                          aria-hidden="true"
-                        >
-                          &amp;
-                        </div>
-
-                        <div className="ct-person" data-ct-reveal="constellation-right">
-                          <div className="ct-person-arch">
-                            {fotoWanita ? (
-                              /* eslint-disable-next-line @next/next/no-img-element */
-                              <img
-                                src={fotoWanita}
-                                alt={`Foto ${coupleParts.second || coupleParts.first}`}
-                                className="ct-person-avatar"
-                              />
-                            ) : (
-                              <div className="ct-person-placeholder">{secondInitial}</div>
-                            )}
-                          </div>
-                          <span className="ct-person-role">Mempelai Wanita</span>
-                          <h3 className="ct-person-name">
-                            {coupleParts.second || coupleParts.first}
-                          </h3>
-                          <p className="ct-person-parents">{brideParents}</p>
-                        </div>
-                      </div>
-                    </section>
-
-                    <div className="ct-chapter-sep" data-ct-reveal="compass-draw" aria-hidden="true">
-                      <CelestialCompassDividerSvg className="ct-sep-svg" />
-                    </div>
-
-                    {/* 4. KARTU DETAILS KUBAH LENGKUNG IVORY + BESPOKE CELESTIAL SVG ICONS */}
-                    <section className="ct-chapter" aria-label="Detail Acara dan Lokasi">
-                      <div className="ct-ivory-details-arch" data-ct-reveal="horizon-swell">
-                        <div className="ct-details-script">Details</div>
-                        <div className="ct-details-kicker">Rangkaian Acara &amp; Lokasi</div>
-
-                        <div className="ct-details-grid">
-                          <div className="ct-details-col" data-ct-reveal="constellation-left">
-                            <span className="ct-details-badge" aria-hidden="true">
-                              <CelestialAkadIconSvg className="ct-details-svg" />
-                            </span>
-                            <span className="ct-details-tag">Ijab Qabul</span>
-                            <h3 className="ct-details-title">Akad Nikah</h3>
-                            <div className="ct-details-meta">
-                              {hariAcara}, {tanggalAcara}
-                            </div>
-                            <div className="ct-details-meta is-time">{akadJam}</div>
-                            <p className="ct-details-addr">{akadLokasi}</p>
-                          </div>
-
-                          <div className="ct-details-vline" aria-hidden="true" />
-
-                          <div className="ct-details-col" data-ct-reveal="constellation-right">
-                            <span className="ct-details-badge" aria-hidden="true">
-                              <CelestialResepsiIconSvg className="ct-details-svg" />
-                            </span>
-                            <span className="ct-details-tag">Ocean Gala</span>
-                            <h3 className="ct-details-title">Resepsi</h3>
-                            <div className="ct-details-meta">
-                              {hariAcara}, {tanggalAcara}
-                            </div>
-                            <div className="ct-details-meta is-time">{resepsiJam}</div>
-                            <p className="ct-details-addr">{resepsiLokasi}</p>
-                          </div>
-                        </div>
-
-                        {showMaps ? (
-                          <div className="ct-details-map" data-ct-reveal="tide-float">
-                            <a
-                              href={mapsUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="ct-btn-navy"
-                            >
-                              <CelestialCompassPinSvg className="ct-btn-pin-svg" />
-                              <span>Lihat Lokasi di Google Maps ↗</span>
-                            </a>
-                          </div>
-                        ) : null}
-
-                        <div className="ct-details-dresscode" data-ct-reveal="tide-float">
-                          <div className="ct-details-dc-label">Dresscode</div>
-                          <p className="ct-details-dc-text">{dresscodeNote}</p>
-                          <div
-                            className="ct-swatches"
-                            aria-label="Palet warna dresscode"
-                            data-ct-reveal="pearl-swatches"
-                          >
-                            {dresscodeSwatches.map((hex, idx) => (
-                              <div key={`sw-${idx}`} className="ct-swatch-chip">
-                                <span
-                                  className="ct-swatch"
-                                  style={{ backgroundColor: hex }}
-                                  title={hex}
-                                />
-                                <span className="ct-swatch-lbl">{getSwatchLabel(hex, idx)}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </section>
-
-                    <div className="ct-chapter-sep" data-ct-reveal="compass-draw" aria-hidden="true">
-                      <CelestialCompassDividerSvg className="ct-sep-svg" />
-                    </div>
-
-                    {/* 5. VELLUM CONSTELLATION CARD — KISAH CINTA */}
-                    <section className="ct-chapter" aria-label="Kisah Cinta">
-                      <div className="ct-vellum-story-card" data-ct-reveal="tide-float">
-                        <span className="ct-vellum-eyelet-top" aria-hidden="true" />
-                        <div className="ct-sec-head">
-                          <div className="ct-sec-kicker">Rasi Perjalanan Hati</div>
-                          <h2 className="ct-sec-title">Kisah Cinta Kami</h2>
-                        </div>
-
-                        <div className="ct-story-stem">
-                          {timelineItems.map((item, idx) => (
-                            <div
-                              key={`tl-${idx}`}
-                              className="ct-stem-item"
-                              data-ct-reveal="constellation-node"
-                              style={{ transitionDelay: `${0.06 + idx * 0.08}s` }}
-                            >
-                              <span className="ct-stem-dot" aria-hidden="true" />
-                              <div className="ct-stem-year">{item.time}</div>
-                              <div className="ct-stem-title">{item.title}</div>
-                              <div className="ct-stem-desc">{item.desc}</div>
-                            </div>
-                          ))}
-                        </div>
-
-                        <svg
-                          viewBox="0 0 320 26"
-                          className="ct-vellum-wave-foot"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d="M6 16 Q42 4 82 16 T160 16 T238 16 T314 14"
-                            stroke="#d8b262"
-                            strokeWidth="1.2"
-                            fill="none"
-                            opacity="0.72"
-                          />
-                          <path
-                            d="M14 22 Q54 11 94 22 T174 22 T254 22 T310 20"
-                            stroke="#d8b262"
-                            strokeWidth="0.85"
-                            fill="none"
-                            opacity="0.48"
-                          />
-                        </svg>
-                      </div>
-                    </section>
-
-                    {/* 6. BESPOKE 8-PHOTO CELESTIAL TIDE GALLERY (100% Preserved!) */}
-                    {showGaleri && gridSpec.gallerySlotCount > 0 ? (
-                      <>
-                        <div className="ct-chapter-sep" data-ct-reveal="compass-draw" aria-hidden="true">
-                          <CelestialCompassDividerSvg className="ct-sep-svg" />
-                        </div>
-                        <section className="ct-chapter" aria-label="Galeri Foto Prewedding">
-                          <div className="ct-sec-head" data-ct-reveal="tide-float">
-                            <div className="ct-sec-kicker">{gridSpec.galleryKicker}</div>
-                            <h2 className="ct-sec-title">{gridSpec.galleryTitle}</h2>
-                          </div>
-
-                          <div data-ct-reveal="horizon-swell">
-                            <CelestialTideGallery
-                              items={galleryItems}
-                              coupleDisplay={coupleDisplay}
-                              weddingYear={String(eventDate.getFullYear())}
-                              maxSlots={
-                                layoutId === "ringkas"
-                                  ? Math.min(2, gridSpec.gallerySlotCount || 2)
-                                  : 8
-                              }
-                              previewMode={previewMode}
+                  <div className="ct-couple-stack">
+                    {/* Mempelai Pria */}
+                    <article className="ct-person-card" data-ct-reveal="slide-left">
+                      <div className="ct-portrait-frame">
+                        {fotoPria ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img src={fotoPria} alt={coupleParts.first} className="ct-portrait-img" />
+                        ) : (
+                          <div className="ct-portrait-monogram">
+                            <CelestialAstrolabeSealSvg
+                              className="ct-portrait-seal-svg"
+                              monogram={firstInitial}
                             />
                           </div>
-                        </section>
-                      </>
-                    ) : null}
+                        )}
+                      </div>
+                      <span className="ct-person-role">Mempelai Pria</span>
+                      <h4 className="ct-person-name">{coupleParts.first}</h4>
+                      <p className="ct-person-parents">{groomParents}</p>
+                    </article>
 
-                    {/* 7. KAMI YANG BERBAHAGIA */}
-                    {orangBerbahagiaList.length > 0 || alamatKeluarga ? (
-                      <>
-                        <div className="ct-chapter-sep" data-ct-reveal="compass-draw" aria-hidden="true">
-                          <CelestialCompassDividerSvg className="ct-sep-svg" />
-                        </div>
-                        <section className="ct-chapter" aria-label="Kami yang Berbahagia">
-                          <div className="ct-sec-head" data-ct-reveal="tide-float">
-                            <div className="ct-sec-kicker">Keluarga Tuan Rumah</div>
-                            <h2 className="ct-sec-title">Kami yang Berbahagia</h2>
-                          </div>
-                          <div className="ct-family-list" data-ct-reveal="tide-float">
-                            {orangBerbahagiaList.map((p, idx) => (
-                              <div key={`host-${idx}`}>
-                                {p.nama ? <div className="ct-family-name">{p.nama}</div> : null}
-                                {p.keterangan ? (
-                                  <div className="ct-family-desc">{p.keterangan}</div>
-                                ) : null}
-                              </div>
-                            ))}
-                            {sekeluarga ? (
-                              <div className="ct-family-sub">{sekeluarga}</div>
-                            ) : null}
-                            {alamatKeluarga ? (
-                              <p className="ct-family-addr">{alamatKeluarga}</p>
-                            ) : null}
-                          </div>
-                        </section>
-                      </>
-                    ) : null}
+                    <div className="ct-couple-amp" aria-hidden="true">
+                      <span>&amp;</span>
+                    </div>
 
-                    <div className="ct-nav-bar" data-ct-reveal="tide-float">
-                      <button
-                        type="button"
-                        className="ct-btn ct-btn-gold"
-                        onClick={() => goSection(3)}
+                    {/* Mempelai Wanita */}
+                    <article className="ct-person-card" data-ct-reveal="slide-right">
+                      <div className="ct-portrait-frame">
+                        {fotoWanita ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={fotoWanita}
+                            alt={coupleParts.second}
+                            className="ct-portrait-img"
+                          />
+                        ) : (
+                          <div className="ct-portrait-monogram">
+                            <CelestialAstrolabeSealSvg
+                              className="ct-portrait-seal-svg"
+                              monogram={secondInitial}
+                            />
+                          </div>
+                        )}
+                      </div>
+                      <span className="ct-person-role">Mempelai Wanita</span>
+                      <h4 className="ct-person-name">{coupleParts.second}</h4>
+                      <p className="ct-person-parents">{brideParents}</p>
+                    </article>
+                  </div>
+                </section>
+
+                {/* 4. SCENIC INTERLUDE: STARLIGHT TERRACE + RANGKAIAN ACARA */}
+                <section className="ct-navy-section ct-events-section" data-ct-reveal="fade-up">
+                  <div className="ct-scenic-banner">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/celestial-tide/ct-starlight-terrace.jpg"
+                      alt="Teras Marmer Infinity & Cahaya Bintang"
+                      className="ct-scenic-banner-img"
+                    />
+                    <div className="ct-scenic-banner-fade" />
+                  </div>
+
+                  <div className="ct-sec-head">
+                    <span className="ct-eyebrow">RANGKAIAN ACARA</span>
+                    <h3 className="ct-sec-title">Jadwal &amp; Lokasi</h3>
+                    <p className="ct-sec-sub">{fullDateLabel}</p>
+                    <CelestialCompassDividerSvg className="ct-divider-svg" />
+                  </div>
+
+                  <div className="ct-events-grid">
+                    <div className="ct-event-box" data-ct-reveal="slide-left">
+                      <div className="ct-event-icon-ring">
+                        <CelestialAkadIconSvg className="ct-event-icon-svg" />
+                      </div>
+                      <h4 className="ct-event-title">Akad Nikah</h4>
+                      <p className="ct-event-date">{fullDateLabel}</p>
+                      <p className="ct-event-time">{akadJam}</p>
+                      <p className="ct-event-loc">{akadLokasi}</p>
+                    </div>
+
+                    <div className="ct-event-box" data-ct-reveal="slide-right">
+                      <div className="ct-event-icon-ring">
+                        <CelestialResepsiIconSvg className="ct-event-icon-svg" />
+                      </div>
+                      <h4 className="ct-event-title">Resepsi Pernikahan</h4>
+                      <p className="ct-event-date">{fullDateLabel}</p>
+                      <p className="ct-event-time">{resepsiJam}</p>
+                      <p className="ct-event-loc">{resepsiLokasi}</p>
+                    </div>
+                  </div>
+
+                  <div className="ct-event-actions">
+                    <a
+                      href={gcalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ct-btn-gold"
+                    >
+                      Simpan ke Kalender
+                    </a>
+                    {showMaps && (
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ct-btn-outline"
                       >
-                        Amplop Digital &amp; Ucapan →
-                      </button>
+                        Buka Google Maps
+                      </a>
+                    )}
+                  </div>
+
+                  {/* Celestial Dress Code Palette */}
+                  <div className="ct-dresscode-box" data-ct-reveal="fade-up">
+                    <span className="ct-eyebrow">DRESS CODE</span>
+                    <p className="ct-dresscode-note">{dresscodeNote}</p>
+                    <div className="ct-swatch-row">
+                      {dresscodeSwatches.map((hex, idx) => (
+                        <span
+                          key={`${hex}-${idx}`}
+                          className="ct-swatch-dot"
+                          style={{ backgroundColor: hex }}
+                          title={hex}
+                        />
+                      ))}
                     </div>
-                  </>
-                ) : (
-                  <>
-                    {/* SECTION 3: CELESTIAL GUESTBOOK MASTHEAD + TURUT + THANK-YOU + AMPLOP + RSVP */}
-                    <header className="ct-rsvp-masthead" data-ct-reveal="astrolabe-orbit" data-ct-delay="1">
-                      <div className="ct-hero-topmeta">
-                        <span>{regionLabel}</span>
-                        <span>GUESTBOOK &amp; GIFT</span>
-                      </div>
-                      <CelestialObservatoryCrestSvg className="ct-hero-crest" />
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/images/celestial-tide-seal.png"
-                        alt="Segel Lilin Emas Kipas Laut"
-                        className="ct-rsvp-seal"
-                      />
-                      <h2 className="ct-rsvp-masthead-title">Doa Restu &amp; Tanda Kasih</h2>
-                    </header>
+                  </div>
+                </section>
 
-                    {/* TURUT MENGUNDANG */}
-                    {turutMengundangList.length > 0 ? (
-                      <>
-                        <section className="ct-chapter" aria-label="Turut Mengundang">
-                          <div className="ct-sec-head" data-ct-reveal="tide-float">
-                            <div className="ct-sec-kicker">Keluarga Besar</div>
-                            <h2 className="ct-sec-title">Turut Mengundang</h2>
-                          </div>
-                          <ol
-                            className="ct-turut-list"
-                            data-ct-reveal="turut-stars"
-                            style={{
-                              listStyle: "decimal",
-                              paddingLeft: 22,
-                              textAlign: "left",
-                            }}
-                          >
-                            {turutMengundangList.map((nama, idx) => (
-                              <li
-                                key={`tm-${idx}`}
-                                style={{ transitionDelay: `${0.06 + idx * 0.065}s` }}
-                              >
-                                {nama}
-                              </li>
-                            ))}
-                          </ol>
-                        </section>
-                        <div className="ct-chapter-sep" data-ct-reveal="compass-draw" aria-hidden="true">
-                          <CelestialCompassDividerSvg className="ct-sep-svg" />
-                        </div>
-                      </>
-                    ) : null}
-
-                    {/* Kartu Lipat Ucapan Terima Kasih Ivory + Delphinium Corner */}
-                    <div className="ct-thankyou-card" data-ct-reveal="thankyou-tide" data-ct-delay="2">
-                      <div className="ct-thankyou-inner">
-                        <div className="ct-thankyou-kicker">THANK YOU NOTE</div>
-                        <h3 className="ct-thankyou-title">{coupleDisplay}</h3>
-                        <p className="ct-thankyou-text">
-                          Merupakan suatu kehormatan &amp; kebahagiaan bagi kami apabila
-                          Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
-                        </p>
-                      </div>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/images/celestial-tide-delphinium.png"
-                        alt=""
-                        aria-hidden="true"
-                        className="ct-thankyou-flora"
-                      />
+                {/* 5. KISAH CINTA */}
+                {timelineItems.length > 0 && (
+                  <section className="ct-navy-section" data-ct-reveal="fade-up">
+                    <div className="ct-sec-head">
+                      <span className="ct-eyebrow">STARLIGHT CHRONICLE</span>
+                      <h3 className="ct-sec-title">Kisah Cinta Kami</h3>
+                      <CelestialCompassDividerSvg className="ct-divider-svg" />
                     </div>
 
-                    {/* AMPLOP DIGITAL */}
-                    {showAmplop ? (
-                      <section className="ct-chapter" aria-label="Amplop Digital">
-                        <div className="ct-sec-head" data-ct-reveal="tide-float">
-                          <div className="ct-sec-kicker">Tanda Kasih</div>
-                          <h2 className="ct-sec-title">Amplop Digital</h2>
-                        </div>
-
-                        <p className="ct-gift-intro" data-ct-reveal="tide-float">
-                          Doa restu Anda adalah anugerah terindah bagi kami. Apabila ingin
-                          mengirimkan tanda kasih, dapat disalurkan melalui rekening berikut:
-                        </p>
-
-                        <div
-                          className="ct-acc-pills"
-                          role="tablist"
-                          aria-label="Pilih rekening"
-                          data-ct-reveal="pills-wave"
+                    <div className="ct-timeline-list">
+                      {timelineItems.map((item, idx) => (
+                        <article
+                          key={`${item.title}-${idx}`}
+                          className="ct-story-card"
+                          data-ct-reveal={idx % 2 === 0 ? "slide-left" : "slide-right"}
                         >
-                          {accounts.map((acc, idx) => (
+                          {item.img && (
+                            <div className="ct-story-media">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={item.img} alt={item.title} className="ct-story-img" />
+                              <div className="ct-story-media-fade" />
+                            </div>
+                          )}
+                          <div className="ct-story-body">
+                            {item.time && <span className="ct-story-year">{item.time}</span>}
+                            <h4 className="ct-story-title">{item.title}</h4>
+                            <p className="ct-story-desc">{item.desc}</p>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* 6. GALERI POTRET + LIGHTBOX */}
+                {showGaleri && galleryItems.length > 0 && (
+                  <section className="ct-navy-section" data-ct-reveal="fade-up">
+                    <div className="ct-sec-head">
+                      <span className="ct-eyebrow">ATLAS DES SOUVENIRS</span>
+                      <h3 className="ct-sec-title">Galeri Momen</h3>
+                      <CelestialCompassDividerSvg className="ct-divider-svg" />
+                    </div>
+
+                    <div className="ct-gallery-grid">
+                      {galleryItems.map((item, idx) => (
+                        <button
+                          key={`${item.url}-${idx}`}
+                          type="button"
+                          className={`ct-gallery-tile${idx === 0 ? " is-featured" : ""}`}
+                          onClick={() => setLightboxIdx(idx)}
+                          data-ct-reveal="scale-in"
+                          aria-label={item.caption || `Buka foto galeri ${idx + 1}`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={item.url}
+                            alt={item.caption || `Galeri ${idx + 1}`}
+                            className="ct-gallery-img"
+                            loading="lazy"
+                          />
+                          <div className="ct-gallery-overlay">
+                            <span className="ct-gallery-cap">
+                              {item.caption || `Momen ${idx + 1}`}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* 7. NEXT SECTION BRIDGE */}
+                <div className="ct-next-bridge" data-ct-reveal="fade-up">
+                  <button
+                    type="button"
+                    className="ct-btn-gold is-wide"
+                    onClick={() => handleGoSection(3)}
+                  >
+                    Lanjut ke Amplop Digital &amp; Ucapan →
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* =============================================================
+                 SECTION 2: AMPLOP & UCAPAN
+                 ============================================================= */
+              <div className="ct-section-stack" key="sec-amplop">
+                {/* 1. TURUT MENGUNDANG (TAMU KEHORMATAN — PALING ATAS DI SECTION 2) */}
+                {turutMengundangList.length > 0 && (
+                  <section
+                    className="ct-navy-section ct-turut-section"
+                    data-ct-reveal="fade-up"
+                    aria-label="Turut Mengundang"
+                  >
+                    <div className="ct-sec-head">
+                      <span className="ct-eyebrow">TAMU KEHORMATAN</span>
+                      <h3 className="ct-sec-title">Turut Mengundang</h3>
+                      <CelestialCompassDividerSvg className="ct-divider-svg" />
+                    </div>
+                    <div className="ct-turut-box">
+                      <ul className="ct-turut-list">
+                        {turutMengundangList.map((item, idx) => (
+                          <li key={`${item}-${idx}`}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </section>
+                )}
+
+                {/* 2. CONSISTENT GRATITUDE WELCOME CARD + MOONLIT COVE STAGE */}
+                <section className="ct-navy-section ct-gratitude-section" data-ct-reveal="fade-up">
+                  <div className="ct-gratitude-stage">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/celestial-tide/ct-moonlit-cove.jpg"
+                      alt="Rotunda Teluk Bulan Malam"
+                      className="ct-gratitude-bg-img"
+                    />
+                    <div className="ct-gratitude-scrim" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/celestial-tide/ct-lantern-pillar-left.png"
+                      alt=""
+                      className="ct-gratitude-lantern is-left"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/celestial-tide/ct-lantern-pillar-right.png"
+                      alt=""
+                      className="ct-gratitude-lantern is-right"
+                    />
+                    <div className="ct-gratitude-seal">
+                      <CelestialAstrolabeSealSvg
+                        className="ct-gratitude-seal-svg"
+                        monogram={monogram}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="ct-gratitude-copy">
+                    <span className="ct-eyebrow">DOA RESTU &amp; KEHADIRAN</span>
+                    <p className="ct-gratitude-quote">
+                      &ldquo;Merupakan kehormatan &amp; kebahagiaan bagi kami apabila
+                      Bapak/Ibu/Saudara/i berkenan hadir memberikan doa restu.&rdquo;
+                    </p>
+                    <CelestialCompassDividerSvg className="ct-divider-svg" />
+                  </div>
+                </section>
+
+                {/* 2. AMPLOP DIGITAL */}
+                {showAmplop && (
+                  <section className="ct-navy-section" data-ct-reveal="fade-up">
+                    <div className="ct-sec-head">
+                      <span className="ct-eyebrow">TANDA KASIH</span>
+                      <h3 className="ct-sec-title">Amplop Digital</h3>
+                      <p className="ct-sec-sub">
+                        Doa restu Anda merupakan karunia terindah bagi kami. Namun apabila
+                        berkenan memberikan tanda kasih, dapat disalurkan melalui rekening berikut:
+                      </p>
+                      <CelestialCompassDividerSvg className="ct-divider-svg" />
+                    </div>
+
+                    <div className="ct-accounts-list">
+                      {accounts.map((acc, idx) => {
+                        const accKey = acc.id || `${acc.label}-${idx}`;
+                        const isCopied = copiedId === accKey;
+                        return (
+                          <div className="ct-account-card" key={accKey} data-ct-reveal="scale-in">
+                            <div className="ct-account-top">
+                              <span className="ct-account-bank">{acc.label}</span>
+                              <span className="ct-account-chip">
+                                {acc.type === "wallet" ? "E-WALLET" : "TRANSFER BANK"}
+                              </span>
+                            </div>
+                            <div className="ct-account-number">{acc.no}</div>
+                            <div className="ct-account-bottom">
+                              <span className="ct-account-holder">a.n. {acc.name}</span>
+                              <button
+                                type="button"
+                                className={`ct-copy-btn${isCopied ? " is-copied" : ""}`}
+                                onClick={() => handleCopyAccount(accKey, acc.no)}
+                              >
+                                {isCopied ? "✓ Tersalin" : "Salin Nomor"}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                {/* 3. KONFIRMASI KEHADIRAN & DOA RESTU (CLEAN RSVP FORM ONLY — NO DUMMY WISHES) */}
+                {showRsvp && (
+                  <section className="ct-navy-section" data-ct-reveal="fade-up">
+                    <div className="ct-sec-head">
+                      <span className="ct-eyebrow">RESERVASI &amp; DOA</span>
+                      <h3 className="ct-sec-title">RSVP &amp; Doa Restu</h3>
+                      <p className="ct-sec-sub">
+                        Konfirmasikan kehadiran Bapak/Ibu/Saudara/i beserta doa terbaik untuk kedua
+                        mempelai.
+                      </p>
+                      <CelestialCompassDividerSvg className="ct-divider-svg" />
+                    </div>
+
+                    <form className="ct-rsvp-form" onSubmit={handleRsvpSubmit}>
+                      <div className="ct-field">
+                        <label htmlFor="ct-rsvp-nama" className="ct-label">
+                          Nama Lengkap
+                        </label>
+                        <input
+                          id="ct-rsvp-nama"
+                          type="text"
+                          className="ct-input"
+                          placeholder="Tuliskan nama Anda"
+                          value={rsvpNama}
+                          onChange={(e) => setRsvpNama(e.target.value)}
+                          required
+                        />
+                      </div>
+
+                      <div className="ct-field">
+                        <span className="ct-label">Konfirmasi Kehadiran</span>
+                        <div className="ct-status-row">
+                          {[
+                            { key: "hadir" as const, label: "Hadir" },
+                            { key: "tidak" as const, label: "Tidak Hadir" },
+                          ].map((opt) => (
                             <button
-                              key={`${acc.label}-${idx}`}
+                              key={opt.key}
                               type="button"
-                              role="tab"
-                              aria-selected={idx === selectedAccIdx}
-                              className={`ct-acc-pill${idx === selectedAccIdx ? " is-active" : ""}`}
-                              onClick={() => {
-                                setSelectedAccIdx(idx);
-                                setCopiedAcc(false);
-                              }}
+                              className={`ct-status-btn${rsvpStatus === opt.key ? " is-active" : ""}`}
+                              onClick={() => setRsvpStatus(opt.key)}
                             >
-                              {acc.label}
+                              {opt.label}
                             </button>
                           ))}
                         </div>
+                      </div>
 
-                        {activeAccount ? (
-                          <div className="ct-gift-panel" data-ct-reveal="starlight-panel">
-                            <div className="ct-gift-bank">{activeAccount.label}</div>
-                            <div className="ct-gift-no">{activeAccount.no}</div>
-                            <div className="ct-gift-name">a.n. {activeAccount.name}</div>
-                            <div className="ct-gift-actions">
-                              <button
-                                type="button"
-                                className="ct-btn ct-btn-gold"
-                                onClick={handleCopyAccount}
-                              >
-                                {copiedAcc ? "✓ Nomor Rekening Disalin" : "Salin Nomor Rekening"}
-                              </button>
-                              <a
-                                href={waConfirmUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="ct-gift-wa"
-                              >
-                                Konfirmasi via WhatsApp ↗
-                              </a>
-                            </div>
-                          </div>
-                        ) : null}
-                      </section>
-                    ) : null}
-
-                    {/* RSVP */}
-                    {showRsvp ? (
-                      <>
-                        <div className="ct-chapter-sep" data-ct-reveal="compass-draw" aria-hidden="true">
-                          <CelestialCompassDividerSvg className="ct-sep-svg" />
-                        </div>
-
-                        <section className="ct-chapter" aria-label="Konfirmasi Kehadiran">
-                          <div className="ct-sec-head ct-rsvp-head" data-ct-reveal="rsvp-head">
-                            <div className="ct-sec-kicker">RSVP &amp; Doa Restu</div>
-                            <h2 className="ct-sec-title">Konfirmasi Kehadiran</h2>
-                            <span className="ct-rsvp-horizon-rule" aria-hidden="true" />
-                          </div>
-
-                          <form
-                            className="ct-rsvp-form"
-                            data-ct-reveal="rsvp-constellation"
-                            onSubmit={handleSubmitRsvp}
+                      {rsvpStatus === "hadir" && (
+                        <div className="ct-field">
+                          <label htmlFor="ct-rsvp-jumlah" className="ct-label">
+                            Jumlah Tamu
+                          </label>
+                          <select
+                            id="ct-rsvp-jumlah"
+                            className="ct-input"
+                            value={rsvpJumlah}
+                            onChange={(e) => setRsvpJumlah(Number(e.target.value))}
                           >
-                            <div className="ct-field">
-                              <label htmlFor="ct-rsvp-nama">Nama Tamu</label>
-                              <input
-                                id="ct-rsvp-nama"
-                                type="text"
-                                value={rsvpNama}
-                                onChange={(e) => setRsvpNama(e.target.value)}
-                                placeholder="Nama lengkap Anda"
-                                required
-                              />
-                            </div>
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <option key={n} value={n}>
+                                {n} Orang
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
 
-                            <div className="ct-rsvp-radios" role="radiogroup" aria-label="Kehadiran">
-                              <label className="ct-radio-opt">
-                                <input
-                                  type="radio"
-                                  name="ct-hadir"
-                                  value="Hadir"
-                                  checked={rsvpHadir === "Hadir"}
-                                  onChange={() => setRsvpHadir("Hadir")}
-                                />
-                                <span>Hadir</span>
-                              </label>
-                              <label className="ct-radio-opt">
-                                <input
-                                  type="radio"
-                                  name="ct-hadir"
-                                  value="Berhalangan"
-                                  checked={rsvpHadir === "Berhalangan"}
-                                  onChange={() => setRsvpHadir("Berhalangan")}
-                                />
-                                <span>Berhalangan</span>
-                              </label>
-                            </div>
+                      <div className="ct-field">
+                        <label htmlFor="ct-rsvp-ucapan" className="ct-label">
+                          Ucapan &amp; Doa Restu
+                        </label>
+                        <textarea
+                          id="ct-rsvp-ucapan"
+                          className="ct-textarea"
+                          rows={4}
+                          placeholder="Tuliskan ucapan selamat & doa terbaik untuk mempelai..."
+                          value={rsvpUcapan}
+                          onChange={(e) => setRsvpUcapan(e.target.value)}
+                        />
+                      </div>
 
-                            <div className="ct-field">
-                              <label htmlFor="ct-rsvp-ucapan">Ucapan &amp; Doa Restu</label>
-                              <textarea
-                                id="ct-rsvp-ucapan"
-                                value={rsvpUcapan}
-                                onChange={(e) => setRsvpUcapan(e.target.value)}
-                                placeholder={`Tulis doa terbaik untuk ${coupleDisplay}...`}
-                                required
-                              />
-                            </div>
+                      {rsvpError && <p className="ct-form-msg is-error">{rsvpError}</p>}
+                      {rsvpSuccess && <p className="ct-form-msg is-success">{rsvpSuccess}</p>}
 
-                            <button
-                              type="submit"
-                              className="ct-btn ct-btn-gold"
-                              disabled={rsvpLoading}
-                            >
-                              {rsvpLoading ? "Mengirim..." : "Kirim Ucapan ✦"}
-                            </button>
-
-                            {rsvpMsg ? <div className="ct-rsvp-status">{rsvpMsg}</div> : null}
-                          </form>
-                        </section>
-                      </>
-                    ) : null}
-
-                    <div className="ct-nav-bar" data-ct-reveal="tide-float">
                       <button
-                        type="button"
-                        className="ct-btn"
-                        onClick={() => goSection(2)}
+                        type="submit"
+                        className="ct-btn-gold is-wide"
+                        disabled={rsvpLoading}
                       >
-                        ← Kembali ke Acara &amp; Kisah
+                        {rsvpLoading ? "Mengirim Konfirmasi..." : "Kirim Konfirmasi & Doa"}
                       </button>
+                    </form>
+                  </section>
+                )}
+
+                {/* 5. TERIMA KASIH -> KAMI YANG BERBAHAGIA -> GRAND CLOSING STAGE */}
+                <footer className="ct-closing-footer" data-ct-reveal="fade-up" aria-label="Terima Kasih">
+                  <div className="ct-navy-section ct-closing-text-card">
+                    <CelestialObservatoryCrestSvg className="ct-crest-svg" />
+                    <h2 className="ct-closing-script">Terima Kasih</h2>
+                    <p className="ct-closing-text">{footerText}</p>
+
+                    <div className="ct-closing-sig">
+                      <span className="ct-closing-family-lbl">{sekeluarga}</span>
+                      <h3 className="ct-closing-couple">{coupleDisplay}</h3>
+                      <div className="ct-closing-date">{dateCode}</div>
+                      <p className="ct-closing-salam">
+                        Wassalamu&apos;alaikum Warahmatullahi Wabarakatuh
+                      </p>
+                      {alamatKeluarga && <p className="ct-closing-addr">{alamatKeluarga}</p>}
+                    </div>
+                  </div>
+
+                  {/* Grand Living Closing Moonlit Pavilion Proscenium Stage */}
+                  <div className="ct-closing-theater" data-ct-reveal="scale-in">
+                    <div className="ct-closing-arch-top">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/celestial-tide/ct-astrolabe-arch.png"
+                        alt=""
+                        aria-hidden="true"
+                        className="ct-closing-arch-crown"
+                      />
                     </div>
 
-                    {/* CLOSING FOOTER */}
-                    <footer className="ct-folio-footer" data-ct-reveal="celestial-finale">
-                      <div className="ct-footer-compass-wrap">
-                        <span className="ct-footer-moon-halo" aria-hidden="true" />
-                        <div className="ct-footer-compass-inner">
-                          <CelestialCompassDividerSvg className="ct-sep-svg" />
-                        </div>
+                    <div className="ct-closing-window">
+                      <CelestialObservatoryPillarSvg side="left" className="ct-closing-pillar is-left" />
+                      <CelestialObservatoryPillarSvg side="right" className="ct-closing-pillar is-right" />
+
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/celestial-tide/ct-moonlit-pavilion.jpg"
+                        alt="Paviliun Samudra Celestial Tide"
+                        className="ct-closing-bg-img"
+                      />
+                      <div className="ct-closing-window-scrim" />
+                      <CelestialLanternPendantSvg className="ct-closing-pendant" />
+
+                      <div className="ct-closing-trio" aria-hidden="true">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/celestial-tide/ct-lantern-pillar-left.png"
+                          alt=""
+                          className="ct-closing-lantern is-left"
+                        />
+                        <CelestialAstrolabeSealSvg
+                          className="ct-closing-seal-svg"
+                          monogram={monogram}
+                        />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/celestial-tide/ct-lantern-pillar-right.png"
+                          alt=""
+                          className="ct-closing-lantern is-right"
+                        />
                       </div>
-                      <div className="ct-footer-couple">{coupleDisplay}</div>
-                      <p className="ct-footer-sub">
-                        {dj.footer_text ||
-                          "Terima kasih atas kehadiran, kasih sayang, dan doa restu Bapak/Ibu/Saudara/i."}
-                      </p>
-                    </footer>
+                    </div>
+
+                    <div className="ct-closing-ledge">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/celestial-tide/ct-marble-ledge.jpg"
+                        alt=""
+                        aria-hidden="true"
+                        className="ct-closing-ledge-img"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Closing Celestial Proverb & Back Button */}
+                  <div className="ct-closing-proverb" data-ct-reveal="fade-up">
+                    <CelestialAstrolabeSealSvg className="ct-proverb-seal" monogram={monogram} />
+                    <p>
+                      &ldquo;Written in the stars, carried by the tide — our love sails forever
+                      under moonlight.&rdquo;
+                    </p>
+                    <button
+                      type="button"
+                      className="ct-btn-outline"
+                      onClick={() => handleGoSection(2)}
+                    >
+                      ← Kembali ke Acara &amp; Kisah
+                    </button>
+                  </div>
+                </footer>
+              </div>
+            )}
+          </div>
+
+          {/* STICKY OPAQUE 2-TAB BOTTOM NAVIGATION (NO BACK-TO-COVER, NO BACKDROP-FILTER OVER CANVAS) */}
+          <nav className="ct-bottom-nav" aria-label="Navigasi bagian undangan">
+            <button
+              type="button"
+              className={`ct-nav-btn${effectiveSection === 2 ? " is-active" : ""}`}
+              onClick={() => handleGoSection(2)}
+            >
+              Acara &amp; Kisah
+            </button>
+            <button
+              type="button"
+              className={`ct-nav-btn${effectiveSection === 3 ? " is-active" : ""}`}
+              onClick={() => handleGoSection(3)}
+            >
+              Amplop &amp; Ucapan
+            </button>
+          </nav>
+
+          {/* FULL-SCREEN GALLERY LIGHTBOX */}
+          {lightboxIdx !== null && galleryItems[lightboxIdx] && (
+            <div
+              className="ct-lightbox"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Pratinjau foto galeri"
+              onClick={() => setLightboxIdx(null)}
+            >
+              <div className="ct-lightbox-inner" onClick={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  className="ct-lightbox-close"
+                  onClick={() => setLightboxIdx(null)}
+                  aria-label="Tutup galeri"
+                >
+                  ✕
+                </button>
+                {galleryItems.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className="ct-lightbox-nav is-prev"
+                      onClick={() =>
+                        setLightboxIdx(
+                          (lightboxIdx - 1 + galleryItems.length) % galleryItems.length
+                        )
+                      }
+                      aria-label="Foto sebelumnya"
+                    >
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      className="ct-lightbox-nav is-next"
+                      onClick={() => setLightboxIdx((lightboxIdx + 1) % galleryItems.length)}
+                      aria-label="Foto berikutnya"
+                    >
+                      ›
+                    </button>
                   </>
                 )}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={galleryItems[lightboxIdx].url}
+                  alt={galleryItems[lightboxIdx].caption || "Galeri Pernikahan"}
+                  className="ct-lightbox-img"
+                />
+                {galleryItems[lightboxIdx].caption && (
+                  <p className="ct-lightbox-caption">{galleryItems[lightboxIdx].caption}</p>
+                )}
               </div>
-            </article>
-
-            {/* Sticky Midnight Navy & Celestial Gold Bottom Navigation (NO Back-to-Cover button!) */}
-            <nav className="ct-bottom-nav" aria-label="Navigasi halaman undangan">
-              <button
-                type="button"
-                className={`ct-nav-tab${effectiveSection === 2 ? " is-active" : ""}`}
-                onClick={() => goSection(2)}
-              >
-                Acara &amp; Kisah
-              </button>
-              <button
-                type="button"
-                className={`ct-nav-tab${effectiveSection === 3 ? " is-active" : ""}`}
-                onClick={() => goSection(3)}
-              >
-                Amplop &amp; RSVP
-              </button>
-            </nav>
-          </div>
+            </div>
+          )}
         </main>
       )}
     </div>

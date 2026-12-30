@@ -1,3 +1,14 @@
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+/* ============================================================================
+   HEIRLOOM ROMANCE — "The Candlelit Burgundy Opera & Heirloom Manor" (8-Asset Edition)
+   Palette:
+   - Deep Velvet Burgundy / Wine Maroon: #4B090F / #6E1119 / #851822
+   - Antique Heirloom Cream & Champagne Lace: #FBF6EE / #F7EFE3 / #EBDEC8
+   - Burnished Antique Brass & Heirloom Gold: #E4C998 / #C59F61 / #9A7439
+   - Warm Burgundy-Brown Ink: #4A1016 / #78484D
+   ============================================================================ */
+
 .theme-heirloom-romance {
   --hr-burgundy: #4b090f;
   --hr-maroon: #6e1119;
@@ -5,2576 +16,2431 @@
   --hr-cream: #f7efe3;
   --hr-cream-soft: #fbf6ee;
   --hr-lace: #ebdec8;
-  --hr-lace-deep: #d6c3a4;
-  --hr-ink: #4f0e14;
-  --hr-muted: #7d4c50;
-  --hr-line: rgba(110, 17, 25, 0.2);
+  --hr-brass: #c59f61;
+  --hr-brass-bright: #e8cfa0;
+  --hr-brass-deep: #8c652c;
+  --hr-ink: #4a1016;
+  --hr-muted: #78484d;
+  --hr-border: rgba(197, 159, 97, 0.5);
+
+  --bg: #f7efe3;
+  --card: #fbf6ee;
+  --ink: #4a1016;
+  --muted: #78484d;
+  --accent: #6e1119;
+  --border: rgba(197, 159, 97, 0.5);
 
   position: relative;
+  isolation: isolate;
   min-height: 100vh;
-  background: radial-gradient(circle at 50% 18%, #5e0f17 0%, #44070c 58%, #340407 100%);
+  min-height: 100dvh;
   color: var(--hr-ink);
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 18px;
-  line-height: 1.5;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #360509;
   overflow-x: clip;
+  line-height: 1.65;
 }
 
-.theme-heirloom-romance h1,
-.theme-heirloom-romance h2,
-.theme-heirloom-romance h3,
-.theme-heirloom-romance p {
-  margin: 0;
-}
-
-.theme-heirloom-romance a:not(.hr-btn) {
-  color: inherit;
-}
-
-.theme-heirloom-romance .hr-script {
-  font-family: "Pinyon Script", "Cormorant Garamond", cursive;
-  font-weight: 400;
-}
-
-.theme-heirloom-romance .hr-eyebrow {
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--hr-muted);
-}
-
-/* =========================================
-   REALISTIC TWO-LAYER VELVET BURGUNDY CURTAIN REVEAL
-   Separate outer draw-track & inner idle-breeze layers -> ZERO snap/jump!
-   ========================================= */
-.theme-heirloom-romance .hr-curtain-stage {
+/* Deep Crushed Velvet Burgundy & Candlelit Desktop Backdrop (GPU-promoted 60 FPS) */
+.theme-heirloom-romance::before {
+  content: "";
   position: fixed;
   inset: 0;
-  z-index: 40;
-  pointer-events: auto;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #360509;
+  background-image:
+    radial-gradient(ellipse at 50% 24%, rgba(110, 17, 25, 0.52) 0%, rgba(44, 4, 8, 0.88) 78%),
+    url("/images/heirloom-curtain-hd.jpg");
+  background-repeat: no-repeat, no-repeat;
+  background-position: center center, center center;
+  background-size: cover, cover;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.theme-heirloom-romance.is-preview {
+  min-height: 100%;
+}
+
+.theme-heirloom-romance.is-preview::before {
+  position: absolute;
+}
+
+.theme-heirloom-romance * {
+  box-sizing: border-box;
+}
+
+/* ============================================================================
+   1. 1-SCREEN (100dvh) CANDLELIT BURGUNDY OPERA & HEIRLOOM MANOR COVER
+   ============================================================================ */
+.theme-heirloom-romance .hr-cover-viewport {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Solid deep wine backdrop while closed; fades gently to transparent as seam opens */
-  background: radial-gradient(circle at 50% 42%, #3a060b 0%, #1c0204 68%, #0e0102 100%);
-  transition: background 0.72s ease;
+  padding: clamp(8px, 1.8vh, 20px) clamp(10px, 2.5vw, 22px);
 }
 
-.theme-heirloom-romance.preview-mobile .hr-curtain-stage {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 700px;
-  bottom: auto;
+.theme-heirloom-romance.is-preview .hr-cover-viewport {
+  height: 100%;
+  min-height: 620px;
+  max-height: none;
 }
 
-.theme-heirloom-romance.preview-mobile.is-curtain-active {
-  height: 700px;
-  overflow: hidden;
+.theme-heirloom-romance .hr-cover-shell {
+  width: 100%;
+  max-width: min(416px, 52dvh);
+  height: 100%;
+  max-height: 850px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 1.3vh, 13px);
+  transition: opacity 0.36s ease, transform 0.36s ease;
 }
 
-.theme-heirloom-romance .hr-curtain-stage.phase-unclasp,
-.theme-heirloom-romance .hr-curtain-stage.phase-parting,
-.theme-heirloom-romance .hr-curtain-stage.phase-settling {
+.theme-heirloom-romance.is-preview .hr-cover-shell {
+  max-width: 396px;
+}
+
+.theme-heirloom-romance .hr-cover-shell.is-opening {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+/* Miniature Architectural Heirloom Manor Opera Theater */
+.theme-heirloom-romance .hr-cover-theater {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  outline: none;
+}
+
+.theme-heirloom-romance .hr-cover-arch-top {
+  position: relative;
+  z-index: 6;
+  flex-shrink: 0;
+  width: 100%;
+  margin-bottom: -6px;
   pointer-events: none;
-  background: transparent;
 }
 
-/* Warm candlelit vertical glow breathing at the velvet meeting seam */
-.theme-heirloom-romance .hr-curtain-breeze-glow {
+.theme-heirloom-romance .hr-cover-arch-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 18px rgba(18, 2, 4, 0.62));
+}
+
+/* Exact 94.8% width matches hr-velvet-arch.png's 95.0% horizontal walnut plinth */
+.theme-heirloom-romance .hr-cover-stage-body {
+  position: relative;
+  z-index: 4;
+  width: 94.8%;
+  margin: 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #2b060a;
+  box-shadow: 0 18px 42px rgba(14, 1, 3, 0.64);
+}
+
+.theme-heirloom-romance .hr-cover-pilaster {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 50%;
-  width: 110px;
-  transform: translateX(-50%) scaleX(0.76);
-  z-index: 1;
-  background: radial-gradient(
-    ellipse 56% 72% at 50% 48%,
-    rgba(255, 240, 208, 0.72) 0%,
-    rgba(224, 178, 114, 0.34) 48%,
-    transparent 100%
-  );
-  animation: hrBreezeGlowPulse 5.4s ease-in-out infinite;
-  transition: opacity 0.65s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.theme-heirloom-romance .hr-curtain-stage.phase-unclasp .hr-curtain-breeze-glow {
-  opacity: 0.96;
-  transform: translateX(-50%) scaleX(1.65);
-}
-
-.theme-heirloom-romance .hr-curtain-stage.phase-parting .hr-curtain-breeze-glow,
-.theme-heirloom-romance .hr-curtain-stage.phase-settling .hr-curtain-breeze-glow {
-  opacity: 0;
-  transform: translateX(-50%) scaleX(3.2);
-}
-
-@keyframes hrBreezeGlowPulse {
-  0%,
-  100% {
-    opacity: 0.42;
-    transform: translateX(-50%) scaleX(0.82);
-  }
-  45% {
-    opacity: 0.86;
-    transform: translateX(-50%) scaleX(1.22);
-  }
-  72% {
-    opacity: 0.6;
-    transform: translateX(-50%) scaleX(0.95);
-  }
-}
-
-/* Layered Antique Cream Lace Sheer Under-Curtains (trailing 160ms behind heavy velvet!) */
-.theme-heirloom-romance .hr-curtain-sheer-track {
-  position: absolute;
-  top: 12px;
-  bottom: -4%;
-  width: 50.5%;
-  z-index: 2;
+  width: clamp(14px, 3.2vw, 20px);
+  height: 100%;
+  z-index: 7;
   pointer-events: none;
-  will-change: transform, opacity;
-  transition:
-    transform 1.68s cubic-bezier(0.36, 0.03, 0.16, 1) 0.16s,
-    opacity 0.52s ease 1.38s;
 }
 
-.theme-heirloom-romance .hr-curtain-sheer-track-left {
+.theme-heirloom-romance .hr-cover-pilaster.is-left {
   left: 0;
-  transform-origin: left top;
-  transform: translate3d(0, 0, 0) scaleX(1);
 }
 
-.theme-heirloom-romance .hr-curtain-sheer-track-right {
+.theme-heirloom-romance .hr-cover-pilaster.is-right {
   right: 0;
-  transform-origin: right top;
-  transform: translate3d(0, 0, 0) scaleX(1);
 }
 
-.theme-heirloom-romance .hr-curtain-stage.phase-parting .hr-curtain-sheer-track-left,
-.theme-heirloom-romance .hr-curtain-stage.phase-settling .hr-curtain-sheer-track-left {
-  transform: translate3d(-104%, 0, 0) scaleX(0.46) rotate(2.6deg);
-  opacity: 0;
-}
-
-.theme-heirloom-romance .hr-curtain-stage.phase-parting .hr-curtain-sheer-track-right,
-.theme-heirloom-romance .hr-curtain-stage.phase-settling .hr-curtain-sheer-track-right {
-  transform: translate3d(104%, 0, 0) scaleX(0.46) rotate(-2.6deg);
-  opacity: 0;
-}
-
-.theme-heirloom-romance .hr-curtain-sheer {
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(251, 244, 232, 0.34) 0px,
-      rgba(251, 244, 232, 0.08) 12px,
-      rgba(255, 250, 240, 0.42) 24px,
-      rgba(232, 212, 182, 0.1) 38px
-    ),
-    linear-gradient(
-      180deg,
-      rgba(251, 244, 232, 0.46) 0%,
-      rgba(243, 230, 208, 0.28) 65%,
-      rgba(232, 212, 182, 0.36) 100%
-    );
-  opacity: 0.78;
-}
-
-.theme-heirloom-romance .hr-curtain-sheer-left {
-  border-right: 1px solid rgba(255, 246, 228, 0.55);
-  animation: hrSheerFlutterLeft 4.8s ease-in-out infinite;
-}
-
-.theme-heirloom-romance .hr-curtain-sheer-right {
-  border-left: 1px solid rgba(255, 246, 228, 0.55);
-  animation: hrSheerFlutterRight 5.1s ease-in-out infinite;
-}
-
-@keyframes hrSheerFlutterLeft {
-  0%,
-  100% {
-    transform: skewX(-0.8deg);
-  }
-  45% {
-    transform: skewX(2.4deg);
-  }
-  78% {
-    transform: skewX(-1.4deg);
-  }
-}
-
-@keyframes hrSheerFlutterRight {
-  0%,
-  100% {
-    transform: skewX(0.8deg);
-  }
-  48% {
-    transform: skewX(-2.4deg);
-  }
-  80% {
-    transform: skewX(1.4deg);
-  }
-}
-
-/* OUTER DRAW TRACK: Handles smooth weighted velvet curtain draw (ZERO keyframe cancel snap!) */
-.theme-heirloom-romance .hr-curtain-track {
-  position: absolute;
-  top: 10px;
-  bottom: -6%;
-  width: 50.4%;
-  z-index: 3;
-  will-change: transform;
-  transform: translate3d(0, 0, 0) scaleX(1) rotate(0deg);
-  transition: transform 1.62s cubic-bezier(0.4, 0.02, 0.14, 1);
-}
-
-.theme-heirloom-romance .hr-curtain-track-left {
-  left: 0;
-  transform-origin: left top;
-}
-
-.theme-heirloom-romance .hr-curtain-track-right {
-  right: 0;
-  transform-origin: right top;
-}
-
-/* Subtle anticipation micro-tension before the full sweep */
-.theme-heirloom-romance .hr-curtain-stage.phase-unclasp .hr-curtain-track-left {
-  transform: translate3d(-1.4%, 0, 0) scaleX(0.992) rotate(0.35deg);
-  transition: transform 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-.theme-heirloom-romance .hr-curtain-stage.phase-unclasp .hr-curtain-track-right {
-  transform: translate3d(1.4%, 0, 0) scaleX(0.992) rotate(-0.35deg);
-  transition: transform 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-/* Full weighted velvet draw — stays 100% solid fabric all the way off-screen! */
-.theme-heirloom-romance .hr-curtain-stage.phase-parting .hr-curtain-track-left,
-.theme-heirloom-romance .hr-curtain-stage.phase-settling .hr-curtain-track-left {
-  transform: translate3d(-103%, 0, 0) scaleX(0.54) rotate(2.1deg);
-}
-
-.theme-heirloom-romance .hr-curtain-stage.phase-parting .hr-curtain-track-right,
-.theme-heirloom-romance .hr-curtain-stage.phase-settling .hr-curtain-track-right {
-  transform: translate3d(103%, 0, 0) scaleX(0.54) rotate(-2.1deg);
-}
-
-/* INNER VELVET DRAPE: Carries crisp HD velvet texture & gentle idle breeze without ever snapping */
-.theme-heirloom-romance .hr-curtain-wing {
+.theme-heirloom-romance .hr-opera-window {
   position: relative;
   width: 100%;
   height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(10px, 1.8vh, 18px) clamp(22px, 5.2vw, 32px) 0;
   overflow: hidden;
-  will-change: transform;
+  text-align: center;
+  box-shadow: inset 0 14px 22px -8px rgba(18, 2, 4, 0.72);
 }
 
-.theme-heirloom-romance .hr-curtain-wing-left {
-  transform-origin: left top;
-  box-shadow: 14px 0 34px rgba(8, 0, 2, 0.78);
-  animation: hrVelvetBreezeLeft 6.4s ease-in-out infinite;
+.theme-heirloom-romance .hr-cover-world-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  transform: scale(1.03);
+  filter: brightness(0.86) saturate(1.04);
+  animation: hrWorldBreathe 14s ease-in-out infinite alternate;
+  pointer-events: none;
 }
 
-.theme-heirloom-romance .hr-curtain-wing-right {
-  transform-origin: right top;
-  box-shadow: -14px 0 34px rgba(8, 0, 2, 0.78);
-  animation: hrVelvetBreezeRight 6.8s ease-in-out -0.9s infinite;
+@keyframes hrWorldBreathe {
+  0% {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(0, -1.2%, 0);
+  }
 }
 
-/* Warm golden candlelight rim grazing the parting velvet edge */
-.theme-heirloom-romance .hr-curtain-edge-glow {
+.theme-heirloom-romance .hr-cover-candle-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 74% 62% at 50% 42%,
+    rgba(255, 244, 218, 0.34) 0%,
+    rgba(110, 17, 25, 0.22) 58%,
+    rgba(28, 3, 6, 0.56) 100%
+  );
+  pointer-events: none;
+}
+
+/* Signature Gently Swaying Parted Crushed Burgundy Velvet Side Curtains */
+.theme-heirloom-romance .hr-cover-drape {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 44px;
+  width: 16%;
+  z-index: 3;
+  overflow: hidden;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.65s ease;
+  box-shadow: 0 0 18px rgba(14, 1, 3, 0.72);
 }
 
-.theme-heirloom-romance .hr-curtain-wing-left .hr-curtain-edge-glow {
-  right: 0;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 226, 174, 0.28) 100%);
+.theme-heirloom-romance .hr-cover-drape.is-left {
+  left: clamp(12px, 2.8vw, 18px);
+  border-right: 1.5px solid rgba(214, 181, 126, 0.65);
+  transform-origin: top left;
+  animation: hrDrapeSwayL 6.4s ease-in-out infinite alternate;
 }
 
-.theme-heirloom-romance .hr-curtain-wing-right .hr-curtain-edge-glow {
-  left: 0;
-  background: linear-gradient(270deg, transparent 0%, rgba(255, 226, 174, 0.28) 100%);
+.theme-heirloom-romance .hr-cover-drape.is-right {
+  right: clamp(12px, 2.8vw, 18px);
+  border-left: 1.5px solid rgba(214, 181, 126, 0.65);
+  transform-origin: top right;
+  animation: hrDrapeSwayR 6.8s ease-in-out infinite alternate;
 }
 
-.theme-heirloom-romance .hr-curtain-stage.phase-unclasp .hr-curtain-edge-glow,
-.theme-heirloom-romance .hr-curtain-stage.phase-parting .hr-curtain-edge-glow {
-  opacity: 1;
-}
-
-.theme-heirloom-romance .hr-velvet-img {
+.theme-heirloom-romance .hr-cover-drape-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  user-select: none;
-  pointer-events: none;
-  backface-visibility: hidden;
 }
 
-.theme-heirloom-romance .hr-curtain-wing-left .hr-velvet-img {
-  object-position: right center;
-}
-
-.theme-heirloom-romance .hr-curtain-wing-right .hr-velvet-img {
-  object-position: left center;
-}
-
-@keyframes hrVelvetBreezeLeft {
-  0%,
-  100% {
-    transform: skewX(0deg) translate3d(0, 0, 0);
-  }
-  34% {
-    transform: skewX(1.1deg) translate3d(-2px, 0, 0);
-  }
-  68% {
-    transform: skewX(-0.6deg) translate3d(0, 0, 0);
-  }
-}
-
-@keyframes hrVelvetBreezeRight {
-  0%,
-  100% {
-    transform: skewX(0deg) translate3d(0, 0, 0);
-  }
-  38% {
-    transform: skewX(-1.1deg) translate3d(2px, 0, 0);
-  }
-  70% {
-    transform: skewX(0.6deg) translate3d(0, 0, 0);
-  }
-}
-
-/* Deep Velvet Fold Shadow Ripple (multiply only — ZERO milky haze!) */
-.theme-heirloom-romance .hr-curtain-wind-shadow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-  background: linear-gradient(
-    98deg,
-    rgba(255, 255, 255, 1) 12%,
-    rgba(186, 140, 146, 0.78) 34%,
-    rgba(255, 255, 255, 1) 52%,
-    rgba(170, 126, 132, 0.72) 72%,
-    rgba(255, 255, 255, 1) 90%
-  );
-  background-size: 240% 100%;
-}
-
-.theme-heirloom-romance .hr-curtain-wind-shadow.is-left {
-  animation: hrVelvetShadowLeft 5.8s ease-in-out infinite;
-}
-
-.theme-heirloom-romance .hr-curtain-wind-shadow.is-right {
-  animation: hrVelvetShadowRight 6.2s ease-in-out -1.1s infinite;
-}
-
-@keyframes hrVelvetShadowLeft {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-@keyframes hrVelvetShadowRight {
-  0%,
-  100% {
-    background-position: 100% 50%;
-  }
-  50% {
-    background-position: 0% 50%;
-  }
-}
-
-/* Brushed Antique-Brass Curtain Rod & Synchronized Sliding Rings */
-.theme-heirloom-romance .hr-curtain-rod-wrap {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 30px;
-  z-index: 5;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(16, 1, 3, 0.92) 0%,
-    rgba(16, 1, 3, 0.42) 56%,
-    transparent 100%
-  );
-  transition: transform 0.42s cubic-bezier(0.32, 0, 0.24, 1), opacity 0.36s ease;
-}
-
-/* Rod stays anchored while velvet glides along it, lifting gently only in settling phase! */
-.theme-heirloom-romance .hr-curtain-stage.phase-settling .hr-curtain-rod-wrap {
-  transform: translateY(-105%);
-  opacity: 0;
-}
-
-.theme-heirloom-romance .hr-curtain-rod {
-  position: absolute;
-  top: 7px;
-  left: 0;
-  right: 0;
-  height: 7px;
-  background: linear-gradient(
-    180deg,
-    #f6e3b4 0%,
-    #cca459 42%,
-    #7c5821 80%,
-    #3d2608 100%
-  );
-  box-shadow: 0 4px 12px rgba(8, 0, 2, 0.78);
-}
-
-.theme-heirloom-romance .hr-curtain-rings-half {
-  position: absolute;
-  top: 4px;
-  width: 47%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  will-change: transform;
-  transition: transform 1.62s cubic-bezier(0.4, 0.02, 0.14, 1);
-}
-
-.theme-heirloom-romance .hr-rings-left {
-  left: 2.2%;
-  transform-origin: left center;
-}
-
-.theme-heirloom-romance .hr-rings-right {
-  right: 2.2%;
-  transform-origin: right center;
-}
-
-.theme-heirloom-romance .hr-curtain-stage.phase-parting .hr-rings-left,
-.theme-heirloom-romance .hr-curtain-stage.phase-settling .hr-rings-left {
-  transform: translate3d(-76%, 0, 0) scaleX(0.36);
-}
-
-.theme-heirloom-romance .hr-curtain-stage.phase-parting .hr-rings-right,
-.theme-heirloom-romance .hr-curtain-stage.phase-settling .hr-rings-right {
-  transform: translate3d(76%, 0, 0) scaleX(0.36);
-}
-
-.theme-heirloom-romance .hr-curtain-ring {
-  width: 11px;
-  height: 15px;
-  border-radius: 999px;
-  border: 2px solid #d9b56c;
-  box-shadow:
-    inset 0 1px 2px rgba(255, 246, 222, 0.75),
-    0 2px 5px rgba(8, 0, 2, 0.72);
-}
-
-/* Candlelit Golden Motes & Rose Petals Drifting Out as Curtains Part */
-.theme-heirloom-romance .hr-curtain-motes {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-}
-
-.theme-heirloom-romance .hr-curtain-mote {
-  position: absolute;
-  opacity: 0;
-  will-change: transform, opacity;
-}
-
-.theme-heirloom-romance .hr-curtain-mote.is-gold {
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff8de 0%, #e1bc6f 65%, transparent 100%);
-  box-shadow: 0 0 10px rgba(244, 214, 152, 0.85);
-}
-
-.theme-heirloom-romance .hr-curtain-mote.is-rose {
-  border-radius: 58% 0 58% 50%;
-  background: linear-gradient(135deg, #b82937 0%, #6d0e18 100%);
-  box-shadow: 0 2px 6px rgba(24, 2, 5, 0.4);
-}
-
-.theme-heirloom-romance .hr-curtain-stage.phase-parting .hr-curtain-mote,
-.theme-heirloom-romance .hr-curtain-stage.phase-settling .hr-curtain-mote {
-  animation: hrCurtainMoteDrift 1.75s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
-}
-
-@keyframes hrCurtainMoteDrift {
+@keyframes hrDrapeSwayL {
   0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.45);
-  }
-  22% {
-    opacity: 0.92;
-  }
-  78% {
-    opacity: 0.68;
+    transform: skewX(0deg) scaleX(1);
   }
   100% {
-    opacity: 0;
-    transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(1.08);
+    transform: skewX(1.6deg) scaleX(0.95);
   }
 }
 
-/* Crisp Dark Framing Vignette (Zero Milky Wash over Burgundy Velvet!) */
-.theme-heirloom-romance .hr-curtain-spotlight {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 4;
-  background: radial-gradient(
-    ellipse 92% 92% at 50% 48%,
-    transparent 44%,
-    rgba(10, 1, 2, 0.6) 100%
-  );
-  transition: opacity 0.9s ease;
-}
-
-.theme-heirloom-romance .hr-curtain-stage.phase-parting .hr-curtain-spotlight,
-.theme-heirloom-romance .hr-curtain-stage.phase-settling .hr-curtain-spotlight {
-  opacity: 0;
-}
-
-/* Living Candlelit Opera-House Bokeh Breathing Across the Velvet Cover */
-.theme-heirloom-romance .hr-curtain-ambient-bokeh {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  overflow: hidden;
-  transition: opacity 0.6s ease;
-}
-
-.theme-heirloom-romance .hr-curtain-stage.phase-parting .hr-curtain-ambient-bokeh,
-.theme-heirloom-romance .hr-curtain-stage.phase-settling .hr-curtain-ambient-bokeh {
-  opacity: 0;
-}
-
-.theme-heirloom-romance .hr-ambient-orb {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 238, 198, 0.34) 0%,
-    rgba(218, 174, 108, 0.14) 50%,
-    transparent 100%
-  );
-  mix-blend-mode: screen;
-  animation: hrAmbientBokehDrift 7s ease-in-out infinite alternate;
-}
-
-@keyframes hrAmbientBokehDrift {
+@keyframes hrDrapeSwayR {
   0% {
-    opacity: 0.25;
-    transform: translate3d(0, 0, 0) scale(0.86);
-  }
-  50% {
-    opacity: 0.72;
-    transform: translate3d(8px, -12px, 0) scale(1.16);
+    transform: skewX(0deg) scaleX(1);
   }
   100% {
-    opacity: 0.38;
-    transform: translate3d(-6px, -20px, 0) scale(0.95);
+    transform: skewX(-1.6deg) scaleX(0.95);
   }
 }
 
-.theme-heirloom-romance .hr-curtain-center {
-  position: relative;
-  z-index: 6;
-  width: 100%;
-  max-width: 368px;
-  padding: 20px 22px;
-  text-align: center;
-  color: var(--hr-cream);
-  will-change: transform, opacity;
-  transition:
-    opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Locket & cover cartouche float gracefully toward the viewer as velvet unclasps */
-.theme-heirloom-romance .hr-curtain-stage.phase-unclasp .hr-curtain-center {
-  opacity: 0;
-  transform: translate3d(0, -10px, 0) scale(1.12);
-}
-
-.theme-heirloom-romance .hr-curtain-stage.phase-parting .hr-curtain-center,
-.theme-heirloom-romance .hr-curtain-stage.phase-settling .hr-curtain-center {
-  opacity: 0;
-  transform: translate3d(0, -18px, 0) scale(1.16);
-}
-
-/* Deep Theatrical Dive-In Perspective on the Invitation Underneath as Velvet Parts */
-.theme-heirloom-romance .hr-shell {
-  transition:
-    transform 1.65s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 1.4s ease;
-  transform-origin: center 18%;
-  will-change: auto;
-}
-
-.theme-heirloom-romance .hr-shell.is-behind-curtain {
-  transform: scale(0.86) translate3d(0, 26px, 0);
-  filter: brightness(0.72);
-  will-change: transform, filter;
-}
-
-.theme-heirloom-romance .hr-shell.is-unveiling {
-  transform: scale(1) translate3d(0, 0, 0);
-  filter: brightness(1);
-  will-change: transform, filter;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .theme-heirloom-romance .hr-curtain-track,
-  .theme-heirloom-romance .hr-curtain-sheer-track,
-  .theme-heirloom-romance .hr-curtain-rings-half,
-  .theme-heirloom-romance .hr-curtain-wing,
-  .theme-heirloom-romance .hr-ambient-orb,
-  .theme-heirloom-romance .hr-shell {
-    animation: none !important;
-    transition-duration: 0.25s !important;
-  }
-}
-
-.theme-heirloom-romance .hr-curtain-region-pill {
-  display: inline-block;
-  margin-bottom: 10px;
-  padding: 4px 14px;
-  border-radius: 999px;
-  background: rgba(24, 3, 6, 0.72);
-  border: 1px solid rgba(217, 181, 108, 0.52);
-  backdrop-filter: blur(6px);
-  color: #edd8b3;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-/* Generous Heirloom Heart Locket Photo Frame (184px desktop / 152px mobile) */
-.theme-heirloom-romance .hr-heart-locket-btn {
-  display: block;
-  width: 184px;
-  height: 176px;
-  margin: 0 auto 10px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  filter: drop-shadow(0 16px 30px rgba(8, 0, 2, 0.78))
-    drop-shadow(0 0 18px rgba(217, 181, 108, 0.22));
-  transition: transform 0.3s ease, filter 0.3s ease;
-  animation: hrLocketFloat 4.6s ease-in-out infinite;
-}
-
-.theme-heirloom-romance .hr-heart-locket-btn:hover {
-  transform: scale(1.045);
-  filter: drop-shadow(0 18px 34px rgba(8, 0, 2, 0.85))
-    drop-shadow(0 0 24px rgba(235, 206, 146, 0.38));
-}
-
-.theme-heirloom-romance .hr-heart-locket-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.theme-heirloom-romance.preview-mobile .hr-heart-locket-btn {
-  width: 152px;
-  height: 146px;
-  margin-bottom: 8px;
-}
-
-@media (max-width: 480px) {
-  .theme-heirloom-romance .hr-heart-locket-btn {
-    width: 156px;
-    height: 150px;
-  }
-}
-
-@keyframes hrLocketFloat {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-.theme-heirloom-romance .hr-curtain-kicker {
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: #e9d4b2;
-  text-shadow: 0 1px 8px rgba(10, 0, 2, 0.7);
-}
-
-.theme-heirloom-romance .hr-curtain-names {
-  margin-top: 8px;
-  font-size: 42px;
-  line-height: 1.06;
-  color: #fbf4e8;
-  text-shadow: 0 3px 16px rgba(12, 1, 3, 0.78);
-}
-
-.theme-heirloom-romance .hr-curtain-guest {
-  margin: 16px auto 0;
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: rgba(34, 4, 8, 0.68);
-  border: 1px solid rgba(235, 212, 168, 0.45);
-  box-shadow: 0 12px 26px rgba(8, 0, 2, 0.48);
-  backdrop-filter: blur(6px);
-}
-
-.theme-heirloom-romance .hr-curtain-guest small {
-  display: block;
-  font-size: 11.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #e4d1b7;
-}
-
-.theme-heirloom-romance .hr-curtain-guest strong {
-  display: block;
-  margin-top: 3px;
-  font-size: 22px;
-  font-style: italic;
-  color: #ffffff;
-}
-
-/* =========================================
-   ANTIQUE CREAM LACE DOILY FRAME & SHEET
-   ========================================= */
-.theme-heirloom-romance .hr-shell {
-  position: relative;
-  z-index: 5;
-  width: 100%;
-  max-width: 500px;
-  margin: 0 auto;
-  padding: 20px 14px 36px;
-}
-
-.theme-heirloom-romance .hr-lace-frame {
-  position: relative;
-  padding: 15px;
-  border-radius: 22px;
-  background:
-    radial-gradient(circle at 8px 8px, rgba(110, 17, 25, 0.12) 1.5px, transparent 2px) 0 0 / 12px 12px,
-    linear-gradient(180deg, #f3e8d6 0%, #e6d5ba 50%, #f1e5d2 100%);
-  border: 2.5px dashed rgba(252, 246, 236, 0.92);
-  box-shadow:
-    0 20px 46px rgba(16, 1, 3, 0.52),
-    inset 0 0 0 3px rgba(255, 251, 244, 0.72),
-    inset 0 0 0 7px rgba(110, 17, 25, 0.12);
-}
-
-.theme-heirloom-romance .hr-sheet {
-  position: relative;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #faf4ea 0%, #f5ead9 55%, #f8f0e4 100%);
-  border: 1px solid rgba(110, 17, 25, 0.18);
-  padding: 0 18px 32px;
-  overflow: hidden;
-  text-align: center;
-}
-
-.theme-heirloom-romance .hr-sheet-watermark {
+.theme-heirloom-romance .hr-cover-lamp {
   position: absolute;
-  top: 150px;
+  top: -2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 240px;
-  height: 240px;
-  pointer-events: none;
-  opacity: 0.14;
-  z-index: 0;
-}
-
-.theme-heirloom-romance .hr-content {
-  position: relative;
-  z-index: 2;
-}
-
-.theme-heirloom-romance .hr-reveal-animate {
-  animation: hrFadeUp 0.7s ease-out both;
-}
-
-@keyframes hrFadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* =========================================
-   TWIN HEART LOCKET HERO & CALLIGRAPHY
-   ========================================= */
-.theme-heirloom-romance .hr-locket-wrap {
-  position: relative;
-  margin: 0 -18px;
-  padding-top: 4px;
-}
-
-.theme-heirloom-romance .hr-locket-svg {
-  width: 100%;
-  max-width: 350px;
+  width: clamp(50px, 10vw, 66px);
   height: auto;
-  display: block;
-  margin: 0 auto;
+  z-index: 4;
+  opacity: 0.94;
+  transform-origin: top center;
+  animation: hrLampSway 6s ease-in-out infinite alternate;
+  pointer-events: none;
 }
 
-.theme-heirloom-romance .hr-couple-stagger {
-  margin-top: -6px;
-  padding: 0 8px;
+@keyframes hrLampSway {
+  0% {
+    transform: translateX(-50%) rotate(-1.5deg);
+  }
+  100% {
+    transform: translateX(-50%) rotate(1.5deg);
+  }
 }
 
-.theme-heirloom-romance .hr-name-first {
-  font-size: 44px;
-  line-height: 1;
-  color: var(--hr-maroon);
-  text-align: left;
-  padding-left: 14px;
-}
-
-.theme-heirloom-romance .hr-name-amp {
-  font-size: 20px;
-  font-style: italic;
-  color: var(--hr-muted);
-  margin: 2px 0;
-}
-
-.theme-heirloom-romance .hr-name-second {
-  font-size: 44px;
-  line-height: 1;
-  color: var(--hr-maroon);
-  text-align: right;
-  padding-right: 14px;
-}
-
-.theme-heirloom-romance .hr-opening-quote {
-  margin: 18px auto 0;
-  max-width: 310px;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  line-height: 1.65;
-  color: var(--hr-ink);
-}
-
-/* =========================================
-   CALENDAR + TWIN BURGUNDY HEART BADGES
-   ========================================= */
-.theme-heirloom-romance .hr-cal-hearts-grid {
-  margin-top: 24px;
-  display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
-  gap: 10px;
+/* Luminous Antique Parchment & Champagne Lace Center Medallion Plaque */
+.theme-heirloom-romance .hr-cover-plaque {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 282px;
+  margin-top: clamp(32px, 5.4vh, 52px);
+  padding: clamp(10px, 1.6vh, 16px) clamp(12px, 2.5vw, 18px);
+  border-radius: 14px;
+  background: radial-gradient(
+    ellipse at 50% 24%,
+    rgba(255, 252, 246, 0.94) 0%,
+    rgba(247, 239, 227, 0.91) 72%,
+    rgba(235, 222, 200, 0.93) 100%
+  );
+  border: 1.2px solid rgba(197, 159, 97, 0.8);
+  box-shadow:
+    0 12px 28px rgba(24, 3, 6, 0.44),
+    inset 0 0 0 3px rgba(110, 17, 25, 0.12);
+  display: flex;
+  flex-direction: column;
   align-items: center;
 }
 
-.theme-heirloom-romance .hr-mini-cal {
-  text-align: left;
-  padding: 10px 8px;
-  border-radius: 12px;
-  background: rgba(255, 252, 246, 0.72);
-  border: 1px solid rgba(110, 17, 25, 0.14);
-}
-
-.theme-heirloom-romance .hr-cal-month {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--hr-maroon);
+.theme-heirloom-romance .hr-cover-custom-frame {
+  width: clamp(66px, 9.8vh, 86px);
+  height: clamp(66px, 9.8vh, 86px);
+  border-radius: 50%;
+  padding: 2.5px;
   margin-bottom: 6px;
-  text-align: center;
-}
-
-.theme-heirloom-romance .hr-cal-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
-  text-align: center;
-  font-size: 10.5px;
-  color: var(--hr-muted);
-}
-
-.theme-heirloom-romance .hr-cal-dow {
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--hr-maroon);
-  opacity: 0.75;
-  padding-bottom: 3px;
-}
-
-.theme-heirloom-romance .hr-cal-day {
-  height: 19px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-
-.theme-heirloom-romance .hr-cal-day.is-wedding {
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 9.5px;
-}
-
-.theme-heirloom-romance .hr-cal-day.is-wedding::before {
-  content: "♥";
-  position: absolute;
-  font-size: 20px;
-  color: var(--hr-maroon);
-  z-index: 0;
-  line-height: 1;
-}
-
-.theme-heirloom-romance .hr-cal-day.is-wedding span {
-  position: relative;
-  z-index: 1;
-}
-
-.theme-heirloom-romance .hr-hearts-pair {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 0;
-}
-
-.theme-heirloom-romance .hr-heart-badge {
-  position: relative;
-  width: 96px;
+  background: linear-gradient(135deg, #e8cfa0, #8c652c);
+  box-shadow: 0 6px 14px rgba(75, 9, 15, 0.28);
+  overflow: hidden;
   flex-shrink: 0;
 }
 
-.theme-heirloom-romance .hr-heart-badge.is-elevated {
-  width: 100px;
-  margin-left: -12px;
-  margin-bottom: 20px;
+.theme-heirloom-romance .hr-cover-custom-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
-/* =========================================
-   CARDS, BUTTONS, COUNTDOWN, TIMELINE, RSVP, AMPLOP
-   ========================================= */
-.theme-heirloom-romance .hr-card {
-  margin-top: 22px;
-  padding: 18px 16px;
-  border-radius: 16px;
-  background: rgba(255, 252, 247, 0.86);
-  border: 1px solid rgba(110, 17, 25, 0.18);
-  box-shadow: 0 6px 18px rgba(75, 9, 15, 0.06);
-}
-
-.theme-heirloom-romance .hr-divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin: 22px 0 4px;
+.theme-heirloom-romance .hr-cover-monogram {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(7.5px, 1.05vh, 9px);
+  font-weight: 700;
+  letter-spacing: 0.22em;
   color: var(--hr-maroon);
-  opacity: 0.7;
+  margin-bottom: 3px;
 }
 
-.theme-heirloom-romance .hr-divider::before,
-.theme-heirloom-romance .hr-divider::after {
-  content: "";
-  height: 1px;
-  width: 54px;
-  background: rgba(110, 17, 25, 0.25);
+.theme-heirloom-romance .hr-cover-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(8px, 1.1vh, 9.5px);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--hr-brass-deep);
 }
 
-.theme-heirloom-romance .hr-countdown {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-top: 12px;
+.theme-heirloom-romance .hr-cover-couple {
+  margin: 2px 0 0;
+  font-family: "Pinyon Script", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(32px, 5.1vh, 44px);
+  font-weight: 400;
+  line-height: 1.08;
+  color: var(--hr-burgundy);
 }
 
-.theme-heirloom-romance .hr-countdown-box {
-  background: var(--hr-maroon);
-  color: var(--hr-cream);
-  border-radius: 12px;
-  padding: 10px 4px;
-  border: 1px solid rgba(235, 222, 200, 0.3);
+.theme-heirloom-romance .hr-cover-date {
+  margin-top: 3px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(12.5px, 1.75vh, 15px);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--hr-ink);
 }
 
-.theme-heirloom-romance .hr-countdown-box b {
-  display: block;
-  font-size: 28px;
-  line-height: 1;
-}
-
-.theme-heirloom-romance .hr-countdown-box small {
-  font-size: 13px;
-  color: #e9d7bf;
-}
-
-.theme-heirloom-romance .hr-couple-profiles {
-  margin-top: 22px;
+.theme-heirloom-romance .hr-cover-sched {
+  width: 100%;
+  margin-top: clamp(6px, 1.1vh, 10px);
+  padding: clamp(5px, 0.85vh, 8px) 6px;
+  border-top: 1px solid rgba(197, 159, 97, 0.56);
+  border-bottom: 1px solid rgba(197, 159, 97, 0.56);
+  background: rgba(110, 17, 25, 0.05);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  gap: 8px;
   align-items: center;
+  gap: 6px;
 }
 
-.theme-heirloom-romance .hr-profile-avatar {
-  width: 102px;
-  height: 102px;
-  margin: 0 auto;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 3px solid var(--hr-maroon);
-  box-shadow: 0 0 0 3px #f7efe3, 0 8px 18px rgba(75, 9, 15, 0.16);
-  background: linear-gradient(155deg, #eadac4 0%, #dfc9ad 100%);
+.theme-heirloom-romance .hr-cover-sched-col {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 1px;
+}
+
+.theme-heirloom-romance .hr-cover-sched-lbl {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(7.5px, 1vh, 9px);
+  font-weight: 700;
+  letter-spacing: 0.15em;
   color: var(--hr-maroon);
 }
 
-.theme-heirloom-romance .hr-profile-avatar img {
+.theme-heirloom-romance .hr-cover-sched-time {
+  font-size: clamp(10px, 1.3vh, 11.5px);
+  font-weight: 600;
+  color: var(--hr-ink);
+}
+
+.theme-heirloom-romance .hr-cover-sched-div {
+  width: 1px;
+  height: 22px;
+  background: rgba(197, 159, 97, 0.65);
+}
+
+/* Twin Fluted Travertine & Brass-Urn Rose Pedestals + Central Wax Seal */
+.theme-heirloom-romance .hr-cover-pillars {
+  position: relative;
+  z-index: 6;
+  width: 106%;
+  height: clamp(114px, 19.5vh, 176px);
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.theme-heirloom-romance .hr-cover-pillar-img {
+  height: 98%;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(18, 2, 4, 0.55));
+  transform-origin: bottom center;
+}
+
+.theme-heirloom-romance .hr-cover-pillar-img.is-left {
+  margin-left: -10px;
+  animation: hrPillarBreathL 7.4s ease-in-out infinite alternate;
+}
+
+.theme-heirloom-romance .hr-cover-pillar-img.is-right {
+  margin-right: -10px;
+  animation: hrPillarBreathR 7.8s ease-in-out infinite alternate;
+}
+
+@keyframes hrPillarBreathL {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-0.5deg);
+  }
+  100% {
+    transform: translate3d(2px, -3px, 0) rotate(0.6deg);
+  }
+}
+
+@keyframes hrPillarBreathR {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0.5deg);
+  }
+  100% {
+    transform: translate3d(-2px, -3px, 0) rotate(-0.6deg);
+  }
+}
+
+.theme-heirloom-romance .hr-cover-seal {
+  width: clamp(54px, 8.2vh, 72px);
+  height: clamp(54px, 8.2vh, 72px);
+  margin-bottom: clamp(12px, 2vh, 20px);
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 16px rgba(18, 2, 4, 0.62));
+}
+
+/* Grounded Carved Walnut, Travertine & Antique Lace Mantle Ledge */
+.theme-heirloom-romance .hr-cover-ledge {
+  position: relative;
+  z-index: 7;
+  width: 98%;
+  margin: 0 auto;
+  flex-shrink: 0;
+  height: clamp(30px, 4.8vh, 44px);
+  border-radius: 0 0 10px 10px;
+  overflow: hidden;
+  border-top: 1.5px solid rgba(214, 181, 126, 0.78);
+  box-shadow: 0 12px 26px rgba(14, 1, 3, 0.65);
+}
+
+.theme-heirloom-romance .hr-ledge-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 48%;
   display: block;
 }
 
-.theme-heirloom-romance .hr-dual-cards {
-  margin-top: 16px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.theme-heirloom-romance .hr-event-card {
-  padding: 14px 10px;
+/* Bottom Floating Antique Cream Parchment Guest Card */
+.theme-heirloom-romance .hr-guest-card {
+  width: min(94%, 364px);
+  padding: clamp(10px, 1.5vh, 14px) 18px;
   border-radius: 14px;
-  background: rgba(255, 252, 247, 0.9);
-  border: 1px solid rgba(110, 17, 25, 0.2);
+  background: linear-gradient(180deg, #fffcf6 0%, #f5ebdc 100%);
+  border: 1.25px solid rgba(197, 159, 97, 0.78);
+  box-shadow: 0 14px 32px rgba(14, 1, 3, 0.56);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
-.theme-heirloom-romance .hr-btn {
+.theme-heirloom-romance .hr-guest-label {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--hr-maroon);
+}
+
+.theme-heirloom-romance .hr-guest-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(17px, 2.5vh, 21px);
+  font-weight: 700;
+  color: var(--hr-burgundy);
+  line-height: 1.2;
+}
+
+.theme-heirloom-romance .hr-open-btn {
+  position: relative;
+  overflow: hidden;
+  margin-top: 4px;
+  width: 100%;
+  max-width: 280px;
+  padding: clamp(9px, 1.3vh, 11px) 18px;
+  border-radius: 999px;
+  border: 1px solid #e8cfa0;
+  background: linear-gradient(135deg, #851822 0%, #681018 52%, #48080e 100%);
+  color: #fbf6ee;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(10.5px, 1.45vh, 12px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 46px;
-  padding: 0 24px;
-  border-radius: 999px;
-  border: 1.5px solid var(--hr-maroon);
-  background: var(--hr-maroon);
-  color: #fbf4e8;
-  font: 700 17px/1 "Cormorant Garamond", Georgia, serif;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.18s ease, background 0.18s ease;
-  box-shadow: 0 6px 16px rgba(75, 9, 15, 0.22);
+  box-shadow: 0 8px 22px rgba(75, 9, 15, 0.36);
+  transition: transform 0.22s ease, filter 0.22s ease;
 }
 
-.theme-heirloom-romance .hr-btn:hover {
-  background: #570c13;
-  border-color: #570c13;
-  color: #ffffff;
-  transform: translateY(-1px);
-}
-
-.theme-heirloom-romance .hr-btn-cream {
-  background: var(--hr-cream);
-  color: var(--hr-maroon);
-  border-color: var(--hr-cream);
-}
-
-.theme-heirloom-romance .hr-btn-cream:hover {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: var(--hr-burgundy);
-}
-
-.theme-heirloom-romance .hr-btn-ghost {
-  background: transparent;
-  color: var(--hr-maroon);
-  box-shadow: none;
-}
-
-.theme-heirloom-romance .hr-btn-ghost:hover {
-  background: rgba(110, 17, 25, 0.08);
-  color: var(--hr-burgundy);
-}
-
-.theme-heirloom-romance .hr-btn-wa {
-  background: #25d366;
-  border-color: #25d366;
-  color: #ffffff;
-}
-
-.theme-heirloom-romance .hr-btn-wa:hover {
-  background: #1fb858;
-  border-color: #1fb858;
-  color: #ffffff;
-}
-
-.theme-heirloom-romance .hr-timeline {
-  margin-top: 12px;
-  border-left: 1.5px solid rgba(110, 17, 25, 0.28);
-  padding-left: 14px;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.theme-heirloom-romance .hr-timeline-item {
-  position: relative;
-}
-
-.theme-heirloom-romance .hr-timeline-dot {
-  position: absolute;
-  left: -20px;
-  top: 7px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--hr-maroon);
-  border: 2px solid var(--hr-cream);
-}
-
-.theme-heirloom-romance .hr-swatches {
-  margin-top: 10px;
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
-.theme-heirloom-romance .hr-swatches span {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 2px solid #ffffff;
-  box-shadow: 0 2px 8px rgba(75, 9, 15, 0.22);
-}
-
-.theme-heirloom-romance .hr-rsvp-box {
-  text-align: left;
-}
-
-.theme-heirloom-romance .hr-rsvp-box label {
-  display: block;
-  margin-top: 12px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--hr-muted);
-}
-
-.theme-heirloom-romance .hr-rsvp-box input[type="text"],
-.theme-heirloom-romance .hr-rsvp-box textarea {
-  width: 100%;
-  margin-top: 5px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(110, 17, 25, 0.26);
-  background: #ffffff;
-  color: var(--hr-ink);
-  font: 500 16px "Cormorant Garamond", Georgia, serif;
-}
-
-.theme-heirloom-romance .hr-rsvp-box textarea {
-  height: 82px;
-  resize: none;
-}
-
-.theme-heirloom-romance .hr-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.theme-heirloom-romance .hr-chip {
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1.5px solid var(--hr-maroon);
-  background: #ffffff;
-  color: var(--hr-maroon);
-  font: 700 15px "Cormorant Garamond", Georgia, serif;
-  cursor: pointer;
-}
-
-.theme-heirloom-romance .hr-chip[aria-pressed="true"] {
-  background: var(--hr-maroon);
-  color: var(--hr-cream);
-}
-
-.theme-heirloom-romance .hr-acc-card {
-  margin-top: 16px;
-  padding: 20px 18px;
-  border-radius: 16px;
-  background: linear-gradient(155deg, #6e1119 0%, #4b090f 100%);
-  color: var(--hr-cream);
-  text-align: left;
-  border: 1px solid rgba(235, 222, 200, 0.35);
-}
-
-/* =========================================
-   BESPOKE HEIRLOOM KEEPSAKE GALLERY (8 FOTO)
-   ========================================= */
-.theme-heirloom-romance .hr-gallery {
-  margin-top: 30px;
-  text-align: center;
-}
-
-.theme-heirloom-romance .hr-gal-head {
-  margin-bottom: 20px;
-}
-
-.theme-heirloom-romance .hr-gal-ornament {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
-.theme-heirloom-romance .hr-gal-line {
-  width: 46px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(110, 17, 25, 0.42), transparent);
-}
-
-.theme-heirloom-romance .hr-gal-heart-mini {
-  font-size: 13px;
-  color: var(--hr-maroon);
-  line-height: 1;
-}
-
-.theme-heirloom-romance .hr-gal-kicker {
-  font-size: 11px;
-  letter-spacing: 0.24em;
-  color: var(--hr-muted);
-}
-
-.theme-heirloom-romance .hr-gal-title {
-  margin-top: 4px;
-  font-size: 38px;
-  line-height: 1.04;
-  color: var(--hr-maroon);
-}
-
-.theme-heirloom-romance .hr-gal-sub {
-  margin-top: 4px;
-  font-size: 13.5px;
-  font-style: italic;
-  color: var(--hr-muted);
-}
-
-.theme-heirloom-romance .hr-gal-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-
-.theme-heirloom-romance .hr-gal-img {
+.theme-heirloom-romance .hr-open-btn::after {
+  content: "";
   position: absolute;
   inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 244, 214, 0.34) 50%, transparent 78%);
+  transform: translateX(-120%);
+  animation: hrBtnSheen 3.6s ease-in-out infinite;
+}
+
+@keyframes hrBtnSheen {
+  0%, 58% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+.theme-heirloom-romance .hr-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+/* ============================================================================
+   2. 4-STAGE BURGUNDY VELVET CURTAIN PARTING & MANOR PLUNGE OVERLAY
+   ============================================================================ */
+.theme-heirloom-romance .hr-open-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  overflow: hidden;
+  pointer-events: none;
+  background: #280407;
+  opacity: 1;
+  transition: opacity 0.52s cubic-bezier(0.32, 0, 0.24, 1);
+}
+
+.theme-heirloom-romance .hr-open-overlay.is-contained {
+  position: absolute;
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout {
+  opacity: 0;
+}
+
+/* Layer 1: Candlelit Heirloom Manor Gallery World */
+.theme-heirloom-romance .hr-open-world {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.theme-heirloom-romance .hr-open-world-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  transform: scale(1.02) translate3d(0, 0, 0);
+  filter: brightness(0.9);
+  transition:
+    transform 1.38s cubic-bezier(0.22, 0.61, 0.36, 1),
+    filter 1.1s ease;
+  will-change: transform, filter;
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-parting .hr-open-world-img {
+  transform: scale(1.12) translate3d(0, 0, 0);
+  filter: brightness(1.04);
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-plunge .hr-open-world-img,
+.theme-heirloom-romance .hr-open-overlay.phase-candlelight .hr-open-world-img,
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout .hr-open-world-img {
+  transform: scale(1.74) translate3d(0, -1.6%, 0);
+  filter: brightness(1.1) saturate(1.06);
+}
+
+.theme-heirloom-romance .hr-open-amber-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 64% 56% at 50% 44%,
+    rgba(255, 240, 206, 0.44) 0%,
+    rgba(214, 181, 126, 0.16) 48%,
+    rgba(40, 4, 8, 0.48) 100%
+  );
+  opacity: 0.3;
+  transition: opacity 0.9s ease;
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-parting .hr-open-amber-glow,
+.theme-heirloom-romance .hr-open-overlay.phase-plunge .hr-open-amber-glow {
+  opacity: 1;
+}
+
+/* Layer 2: Trailing Antique Ivory Champagne Lace Sheer Curtains */
+.theme-heirloom-romance .hr-open-sheer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(251, 246, 238, 0.42) 0px,
+    rgba(235, 222, 200, 0.18) 16px,
+    rgba(251, 246, 238, 0.36) 32px
+  );
+  transition:
+    transform 1.38s cubic-bezier(0.24, 0.7, 0.22, 1) 0.16s,
+    opacity 1.1s ease 0.2s;
+  will-change: transform, opacity;
+}
+
+.theme-heirloom-romance .hr-open-sheer.is-left {
+  left: 0;
+  transform-origin: top left;
+}
+
+.theme-heirloom-romance .hr-open-sheer.is-right {
+  right: 0;
+  transform-origin: top right;
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-parting .hr-open-sheer.is-left,
+.theme-heirloom-romance .hr-open-overlay.phase-plunge .hr-open-sheer.is-left,
+.theme-heirloom-romance .hr-open-overlay.phase-candlelight .hr-open-sheer.is-left,
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout .hr-open-sheer.is-left {
+  transform: translate3d(-104%, 0, 0) scaleX(0.75);
+  opacity: 0;
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-parting .hr-open-sheer.is-right,
+.theme-heirloom-romance .hr-open-overlay.phase-plunge .hr-open-sheer.is-right,
+.theme-heirloom-romance .hr-open-overlay.phase-candlelight .hr-open-sheer.is-right,
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout .hr-open-sheer.is-right {
+  transform: translate3d(104%, 0, 0) scaleX(0.75);
+  opacity: 0;
+}
+
+/* Layer 3: Real Crushed Burgundy Velvet Curtains Parting Smoothly */
+.theme-heirloom-romance .hr-open-curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.6%;
+  z-index: 3;
+  overflow: hidden;
+  box-shadow: 0 0 32px rgba(10, 0, 2, 0.8);
+  transition: transform 1.32s cubic-bezier(0.26, 0.72, 0.22, 1);
+  will-change: transform;
+}
+
+.theme-heirloom-romance .hr-open-curtain.is-left {
+  left: 0;
+  transform-origin: top left;
+}
+
+.theme-heirloom-romance .hr-open-curtain.is-right {
+  right: 0;
+  transform-origin: top right;
+}
+
+.theme-heirloom-romance .hr-open-curtain-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.theme-heirloom-romance .hr-gal-placeholder {
+.theme-heirloom-romance .hr-open-curtain-trim {
   position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 10px;
-  color: var(--hr-maroon);
-  background:
-    radial-gradient(circle at 50% 30%, rgba(255, 252, 246, 0.55), transparent 65%),
-    linear-gradient(155deg, #f1e4d0 0%, #dfc9aa 100%);
-  text-align: center;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #e8cfa0, #9a7439, #e8cfa0);
 }
 
-.theme-heirloom-romance .hr-gal-placeholder-roman {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  opacity: 0.85;
+.theme-heirloom-romance .hr-open-curtain-trim.is-right-edge {
+  right: 0;
 }
 
-.theme-heirloom-romance .hr-gal-placeholder-label {
-  font-size: 12.5px;
-  font-style: italic;
-  line-height: 1.2;
-  opacity: 0.88;
+.theme-heirloom-romance .hr-open-curtain-trim.is-left-edge {
+  left: 0;
 }
 
-.theme-heirloom-romance .hr-gal-placeholder.is-compact .hr-gal-placeholder-roman {
-  font-size: 11px;
+.theme-heirloom-romance .hr-open-overlay.phase-parting .hr-open-curtain.is-left {
+  transform: translate3d(-84%, 0, 0) scaleX(0.86);
 }
 
-.theme-heirloom-romance .hr-gal-placeholder.is-compact .hr-gal-placeholder-label {
-  font-size: 11px;
+.theme-heirloom-romance .hr-open-overlay.phase-parting .hr-open-curtain.is-right {
+  transform: translate3d(84%, 0, 0) scaleX(0.86);
 }
 
-/* --- 01: GRAND CAMEO OVAL MEDALLION --- */
-.theme-heirloom-romance .hr-gal-cameo-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.theme-heirloom-romance .hr-open-overlay.phase-plunge .hr-open-curtain.is-left,
+.theme-heirloom-romance .hr-open-overlay.phase-candlelight .hr-open-curtain.is-left,
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout .hr-open-curtain.is-left {
+  transform: translate3d(-115%, 0, 0) scaleX(0.74);
 }
 
-.theme-heirloom-romance .hr-gal-ribbon-bow {
-  position: relative;
-  z-index: 3;
-  margin-bottom: -15px;
-  filter: drop-shadow(0 4px 8px rgba(75, 9, 15, 0.25));
-  pointer-events: none;
+.theme-heirloom-romance .hr-open-overlay.phase-plunge .hr-open-curtain.is-right,
+.theme-heirloom-romance .hr-open-overlay.phase-candlelight .hr-open-curtain.is-right,
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout .hr-open-curtain.is-right {
+  transform: translate3d(115%, 0, 0) scaleX(0.74);
 }
 
-.theme-heirloom-romance .hr-gal-cameo-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 248px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: default;
-}
-
-.theme-heirloom-romance .hr-gal-cameo-btn.is-clickable {
-  cursor: pointer;
-}
-
-.theme-heirloom-romance .hr-gal-cameo-outer {
-  width: 100%;
-  aspect-ratio: 4 / 4.9;
-  padding: 10px;
-  border-radius: 50% / 47%;
-  background: linear-gradient(160deg, #fffdf9 0%, #efe0c8 100%);
-  border: 1.5px dashed rgba(110, 17, 25, 0.45);
-  box-shadow:
-    0 12px 28px rgba(75, 9, 15, 0.16),
-    inset 0 0 0 4px rgba(255, 251, 244, 0.85);
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
-}
-
-.theme-heirloom-romance .hr-gal-cameo-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 50% / 47%;
-  overflow: hidden;
-  border: 2.5px solid var(--hr-maroon);
-  box-shadow: inset 0 0 14px rgba(75, 9, 15, 0.18);
-  background: #eadac4;
-}
-
-.theme-heirloom-romance .hr-gal-cameo-btn.is-clickable:hover .hr-gal-cameo-outer {
-  transform: translateY(-2px);
-  box-shadow:
-    0 16px 32px rgba(75, 9, 15, 0.22),
-    inset 0 0 0 4px rgba(255, 251, 244, 0.9);
-}
-
-.theme-heirloom-romance .hr-gal-cameo-btn.is-clickable:hover .hr-gal-img {
-  transform: scale(1.05);
-}
-
-.theme-heirloom-romance .hr-gal-cameo-plaque {
-  position: relative;
-  z-index: 3;
-  margin-top: -15px;
-  padding: 4px 16px;
-  border-radius: 999px;
-  background: var(--hr-maroon);
-  color: var(--hr-cream);
-  border: 1.5px solid #f7efe3;
-  box-shadow: 0 4px 12px rgba(75, 9, 15, 0.25);
-  font-size: 13px;
-  font-style: italic;
-  letter-spacing: 0.03em;
-  max-width: 92%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.theme-heirloom-romance .hr-gal-cameo-plaque strong {
-  font-style: normal;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  font-size: 11px;
-}
-
-/* --- 02 & 03: TWIN WAX-PINNED POLAROID LETTERS --- */
-.theme-heirloom-romance .hr-gal-polaroid-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  padding: 8px 4px 4px;
-  align-items: start;
-}
-
-.theme-heirloom-romance .hr-gal-polaroid-pair.is-single {
-  grid-template-columns: minmax(0, 210px);
-  justify-content: center;
-}
-
-.theme-heirloom-romance .hr-gal-polaroid {
-  position: relative;
-  width: 100%;
-  padding: 8px 8px 11px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #fffdf9 0%, #f8efe1 100%);
-  border: 1px solid rgba(110, 17, 25, 0.22);
-  box-shadow: 0 10px 22px rgba(75, 9, 15, 0.14);
-  color: var(--hr-ink);
-  font: inherit;
-  text-align: center;
-  cursor: default;
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
-}
-
-.theme-heirloom-romance .hr-gal-polaroid.is-tilt-left {
-  transform: rotate(-2.1deg);
-}
-
-.theme-heirloom-romance .hr-gal-polaroid.is-tilt-right {
-  transform: rotate(2.1deg);
-  margin-top: 12px;
-}
-
-.theme-heirloom-romance .hr-gal-polaroid.is-clickable {
-  cursor: pointer;
-}
-
-.theme-heirloom-romance .hr-gal-polaroid.is-clickable:hover {
-  transform: rotate(0deg) translateY(-3px);
-  box-shadow: 0 14px 26px rgba(75, 9, 15, 0.2);
-  z-index: 3;
-}
-
-.theme-heirloom-romance .hr-gal-polaroid.is-clickable:hover .hr-gal-img {
-  transform: scale(1.05);
-}
-
-.theme-heirloom-romance .hr-gal-wax-pin {
+/* Layer 4: Center Typography Plaque & Wax Seal Unclasp */
+.theme-heirloom-romance .hr-open-center-plaque {
   position: absolute;
-  top: -11px;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #9b222e 0%, #6e1119 70%, #4b090f 100%);
-  color: #f7efe3;
-  border: 1.5px solid rgba(250, 242, 228, 0.85);
-  box-shadow: 0 3px 8px rgba(75, 9, 15, 0.35);
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  width: min(86%, 320px);
+  padding: 20px 18px 18px;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(255, 252, 246, 0.96), rgba(243, 232, 214, 0.94));
+  border: 1.4px solid rgba(197, 159, 97, 0.85);
+  box-shadow: 0 20px 48px rgba(14, 1, 3, 0.65);
+  text-align: center;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  line-height: 1;
-  z-index: 3;
+  transition: opacity 0.65s ease, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.theme-heirloom-romance .hr-gal-polaroid-photo {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 4.5;
-  overflow: hidden;
-  border-radius: 2px;
-  background: #eadac4;
-  border: 1px solid rgba(110, 17, 25, 0.14);
+.theme-heirloom-romance .hr-open-overlay.phase-parting .hr-open-center-plaque,
+.theme-heirloom-romance .hr-open-overlay.phase-plunge .hr-open-center-plaque,
+.theme-heirloom-romance .hr-open-overlay.phase-candlelight .hr-open-center-plaque,
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout .hr-open-center-plaque {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.16);
 }
 
-.theme-heirloom-romance .hr-gal-polaroid-foot {
-  margin-top: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 20px;
-}
-
-.theme-heirloom-romance .hr-gal-roman-chip {
-  font-size: 10px;
+.theme-heirloom-romance .hr-open-emblem {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.24em;
   color: var(--hr-maroon);
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: rgba(110, 17, 25, 0.08);
-  flex-shrink: 0;
+  margin-bottom: 4px;
 }
 
-.theme-heirloom-romance .hr-gal-polaroid-caption {
-  font-size: 13px;
-  font-style: italic;
-  font-weight: 600;
-  color: var(--hr-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* --- 04: VINTAGE LOVE POSTAGE STAMP PANORAMA --- */
-.theme-heirloom-romance .hr-gal-stamp-card {
-  display: block;
-  width: 100%;
-  padding: 9px;
-  border: none;
-  font: inherit;
-  color: inherit;
-  cursor: default;
-  background:
-    radial-gradient(circle at 7px 0, transparent 4.5px, #fffcf6 5px) top / 14px 51% repeat-x,
-    radial-gradient(circle at 7px 100%, transparent 4.5px, #fffcf6 5px) bottom / 14px 51% repeat-x;
-  filter: drop-shadow(0 8px 18px rgba(75, 9, 15, 0.15));
-  transition: transform 0.32s ease;
-}
-
-.theme-heirloom-romance .hr-gal-stamp-card.is-clickable {
-  cursor: pointer;
-}
-
-.theme-heirloom-romance .hr-gal-stamp-card.is-clickable:hover {
-  transform: translateY(-2px);
-}
-
-.theme-heirloom-romance .hr-gal-stamp-card.is-clickable:hover .hr-gal-img {
-  transform: scale(1.04);
-}
-
-.theme-heirloom-romance .hr-gal-stamp-frame {
-  padding: 8px 8px 10px;
-  border: 1px dashed rgba(110, 17, 25, 0.36);
-  background: #fffcf6;
-}
-
-.theme-heirloom-romance .hr-gal-stamp-photo {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9.8;
-  overflow: hidden;
-  background: #eadac4;
-  border: 1px solid rgba(110, 17, 25, 0.22);
-}
-
-.theme-heirloom-romance .hr-gal-stamp-meta {
-  margin-top: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 2px;
-}
-
-.theme-heirloom-romance .hr-gal-stamp-caption {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--hr-ink);
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.theme-heirloom-romance .hr-gal-stamp-caption em {
-  font-style: normal;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  font-size: 11px;
-  color: var(--hr-maroon);
-}
-
-.theme-heirloom-romance .hr-gal-postmark {
-  flex-shrink: 0;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px dashed rgba(110, 17, 25, 0.45);
+.theme-heirloom-romance .hr-open-kicker {
+  font-family: "Cinzel", Georgia, serif;
   font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--hr-maroon);
-  background: rgba(110, 17, 25, 0.05);
-  transform: rotate(-2deg);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--hr-brass-deep);
 }
 
-/* --- 05, 06 & 07: TRIPTYCH ARCH + CENTER HEART LOCKET --- */
-.theme-heirloom-romance .hr-gal-triptych {
+.theme-heirloom-romance .hr-open-couple {
+  margin-top: 2px;
+  font-family: "Pinyon Script", Georgia, serif;
+  font-size: clamp(36px, 6vw, 46px);
+  line-height: 1.1;
+  color: var(--hr-burgundy);
+}
+
+.theme-heirloom-romance .hr-open-date {
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--hr-ink);
+}
+
+.theme-heirloom-romance .hr-open-sched {
+  width: 100%;
+  margin-top: 10px;
+  padding: 7px 6px;
+  border-top: 1px solid rgba(197, 159, 97, 0.56);
+  border-bottom: 1px solid rgba(197, 159, 97, 0.56);
   display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 8px;
-}
-
-.theme-heirloom-romance .hr-gal-triptych.count-3 {
-  grid-template-columns: 0.9fr 1.24fr 0.9fr;
-}
-
-.theme-heirloom-romance .hr-gal-triptych.count-2 {
-  grid-template-columns: 0.95fr 1.15fr;
-  max-width: 340px;
-  margin: 0 auto;
-}
-
-.theme-heirloom-romance .hr-gal-triptych.count-1 {
-  grid-template-columns: minmax(0, 195px);
-  justify-content: center;
-}
-
-.theme-heirloom-romance .hr-gal-arch-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  padding: 6px 6px 8px;
-  border-radius: 68px 68px 10px 10px;
-  background: linear-gradient(180deg, #fffdf9 0%, #f4e7d4 100%);
-  border: 1.5px solid rgba(110, 17, 25, 0.28);
-  box-shadow: 0 8px 18px rgba(75, 9, 15, 0.12);
-  color: var(--hr-ink);
-  font: inherit;
-  cursor: default;
-  transition: transform 0.32s ease, box-shadow 0.32s ease;
-}
-
-.theme-heirloom-romance .hr-gal-arch-card.is-clickable {
-  cursor: pointer;
-}
-
-.theme-heirloom-romance .hr-gal-arch-card.is-clickable:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 22px rgba(75, 9, 15, 0.18);
-}
-
-.theme-heirloom-romance .hr-gal-arch-card.is-clickable:hover .hr-gal-img {
-  transform: scale(1.06);
-}
-
-.theme-heirloom-romance .hr-gal-arch-dot {
-  position: absolute;
-  top: -5px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--hr-maroon);
-  border: 1.5px solid #faf4ea;
-}
-
-.theme-heirloom-romance .hr-gal-arch-photo {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 4.2;
-  border-radius: 60px 60px 6px 6px;
-  overflow: hidden;
-  border: 1.5px solid rgba(110, 17, 25, 0.32);
-  background: #eadac4;
-}
-
-.theme-heirloom-romance .hr-gal-arch-caption {
-  margin-top: 6px;
-  width: 100%;
-  font-size: 11.5px;
-  font-style: italic;
-  color: var(--hr-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.theme-heirloom-romance .hr-gal-arch-caption em {
-  font-style: normal;
-  font-weight: 700;
-  font-size: 10px;
-  color: var(--hr-maroon);
-}
-
-.theme-heirloom-romance .hr-gal-heart-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--hr-ink);
-  font: inherit;
-  cursor: default;
-  filter: drop-shadow(0 10px 18px rgba(75, 9, 15, 0.22));
-  transition: transform 0.35s ease, filter 0.35s ease;
-}
-
-.theme-heirloom-romance .hr-gal-heart-card.is-clickable {
-  cursor: pointer;
-}
-
-.theme-heirloom-romance .hr-gal-heart-card.is-clickable:hover {
-  transform: translateY(-3px) scale(1.03);
-  filter: drop-shadow(0 14px 24px rgba(75, 9, 15, 0.28));
-}
-
-.theme-heirloom-romance .hr-gal-heart-svg {
-  width: 100%;
-  max-width: 168px;
-  height: auto;
-  display: block;
-}
-
-.theme-heirloom-romance .hr-gal-heart-caption {
-  margin-top: 2px;
-  font-size: 12px;
-  font-style: italic;
-  font-weight: 600;
-  color: var(--hr-maroon);
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.theme-heirloom-romance .hr-gal-heart-caption em {
-  font-style: normal;
-  font-weight: 700;
-  font-size: 10.5px;
-}
-
-/* --- 08: ANTIQUE PHOTO-CORNER KEEPSAKE CLOSING CARD --- */
-.theme-heirloom-romance .hr-gal-closing-card {
-  display: block;
-  width: 100%;
-  padding: 12px 12px 11px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #fffdf9 0%, #f5ead9 100%);
-  border: 1.5px solid rgba(110, 17, 25, 0.26);
-  box-shadow:
-    0 12px 26px rgba(75, 9, 15, 0.14),
-    inset 0 0 0 4px rgba(255, 251, 244, 0.85);
-  color: inherit;
-  font: inherit;
-  cursor: default;
-  transition: transform 0.32s ease, box-shadow 0.32s ease;
-}
-
-.theme-heirloom-romance .hr-gal-closing-card.is-clickable {
-  cursor: pointer;
-}
-
-.theme-heirloom-romance .hr-gal-closing-card.is-clickable:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 16px 30px rgba(75, 9, 15, 0.2),
-    inset 0 0 0 4px rgba(255, 251, 244, 0.9);
-}
-
-.theme-heirloom-romance .hr-gal-closing-card.is-clickable:hover .hr-gal-img {
-  transform: scale(1.04);
-}
-
-.theme-heirloom-romance .hr-gal-closing-mat {
-  position: relative;
-  padding: 7px;
-  background: #fbf4e8;
-  border: 1px solid rgba(110, 17, 25, 0.2);
-}
-
-.theme-heirloom-romance .hr-gal-closing-photo {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: #eadac4;
-}
-
-.theme-heirloom-romance .hr-gal-corner {
-  position: absolute;
-  width: 0;
-  height: 0;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.theme-heirloom-romance .hr-gal-corner-tl {
-  top: 4px;
-  left: 4px;
-  border-top: 22px solid var(--hr-maroon);
-  border-right: 22px solid transparent;
-}
-
-.theme-heirloom-romance .hr-gal-corner-tr {
-  top: 4px;
-  right: 4px;
-  border-top: 22px solid var(--hr-maroon);
-  border-left: 22px solid transparent;
-}
-
-.theme-heirloom-romance .hr-gal-corner-bl {
-  bottom: 4px;
-  left: 4px;
-  border-bottom: 22px solid var(--hr-maroon);
-  border-right: 22px solid transparent;
-}
-
-.theme-heirloom-romance .hr-gal-corner-br {
-  bottom: 4px;
-  right: 4px;
-  border-bottom: 22px solid var(--hr-maroon);
-  border-left: 22px solid transparent;
-}
-
-.theme-heirloom-romance .hr-gal-closing-foot {
-  margin-top: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.theme-heirloom-romance .hr-gal-closing-roman {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--hr-maroon);
-  padding: 2px 7px;
-  border-radius: 999px;
-  border: 1px solid rgba(110, 17, 25, 0.28);
-}
-
-.theme-heirloom-romance .hr-gal-closing-caption {
-  font-size: 14.5px;
-  font-style: italic;
-  font-weight: 600;
-  color: var(--hr-ink);
-}
-
-.theme-heirloom-romance .hr-gal-closing-heart {
-  color: var(--hr-maroon);
-  font-size: 13px;
-}
-
-/* --- HEIRLOOM LIGHTBOX MODAL --- */
-.theme-heirloom-romance .hr-gal-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  background: rgba(34, 4, 8, 0.86);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-  animation: hrFadeUp 0.22s ease-out both;
-}
-
-.theme-heirloom-romance .hr-gal-lightbox-card {
-  position: relative;
-  width: 100%;
-  max-width: 520px;
-  border-radius: 18px;
-  padding: 14px;
-  background: linear-gradient(180deg, #faf4ea 0%, #f1e3ce 100%);
-  border: 2px dashed rgba(110, 17, 25, 0.45);
-  box-shadow: 0 24px 56px rgba(10, 1, 2, 0.6);
-  text-align: left;
-}
-
-.theme-heirloom-romance .hr-gal-lightbox-close {
-  position: absolute;
-  top: -12px;
-  right: -12px;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 2px solid #faf4ea;
-  background: var(--hr-maroon);
-  color: #ffffff;
-  font-size: 20px;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 6px 16px rgba(10, 1, 2, 0.45);
-}
-
-.theme-heirloom-romance .hr-gal-lightbox-stage {
-  border-radius: 12px;
-  overflow: hidden;
-  background: #2c0509;
-  border: 2px solid var(--hr-maroon);
-  max-height: 70vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.theme-heirloom-romance .hr-gal-lightbox-img {
-  width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-  display: block;
-}
-
-.theme-heirloom-romance .hr-gal-lightbox-bar {
-  margin-top: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.theme-heirloom-romance .hr-gal-lightbox-num {
-  display: block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--hr-muted);
-}
-
-.theme-heirloom-romance .hr-gal-lightbox-caption {
-  margin-top: 2px;
-  font-size: 17px;
-  font-style: italic;
-  font-weight: 600;
-  color: var(--hr-maroon);
-}
-
-.theme-heirloom-romance .hr-gal-lightbox-nav {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.theme-heirloom-romance .hr-gal-lightbox-nav button {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1.5px solid var(--hr-maroon);
-  background: #fffcf7;
-  color: var(--hr-maroon);
-  font-size: 22px;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.theme-heirloom-romance .hr-gal-lightbox-nav button:hover {
-  background: var(--hr-maroon);
-  color: #faf4ea;
-}
-
-/* =========================================
-   MOBILE PREVIEW LOCK (390px)
-   ========================================= */
-.theme-heirloom-romance.preview-mobile {
-  width: 390px;
-  min-height: 700px;
-}
-
-.theme-heirloom-romance.preview-mobile .hr-shell {
-  max-width: 390px;
-  padding: 34px 12px 28px;
-}
-
-.theme-heirloom-romance.preview-mobile .hr-gal-cameo-btn {
-  max-width: 214px;
-}
-
-.theme-heirloom-romance.preview-mobile .hr-gal-triptych.count-3 {
   gap: 6px;
 }
 
-/* =====================================================================
-   HEIRLOOM ROMANCE SIGNATURE SCROLL MOTION CHOREOGRAPHY
-   "Antique Keepsake Box & Velvet Love-Letter" — Distinct from Keraton & Royal Amethyst
-   ===================================================================== */
-.theme-heirloom-romance .hr-scroll-progress-track {
+.theme-heirloom-romance .hr-open-sched-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.theme-heirloom-romance .hr-open-sched-lbl {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--hr-maroon);
+}
+
+.theme-heirloom-romance .hr-open-sched-time {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--hr-ink);
+}
+
+.theme-heirloom-romance .hr-open-sched-div {
+  width: 1px;
+  height: 22px;
+  background: rgba(197, 159, 97, 0.65);
+}
+
+.theme-heirloom-romance .hr-open-seal-wrap {
+  position: relative;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-heirloom-romance .hr-open-seal-svg {
+  width: 78px;
+  height: 78px;
+  filter: drop-shadow(0 8px 18px rgba(75, 9, 15, 0.44));
+  animation: hrSealAwaken 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes hrSealAwaken {
+  0% {
+    transform: scale(0.76) rotate(-12deg);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1.06) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.theme-heirloom-romance .hr-open-gold-ring {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(214, 181, 126, 0.9);
+  animation: hrRingExpand 0.88s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.theme-heirloom-romance .hr-open-gold-ring.is-outer {
+  border-style: dashed;
+  border-color: rgba(133, 24, 34, 0.72);
+  animation-delay: 0.14s;
+}
+
+@keyframes hrRingExpand {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.35);
+    opacity: 0;
+  }
+}
+
+/* Layer 5: Twin Fluted Travertine & Brass-Urn Rose Pedestals */
+.theme-heirloom-romance .hr-open-pillars-pair {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.theme-heirloom-romance .hr-open-pillar-img {
+  position: absolute;
+  bottom: clamp(46px, 8vh, 84px);
+  height: clamp(224px, 44vh, 410px);
+  width: auto;
+  filter: drop-shadow(0 16px 26px rgba(14, 1, 3, 0.62));
+  transition: transform 1.24s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.9s ease;
+  will-change: transform, opacity;
+}
+
+.theme-heirloom-romance .hr-open-pillar-img.is-left {
+  left: clamp(-24px, 3vw, 48px);
+}
+
+.theme-heirloom-romance .hr-open-pillar-img.is-right {
+  right: clamp(-24px, 3vw, 48px);
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-parting .hr-open-pillar-img.is-left {
+  transform: translate3d(-10%, 0, 0) scale(1.06);
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-parting .hr-open-pillar-img.is-right {
+  transform: translate3d(10%, 0, 0) scale(1.06);
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-plunge .hr-open-pillar-img.is-left,
+.theme-heirloom-romance .hr-open-overlay.phase-candlelight .hr-open-pillar-img.is-left,
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout .hr-open-pillar-img.is-left {
+  transform: translate3d(-135%, 8%, 0) scale(1.48);
+  opacity: 0.14;
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-plunge .hr-open-pillar-img.is-right,
+.theme-heirloom-romance .hr-open-overlay.phase-candlelight .hr-open-pillar-img.is-right,
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout .hr-open-pillar-img.is-right {
+  transform: translate3d(135%, 8%, 0) scale(1.48);
+  opacity: 0.14;
+}
+
+/* Layer 6: Hanging Brass Candelabra Chandelier */
+.theme-heirloom-romance .hr-open-lamp-wrap {
+  position: absolute;
+  top: clamp(54px, 9vh, 108px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  transition: transform 1.2s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.8s ease;
+}
+
+.theme-heirloom-romance .hr-open-lamp-svg {
+  width: clamp(80px, 14vw, 120px);
+  height: auto;
+  filter: drop-shadow(0 8px 20px rgba(18, 2, 4, 0.55));
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-plunge .hr-open-lamp-wrap,
+.theme-heirloom-romance .hr-open-overlay.phase-candlelight .hr-open-lamp-wrap,
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout .hr-open-lamp-wrap {
+  transform: translate(-50%, -140%) scale(1.65);
+  opacity: 0;
+}
+
+/* Layer 7: Foreground Proscenium */
+.theme-heirloom-romance .hr-open-proscenium {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.theme-heirloom-romance .hr-open-arch-top {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 540px);
+  z-index: 8;
+  transition: transform 1.24s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.9s ease;
+}
+
+.theme-heirloom-romance .hr-open-arch-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(14, 1, 3, 0.65));
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-plunge .hr-open-arch-top,
+.theme-heirloom-romance .hr-open-overlay.phase-candlelight .hr-open-arch-top,
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout .hr-open-arch-top {
+  transform: translate(-50%, -44%) scale(1.46);
+  opacity: 0;
+}
+
+.theme-heirloom-romance .hr-open-mullion {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(18px, 3.4vw, 28px);
+  height: 100%;
+  transition: transform 1.2s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.9s ease;
+}
+
+.theme-heirloom-romance .hr-open-mullion.is-left {
+  left: max(2.6%, calc(50% - 256px));
+}
+
+.theme-heirloom-romance .hr-open-mullion.is-right {
+  right: max(2.6%, calc(50% - 256px));
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-plunge .hr-open-mullion.is-left,
+.theme-heirloom-romance .hr-open-overlay.phase-candlelight .hr-open-mullion.is-left,
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout .hr-open-mullion.is-left {
+  transform: translate3d(-160%, 0, 0) scale(1.25);
+  opacity: 0;
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-plunge .hr-open-mullion.is-right,
+.theme-heirloom-romance .hr-open-overlay.phase-candlelight .hr-open-mullion.is-right,
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout .hr-open-mullion.is-right {
+  transform: translate3d(160%, 0, 0) scale(1.25);
+  opacity: 0;
+}
+
+.theme-heirloom-romance .hr-open-ledge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(54px, 9.5vh, 96px);
+  border-top: 2px solid rgba(214, 181, 126, 0.84);
+  overflow: hidden;
+  transition: transform 1.2s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.88s ease;
+}
+
+.theme-heirloom-romance .hr-open-ledge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-plunge .hr-open-ledge,
+.theme-heirloom-romance .hr-open-overlay.phase-candlelight .hr-open-ledge,
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout .hr-open-ledge {
+  transform: translate3d(0, 120%, 0) scale(1.28);
+  opacity: 0;
+}
+
+/* Layer 8: Warm Champagne-Gold Candlelight Climax Veil */
+.theme-heirloom-romance .hr-open-candlelight-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 251, 243, 0.96) 0%,
+    rgba(247, 239, 227, 0.94) 52%,
+    rgba(235, 222, 200, 0.96) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.52s ease;
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-candlelight .hr-open-candlelight-veil {
+  opacity: 0.95;
+}
+
+.theme-heirloom-romance .hr-open-overlay.phase-fadeout .hr-open-candlelight-veil {
+  opacity: 0;
+}
+
+/* ============================================================================
+   3. ONE CONTINUOUS SEAMLESS HEIRLOOM LACE FOLIO (ZERO GAPS, ZERO INNER LINES)
+   ============================================================================ */
+.theme-heirloom-romance .hr-main-shell {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  padding: 20px 14px 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.theme-heirloom-romance .hr-progress-track {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   height: 3px;
-  z-index: 60;
-  background: rgba(52, 4, 7, 0.42);
+  z-index: 45;
+  background: rgba(110, 17, 25, 0.25);
   pointer-events: none;
 }
 
-.theme-heirloom-romance .hr-scroll-progress-bar {
+.theme-heirloom-romance .hr-progress-fill {
   width: 100%;
   height: 100%;
   transform-origin: left center;
   transform: scaleX(0);
-  background: linear-gradient(90deg, #851822 0%, #c98f84 50%, #f3dfbd 100%);
-  box-shadow: 0 0 10px rgba(243, 223, 189, 0.72);
-  will-change: transform;
+  background: linear-gradient(90deg, #6e1119, #c59f61, #f3dc9b);
 }
 
+.theme-heirloom-romance .hr-folio-column {
+  width: 100%;
+  max-width: 520px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fbf6ee 0%, #f7efe3 56%, #f2e6d5 100%);
+  border: 1.4px solid rgba(197, 159, 97, 0.74);
+  box-shadow:
+    0 24px 62px rgba(14, 1, 3, 0.55),
+    inset 0 0 0 4px rgba(251, 246, 238, 0.9);
+}
+
+.theme-heirloom-romance .hr-section-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Smooth Bespoke Scroll-Reveal Choreography */
 .theme-heirloom-romance [data-hr-reveal] {
   opacity: 0;
-  will-change: transform, opacity;
   transition:
-    opacity 0.9s cubic-bezier(0.2, 1, 0.28, 1),
-    transform 1.06s cubic-bezier(0.2, 1, 0.28, 1);
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
-/* 1. Pendulum Twin Heart Locket Swing-In + Gentle Living Sway */
-.theme-heirloom-romance [data-hr-reveal="locket-swing"] {
-  transform-origin: center top;
-  transform: translate3d(0, -18px, 0) rotate(-3.4deg) scale(0.93);
-}
-
-.theme-heirloom-romance [data-hr-reveal="locket-swing"].is-revealed .hr-locket-svg {
-  transform-origin: center top;
-  animation: hrLocketPendulum 6.4s ease-in-out 0.9s infinite alternate;
-}
-
-@keyframes hrLocketPendulum {
-  0% {
-    transform: rotate(-1.1deg);
-  }
-  100% {
-    transform: rotate(1.1deg);
-  }
-}
-
-/* 2. Ink & Quill Horizontal Calligraphy Sweep (Couple Names) */
-.theme-heirloom-romance [data-hr-reveal="calligraphy-sweep"] {
-  opacity: 1;
-  transform: none;
-}
-
-.theme-heirloom-romance [data-hr-reveal="calligraphy-sweep"] .hr-name-first,
-.theme-heirloom-romance [data-hr-reveal="calligraphy-sweep"] .hr-name-amp,
-.theme-heirloom-romance [data-hr-reveal="calligraphy-sweep"] .hr-name-second {
-  opacity: 0;
-  transition:
-    opacity 0.85s cubic-bezier(0.2, 1, 0.28, 1),
-    transform 1.04s cubic-bezier(0.2, 1, 0.28, 1);
-}
-
-.theme-heirloom-romance [data-hr-reveal="calligraphy-sweep"] .hr-name-first {
-  transform: translate3d(-28px, 6px, 0);
-}
-
-.theme-heirloom-romance [data-hr-reveal="calligraphy-sweep"] .hr-name-amp {
-  transform: scale(0.55) rotate(-12deg);
-}
-
-.theme-heirloom-romance [data-hr-reveal="calligraphy-sweep"] .hr-name-second {
-  transform: translate3d(28px, 6px, 0);
-}
-
-.theme-heirloom-romance [data-hr-reveal="calligraphy-sweep"].is-revealed .hr-name-first {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition-delay: 0.08s;
-}
-
-.theme-heirloom-romance [data-hr-reveal="calligraphy-sweep"].is-revealed .hr-name-amp {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
-  transition-delay: 0.22s;
-}
-
-.theme-heirloom-romance [data-hr-reveal="calligraphy-sweep"].is-revealed .hr-name-second {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition-delay: 0.34s;
-}
-
-/* 3. Vintage Love-Letter / Keepsake Box Unfold (Calendar, Event Cards, Gallery, Host Card) */
-.theme-heirloom-romance [data-hr-reveal="keepsake-flip"] {
-  transform-origin: center top;
-  transform: perspective(900px) rotateX(11deg) translate3d(0, 28px, 0) scale(0.955);
-}
-
-.theme-heirloom-romance [data-hr-reveal="keepsake-flip"].is-revealed .hr-cal-day.is-wedding {
-  animation: hrHeartBeatStamp 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.28s 1;
-}
-
-@keyframes hrHeartBeatStamp {
-  0% {
-    transform: scale(0.65);
-  }
-  42% {
-    transform: scale(1.24);
-  }
-  70% {
-    transform: scale(0.94);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-/* 4. Scalloped Burgundy Wax-Heart Medallion Stamp-In (Akad & Resepsi) */
-.theme-heirloom-romance [data-hr-reveal="heart-wax-stamp"] {
-  opacity: 1;
-  transform: none;
-}
-
-.theme-heirloom-romance [data-hr-reveal="heart-wax-stamp"] .hr-heart-badge {
-  opacity: 0;
-  transform: scale(1.18) rotate(-7deg) translate3d(0, -14px, 0);
-  transition:
-    opacity 0.68s cubic-bezier(0.2, 1, 0.28, 1),
-    transform 0.92s cubic-bezier(0.2, 1, 0.28, 1);
-}
-
-.theme-heirloom-romance [data-hr-reveal="heart-wax-stamp"] .hr-heart-badge.is-elevated {
-  transform: scale(1.18) rotate(7deg) translate3d(0, -14px, 0);
-}
-
-.theme-heirloom-romance [data-hr-reveal="heart-wax-stamp"].is-revealed .hr-heart-badge {
-  opacity: 1;
-  transform: scale(1) rotate(0deg) translate3d(0, 0, 0);
-  transition-delay: 0.1s;
-}
-
-.theme-heirloom-romance [data-hr-reveal="heart-wax-stamp"].is-revealed .hr-heart-badge.is-elevated {
-  transition-delay: 0.24s;
-}
-
-/* 5. Staggered Countdown Keepsake Boxes */
-.theme-heirloom-romance [data-hr-reveal="countdown-keepsake"] {
-  transform: translate3d(0, 24px, 0);
-}
-
-.theme-heirloom-romance [data-hr-reveal="countdown-keepsake"] .hr-countdown-box {
-  opacity: 0;
-  transform: translate3d(0, 20px, 0) scale(0.9);
-  transition:
-    opacity 0.66s cubic-bezier(0.2, 1, 0.28, 1),
-    transform 0.84s cubic-bezier(0.2, 1, 0.28, 1);
-}
-
-.theme-heirloom-romance [data-hr-reveal="countdown-keepsake"].is-revealed .hr-countdown-box {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-}
-
-.theme-heirloom-romance [data-hr-reveal="countdown-keepsake"].is-revealed .hr-countdown-box:nth-child(1) {
-  transition-delay: 0.06s;
-}
-.theme-heirloom-romance [data-hr-reveal="countdown-keepsake"].is-revealed .hr-countdown-box:nth-child(2) {
-  transition-delay: 0.16s;
-}
-.theme-heirloom-romance [data-hr-reveal="countdown-keepsake"].is-revealed .hr-countdown-box:nth-child(3) {
-  transition-delay: 0.26s;
-}
-
-/* 6. Lace Heart Divider Center Stitch */
-.theme-heirloom-romance [data-hr-reveal="lace-stitch"] {
-  transform: scaleX(0.28);
-}
-
-/* 7. Heirloom Cameo Portrait Embrace (Groom & Bride) */
-.theme-heirloom-romance [data-hr-reveal="cameo-left"] {
-  transform: translate3d(-32px, 16px, 0) rotate(-3deg) scale(0.94);
-}
-
-.theme-heirloom-romance [data-hr-reveal="cameo-right"] {
-  transform: translate3d(32px, 16px, 0) rotate(3deg) scale(0.94);
-}
-
-.theme-heirloom-romance [data-hr-reveal="heart-pop"] {
-  transform: scale(0.45) rotate(-14deg);
-}
-
-/* 8. Velvet Ribbon Silk Rise (Quotes, CTA, Cards) */
-.theme-heirloom-romance [data-hr-reveal="ribbon-float"] {
-  transform: translate3d(0, 30px, 0);
-}
-
-/* 9. Love Story / Rundown Staggered Stitch + Heart Dot Pulse */
-.theme-heirloom-romance [data-hr-reveal="timeline-stitch"] {
-  transform: translate3d(-22px, 10px, 0);
-}
-
-.theme-heirloom-romance [data-hr-reveal="timeline-stitch"].is-revealed .hr-timeline-dot {
-  animation: hrTimelineHeartPulse 1.15s ease-out 0.18s 1;
-}
-
-@keyframes hrTimelineHeartPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(133, 24, 34, 0.78);
-    transform: scale(0.75);
-  }
-  50% {
-    box-shadow: 0 0 0 9px rgba(133, 24, 34, 0);
-    transform: scale(1.26);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(133, 24, 34, 0);
-    transform: scale(1);
-  }
-}
-
-/* 10. Staggered Velvet Dresscode Beads */
-.theme-heirloom-romance [data-hr-reveal="swatch-beads"] {
-  opacity: 1;
-  transform: none;
-}
-
-.theme-heirloom-romance [data-hr-reveal="swatch-beads"] > span {
-  opacity: 0;
-  transform: scale(0.5) translate3d(0, 12px, 0);
-  transition:
-    opacity 0.56s cubic-bezier(0.2, 1, 0.28, 1),
-    transform 0.76s cubic-bezier(0.2, 1, 0.28, 1);
-}
-
-.theme-heirloom-romance [data-hr-reveal="swatch-beads"].is-revealed > span {
-  opacity: 1;
-  transform: scale(1) translate3d(0, 0, 0);
-}
-
-.theme-heirloom-romance [data-hr-reveal="swatch-beads"].is-revealed > span:nth-child(1) {
-  transition-delay: 0.05s;
-}
-.theme-heirloom-romance [data-hr-reveal="swatch-beads"].is-revealed > span:nth-child(2) {
-  transition-delay: 0.14s;
-}
-.theme-heirloom-romance [data-hr-reveal="swatch-beads"].is-revealed > span:nth-child(3) {
-  transition-delay: 0.23s;
-}
-.theme-heirloom-romance [data-hr-reveal="swatch-beads"].is-revealed > span:nth-child(4) {
-  transition-delay: 0.32s;
-}
-
-/* 11. Slide 2: Turut Mengundang Letter List */
-.theme-heirloom-romance [data-hr-reveal="turut-letter"] {
-  transform: translate3d(0, 24px, 0);
-}
-
-.theme-heirloom-romance [data-hr-reveal="turut-letter"] li {
-  opacity: 0;
-  transform: translate3d(-18px, 6px, 0);
-  transition:
-    opacity 0.66s cubic-bezier(0.2, 1, 0.28, 1),
-    transform 0.82s cubic-bezier(0.2, 1, 0.28, 1);
-}
-
-.theme-heirloom-romance [data-hr-reveal="turut-letter"].is-revealed li {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-
-/* 12. Slide 2: Bespoke RSVP Love-Letter Stationery Unfold + Champagne-Rose Sheen */
-.theme-heirloom-romance .hr-rsvp-box {
-  position: relative;
-  overflow: hidden;
-}
-
-.theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"] {
-  transform-origin: center top;
-  transform: perspective(900px) rotateX(10deg) translate3d(0, 38px, 0) scale(0.955);
-}
-
-.theme-heirloom-romance .hr-rsvp-lace-rule {
-  display: block;
-  width: 96px;
-  height: 1.5px;
-  margin: 8px auto 8px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    #851822 28%,
-    #d4ab5b 50%,
-    #851822 72%,
-    transparent 100%
-  );
-  transform: scaleX(0);
-  transform-origin: center center;
-  transition: transform 0.94s cubic-bezier(0.2, 1, 0.28, 1) 0.18s;
-}
-
-.theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"].is-revealed .hr-rsvp-lace-rule {
-  transform: scaleX(1);
-}
-
-.theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"].is-revealed::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    118deg,
-    transparent 24%,
-    rgba(235, 210, 174, 0.26) 46%,
-    rgba(196, 114, 120, 0.16) 56%,
-    transparent 74%
-  );
-  pointer-events: none;
-  animation: hrVelvetSheen 1.45s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.24s 1 forwards;
-}
-
-.theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"] .hr-rsvp-head-block,
-.theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"] .hr-rsvp-field-group {
-  opacity: 0;
+.theme-heirloom-romance [data-hr-reveal="fade-up"] {
   transform: translate3d(0, 26px, 0);
-  transition:
-    opacity 0.76s cubic-bezier(0.2, 1, 0.28, 1),
-    transform 0.94s cubic-bezier(0.2, 1, 0.28, 1);
 }
 
-.theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"].is-revealed .hr-rsvp-head-block,
-.theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"].is-revealed .hr-rsvp-field-group {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+.theme-heirloom-romance [data-hr-reveal="slide-left"] {
+  transform: translate3d(-24px, 12px, 0);
 }
 
-.theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"].is-revealed .hr-rsvp-head-block {
-  transition-delay: 0.06s;
-}
-.theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"].is-revealed .hr-rsvp-field-group:nth-of-type(2) {
-  transition-delay: 0.16s;
-}
-.theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"].is-revealed .hr-rsvp-field-group:nth-of-type(3) {
-  transition-delay: 0.26s;
-}
-.theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"].is-revealed .hr-rsvp-field-group:nth-of-type(4) {
-  transition-delay: 0.36s;
-}
-.theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"].is-revealed .hr-rsvp-field-group:nth-of-type(5) {
-  transition-delay: 0.46s;
+.theme-heirloom-romance [data-hr-reveal="slide-right"] {
+  transform: translate3d(24px, 12px, 0);
 }
 
-/* 13. Slide 2: Amplop Digital Velvet Keepsake Card + Candlelit Sheen */
-.theme-heirloom-romance [data-hr-reveal="gift-keepsake"] {
-  transform: translate3d(0, 32px, 0) scale(0.96);
+.theme-heirloom-romance [data-hr-reveal="scale-in"] {
+  transform: scale(0.94) translate3d(0, 14px, 0);
 }
 
-.theme-heirloom-romance [data-hr-reveal="chips-wave"] {
-  opacity: 1;
-  transform: none;
-}
-
-.theme-heirloom-romance [data-hr-reveal="chips-wave"] .hr-chip {
-  opacity: 0;
-  transform: translate3d(0, 14px, 0) scale(0.9);
-  transition:
-    opacity 0.56s cubic-bezier(0.2, 1, 0.28, 1),
-    transform 0.74s cubic-bezier(0.2, 1, 0.28, 1);
-}
-
-.theme-heirloom-romance [data-hr-reveal="chips-wave"].is-revealed .hr-chip {
+.theme-heirloom-romance [data-hr-reveal].is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
 }
 
-.theme-heirloom-romance [data-hr-reveal="chips-wave"].is-revealed .hr-chip:nth-child(1) {
-  transition-delay: 0.05s;
-}
-.theme-heirloom-romance [data-hr-reveal="chips-wave"].is-revealed .hr-chip:nth-child(2) {
-  transition-delay: 0.14s;
-}
-.theme-heirloom-romance [data-hr-reveal="chips-wave"].is-revealed .hr-chip:nth-child(3) {
-  transition-delay: 0.23s;
-}
-
-.theme-heirloom-romance .hr-acc-card {
+/* Continuous Seamless Section Padding (ZERO borders, ZERO corners) */
+.theme-heirloom-romance .hr-cream-section {
   position: relative;
+  padding: 32px 24px;
+  background: transparent;
   overflow: hidden;
 }
 
-.theme-heirloom-romance [data-hr-reveal="velvet-card"] {
-  transform: translate3d(0, 26px, 0) scale(0.95);
+.theme-heirloom-romance .hr-sec-head {
+  text-align: center;
+  margin-bottom: 20px;
 }
 
-.theme-heirloom-romance [data-hr-reveal="velvet-card"].is-revealed::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    118deg,
-    transparent 24%,
-    rgba(246, 224, 184, 0.26) 48%,
-    transparent 72%
-  );
-  pointer-events: none;
-  animation: hrVelvetSheen 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.22s 1 forwards;
-}
-
-@keyframes hrVelvetSheen {
-  0% {
-    transform: translateX(-115%);
-    opacity: 0;
-  }
-  35% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(115%);
-    opacity: 0;
-  }
-}
-
-/* 14. Slide 2: Heirloom Wax-Heart Closing Signature Finale */
-.theme-heirloom-romance [data-hr-reveal="heirloom-finale"] {
-  transform: translate3d(0, 28px, 0) scale(0.95);
-}
-
-.theme-heirloom-romance .hr-footer-seal-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
+.theme-heirloom-romance .hr-eyebrow {
+  display: inline-block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--hr-maroon);
   margin-bottom: 6px;
 }
 
-.theme-heirloom-romance .hr-footer-seal-halo {
-  position: absolute;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(133, 24, 34, 0.24) 0%,
-    rgba(212, 171, 91, 0.18) 50%,
-    transparent 74%
-  );
-  opacity: 0;
-  transform: scale(0.55);
-  transition: opacity 1s ease 0.16s, transform 1.15s cubic-bezier(0.2, 1, 0.28, 1) 0.16s;
+.theme-heirloom-romance .hr-sec-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(26px, 5vw, 33px);
+  font-weight: 600;
+  color: var(--hr-burgundy);
+  line-height: 1.2;
+}
+
+.theme-heirloom-romance .hr-sec-sub {
+  margin: 8px auto 0;
+  max-width: 380px;
+  font-size: 13.5px;
+  color: var(--hr-muted);
+}
+
+.theme-heirloom-romance .hr-divider-svg {
+  display: block;
+  width: min(260px, 82%);
+  height: auto;
+  margin: 12px auto 0;
+}
+
+.theme-heirloom-romance .hr-crest-svg {
+  display: block;
+  width: 196px;
+  height: auto;
+  margin: 0 auto 8px;
+}
+
+/* ============================================================================
+   4. SECTION 1: GRAND LIVING HEIRLOOM MANOR HERO STAGE
+   ============================================================================ */
+.theme-heirloom-romance .hr-hero-stage {
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+  padding-top: 14px;
+}
+
+.theme-heirloom-romance .hr-hero-arch-top {
+  position: relative;
+  z-index: 6;
+  width: calc(100% - 28px);
+  margin: 0 auto -6px;
   pointer-events: none;
 }
 
-.theme-heirloom-romance .hr-footer-seal-heart {
+.theme-heirloom-romance .hr-hero-arch-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(34, 4, 8, 0.36));
+}
+
+.theme-heirloom-romance .hr-hero-vista {
   position: relative;
-  z-index: 1;
+  z-index: 4;
+  width: calc((100% - 28px) * 0.948);
+  margin: 0 auto;
+  height: clamp(212px, 32vh, 270px);
+  overflow: hidden;
+  background: #ebdec8;
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 12px 26px rgba(75, 9, 15, 0.2);
+}
+
+.theme-heirloom-romance .hr-hero-pilaster {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.theme-heirloom-romance .hr-hero-pilaster.is-left {
+  left: 0;
+}
+
+.theme-heirloom-romance .hr-hero-pilaster.is-right {
+  right: 0;
+}
+
+.theme-heirloom-romance .hr-hero-vista-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+  transform: scale(1.03);
+  animation: hrWorldBreathe 16s ease-in-out infinite alternate;
+}
+
+.theme-heirloom-romance .hr-hero-vista-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(38, 4, 8, 0.24) 0%,
+    rgba(251, 246, 238, 0.04) 24%,
+    rgba(251, 246, 238, 0.08) 58%,
+    rgba(251, 246, 238, 0.92) 100%
+  );
+}
+
+.theme-heirloom-romance .hr-hero-pillar {
+  position: absolute;
+  bottom: -14px;
+  height: clamp(138px, 21vh, 182px);
+  width: auto;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 16px rgba(38, 4, 8, 0.34));
+}
+
+.theme-heirloom-romance .hr-hero-pillar.is-left {
+  left: -8px;
+}
+
+.theme-heirloom-romance .hr-hero-pillar.is-right {
+  right: -8px;
+}
+
+.theme-heirloom-romance .hr-hero-body {
+  position: relative;
+  z-index: 3;
+  padding: 12px 24px 28px;
+  text-align: center;
+}
+
+.theme-heirloom-romance .hr-hero-couple {
+  margin: 4px 0 10px;
+  font-family: "Pinyon Script", Georgia, serif;
+  font-size: clamp(38px, 7.6vw, 52px);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--hr-burgundy);
+}
+
+.theme-heirloom-romance .hr-hero-date-pill {
+  display: inline-block;
+  padding: 5px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 159, 97, 0.72);
+  background: rgba(110, 17, 25, 0.08);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--hr-burgundy);
+}
+
+.theme-heirloom-romance .hr-hero-subdate {
+  margin: 8px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--hr-ink);
+}
+
+.theme-heirloom-romance .hr-countdown-grid {
+  margin: 18px auto 0;
+  max-width: 380px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.theme-heirloom-romance .hr-cd-box {
+  padding: 10px 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(197, 159, 97, 0.54);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.theme-heirloom-romance .hr-cd-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--hr-maroon);
+  line-height: 1.1;
+}
+
+.theme-heirloom-romance .hr-cd-lbl {
+  margin-top: 3px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hr-muted);
+}
+
+/* Salam & Ayat Suci */
+.theme-heirloom-romance .hr-quote-card {
+  text-align: center;
+}
+
+.theme-heirloom-romance .hr-salam-arabic {
+  margin: 0 0 6px;
+  font-size: 22px;
+  color: var(--hr-maroon);
+  line-height: 1.7;
+}
+
+.theme-heirloom-romance .hr-salam-latin {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--hr-ink);
+}
+
+.theme-heirloom-romance .hr-verse-quote {
+  margin: 14px auto 0;
+  max-width: 410px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.7;
+  color: var(--hr-ink);
+}
+
+.theme-heirloom-romance .hr-verse-source {
+  margin: 10px 0 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--hr-brass-deep);
+}
+
+/* Profil Mempelai */
+.theme-heirloom-romance .hr-couple-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.theme-heirloom-romance .hr-person-card {
+  width: 100%;
+  padding: 20px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(197, 159, 97, 0.44);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.theme-heirloom-romance .hr-portrait-ring {
+  width: 114px;
+  height: 114px;
+  border-radius: 50%;
+  padding: 4px;
+  background: linear-gradient(135deg, #e8cfa0, #6e1119);
+  box-shadow: 0 10px 24px rgba(75, 9, 15, 0.2);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.theme-heirloom-romance .hr-portrait-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.theme-heirloom-romance .hr-portrait-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6e1119, #4b090f);
+  color: #f7efe3;
+  font-family: "Pinyon Script", Georgia, serif;
+  font-size: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-heirloom-romance .hr-person-role {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--hr-brass-deep);
+}
+
+.theme-heirloom-romance .hr-person-name {
+  margin: 4px 0 6px;
+  font-family: "Pinyon Script", Georgia, serif;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--hr-burgundy);
+}
+
+.theme-heirloom-romance .hr-person-parents {
+  margin: 0;
+  max-width: 310px;
+  font-size: 13px;
+  color: var(--hr-muted);
+}
+
+.theme-heirloom-romance .hr-couple-amp {
+  display: flex;
+  justify-content: center;
+}
+
+.theme-heirloom-romance .hr-amp-seal {
+  width: 54px;
+  height: 54px;
+}
+
+/* Rangkaian Acara */
+.theme-heirloom-romance .hr-events-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 460px) {
+  .theme-heirloom-romance .hr-events-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.theme-heirloom-romance .hr-event-card {
+  padding: 20px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(197, 159, 97, 0.48);
+  text-align: center;
+}
+
+.theme-heirloom-romance .hr-event-icon-wrap {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: rgba(110, 17, 25, 0.08);
+  border: 1px solid rgba(197, 159, 97, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-heirloom-romance .hr-event-icon-svg {
+  width: 26px;
+  height: 26px;
+}
+
+.theme-heirloom-romance .hr-event-title {
+  margin: 0 0 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--hr-burgundy);
+}
+
+.theme-heirloom-romance .hr-event-date {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--hr-ink);
+}
+
+.theme-heirloom-romance .hr-event-time {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hr-brass-deep);
+}
+
+.theme-heirloom-romance .hr-event-loc {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--hr-muted);
+  line-height: 1.5;
+}
+
+.theme-heirloom-romance .hr-event-actions {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.theme-heirloom-romance .hr-btn-burgundy {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1px solid #e8cfa0;
+  background: linear-gradient(135deg, #851822 0%, #681018 52%, #48080e 100%);
+  color: #fbf6ee;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(75, 9, 15, 0.28);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.theme-heirloom-romance .hr-btn-burgundy.is-wide {
+  width: 100%;
+}
+
+.theme-heirloom-romance .hr-btn-burgundy:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.theme-heirloom-romance .hr-btn-burgundy:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.theme-heirloom-romance .hr-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(110, 17, 25, 0.56);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--hr-burgundy);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.theme-heirloom-romance .hr-btn-outline:hover {
+  background: rgba(110, 17, 25, 0.1);
+  transform: translateY(-2px);
+}
+
+/* Dress Code */
+.theme-heirloom-romance .hr-dresscode-box {
+  margin-top: 22px;
+  padding-top: 18px;
+  text-align: center;
+}
+
+.theme-heirloom-romance .hr-dresscode-note {
+  margin: 2px 0 12px;
+  font-size: 13px;
+  color: var(--hr-muted);
+}
+
+.theme-heirloom-romance .hr-swatch-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.theme-heirloom-romance .hr-swatch-dot {
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #9b222e 0%, #5c0c13 100%);
-  color: #f7efe3;
+  border: 2px solid rgba(197, 159, 97, 0.85);
+  box-shadow: 0 4px 10px rgba(75, 9, 15, 0.2);
+}
+
+/* Kisah Cinta Timeline */
+.theme-heirloom-romance .hr-timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.theme-heirloom-romance .hr-story-card {
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(197, 159, 97, 0.44);
+}
+
+.theme-heirloom-romance .hr-story-media {
+  position: relative;
+  height: 146px;
+  overflow: hidden;
+}
+
+.theme-heirloom-romance .hr-story-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.theme-heirloom-romance .hr-story-media-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 48%, rgba(251, 246, 238, 0.94) 100%);
+}
+
+.theme-heirloom-romance .hr-story-body {
+  padding: 14px 16px 16px;
+}
+
+.theme-heirloom-romance .hr-story-year {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 159, 97, 0.65);
+  background: rgba(110, 17, 25, 0.08);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--hr-maroon);
+  margin-bottom: 6px;
+}
+
+.theme-heirloom-romance .hr-story-title {
+  margin: 0 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--hr-burgundy);
+}
+
+.theme-heirloom-romance .hr-story-desc {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--hr-muted);
+}
+
+/* Gallery Grid */
+.theme-heirloom-romance .hr-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.theme-heirloom-romance .hr-gallery-tile {
+  position: relative;
+  padding: 0;
+  border: 1px solid rgba(197, 159, 97, 0.54);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ebdec8;
+  aspect-ratio: 4 / 3;
+  cursor: pointer;
+  display: block;
+}
+
+.theme-heirloom-romance .hr-gallery-tile.is-featured {
+  grid-column: span 2;
+  aspect-ratio: 16 / 9;
+}
+
+.theme-heirloom-romance .hr-gallery-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.theme-heirloom-romance .hr-gallery-tile:hover .hr-gallery-img {
+  transform: scale(1.06);
+}
+
+.theme-heirloom-romance .hr-gallery-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 22px 10px 8px;
+  background: linear-gradient(180deg, transparent, rgba(58, 7, 12, 0.84));
+  text-align: left;
+}
+
+.theme-heirloom-romance .hr-gallery-cap {
+  font-size: 11px;
+  color: #fbf6ee;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-heirloom-romance .hr-next-bridge {
+  padding: 12px 24px 32px;
+}
+
+/* ============================================================================
+   5. SECTION 2: TURUT MENGUNDANG (TOP), GRATITUDE, AMPLOP, RSVP & CLOSING STAGE
+   ============================================================================ */
+.theme-heirloom-romance .hr-turut-box {
+  margin-top: 0;
+  padding: 16px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(197, 159, 97, 0.46);
+  text-align: center;
+}
+
+.theme-heirloom-romance .hr-turut-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--hr-ink);
+}
+
+.theme-heirloom-romance .hr-gratitude-section {
+  padding: 0 0 24px;
+  text-align: center;
+}
+
+.theme-heirloom-romance .hr-gratitude-stage {
+  position: relative;
+  height: 196px;
+  overflow: hidden;
+  background: #ebdec8;
+}
+
+.theme-heirloom-romance .hr-gratitude-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 50%;
+}
+
+.theme-heirloom-romance .hr-gratitude-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(251, 246, 238, 0.14) 0%, rgba(251, 246, 238, 0.92) 100%);
+}
+
+.theme-heirloom-romance .hr-gratitude-pillar {
+  position: absolute;
+  bottom: -14px;
+  height: 148px;
+  width: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 16px rgba(42, 4, 8, 0.34));
+}
+
+.theme-heirloom-romance .hr-gratitude-pillar.is-left {
+  left: -8px;
+}
+
+.theme-heirloom-romance .hr-gratitude-pillar.is-right {
+  right: -8px;
+}
+
+.theme-heirloom-romance .hr-gratitude-seal {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 8px 18px rgba(42, 4, 8, 0.38));
+}
+
+.theme-heirloom-romance .hr-gratitude-seal-svg {
+  width: 78px;
+  height: 78px;
+  display: block;
+}
+
+.theme-heirloom-romance .hr-gratitude-copy {
+  padding: 16px 24px 0;
+}
+
+.theme-heirloom-romance .hr-gratitude-quote {
+  margin: 6px auto 0;
+  max-width: 390px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 18px;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--hr-burgundy);
+}
+
+/* Amplop Digital Accounts */
+.theme-heirloom-romance .hr-accounts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.theme-heirloom-romance .hr-account-card {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffffff 0%, #faf3e8 65%, #f3e4cd 100%);
+  border: 1px solid rgba(197, 159, 97, 0.56);
+  box-shadow: 0 6px 18px rgba(75, 9, 15, 0.08);
+}
+
+.theme-heirloom-romance .hr-account-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.theme-heirloom-romance .hr-account-bank {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--hr-burgundy);
+}
+
+.theme-heirloom-romance .hr-account-chip {
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 159, 97, 0.55);
+  color: var(--hr-brass-deep);
+}
+
+.theme-heirloom-romance .hr-account-number {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--hr-ink);
+  margin-bottom: 10px;
+}
+
+.theme-heirloom-romance .hr-account-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-heirloom-romance .hr-account-holder {
+  font-size: 13px;
+  color: var(--hr-muted);
+}
+
+.theme-heirloom-romance .hr-copy-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(110, 17, 25, 0.56);
+  background: rgba(110, 17, 25, 0.08);
+  color: var(--hr-burgundy);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.theme-heirloom-romance .hr-copy-btn.is-copied {
+  background: var(--hr-burgundy);
+  color: #fbf6ee;
+}
+
+/* Clean RSVP Form */
+.theme-heirloom-romance .hr-rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.theme-heirloom-romance .hr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.theme-heirloom-romance .hr-label {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hr-burgundy);
+}
+
+.theme-heirloom-romance .hr-input,
+.theme-heirloom-romance .hr-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(197, 159, 97, 0.56);
+  background: #ffffff;
+  color: var(--hr-ink);
+  font-family: inherit;
   font-size: 14px;
-  box-shadow: 0 6px 14px rgba(75, 9, 15, 0.34);
-  transform: scale(0.65);
-  transition: transform 0.9s cubic-bezier(0.2, 1, 0.28, 1) 0.12s;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.theme-heirloom-romance [data-hr-reveal="heirloom-finale"].is-revealed .hr-footer-seal-halo {
-  opacity: 1;
-  transform: scale(1.14);
+.theme-heirloom-romance .hr-input:focus,
+.theme-heirloom-romance .hr-textarea:focus {
+  border-color: var(--hr-maroon);
+  box-shadow: 0 0 0 3px rgba(197, 159, 97, 0.34);
 }
 
-.theme-heirloom-romance [data-hr-reveal="heirloom-finale"].is-revealed .hr-footer-seal-heart {
-  transform: scale(1);
+.theme-heirloom-romance .hr-status-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
 }
 
-.theme-heirloom-romance [data-hr-reveal="heirloom-finale"] .hr-footer-note,
-.theme-heirloom-romance [data-hr-reveal="heirloom-finale"] .hr-footer-couple {
-  opacity: 0;
-  transform: translate3d(0, 16px, 0);
-  transition:
-    opacity 0.78s cubic-bezier(0.2, 1, 0.28, 1),
-    transform 0.92s cubic-bezier(0.2, 1, 0.28, 1);
+.theme-heirloom-romance .hr-status-btn {
+  padding: 10px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(197, 159, 97, 0.5);
+  background: #ffffff;
+  color: var(--hr-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.theme-heirloom-romance [data-hr-reveal="heirloom-finale"].is-revealed .hr-footer-note {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition-delay: 0.18s;
+.theme-heirloom-romance .hr-status-btn.is-active {
+  border-color: var(--hr-maroon);
+  background: rgba(110, 17, 25, 0.12);
+  color: var(--hr-burgundy);
 }
 
-.theme-heirloom-romance [data-hr-reveal="heirloom-finale"].is-revealed .hr-footer-couple {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition-delay: 0.32s;
+.theme-heirloom-romance .hr-form-msg {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
 }
 
-/* Revealed Final Resting State — releases GPU layer memory cleanly */
-.theme-heirloom-romance [data-hr-reveal].is-revealed {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-  will-change: auto;
+.theme-heirloom-romance .hr-form-msg.is-success {
+  background: rgba(74, 118, 72, 0.14);
+  border: 1px solid rgba(74, 118, 72, 0.45);
+  color: #244622;
 }
 
-.theme-heirloom-romance [data-hr-reveal="keepsake-flip"].is-revealed,
-.theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"].is-revealed {
-  transform: perspective(900px) rotateX(0deg) translate3d(0, 0, 0) scale(1);
+.theme-heirloom-romance .hr-form-msg.is-error {
+  background: rgba(168, 48, 48, 0.12);
+  border: 1px solid rgba(188, 68, 68, 0.45);
+  color: #7d1f1f;
 }
 
-/* Cascading Entrance Delay Helpers */
-.theme-heirloom-romance [data-hr-delay="1"] {
-  transition-delay: 0.08s;
+/* Grand Living Closing Heirloom Opera Footer, Proscenium Stage & Proverb */
+.theme-heirloom-romance .hr-closing-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
-.theme-heirloom-romance [data-hr-delay="2"] {
-  transition-delay: 0.18s;
+
+.theme-heirloom-romance .hr-closing-text-card {
+  text-align: center;
 }
-.theme-heirloom-romance [data-hr-delay="3"] {
-  transition-delay: 0.28s;
+
+.theme-heirloom-romance .hr-closing-script {
+  margin: 4px 0 10px;
+  font-family: "Pinyon Script", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(38px, 7vw, 50px);
+  font-weight: 400;
+  line-height: 1.12;
+  color: var(--hr-burgundy);
+}
+
+.theme-heirloom-romance .hr-closing-text {
+  margin: 0 auto;
+  max-width: 400px;
+  font-size: 13.5px;
+  color: var(--hr-muted);
+}
+
+.theme-heirloom-romance .hr-closing-sig {
+  margin-top: 22px;
+  padding-top: 18px;
+}
+
+.theme-heirloom-romance .hr-closing-family-lbl {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--hr-brass-deep);
+}
+
+.theme-heirloom-romance .hr-closing-couple {
+  margin: 6px 0 4px;
+  font-family: "Pinyon Script", Georgia, serif;
+  font-size: clamp(38px, 7.5vw, 50px);
+  font-weight: 400;
+  color: var(--hr-burgundy);
+  line-height: 1.12;
+}
+
+.theme-heirloom-romance .hr-closing-date {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  letter-spacing: 0.2em;
+  color: var(--hr-muted);
+}
+
+.theme-heirloom-romance .hr-closing-salam {
+  margin: 12px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 17px;
+  font-style: italic;
+  color: var(--hr-ink);
+}
+
+.theme-heirloom-romance .hr-closing-addr {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--hr-muted);
+}
+
+/* Grand Living Closing Heirloom Opera Proscenium Theater */
+.theme-heirloom-romance .hr-closing-theater {
+  position: relative;
+  padding: 6px 16px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+}
+
+.theme-heirloom-romance .hr-closing-arch-top {
+  position: relative;
+  width: 100%;
+  margin-bottom: -6px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.theme-heirloom-romance .hr-closing-arch-crown {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 16px rgba(24, 3, 6, 0.36));
+}
+
+.theme-heirloom-romance .hr-closing-window {
+  position: relative;
+  z-index: 4;
+  width: 94.8%;
+  margin: 0 auto;
+  height: clamp(276px, 42vh, 336px);
+  overflow: hidden;
+  background: #2b060a;
+  box-shadow:
+    inset 0 12px 20px -8px rgba(18, 2, 4, 0.55),
+    0 14px 28px rgba(38, 4, 8, 0.28);
+}
+
+.theme-heirloom-romance .hr-closing-pilaster {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.theme-heirloom-romance .hr-closing-pilaster.is-left {
+  left: 0;
+}
+
+.theme-heirloom-romance .hr-closing-pilaster.is-right {
+  right: 0;
+}
+
+.theme-heirloom-romance .hr-closing-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  transform: scale(1.03);
+  animation: hrWorldBreathe 15s ease-in-out infinite alternate;
+}
+
+.theme-heirloom-romance .hr-closing-window-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(28, 3, 6, 0.24) 0%, rgba(251, 246, 238, 0.04) 48%, rgba(38, 4, 8, 0.42) 100%);
+}
+
+.theme-heirloom-romance .hr-closing-drape {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 15%;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: 0 0 16px rgba(14, 1, 3, 0.65);
+}
+
+.theme-heirloom-romance .hr-closing-drape.is-left {
+  left: 16px;
+  border-right: 1.5px solid rgba(214, 181, 126, 0.6);
+}
+
+.theme-heirloom-romance .hr-closing-drape.is-right {
+  right: 16px;
+  border-left: 1.5px solid rgba(214, 181, 126, 0.6);
+}
+
+.theme-heirloom-romance .hr-closing-lamp {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 58px;
+  height: auto;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 14px rgba(18, 2, 4, 0.42));
+}
+
+.theme-heirloom-romance .hr-closing-trio {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 4px;
+  pointer-events: none;
+}
+
+.theme-heirloom-romance .hr-closing-pillar {
+  height: clamp(164px, 26vh, 210px);
+  width: auto;
+  filter: drop-shadow(0 10px 20px rgba(18, 2, 4, 0.46));
+}
+
+.theme-heirloom-romance .hr-closing-pillar.is-left {
+  margin-left: -12px;
+}
+
+.theme-heirloom-romance .hr-closing-pillar.is-right {
+  margin-right: -12px;
+}
+
+.theme-heirloom-romance .hr-closing-seal-svg {
+  width: 78px;
+  height: 78px;
+  margin-bottom: 16px;
+  filter: drop-shadow(0 8px 18px rgba(18, 2, 4, 0.55));
+}
+
+.theme-heirloom-romance .hr-closing-ledge {
+  position: relative;
+  width: 98%;
+  margin: 0 auto;
+  height: 46px;
+  border-radius: 0 0 10px 10px;
+  border-top: 1.5px solid rgba(214, 181, 126, 0.84);
+  overflow: hidden;
+  z-index: 6;
+  box-shadow: 0 10px 22px rgba(24, 3, 6, 0.34);
+}
+
+.theme-heirloom-romance .hr-closing-ledge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+.theme-heirloom-romance .hr-closing-proverb {
+  padding: 26px 24px 32px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-heirloom-romance .hr-proverb-seal {
+  width: 52px;
+  height: 52px;
+}
+
+.theme-heirloom-romance .hr-closing-proverb p {
+  margin: 0;
+  max-width: 360px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 16.5px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--hr-burgundy);
+}
+
+/* ============================================================================
+   6. STICKY OPAQUE 2-TAB BOTTOM NAV & FULL-SCREEN LIGHTBOX
+   ============================================================================ */
+.theme-heirloom-romance .hr-bottom-nav {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 44;
+  padding: 6px;
+  border-radius: 999px;
+  background: #4b090f;
+  border: 1.2px solid rgba(232, 207, 160, 0.76);
+  box-shadow: 0 12px 30px rgba(14, 1, 3, 0.58);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.theme-heirloom-romance.is-preview .hr-bottom-nav {
+  position: sticky;
+  bottom: 12px;
+  left: auto;
+  transform: none;
+  margin-top: 20px;
+}
+
+.theme-heirloom-romance .hr-nav-btn {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #f7efe3;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease;
+}
+
+.theme-heirloom-romance .hr-nav-btn.is-active {
+  background: #fbf6ee;
+  color: #4b090f;
+}
+
+/* Full-Screen Lightbox */
+.theme-heirloom-romance .hr-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(26, 3, 6, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.theme-heirloom-romance .hr-lightbox-inner {
+  position: relative;
+  max-width: 820px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.theme-heirloom-romance .hr-lightbox-img {
+  max-width: 100%;
+  max-height: 78vh;
+  border-radius: 12px;
+  border: 1.5px solid rgba(232, 207, 160, 0.78);
+  box-shadow: 0 20px 56px rgba(10, 0, 2, 0.75);
+}
+
+.theme-heirloom-romance .hr-lightbox-caption {
+  margin: 12px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 17px;
+  color: #fbf6ee;
+  text-align: center;
+}
+
+.theme-heirloom-romance .hr-lightbox-close,
+.theme-heirloom-romance .hr-lightbox-nav {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 207, 160, 0.76);
+  background: #4b090f;
+  color: #fbf6ee;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-heirloom-romance .hr-lightbox-close {
+  top: -16px;
+  right: 0;
+  width: 38px;
+  height: 38px;
+  font-size: 16px;
+}
+
+.theme-heirloom-romance .hr-lightbox-nav {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
+}
+
+.theme-heirloom-romance .hr-lightbox-nav.is-prev {
+  left: 8px;
+}
+
+.theme-heirloom-romance .hr-lightbox-nav.is-next {
+  right: 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-heirloom-romance [data-hr-reveal],
-  .theme-heirloom-romance [data-hr-reveal="calligraphy-sweep"] .hr-name-first,
-  .theme-heirloom-romance [data-hr-reveal="calligraphy-sweep"] .hr-name-amp,
-  .theme-heirloom-romance [data-hr-reveal="calligraphy-sweep"] .hr-name-second,
-  .theme-heirloom-romance [data-hr-reveal="heart-wax-stamp"] .hr-heart-badge,
-  .theme-heirloom-romance [data-hr-reveal="countdown-keepsake"] .hr-countdown-box,
-  .theme-heirloom-romance [data-hr-reveal="swatch-beads"] > span,
-  .theme-heirloom-romance [data-hr-reveal="turut-letter"] li,
-  .theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"] .hr-rsvp-head-block,
-  .theme-heirloom-romance [data-hr-reveal="rsvp-loveletter"] .hr-rsvp-field-group,
-  .theme-heirloom-romance [data-hr-reveal="chips-wave"] .hr-chip,
-  .theme-heirloom-romance [data-hr-reveal="heirloom-finale"] .hr-footer-note,
-  .theme-heirloom-romance [data-hr-reveal="heirloom-finale"] .hr-footer-couple {
+  .theme-heirloom-romance .hr-cover-world-bg,
+  .theme-heirloom-romance .hr-cover-drape,
+  .theme-heirloom-romance .hr-cover-lamp,
+  .theme-heirloom-romance .hr-cover-pillar-img,
+  .theme-heirloom-romance .hr-open-btn::after,
+  .theme-heirloom-romance .hr-hero-vista-img,
+  .theme-heirloom-romance .hr-closing-bg-img {
+    animation: none !important;
+  }
+  .theme-heirloom-romance [data-hr-reveal] {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
-    animation: none !important;
-  }
-
-  .theme-heirloom-romance .hr-locket-svg {
-    animation: none !important;
   }
 }

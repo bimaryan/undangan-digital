@@ -57,9 +57,9 @@ export function TransactionModal({
       <form className={styles.modalBox} onSubmit={onSubmit}>
         <div className={styles.modalHead}>
           <div>
-            <p className={styles.modalEyebrow}>Buku Kas Manual</p>
+            <p className={styles.modalEyebrow}>Transaksi manual</p>
             <h2 id="tx-modal-title" className={styles.modalTitle}>
-              {form.id !== null ? "Edit Transaksi" : "Catat Transaksi Baru"}
+              {form.id !== null ? "Edit Transaksi" : "Catat Transaksi"}
             </h2>
           </div>
           <button
@@ -332,7 +332,7 @@ export function OrderPaymentModal({
               {entry.kode_pesanan || "Pesanan Terkonfirmasi"}
             </p>
             <h2 id="order-nominal-title" className={styles.modalTitle}>
-              Pembayaran &amp; Nominal Pesanan
+              Pembayaran Pesanan
             </h2>
           </div>
           <button
@@ -347,7 +347,7 @@ export function OrderPaymentModal({
         </div>
 
         <div className={styles.modalBody}>
-          <p className={styles.fieldHint} style={{ fontSize: 12.5, color: "#4e566a" }}>
+          <p className={styles.fieldHint} style={{ fontSize: 12.5, color: "#3f4750" }}>
             <strong>{entry.deskripsi}</strong>
             <br />
             {entry.catatan} · Harga dasar tema:{" "}
@@ -425,17 +425,17 @@ export function OrderPaymentModal({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className={shellStyles.btn}
+            className={`${shellStyles.btn} ${shellStyles.btnGhost}`}
           >
             Batal
           </button>
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => onSave(false)}
             disabled={submitting}
-            className={`${shellStyles.btn} ${shellStyles.btnGhost}`}
+            className={`${shellStyles.btn} ${shellStyles.btnPrimary}`}
           >
-            Batal
+            {submitting ? "Menyimpan…" : "Simpan"}
           </button>
         </div>
       </div>
