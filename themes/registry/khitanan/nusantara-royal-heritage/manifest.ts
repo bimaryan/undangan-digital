@@ -4,7 +4,7 @@ export const nusantaraRoyalHeritageManifest: ThemeManifest = {
   id: "nusantara-royal-heritage",
   name: "Nusantara Royal Heritage",
   category: "khitanan",
-  tags: "Songket Zamrud · Pendopo & Gunungan 3D · Pintu Keraton 3D · Melati",
+  tags: "Gerbang Gebyok Jati · Lampu Roobyong · Songket Zamrud · Melati",
   priceLabel: "Mulai Rp 129.000",
   hasLiveDemo: true,
   bg: "#16493F",
@@ -13,5 +13,5 @@ export const nusantaraRoyalHeritageManifest: ThemeManifest = {
   shape: "#5C3B24",
   radius: "6px",
   summary:
-    "Undangan walimatul khitan bergaya keraton Nusantara dengan panggung pendopo gebyok kayu jati, gunungan emas & ronce melati, kartus prasasti gading, segel lilin gunungan, serta pintu ganda keraton zamrud 3D HD.",
+    "Undangan walimatul khitan bergaya pendopo keraton Nusantara dengan gerbang Gebyok kayu jati bermahkota Gunungan & ronce melati 7 aset hidup, lampu Roobyong berayun, animasi melangkah masuk Pendopo (step-through), scroll motion, RSVP, dan amplop digital.",
 };

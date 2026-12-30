@@ -1,43 +1,45 @@
 "use client";
 
-import React, { FormEvent, useEffect, useRef, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingGentlemensHeritage } from "@/themes/shared/FallingGentlemensHeritage";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
 import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
+import { EmeraldVaultOverlay } from "./EmeraldVaultOverlay";
 import {
-  CopperOakLinerSvg,
   extractHeritageMonogram,
-  OakShieldCrestSvg,
+  HeritageCompassRuleSvg,
+  HeritageCrestMedallion,
+  HeritageIconSvg,
 } from "./GentlemensCrestSvg";
 import { GentlemensHeritageGallery } from "./GentlemensHeritageGallery";
 import "./gentlemens-heritage.css";
 
 const DEFAULT_ACCOUNTS: AccountItem[] = [
-  { id: "bca", type: "bank", label: "BCA", no: "1234 5678 90", name: "Raymond Aditya" },
-  { id: "mandiri", type: "bank", label: "Mandiri", no: "0987 6543 21", name: "Raymond Aditya" },
-  { id: "dana", type: "wallet", label: "DANA", no: "0812 3456 7890", name: "Raymond Aditya" },
+  { id: "bca", type: "bank", label: "BCA", no: "1234 5678 90", name: "Rafael Aditya" },
+  { id: "mandiri", type: "bank", label: "Mandiri", no: "0987 6543 21", name: "Rafael Aditya" },
+  { id: "dana", type: "wallet", label: "DANA", no: "0812 3456 7890", name: "Rafael Aditya" },
 ];
 
-const DEFAULT_DRESSCODE_SWATCHES = ["#1B2A25", "#222426", "#B8764C", "#EFE6D5", "#4A2E1B"];
+const DEFAULT_DRESSCODE_SWATCHES = ["#1B2A25", "#222426", "#B8764C", "#EFE6D5", "#3D5148"];
 
 const DEFAULT_RUNDOWN = [
   {
-    time: "19.00",
-    title: "Welcome Reception & Lounge Social",
-    desc: "Penyambutan tamu, minuman pembuka klasik, dan suasana santai bersama sahabat.",
+    time: "18.30",
+    title: "Arrival, Mocktail & Rooftop Photobooth",
+    desc: "Penyambutan teman & sahabat, welcome mocktail segar, dan sesi foto bersama di teras kaca.",
   },
   {
-    time: "20.00",
-    title: "Milestone Speech & Birthday Toast",
-    desc: "Sambutan hangat, doa syukur atas perjalanan usia baru, dan bersulang bersama.",
+    time: "19.30",
+    title: "17th Milestone Speech & Birthday Candle",
+    desc: "Ucapan syukur memasuki usia baru, doa bersama keluarga & sahabat, serta tiup lilin.",
   },
   {
-    time: "21.00",
-    title: "Private Dinner & Acoustic Jazz",
-    desc: "Santap malam eksklusif diiringi live jazz dan ramah tamah hingga selesai.",
+    time: "20.30",
+    title: "Rooftop Dinner & Live Acoustic Session",
+    desc: "Santap malam hangat diiringi live acoustic band dan hangout santai hingga selesai.",
   },
 ];
 
@@ -56,27 +58,6 @@ const MONTH_NAMES_ID = [
   "DESEMBER",
 ];
 
-const UNSEAL_BURST_LEAVES = [
-  { tx: "-116px", ty: "-132px", rot: "-42deg", delay: "0.02s", scale: 1.08 },
-  { tx: "128px", ty: "-124px", rot: "38deg", delay: "0.05s", scale: 0.98 },
-  { tx: "-148px", ty: "-18px", rot: "-64deg", delay: "0.08s", scale: 0.9 },
-  { tx: "156px", ty: "-12px", rot: "52deg", delay: "0.06s", scale: 0.94 },
-  { tx: "-96px", ty: "96px", rot: "-30deg", delay: "0.10s", scale: 0.86 },
-  { tx: "112px", ty: "88px", rot: "44deg", delay: "0.11s", scale: 0.9 },
-  { tx: "12px", ty: "-168px", rot: "14deg", delay: "0.03s", scale: 1.12 },
-];
-
-const UNSEAL_BURST_SPARKS = [
-  { tx: "-88px", ty: "-78px", size: 7, delay: "0s" },
-  { tx: "84px", ty: "-96px", size: 6, delay: "0.04s" },
-  { tx: "-124px", ty: "26px", size: 7, delay: "0.06s" },
-  { tx: "120px", ty: "36px", size: 8, delay: "0.03s" },
-  { tx: "-42px", ty: "-136px", size: 6, delay: "0.05s" },
-  { tx: "52px", ty: "114px", size: 7, delay: "0.08s" },
-  { tx: "-58px", ty: "108px", size: 5, delay: "0.09s" },
-  { tx: "142px", ty: "-62px", size: 6, delay: "0.07s" },
-];
-
 function formatEventTime(raw: unknown, fallback: string): string {
   if (typeof raw !== "string" || !raw.trim()) return fallback;
   const trimmed = raw.trim();
@@ -91,10 +72,10 @@ function parseEventDateObj(tanggal?: string | Date): Date {
   if (tanggal instanceof Date && !isNaN(tanggal.getTime())) return tanggal;
   if (typeof tanggal === "string" && tanggal.trim()) {
     const clean = tanggal.trim().slice(0, 10);
-    const parsed = new Date(`${clean}T19:00:00+07:00`);
+    const parsed = new Date(`${clean}T18:30:00+07:00`);
     if (!isNaN(parsed.getTime())) return parsed;
   }
-  return new Date("2026-09-19T19:00:00+07:00");
+  return new Date("2026-09-19T18:30:00+07:00");
 }
 
 function buildCalendarMonth(dateObj: Date) {
@@ -116,26 +97,6 @@ function buildCalendarMonth(dateObj: Date) {
   };
 }
 
-function MiniCopperOakSvg({ uid }: { uid: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="100%" height="100%" fill="none">
-      <defs>
-        <linearGradient id={`ghMiniOak-${uid}`} x1="5" y1="2" x2="19" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#E6A979" />
-          <stop offset="55%" stopColor="#B8764C" />
-          <stop offset="100%" stopColor="#7C4A2B" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M12 2 C10.4 3.4, 9.6 5.2, 10.6 6.4 C8.4 6.1, 6.8 7.8, 8.2 9.6 C6.2 10.2, 5.8 12.6, 8.2 13.8 C6.9 15.6, 8.2 17.8, 10.7 17.5 L11.5 21.8 L12.5 21.8 L13.3 17.5 C15.8 17.8, 17.1 15.6, 15.8 13.8 C18.2 12.6, 17.8 10.2, 15.8 9.6 C17.2 7.8, 15.6 6.1, 13.4 6.4 C14.4 5.2, 13.6 3.4, 12 2 Z"
-        fill={`url(#ghMiniOak-${uid})`}
-        stroke="#E8B082"
-        strokeWidth="0.6"
-      />
-    </svg>
-  );
-}
-
 export default function GentlemensHeritageTheme({
   data,
   guest,
@@ -150,27 +111,20 @@ export default function GentlemensHeritageTheme({
     guest?.trim() ||
     searchParams?.get("to")?.trim() ||
     searchParams?.get("tamu")?.trim() ||
-    "Sahabat & Kolega";
+    "Sahabat Terbaik";
 
   const [isOpen, setIsOpen] = useState(Boolean(previewMode && previewSection && previewSection > 1));
-  const [sealPhase, setSealPhase] = useState<"sealed" | "unsealing" | "opened">(
-    previewMode && previewSection && previewSection > 1 ? "opened" : "sealed"
-  );
-  const [section, setSection] = useState<2 | 3>(previewSection === 3 ? 3 : 2);
+  const [openingActive, setOpeningActive] = useState(false);
+  const [activeSection, setActiveSection] = useState<1 | 2>(previewSection === 3 ? 2 : 1);
   const [burstKey, setBurstKey] = useState(0);
-  const [pageTurn, setPageTurn] = useState<{
-    phase: "idle" | "leaving" | "entering" | "cover-enter";
-    dir: "next" | "prev";
-    sweepKey: number;
-  }>({ phase: "idle", dir: "next", sweepKey: 0 });
-  const timersRef = useRef<number[]>([]);
+
   const [selectedAccIdx, setSelectedAccIdx] = useState(0);
   const [copiedAcc, setCopiedAcc] = useState(false);
 
   const [rsvpNama, setRsvpNama] = useState(
-    guestName !== "Sahabat & Kolega" ? guestName : ""
+    guestName !== "Sahabat Terbaik" ? guestName : ""
   );
-  const [rsvpHadir, setRsvpHadir] = useState(true);
+  const [rsvpStatus, setRsvpStatus] = useState<"Hadir" | "Tidak Hadir">("Hadir");
   const [rsvpUcapan, setRsvpUcapan] = useState("");
   const [rsvpLoading, setRsvpLoading] = useState(false);
   const [rsvpMsg, setRsvpMsg] = useState<string | null>(null);
@@ -182,9 +136,26 @@ export default function GentlemensHeritageTheme({
     secs: "00",
   });
 
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  // Sync previewSection from Admin / Preview controls without synchronous setState in effect
+  useEffect(() => {
+    if (!previewMode || !previewSection) return;
+    const tid = window.setTimeout(() => {
+      if (previewSection === 1) {
+        setIsOpen(false);
+        setOpeningActive(false);
+      } else {
+        setIsOpen(true);
+        setActiveSection(previewSection === 3 ? 2 : 1);
+      }
+    }, 0);
+    return () => window.clearTimeout(tid);
+  }, [previewMode, previewSection]);
+
   const effectiveIsOpen = previewMode && previewSection ? previewSection > 1 : isOpen;
-  const effectiveSection: 2 | 3 =
-    previewMode && previewSection ? (previewSection === 3 ? 3 : 2) : section;
+  const effectiveSection: 1 | 2 =
+    previewMode && previewSection ? (previewSection === 3 ? 2 : 1) : activeSection;
 
   // Feature flags compatible with ulangtahun personalization checklist
   const rawFitur = Array.isArray(dj.fitur) ? dj.fitur : [];
@@ -197,9 +168,9 @@ export default function GentlemensHeritageTheme({
   const showGallery = isOn("galeri", true);
   const showDresscode = isOn("dresscode", true);
   const showRundown = isOn("rundown", true);
-  const showHiburan = isOn("hiburan", false);
-  const showAmplop = isOn("amplop", false);
-  const showTurutMengundang = isOn("turut_mengundang", false);
+  const showHiburan = isOn("hiburan", true);
+  const showAmplop = isOn("amplop", true);
+  const showTurutMengundang = isOn("turut_mengundang", true);
   const showMusik = isOn("musik", true) && dj.musik_disabled !== true;
 
   const activeCategory: CategoryId = (data?.kategori || dj.kategori || "ulangtahun") as CategoryId;
@@ -209,20 +180,20 @@ export default function GentlemensHeritageTheme({
       : "galeri";
   const gridSpec = getCategoryGridSpec(activeCategory, layoutId);
 
-  // Content fields with authentic Gentlemen's Heritage defaults
-  const judulSampul = (dj.judul_sampul || "YOU ARE INVITED TO CELEBRATE THE").trim();
-  const celebrantName = (data?.nama_anak || "RAYMOND ADITYA").trim();
-  const labelAcara = (dj.label_acara || "40TH BIRTHDAY").replace(/:$/, "").trim();
-  const parentName = (data?.nama_orang_tua || "Keluarga Besar Aditya").trim();
-  const sekeluargaText = (dj.sekeluarga || "Dengan penuh rasa syukur").trim();
+  // Content fields tailored for Young Gentleman / Remaja Pria (17th Milestone)
+  const judulSampul = (dj.judul_sampul || "THE SEVENTEENTH CHAPTER").trim();
+  const celebrantName = (data?.nama_anak || "RAFAEL ADITYA").trim();
+  const labelAcara = (dj.label_acara || "17TH BIRTHDAY").replace(/:$/, "").trim();
+  const parentName = (data?.nama_orang_tua || "Bpk. Hendra Aditya & Ibu Nadia Kusuma").trim();
+  const sekeluargaText = (dj.sekeluarga || "Dengan penuh rasa syukur,").trim();
   const ayatOrGreeting =
     data?.ayat?.trim() ||
-    "Sebuah kehormatan besar apabila Anda berkenan hadir dalam malam perayaan sederhana penuh kehangatan untuk mensyukuri perjalanan usia dan persahabatan yang berharga.";
+    "Sebuah kebahagiaan besar apabila teman-teman dan sahabat berkenan hadir merayakan langkah baru di usia ke-17 — malam penuh cerita, tawa, musik akustik, dan kenangan terbaik bersama.";
   const footerText = (
-    dj.footer_text || "Terima kasih atas doa terbaik dan kehormatan kehadiran Anda."
+    dj.footer_text || "Terima kasih atas doa terbaik dan kehangatan kehadiran teman-teman semua."
   ).trim();
 
-  // Dynamic monogram shield ([INITIAL] / [AGE]) extracted automatically from celebrantName & labelAcara!
+  // Dynamic monogram shield ([INITIAL] / [AGE]) extracted automatically from celebrantName & labelAcara
   const { initial: monogramInitial, age: monogramAge } = extractHeritageMonogram(
     celebrantName,
     labelAcara
@@ -235,18 +206,21 @@ export default function GentlemensHeritageTheme({
   const hariAcara = (dj.hari_acara || "Sabtu").trim();
   const tanggalAcara = (dj.tanggal_acara || "19 September 2026").trim();
   const tanggalSampul = (dj.tanggal_sampul || `${hariAcara}, ${tanggalAcara}`).trim();
-  const jamAcara = formatEventTime(dj.jam_acara || data?.jam, "Pukul 19.00 WIB");
-  const lokasiAcara = (data?.lokasi || "The Oakroom & Whiskey Lounge, Jakarta").trim();
+  const jamAcara = formatEventTime(dj.jam_acara || data?.jam, "Pukul 18.30 WIB");
+  const lokasiAcara = (
+    data?.lokasi || "The Emerald Glasshouse Rooftop, Jakarta Selatan"
+  ).trim();
   const mapsUrl = (data?.maps_url || "").trim();
   const hiburanText = (
-    data?.hiburan || "Live Smooth Jazz Quartet, Specialty Coffee & Artisan Cigar Bar"
+    data?.hiburan || "Live Acoustic Band, Signature Mocktail Bar & Rooftop 360° Photobooth"
   ).trim();
 
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
 
   const dresscodeNote = (
-    dj.dresscode_note || "Dapper & Smart Casual — Deep Hunter Green, Charcoal, Copper, atau Ivory"
+    dj.dresscode_note ||
+    "Smart Dapper & Clean Street-Tailored — Deep Hunter Green, Charcoal, Copper, atau Ivory"
   ).trim();
   const dresscodeSwatches = resolveDresscodeColors(
     dj.dresscode_colors,
@@ -255,10 +229,16 @@ export default function GentlemensHeritageTheme({
   );
 
   const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
+  const coverPhotoUrl = (data?.foto_cover || "").trim();
   const profilePhotoUrl = (data?.foto_acara || data?.foto_cover || "").trim();
-  const turutList = Array.isArray(data?.turut_mengundang)
-    ? data.turut_mengundang.filter((s) => Boolean(s && s.trim()))
-    : [];
+  const turutList =
+    Array.isArray(data?.turut_mengundang) && data.turut_mengundang.some((s) => Boolean(s && s.trim()))
+      ? data.turut_mengundang.filter((s) => Boolean(s && s.trim()))
+      : [
+          "Keluarga Besar Aditya & Kusuma",
+          "Sahabat SMA Kelas XII & Tim Basket",
+          "Pengurus OSIS & Komunitas Musik",
+        ];
 
   const accounts =
     Array.isArray(data?.rekening) && data.rekening.length > 0
@@ -266,10 +246,11 @@ export default function GentlemensHeritageTheme({
       : DEFAULT_ACCOUNTS.map((acc) => ({ ...acc, name: celebrantName }));
 
   const musikUrl = typeof dj.musik_url === "string" ? dj.musik_url : "";
-  const musikJudul = typeof dj.musik_judul === "string" ? dj.musik_judul : "Midnight Oak Jazz";
+  const musikJudul = typeof dj.musik_judul === "string" ? dj.musik_judul : "Midnight Emerald Acoustic";
   const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
   const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
 
+  // Countdown tick keyed strictly on primitive eventTargetMs
   useEffect(() => {
     const update = () => {
       const diff = Math.max(0, eventTargetMs - Date.now());
@@ -289,65 +270,78 @@ export default function GentlemensHeritageTheme({
     return () => window.clearInterval(id);
   }, [eventTargetMs]);
 
+  // Smooth scroll-motion observer with 2-frame settle so Section 2 animates sequentially as user scrolls
   useEffect(() => {
-    const timers = timersRef.current;
-    return () => {
-      timers.forEach((id) => window.clearTimeout(id));
-    };
-  }, []);
+    if (!effectiveIsOpen) return;
+    const rootEl = stageRef.current;
+    if (!rootEl) return;
 
-  const scheduleTimer = (fn: () => void, ms: number) => {
-    const id = window.setTimeout(fn, ms);
-    timersRef.current.push(id);
-  };
+    const targets = Array.from(rootEl.querySelectorAll<HTMLElement>(".gh-reveal"));
+    if (targets.length === 0) return;
+
+    if (previewMode) {
+      targets.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    targets.forEach((el) => el.classList.remove("is-visible"));
+
+    let observer: IntersectionObserver | null = null;
+    let raf1 = 0;
+    let raf2 = 0;
+
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer?.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -36px 0px" }
+        );
+        targets.forEach((el) => observer?.observe(el));
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      observer?.disconnect();
+    };
+  }, [effectiveIsOpen, effectiveSection, previewMode]);
 
   const handleOpenInvitation = () => {
-    if (sealPhase !== "sealed") return;
-    setSealPhase("unsealing");
+    if (openingActive || effectiveIsOpen) return;
     setBurstKey((k) => k + 1);
-    scheduleTimer(() => {
-      setSealPhase("opened");
-      setIsOpen(true);
-      setSection(2);
-      setPageTurn((prev) => ({
-        phase: "cover-enter",
-        dir: "next",
-        sweepKey: prev.sweepKey + 1,
-      }));
-      onPreviewSectionChange?.(2);
-      if (!previewMode) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-      scheduleTimer(() => {
-        setPageTurn((prev) => ({ ...prev, phase: "idle" }));
-      }, 950);
-    }, 1020);
+    setOpeningActive(true);
   };
 
-  const goSection = (next: 2 | 3) => {
-    if (pageTurn.phase === "leaving" || next === effectiveSection) return;
-    const dir: "next" | "prev" = next > effectiveSection ? "next" : "prev";
-    setBurstKey((k) => k + 1);
-    setPageTurn((prev) => ({
-      phase: "leaving",
-      dir,
-      sweepKey: prev.sweepKey + 1,
-    }));
+  const handleOverlayReveal = useCallback(() => {
+    if (!previewMode) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+    }
+    setIsOpen(true);
+    setActiveSection(1);
+    onPreviewSectionChange?.(2);
+  }, [onPreviewSectionChange, previewMode]);
 
-    scheduleTimer(() => {
-      setSection(next);
-      onPreviewSectionChange?.(next);
-      setPageTurn((prev) => ({
-        ...prev,
-        phase: "entering",
-      }));
-      if (!previewMode) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-      scheduleTimer(() => {
-        setPageTurn((prev) => ({ ...prev, phase: "idle" }));
-      }, 720);
-    }, 430);
+  const handleOverlayComplete = useCallback(() => {
+    setOpeningActive(false);
+  }, []);
+
+  const handleSwitchSection = (nextSec: 1 | 2) => {
+    if (nextSec === effectiveSection) return;
+    if (!previewMode) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+    }
+    setActiveSection(nextSec);
+    onPreviewSectionChange?.(nextSec === 1 ? 2 : 3);
   };
 
   const activeAccount = accounts[selectedAccIdx] || accounts[0];
@@ -378,7 +372,7 @@ export default function GentlemensHeritageTheme({
         body: JSON.stringify({
           slug: data?.slug || "gentlemens-heritage",
           nama: rsvpNama.trim(),
-          hadir: rsvpHadir,
+          hadir: rsvpStatus === "Hadir" ? "Hadir" : "Berhalangan",
           ucapan: rsvpUcapan.trim(),
         }),
       });
@@ -393,18 +387,25 @@ export default function GentlemensHeritageTheme({
   };
 
   const gallerySectionBlock = showGallery ? (
-    <GentlemensHeritageGallery spec={gridSpec} items={galleryItems} previewMode={previewMode} />
+    <section className="gh-block gh-reveal is-up">
+      <GentlemensHeritageGallery spec={gridSpec} items={galleryItems} previewMode={previewMode} />
+    </section>
   ) : null;
 
   return (
     <div className={`theme-gentlemens-heritage${previewMode ? " is-preview" : ""}`}>
+      {/* Preserved Studio Desktop & Portrait Backdrops */}
+      <div className="gh-desktop-backdrop" aria-hidden="true" />
+
+      {/* GPU-Composited Falling Copper Oak Leaves & Amber Embers */}
       <FallingGentlemensHeritage
         count={previewMode ? 10 : 18}
         contained={previewMode}
         burstKey={burstKey}
       />
 
-      {showMusik && musikUrl && !previewMode ? (
+      {/* Audio Player mounted seamlessly when opened or during opening transition */}
+      {showMusik && musikUrl && !previewMode && (effectiveIsOpen || openingActive) ? (
         <MusicPlayer
           src={musikUrl}
           title={musikJudul}
@@ -413,109 +414,95 @@ export default function GentlemensHeritageTheme({
         />
       ) : null}
 
-      {/* ==================== SECTION 1: 1:1 LAYERED GENTLEMEN'S HERITAGE DIORAMA COVER ==================== */}
+      {/* Distinct ~2.65s Chronograph Crest Unlock & Emerald Rooftop Zoom Overlay */}
+      <EmeraldVaultOverlay
+        active={openingActive}
+        celebrantName={celebrantName}
+        occasionLabel={labelAcara}
+        initial={monogramInitial}
+        age={monogramAge}
+        onReveal={handleOverlayReveal}
+        onComplete={handleOverlayComplete}
+      />
+
+      {/* ==================== SECTION 1: 1-SCREEN CHAMFERED EMERALD-COPPER YOUNG GENTLEMAN COVER ==================== */}
       {!effectiveIsOpen ? (
         <section
-          className={`gh-cover${sealPhase === "unsealing" ? " is-unsealing" : ""}`}
+          className={`gh-cover${openingActive ? " is-launching" : ""}`}
           aria-label="Sampul Undangan Gentlemen's Heritage"
         >
-          <div className="gh-diorama-stage">
-            {/* 1. TOP-LEFT OPEN MATTE CHARCOAL BLACK ENVELOPE WITH COPPER OAK-LEAF LINER */}
-            <div className="gh-dio-envelope" aria-hidden="true">
-              <div className="gh-dio-env-flap">
-                <div className="gh-dio-env-liner">
-                  <CopperOakLinerSvg />
-                </div>
-              </div>
-              <div className="gh-dio-env-body" />
-            </div>
+          <div className="gh-cover-stage">
+            {/* Diagonal Top-Left Copper Oak, Eucalyptus & Hunter Grosgrain Ribbon */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/gentlemens-heritage/gh-foliage-corner-tl.png"
+              alt=""
+              aria-hidden="true"
+              className="gh-cover-foliage is-tl"
+            />
 
-            {/* CLICKABLE ANTIQUE BRONZE WAX SEAL WITH DYNAMIC [INITIAL]/[AGE] CREST */}
-            <div className="gh-dio-wax-wrap">
-              <span className="gh-seal-halo" aria-hidden="true" />
-              {sealPhase === "unsealing" ? (
-                <div className="gh-unseal-burst" aria-hidden="true">
-                  {UNSEAL_BURST_LEAVES.map((lf, idx) => (
-                    <span
-                      key={`lf-${idx}`}
-                      className="gh-burst-leaf"
-                      style={
-                        {
-                          "--tx": lf.tx,
-                          "--ty": lf.ty,
-                          "--rot": lf.rot,
-                          "--sc": lf.scale,
-                          animationDelay: lf.delay,
-                        } as React.CSSProperties
-                      }
-                    >
-                      <MiniCopperOakSvg uid={`burst-${idx}`} />
-                    </span>
-                  ))}
-                  {UNSEAL_BURST_SPARKS.map((sp, idx) => (
-                    <span
-                      key={`sp-${idx}`}
-                      className="gh-burst-spark"
-                      style={
-                        {
-                          width: sp.size,
-                          height: sp.size,
-                          "--tx": sp.tx,
-                          "--ty": sp.ty,
-                          animationDelay: sp.delay,
-                        } as React.CSSProperties
-                      }
-                    />
-                  ))}
-                </div>
-              ) : null}
-              <button
-                type="button"
-                onClick={handleOpenInvitation}
-                className="gh-dio-wax-btn"
-                aria-label="Klik segel lilin perunggu untuk membuka undangan"
-              >
+            {/* Diagonal Bottom-Right Copper Oak, Pine Needles & Velvet Ribbon */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/gentlemens-heritage/gh-foliage-corner-br.png"
+              alt=""
+              aria-hidden="true"
+              className="gh-cover-foliage is-br"
+            />
+
+            {/* Distinct Chamfered Octagonal Emerald-Copper Architectural Frame */}
+            <div className="gh-bevel-shell">
+              <div className="gh-bevel-window">
+                {/* Living Twilight Rooftop Glasshouse World */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/gentlemens-heritage-wax-seal.png"
-                  alt="Segel Lilin Perunggu"
-                  className="gh-wax-seal-img"
+                  src="/images/gentlemens-heritage/gh-rooftop-world.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="gh-cover-world-img"
                 />
-                <OakShieldCrestSvg
-                  initial={monogramInitial}
-                  age={monogramAge}
-                  variant="seal"
-                  uid="wax-seal"
-                  className="gh-wax-seal-crest"
-                />
-              </button>
-            </div>
+                <div className="gh-cover-world-scrim" aria-hidden="true" />
 
-            {/* 2. CENTER DEEP HUNTER GREEN DECKLE-EDGE HEAVY COTTON CARD */}
-            <div className="gh-dio-card-wrap">
-              <div className="gh-deckle-card">
-                <div className="gh-arch-frame">
-                  <div className="gh-arch-frame-inner">
-                    <OakShieldCrestSvg
-                      initial={monogramInitial}
-                      age={monogramAge}
-                      variant="card"
-                      uid="cover-card"
-                      className="gh-crest-svg"
-                    />
+                {/* Floating Dark Emerald & Burnished Copper Editorial Pane */}
+                <div className="gh-cover-pane">
+                  <div className="gh-cover-pane-inner">
+                    {coverPhotoUrl ? (
+                      <div className="gh-cover-portrait-wrap">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={coverPhotoUrl}
+                          alt={celebrantName}
+                          className="gh-cover-portrait-img"
+                        />
+                        <span className="gh-cover-mono-chip">
+                          {monogramInitial} · {monogramAge}
+                        </span>
+                      </div>
+                    ) : (
+                      <HeritageCrestMedallion
+                        initial={monogramInitial}
+                        age={monogramAge}
+                        size={96}
+                        className="gh-cover-crest"
+                      />
+                    )}
 
                     <span className="gh-cover-kicker">{judulSampul}</span>
-                    <h2 className="gh-cover-age-title">{labelAcara}</h2>
-                    <span className="gh-cover-of-row">OF</span>
                     <h1 className="gh-cover-name">{celebrantName}</h1>
+                    <p className="gh-cover-occasion">{labelAcara}</p>
 
-                    <p className="gh-cover-meta">
-                      {tanggalSampul} | {jamAcara}
-                      <br />
-                      {lokasiAcara}
-                    </p>
+                    <div className="gh-cover-date-pill">
+                      <span>{tanggalSampul}</span>
+                      <span className="gh-dot" aria-hidden="true">
+                        •
+                      </span>
+                      <span>{jamAcara}</span>
+                    </div>
 
-                    <p className="gh-cover-dress">Dress Code: Dapper &amp; Smart Casual</p>
+                    <div className="gh-cover-guest-box">
+                      <span className="gh-cover-guest-lbl">Kepada Yth.</span>
+                      <span className="gh-cover-guest-val">{guestName}</span>
+                    </div>
 
                     <button
                       type="button"
@@ -523,443 +510,529 @@ export default function GentlemensHeritageTheme({
                       className="gh-open-btn"
                     >
                       <span>Buka Undangan</span>
-                      <span aria-hidden="true">→</span>
+                      <span className="gh-open-arrow" aria-hidden="true">
+                        →
+                      </span>
                     </button>
                   </div>
                 </div>
-                <span className="gh-cover-fold-sheen" aria-hidden="true" />
-              </div>
-            </div>
-
-            {/* 3. BOTTOM-LEFT WARM IVORY ARCH CARD ("Details & R.S.V.P." + Personalized Guest Name) */}
-            <div className="gh-dio-arch">
-              <div className="gh-dio-arch-inner">
-                <div className="gh-dio-arch-title">
-                  Details &amp;
-                  <br />
-                  R.S.V.P.
-                </div>
-                <div className="gh-dio-arch-sep" aria-hidden="true" />
-                <div className="gh-dio-guest-label">Kepada Yth.</div>
-                <div className="gh-dio-guest-name">{guestName}</div>
               </div>
             </div>
           </div>
         </section>
       ) : (
-        <main className="gh-stage">
-          {/* Hunter Green & Metallic Copper Silk Veil during Section Switch */}
-          {pageTurn.phase !== "idle" && pageTurn.phase !== "cover-enter" ? (
-            <div
-              key={pageTurn.sweepKey}
-              className={`gh-page-veil is-${pageTurn.dir}${previewMode ? " is-contained" : ""}`}
-              aria-hidden="true"
-            >
-              <span className="gh-veil-silk" />
-              <span className="gh-veil-oak is-1">
-                <MiniCopperOakSvg uid="veil-1" />
-              </span>
-              <span className="gh-veil-oak is-2">
-                <MiniCopperOakSvg uid="veil-2" />
-              </span>
-              <span className="gh-veil-oak is-3">
-                <MiniCopperOakSvg uid="veil-3" />
-              </span>
-            </div>
-          ) : null}
+        /* ==================== OPENED STAGE: SEAMLESS DEEP HUNTER GREEN & COPPER FOLIO ==================== */
+        <main ref={stageRef} className="gh-main-stage">
+          <div className="gh-folio-column">
+            {/* Top Living Rooftop Glasshouse Hero Banner */}
+            <header className="gh-hero-banner">
+              <div className="gh-hero-world-wrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/gentlemens-heritage/gh-rooftop-world.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="gh-hero-world-img"
+                />
+                <div className="gh-hero-gradient" aria-hidden="true" />
 
-          <div
-            className={`gh-main-card-outer${
-              pageTurn.phase !== "idle"
-                ? ` is-turn-${pageTurn.phase} is-dir-${pageTurn.dir}`
-                : ""
-            }`}
-          >
-            <div className="gh-main-card">
-              <span className="gh-card-sheen" aria-hidden="true" />
-              <div className="gh-main-frame">
-                <div className="gh-main-frame-inner">
-                  <div
-                    key={`sec-${effectiveSection}-${pageTurn.sweepKey}`}
-                    className={`gh-body${
-                      pageTurn.phase === "entering" || pageTurn.phase === "cover-enter"
-                        ? " is-cascade"
-                        : ""
-                    }`}
-                  >
-                    {effectiveSection === 2 ? (
-                      /* ==================== SECTION 2: DETAIL ACARA, RUNDOWN, DRESSCODE & GALERI ==================== */
-                      <>
-                        {showProfilUtama ? (
-                          <section className="gh-profile-section">
-                            <OakShieldCrestSvg
-                              initial={monogramInitial}
-                              age={monogramAge}
-                              variant="card"
-                              uid="sec2-crest"
-                              className="gh-crest-svg"
-                            />
+                {/* Diagonal foliage accents framing the hero */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/gentlemens-heritage/gh-foliage-corner-tl.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="gh-hero-foliage is-tl"
+                />
 
-                            {profilePhotoUrl ? (
-                              <div className="gh-profile-photo-wrap">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                  src={profilePhotoUrl}
-                                  alt={celebrantName}
-                                  className="gh-profile-photo"
-                                />
-                              </div>
-                            ) : null}
-
-                            <span className="gh-kicker">{judulSampul}</span>
-                            <h2 className="gh-celebrant-name">{celebrantName}</h2>
-                            <p className="gh-event-copper">{labelAcara}</p>
-
-                            <div className="gh-copper-rule" aria-hidden="true">
-                              <span className="gh-copper-rule-line" />
-                              <span className="gh-copper-diamond" />
-                              <span className="gh-copper-rule-line" />
-                            </div>
-
-                            <p className="gh-parent-line">
-                              {sekeluargaText}
-                              <strong>{parentName}</strong>
-                            </p>
-
-                            <blockquote className="gh-greeting-quote">{ayatOrGreeting}</blockquote>
-                          </section>
-                        ) : null}
-
-                        {/* COUNTDOWN & WAKTU / LOKASI */}
-                        <section>
-                          <div className="gh-section-head">
-                            <span className="gh-kicker">Save The Evening</span>
-                            <h3 className="gh-section-title">Waktu &amp; Lokasi</h3>
-                            <div className="gh-copper-rule" aria-hidden="true">
-                              <span className="gh-copper-rule-line" />
-                              <span className="gh-copper-diamond" />
-                              <span className="gh-copper-rule-line" />
-                            </div>
-                          </div>
-
-                          {showCountdown ? (
-                            <div className="gh-countdown-grid" aria-label="Hitung mundur acara">
-                              <div className="gh-count-box">
-                                <span className="gh-count-val">{countdown.days}</span>
-                                <span className="gh-count-lbl">Hari</span>
-                              </div>
-                              <div className="gh-count-box">
-                                <span className="gh-count-val">{countdown.hours}</span>
-                                <span className="gh-count-lbl">Jam</span>
-                              </div>
-                              <div className="gh-count-box">
-                                <span className="gh-count-val">{countdown.mins}</span>
-                                <span className="gh-count-lbl">Menit</span>
-                              </div>
-                              <div className="gh-count-box">
-                                <span className="gh-count-val">{countdown.secs}</span>
-                                <span className="gh-count-lbl">Detik</span>
-                              </div>
-                            </div>
-                          ) : null}
-
-                          <div className="gh-event-card">
-                            <div className="gh-cal-head">{calendar.monthYear}</div>
-                            <div className="gh-cal-grid" aria-hidden="true">
-                              {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map((dow) => (
-                                <span key={dow} className="gh-cal-dow">
-                                  {dow}
-                                </span>
-                              ))}
-                              {calendar.cells.map((day, idx) => (
-                                <span
-                                  key={idx}
-                                  className={`gh-cal-day${day === calendar.highlightDay ? " is-active" : ""}`}
-                                >
-                                  {day ?? ""}
-                                </span>
-                              ))}
-                            </div>
-
-                            <div className="gh-detail-list">
-                              <div className="gh-detail-row">
-                                <strong>{tanggalSampul}</strong>
-                              </div>
-                              <div className="gh-detail-row">{jamAcara}</div>
-                              <div className="gh-detail-row">{lokasiAcara}</div>
-                            </div>
-
-                            {mapsUrl ? (
-                              <a
-                                href={mapsUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="gh-maps-btn"
-                              >
-                                <span>Buka Google Maps</span>
-                                <span aria-hidden="true">↗</span>
-                              </a>
-                            ) : null}
-                          </div>
-                        </section>
-
-                        {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
-
-                        {/* RUNDOWN SESI ACARA (Standard Ulang Tahun, opsional dapat dimatikan) */}
-                        {showRundown ? (
-                          <section>
-                            <div className="gh-section-head">
-                              <span className="gh-kicker">Evening Programme</span>
-                              <h3 className="gh-section-title">Rundown Acara</h3>
-                              <div className="gh-copper-rule" aria-hidden="true">
-                                <span className="gh-copper-rule-line" />
-                                <span className="gh-copper-diamond" />
-                                <span className="gh-copper-rule-line" />
-                              </div>
-                            </div>
-
-                            <div className="gh-rundown-list">
-                              {rundownItems.map((item, idx) => (
-                                <div key={idx} className="gh-rundown-item">
-                                  {item.time ? (
-                                    <span className="gh-rundown-time">{item.time}</span>
-                                  ) : null}
-                                  <h4 className="gh-rundown-title">{item.title}</h4>
-                                  {item.desc ? <p className="gh-rundown-desc">{item.desc}</p> : null}
-                                </div>
-                              ))}
-                            </div>
-                          </section>
-                        ) : null}
-
-                        {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
-
-                        {/* DRESSCODE PALETTE */}
-                        {showDresscode ? (
-                          <section>
-                            <div className="gh-section-head">
-                              <span className="gh-kicker">Attire Guide</span>
-                              <h3 className="gh-section-title">Dresscode</h3>
-                              <div className="gh-copper-rule" aria-hidden="true">
-                                <span className="gh-copper-rule-line" />
-                                <span className="gh-copper-diamond" />
-                                <span className="gh-copper-rule-line" />
-                              </div>
-                            </div>
-
-                            <div className="gh-dresscode-box">
-                              <div className="gh-swatch-row">
-                                {dresscodeSwatches.map((hex, idx) => (
-                                  <span
-                                    key={`${hex}-${idx}`}
-                                    className="gh-swatch-dot"
-                                    style={{ backgroundColor: hex }}
-                                    aria-hidden="true"
-                                  />
-                                ))}
-                              </div>
-                              <p className="gh-dresscode-note">{dresscodeNote}</p>
-                            </div>
-                          </section>
-                        ) : null}
-
-                        {/* HIBURAN */}
-                        {showHiburan ? (
-                          <section>
-                            <div className="gh-section-head">
-                              <span className="gh-kicker">Evening Highlights</span>
-                              <h3 className="gh-section-title">Hiburan &amp; Sajian</h3>
-                              <div className="gh-copper-rule" aria-hidden="true">
-                                <span className="gh-copper-rule-line" />
-                                <span className="gh-copper-diamond" />
-                                <span className="gh-copper-rule-line" />
-                              </div>
-                            </div>
-                            <div className="gh-hiburan-box">{hiburanText}</div>
-                          </section>
-                        ) : null}
-
-                        {/* TOMBOL LANJUT KE SECTION 3 (TANPA TOMBOL KEMBALI KE SAMPUL) */}
-                        <div className="gh-nav-row">
-                          <button
-                            type="button"
-                            onClick={() => goSection(3)}
-                            className="gh-nav-btn"
-                          >
-                            <span>Konfirmasi Kehadiran &amp; Ucapan</span>
-                            <span aria-hidden="true">→</span>
-                          </button>
-                        </div>
-                      </>
-                    ) : (
-                      /* ==================== SECTION 3: TURUT MENGUNDANG, AMPLOP DIGITAL & RSVP ==================== */
-                      <>
-                        {/* TURUT MENGUNDANG (selalu di bagian paling atas Section 3 bila aktif) */}
-                        {showTurutMengundang && turutList.length > 0 ? (
-                          <section>
-                            <div className="gh-section-head">
-                              <span className="gh-kicker">With Esteem</span>
-                              <h3 className="gh-section-title">Turut Mengundang</h3>
-                              <div className="gh-copper-rule" aria-hidden="true">
-                                <span className="gh-copper-rule-line" />
-                                <span className="gh-copper-diamond" />
-                                <span className="gh-copper-rule-line" />
-                              </div>
-                            </div>
-                            <div className="gh-turut-box">
-                              <ul className="gh-turut-list">
-                                {turutList.map((name, idx) => (
-                                  <li key={idx}>{name}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          </section>
-                        ) : null}
-
-                        {/* AMPLOP DIGITAL / BIRTHDAY GIFT */}
-                        {showAmplop && activeAccount ? (
-                          <section>
-                            <div className="gh-section-head">
-                              <span className="gh-kicker">Milestone Gift</span>
-                              <h3 className="gh-section-title">Kirim Hadiah</h3>
-                              <div className="gh-copper-rule" aria-hidden="true">
-                                <span className="gh-copper-rule-line" />
-                                <span className="gh-copper-diamond" />
-                                <span className="gh-copper-rule-line" />
-                              </div>
-                            </div>
-
-                            <div className="gh-gift-box">
-                              {accounts.length > 1 ? (
-                                <div className="gh-bank-tabs">
-                                  {accounts.map((acc, idx) => (
-                                    <button
-                                      key={`${acc.label}-${idx}`}
-                                      type="button"
-                                      onClick={() => {
-                                        setSelectedAccIdx(idx);
-                                        setCopiedAcc(false);
-                                      }}
-                                      className={`gh-bank-tab${selectedAccIdx === idx ? " is-active" : ""}`}
-                                    >
-                                      {acc.label}
-                                    </button>
-                                  ))}
-                                </div>
-                              ) : null}
-
-                              <div className="gh-bank-number">{activeAccount.no}</div>
-                              <div className="gh-bank-holder">
-                                {activeAccount.label} · a.n. {activeAccount.name}
-                              </div>
-                              <button
-                                type="button"
-                                onClick={handleCopyAccount}
-                                className="gh-copy-btn"
-                              >
-                                {copiedAcc ? "✓ Nomor Disalin" : "Salin Nomor Rekening"}
-                              </button>
-                            </div>
-                          </section>
-                        ) : null}
-
-                        {/* RSVP & UCAPAN (tanpa daftar riwayat ucapan publik tamu lain) */}
-                        <section>
-                          <div className="gh-section-head">
-                            <span className="gh-kicker">R.S.V.P.</span>
-                            <h3 className="gh-section-title">Konfirmasi &amp; Ucapan</h3>
-                            <div className="gh-copper-rule" aria-hidden="true">
-                              <span className="gh-copper-rule-line" />
-                              <span className="gh-copper-diamond" />
-                              <span className="gh-copper-rule-line" />
-                            </div>
-                          </div>
-
-                          <form onSubmit={handleRsvpSubmit} className="gh-rsvp-form">
-                            <div className="gh-field">
-                              <label htmlFor="gh-rsvp-nama">Nama Tamu</label>
-                              <input
-                                id="gh-rsvp-nama"
-                                type="text"
-                                className="gh-input"
-                                value={rsvpNama}
-                                onChange={(e) => setRsvpNama(e.target.value)}
-                                placeholder="Tuliskan nama Anda"
-                                required
-                              />
-                            </div>
-
-                            <div className="gh-field">
-                              <label>Konfirmasi Kehadiran</label>
-                              <div className="gh-attend-row">
-                                <button
-                                  type="button"
-                                  onClick={() => setRsvpHadir(true)}
-                                  className={`gh-attend-btn${rsvpHadir ? " is-active" : ""}`}
-                                >
-                                  ✓ Hadir Merayakan
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setRsvpHadir(false)}
-                                  className={`gh-attend-btn${!rsvpHadir ? " is-active" : ""}`}
-                                >
-                                  Maaf Berhalangan
-                                </button>
-                              </div>
-                            </div>
-
-                            <div className="gh-field">
-                              <label htmlFor="gh-rsvp-ucapan">Ucapan &amp; Doa</label>
-                              <textarea
-                                id="gh-rsvp-ucapan"
-                                className="gh-textarea"
-                                value={rsvpUcapan}
-                                onChange={(e) => setRsvpUcapan(e.target.value)}
-                                placeholder="Tuliskan doa dan ucapan terbaik Anda..."
-                              />
-                            </div>
-
-                            <button
-                              type="submit"
-                              disabled={rsvpLoading}
-                              className="gh-submit-btn"
-                            >
-                              {rsvpLoading ? "Mengirim..." : "Kirim Konfirmasi"}
-                            </button>
-
-                            {rsvpMsg ? <p className="gh-rsvp-msg">{rsvpMsg}</p> : null}
-                          </form>
-                        </section>
-
-                        <div className="gh-nav-row">
-                          <button
-                            type="button"
-                            onClick={() => goSection(2)}
-                            className="gh-nav-btn is-secondary"
-                          >
-                            <span aria-hidden="true">←</span>
-                            <span>Kembali ke Detail Acara</span>
-                          </button>
-                        </div>
-
-                        <footer className="gh-footer">
-                          <OakShieldCrestSvg
-                            initial={monogramInitial}
-                            age={monogramAge}
-                            variant="card"
-                            uid="footer-crest"
-                            className="gh-footer-crest"
-                          />
-                          <p className="gh-footer-text">{footerText}</p>
-                        </footer>
-                      </>
-                    )}
-                  </div>
+                <div className="gh-hero-overlay-copy">
+                  <HeritageCrestMedallion
+                    initial={monogramInitial}
+                    age={monogramAge}
+                    size={88}
+                    className="gh-hero-crest"
+                  />
+                  <span className="gh-hero-kicker">{judulSampul}</span>
+                  <h1 className="gh-hero-name">{celebrantName}</h1>
+                  <p className="gh-hero-occasion">{labelAcara}</p>
                 </div>
               </div>
+
+              {/* Seamless Decorative Slate & Pocket Compass Ledge Strip */}
+              <div className="gh-ledge-strip" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/gentlemens-heritage/gh-slate-ledge.jpg"
+                  alt=""
+                  className="gh-ledge-img"
+                />
+                <div className="gh-ledge-fade" />
+              </div>
+            </header>
+
+            {/* Continuous Seamless Hunter-Green Cotton Folio Body */}
+            <div
+              key={`gh-sec-${effectiveSection}`}
+              className="gh-folio-body"
+            >
+              {effectiveSection === 1 ? (
+                /* ==================== SECTION 1: DETAIL PESTA ==================== */
+                <>
+                  {/* PROFIL UTAMA */}
+                  {showProfilUtama ? (
+                    <section className="gh-block gh-profile-block gh-reveal is-up">
+                      {profilePhotoUrl ? (
+                        <div className="gh-profile-photo-frame">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={profilePhotoUrl}
+                            alt={celebrantName}
+                            className="gh-profile-photo"
+                          />
+                        </div>
+                      ) : null}
+
+                      <span className="gh-kicker">Celebrating The Milestone</span>
+                      <h2 className="gh-display-name">{celebrantName}</h2>
+                      <p className="gh-display-sub">{labelAcara}</p>
+                      <HeritageCompassRuleSvg />
+
+                      <p className="gh-parent-line">
+                        {sekeluargaText}
+                        <strong>{parentName}</strong>
+                      </p>
+
+                      <blockquote className="gh-quote-text">{ayatOrGreeting}</blockquote>
+                    </section>
+                  ) : null}
+
+                  {/* PERSONAL VIP ROOFTOP ACCESS PASS (Young Gentleman Club Pass) */}
+                  <section className="gh-block gh-reveal is-scale">
+                    <div className="gh-vip-pass">
+                      <div className="gh-vip-pass-top">
+                        <div className="gh-vip-pass-brand">
+                          <span className="gh-vip-badge">VIP ACCESS PASS</span>
+                          <span className="gh-vip-mono">
+                            {monogramInitial} / {monogramAge}
+                          </span>
+                        </div>
+                        <div className="gh-vip-guest-row">
+                          <span className="gh-vip-lbl">GUEST OF HONOR</span>
+                          <strong className="gh-vip-guest">{guestName}</strong>
+                        </div>
+                      </div>
+                      <div className="gh-vip-perf" aria-hidden="true">
+                        <span className="gh-vip-notch is-l" />
+                        <span className="gh-vip-dash" />
+                        <span className="gh-vip-notch is-r" />
+                      </div>
+                      <div className="gh-vip-pass-meta">
+                        <div>
+                          <span className="gh-vip-lbl">DATE</span>
+                          <strong>{tanggalSampul}</strong>
+                        </div>
+                        <div>
+                          <span className="gh-vip-lbl">TIME</span>
+                          <strong>{jamAcara}</strong>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* WAKTU, COUNTDOWN & LOKASI */}
+                  <section className="gh-block gh-reveal is-up">
+                    <div className="gh-section-head">
+                      <span className="gh-kicker">Save The Evening</span>
+                      <h3 className="gh-section-title">Waktu &amp; Lokasi</h3>
+                      <HeritageCompassRuleSvg />
+                    </div>
+
+                    {showCountdown ? (
+                      <div className="gh-countdown-grid" aria-label="Hitung mundur acara">
+                        <div className="gh-count-box">
+                          <span className="gh-count-val">{countdown.days}</span>
+                          <span className="gh-count-lbl">Hari</span>
+                        </div>
+                        <div className="gh-count-box">
+                          <span className="gh-count-val">{countdown.hours}</span>
+                          <span className="gh-count-lbl">Jam</span>
+                        </div>
+                        <div className="gh-count-box">
+                          <span className="gh-count-val">{countdown.mins}</span>
+                          <span className="gh-count-lbl">Menit</span>
+                        </div>
+                        <div className="gh-count-box">
+                          <span className="gh-count-val">{countdown.secs}</span>
+                          <span className="gh-count-lbl">Detik</span>
+                        </div>
+                      </div>
+                    ) : null}
+
+                    <div className="gh-event-card">
+                      <div className="gh-cal-head">{calendar.monthYear}</div>
+                      <div className="gh-cal-grid" aria-hidden="true">
+                        {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map((dow) => (
+                          <span key={dow} className="gh-cal-dow">
+                            {dow}
+                          </span>
+                        ))}
+                        {calendar.cells.map((day, idx) => (
+                          <span
+                            key={idx}
+                            className={`gh-cal-day${day === calendar.highlightDay ? " is-active" : ""}`}
+                          >
+                            {day ?? ""}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="gh-detail-list">
+                        <div className="gh-detail-item">
+                          <span className="gh-detail-ico">
+                            <HeritageIconSvg name="calendar" size={15} />
+                          </span>
+                          <strong>{tanggalSampul}</strong>
+                        </div>
+                        <div className="gh-detail-item">
+                          <span className="gh-detail-ico">
+                            <HeritageIconSvg name="clock" size={15} />
+                          </span>
+                          <span>{jamAcara}</span>
+                        </div>
+                        <div className="gh-detail-item">
+                          <span className="gh-detail-ico">
+                            <HeritageIconSvg name="pin" size={15} />
+                          </span>
+                          <span>{lokasiAcara}</span>
+                        </div>
+                      </div>
+
+                      {mapsUrl ? (
+                        <a
+                          href={mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="gh-maps-btn"
+                        >
+                          <span>Buka Google Maps</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      ) : null}
+                    </div>
+                  </section>
+
+                  {/* ROOFTOP CELEBRATION HALL SHOWCASE */}
+                  <section className="gh-block gh-reveal is-scale">
+                    <div className="gh-hall-card">
+                      <div className="gh-hall-media">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/gentlemens-heritage/gh-rooftop-hall.jpg"
+                          alt="Suasana Rooftop Dinner & Kue Ulang Tahun"
+                          loading="lazy"
+                        />
+                        <div className="gh-hall-scrim" />
+                        <span className="gh-hall-tag">EMERALD ROOFTOP TABLE</span>
+                      </div>
+                      <div className="gh-hall-copy">
+                        <h4>Malam Perayaan &amp; Jamuan Hangat</h4>
+                        <p>
+                          Suasana makan malam di bawah cahaya lampu Edison, ditemani musik akustik
+                          dan obrolan santai bersama sahabat terdekat.
+                        </p>
+                      </div>
+                    </div>
+                  </section>
+
+                  {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
+
+                  {/* RUNDOWN ACARA */}
+                  {showRundown ? (
+                    <section className="gh-block gh-reveal is-left">
+                      <div className="gh-section-head">
+                        <span className="gh-kicker">Evening Programme</span>
+                        <h3 className="gh-section-title">Rundown Acara</h3>
+                        <HeritageCompassRuleSvg />
+                      </div>
+
+                      <div className="gh-rundown-list">
+                        {rundownItems.map((item, idx) => (
+                          <div key={idx} className="gh-rundown-item">
+                            {item.time ? (
+                              <span className="gh-rundown-time">{item.time}</span>
+                            ) : null}
+                            <h4 className="gh-rundown-title">{item.title}</h4>
+                            {item.desc ? <p className="gh-rundown-desc">{item.desc}</p> : null}
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
+
+                  {/* DRESSCODE PALETTE */}
+                  {showDresscode ? (
+                    <section className="gh-block gh-reveal is-right">
+                      <div className="gh-section-head">
+                        <span className="gh-kicker">Attire Guide</span>
+                        <h3 className="gh-section-title">Dresscode</h3>
+                        <HeritageCompassRuleSvg />
+                      </div>
+
+                      <div className="gh-dresscode-box">
+                        <div className="gh-swatch-row">
+                          {dresscodeSwatches.map((hex, idx) => (
+                            <span
+                              key={`${hex}-${idx}`}
+                              className="gh-swatch-dot"
+                              style={{ backgroundColor: hex }}
+                              aria-hidden="true"
+                            />
+                          ))}
+                        </div>
+                        <p className="gh-dresscode-note">{dresscodeNote}</p>
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {/* HIBURAN & SAJIAN */}
+                  {showHiburan ? (
+                    <section className="gh-block gh-reveal is-up">
+                      <div className="gh-section-head">
+                        <span className="gh-kicker">Night Highlights</span>
+                        <h3 className="gh-section-title">Hiburan &amp; Sajian</h3>
+                        <HeritageCompassRuleSvg />
+                      </div>
+                      <div className="gh-hiburan-box">
+                        <span className="gh-hiburan-ico">
+                          <HeritageIconSvg name="sparkles" size={18} />
+                        </span>
+                        <p>{hiburanText}</p>
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {/* CTA LANJUT KE SECTION 2 */}
+                  <div className="gh-block gh-nav-cta-wrap gh-reveal is-up">
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchSection(2)}
+                      className="gh-primary-btn"
+                    >
+                      <span>Kado Digital &amp; Konfirmasi Kehadiran</span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </>
+              ) : (
+                /* ==================== SECTION 2: TURUT MENGUNDANG, KADO DIGITAL & RSVP ==================== */
+                <>
+                  {/* TURUT MENGUNDANG (Paling atas Section 2!) */}
+                  {showTurutMengundang && turutList.length > 0 ? (
+                    <section className="gh-block gh-reveal is-up">
+                      <div className="gh-section-head">
+                        <span className="gh-kicker">Special Guests &amp; Circle</span>
+                        <h3 className="gh-section-title">Turut Mengundang</h3>
+                        <HeritageCompassRuleSvg />
+                      </div>
+                      <div className="gh-turut-card">
+                        <ul className="gh-turut-list">
+                          {turutList.map((nama, idx) => (
+                            <li key={idx} className="gh-turut-item">
+                              <span className="gh-turut-ico">
+                                <HeritageIconSvg name="users" size={14} />
+                              </span>
+                              <span>{nama}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {/* KADO DIGITAL / AMPLOP DIGITAL */}
+                  {showAmplop ? (
+                    <section className="gh-block gh-reveal is-left">
+                      <div className="gh-section-head">
+                        <span className="gh-kicker">Birthday Gift</span>
+                        <h3 className="gh-section-title">Kado Digital</h3>
+                        <HeritageCompassRuleSvg />
+                      </div>
+
+                      <p className="gh-gift-intro">
+                        Kehadiran dan doa terbaik dari teman-teman adalah hadiah terindah. Namun bila
+                        ingin mengirimkan tanda kasih secara digital, dapat melalui rekening berikut:
+                      </p>
+
+                      <div className="gh-acc-tabs" role="tablist" aria-label="Pilih rekening kado">
+                        {accounts.map((acc, idx) => (
+                          <button
+                            key={acc.id || idx}
+                            type="button"
+                            role="tab"
+                            aria-selected={selectedAccIdx === idx}
+                            onClick={() => {
+                              setSelectedAccIdx(idx);
+                              setCopiedAcc(false);
+                            }}
+                            className={`gh-acc-tab${selectedAccIdx === idx ? " is-active" : ""}`}
+                          >
+                            {acc.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {activeAccount ? (
+                        <div className="gh-acc-card">
+                          <div className="gh-acc-card-head">
+                            <span className="gh-acc-badge">{activeAccount.label}</span>
+                            <span className="gh-acc-ico">
+                              <HeritageIconSvg name="gift" size={16} />
+                            </span>
+                          </div>
+                          <div className="gh-acc-no">{activeAccount.no}</div>
+                          <div className="gh-acc-name">a.n. {activeAccount.name}</div>
+                          <button
+                            type="button"
+                            onClick={handleCopyAccount}
+                            className="gh-copy-btn"
+                          >
+                            <HeritageIconSvg name={copiedAcc ? "check" : "copy"} size={14} />
+                            <span>{copiedAcc ? "Nomor Tersalin!" : "Salin Nomor Rekening"}</span>
+                          </button>
+                        </div>
+                      ) : null}
+                    </section>
+                  ) : null}
+
+                  {/* KONFIRMASI KEHADIRAN & UCAPAN (2 OPSI: HADIR / TIDAK HADIR) */}
+                  <section className="gh-block gh-reveal is-right">
+                    <div className="gh-section-head">
+                      <span className="gh-kicker">R.S.V.P &amp; Birthday Wishes</span>
+                      <h3 className="gh-section-title">Konfirmasi Kehadiran</h3>
+                      <HeritageCompassRuleSvg />
+                    </div>
+
+                    <form onSubmit={handleRsvpSubmit} className="gh-rsvp-form">
+                      <div className="gh-field">
+                        <label htmlFor="gh-rsvp-nama" className="gh-label">
+                          Nama Lengkap
+                        </label>
+                        <input
+                          id="gh-rsvp-nama"
+                          type="text"
+                          required
+                          value={rsvpNama}
+                          onChange={(e) => setRsvpNama(e.target.value)}
+                          placeholder="Masukkan nama Anda"
+                          className="gh-input"
+                        />
+                      </div>
+
+                      <div className="gh-field">
+                        <span className="gh-label">Konfirmasi Kehadiran</span>
+                        <div className="gh-rsvp-toggle" role="radiogroup" aria-label="Status kehadiran">
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={rsvpStatus === "Hadir"}
+                            onClick={() => setRsvpStatus("Hadir")}
+                            className={`gh-rsvp-choice${rsvpStatus === "Hadir" ? " is-active" : ""}`}
+                          >
+                            Hadir
+                          </button>
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={rsvpStatus === "Tidak Hadir"}
+                            onClick={() => setRsvpStatus("Tidak Hadir")}
+                            className={`gh-rsvp-choice${rsvpStatus === "Tidak Hadir" ? " is-active" : ""}`}
+                          >
+                            Tidak Hadir
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="gh-field">
+                        <label htmlFor="gh-rsvp-ucapan" className="gh-label">
+                          Ucapan &amp; Doa
+                        </label>
+                        <textarea
+                          id="gh-rsvp-ucapan"
+                          rows={3}
+                          value={rsvpUcapan}
+                          onChange={(e) => setRsvpUcapan(e.target.value)}
+                          placeholder="Tulis ucapan & doa terbaik untuk ulang tahun..."
+                          className="gh-textarea"
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={rsvpLoading}
+                        className="gh-primary-btn"
+                      >
+                        {rsvpLoading ? "Mengirim..." : "Kirim Konfirmasi & Ucapan"}
+                      </button>
+
+                      {rsvpMsg ? <p className="gh-rsvp-msg">{rsvpMsg}</p> : null}
+                    </form>
+                  </section>
+
+                  {/* GRAND CLOSING EMERALD ROOFTOP VISTA */}
+                  <footer className="gh-closing-vista gh-reveal is-scale">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/gentlemens-heritage/gh-rooftop-world.jpg"
+                      alt=""
+                      aria-hidden="true"
+                      className="gh-closing-bg"
+                    />
+                    <div className="gh-closing-scrim" aria-hidden="true" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/gentlemens-heritage/gh-foliage-corner-br.png"
+                      alt=""
+                      aria-hidden="true"
+                      className="gh-closing-foliage"
+                    />
+                    <div className="gh-closing-content">
+                      <HeritageCrestMedallion
+                        initial={monogramInitial}
+                        age={monogramAge}
+                        size={78}
+                        className="gh-closing-crest"
+                      />
+                      <span className="gh-kicker">See You On The Rooftop</span>
+                      <h4 className="gh-closing-name">{celebrantName}</h4>
+                      <p className="gh-closing-note">{footerText}</p>
+                    </div>
+                  </footer>
+                </>
+              )}
             </div>
           </div>
+
+          {/* STICKY 2-SECTION NAVIGATION PILL (NO AUTO SCROLL BADGE) */}
+          <nav className="gh-bottom-nav" aria-label="Navigasi bagian undangan">
+            <button
+              type="button"
+              onClick={() => handleSwitchSection(1)}
+              className={`gh-bottom-pill${effectiveSection === 1 ? " is-active" : ""}`}
+            >
+              <HeritageIconSvg name="compass" size={14} />
+              <span>Detail Pesta</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSwitchSection(2)}
+              className={`gh-bottom-pill${effectiveSection === 2 ? " is-active" : ""}`}
+            >
+              <HeritageIconSvg name="gift" size={14} />
+              <span>Kado &amp; RSVP</span>
+            </button>
+          </nav>
         </main>
       )}
     </div>

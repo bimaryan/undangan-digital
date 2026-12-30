@@ -1,30 +1,29 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { MarrakechStarHaloSvg } from "./MarrakechOrnamentsSvg";
 
 type MarrakechMosaicOverlayProps = {
   active: boolean;
-  origin?: { x: number; y: number } | null;
   onDoorsPeak?: () => void;
   onComplete?: () => void;
-  heroImage?: string;
 };
 
-type Stage = "idle" | "drop" | "unfold" | "fadeout";
+type Stage = "idle" | "prism" | "glide" | "fadeout";
 
 /**
- * Signature Marrakech Mosaic Opening — 4-Way Diagonal Glazed Zellige Ceramic Iris
- * & Descending Studio-Photographed Stained-Glass Moroccan Lantern.
+ * Signature Marrakech Mosaic 7-Asset Opening (~2.75s):
+ * "Stained-Glass Prism & Moorish Keyhole Glide"
  *
- * 100% distinct mechanic from Ottoman Courtyard (3D hinged doors) & Olive Grove (3D lantern approach):
- * 1. "drop" (0–460ms): Four real glazed Zellige ceramic mosaic diamond quadrants close smoothly
- *    around the center with golden brass inlay joints while a single hero studio-photographed
- *    stained-glass Moroccan lantern descends from the top, projecting warm turquoise, saffron &
- *    tangerine jewel-glass caustics across the mosaic.
- * 2. "unfold" (460–1480ms): The 4 Zellige ceramic quadrants glide apart diagonally toward all
- *    four corners (a true Moroccan diamond iris unfold!), revealing the opened invitation
- *    underneath at peak illumination (920ms) as the illuminated lantern lifts smoothly away.
- * 3. "fadeout" (1480–1860ms): Warm saffron & stained-glass prism glow dissolves cleanly.
+ * 1. "prism" (0–560ms): Sunlit Moroccan Riad courtyard gleams behind the carved Tadelakt
+ *    Moorish horseshoe keyhole portal, flanked by the kumquat orange tree and mint tea tray.
+ *    At the arch apex, the stained-glass Moroccan lantern illuminates inside a rotating
+ *    8-point Zellige prism halo in turquoise, saffron, and warm apricot.
+ * 2. "glide" (560–2080ms): Section 1 mounts seamlessly behind the portal at 740ms while the
+ *    Zellige prism expands and dissolves, the stained-glass lantern rises gently, the Moorish
+ *    keyhole portal glides past the camera, and the citrus tree & tea tray part wide.
+ * 3. "fadeout" (2080–2750ms): Sunlit sandy-ivory haze dissolves cleanly to reveal the opened
+ *    Marrakech Mosaic invitation sheet.
  */
 export function MarrakechMosaicOverlay({
   active,
@@ -33,15 +32,10 @@ export function MarrakechMosaicOverlay({
 }: MarrakechMosaicOverlayProps) {
   if (!active) return null;
 
-  return (
-    <MarrakechZelligeIrisStage
-      onDoorsPeak={onDoorsPeak}
-      onComplete={onComplete}
-    />
-  );
+  return <MarrakechKeyholePortalStage onDoorsPeak={onDoorsPeak} onComplete={onComplete} />;
 }
 
-function MarrakechZelligeIrisStage({
+function MarrakechKeyholePortalStage({
   onDoorsPeak,
   onComplete,
 }: {
@@ -63,10 +57,10 @@ function MarrakechZelligeIrisStage({
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
     if (prefersReduced) {
-      const raf = window.requestAnimationFrame(() => setStage("unfold"));
+      const raf = window.requestAnimationFrame(() => setStage("glide"));
       const tPeak = window.setTimeout(() => peakRef.current?.(), 140);
-      const tFade = window.setTimeout(() => setStage("fadeout"), 240);
-      const tDone = window.setTimeout(() => completeRef.current?.(), 460);
+      const tFade = window.setTimeout(() => setStage("fadeout"), 280);
+      const tDone = window.setTimeout(() => completeRef.current?.(), 540);
       return () => {
         window.cancelAnimationFrame(raf);
         window.clearTimeout(tPeak);
@@ -75,16 +69,15 @@ function MarrakechZelligeIrisStage({
       };
     }
 
-    const raf = window.requestAnimationFrame(() => setStage("drop"));
-    const tUnfold = window.setTimeout(() => setStage("unfold"), 460);
-    // Mount Section 2 right as the 4 diagonal ceramic quadrants begin parting cleanly from center
-    const tPeak = window.setTimeout(() => peakRef.current?.(), 540);
-    const tFade = window.setTimeout(() => setStage("fadeout"), 1480);
-    const tDone = window.setTimeout(() => completeRef.current?.(), 1860);
+    const raf = window.requestAnimationFrame(() => setStage("prism"));
+    const tGlide = window.setTimeout(() => setStage("glide"), 560);
+    const tPeak = window.setTimeout(() => peakRef.current?.(), 740);
+    const tFade = window.setTimeout(() => setStage("fadeout"), 2080);
+    const tDone = window.setTimeout(() => completeRef.current?.(), 2750);
 
     return () => {
       window.cancelAnimationFrame(raf);
-      window.clearTimeout(tUnfold);
+      window.clearTimeout(tGlide);
       window.clearTimeout(tPeak);
       window.clearTimeout(tFade);
       window.clearTimeout(tDone);
@@ -92,79 +85,65 @@ function MarrakechZelligeIrisStage({
   }, []);
 
   return (
-    <div
-      className={`mrm-iris-overlay is-${stage}`}
-      aria-hidden="true"
-      role="presentation"
-    >
-      {/* 4-Way Diagonal Glazed Zellige Ceramic Mosaic Quadrants (Slide Outward to 4 Corners!) */}
-      <div className="mrm-iris-quad is-tl">
-        <div className="mrm-iris-quad-tile" />
-        <div className="mrm-iris-quad-rim" />
-      </div>
-      <div className="mrm-iris-quad is-tr">
-        <div className="mrm-iris-quad-tile" />
-        <div className="mrm-iris-quad-rim" />
-      </div>
-      <div className="mrm-iris-quad is-bl">
-        <div className="mrm-iris-quad-tile" />
-        <div className="mrm-iris-quad-rim" />
-      </div>
-      <div className="mrm-iris-quad is-br">
-        <div className="mrm-iris-quad-tile" />
-        <div className="mrm-iris-quad-rim" />
+    <div className={`mrm-portal-overlay is-${stage}`} aria-hidden="true" role="presentation">
+      {/* Sunlit Moroccan Riad Courtyard & Zellige Reflecting Pool */}
+      <div className="mrm-ov-world">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/marrakech-mosaic/mm-riad-world.jpg"
+          alt=""
+          className="mrm-ov-world-img"
+        />
+        <div className="mrm-ov-world-veil" />
       </div>
 
-      {/* Central Brass 8-Point Khatam Diamond Seal Locking the 4 Quadrants Before Unfold */}
-      <div className="mrm-iris-khatam-lock">
-        <svg viewBox="0 0 180 180" fill="none" className="mrm-iris-khatam-svg">
-          <rect
-            x="32"
-            y="32"
-            width="116"
-            height="116"
-            rx="6"
-            fill="rgba(16, 86, 96, 0.9)"
-            stroke="#F2D07E"
-            strokeWidth="2.4"
-          />
-          <rect
-            x="32"
-            y="32"
-            width="116"
-            height="116"
-            rx="6"
-            transform="rotate(45 90 90)"
-            fill="rgba(223, 122, 59, 0.86)"
-            stroke="#FCE4A6"
-            strokeWidth="2.2"
-          />
-          <circle
-            cx="90"
-            cy="90"
-            r="34"
-            fill="rgba(255, 248, 226, 0.18)"
-            stroke="#FFF2CE"
-            strokeWidth="1.6"
-          />
-        </svg>
+      {/* Rotating 8-Point Zellige Geometric Prism Burst */}
+      <div className="mrm-ov-prism-burst">
+        <MarrakechStarHaloSvg className="mrm-ov-prism-svg" />
       </div>
 
-      {/* Prismatic Stained-Glass Jewel Light Rays (Turquoise, Saffron & Warm Apricot) */}
-      <div className="mrm-iris-prism-rays" />
-
-      {/* Single Hero Studio-Photographed Stained-Glass Moroccan Lantern Descending From Top */}
-      <div className="mrm-iris-hero-lantern">
-        <div className="mrm-iris-lantern-sway">
-          <div className="mrm-iris-lantern-halo" />
+      {/* Center Stage Framing the Moorish Keyhole Arch + Stained-Glass Lantern + Foreground Props */}
+      <div className="mrm-ov-stage">
+        {/* Hanging Moroccan Stained-Glass Lantern */}
+        <div className="mrm-ov-lantern-wrap">
+          <div className="mrm-ov-lantern-halo" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/marrakech-stained-lantern-hd.png"
+            src="/images/marrakech-mosaic/mm-stained-lantern.png"
             alt=""
-            className="mrm-iris-lantern-img"
+            className="mrm-ov-lantern-img"
           />
         </div>
+
+        {/* Carved Tadelakt & Zellige Moorish Horseshoe Keyhole Portal */}
+        <div className="mrm-ov-arch-wrap">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/marrakech-mosaic/mm-keyhole-portal.png"
+            alt=""
+            className="mrm-ov-arch-img"
+          />
+        </div>
+
+        {/* Left Foreground Prop: Moroccan Kumquat Orange Tree in Zellige Pot */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/marrakech-mosaic/mm-orange-tree-left.png"
+          alt=""
+          className="mrm-ov-prop-left"
+        />
+
+        {/* Right Foreground Prop: Moroccan Mint Tea Set & Stained-Glass Table Lantern */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/marrakech-mosaic/mm-tea-tray-right.png"
+          alt=""
+          className="mrm-ov-prop-right"
+        />
       </div>
+
+      {/* Sunlit Warm Apricot-Ivory Unveil Wash */}
+      <div className="mrm-ov-wash" />
     </div>
   );
 }

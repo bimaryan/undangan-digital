@@ -201,3 +201,45 @@ export function SkywardLocationIconSvg({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/**
+ * Vintage Riveted Brass Corner Bracket for Aviation Cards
+ */
+export function SkywardCornerRivetSvg({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 42 42" fill="none" className={className} aria-hidden="true">
+      <path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="#B0853B" strokeWidth="1.4" strokeOpacity="0.86" />
+      <path d="M7 33V8.5C7 7.6 7.6 7 8.5 7H33" stroke="#547189" strokeWidth="0.85" strokeOpacity="0.56" />
+      <circle cx="7.5" cy="7.5" r="2.1" fill="#C9A255" stroke="#5E3922" strokeWidth="0.65" />
+      <circle cx="19" cy="7.5" r="1.2" fill="#B0853B" fillOpacity="0.8" />
+      <circle cx="7.5" cy="19" r="1.2" fill="#B0853B" fillOpacity="0.8" />
+    </svg>
+  );
+}
+
+/**
+ * Rotating 360° Vintage Brass Aviation Compass Bearing Ring (Opening Overlay)
+ */
+export function SkywardCompassDialRingSvg({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 240 240" fill="none" className={className} aria-hidden="true">
+      <g transform="translate(120, 120)">
+        <circle r="108" stroke="#E9CA86" strokeWidth="1.25" strokeOpacity="0.82" />
+        <circle r="96" stroke="#E9CA86" strokeWidth="0.9" strokeDasharray="3 5" strokeOpacity="0.72" />
+        <circle r="76" stroke="#9FC3DA" strokeWidth="0.85" strokeDasharray="2 6" strokeOpacity="0.62" />
+        {/* Cardinal pointers */}
+        <path d="M0 -114L6 -92H-6L0 -114Z" fill="#F9E5B4" />
+        <path d="M0 114L6 92H-6L0 114Z" fill="#C89E4A" />
+        <path d="M-114 0L-92 -6V6L-114 0Z" fill="#E9CA86" />
+        <path d="M114 0L92 -6V6L114 0Z" fill="#E9CA86" />
+        {/* Diagonal aviation azimuth rays */}
+        <path
+          d="M-68 -68L-52 -52M68 -68L52 -52M68 68L52 52M-68 68L-52 52"
+          stroke="#F9E5B4"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+      </g>
+    </svg>
+  );
+}

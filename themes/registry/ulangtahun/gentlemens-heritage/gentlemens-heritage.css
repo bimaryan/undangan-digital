@@ -1,85 +1,65 @@
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 
+/* ==================== THEME ROOT & DESKTOP BACKDROP ==================== */
 .theme-gentlemens-heritage {
-  --gh-hunter: #1b2a25;
-  --gh-hunter-deep: #131f1b;
-  --gh-hunter-soft: #243832;
-  --gh-charcoal: #1f2122;
-  --gh-charcoal-deep: #131415;
-  --gh-copper: #b8764c;
-  --gh-copper-light: #e2a474;
-  --gh-copper-dark: #7d4a2a;
-  --gh-ivory: #efe6d5;
-  --gh-ivory-bright: #f7f1e5;
-  --gh-ivory-muted: rgba(239, 230, 213, 0.78);
-  --gh-walnut: #4a2e1b;
-  --gh-line: rgba(184, 118, 76, 0.44);
+  --gh-emerald: #192723;
+  --gh-emerald-deep: #111c19;
+  --gh-emerald-soft: #233630;
+  --gh-charcoal: #1e2123;
+  --gh-copper: #c88454;
+  --gh-copper-bright: #e7ae80;
+  --gh-copper-deep: #8b512c;
+  --gh-ivory: #f4ece0;
+  --gh-ivory-muted: rgba(244, 236, 224, 0.78);
 
   position: relative;
-  min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
-  color: var(--gh-ivory);
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #161818;
   overflow-x: hidden;
-  isolation: isolate;
+  background-color: #131b19;
+  color: var(--gh-ivory);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 .theme-gentlemens-heritage.is-preview {
-  min-height: 700px;
+  min-height: 100%;
+  height: 100%;
+  overflow-y: auto;
 }
 
-/* ===== FIXED DUAL-RESPONSIVE WALNUT, CHARCOAL LINEN & GENTLEMEN'S PROPS BACKDROP ===== */
-.theme-gentlemens-heritage::before {
-  content: "";
+.gh-desktop-backdrop {
   position: fixed;
   inset: 0;
-  background-image: url("/images/gentlemens-heritage-bg-portrait.jpg");
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
   z-index: 0;
+  background-color: #131b19;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(200, 132, 84, 0.14) 0%, rgba(15, 22, 20, 0.72) 72%),
+    url("/images/gentlemens-heritage-bg-portrait.jpg");
+  background-size: cover;
+  background-position: center;
   pointer-events: none;
 }
 
 @media (min-width: 768px) {
-  .theme-gentlemens-heritage::before {
-    background-image: url("/images/gentlemens-heritage-bg-wide.jpg");
-    background-position: center center;
+  .gh-desktop-backdrop {
+    background-image:
+      radial-gradient(circle at 50% 35%, rgba(200, 132, 84, 0.12) 0%, rgba(14, 20, 18, 0.68) 74%),
+      url("/images/gentlemens-heritage-bg-wide.jpg");
   }
 }
 
-.theme-gentlemens-heritage.is-preview::before {
-  position: absolute;
-  background-image: url("/images/gentlemens-heritage-bg-portrait.jpg");
-  background-position: center center;
-}
-
-/* Moody whiskey-lounge studio vignette */
-.theme-gentlemens-heritage::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(24, 20, 16, 0.08) 0%,
-    rgba(8, 10, 10, 0.46) 100%
-  );
-  z-index: 1;
-  pointer-events: none;
-}
-
-.theme-gentlemens-heritage.is-preview::after {
+.theme-gentlemens-heritage.is-preview .gh-desktop-backdrop {
   position: absolute;
 }
 
-/* ===== FLOATING COPPER OAK LEAVES & AMBER GLINTS ===== */
+/* ==================== GPU-COMPOSITED FALLING PARTICLES ==================== */
 .gh-falling-layer {
   position: fixed;
   inset: 0;
-  z-index: 25;
+  z-index: 15;
   pointer-events: none;
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .gh-falling-layer.is-contained {
@@ -89,1115 +69,1006 @@
 .gh-particle {
   position: absolute;
   top: -32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  animation-name: ghHeritageDrift;
-  animation-timing-function: ease-in-out;
+  display: block;
+  will-change: transform;
+  animation-name: ghParticleFall;
+  animation-timing-function: linear;
   animation-iteration-count: infinite;
-  will-change: transform, opacity;
 }
 
 .gh-particle.is-amber {
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 30%, #ffe6be 0%, #d49262 58%, #814b27 100%);
-  box-shadow: 0 0 8px rgba(212, 146, 98, 0.55);
+  background: radial-gradient(circle, #f5cfa8 0%, #c88454 68%, transparent 100%);
+  box-shadow: 0 0 8px rgba(231, 174, 128, 0.55);
 }
 
 .gh-particle.is-bronze {
-  border-radius: 2px;
-  transform: rotate(45deg);
-  background: linear-gradient(135deg, #e2a474 0%, #8c5432 100%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #e2a273 0%, #8b512c 74%, transparent 100%);
 }
 
-@keyframes ghHeritageDrift {
+@keyframes ghParticleFall {
   0% {
-    transform: translate3d(0, -10px, 0) rotate(var(--gh-rot, 0deg));
-    opacity: 0;
-  }
-  14% {
-    opacity: 0.76;
+    transform: translate3d(0, -30px, 0) rotate(0deg);
   }
   50% {
-    transform: translate3d(var(--gh-sway, 20px), 52vh, 0)
-      rotate(calc(var(--gh-rot, 0deg) + 20deg));
-  }
-  86% {
-    opacity: 0.62;
+    transform: translate3d(var(--gh-sway, 24px), 52vh, 0) rotate(var(--gh-rot, 24deg));
   }
   100% {
-    transform: translate3d(calc(var(--gh-sway, 20px) * -0.45), 108vh, 0)
-      rotate(calc(var(--gh-rot, 0deg) - 16deg));
-    opacity: 0;
+    transform: translate3d(calc(var(--gh-sway, 24px) * -0.5), 112vh, 0)
+      rotate(calc(var(--gh-rot, 24deg) * 2));
   }
 }
 
-/* ===== SECTION 1: 1:1 LAYERED GENTLEMEN'S HERITAGE DIORAMA COVER ===== */
-.gh-cover {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
+/* ==================== 3D HERITAGE CREST MEDALLION ==================== */
+.gh-crest-medallion {
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 20px 14px 28px;
-  overflow-y: auto;
-  perspective: 1450px;
-  transition: opacity 0.34s ease 0.72s;
+  flex-shrink: 0;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
 }
 
-.theme-gentlemens-heritage.is-preview .gh-cover {
-  position: relative;
-  min-height: 700px;
-  padding: 16px 8px 22px;
-}
-
-.gh-cover.is-unsealing {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.gh-diorama-stage {
-  position: relative;
-  z-index: 5;
-  width: 100%;
-  max-width: 492px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 64px 20px 56px;
-  transform-style: preserve-3d;
-}
-
-.theme-gentlemens-heritage.is-preview .gh-diorama-stage {
-  max-width: 376px;
-  padding: 46px 10px 44px;
-}
-
-/* 1. TOP-LEFT OPEN MATTE CHARCOAL BLACK ENVELOPE WITH COPPER OAK-LEAF LINER */
-.gh-dio-envelope {
-  position: absolute;
-  top: 6px;
-  left: -6px;
-  width: 244px;
-  height: 292px;
-  z-index: 2;
-  transform: rotate(-16deg);
-  pointer-events: none;
-  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.14s, opacity 0.54s ease 0.24s;
-}
-
-.theme-gentlemens-heritage.is-preview .gh-dio-envelope {
-  width: 186px;
-  height: 224px;
-  top: 4px;
-  left: -4px;
-}
-
-.gh-cover.is-unsealing .gh-dio-envelope {
-  transform: translate(-68px, -36px) rotate(-28deg);
-  opacity: 0;
-}
-
-.gh-dio-env-flap {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 48%;
-  clip-path: polygon(0 100%, 50% 0, 100% 100%);
-  background: linear-gradient(180deg, #27292b 0%, #191b1c 100%);
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
-}
-
-.gh-dio-env-liner {
-  position: absolute;
-  inset: 10px 14px 0 14px;
-  clip-path: polygon(0 100%, 50% 0, 100% 100%);
-  background: linear-gradient(160deg, #1b1d1f 0%, #111314 100%);
-  overflow: hidden;
-}
-
-.gh-dio-env-body {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 47%;
-  bottom: 0;
-  background: linear-gradient(160deg, #2b2d30 0%, #1c1e20 62%, #151718 100%);
-  border-radius: 0 0 6px 6px;
-  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.58);
-  overflow: hidden;
-}
-
-.gh-dio-env-body::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #323538 0%, #1d1f21 100%);
-  clip-path: polygon(0 100%, 50% 18%, 100% 100%);
-}
-
-/* CLICKABLE EMBOSSED ANTIQUE BRONZE WAX SEAL WITH DYNAMIC [INITIAL]/[AGE] CREST */
-.gh-dio-wax-wrap {
-  position: absolute;
-  top: 236px;
-  left: 14px;
-  z-index: 9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.theme-gentlemens-heritage.is-preview .gh-dio-wax-wrap {
-  top: 178px;
-  left: 8px;
-}
-
-.gh-dio-wax-btn {
-  position: relative;
-  z-index: 4;
-  width: 74px;
-  height: 74px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  animation: ghSealBreathe 2.8s ease-in-out infinite;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
-}
-
-.theme-gentlemens-heritage.is-preview .gh-dio-wax-btn {
-  width: 58px;
-  height: 58px;
-}
-
-.gh-dio-wax-btn:hover {
-  transform: scale(1.09);
-}
-
-.gh-cover.is-unsealing .gh-dio-wax-btn {
-  animation: none;
-  transform: scale(1.32) translateY(-20px) rotate(-18deg);
-  opacity: 0;
-}
-
-.gh-wax-seal-img {
+.gh-crest-medallion-img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
 }
 
-.gh-wax-seal-crest {
+.gh-crest-medallion-mono {
   position: absolute;
-  inset: 19% 14% 18% 14%;
-  width: 72%;
-  height: 63%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
-@keyframes ghSealBreathe {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.06);
-  }
-}
-
-/* Expanding Copper Halo & Radial Oak Leaf Burst on Unseal */
-.gh-seal-halo {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%) scale(0.7);
-  border: 2px solid rgba(226, 164, 116, 0.92);
-  box-shadow:
-    0 0 28px rgba(184, 118, 76, 0.85),
-    inset 0 0 16px rgba(226, 164, 116, 0.65);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 3;
-}
-
-.gh-cover.is-unsealing .gh-seal-halo {
-  animation: ghSealHaloBurst 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes ghSealHaloBurst {
-  0% {
-    opacity: 0.95;
-    transform: translate(-50%, -50%) scale(0.85);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(3.4);
-  }
-}
-
-.gh-unseal-burst {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-  z-index: 12;
-}
-
-.gh-burst-leaf {
-  position: absolute;
-  left: -12px;
-  top: -12px;
-  width: 24px;
-  height: 24px;
-  opacity: 0;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
-  animation: ghBurstLeafFly 0.94s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.gh-burst-spark {
-  position: absolute;
-  left: -4px;
-  top: -4px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #fff4dc 0%, #e2a474 55%, #8c5432 100%);
-  box-shadow: 0 0 10px rgba(226, 164, 116, 0.85);
-  opacity: 0;
-  animation: ghBurstSparkFly 0.84s cubic-bezier(0.18, 0.9, 0.32, 1) forwards;
-}
-
-@keyframes ghBurstLeafFly {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) scale(0.35) rotate(0deg);
-  }
-  18% {
-    opacity: 1;
-  }
-  78% {
-    opacity: 0.95;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--tx), var(--ty), 0) scale(var(--sc, 1)) rotate(var(--rot, 24deg));
-  }
-}
-
-@keyframes ghBurstSparkFly {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) scale(0.4);
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--tx), var(--ty), 0) scale(1.15);
-  }
-}
-
-/* 2. CENTER DEEP HUNTER GREEN DECKLE-EDGE HEAVY COTTON MAIN CARD */
-.gh-dio-card-wrap {
+/* ==================== SECTION 1: 1-SCREEN CHAMFERED EMERALD-COPPER COVER ==================== */
+.gh-cover {
   position: relative;
   z-index: 5;
   width: 100%;
-  max-width: 344px;
-  margin-left: 26px;
-  filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.62));
-  transform-origin: left center;
-  transform-style: preserve-3d;
-  transition:
-    transform 0.84s cubic-bezier(0.32, 0.08, 0.24, 1) 0.22s,
-    opacity 0.42s ease 0.64s;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 16px;
+  overflow: hidden;
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.theme-gentlemens-heritage.is-preview .gh-dio-card-wrap {
-  max-width: 280px;
-  margin-left: 18px;
+.theme-gentlemens-heritage.is-preview .gh-cover {
+  min-height: 100%;
+  max-height: none;
 }
 
-.gh-cover.is-unsealing .gh-dio-card-wrap {
-  transform: perspective(1450px) rotateY(-102deg) translateZ(18px);
-  opacity: 0;
+.gh-cover.is-launching {
+  opacity: 0.15;
+  transform: scale(1.04);
 }
 
-/* Authentic Handmade Deckle-Edge Cotton Cardstock */
-.gh-deckle-card {
+.gh-cover-stage {
   position: relative;
   width: 100%;
-  background-color: var(--gh-hunter);
-  background-image:
-    radial-gradient(circle at 50% 18%, rgba(44, 68, 60, 0.42), transparent 62%),
-    url("/images/gentlemens-heritage-cotton-tile.jpg");
-  background-size: auto, 280px 280px;
-  background-repeat: repeat;
-  padding: 15px 14px;
-  /* Organic handmade deckle-edge paper silhouette */
+  max-width: 420px;
+  height: min(670px, calc(100dvh - 36px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gh-bevel-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 4px;
   clip-path: polygon(
-    0.4% 0.6%, 6% 0.2%, 14% 0.7%, 23% 0.1%, 34% 0.6%, 45% 0.2%, 56% 0.7%, 68% 0.2%, 79% 0.6%, 91% 0.1%, 99.4% 0.6%,
-    99.8% 8%, 99.2% 17%, 99.9% 27%, 99.3% 38%, 99.8% 49%, 99.1% 61%, 99.9% 72%, 99.3% 83%, 99.8% 93%, 99.3% 99.4%,
-    92% 99.8%, 81% 99.2%, 70% 99.8%, 59% 99.3%, 47% 99.9%, 35% 99.3%, 24% 99.8%, 13% 99.2%, 4% 99.7%, 0.5% 99.3%,
-    0.1% 91%, 0.7% 80%, 0.1% 69%, 0.8% 58%, 0.2% 46%, 0.7% 35%, 0.1% 24%, 0.7% 13%
+    24px 0%,
+    calc(100% - 24px) 0%,
+    100% 24px,
+    100% calc(100% - 24px),
+    calc(100% - 24px) 100%,
+    24px 100%,
+    0% calc(100% - 24px),
+    0% 24px
   );
-  overflow: hidden;
-}
-
-.gh-cover-fold-sheen {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 8;
-  opacity: 0;
   background: linear-gradient(
-    112deg,
-    transparent 18%,
-    rgba(226, 164, 116, 0.42) 48%,
-    rgba(247, 241, 229, 0.24) 56%,
-    transparent 82%
+    145deg,
+    #f0c298 0%,
+    #b8764c 34%,
+    #52321e 62%,
+    #d99464 100%
   );
-  transform: translateX(-85%);
+  filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.65));
 }
 
-.gh-cover.is-unsealing .gh-cover-fold-sheen {
-  animation: ghCoverSheenSweep 0.78s ease 0.16s forwards;
+.gh-bevel-window {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(
+    22px 0%,
+    calc(100% - 22px) 0%,
+    100% 22px,
+    100% calc(100% - 22px),
+    calc(100% - 22px) 100%,
+    22px 100%,
+    0% calc(100% - 22px),
+    0% 22px
+  );
+  background: #131d1a;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 16px;
 }
 
-@keyframes ghCoverSheenSweep {
+.gh-cover-world-img {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  object-position: center 44%;
+  animation: ghWorldDrift 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes ghWorldDrift {
   0% {
-    opacity: 0;
-    transform: translateX(-85%);
-  }
-  35% {
-    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
   }
   100% {
-    opacity: 0;
-    transform: translateX(95%);
+    transform: scale(1.07) translate3d(-1.5%, -1%, 0);
   }
 }
 
-/* Stepped Architectural Double Copper Border Frame */
-.gh-arch-frame {
-  position: relative;
-  border: 1.4px solid rgba(184, 118, 76, 0.78);
-  padding: 6px;
+.gh-cover-world-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(231, 174, 128, 0.12) 0%, rgba(15, 24, 21, 0.62) 85%),
+    linear-gradient(180deg, rgba(13, 21, 19, 0.45) 0%, rgba(17, 28, 24, 0.25) 45%, rgba(12, 19, 17, 0.72) 100%);
 }
 
-.gh-arch-frame-inner {
+/* Diagonal Masculine Copper Oak & Eucalyptus Foliage Flanking the Bevel Frame */
+.gh-cover-foliage {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  height: auto;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.56));
+  will-change: transform;
+}
+
+.gh-cover-foliage.is-tl {
+  top: -18px;
+  left: -22px;
+  width: clamp(148px, 42%, 188px);
+  animation: ghFoliageSwayTL 6.8s ease-in-out infinite alternate;
+}
+
+.gh-cover-foliage.is-br {
+  bottom: -18px;
+  right: -22px;
+  width: clamp(156px, 44%, 198px);
+  animation: ghFoliageSwayBR 7.4s ease-in-out infinite alternate;
+}
+
+@keyframes ghFoliageSwayTL {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(3px, 4px, 0) rotate(1.6deg);
+  }
+}
+
+@keyframes ghFoliageSwayBR {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(-3px, -4px, 0) rotate(-1.5deg);
+  }
+}
+
+/* Floating Dark Emerald Glass Editorial Pane inside Bevel Frame */
+.gh-cover-pane {
   position: relative;
-  border: 1px solid rgba(184, 118, 76, 0.45);
-  padding: 18px 14px 20px;
+  z-index: 4;
+  width: 90%;
+  max-width: 332px;
+  padding: 5px;
+  clip-path: polygon(
+    14px 0%,
+    calc(100% - 14px) 0%,
+    100% 14px,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0% calc(100% - 14px),
+    0% 14px
+  );
+  background: linear-gradient(155deg, rgba(231, 174, 128, 0.56), rgba(139, 81, 44, 0.34));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.gh-cover-pane-inner {
+  clip-path: polygon(
+    12px 0%,
+    calc(100% - 12px) 0%,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    0% calc(100% - 12px),
+    0% 12px
+  );
+  background: rgba(19, 31, 27, 0.87);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 20px 16px 18px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-/* Geometric Architectural Diamond Side Notches (left & right mid-border) */
-.gh-arch-frame::before,
-.gh-arch-frame::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 9px;
-  height: 9px;
-  background: var(--gh-hunter);
-  border: 1.4px solid var(--gh-copper);
-  transform: translateY(-50%) rotate(45deg);
-  z-index: 3;
-}
-
-.gh-arch-frame::before {
-  left: -5.5px;
-}
-
-.gh-arch-frame::after {
-  right: -5.5px;
-}
-
-.gh-crest-svg {
-  width: 146px;
-  height: auto;
-  display: block;
+.gh-cover-crest {
   margin-bottom: 8px;
+  animation: ghCrestFloat 4.8s ease-in-out infinite;
 }
 
-.theme-gentlemens-heritage.is-preview .gh-crest-svg {
-  width: 118px;
-  margin-bottom: 5px;
+@keyframes ghCrestFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.gh-cover-portrait-wrap {
+  position: relative;
+  width: 96px;
+  height: 112px;
+  margin-bottom: 10px;
+  padding: 3px;
+  background: linear-gradient(145deg, #f0c298, #9d5e37);
+  clip-path: polygon(
+    10px 0%,
+    calc(100% - 10px) 0%,
+    100% 10px,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0% calc(100% - 10px),
+    0% 10px
+  );
+}
+
+.gh-cover-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  clip-path: polygon(
+    8px 0%,
+    calc(100% - 8px) 0%,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    0% calc(100% - 8px),
+    0% 8px
+  );
+}
+
+.gh-cover-mono-chip {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  background: rgba(19, 31, 27, 0.9);
+  border: 1px solid rgba(231, 174, 128, 0.7);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f0c298;
+  white-space: nowrap;
 }
 
 .gh-cover-kicker {
-  font-family: "Cinzel", serif;
-  font-size: 8.8px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--gh-ivory-muted);
-  line-height: 1.45;
-}
-
-.theme-gentlemens-heritage.is-preview .gh-cover-kicker {
-  font-size: 7.4px;
-}
-
-/* Metallic Copper Foil Age Headline ("40TH BIRTHDAY") */
-.gh-cover-age-title {
-  margin: 7px 0 0;
-  font-family: "Oswald", "Cinzel", serif;
-  font-size: clamp(24px, 6.4vw, 31px);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  line-height: 1.05;
-  background: linear-gradient(180deg, #ebb082 0%, #c68052 55%, #945732 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
-}
-
-.theme-gentlemens-heritage.is-preview .gh-cover-age-title {
-  font-size: 22px;
-}
-
-.gh-cover-of-row {
-  margin: 6px 0 5px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: "Cinzel", serif;
+  font-family: "Cinzel", Georgia, serif;
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.24em;
-  color: var(--gh-copper-light);
-}
-
-.gh-cover-of-row::before,
-.gh-cover-of-row::after {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: rgba(184, 118, 76, 0.7);
+  text-transform: uppercase;
+  color: var(--gh-copper-bright);
 }
 
 .gh-cover-name {
-  margin: 0;
-  font-family: "Oswald", "Cinzel", serif;
-  font-size: clamp(23px, 6.2vw, 30px);
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--gh-ivory-bright);
+  margin: 7px 0 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(22px, 6vw, 27px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
   line-height: 1.12;
+  color: #fbf5ea;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
-.theme-gentlemens-heritage.is-preview .gh-cover-name {
-  font-size: 21px;
-}
-
-.gh-cover-meta {
-  margin: 12px 0 0;
+.gh-cover-occasion {
+  margin: 4px 0 0;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 13.5px;
+  font-style: italic;
+  font-size: 16px;
   font-weight: 600;
-  color: var(--gh-ivory);
-  line-height: 1.48;
+  letter-spacing: 0.08em;
+  color: var(--gh-copper-bright);
 }
 
-.theme-gentlemens-heritage.is-preview .gh-cover-meta {
-  font-size: 11.5px;
-  margin-top: 8px;
-}
-
-.gh-cover-dress {
-  margin: 8px 0 0;
+.gh-cover-date-pill {
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-top: 1px solid rgba(200, 132, 84, 0.45);
+  border-bottom: 1px solid rgba(200, 132, 84, 0.45);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   font-size: 10.5px;
-  color: var(--gh-ivory-muted);
+  font-weight: 500;
   letter-spacing: 0.04em;
+  color: var(--gh-ivory-muted);
+}
+
+.gh-dot {
+  color: var(--gh-copper-bright);
+}
+
+.gh-cover-guest-box {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.gh-cover-guest-lbl {
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 236, 224, 0.62);
+}
+
+.gh-cover-guest-val {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: #ffffff;
 }
 
 .gh-open-btn {
-  margin-top: 15px;
+  margin-top: 14px;
+  padding: 11px 24px;
+  border: 1px solid #f0c298;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d99464 0%, #a56137 100%);
+  color: #161d1a;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  padding: 10px 22px;
-  border-radius: 4px;
-  border: 1px solid rgba(226, 164, 116, 0.78);
-  background: linear-gradient(135deg, #c78052 0%, #8f532f 100%);
-  color: #fbf6ec;
-  font-family: "Cinzel", serif;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
-  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 240, 220, 0.48);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
 }
 
 .gh-open-btn:hover {
   transform: translateY(-2px);
-  filter: brightness(1.08);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.52);
+  filter: brightness(1.06);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.52);
 }
 
-/* 3. BOTTOM-LEFT WARM IVORY ARCH CARD ("Details & R.S.V.P." + Guest Name) */
-.gh-dio-arch {
-  position: relative;
-  z-index: 6;
-  margin-top: -34px;
-  margin-right: auto;
-  margin-left: 0;
-  width: 214px;
-  border-radius: 108px 108px 6px 6px;
-  background: linear-gradient(160deg, #f5ede0 0%, #e7dac4 100%);
-  padding: 7px;
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.52);
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.16s, opacity 0.52s ease 0.22s;
+.gh-open-arrow {
+  transition: transform 0.25s ease;
 }
 
-.theme-gentlemens-heritage.is-preview .gh-dio-arch {
-  width: 174px;
-  margin-top: -26px;
-  padding: 5px;
+.gh-open-btn:hover .gh-open-arrow {
+  transform: translateX(3px);
 }
 
-.gh-cover.is-unsealing .gh-dio-arch {
-  transform: translate(-48px, 42px) rotate(-10deg);
-  opacity: 0;
+/* ==================== EMERALD VAULT OPENING OVERLAY (~2.65s) ==================== */
+.gh-ev-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  background: #101916;
+  pointer-events: all;
+  opacity: 1;
+  transition: opacity 0.62s ease;
 }
 
-.gh-dio-arch-inner {
-  border-radius: 102px 102px 4px 4px;
-  border: 1.4px solid var(--gh-copper);
-  padding: 20px 14px 14px;
-  text-align: center;
-  position: relative;
-}
-
-.gh-dio-arch-inner::after {
-  content: "";
+.theme-gentlemens-heritage.is-preview .gh-ev-overlay {
   position: absolute;
-  inset: 3px;
-  border-radius: 98px 98px 3px 3px;
-  border: 0.8px solid rgba(125, 74, 42, 0.45);
+}
+
+.gh-ev-overlay.is-fadeout {
+  opacity: 0;
   pointer-events: none;
 }
 
-.gh-dio-arch-title {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--gh-hunter);
-  line-height: 1.1;
+.gh-ev-world {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 
-.gh-dio-arch-sep {
-  width: 44px;
-  height: 1px;
-  background: rgba(184, 118, 76, 0.65);
-  margin: 7px auto;
+.gh-ev-world-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  transform: scale(1.04);
+  filter: brightness(0.68) saturate(1.05);
+  transition: transform 1.45s cubic-bezier(0.22, 1, 0.36, 1), filter 1.1s ease;
 }
 
-.gh-dio-guest-label {
-  font-family: "Cinzel", serif;
-  font-size: 7.8px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+.gh-ev-overlay.is-vault-part .gh-ev-world-img {
+  transform: scale(1.12);
+  filter: brightness(0.88) saturate(1.12);
+}
+
+.gh-ev-overlay.is-rooftop-zoom .gh-ev-world-img,
+.gh-ev-overlay.is-fadeout .gh-ev-world-img {
+  transform: scale(1.36);
+  filter: brightness(1.05) saturate(1.18);
+}
+
+.gh-ev-twilight-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(240, 194, 152, 0.28) 0%, rgba(15, 24, 21, 0.45) 75%);
+  opacity: 0.4;
+  transition: opacity 0.9s ease;
+}
+
+.gh-ev-overlay.is-rooftop-zoom .gh-ev-twilight-glow {
+  opacity: 0.85;
+}
+
+/* Diagonal Chamfered Emerald-Slate Vault Doors */
+.gh-ev-door {
+  position: absolute;
+  inset: -4%;
+  z-index: 3;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(35, 54, 48, 0.94) 0%, rgba(16, 26, 23, 0.99) 74%),
+    #13201c;
+  transition: transform 0.92s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.7s ease;
+  will-change: transform;
+}
+
+.gh-ev-door.is-tl {
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  border-right: 2px solid rgba(231, 174, 128, 0.55);
+}
+
+.gh-ev-door.is-br {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.gh-ev-overlay.is-vault-part .gh-ev-door.is-tl,
+.gh-ev-overlay.is-rooftop-zoom .gh-ev-door.is-tl,
+.gh-ev-overlay.is-fadeout .gh-ev-door.is-tl {
+  transform: translate3d(-108%, -108%, 0);
+}
+
+.gh-ev-overlay.is-vault-part .gh-ev-door.is-br,
+.gh-ev-overlay.is-rooftop-zoom .gh-ev-door.is-br,
+.gh-ev-overlay.is-fadeout .gh-ev-door.is-br {
+  transform: translate3d(108%, 108%, 0);
+}
+
+.gh-ev-seam-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  width: 170vmax;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #f0c298 35%, #fff0d8 50%, #f0c298 65%, transparent);
+  box-shadow: 0 0 22px rgba(240, 194, 152, 0.9);
+  transform: translate(-50%, -50%) rotate(-45deg) scaleX(0);
+  opacity: 0;
+  transition: transform 0.5s ease, opacity 0.55s ease;
+}
+
+.gh-ev-overlay.is-dial-unlock .gh-ev-seam-glow {
+  transform: translate(-50%, -50%) rotate(-45deg) scaleX(1);
+  opacity: 0.95;
+}
+
+.gh-ev-overlay.is-vault-part .gh-ev-seam-glow,
+.gh-ev-overlay.is-rooftop-zoom .gh-ev-seam-glow {
+  transform: translate(-50%, -50%) rotate(-45deg) scaleX(1.25);
+  opacity: 0;
+}
+
+.gh-ev-foliage {
+  position: absolute;
+  z-index: 5;
+  width: min(56vw, 310px);
+  height: auto;
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.6));
+  transition: transform 0.95s cubic-bezier(0.7, 0, 0.3, 1), opacity 0.7s ease;
+}
+
+.gh-ev-foliage.is-tl {
+  top: -16px;
+  left: -16px;
+}
+
+.gh-ev-foliage.is-br {
+  bottom: -16px;
+  right: -16px;
+}
+
+.gh-ev-overlay.is-vault-part .gh-ev-foliage.is-tl,
+.gh-ev-overlay.is-rooftop-zoom .gh-ev-foliage.is-tl,
+.gh-ev-overlay.is-fadeout .gh-ev-foliage.is-tl {
+  transform: translate3d(-90%, -90%, 0) rotate(-14deg);
+  opacity: 0;
+}
+
+.gh-ev-overlay.is-vault-part .gh-ev-foliage.is-br,
+.gh-ev-overlay.is-rooftop-zoom .gh-ev-foliage.is-br,
+.gh-ev-overlay.is-fadeout .gh-ev-foliage.is-br {
+  transform: translate3d(90%, 90%, 0) rotate(14deg);
+  opacity: 0;
+}
+
+.gh-ev-center {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  transition: opacity 0.52s ease, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gh-ev-overlay.is-rooftop-zoom .gh-ev-center,
+.gh-ev-overlay.is-fadeout .gh-ev-center {
+  opacity: 0;
+  transform: scale(1.24);
+}
+
+.gh-ev-lock-stage {
+  position: relative;
+  width: 186px;
+  height: 186px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gh-ev-dial-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(0deg) scale(0.92);
+  opacity: 0.35;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.gh-ev-overlay.is-dial-unlock .gh-ev-dial-ring {
+  transform: rotate(90deg) scale(1.04);
+  opacity: 1;
+}
+
+.gh-ev-overlay.is-vault-part .gh-ev-dial-ring {
+  transform: rotate(155deg) scale(1.24);
+  opacity: 0;
+}
+
+.gh-ev-crest-wrap {
+  position: relative;
+  z-index: 2;
+  transform: scale(0.86);
+  transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gh-ev-overlay.is-dial-unlock .gh-ev-crest-wrap {
+  transform: scale(1.04);
+}
+
+.gh-ev-overlay.is-vault-part .gh-ev-crest-wrap {
+  transform: scale(1.16);
+}
+
+.gh-ev-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gh-ev-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--sz, 7px);
+  height: var(--sz, 7px);
+  border-radius: 50%;
+  background: var(--col, #f0c298);
+  box-shadow: 0 0 12px var(--col, #f0c298);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.3);
+}
+
+.gh-ev-overlay.is-dial-unlock .gh-ev-spark,
+.gh-ev-overlay.is-vault-part .gh-ev-spark {
+  animation: ghSparkBurst 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ghSparkBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.1);
+  }
+}
+
+.gh-ev-caption {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.gh-ev-kicker {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: var(--gh-copper-dark);
+  color: #e7ae80;
 }
 
-.gh-dio-guest-name {
-  margin-top: 3px;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 16px;
+.gh-ev-name {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(22px, 6vw, 30px);
   font-weight: 700;
-  color: var(--gh-charcoal);
-  line-height: 1.2;
+  letter-spacing: 0.1em;
+  color: #fbf5ea;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
 }
 
-/* ===== MAIN STAGE (SECTION 2 & SECTION 3) + 3D PAGE-TURN ===== */
-.gh-stage {
+.gh-ev-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: radial-gradient(circle at 50% 45%, rgba(231, 174, 128, 0.35), rgba(25, 39, 35, 0.95));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s ease;
+}
+
+.gh-ev-overlay.is-fadeout .gh-ev-wash {
+  opacity: 1;
+}
+
+/* ==================== OPENED MAIN FOLIO STAGE ==================== */
+.gh-main-stage {
   position: relative;
   z-index: 5;
   width: 100%;
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding: 32px 14px 56px;
-  perspective: 1450px;
+  padding: 0 0 96px;
 }
 
-.theme-gentlemens-heritage.is-preview .gh-stage {
-  min-height: 700px;
-  padding: 18px 10px 32px;
-}
-
-/* Hunter Green & Metallic Copper Silk Sweep Veil during Section Page-Turn */
-.gh-page-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.gh-page-veil.is-contained {
-  position: absolute;
-}
-
-.gh-veil-silk {
-  position: absolute;
-  top: -25%;
-  bottom: -25%;
-  width: 58%;
-  background: linear-gradient(
-    102deg,
-    transparent 0%,
-    rgba(27, 42, 37, 0.56) 24%,
-    rgba(226, 164, 116, 0.54) 48%,
-    rgba(184, 118, 76, 0.42) 66%,
-    transparent 100%
-  );
-  filter: blur(8px);
-}
-
-.gh-page-veil.is-next .gh-veil-silk {
-  animation: ghVeilSweepNext 0.92s cubic-bezier(0.36, 0.08, 0.26, 1) forwards;
-}
-
-.gh-page-veil.is-prev .gh-veil-silk {
-  animation: ghVeilSweepPrev 0.92s cubic-bezier(0.36, 0.08, 0.26, 1) forwards;
-}
-
-.gh-veil-oak {
-  position: absolute;
-  opacity: 0;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
-}
-
-.gh-veil-oak.is-1 {
-  top: 24%;
-  width: 38px;
-  height: 38px;
-}
-.gh-veil-oak.is-2 {
-  top: 48%;
-  width: 30px;
-  height: 30px;
-}
-.gh-veil-oak.is-3 {
-  top: 67%;
-  width: 34px;
-  height: 34px;
-}
-
-.gh-page-veil.is-next .gh-veil-oak.is-1 {
-  animation: ghVeilOakNext 0.88s cubic-bezier(0.24, 0.8, 0.32, 1) 0.04s forwards;
-}
-.gh-page-veil.is-next .gh-veil-oak.is-2 {
-  animation: ghVeilOakNext 0.92s cubic-bezier(0.24, 0.8, 0.32, 1) 0.12s forwards;
-}
-.gh-page-veil.is-next .gh-veil-oak.is-3 {
-  animation: ghVeilOakNext 0.86s cubic-bezier(0.24, 0.8, 0.32, 1) 0.18s forwards;
-}
-
-.gh-page-veil.is-prev .gh-veil-oak.is-1 {
-  animation: ghVeilOakPrev 0.88s cubic-bezier(0.24, 0.8, 0.32, 1) 0.04s forwards;
-}
-.gh-page-veil.is-prev .gh-veil-oak.is-2 {
-  animation: ghVeilOakPrev 0.92s cubic-bezier(0.24, 0.8, 0.32, 1) 0.12s forwards;
-}
-.gh-page-veil.is-prev .gh-veil-oak.is-3 {
-  animation: ghVeilOakPrev 0.86s cubic-bezier(0.24, 0.8, 0.32, 1) 0.18s forwards;
-}
-
-@keyframes ghVeilSweepNext {
-  0% {
-    transform: translateX(-110%) skewX(-12deg);
-    opacity: 0;
-  }
-  35% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(225%) skewX(-12deg);
-    opacity: 0;
-  }
-}
-
-@keyframes ghVeilSweepPrev {
-  0% {
-    transform: translateX(225%) skewX(12deg);
-    opacity: 0;
-  }
-  35% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(-110%) skewX(12deg);
-    opacity: 0;
-  }
-}
-
-@keyframes ghVeilOakNext {
-  0% {
-    left: -10%;
-    opacity: 0;
-    transform: translateY(28px) scale(0.7) rotate(-25deg);
-  }
-  20% {
-    opacity: 1;
-  }
-  52% {
-    transform: translateY(-22px) scale(1.12) rotate(32deg);
-  }
-  84% {
-    opacity: 0.92;
-  }
-  100% {
-    left: 108%;
-    opacity: 0;
-    transform: translateY(-48px) scale(0.84) rotate(84deg);
-  }
-}
-
-@keyframes ghVeilOakPrev {
-  0% {
-    left: 108%;
-    opacity: 0;
-    transform: translateY(24px) scale(0.7) rotate(25deg);
-  }
-  20% {
-    opacity: 1;
-  }
-  52% {
-    transform: translateY(-20px) scale(1.12) rotate(-32deg);
-  }
-  84% {
-    opacity: 0.92;
-  }
-  100% {
-    left: -10%;
-    opacity: 0;
-    transform: translateY(-42px) scale(0.84) rotate(-84deg);
-  }
-}
-
-/* Main Deep Hunter Green Cotton Card (Section 2 & Section 3) */
-.gh-main-card-outer {
+.gh-folio-column {
   position: relative;
   width: 100%;
-  max-width: 506px;
-  filter: drop-shadow(0 28px 56px rgba(0, 0, 0, 0.65));
-  transform-style: preserve-3d;
-  will-change: transform, opacity;
-}
-
-.gh-main-card-outer.is-turn-cover-enter {
-  animation: ghCoverBloomIn 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.gh-main-card-outer.is-turn-leaving.is-dir-next {
-  animation: ghPageTurnOutNext 0.43s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
-}
-
-.gh-main-card-outer.is-turn-leaving.is-dir-prev {
-  animation: ghPageTurnOutPrev 0.43s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
-}
-
-.gh-main-card-outer.is-turn-entering.is-dir-next {
-  animation: ghPageTurnInNext 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.gh-main-card-outer.is-turn-entering.is-dir-prev {
-  animation: ghPageTurnInPrev 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes ghCoverBloomIn {
-  0% {
-    opacity: 0;
-    transform: translateY(34px) scale(0.91) rotateX(9deg);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1) rotateX(0deg);
-  }
-}
-
-@keyframes ghPageTurnOutNext {
-  0% {
-    opacity: 1;
-    transform: translateX(0) rotateY(0deg) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(-28px) rotateY(-22deg) scale(0.94);
-  }
-}
-
-@keyframes ghPageTurnOutPrev {
-  0% {
-    opacity: 1;
-    transform: translateX(0) rotateY(0deg) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(28px) rotateY(22deg) scale(0.94);
-  }
-}
-
-@keyframes ghPageTurnInNext {
-  0% {
-    opacity: 0;
-    transform: translateX(30px) rotateY(20deg) scale(0.94);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0) rotateY(0deg) scale(1);
-  }
-}
-
-@keyframes ghPageTurnInPrev {
-  0% {
-    opacity: 0;
-    transform: translateX(-30px) rotateY(-20deg) scale(0.94);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0) rotateY(0deg) scale(1);
-  }
-}
-
-.gh-main-card {
-  position: relative;
-  width: 100%;
-  background-color: var(--gh-hunter);
+  max-width: 480px;
+  background-color: var(--gh-emerald);
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(46, 72, 63, 0.42), transparent 55%),
+    linear-gradient(180deg, rgba(25, 39, 35, 0.92), rgba(18, 29, 26, 0.96)),
     url("/images/gentlemens-heritage-cotton-tile.jpg");
-  background-size: auto, 300px 300px;
-  background-repeat: repeat;
-  padding: 16px 14px;
-  border-radius: 3px;
-  border: 1px solid rgba(184, 118, 76, 0.35);
+  background-size: auto, 220px 220px;
+  border-left: 1px solid rgba(200, 132, 84, 0.28);
+  border-right: 1px solid rgba(200, 132, 84, 0.28);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.62);
   overflow: hidden;
 }
 
-.gh-card-sheen {
+@media (min-width: 640px) {
+  .gh-main-stage {
+    padding: 26px 16px 104px;
+  }
+  .gh-folio-column {
+    border-radius: 18px;
+    border: 1px solid rgba(200, 132, 84, 0.36);
+  }
+}
+
+/* HERO BANNER & DECORATIVE SLATE LEDGE */
+.gh-hero-banner {
+  position: relative;
+  width: 100%;
+}
+
+.gh-hero-world-wrap {
+  position: relative;
+  width: 100%;
+  height: 310px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 24px 20px 28px;
+}
+
+.gh-hero-world-img {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  z-index: 6;
-  opacity: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  animation: ghWorldDrift 20s ease-in-out infinite alternate;
+}
+
+.gh-hero-gradient {
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
-    115deg,
-    transparent 24%,
-    rgba(226, 164, 116, 0.38) 49%,
-    rgba(247, 241, 229, 0.18) 56%,
-    transparent 78%
+    180deg,
+    rgba(16, 25, 22, 0.24) 0%,
+    rgba(17, 27, 24, 0.56) 58%,
+    rgba(25, 39, 35, 0.98) 100%
   );
-  transform: translateX(-110%);
 }
 
-.gh-main-card-outer.is-turn-cover-enter .gh-card-sheen,
-.gh-main-card-outer.is-turn-entering .gh-card-sheen {
-  animation: ghCardArrivalSheen 0.85s ease 0.12s forwards;
+.gh-hero-foliage.is-tl {
+  position: absolute;
+  top: -12px;
+  left: -14px;
+  width: 142px;
+  height: auto;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
 }
 
-@keyframes ghCardArrivalSheen {
-  0% {
-    opacity: 0;
-    transform: translateX(-110%);
-  }
-  35% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(120%);
-  }
-}
-
-.gh-main-frame {
-  position: relative;
-  border: 1.5px solid rgba(184, 118, 76, 0.72);
-  padding: 7px;
-}
-
-.gh-main-frame-inner {
-  position: relative;
-  border: 1px solid rgba(184, 118, 76, 0.42);
-  padding: 32px 22px 34px;
-}
-
-.theme-gentlemens-heritage.is-preview .gh-main-frame-inner {
-  padding: 24px 14px 26px;
-}
-
-.gh-body {
+.gh-hero-overlay-copy {
   position: relative;
   z-index: 4;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-.gh-body.is-cascade > * {
-  animation: ghCascadeRise 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.gh-body.is-cascade > *:nth-child(1) {
-  animation-delay: 0.06s;
-}
-.gh-body.is-cascade > *:nth-child(2) {
-  animation-delay: 0.14s;
-}
-.gh-body.is-cascade > *:nth-child(3) {
-  animation-delay: 0.22s;
-}
-.gh-body.is-cascade > *:nth-child(4) {
-  animation-delay: 0.3s;
-}
-.gh-body.is-cascade > *:nth-child(5) {
-  animation-delay: 0.38s;
-}
-.gh-body.is-cascade > *:nth-child(6) {
-  animation-delay: 0.45s;
-}
-.gh-body.is-cascade > *:nth-child(7) {
-  animation-delay: 0.52s;
-}
-
-@keyframes ghCascadeRise {
-  0% {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Shared Section Headings & Copper Dividers */
-.gh-section-head {
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
 }
 
-.gh-kicker {
-  font-family: "Cinzel", serif;
+.gh-hero-crest {
+  margin-bottom: 6px;
+}
+
+.gh-hero-kicker {
+  font-family: "Cinzel", Georgia, serif;
   font-size: 9.5px;
   font-weight: 600;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--gh-copper-light);
+  color: var(--gh-copper-bright);
+}
+
+.gh-hero-name {
+  margin: 4px 0 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fbf5ea;
+}
+
+.gh-hero-occasion {
+  margin: 2px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gh-copper-bright);
+}
+
+.gh-ledge-strip {
+  position: relative;
+  width: 100%;
+  height: 92px;
+  overflow: hidden;
+  border-top: 1px solid rgba(200, 132, 84, 0.32);
+  border-bottom: 1px solid rgba(200, 132, 84, 0.28);
+}
+
+.gh-ledge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+  display: block;
+}
+
+.gh-ledge-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(25, 39, 35, 0.42) 0%,
+    rgba(25, 39, 35, 0.14) 50%,
+    rgba(25, 39, 35, 0.92) 100%
+  );
+}
+
+/* ==================== SEAMLESS FOLIO BODY & SCROLL MOTION ==================== */
+.gh-folio-body {
+  padding: 28px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+.gh-block {
+  position: relative;
+}
+
+/* Smooth Scroll Reveal Motion */
+.gh-reveal {
+  opacity: 0;
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.gh-reveal.is-up {
+  transform: translate3d(0, 28px, 0);
+}
+
+.gh-reveal.is-left {
+  transform: translate3d(-24px, 14px, 0);
+}
+
+.gh-reveal.is-right {
+  transform: translate3d(24px, 14px, 0);
+}
+
+.gh-reveal.is-scale {
+  transform: scale(0.95) translate3d(0, 18px, 0);
+}
+
+.gh-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* SECTION TYPOGRAPHY */
+.gh-section-head {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.gh-kicker {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gh-copper-bright);
 }
 
 .gh-section-title {
-  margin: 0;
-  font-family: "Cinzel", serif;
-  font-size: 23px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--gh-ivory-bright);
-  line-height: 1.2;
+  margin: 5px 0 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fbf5ea;
 }
 
-.theme-gentlemens-heritage.is-preview .gh-section-title {
-  font-size: 19px;
-}
-
-.gh-copper-rule {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.gh-copper-rule-line {
-  width: 44px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(226, 164, 116, 0.8), transparent);
-}
-
-.gh-copper-diamond {
-  width: 7px;
-  height: 7px;
-  transform: rotate(45deg);
-  background: linear-gradient(135deg, #ebb082 0%, #9b5d36 100%);
-}
-
-/* ===== PROFIL UTAMA ===== */
-.gh-profile-section {
+/* PROFILE SECTION */
+.gh-profile-block {
   text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
 }
 
-.gh-profile-photo-wrap {
-  width: 140px;
-  height: 170px;
-  border-radius: 4px;
-  padding: 5px;
-  background: linear-gradient(145deg, #e2a474 0%, #8e5330 100%);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
-  margin-bottom: 16px;
+.gh-profile-photo-frame {
+  width: 146px;
+  height: 174px;
+  margin: 0 auto 16px;
+  padding: 4px;
+  background: linear-gradient(145deg, #f0c298, #8b512c);
+  clip-path: polygon(
+    14px 0%,
+    calc(100% - 14px) 0%,
+    100% 14px,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0% calc(100% - 14px),
+    0% 14px
+  );
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.44);
 }
 
 .gh-profile-photo {
   width: 100%;
   height: 100%;
-  border-radius: 2px;
   object-fit: cover;
   display: block;
+  clip-path: polygon(
+    11px 0%,
+    calc(100% - 11px) 0%,
+    100% 11px,
+    100% calc(100% - 11px),
+    calc(100% - 11px) 100%,
+    11px 100%,
+    0% calc(100% - 11px),
+    0% 11px
+  );
 }
 
-.gh-celebrant-name {
-  margin: 4px 0 0;
-  font-family: "Oswald", "Cinzel", serif;
-  font-size: clamp(28px, 7vw, 36px);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gh-ivory-bright);
-  line-height: 1.1;
-}
-
-.gh-event-copper {
-  margin: 4px 0 6px;
-  font-family: "Cinzel", serif;
-  font-size: 13px;
+.gh-display-name {
+  margin: 6px 0 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--gh-copper-light);
+  letter-spacing: 0.07em;
+  color: #fbf5ea;
+}
+
+.gh-display-sub {
+  margin: 4px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--gh-copper-bright);
 }
 
 .gh-parent-line {
-  margin: 6px 0 0;
-  font-size: 12px;
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 1.65;
   color: var(--gh-ivory-muted);
-  line-height: 1.5;
 }
 
 .gh-parent-line strong {
@@ -1206,371 +1077,459 @@
   font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 17px;
   font-weight: 700;
-  color: var(--gh-ivory-bright);
+  color: #fbf5ea;
 }
 
-.gh-greeting-quote {
-  margin: 14px auto 0;
-  max-width: 94%;
+.gh-quote-text {
+  margin: 14px 0 0;
   padding: 14px 16px;
-  border-radius: 6px;
-  background: rgba(16, 25, 22, 0.56);
-  border: 1px solid rgba(184, 118, 76, 0.34);
+  border-left: 2px solid var(--gh-copper);
+  border-right: 2px solid var(--gh-copper);
+  background: rgba(16, 26, 23, 0.52);
   font-family: "Cormorant Garamond", Georgia, serif;
   font-style: italic;
   font-size: 16px;
-  line-height: 1.58;
+  line-height: 1.6;
   color: var(--gh-ivory);
 }
 
-/* ===== COUNTDOWN & MONTHLY CALENDAR ===== */
+/* VIP ROOFTOP ACCESS PASS */
+.gh-vip-pass {
+  border-radius: 12px;
+  background: linear-gradient(150deg, #21322d 0%, #15211e 100%);
+  border: 1px solid rgba(200, 132, 84, 0.48);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.36);
+  overflow: hidden;
+}
+
+.gh-vip-pass-top {
+  padding: 16px 18px 14px;
+}
+
+.gh-vip-pass-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.gh-vip-badge {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #18231f;
+  background: linear-gradient(135deg, #f0c298, #c88454);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.gh-vip-mono {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gh-copper-bright);
+}
+
+.gh-vip-guest-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gh-vip-lbl {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244, 236, 224, 0.56);
+}
+
+.gh-vip-guest {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fbf5ea;
+}
+
+.gh-vip-perf {
+  position: relative;
+  height: 16px;
+  display: flex;
+  align-items: center;
+}
+
+.gh-vip-dash {
+  width: 100%;
+  border-top: 1px dashed rgba(200, 132, 84, 0.45);
+}
+
+.gh-vip-notch {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--gh-emerald);
+  border: 1px solid rgba(200, 132, 84, 0.45);
+}
+
+.gh-vip-notch.is-l {
+  left: -9px;
+}
+
+.gh-vip-notch.is-r {
+  right: -9px;
+}
+
+.gh-vip-pass-meta {
+  padding: 12px 18px 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.gh-vip-pass-meta strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gh-ivory);
+}
+
+/* COUNTDOWN & CALENDAR EVENT CARD */
 .gh-countdown-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  margin-top: 14px;
+  margin-bottom: 16px;
 }
 
 .gh-count-box {
   padding: 12px 6px;
-  border-radius: 5px;
-  background: rgba(16, 25, 22, 0.62);
-  border: 1px solid rgba(184, 118, 76, 0.42);
+  border-radius: 10px;
+  background: rgba(15, 24, 21, 0.72);
+  border: 1px solid rgba(200, 132, 84, 0.38);
   text-align: center;
 }
 
 .gh-count-val {
   display: block;
-  font-family: "Oswald", "Cinzel", serif;
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--gh-copper-light);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--gh-copper-bright);
   line-height: 1.1;
 }
 
 .gh-count-lbl {
   display: block;
   margin-top: 3px;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gh-ivory-muted);
 }
 
 .gh-event-card {
-  margin-top: 16px;
-  padding: 20px 18px;
-  border-radius: 6px;
-  background: rgba(16, 25, 22, 0.62);
-  border: 1px solid rgba(184, 118, 76, 0.44);
+  padding: 18px 16px;
+  border-radius: 12px;
+  background: rgba(16, 26, 23, 0.76);
+  border: 1px solid rgba(200, 132, 84, 0.34);
   text-align: center;
 }
 
 .gh-cal-head {
-  font-family: "Cinzel", serif;
+  font-family: "Cinzel", Georgia, serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--gh-copper-light);
+  color: var(--gh-copper-bright);
   margin-bottom: 10px;
 }
 
 .gh-cal-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
   margin-bottom: 16px;
 }
 
 .gh-cal-dow {
   font-size: 9.5px;
-  font-weight: 700;
-  color: var(--gh-ivory-muted);
-  padding: 4px 0;
-  text-transform: uppercase;
+  font-weight: 600;
+  color: rgba(244, 236, 224, 0.52);
+  padding-bottom: 4px;
 }
 
 .gh-cal-day {
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--gh-ivory);
-  width: 28px;
-  height: 28px;
-  margin: 0 auto;
+  font-size: 11px;
+  height: 26px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: 6px;
+  color: var(--gh-ivory-muted);
 }
 
 .gh-cal-day.is-active {
-  background: linear-gradient(135deg, #c98354 0%, #8d522e 100%);
-  color: #fbf6ec;
+  background: linear-gradient(135deg, #e7ae80, #b8764c);
+  color: #151f1c;
   font-weight: 700;
-  box-shadow: 0 0 0 2px #16231f, 0 0 0 3.5px var(--gh-copper-light);
+  box-shadow: 0 4px 12px rgba(200, 132, 84, 0.45);
 }
 
 .gh-detail-list {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   padding-top: 12px;
-  border-top: 1px solid rgba(184, 118, 76, 0.34);
+  border-top: 1px solid rgba(200, 132, 84, 0.25);
+  text-align: left;
 }
 
-.gh-detail-row {
+.gh-detail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   font-size: 13px;
-  color: var(--gh-ivory-muted);
   line-height: 1.5;
+  color: var(--gh-ivory);
 }
 
-.gh-detail-row strong {
-  color: var(--gh-ivory-bright);
-  font-weight: 700;
+.gh-detail-ico {
+  color: var(--gh-copper-bright);
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .gh-maps-btn {
+  margin-top: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  margin-top: 14px;
-  padding: 9px 18px;
-  border-radius: 4px;
-  border: 1px solid rgba(226, 164, 116, 0.62);
-  background: rgba(184, 118, 76, 0.18);
-  color: var(--gh-copper-light);
-  font-family: "Cinzel", serif;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--gh-copper-bright);
+  background: rgba(200, 132, 84, 0.16);
+  color: var(--gh-copper-bright);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-decoration: none;
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .gh-maps-btn:hover {
-  background: rgba(184, 118, 76, 0.32);
+  background: rgba(200, 132, 84, 0.28);
   transform: translateY(-1px);
 }
 
-/* ===== RUNDOWN SESI ACARA ===== */
-.gh-rundown-list {
-  position: relative;
-  margin-top: 14px;
-  padding-left: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.gh-rundown-list::before {
-  content: "";
-  position: absolute;
-  left: 6px;
-  top: 10px;
-  bottom: 10px;
-  width: 1.5px;
-  background: linear-gradient(180deg, var(--gh-copper-light), var(--gh-copper-dark), var(--gh-copper-light));
-}
-
-.gh-rundown-item {
-  position: relative;
-  padding: 13px 15px;
-  border-radius: 6px;
-  background: rgba(16, 25, 22, 0.62);
-  border: 1px solid rgba(184, 118, 76, 0.36);
-}
-
-.gh-rundown-item::before {
-  content: "";
-  position: absolute;
-  left: -20px;
-  top: 17px;
-  width: 9px;
-  height: 9px;
-  transform: rotate(45deg);
-  background: var(--gh-copper-light);
-  border: 1.5px solid var(--gh-hunter);
-}
-
-.gh-rundown-time {
-  display: inline-block;
-  padding: 2px 9px;
-  border-radius: 3px;
-  background: rgba(184, 118, 76, 0.22);
-  border: 1px solid rgba(184, 118, 76, 0.45);
-  color: var(--gh-copper-light);
-  font-family: "Cinzel", serif;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  margin-bottom: 5px;
-}
-
-.gh-rundown-title {
-  margin: 0;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--gh-ivory-bright);
-}
-
-.gh-rundown-desc {
-  margin: 4px 0 0;
-  font-size: 12.5px;
-  color: var(--gh-ivory-muted);
-  line-height: 1.5;
-}
-
-/* ===== DRESSCODE PALETTE ===== */
-.gh-dresscode-box {
-  margin-top: 12px;
-  padding: 18px 16px;
-  border-radius: 6px;
-  background: rgba(16, 25, 22, 0.62);
-  border: 1px solid rgba(184, 118, 76, 0.4);
-  text-align: center;
-}
-
-.gh-swatch-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.gh-swatch-dot {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: inline-block;
-  border: 2px solid var(--gh-ivory);
-  box-shadow: 0 0 0 1.5px rgba(184, 118, 76, 0.72), 0 4px 10px rgba(0, 0, 0, 0.4);
-}
-
-.gh-dresscode-note {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--gh-ivory-muted);
-  line-height: 1.55;
-}
-
-/* ===== HIBURAN ===== */
-.gh-hiburan-box {
-  margin-top: 12px;
-  padding: 16px 18px;
-  border-radius: 6px;
-  background: rgba(16, 25, 22, 0.65);
-  border: 1px solid rgba(184, 118, 76, 0.42);
-  text-align: center;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--gh-ivory-bright);
-  line-height: 1.5;
-}
-
-/* ===== FLEXIBLE GALLERY (ARCHIVAL IVORY POLAROID 4 / EDITORIAL 6 / RINGKAS 1) ===== */
-.gh-gallery-wrap {
-  width: 100%;
-}
-
-.gh-polaroid-grid {
-  margin-top: 16px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 14px;
-}
-
-.gh-polaroid-card {
-  position: relative;
-  margin: 0;
-  padding: 8px 8px 13px;
-  background: var(--gh-ivory);
-  border-radius: 3px;
-  border: 1px solid rgba(184, 118, 76, 0.45);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.gh-polaroid-card.is-clickable {
-  cursor: pointer;
-}
-
-.gh-polaroid-card.is-clickable:hover {
-  transform: rotate(0deg) translateY(-3px) !important;
-  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.56);
-}
-
-.gh-polaroid-tape {
-  position: absolute;
-  top: -7px;
-  left: 50%;
-  transform: translateX(-50%) rotate(-2deg);
-  width: 44px;
-  height: 13px;
-  border-radius: 2px;
-  opacity: 0.88;
-}
-
-.gh-polaroid-tape.is-copper {
-  background: linear-gradient(90deg, #d89666, #9d5e37);
-}
-
-.gh-polaroid-tape.is-hunter {
-  background: linear-gradient(90deg, #2b423b, #172420);
-}
-
-.gh-polaroid-media {
-  width: 100%;
-  aspect-ratio: 4 / 5;
+/* ROOFTOP CELEBRATION HALL SHOWCASE */
+.gh-hall-card {
+  border-radius: 12px;
   overflow: hidden;
-  border-radius: 2px;
-  background: #23332e;
+  border: 1px solid rgba(200, 132, 84, 0.36);
+  background: rgba(15, 24, 21, 0.8);
 }
 
-.gh-polaroid-media img {
+.gh-hall-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.gh-hall-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.gh-polaroid-caption {
-  margin-top: 9px;
+.gh-hall-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(15, 24, 21, 0.88) 100%);
+}
+
+.gh-hall-tag {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(18, 29, 25, 0.85);
+  border: 1px solid rgba(231, 174, 128, 0.55);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #f0c298;
+}
+
+.gh-hall-copy {
+  padding: 14px 16px 16px;
   text-align: center;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
+}
+
+.gh-hall-copy h4 {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fbf5ea;
+}
+
+.gh-hall-copy p {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--gh-ivory-muted);
+}
+
+/* RUNDOWN TIMELINE */
+.gh-rundown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gh-rundown-item {
+  position: relative;
+  padding: 14px 16px 14px 20px;
+  border-radius: 10px;
+  background: rgba(16, 26, 23, 0.72);
+  border: 1px solid rgba(200, 132, 84, 0.28);
+  border-left: 3px solid var(--gh-copper);
+}
+
+.gh-rundown-time {
+  display: inline-block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--gh-copper-bright);
+  margin-bottom: 4px;
+}
+
+.gh-rundown-title {
+  margin: 0;
   font-size: 14px;
   font-weight: 700;
-  color: #1f2b27;
-  line-height: 1.25;
+  color: #fbf5ea;
+}
+
+.gh-rundown-desc {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--gh-ivory-muted);
+}
+
+/* DRESSCODE & HIBURAN */
+.gh-dresscode-box {
+  padding: 18px 16px;
+  border-radius: 12px;
+  background: rgba(16, 26, 23, 0.72);
+  border: 1px solid rgba(200, 132, 84, 0.3);
+  text-align: center;
+}
+
+.gh-swatch-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.gh-swatch-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(244, 236, 224, 0.55);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.gh-dresscode-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--gh-ivory-muted);
+}
+
+.gh-hiburan-box {
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(16, 26, 23, 0.72);
+  border: 1px solid rgba(200, 132, 84, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--gh-ivory);
+}
+
+.gh-hiburan-box p {
+  margin: 0;
+}
+
+.gh-hiburan-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(200, 132, 84, 0.16);
+  border: 1px solid rgba(200, 132, 84, 0.45);
+  color: var(--gh-copper-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ==================== GALLERY & LIGHTBOX (COMPATIBLE WITH GentlemensHeritageGallery) ==================== */
+.gh-gallery-wrap {
+  width: 100%;
+}
+
+.gh-copper-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.gh-copper-rule-line {
+  width: 48px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gh-copper-bright), transparent);
+}
+
+.gh-copper-diamond {
+  width: 7px;
+  height: 7px;
+  background: var(--gh-copper-bright);
+  transform: rotate(45deg);
 }
 
 .gh-highlight-frame {
-  margin-top: 16px;
-  padding: 10px 10px 15px;
-  border-radius: 4px;
-  background: var(--gh-ivory);
-  border: 1px solid rgba(184, 118, 76, 0.5);
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.44);
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(16, 26, 23, 0.8);
+  border: 1px solid rgba(200, 132, 84, 0.38);
 }
 
 .gh-highlight-photo {
   width: 100%;
   aspect-ratio: 4 / 3;
+  border-radius: 8px;
   overflow: hidden;
-  border-radius: 3px;
-  background: #23332e;
-}
-
-.gh-highlight-photo.is-clickable {
-  cursor: pointer;
+  background: #121c19;
 }
 
 .gh-highlight-photo img {
@@ -1585,9 +1544,76 @@
   text-align: center;
   font-family: "Cormorant Garamond", Georgia, serif;
   font-style: italic;
-  font-size: 16px;
-  font-weight: 700;
-  color: #1f2b27;
+  font-size: 15px;
+  color: var(--gh-ivory);
+}
+
+.gh-polaroid-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.gh-polaroid-card {
+  position: relative;
+  margin: 0;
+  padding: 8px 8px 12px;
+  border-radius: 6px;
+  background: #f5ede0;
+  color: #1b2824;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.42);
+  transition: transform 0.25s ease;
+}
+
+.gh-polaroid-card.is-clickable {
+  cursor: pointer;
+}
+
+.gh-polaroid-card.is-clickable:hover {
+  transform: scale(1.03) !important;
+  z-index: 3;
+}
+
+.gh-polaroid-tape {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 42px;
+  height: 13px;
+  opacity: 0.88;
+}
+
+.gh-polaroid-tape.is-copper {
+  background: linear-gradient(135deg, #e7ae80, #b8764c);
+}
+
+.gh-polaroid-tape.is-hunter {
+  background: linear-gradient(135deg, #2d463e, #192723);
+}
+
+.gh-polaroid-media {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #1a2723;
+}
+
+.gh-polaroid-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gh-polaroid-caption {
+  margin-top: 8px;
+  text-align: center;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 13px;
+  font-weight: 600;
+  color: #263631;
 }
 
 .gh-photo-empty {
@@ -1600,88 +1626,60 @@
   gap: 5px;
   padding: 12px;
   text-align: center;
-  background: linear-gradient(145deg, #21322d 0%, #15211d 100%);
-  color: var(--gh-ivory);
-  font-size: 11.5px;
-  font-weight: 600;
+  color: rgba(244, 236, 224, 0.72);
+  font-size: 11px;
 }
 
 .gh-photo-empty-icon {
   font-size: 18px;
-  color: var(--gh-copper-light);
+  color: var(--gh-copper-bright);
 }
 
-.gh-photo-empty small {
-  font-size: 10px;
-  color: var(--gh-ivory-muted);
-}
-
-/* Lightbox */
 .gh-lightbox {
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: rgba(10, 14, 13, 0.92);
+  background: rgba(10, 16, 14, 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  backdrop-filter: blur(6px);
+  padding: 20px;
 }
 
 .gh-lightbox-content {
-  max-width: min(92vw, 720px);
-  max-height: 86vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  max-width: min(92vw, 680px);
+  text-align: center;
 }
 
 .gh-lightbox-content img {
   max-width: 100%;
   max-height: 76vh;
-  border-radius: 4px;
-  border: 2px solid rgba(184, 118, 76, 0.72);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  border-radius: 10px;
+  border: 1px solid rgba(200, 132, 84, 0.45);
 }
 
 .gh-lightbox-caption {
-  margin: 0;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-size: 17px;
+  margin-top: 10px;
   color: var(--gh-ivory);
-  text-align: center;
+  font-size: 14px;
 }
 
 .gh-lightbox-close,
 .gh-lightbox-nav {
   position: absolute;
-  border: 1px solid rgba(226, 164, 116, 0.55);
-  background: rgba(27, 42, 37, 0.85);
-  color: var(--gh-ivory);
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
+  border: 1px solid rgba(231, 174, 128, 0.55);
+  background: rgba(20, 32, 28, 0.85);
+  color: #fbf5ea;
+  font-size: 20px;
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .gh-lightbox-close {
   top: 18px;
   right: 18px;
-  width: 40px;
-  height: 40px;
-  font-size: 16px;
-}
-
-.gh-lightbox-nav {
-  top: 50%;
-  transform: translateY(-50%);
-  width: 42px;
-  height: 42px;
-  font-size: 24px;
 }
 
 .gh-lightbox-nav.is-prev {
@@ -1692,41 +1690,49 @@
   right: 16px;
 }
 
-/* ===== SECTION 3: TURUT MENGUNDANG, AMPLOP DIGITAL & RSVP ===== */
-.gh-turut-box {
-  padding: 18px 16px;
-  border-radius: 6px;
-  background: rgba(16, 25, 22, 0.65);
-  border: 1px solid rgba(184, 118, 76, 0.42);
-  text-align: center;
+/* ==================== SECTION 2: TURUT MENGUNDANG, KADO DIGITAL & RSVP ==================== */
+.gh-turut-card {
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(16, 26, 23, 0.76);
+  border: 1px solid rgba(200, 132, 84, 0.34);
 }
 
 .gh-turut-list {
-  list-style: none;
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
 }
 
-.gh-turut-list li {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 16.5px;
-  font-weight: 600;
-  color: var(--gh-ivory-bright);
+.gh-turut-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(25, 39, 35, 0.72);
+  border: 1px solid rgba(200, 132, 84, 0.2);
+  font-size: 13px;
+  color: var(--gh-ivory);
 }
 
-.gh-gift-box {
-  margin-top: 12px;
-  padding: 18px 16px;
-  border-radius: 6px;
-  background: rgba(16, 25, 22, 0.65);
-  border: 1px solid rgba(184, 118, 76, 0.42);
+.gh-turut-ico {
+  color: var(--gh-copper-bright);
+  flex-shrink: 0;
+}
+
+.gh-gift-intro {
+  margin: 0 0 14px;
   text-align: center;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--gh-ivory-muted);
 }
 
-.gh-bank-tabs {
+.gh-acc-tabs {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -1734,223 +1740,303 @@
   margin-bottom: 14px;
 }
 
-.gh-bank-tab {
-  padding: 6px 14px;
-  border-radius: 4px;
-  border: 1px solid rgba(184, 118, 76, 0.48);
-  background: rgba(27, 42, 37, 0.72);
+.gh-acc-tab {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 132, 84, 0.38);
+  background: rgba(16, 26, 23, 0.72);
   color: var(--gh-ivory-muted);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.gh-bank-tab.is-active {
-  background: var(--gh-copper);
-  border-color: var(--gh-copper-light);
-  color: #fbf6ec;
+.gh-acc-tab.is-active {
+  background: linear-gradient(135deg, #e7ae80, #b8764c);
+  color: #151f1c;
+  border-color: #f0c298;
 }
 
-.gh-bank-number {
-  font-family: "Oswald", "Cinzel", serif;
+.gh-acc-card {
+  padding: 18px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #21322d 0%, #141f1c 100%);
+  border: 1px solid rgba(200, 132, 84, 0.45);
+  text-align: center;
+}
+
+.gh-acc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.gh-acc-badge {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--gh-copper-bright);
+}
+
+.gh-acc-ico {
+  color: var(--gh-copper-bright);
+}
+
+.gh-acc-no {
+  font-family: "Cinzel", Georgia, serif;
   font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--gh-ivory-bright);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #fbf5ea;
 }
 
-.gh-bank-holder {
+.gh-acc-name {
   margin-top: 4px;
   font-size: 12.5px;
   color: var(--gh-ivory-muted);
 }
 
 .gh-copy-btn {
-  margin-top: 12px;
-  padding: 8px 16px;
-  border-radius: 4px;
-  border: 1px solid rgba(226, 164, 116, 0.62);
-  background: rgba(184, 118, 76, 0.22);
-  color: var(--gh-copper-light);
+  margin-top: 14px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(231, 174, 128, 0.6);
+  background: rgba(200, 132, 84, 0.18);
+  color: var(--gh-copper-bright);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   cursor: pointer;
 }
 
+/* RSVP FORM */
 .gh-rsvp-form {
-  margin-top: 14px;
-  padding: 20px 18px;
-  border-radius: 6px;
-  background: rgba(16, 25, 22, 0.68);
-  border: 1px solid rgba(184, 118, 76, 0.44);
+  padding: 18px 16px;
+  border-radius: 12px;
+  background: rgba(16, 26, 23, 0.78);
+  border: 1px solid rgba(200, 132, 84, 0.34);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .gh-field {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  text-align: left;
+  gap: 6px;
 }
 
-.gh-field label {
-  font-family: "Cinzel", serif;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+.gh-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gh-copper-light);
+  color: var(--gh-copper-bright);
 }
 
 .gh-input,
 .gh-textarea {
   width: 100%;
-  padding: 10px 12px;
-  border-radius: 5px;
-  border: 1px solid rgba(184, 118, 76, 0.46);
-  background: rgba(24, 36, 32, 0.85);
-  color: var(--gh-ivory-bright);
+  padding: 11px 13px;
+  border-radius: 9px;
+  border: 1px solid rgba(200, 132, 84, 0.34);
+  background: rgba(13, 21, 19, 0.85);
+  color: #fbf5ea;
   font-family: inherit;
   font-size: 13.5px;
   outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.gh-input::placeholder,
-.gh-textarea::placeholder {
-  color: rgba(239, 230, 213, 0.48);
+  transition: border-color 0.2s ease;
 }
 
 .gh-input:focus,
 .gh-textarea:focus {
-  border-color: var(--gh-copper-light);
-  box-shadow: 0 0 0 3px rgba(184, 118, 76, 0.22);
+  border-color: var(--gh-copper-bright);
 }
 
-.gh-textarea {
-  min-height: 86px;
-  resize: vertical;
-}
-
-.gh-attend-row {
+.gh-rsvp-toggle {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
-.gh-attend-btn {
-  padding: 9px 10px;
-  border-radius: 5px;
-  border: 1px solid rgba(184, 118, 76, 0.46);
-  background: rgba(24, 36, 32, 0.85);
+.gh-rsvp-choice {
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(200, 132, 84, 0.34);
+  background: rgba(13, 21, 19, 0.72);
   color: var(--gh-ivory-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.gh-attend-btn.is-active {
-  background: linear-gradient(135deg, #c78052 0%, #8f532f 100%);
-  border-color: var(--gh-copper-light);
-  color: #fbf6ec;
+.gh-rsvp-choice.is-active {
+  background: linear-gradient(135deg, #e7ae80, #b8764c);
+  color: #151f1c;
+  border-color: #f0c298;
 }
 
-.gh-submit-btn {
-  margin-top: 4px;
-  padding: 11px 18px;
-  border-radius: 4px;
-  border: 1px solid rgba(226, 164, 116, 0.78);
-  background: linear-gradient(135deg, #c78052 0%, #8f532f 100%);
-  color: #fbf6ec;
-  font-family: "Cinzel", serif;
-  font-size: 11px;
+.gh-primary-btn {
+  width: 100%;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 1px solid #f0c298;
+  background: linear-gradient(135deg, #e7ae80 0%, #b46c3e 100%);
+  color: #151f1c;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.36);
+  transition: transform 0.2s ease, filter 0.2s ease;
 }
 
-.gh-submit-btn:disabled {
-  opacity: 0.65;
+.gh-primary-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.gh-primary-btn:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
 .gh-rsvp-msg {
   margin: 0;
-  padding: 9px 12px;
-  border-radius: 5px;
-  background: rgba(184, 118, 76, 0.22);
-  border: 1px solid rgba(226, 164, 116, 0.48);
-  color: var(--gh-ivory-bright);
+  text-align: center;
   font-size: 12.5px;
-  font-weight: 600;
+  color: #f0c298;
+}
+
+.gh-nav-cta-wrap {
+  padding-top: 4px;
+}
+
+/* GRAND CLOSING ROOFTOP VISTA */
+.gh-closing-vista {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(200, 132, 84, 0.42);
+  padding: 36px 20px 32px;
   text-align: center;
 }
 
-.gh-nav-row {
-  display: flex;
-  justify-content: center;
-  margin-top: 6px;
+.gh-closing-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 50%;
 }
 
-.gh-nav-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px 22px;
-  border-radius: 4px;
-  border: 1px solid rgba(226, 164, 116, 0.74);
-  background: linear-gradient(135deg, #c78052 0%, #8f532f 100%);
-  color: #fbf6ec;
-  font-family: "Cinzel", serif;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
-  transition: transform 0.2s ease, filter 0.2s ease;
+.gh-closing-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 26, 23, 0.72) 0%,
+    rgba(15, 24, 21, 0.88) 100%
+  );
 }
 
-.gh-nav-btn.is-secondary {
-  background: rgba(16, 25, 22, 0.72);
-  color: var(--gh-copper-light);
+.gh-closing-foliage {
+  position: absolute;
+  right: -18px;
+  bottom: -18px;
+  width: 142px;
+  height: auto;
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 2;
 }
 
-.gh-nav-btn:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.07);
-}
-
-.gh-footer {
-  margin-top: 10px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(184, 118, 76, 0.36);
-  text-align: center;
+.gh-closing-content {
+  position: relative;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
 }
 
-.gh-footer-crest {
-  width: 78px;
-  height: auto;
-  opacity: 0.9;
+.gh-closing-crest {
+  margin-bottom: 10px;
 }
 
-.gh-footer-text {
-  margin: 0;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-size: 16px;
+.gh-closing-name {
+  margin: 6px 0 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fbf5ea;
+}
+
+.gh-closing-note {
+  margin: 8px 0 0;
+  max-width: 310px;
+  font-size: 12.5px;
+  line-height: 1.6;
   color: var(--gh-ivory-muted);
-  max-width: 88%;
-  line-height: 1.5;
+}
+
+/* ==================== STICKY 2-SECTION BOTTOM NAV ==================== */
+.gh-bottom-nav {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(16, 26, 23, 0.92);
+  border: 1px solid rgba(200, 132, 84, 0.48);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+.theme-gentlemens-heritage.is-preview .gh-bottom-nav {
+  position: sticky;
+  bottom: 12px;
+  left: auto;
+  transform: none;
+  margin-top: -54px;
+}
+
+.gh-bottom-pill {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--gh-ivory-muted);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.22s ease;
+}
+
+.gh-bottom-pill.is-active {
+  background: linear-gradient(135deg, #e7ae80, #b8764c);
+  color: #151f1c;
 }

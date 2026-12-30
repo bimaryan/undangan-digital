@@ -14,6 +14,7 @@ import {
   MarrakechDateIconSvg,
   MarrakechLocationIconSvg,
   MarrakechTimeIconSvg,
+  MarrakechZelligeCornerSvg,
   MarrakechZelligeDividerSvg,
   VellumMarrakechBarakallahuBandSvg,
 } from "./MarrakechOrnamentsSvg";
@@ -47,11 +48,11 @@ const DEFAULT_RUNDOWN = [
 const DEFAULT_HOSTS: HostPerson[] = [
   {
     nama: "Bpk. Rafi Pratama",
-    keterangan: "Bin Bpk. H. Malik Ibrahim, Alm. - Ibu Hj. Salma\n(Menteng, Jakarta Pusat)",
+    keterangan: "Bin Bpk. H. Malik Ibrahim (Alm.) — Ibu Hj. Salma\n(Menteng, Jakarta Pusat)",
   },
   {
     nama: "Ibu Yasmin Putri",
-    keterangan: "Binti Bpk. H. Ridwan Kamil - Ibu Hj. Nabilah\n(Kemang, Jakarta Selatan)",
+    keterangan: "Binti Bpk. H. Ridwan Kamil — Ibu Hj. Nabilah\n(Kemang, Jakarta Selatan)",
   },
 ];
 
@@ -133,57 +134,70 @@ export default function MarrakechMosaicTheme({
     "Tamu Undangan";
 
   const [isOpen, setIsOpen] = useState(Boolean(previewMode && previewSection && previewSection > 1));
-  const [isOpening, setIsOpening] = useState(false);
-  const [doorsActive, setDoorsActive] = useState(false);
-  const [doorsOrigin, setDoorsOrigin] = useState<{ x: number; y: number } | null>(null);
-  const sealBtnRef = useRef<HTMLButtonElement | null>(null);
-  const [activeSection, setActiveSection] = useState<"event" | "family">(
-    previewSection === 3 ? "family" : "event"
-  );
-  const [turnAnim, setTurnAnim] = useState<"idle" | "out-next" | "out-prev">("idle");
-  const [veilKey, setVeilKey] = useState(0);
-  const [veilActive, setVeilActive] = useState(false);
+  const [openingActive, setOpeningActive] = useState(false);
+  const [activeSection, setActiveSection] = useState<1 | 2>(previewSection === 3 ? 2 : 1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // RSVP state
+  // RSVP state — strictly 2 options: "hadir" | "tidak"
   const [rsvpName, setRsvpName] = useState(guestName !== "Tamu Undangan" ? guestName : "");
-  const [rsvpHadir, setRsvpHadir] = useState(true);
+  const [rsvpStatus, setRsvpStatus] = useState<"hadir" | "tidak">("hadir");
   const [rsvpMessage, setRsvpMessage] = useState("");
   const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
   const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
   const [rsvpError, setRsvpError] = useState<string | null>(null);
 
-  const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
+  const [countdown, setCountdown] = useState({
+    days: "00",
+    hours: "00",
+    mins: "00",
+    secs: "00",
+  });
+
+  const mainStageRef = useRef<HTMLDivElement | null>(null);
   const timerRefs = useRef<number[]>([]);
 
-  const effectiveIsOpen = previewMode && previewSection ? previewSection > 1 : isOpen;
-  const effectiveSection: "event" | "family" =
-    previewMode && previewSection
-      ? previewSection >= 3
-        ? "family"
-        : "event"
-      : activeSection;
+  // Sync admin previewMode section switcher cleanly
+  useEffect(() => {
+    if (!previewMode || !previewSection) return;
+    const tid = window.setTimeout(() => {
+      if (previewSection === 1) {
+        setIsOpen(false);
+        setActiveSection(1);
+      } else {
+        setIsOpen(true);
+        setActiveSection(previewSection === 3 ? 2 : 1);
+      }
+    }, 0);
+    return () => window.clearTimeout(tid);
+  }, [previewMode, previewSection]);
 
-  // Khitanan Feature Flags (matches Biru Lavender mandatory + recommended defaults, plus optional features)
+  const effectiveIsOpen = previewMode && previewSection ? previewSection > 1 : isOpen;
+  const effectiveSection: 1 | 2 =
+    previewMode && previewSection ? (previewSection === 3 ? 2 : 1) : activeSection;
+
+  // Khitanan Feature Flags
   const rawFitur = Array.isArray(dj.fitur) ? dj.fitur : [];
   const hasFitur = rawFitur.length > 0;
   const fiturSet = new Set<string>(rawFitur);
   const isOn = (id: string, defaultOn: boolean) => (hasFitur ? fiturSet.has(id) : defaultOn);
 
-  const showTurutMengundang = isOn("turut_mengundang", true);
-  const showHiburan = isOn("hiburan", true);
-  const showAmplop = isOn("amplop", true);
-  const showMusik = isOn("musik", true) && dj.musik_disabled !== true;
-  const showGallery = isOn("galeri", false);
-  const showRundown = isOn("rundown", false);
-  const showDresscode = isOn("dresscode", false);
-
   const activeCategory: CategoryId = (data?.kategori || dj.kategori || "khitanan") as CategoryId;
   const layoutId =
-    dj.layout_id === "galeri" || dj.layout_id === "editorial" ? dj.layout_id : "ringkas";
+    dj.layout_id === "ringkas" || dj.layout_id === "editorial" || dj.layout_id === "galeri"
+      ? dj.layout_id
+      : "galeri";
   const gridSpec = getCategoryGridSpec(activeCategory, layoutId);
 
-  // Content fields matching Khitanan standard (default persona from Marrakech Mosaic reference)
+  const showCountdown = isOn("countdown", true);
+  const showGallery = gridSpec.galleryVariant !== "none" && isOn("galeri", true);
+  const showRundown = isOn("rundown", true);
+  const showDresscode = isOn("dresscode", true);
+  const showHiburan = isOn("hiburan", true);
+  const showTurutMengundang = isOn("turut_mengundang", true);
+  const showAmplop = isOn("amplop", true);
+  const showMusik = isOn("musik", true) && dj.musik_disabled !== true;
+
+  // Content fields (preserving Marrakech Mosaic defaults)
   const judulSampul = (dj.judul_sampul || "WALIMATUL KHITAN").trim();
   const labelAcara = (dj.label_acara || "Walimatul Khitan").replace(/:$/, "").trim();
   const namaAnak = (data?.nama_anak || "Malik Zaydan Al-Ghifari").trim();
@@ -221,14 +235,12 @@ export default function MarrakechMosaicTheme({
   ).trim();
 
   const hostList: HostPerson[] =
-    Array.isArray(data?.orang_berbahagia) &&
-    data.orang_berbahagia.some((p) => p?.nama?.trim())
+    Array.isArray(data?.orang_berbahagia) && data.orang_berbahagia.some((p) => p?.nama?.trim())
       ? data.orang_berbahagia.filter((p) => p?.nama?.trim())
       : DEFAULT_HOSTS;
 
   const turutList =
-    Array.isArray(data?.turut_mengundang) &&
-    data.turut_mengundang.some((t) => Boolean(t && t.trim()))
+    Array.isArray(data?.turut_mengundang) && data.turut_mengundang.some((t) => Boolean(t && t.trim()))
       ? data.turut_mengundang.filter((t) => Boolean(t && t.trim()))
       : DEFAULT_TURUT_MENGUNDANG;
 
@@ -240,7 +252,9 @@ export default function MarrakechMosaicTheme({
 
   const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
 
-  const dresscodeNote = (dj.dresscode_note || "Turquoise, Apricot & Festive Smart Attire").trim();
+  const dresscodeNote = (
+    dj.dresscode_note || "Busana Muslim Ceria & Rapi — Pirus Zellige, Aprikot, Safron, atau Krem Pasir"
+  ).trim();
   const dresscodeSwatches = resolveDresscodeColors(
     dj.dresscode_colors,
     dresscodeNote,
@@ -249,10 +263,17 @@ export default function MarrakechMosaicTheme({
 
   const coverPhoto = (data?.foto_cover || "").trim();
   const childPhoto = (data?.foto_acara || coverPhoto || "").trim();
-  const heroDisplayPhoto = coverPhoto || "/images/marrakech-mosaic-editorial-cover.jpg";
-  const eventYear = String(eventDateObj.getFullYear());
-  const locationBadge = extractLocationRegion(tempatSingkat, lokasi, "MARRAKECH RIAD");
+  const locationBadge = extractLocationRegion(tempatSingkat, lokasi, "RIAD MARRAKECH");
 
+  const musicSrc = typeof dj.musik_url === "string" ? dj.musik_url.trim() : "";
+  const musicTitle =
+    typeof dj.musik_judul === "string" && dj.musik_judul.trim()
+      ? dj.musik_judul.trim()
+      : "Gambus Marrakech & Shalawat";
+  const musicStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
+  const musicEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
+
+  // Countdown tick keyed strictly on primitive eventTargetMs
   useEffect(() => {
     const tick = () => {
       const diff = Math.max(0, eventTargetMs - Date.now());
@@ -260,7 +281,12 @@ export default function MarrakechMosaicTheme({
       const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
       const mins = Math.floor((diff / (1000 * 60)) % 60);
       const secs = Math.floor((diff / 1000) % 60);
-      setCountdown({ days, hours, mins, secs });
+      setCountdown({
+        days: String(days).padStart(2, "0"),
+        hours: String(hours).padStart(2, "0"),
+        mins: String(mins).padStart(2, "0"),
+        secs: String(secs).padStart(2, "0"),
+      });
     };
     tick();
     const id = window.setInterval(tick, 1000);
@@ -274,54 +300,85 @@ export default function MarrakechMosaicTheme({
     };
   }, []);
 
-  const handleOpenMarrakech = () => {
+  // Scroll-motion observer with 2-frame settle so both Section 1 & Section 2 reveal cleanly
+  useEffect(() => {
+    if (!effectiveIsOpen) return;
+    const container = mainStageRef.current;
+    if (!container) return;
+
+    const targets = Array.from(container.querySelectorAll<HTMLElement>("[data-mrm-reveal]"));
+    if (targets.length === 0) return;
+
+    if (previewMode) {
+      targets.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      targets.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    targets.forEach((el) => el.classList.remove("is-revealed"));
+
+    let observer: IntersectionObserver | null = null;
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-revealed");
+                observer?.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -32px 0px" }
+        );
+        targets.forEach((el) => observer?.observe(el));
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      observer?.disconnect();
+    };
+  }, [effectiveIsOpen, effectiveSection, previewMode]);
+
+  const handleOpenPortal = () => {
     if (previewMode) {
       onPreviewSectionChange?.(2);
       return;
     }
-    if (isOpening || effectiveIsOpen) return;
-    if (sealBtnRef.current) {
-      const rect = sealBtnRef.current.getBoundingClientRect();
-      setDoorsOrigin({
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-      });
-    } else {
-      setDoorsOrigin(null);
-    }
-    setIsOpening(true);
-    setDoorsActive(true);
+    if (openingActive || effectiveIsOpen) return;
+    setOpeningActive(true);
   };
 
   const handleDoorsPeak = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
     setIsOpen(true);
-    setIsOpening(false);
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   };
 
   const handleDoorsComplete = () => {
-    setDoorsActive(false);
+    setOpeningActive(false);
   };
 
-  const handleSwitchSection = (target: "event" | "family") => {
+  const handleSwitchSection = (target: 1 | 2) => {
     if (previewMode) {
-      onPreviewSectionChange?.(target === "family" ? 3 : 2);
+      onPreviewSectionChange?.(target === 2 ? 3 : 2);
       return;
     }
-    if (target === effectiveSection || turnAnim !== "idle") return;
-    setTurnAnim(target === "family" ? "out-next" : "out-prev");
-    setVeilKey((k) => k + 1);
-    setVeilActive(true);
-
-    const t1 = window.setTimeout(() => {
-      setActiveSection(target);
-      setTurnAnim("idle");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 260);
-    const t2 = window.setTimeout(() => {
-      setVeilActive(false);
-    }, 660);
-    timerRefs.current.push(t1, t2);
+    if (target === effectiveSection) return;
+    // Instant scroll reset BEFORE switching section so Section 2 reveals cleanly from top to bottom
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    setActiveSection(target);
   };
 
   const handleCopy = async (id: string, text: string) => {
@@ -335,7 +392,7 @@ export default function MarrakechMosaicTheme({
     }
   };
 
-  const handleBuildGoogleCalendarUrl = () => {
+  const buildGoogleCalendarUrl = () => {
     const startIso = eventDateObj.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
     const endDate = new Date(eventDateObj.getTime() + 4 * 60 * 60 * 1000);
     const endIso = endDate.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
@@ -374,7 +431,7 @@ export default function MarrakechMosaicTheme({
         body: JSON.stringify({
           slug: data.slug,
           nama: rsvpName.trim(),
-          hadir: rsvpHadir,
+          hadir: rsvpStatus === "hadir" ? "Hadir" : "Berhalangan",
           ucapan: rsvpMessage.trim(),
         }),
       });
@@ -387,260 +444,279 @@ export default function MarrakechMosaicTheme({
     }
   };
 
-  const musicSrc = typeof dj.musik_url === "string" ? dj.musik_url.trim() : "";
-  const musicTitle =
-    typeof dj.musik_judul === "string" && dj.musik_judul.trim()
-      ? dj.musik_judul.trim()
-      : "Gambus Marrakech & Shalawat";
-
   return (
     <div className={`mrm-root${previewMode ? " is-preview" : ""}`}>
-      {/* Full-Bleed Sunlit Zellige Mosaic & Moroccan Riad Courtyard Wall Backdrop */}
+      {/* Preserved Full-Bleed Sunlit Zellige & Moroccan Riad Desktop Backdrop */}
       <div className="mrm-backdrop" aria-hidden="true" />
 
-      {/* Desktop Flanking Hanging Real Studio-Photographed Stained-Glass Moroccan Lanterns */}
+      {/* Desktop Flanking Hanging Moroccan Stained-Glass Lanterns */}
       <div className="mrm-riad-flanks" aria-hidden="true">
         <div className="mrm-flank-lantern is-left">
-          <span className="mrm-flank-chain" />
           <div className="mrm-flank-halo" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/marrakech-stained-lantern-hd.png"
+            src="/images/marrakech-mosaic/mm-stained-lantern.png"
             alt=""
             className="mrm-flank-img"
           />
         </div>
-
         <div className="mrm-flank-lantern is-right">
-          <span className="mrm-flank-chain" />
           <div className="mrm-flank-halo" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/marrakech-stained-lantern-hd.png"
+            src="/images/marrakech-mosaic/mm-stained-lantern.png"
             alt=""
             className="mrm-flank-img"
           />
         </div>
       </div>
 
-      {/* Gently Drifting Colorful Zellige Stars & Golden Lantern Motes */}
-      <FallingMarrakechMosaic density={effectiveIsOpen ? "calm" : "normal"} />
+      {/* Preserved Ambient Falling Zellige Stars & Saffron Motes */}
+      <FallingMarrakechMosaic />
 
-      {/* Living Stained-Glass Moroccan Lanterns & 3D Moorish Riad Keyhole Portal Opening */}
+      {/* Signature 7-Asset Opening Overlay: Stained-Glass Prism & Moorish Keyhole Glide */}
       <MarrakechMosaicOverlay
-        active={doorsActive}
-        origin={doorsOrigin}
-        heroImage={heroDisplayPhoto}
+        active={openingActive}
         onDoorsPeak={handleDoorsPeak}
         onComplete={handleDoorsComplete}
       />
 
-      {/* 60fps Vibrant Turquoise & Saffron Gold Veil for Section 2 <-> Section 3 Turn */}
-      <div
-        key={veilKey}
-        className={`mrm-zellige-veil${veilActive ? " is-sweeping" : ""}`}
-        aria-hidden="true"
-      />
-
-      {/* Music Player (Default ON for Khitanan when audio URL is set, toggleable) */}
-      {showMusik && musicSrc && effectiveIsOpen && !previewMode ? (
+      {/* Conditional Audio Player */}
+      {showMusik && musicSrc && !previewMode && (effectiveIsOpen || openingActive) ? (
         <MusicPlayer
           src={musicSrc}
           title={musicTitle}
-          startTime={dj.musik_start}
-          endTime={dj.musik_end}
+          startTime={musicStart}
+          endTime={musicEnd}
         />
       ) : null}
 
-      {/* ================================================================
-          SECTION 1: SUNLIT MOROCCAN RIAD KEYHOLE PAVILION COVER
-          Top Genuine Colorful Glazed Zellige Mosaic Crown + Vibrant Turquoise
-          Riad Upper Frame housing a symmetric Moorish Keyhole Arch Viewport,
-          Frosted Vellum Barakallahu Fiikum Sash with Centered 54px Gold Lantern Seal,
-          Sandy-Ivory Tadelakt Lower Folio & Warm Tangerine-Apricot Entrance CTA.
-         ================================================================ */}
+      {/* =====================================================================
+          1-SCREEN LIVING BLESSING PORTAL COVER (Moorish Keyhole & Zellige Riad)
+          ===================================================================== */}
       {!effectiveIsOpen ? (
-        <main className="mrm-cover-stage">
-          <section
-            className={`mrm-riad-shell${isOpening ? " is-opening" : ""}`}
-            aria-label="Sampul Undangan Khitanan Marrakech Mosaic"
-          >
-            {/* Genuine Colorful Glazed Zellige Mosaic Top Cornice Crown */}
-            <div className="mrm-zellige-crown" aria-hidden="true" />
+        <section className="mrm-cover-shell" aria-label="Sampul Undangan Marrakech Mosaic">
+          <div className="mrm-cover-stage">
+            {/* Layer 1: Sunlit Marrakech Riad Courtyard & Zellige Reflecting Pool */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/marrakech-mosaic/mm-riad-world.jpg"
+              alt="Pelataran Riad Marrakech & Kolam Mozaik Zellige"
+              className="mrm-cover-world-bg"
+            />
+            <div className="mrm-cover-world-scrim" aria-hidden="true" />
 
-            {/* Vibrant Turquoise Teal Upper Riad Facade + Dynamic Location/Year Strip */}
-            <div className="mrm-riad-upper">
-              <div className="mrm-riad-topbar">
-                <span className="mrm-loc-pill">
-                  <span className="mrm-loc-star" aria-hidden="true">✦</span>
-                  <span>{locationBadge}</span>
+            {/* Layer 2: Carved Tadelakt & Zellige Moorish Horseshoe Keyhole Portal */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/marrakech-mosaic/mm-keyhole-portal.png"
+              alt=""
+              aria-hidden="true"
+              className="mrm-cover-portal-arch"
+            />
+
+            {/* Layer 3: Gently Swinging Stained-Glass Moroccan Lantern at Arch Apex */}
+            <div className="mrm-cover-lantern-anchor" aria-hidden="true">
+              <div className="mrm-cover-lantern-glow" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/marrakech-mosaic/mm-stained-lantern.png"
+                alt=""
+                className="mrm-cover-lantern-img"
+              />
+            </div>
+
+            {/* Layer 4: Foreground Left (Kumquat Orange Tree) & Right (Moroccan Mint Tea Tray) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/marrakech-mosaic/mm-orange-tree-left.png"
+              alt=""
+              aria-hidden="true"
+              className="mrm-cover-prop-left"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/marrakech-mosaic/mm-tea-tray-right.png"
+              alt=""
+              aria-hidden="true"
+              className="mrm-cover-prop-right"
+            />
+
+            {/* Layer 5: Central Sandy-Ivory & Zellige Keyhole Invitation Card */}
+            <div className="mrm-cover-content">
+              <div className="mrm-cover-card">
+                <span className="mrm-cover-bismillah" lang="ar">
+                  بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
                 </span>
-                <span className="mrm-year-pill">{eventYear}</span>
-              </div>
+                <span className="mrm-cover-kicker">{judulSampul}</span>
 
-              {/* Full-Width Symmetric Moorish Keyhole Arch Photo Window */}
-              <div className="mrm-keyhole-viewport">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={heroDisplayPhoto}
-                  alt={coverPhoto ? `Potret ${namaAnak}` : "Halaman Riad Maroko & Lentera Kaca Patri"}
-                  className="mrm-keyhole-photo"
-                  style={{ objectPosition: coverPhoto ? "center 22%" : "center 52%" }}
-                />
-                <div className="mrm-keyhole-sheen" aria-hidden="true" />
-                <div className="mrm-keyhole-badge">{judulSampul}</div>
-              </div>
-            </div>
+                <h1 className="mrm-cover-child-name">{namaAnak}</h1>
+                <p className="mrm-cover-parents">Putra dari {namaOrangTua}</p>
 
-            {/* Frosted Vellum Barakallahu Fiikum Sash + Centered Interactive 54px Gold Lantern Wax Seal */}
-            <div className="mrm-riad-sash">
-              <div className="mrm-riad-sash-art" aria-hidden="true">
-                <VellumMarrakechBarakallahuBandSvg className="mrm-riad-sash-svg" />
-              </div>
-              <button
-                ref={sealBtnRef}
-                type="button"
-                className={`mrm-sash-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                onClick={handleOpenMarrakech}
-                aria-label="Ketuk segel lilin lentera Maroko emas untuk membuka undangan"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/marrakech-mosaic-wax-seal.png"
-                  alt="Segel Lilin Lentera Maroko Emas"
-                  className="mrm-sash-seal-img"
-                />
-              </button>
-            </div>
+                <MarrakechZelligeDividerSvg className="mrm-cover-divider" />
 
-            {/* Sunlit Sandy-Ivory Tadelakt Lower Folio */}
-            <div className="mrm-riad-body">
-              <h1 className="mrm-cover-title">{namaAnak}</h1>
-              <div className="mrm-cover-parents">Putra dari {namaOrangTua}</div>
-
-              <div className="mrm-cover-ornament" aria-hidden="true">
-                <span className="mrm-orn-line" />
-                <span className="mrm-orn-tile" />
-                <span className="mrm-orn-line" />
-              </div>
-
-              <div className="mrm-cover-datetime">
-                {dateDisplay} · {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
-              </div>
-              <div className="mrm-cover-venue">{tempatSingkat}</div>
-              {showDresscode ? (
-                <div className="mrm-cover-dress">Dress Code: {dresscodeNote}</div>
-              ) : null}
-
-              {/* High-Contrast Warm Apricot-Gold Bordered Sandy-Ivory Guest Plaque */}
-              <div className="mrm-guest-plaque" aria-label="Penerima Undangan">
-                <span className="mrm-guest-kicker">KEPADA YTH. BAPAK / IBU / SAUDARA/I</span>
-                <strong className="mrm-guest-name">{guestName}</strong>
-                <span className="mrm-guest-note">
-                  Mohon maaf apabila ada kesalahan dalam penulisan nama/gelar
-                </span>
-              </div>
-
-              {/* Vibrant Warm Tangerine-Apricot & Gold CTA Button */}
-              <button
-                type="button"
-                className="mrm-open-btn"
-                onClick={handleOpenMarrakech}
-                disabled={isOpening}
-              >
-                <span>{isOpening ? "Menyalakan Lentera Riad..." : "Nyalakan Lentera & Masuk"}</span>
-                <span aria-hidden="true">→</span>
-              </button>
-              <span className="mrm-cta-caption">
-                Ketuk segel lentera emas atau tombol di atas untuk membuka undangan
-              </span>
-            </div>
-          </section>
-        </main>
-      ) : (
-        /* ================================================================
-           OPENED INVITATION: SECTION 2 (ACARA & PROFIL) & SECTION 3 (KELUARGA, AMPLOP & RSVP)
-           ================================================================ */
-        <main className="mrm-content-shell">
-          {effectiveSection === "event" ? (
-            <article
-              key="section-event"
-              className={`mrm-sheet${
-                turnAnim === "out-next"
-                  ? " is-turning-out-next"
-                  : turnAnim === "out-prev"
-                    ? " is-turning-out-prev"
-                    : ""
-              }`}
-            >
-              {/* Hero Welcome Header — Profil Ananda & Doa Pembuka (Required) */}
-              <header className="mrm-hero-banner">
-                <div className="mrm-hero-arch-frame">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={childPhoto || "/images/marrakech-mosaic-editorial-cover.jpg"}
-                    alt={childPhoto ? `Potret ${namaAnak}` : "Diorama 3D Halaman Riad & Lentera Maroko"}
-                    className="mrm-hero-arch-img"
-                  />
+                <div className="mrm-cover-schedule">
+                  <span className="mrm-cover-date">{dateDisplay}</span>
+                  <span className="mrm-cover-time">{timeDisplay}</span>
                 </div>
-                <span className="mrm-kicker">{judulSampul}</span>
-                <p className="mrm-arabic-blessing" lang="ar" dir="rtl">
-                  بَارَكَ اللَّهُ فِيكُمْ
-                </p>
-                <p className="mrm-salam">Assalamu&apos;alaikum Wr. Wb.</p>
-                <p className="mrm-opening-copy">
-                  Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan{" "}
-                  <strong>{labelAcara.toLowerCase()}</strong> putra kami tercinta:
-                </p>
 
-                <h1 className="mrm-hero-title">{namaAnak}</h1>
-                <div className="mrm-hero-parents">Putra dari {namaOrangTua}</div>
-                <MarrakechZelligeDividerSvg className="mrm-deco-divider" />
+                <div className="mrm-cover-guest-box">
+                  <span className="mrm-cover-guest-label">Kepada Yth. Bapak/Ibu/Saudara/i</span>
+                  <strong className="mrm-cover-guest-name">{guestName}</strong>
+                </div>
 
-                {/* Hitung Mundur Menuju Hari Acara (Required) */}
-                <div className="mrm-countdown-grid" aria-label="Hitung mundur hari acara">
-                  <div className="mrm-countdown-box">
-                    <span className="mrm-countdown-num">{countdown.days}</span>
-                    <span className="mrm-countdown-lbl">Hari</span>
-                  </div>
-                  <div className="mrm-countdown-box">
-                    <span className="mrm-countdown-num">{countdown.hours}</span>
-                    <span className="mrm-countdown-lbl">Jam</span>
-                  </div>
-                  <div className="mrm-countdown-box">
-                    <span className="mrm-countdown-num">{countdown.mins}</span>
-                    <span className="mrm-countdown-lbl">Menit</span>
-                  </div>
-                  <div className="mrm-countdown-box">
-                    <span className="mrm-countdown-num">{countdown.secs}</span>
-                    <span className="mrm-countdown-lbl">Detik</span>
-                  </div>
+                <button
+                  type="button"
+                  className="mrm-open-btn"
+                  onClick={handleOpenPortal}
+                  disabled={openingActive}
+                >
+                  <span className="mrm-open-btn-star" aria-hidden="true">
+                    ✦
+                  </span>
+                  <span>Buka Undangan</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
+        /* ===================================================================
+           OPENED INVITATION STAGE (2 CONSISTENT KHITANAN SECTIONS)
+           =================================================================== */
+        <main className="mrm-main-wrap" ref={mainStageRef}>
+          {effectiveSection === 1 ? (
+            /* ---------------------------------------------------------------
+               SECTION 1: DETAIL KHITANAN
+               --------------------------------------------------------------- */
+            <article key="mrm-sec-1" className="mrm-sheet">
+              {/* 1. Sunlit Moroccan Riad Hero Banner */}
+              <header className="mrm-hero-vista" data-mrm-reveal="fade-up">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/marrakech-mosaic/mm-riad-world.jpg"
+                  alt="Pelataran Riad Maroko & Kolam Mozaik Zellige"
+                  className="mrm-hero-vista-bg"
+                />
+                <div className="mrm-hero-vista-overlay" />
+
+                {/* Swinging Moroccan Stained-Glass Lantern suspended at top center */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/marrakech-mosaic/mm-stained-lantern.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="mrm-hero-lantern"
+                />
+
+                <div className="mrm-hero-vista-inner">
+                  <span className="mrm-hero-region-pill">{locationBadge}</span>
+                  <span className="mrm-hero-kicker">{judulSampul}</span>
+                  <h1 className="mrm-hero-name">{namaAnak}</h1>
+                  <p className="mrm-hero-date-line">
+                    {dateDisplay} · {timeDisplay}
+                  </p>
                 </div>
               </header>
 
-              {/* Detail Acara & Lokasi (Required — format lengkap Khitanan + Custom Zellige Medallion Icons!) */}
-              <section className="mrm-block">
+              {/* 2. Salam Pembuka, Profil Putra Khitan & Doa */}
+              <section className="mrm-block mrm-profile-section" data-mrm-reveal="fade-up">
+                <MarrakechZelligeCornerSvg className="mrm-corner is-tl" />
+                <MarrakechZelligeCornerSvg className="mrm-corner is-tr" />
+
+                <p className="mrm-bismillah-ar" lang="ar">
+                  بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
+                </p>
+                <p className="mrm-salam">Assalamu&apos;alaikum Warahmatullahi Wabarakatuh</p>
+                <p className="mrm-intro-copy">
+                  Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i
+                  untuk menghadiri acara {labelAcara} putra tercinta kami:
+                </p>
+
+                {/* Moorish Keyhole Portrait Medallion */}
+                <div className="mrm-child-portrait-wrap">
+                  <div className="mrm-child-arch-frame">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={childPhoto || "/images/marrakech-mosaic/mm-riad-world.jpg"}
+                      alt={`Potret ${namaAnak}`}
+                      className="mrm-child-photo"
+                    />
+                  </div>
+                  <VellumMarrakechBarakallahuBandSvg className="mrm-barakallahu-band" />
+                </div>
+
+                <h2 className="mrm-child-full-name">{namaAnak}</h2>
+                <p className="mrm-child-son-of">Putra tercinta dari</p>
+                <p className="mrm-child-parents">{namaOrangTua}</p>
+
+                <blockquote className="mrm-verse">&ldquo;{ayat}&rdquo;</blockquote>
+              </section>
+
+              {/* 3. Ceremonial Zellige Mosaic Tabletop Bridge Card (Asset 6) */}
+              <section className="mrm-ledge-bridge" data-mrm-reveal="zoom-in">
+                <div className="mrm-ledge-media">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/marrakech-mosaic/mm-zellige-ledge.jpg"
+                    alt="Meja Mozaik Zellige, Tasbih Amber & Jeruk Kumquat"
+                    className="mrm-ledge-img"
+                  />
+                  <div className="mrm-ledge-scrim" />
+                  <div className="mrm-ledge-caption">
+                    <span className="mrm-ledge-kicker">Doa &amp; Harapan Keluarga</span>
+                    <h3 className="mrm-ledge-title">Barakallahu Fiikum</h3>
+                    <p className="mrm-ledge-text">
+                      Semoga ananda tumbuh menjadi anak yang sholeh, ceria, berbakti kepada kedua
+                      orang tua, dan senantiasa dalam lindungan Allah SWT.
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              {/* 4. Countdown, Detail Waktu/Tempat & Mini Calendar */}
+              <section className="mrm-block" data-mrm-reveal="fade-up">
                 <div className="mrm-section-head">
-                  <span className="mrm-kicker">{tempatSingkat}</span>
-                  <h2 className="mrm-section-title">Waktu &amp; Lokasi Acara</h2>
+                  <span className="mrm-kicker">Waktu &amp; Tempat Pelaksanaan</span>
+                  <h2 className="mrm-section-title">Rangkaian Walimatul Khitan</h2>
                   <MarrakechZelligeDividerSvg className="mrm-deco-divider" />
                 </div>
+
+                {showCountdown ? (
+                  <div className="mrm-countdown-grid" aria-label="Hitung mundur acara">
+                    <div className="mrm-count-card">
+                      <strong>{countdown.days}</strong>
+                      <span>Hari</span>
+                    </div>
+                    <div className="mrm-count-card">
+                      <strong>{countdown.hours}</strong>
+                      <span>Jam</span>
+                    </div>
+                    <div className="mrm-count-card">
+                      <strong>{countdown.mins}</strong>
+                      <span>Menit</span>
+                    </div>
+                    <div className="mrm-count-card">
+                      <strong>{countdown.secs}</strong>
+                      <span>Detik</span>
+                    </div>
+                  </div>
+                ) : null}
 
                 <div className="mrm-event-grid">
                   <div className="mrm-info-list">
                     <div className="mrm-info-row">
-                      <span className="mrm-info-dot" aria-hidden="true">
+                      <span className="mrm-info-dot">
                         <MarrakechDateIconSvg className="mrm-info-svg" />
                       </span>
                       <div>
                         <span className="mrm-info-label">Hari &amp; Tanggal</span>
-                        <span className="mrm-info-val">
-                          {hariAcara}, {tanggalAcara}
-                        </span>
+                        <span className="mrm-info-val">{dateDisplay}</span>
                       </div>
                     </div>
+
                     <div className="mrm-info-row">
-                      <span className="mrm-info-dot" aria-hidden="true">
+                      <span className="mrm-info-dot">
                         <MarrakechTimeIconSvg className="mrm-info-svg" />
                       </span>
                       <div>
@@ -648,24 +724,25 @@ export default function MarrakechMosaicTheme({
                         <span className="mrm-info-val">{timeDisplay}</span>
                       </div>
                     </div>
+
                     <div className="mrm-info-row">
-                      <span className="mrm-info-dot" aria-hidden="true">
+                      <span className="mrm-info-dot">
                         <MarrakechLocationIconSvg className="mrm-info-svg" />
                       </span>
                       <div>
-                        <span className="mrm-info-label">Tempat Acara</span>
+                        <span className="mrm-info-label">Lokasi Acara</span>
                         <span className="mrm-info-val">{lokasi}</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Mini Calendar */}
+                  {/* Vibrant Zellige Teal & Tangerine Mini Calendar */}
                   <div className="mrm-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
                     <div className="mrm-cal-month">{calendarData.monthYear}</div>
                     <div className="mrm-cal-grid">
-                      {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
-                        <span key={i} className="mrm-cal-dow">
-                          {dow}
+                      {["M", "S", "S", "R", "K", "J", "S"].map((d, idx) => (
+                        <span key={idx} className="mrm-cal-dow">
+                          {d}
                         </span>
                       ))}
                       {calendarData.cells.map((day, idx) => (
@@ -684,20 +761,17 @@ export default function MarrakechMosaicTheme({
 
                 <div className="mrm-action-row">
                   <a
-                    href={previewMode ? undefined : mapsUrl}
-                    target={previewMode ? undefined : "_blank"}
-                    rel={previewMode ? undefined : "noreferrer"}
-                    onClick={previewMode ? (e) => e.preventDefault() : undefined}
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="mrm-btn-primary"
                   >
-                    <span>Lihat Lokasi di Google Maps</span>
-                    <span aria-hidden="true">↗</span>
+                    <span>Petunjuk Lokasi</span>
                   </a>
                   <a
-                    href={previewMode ? undefined : handleBuildGoogleCalendarUrl()}
-                    target={previewMode ? undefined : "_blank"}
-                    rel={previewMode ? undefined : "noreferrer"}
-                    onClick={previewMode ? (e) => e.preventDefault() : undefined}
+                    href={buildGoogleCalendarUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="mrm-btn-secondary"
                   >
                     <span>Simpan ke Kalender</span>
@@ -705,26 +779,40 @@ export default function MarrakechMosaicTheme({
                 </div>
               </section>
 
-              {/* INFO HIBURAN (Recommended Default ON) */}
-              {showHiburan && hiburan ? (
-                <section className="mrm-block mrm-hiburan-box">
-                  <span className="mrm-kicker">Hiburan Acara</span>
-                  <div className="mrm-hiburan-name">&ldquo; {hiburan} &rdquo;</div>
-                </section>
-              ) : null}
+              {/* 5. Panggung Walimah Riad Showcase (Asset 7) & Hiburan */}
+              <section className="mrm-banquet-showcase" data-mrm-reveal="zoom-in">
+                <div className="mrm-banquet-frame">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/marrakech-mosaic/mm-walimah-banquet.jpg"
+                    alt="Panggung Perjamuan Walimatul Khitan Riad Maroko"
+                    className="mrm-banquet-img"
+                  />
+                  <div className="mrm-banquet-gradient" />
+                  <div className="mrm-banquet-overlay">
+                    <span className="mrm-banquet-kicker">Panggung Walimah &amp; Ramah Tamah</span>
+                    <h3 className="mrm-banquet-title">{tempatSingkat}</h3>
+                    {showHiburan && hiburan ? (
+                      <p className="mrm-banquet-hiburan">Hiburan: {hiburan}</p>
+                    ) : null}
+                  </div>
+                </div>
+              </section>
 
-              {/* GALERI FOTO ANANDA & KELUARGA (Optional — tampil otomatis bila aktif) */}
+              {/* 6. Galeri Foto Keluarga (Optional) */}
               {showGallery ? (
-                <MarrakechMosaicGallery
-                  spec={gridSpec}
-                  items={galleryItems}
-                  previewMode={previewMode}
-                />
+                <div data-mrm-reveal="fade-up">
+                  <MarrakechMosaicGallery
+                    spec={gridSpec}
+                    items={galleryItems}
+                    previewMode={previewMode}
+                  />
+                </div>
               ) : null}
 
-              {/* RUNDOWN ACARA (Optional — tampil otomatis bila aktif) */}
+              {/* 7. Rundown Acara (Optional) */}
               {showRundown ? (
-                <section className="mrm-block">
+                <section className="mrm-block" data-mrm-reveal="fade-up">
                   <div className="mrm-section-head">
                     <span className="mrm-kicker">Rangkaian Acara Syukuran</span>
                     <h2 className="mrm-section-title">Susunan Acara</h2>
@@ -733,7 +821,9 @@ export default function MarrakechMosaicTheme({
                   <div className="mrm-rundown-list">
                     {rundownItems.map((item, idx) => (
                       <div key={idx} className="mrm-rundown-item">
-                        {item.time ? <span className="mrm-rundown-time">{item.time} WIB</span> : null}
+                        {item.time ? (
+                          <span className="mrm-rundown-time">{item.time} WIB</span>
+                        ) : null}
                         <div className="mrm-rundown-title">{item.title}</div>
                         {item.desc ? <p className="mrm-rundown-desc">{item.desc}</p> : null}
                       </div>
@@ -742,9 +832,9 @@ export default function MarrakechMosaicTheme({
                 </section>
               ) : null}
 
-              {/* DRESSCODE TAMU (Optional — tampil otomatis bila aktif) */}
+              {/* 8. Dresscode Tamu (Optional) */}
               {showDresscode ? (
-                <section className="mrm-block">
+                <section className="mrm-block mrm-dress-section" data-mrm-reveal="fade-up">
                   <div className="mrm-section-head">
                     <span className="mrm-kicker">Nuansa Busana Tamu</span>
                     <h2 className="mrm-section-title">Dresscode</h2>
@@ -764,100 +854,57 @@ export default function MarrakechMosaicTheme({
                 </section>
               ) : null}
 
-              {/* Penutup Salam & Kami yang Berbahagia (Required) */}
-              <section className="mrm-block mrm-hosts-closing">
-                <p className="mrm-honor-copy">{footerText}</p>
-                <p className="mrm-salam" style={{ marginTop: 10 }}>
-                  Wassalamu&apos;alaikum Wr. Wb.
-                </p>
-                <div className="mrm-hosts-grid">
-                  {hostList.map((host, idx) => (
-                    <div key={idx} className="mrm-host-card">
-                      <strong className="mrm-host-name">{host.nama}</strong>
-                      {host.keterangan ? (
-                        <span className="mrm-host-desc">{host.keterangan}</span>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
-                <div className="mrm-sekeluarga">{sekeluarga}</div>
-              </section>
-
-              <div className="mrm-nav-row">
+              {/* CTA Switch to Section 2 */}
+              <div className="mrm-nav-row" data-mrm-reveal="fade-up">
                 <button
                   type="button"
                   className="mrm-nav-btn"
-                  onClick={() => handleSwitchSection("family")}
+                  onClick={() => handleSwitchSection(2)}
                 >
-                  <span>Keluarga, Doa &amp; RSVP</span>
+                  <span>Tanda Kasih &amp; RSVP</span>
                   <span aria-hidden="true">→</span>
                 </button>
               </div>
             </article>
           ) : (
-            /* ============================================================
-               SECTION 3: KELUARGA, TURUT MENGUNDANG, AYAT, AMPLOP & RSVP
-               ============================================================ */
-            <article
-              key="section-family"
-              className={`mrm-sheet${
-                turnAnim === "out-next"
-                  ? " is-turning-out-next"
-                  : turnAnim === "out-prev"
-                    ? " is-turning-out-prev"
-                    : ""
-              }`}
-            >
-              {/* Keluarga & Turut Mengundang + Kutipan Ayat / Doa */}
-              <section className="mrm-block" style={{ marginTop: 0 }}>
-                <div className="mrm-section-head">
-                  <span className="mrm-kicker">Keluarga Besar &amp; Doa Restu</span>
-                  <h2 className="mrm-section-title">
-                    {showTurutMengundang ? "Turut Mengundang & Keluarga" : "Kami yang Berbahagia"}
-                  </h2>
-                  <MarrakechZelligeDividerSvg className="mrm-deco-divider" />
-                </div>
-
-                <div className={`mrm-family-cols${showTurutMengundang ? "" : " is-single"}`}>
-                  {showTurutMengundang ? (
-                    <div className="mrm-turut-card">
-                      <h3 className="mrm-sub-heading">Turut Mengundang</h3>
-                      <ol className="mrm-turut-ol">
-                        {turutList.map((item, idx) => (
-                          <li key={idx}>
-                            {item.startsWith(`${idx + 1}.`) ? item : `${idx + 1}. ${item}`}
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                  ) : null}
-
-                  <div className="mrm-berbahagia-card">
-                    <h3 className="mrm-sub-heading">Kami yang Berbahagia</h3>
-                    <div className="mrm-berbahagia-list">
-                      {hostList.map((host, idx) => (
-                        <div key={idx} className="mrm-berbahagia-item">
-                          <strong>{host.nama}</strong>
-                          {host.keterangan ? <p>{host.keterangan}</p> : null}
-                        </div>
-                      ))}
-                    </div>
-                    <div className="mrm-family-rule" />
-                    <p className="mrm-family-address">{alamatKeluarga}</p>
+            /* ---------------------------------------------------------------
+               SECTION 2: TURUT MENGUNDANG (TOP) -> AMPLOP -> RSVP -> YANG BERBAHAGIA -> GRAND CLOSING
+               --------------------------------------------------------------- */
+            <article key="mrm-sec-2" className="mrm-sheet">
+              {/* 1. Turut Mengundang — STRICTLY AT TOP OF SECTION 2 */}
+              {showTurutMengundang ? (
+                <section className="mrm-block mrm-turut-top" data-mrm-reveal="fade-up">
+                  <MarrakechZelligeCornerSvg className="mrm-corner is-tl" />
+                  <MarrakechZelligeCornerSvg className="mrm-corner is-tr" />
+                  <div className="mrm-section-head">
+                    <span className="mrm-kicker">Tamu Khusus &amp; Keluarga Besar</span>
+                    <h2 className="mrm-section-title">Turut Mengundang</h2>
+                    <MarrakechZelligeDividerSvg className="mrm-deco-divider" />
                   </div>
-                </div>
+                  <div className="mrm-turut-card">
+                    <ol className="mrm-turut-ol">
+                      {turutList.map((item, idx) => (
+                        <li key={idx}>
+                          {item.startsWith(`${idx + 1}.`) ? item : `${idx + 1}. ${item}`}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </section>
+              ) : null}
 
-                <blockquote className="mrm-verse">&ldquo; {ayat} &rdquo;</blockquote>
-              </section>
-
-              {/* Amplop Digital (Recommended Default ON, toggleable) */}
+              {/* 2. Amplop Digital / Tanda Kasih */}
               {showAmplop ? (
-                <section className="mrm-block">
+                <section className="mrm-block" data-mrm-reveal="fade-up">
                   <div className="mrm-section-head">
                     <span className="mrm-kicker">Tanda Kasih &amp; Doa</span>
                     <h2 className="mrm-section-title">Amplop Digital</h2>
                     <MarrakechZelligeDividerSvg className="mrm-deco-divider" />
                   </div>
+                  <p className="mrm-amplop-intro">
+                    Doa restu Bapak/Ibu/Saudara/i merupakan karunia terindah bagi kami. Apabila
+                    berkenan menyampaikan tanda kasih untuk ananda, dapat melalui rekening berikut:
+                  </p>
                   <div className="mrm-account-grid">
                     {accounts.map((acc, idx) => {
                       const accKey = acc.id || `${acc.label}-${idx}`;
@@ -883,17 +930,11 @@ export default function MarrakechMosaicTheme({
                 </section>
               ) : null}
 
-              {/* RSVP & Ucapan Doa (Required) */}
-              <section className="mrm-rsvp-section">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/marrakech-mosaic-wax-seal.png"
-                  alt="Segel Lilin Lentera Maroko Emas"
-                  className="mrm-rsvp-seal"
-                />
+              {/* 3. Doa Restu & Konfirmasi Kehadiran (Strictly 2 Options: Hadir / Tidak Hadir, NO Dummy Wishes) */}
+              <section className="mrm-block mrm-rsvp-section" data-mrm-reveal="fade-up">
                 <div className="mrm-section-head">
-                  <span className="mrm-kicker">Barakallahu Fiikum · Konfirmasi Kehadiran</span>
-                  <h2 className="mrm-section-title">Doa &amp; RSVP</h2>
+                  <span className="mrm-kicker">Konfirmasi Kehadiran &amp; Doa Restu</span>
+                  <h2 className="mrm-section-title">Doa Restu &amp; RSVP</h2>
                   <MarrakechZelligeDividerSvg className="mrm-deco-divider" />
                 </div>
 
@@ -901,8 +942,9 @@ export default function MarrakechMosaicTheme({
                   <div className="mrm-rsvp-done">
                     <h4>Jazakumullahu Khairan, {rsvpName || guestName}</h4>
                     <p>
-                      Terima kasih atas konfirmasi kehadiran serta untaian doa restu yang tulus untuk{" "}
-                      <strong>{namaAnak}</strong>. Semoga Allah SWT melimpahkan keberkahan bagi Anda sekeluarga.
+                      Terima kasih atas konfirmasi kehadiran serta untaian doa restu untuk{" "}
+                      <strong>{namaAnak}</strong>. Semoga Allah SWT melimpahkan keberkahan bagi
+                      Anda sekeluarga.
                     </p>
                   </div>
                 ) : (
@@ -927,17 +969,17 @@ export default function MarrakechMosaicTheme({
                       <div className="mrm-attend-row">
                         <button
                           type="button"
-                          className={`mrm-attend-btn${rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(true)}
+                          className={`mrm-attend-btn${rsvpStatus === "hadir" ? " is-active" : ""}`}
+                          onClick={() => setRsvpStatus("hadir")}
                         >
-                          ✓ Insya Allah Hadir
+                          Hadir
                         </button>
                         <button
                           type="button"
-                          className={`mrm-attend-btn${!rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(false)}
+                          className={`mrm-attend-btn${rsvpStatus === "tidak" ? " is-active" : ""}`}
+                          onClick={() => setRsvpStatus("tidak")}
                         >
-                          Maaf Berhalangan
+                          Tidak Hadir
                         </button>
                       </div>
                     </div>
@@ -956,60 +998,105 @@ export default function MarrakechMosaicTheme({
                       />
                     </div>
 
-                    {rsvpError ? (
-                      <p style={{ color: "#991b1b", fontSize: "0.78rem", fontWeight: 600 }}>
-                        {rsvpError}
-                      </p>
-                    ) : null}
+                    {rsvpError ? <p className="mrm-rsvp-error">{rsvpError}</p> : null}
 
-                    <button
-                      type="submit"
-                      className="mrm-submit-btn"
-                      disabled={rsvpSubmitting}
-                    >
+                    <button type="submit" className="mrm-submit-btn" disabled={rsvpSubmitting}>
                       {rsvpSubmitting ? "Mengirim..." : "Kirim Doa & Konfirmasi"}
                     </button>
                   </form>
                 )}
               </section>
 
-              <div className="mrm-nav-row">
+              {/* 4. Yang Berbahagia (Orang Tua & Keluarga) */}
+              <section className="mrm-block mrm-berbahagia-section" data-mrm-reveal="fade-up">
+                <div className="mrm-section-head">
+                  <span className="mrm-kicker">Keluarga Tuan Rumah</span>
+                  <h2 className="mrm-section-title">Yang Berbahagia</h2>
+                  <MarrakechZelligeDividerSvg className="mrm-deco-divider" />
+                </div>
+
+                <div className="mrm-hosts-grid">
+                  {hostList.map((host, idx) => (
+                    <div key={idx} className="mrm-host-card">
+                      <strong className="mrm-host-name">{host.nama}</strong>
+                      {host.keterangan ? (
+                        <span className="mrm-host-desc">{host.keterangan}</span>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mrm-family-rule" />
+                <p className="mrm-family-address">{alamatKeluarga}</p>
+                <div className="mrm-sekeluarga">{sekeluarga}</div>
+              </section>
+
+              {/* 5. Grand Closing Vista with Moroccan Riad Courtyard & Foreground Props */}
+              <footer className="mrm-grand-closing" data-mrm-reveal="zoom-in">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/marrakech-mosaic/mm-riad-world.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="mrm-closing-bg"
+                />
+                <div className="mrm-closing-scrim" aria-hidden="true" />
+
+                {/* Foreground Orange Tree & Moroccan Mint Tea Accents */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/marrakech-mosaic/mm-orange-tree-left.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="mrm-closing-prop-left"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/marrakech-mosaic/mm-tea-tray-right.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="mrm-closing-prop-right"
+                />
+
+                <div className="mrm-closing-inner">
+                  <VellumMarrakechBarakallahuBandSvg className="mrm-closing-band-svg" />
+                  <p className="mrm-closing-lead">{footerText}</p>
+                  <p className="mrm-closing-salam">Wassalamu&apos;alaikum Wr. Wb.</p>
+                  <div className="mrm-closing-sign">{namaAnak}</div>
+                  <div className="mrm-closing-host">
+                    {namaOrangTua} · {sekeluarga}
+                  </div>
+                </div>
+              </footer>
+
+              <div className="mrm-nav-row" data-mrm-reveal="fade-up">
                 <button
                   type="button"
                   className="mrm-nav-btn is-secondary"
-                  onClick={() => handleSwitchSection("event")}
+                  onClick={() => handleSwitchSection(1)}
                 >
                   <span aria-hidden="true">←</span>
-                  <span>Kembali ke Acara &amp; Profil</span>
+                  <span>Kembali ke Detail Khitanan</span>
                 </button>
               </div>
-
-              <footer className="mrm-closing">
-                <p className="mrm-closing-text">
-                  Terima kasih atas do&apos;a restu Bapak/Ibu/Saudara/i
-                </p>
-                <div className="mrm-closing-host">
-                  {namaOrangTua} · {sekeluarga}
-                </div>
-              </footer>
             </article>
           )}
 
-          {/* Sticky Bottom Navigation (NO Back-to-Cover button!) */}
-          <nav className="mrm-bottom-nav" aria-label="Navigasi halaman undangan">
+          {/* Sticky Bottom 2-Section Pill Bar (NO Auto Scroll Badge, NO Back-to-Cover) */}
+          <nav className="mrm-bottom-nav" aria-label="Navigasi bagian undangan">
             <button
               type="button"
-              className={`mrm-nav-tab${effectiveSection === "event" ? " is-active" : ""}`}
-              onClick={() => handleSwitchSection("event")}
+              className={`mrm-nav-tab${effectiveSection === 1 ? " is-active" : ""}`}
+              onClick={() => handleSwitchSection(1)}
             >
-              Acara &amp; Profil
+              Detail Khitanan
             </button>
             <button
               type="button"
-              className={`mrm-nav-tab${effectiveSection === "family" ? " is-active" : ""}`}
-              onClick={() => handleSwitchSection("family")}
+              className={`mrm-nav-tab${effectiveSection === 2 ? " is-active" : ""}`}
+              onClick={() => handleSwitchSection(2)}
             >
-              Keluarga &amp; RSVP
+              Tanda Kasih &amp; RSVP
             </button>
           </nav>
         </main>

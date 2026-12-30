@@ -3338,3 +3338,217 @@
   line-height: 1.45;
   color: var(--ink-muted);
 }
+
+/* =========================================
+   PAKET A — EDITORIAL CALM MOTION & MICRO-INTERACTIONS
+   (Accessible for all demographics, once-reveal, reduced-motion safe)
+   ========================================= */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroCardIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes heroCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes heroFloraSway {
+  0%,
+  100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(1.8deg) translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes catalogCardIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.heroEnter1,
+.heroEnter2,
+.heroEnter3,
+.heroEnter4,
+.heroEnter5 {
+  animation: heroFadeUp 0.64s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.heroEnter1 {
+  animation-delay: 0.04s;
+}
+
+.heroEnter2 {
+  animation-delay: 0.11s;
+}
+
+.heroEnter3 {
+  animation-delay: 0.19s;
+}
+
+.heroEnter4 {
+  animation-delay: 0.27s;
+}
+
+.heroEnter5 {
+  animation-delay: 0.35s;
+}
+
+.heroFigure {
+  animation: heroCardIn 0.76s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+.heroCardFrame {
+  animation: heroCardFloat 7.2s ease-in-out 1s infinite;
+  transition: border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.heroCardFrame:hover {
+  animation-play-state: paused;
+  border-color: rgba(247, 244, 236, 0.28);
+  box-shadow: 0 24px 56px rgba(4, 8, 18, 0.42);
+}
+
+.heroFloraTL {
+  animation: heroFloraSway 11s ease-in-out infinite;
+}
+
+.heroFloraBR {
+  animation: heroFloraSway 13s ease-in-out infinite reverse;
+}
+
+.btnArrow {
+  display: inline-block;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page .heroPrimaryBtn:hover .btnArrow {
+  transform: translateX(4px);
+}
+
+/* Below-the-fold Editorial Scroll-Reveal (primed by IntersectionObserver only for offscreen elements) */
+.page [data-home-reveal][data-reveal-pending="true"] {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.page [data-home-reveal="up"][data-reveal-pending="true"] {
+  transform: translate3d(0, 20px, 0);
+}
+
+.page [data-home-reveal="scale"][data-reveal-pending="true"] {
+  transform: translate3d(0, 16px, 0) scale(0.98);
+}
+
+.page [data-home-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.page [data-home-reveal][data-revealed="true"]:hover {
+  transition-delay: 0ms;
+}
+
+/* Smooth micro-entrance for catalog theme cards on filter/search change */
+.themeCard {
+  animation: catalogCardIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) var(--card-stagger, 0ms) both;
+  transition: border-color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+
+.themeCard:hover {
+  border-color: #c2b79e;
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px rgba(19, 27, 46, 0.09);
+}
+
+.categoryCard {
+  transition: border-color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+
+.categoryCard:hover {
+  border-color: var(--navy);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(19, 27, 46, 0.08);
+}
+
+.categoryMore {
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.categoryCard:hover .categoryMore {
+  transform: translateX(4px);
+}
+
+.stepCard {
+  transition: border-color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+
+.stepCard:hover {
+  border-color: #c8bfa9;
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(19, 27, 46, 0.07);
+}
+
+.featureItem {
+  transition: border-color 0.22s ease;
+}
+
+.featureItem:hover {
+  border-top-color: var(--rose);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroEnter1,
+  .heroEnter2,
+  .heroEnter3,
+  .heroEnter4,
+  .heroEnter5,
+  .heroFigure,
+  .heroCardFrame,
+  .heroFloraTL,
+  .heroFloraBR,
+  .themeCard {
+    animation: none !important;
+  }
+
+  .page [data-home-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

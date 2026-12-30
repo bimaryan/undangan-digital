@@ -1,35 +1,36 @@
 /* ==========================================================================
-   OTTOMAN COURTYARD — Classical Iznik Cobalt & Blue Mosque Khitanan Theme
+   OTTOMAN COURTYARD — 7-Asset Living Blessing Portal (Khitanan)
    Palette:
-     - Iznik Cobalt & Turquoise Blue: #22436B, #1A3454, #3F7F94, #5697AB
-     - Porcelain White & Travertine Cream: #F8F5EE, #FCFBF7, #FFFFFF
-     - Terracotta Coral & Soft Rose: #D25B47, #E3816E
-     - Polished Gold: #C2973E, #A57C28, #E8CA7E
+     - Cream Marble & Porcelain: #F8F5EE, #FCFBF7, #FFFFFF
+     - Imperial Cobalt Blue: #22436B, #162E4D
+     - Iznik Turquoise Teal: #3F7F94, #599BB0
+     - Coral Ottoman Tulip: #D25B47, #E37864
+     - Antique Ottoman Gold: #C2973E, #E8CA7E, #9C7422
    ========================================================================== */
 
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 
 .otc-root {
   --otc-cobalt: #22436b;
-  --otc-cobalt-deep: #18304f;
+  --otc-cobalt-deep: #152c49;
   --otc-turquoise: #3f7f94;
-  --otc-turquoise-soft: #5697ab;
+  --otc-turquoise-soft: #5ea2b6;
   --otc-coral: #d25b47;
-  --otc-coral-soft: #e3816e;
+  --otc-coral-soft: #e67d69;
   --otc-gold: #c2973e;
   --otc-gold-deep: #9c7422;
-  --otc-gold-light: #e8ca7e;
+  --otc-gold-light: #edd28f;
   --otc-porcelain: #f8f5ee;
   --otc-card: #fcfbf7;
-  --otc-ink: #1f3c5e;
-  --otc-ink-soft: #4c6278;
+  --otc-ink: #1e3b5c;
+  --otc-ink-soft: #4b6279;
 
   position: relative;
-  min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   color: var(--otc-ink);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  background-color: #d1c7b5;
+  background-color: #1c3a5e;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -39,14 +40,13 @@
 }
 
 /* ==========================================================================
-   FULL-BLEED IMPERIAL IZNIK CERAMIC TILE PALACE WALL & BOSPHORUS BACKDROP
-   (Shared across Sampul & Isi — 100% distinct from Olive Grove & Travertine)
+   PRESERVED FULL-BLEED IMPERIAL IZNIK CERAMIC PALACE DESKTOP BACKDROP
    ========================================================================== */
 .otc-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background-color: #1c3a5e;
+  background-color: #1b385b;
   background-image: url("/images/ottoman-courtyard-iznik-bg.jpg");
   background-size: cover;
   background-position: center;
@@ -60,8 +60,8 @@
   inset: 0;
   background: radial-gradient(
     ellipse at 50% 42%,
-    rgba(255, 250, 236, 0.04) 0%,
-    rgba(14, 30, 52, 0.36) 100%
+    rgba(255, 250, 236, 0.05) 0%,
+    rgba(13, 29, 50, 0.42) 100%
   );
 }
 
@@ -69,7 +69,7 @@
   position: absolute;
 }
 
-/* Desktop Flanking Hanging Iznik Turquoise-Gold Porcelain Medallion Tassels */
+/* Desktop Flanking Hanging Iznik Porcelain Medallion Tassels */
 .otc-palace-flanks {
   position: fixed;
   inset: 0;
@@ -85,20 +85,20 @@
 .otc-flank-tassel {
   position: absolute;
   top: -4px;
-  width: 82px;
+  width: 80px;
   transform-origin: top center;
-  opacity: 0.92;
-  filter: drop-shadow(0 12px 18px rgba(10, 22, 40, 0.44));
+  opacity: 0.9;
+  filter: drop-shadow(0 12px 18px rgba(10, 22, 40, 0.42));
 }
 
 .otc-flank-tassel.is-left {
-  left: max(18px, calc(50% - 470px));
-  animation: otcTasselSway 7.2s ease-in-out infinite;
+  left: max(18px, calc(50% - 455px));
+  animation: otcTasselSway 7.4s ease-in-out infinite;
 }
 
 .otc-flank-tassel.is-right {
-  right: max(18px, calc(50% - 470px));
-  animation: otcTasselSway 8.1s ease-in-out infinite reverse;
+  right: max(18px, calc(50% - 455px));
+  animation: otcTasselSway 8.2s ease-in-out infinite reverse;
 }
 
 .otc-tassel-svg {
@@ -124,12 +124,12 @@
 }
 
 /* ==========================================================================
-   AMBIENT DRIFTING CORAL TULIP PETALS, IZNIK STARS & GOLDEN MOTES
+   PRESERVED AMBIENT FALLING OTTOMAN CORAL TULIP PETALS & IZNIK STARS
    ========================================================================== */
 .otc-ambient-layer {
   position: fixed;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
   overflow: hidden;
 }
@@ -154,697 +154,580 @@
     opacity: 0;
   }
   12% {
-    opacity: 0.85;
+    opacity: 0.84;
   }
   50% {
     transform: translate3d(var(--otc-drift, 20px), 52vh, 0) rotate(22deg);
   }
   88% {
-    opacity: 0.7;
+    opacity: 0.68;
   }
   100% {
-    transform: translate3d(calc(var(--otc-drift, 20px) * -0.42), 112vh, 0) rotate(44deg);
+    transform: translate3d(calc(var(--otc-drift, 20px) * -0.4), 112vh, 0) rotate(44deg);
     opacity: 0;
   }
 }
 
 /* ==========================================================================
-   SIGNATURE OTTOMAN OPENING: TRUE 3D HINGED TOPKAPI IMPERIAL WALNUT & IZNIK
-   CERAMIC PALACE DOUBLE DOORS
-   (100% distinct mechanic from Marrakech 4-way Zellige iris & Olive Grove Fanoos)
+   SIGNATURE 7-ASSET OPENING OVERLAY
+   "Mosaic Lantern Illumination & Iznik Courtyard Glide" (~2.75s)
    ========================================================================== */
-.otc-doors-overlay {
+.otc-portal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 120;
   overflow: hidden;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.36s ease;
-}
-
-.otc-doors-overlay.is-latch,
-.otc-doors-overlay.is-swing {
-  opacity: 1;
-}
-
-.otc-doors-overlay.is-fadeout {
-  opacity: 0;
-}
-
-.otc-doors-portal {
-  position: absolute;
-  inset: 0;
-  perspective: 1450px;
-  perspective-origin: 50% 48%;
-  transform-style: preserve-3d;
-}
-
-/* Twin 3D Hinged Imperial Palace Door Leaves */
-.otc-door-leaf {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50.25%;
-  transform-style: preserve-3d;
-  backface-visibility: visible;
-  will-change: transform;
-  transition: transform 1.18s cubic-bezier(0.28, 0.82, 0.22, 1);
-}
-
-.otc-door-leaf.is-left {
-  left: 0;
-  transform-origin: left center;
-  transform: rotateY(-12deg) translateZ(-28px);
-}
-
-.otc-door-leaf.is-right {
-  right: 0;
-  transform-origin: right center;
-  transform: rotateY(12deg) translateZ(-28px);
-}
-
-/* Stage 1 ("latch"): Doors sit solidly closed at 0deg with crisp 50% center rosette */
-.otc-doors-overlay.is-latch .otc-door-leaf {
-  transition: transform 0.38s cubic-bezier(0.2, 0.88, 0.26, 1);
-  transform: rotateY(0deg) translateZ(0px);
-}
-
-/* Stage 2 ("swing"): Twin solid walnut & Iznik doors swing wide open on 3D hinges! */
-.otc-doors-overlay.is-swing .otc-door-leaf.is-left,
-.otc-doors-overlay.is-fadeout .otc-door-leaf.is-left {
-  transform: rotateY(-96deg) translateZ(0px);
-}
-
-.otc-doors-overlay.is-swing .otc-door-leaf.is-right,
-.otc-doors-overlay.is-fadeout .otc-door-leaf.is-right {
-  transform: rotateY(96deg) translateZ(0px);
-}
-
-.otc-door-face {
-  position: absolute;
-  inset: 0;
-  background-color: #3a2414;
-  background-size: cover;
-  background-repeat: no-repeat;
-}
-
-.otc-door-face.is-left {
-  background-image: url("/images/ottoman-door-left-hd.jpg");
-  background-position: right center;
-  box-shadow:
-    inset -3px 0 10px rgba(14, 8, 4, 0.56),
-    18px 0 42px rgba(10, 18, 32, 0.54);
-}
-
-.otc-door-face.is-right {
-  background-image: url("/images/ottoman-door-right-hd.jpg");
-  background-position: left center;
-  box-shadow:
-    inset 3px 0 10px rgba(14, 8, 4, 0.56),
-    -18px 0 42px rgba(10, 18, 32, 0.54);
-}
-
-/* Dynamic Directional Shadow Sweeping Across Door Face As It Rotates */
-.otc-door-shade {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.9s ease;
-  pointer-events: none;
-}
-
-.otc-door-leaf.is-left .otc-door-shade {
-  background: linear-gradient(
-    90deg,
-    rgba(14, 8, 4, 0.64) 0%,
-    rgba(20, 14, 8, 0.32) 55%,
-    rgba(255, 232, 166, 0.16) 100%
-  );
-}
-
-.otc-door-leaf.is-right .otc-door-shade {
-  background: linear-gradient(
-    270deg,
-    rgba(14, 8, 4, 0.64) 0%,
-    rgba(20, 14, 8, 0.32) 55%,
-    rgba(255, 232, 166, 0.16) 100%
-  );
-}
-
-.otc-doors-overlay.is-swing .otc-door-shade,
-.otc-doors-overlay.is-fadeout .otc-door-shade {
-  opacity: 0.92;
-}
-
-/* Visible 3D Solid Carved Walnut & Burnished Brass Edge Slab On Each Swinging Leaf */
-.otc-door-thickness {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 30px;
-  background: linear-gradient(
-    180deg,
-    #52331b 0%,
-    #c69942 18%,
-    #402613 50%,
-    #d4a94e 82%,
-    #4c2f18 100%
-  );
-  box-shadow: inset 0 0 8px rgba(14, 8, 4, 0.72);
-}
-
-.otc-door-thickness.is-left {
-  right: 0;
-  transform-origin: right center;
-  transform: rotateY(-90deg);
-}
-
-.otc-door-thickness.is-right {
-  left: 0;
-  transform-origin: left center;
-  transform: rotateY(90deg);
-}
-
-/* Sculpted Travertine Limestone Palace Doorjamb Framing Hinges */
-.otc-door-jamb {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: clamp(10px, 1.8vw, 22px);
-  z-index: 6;
-  background: linear-gradient(90deg, #dfd7c5 0%, #f5efe2 52%, #a89b82 100%);
-  box-shadow: 0 0 22px rgba(14, 24, 40, 0.56);
-  transition: opacity 0.45s ease;
-}
-
-.otc-door-jamb.is-left {
-  left: 0;
-}
-
-.otc-door-jamb.is-right {
-  right: 0;
-  background: linear-gradient(270deg, #dfd7c5 0%, #f5efe2 52%, #a89b82 100%);
-}
-
-/* Warm Golden Bosphorus Dawn Sunlight Beam Pouring Through Opening */
-.otc-doors-dawn-beam {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: radial-gradient(
-    ellipse at 50% 48%,
-    rgba(255, 248, 222, 0.68) 0%,
-    rgba(232, 202, 126, 0.24) 44%,
-    rgba(24, 48, 79, 0) 76%
-  );
-  opacity: 0;
-  transition: opacity 0.65s ease;
-}
-
-.otc-doors-overlay.is-swing .otc-doors-dawn-beam {
-  opacity: 0.9;
-}
-
-.otc-doors-overlay.is-fadeout .otc-doors-dawn-beam {
-  opacity: 0;
-}
-
-/* Crisp Vertical Golden Seam Flare Right As Center Rosette Unlatches */
-.otc-doors-seam-flare {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 18px;
-  transform: translateX(-50%);
-  z-index: 8;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 246, 208, 0) 0%,
-    rgba(255, 250, 226, 0.96) 50%,
-    rgba(255, 246, 208, 0) 100%
-  );
-  filter: blur(3px);
-  opacity: 0;
-  transition: opacity 0.28s ease;
-}
-
-.otc-doors-overlay.is-latch .otc-doors-seam-flare {
-  opacity: 0.92;
-}
-
-.otc-doors-overlay.is-swing .otc-doors-seam-flare,
-.otc-doors-overlay.is-fadeout .otc-doors-seam-flare {
-  opacity: 0;
-}
-
-.otc-iznik-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(
-    112deg,
-    rgba(24, 48, 79, 0) 0%,
-    rgba(24, 48, 79, 0.54) 44%,
-    rgba(232, 202, 126, 0.72) 56%,
-    rgba(24, 48, 79, 0) 100%
-  );
-  transform: translate3d(-110%, 0, 0);
-  will-change: transform, opacity;
-}
-
-.otc-iznik-veil.is-sweeping {
-  animation: otcVeilSweep 0.64s cubic-bezier(0.32, 0.78, 0.24, 1) forwards;
-}
-
-@keyframes otcVeilSweep {
-  0% {
-    opacity: 0;
-    transform: translate3d(-105%, 0, 0);
-  }
-  45% {
-    opacity: 0.94;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(105%, 0, 0);
-  }
-}
-
-/* ==========================================================================
-   SECTION 1: IMPERIAL IZNIK CERAMIC MOSAIC & BLUE MOSQUE PAVILION COVER
-   ========================================================================== */
-.otc-cover-stage {
-  position: relative;
-  z-index: 4;
-  min-height: 100vh;
-  width: 100%;
+  background: #142c49;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 26px 16px 34px;
+  pointer-events: all;
+  opacity: 1;
+  transition: opacity 0.66s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.otc-root.is-preview .otc-cover-stage {
-  min-height: 100%;
-  padding: 16px 10px 22px;
+.otc-portal-overlay.is-fadeout {
+  opacity: 0;
+  pointer-events: none;
 }
 
-/* Hand-Painted Iznik Ceramic Tile Mosaic Frame */
-.otc-mosaic-shell {
-  position: relative;
-  width: min(444px, 95vw);
-  padding: 11px;
-  border-radius: 28px;
-  background-color: #ece6d8;
-  background-image: url("/images/ottoman-courtyard-iznik-tile.jpg");
-  background-size: 168px 168px;
-  background-position: center;
-  border: 2px solid #d4a94e;
-  box-shadow:
-    0 28px 64px rgba(10, 22, 42, 0.56),
-    0 0 0 1px rgba(255, 245, 214, 0.45),
-    inset 0 0 0 2px rgba(24, 48, 79, 0.22);
-  animation: otcPavilionFloat 8.2s ease-in-out infinite;
-  transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.26, 1), opacity 0.48s ease;
-  will-change: transform, opacity;
-}
-
-@keyframes otcPavilionFloat {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -4px, 0);
-  }
-}
-
-.otc-mosaic-shell.is-opening {
-  animation: none;
-  transform: scale(1.04) translateY(-10px);
-  opacity: 0.14;
-}
-
-/* Inner Crisp Porcelain-White Imperial Pavilion Card */
-.otc-pavilion-card {
-  position: relative;
-  width: 100%;
-  border-radius: 19px;
-  background: linear-gradient(180deg, #fffdf9 0%, #f8f4ea 100%);
-  border: 1.5px solid rgba(194, 151, 62, 0.72);
-  box-shadow:
-    inset 0 0 0 4px rgba(255, 253, 248, 0.92),
-    inset 0 0 0 5.2px rgba(63, 127, 148, 0.28);
-  padding: 14px 0 22px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-/* Top Dynamic Location & Year Header Strip */
-.otc-pavilion-topbar {
-  width: 100%;
-  padding: 0 18px 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.otc-loc-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: rgba(34, 67, 107, 0.09);
-  border: 1px solid rgba(63, 127, 148, 0.34);
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--otc-cobalt);
-  text-transform: uppercase;
-  max-width: 72%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.otc-loc-star {
-  color: var(--otc-coral);
-  font-size: 0.68rem;
-}
-
-.otc-year-pill {
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #274d7a 0%, #193558 100%);
-  border: 1px solid rgba(232, 202, 126, 0.72);
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #f9e8bc;
-}
-
-/* Full-Width Symmetric Pointed Ottoman Arch Photo Window (Zero Left-Shrinking!) */
-.otc-arch-viewport {
-  position: relative;
-  width: calc(100% - 28px);
-  height: clamp(244px, 64vw, 312px);
-  margin: 0 auto;
-  border-radius: 50% 50% 12px 12px / 34% 34% 12px 12px;
-  padding: 4px;
-  background: linear-gradient(180deg, #e7c574 0%, #b4862c 100%);
-  box-shadow:
-    0 14px 28px rgba(20, 42, 70, 0.24),
-    inset 0 0 0 1px rgba(255, 250, 232, 0.7);
+.otc-ov-world {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
 }
 
-.otc-arch-photo {
+.otc-ov-world-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 48% 48% 9px 9px / 32% 32% 9px 9px;
-  display: block;
+  object-position: center 48%;
+  transform: scale(1.04);
+  filter: brightness(0.92) saturate(1.05);
+  transition:
+    transform 1.75s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1.3s ease;
 }
 
-.otc-arch-dawn-sheen {
-  position: absolute;
-  inset: 4px;
-  border-radius: 48% 48% 9px 9px / 32% 32% 9px 9px;
-  overflow: hidden;
-  pointer-events: none;
+.otc-portal-overlay.is-part .otc-ov-world-img,
+.otc-portal-overlay.is-fadeout .otc-ov-world-img {
+  transform: scale(1.18);
+  filter: brightness(1.08) saturate(1.12);
 }
 
-.otc-arch-dawn-sheen::after {
-  content: "";
+.otc-ov-world-veil {
   position: absolute;
-  inset: -20%;
-  background: linear-gradient(
-    118deg,
-    transparent 36%,
-    rgba(255, 249, 228, 0.28) 49%,
-    rgba(232, 202, 126, 0.14) 56%,
-    transparent 68%
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    rgba(255, 250, 236, 0.14) 0%,
+    rgba(22, 46, 77, 0.48) 100%
   );
-  transform: translateX(-125%);
-  animation: otcDawnSweep 8.2s ease-in-out infinite;
+  transition: opacity 1.1s ease;
 }
 
-@keyframes otcDawnSweep {
-  0%,
-  24% {
-    transform: translateX(-125%);
-  }
-  52%,
-  100% {
-    transform: translateX(135%);
-  }
+.otc-portal-overlay.is-part .otc-ov-world-veil {
+  opacity: 0.25;
 }
 
-.otc-arch-kicker-badge {
+.otc-ov-sunburst {
   position: absolute;
-  left: 50%;
-  bottom: 12px;
-  transform: translateX(-50%);
-  padding: 4px 14px;
-  border-radius: 999px;
-  background: rgba(20, 42, 70, 0.84);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(232, 202, 126, 0.72);
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: #fbf0d2;
-  text-transform: uppercase;
-  white-space: nowrap;
-  box-shadow: 0 6px 14px rgba(12, 26, 44, 0.36);
+  inset: -15%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 34%,
+    rgba(255, 245, 210, 0.85) 0%,
+    rgba(94, 162, 182, 0.35) 26%,
+    rgba(210, 91, 71, 0.14) 44%,
+    transparent 66%
+  );
+  opacity: 0;
+  transform: scale(0.55);
+  transition:
+    opacity 0.9s ease,
+    transform 1.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Frosted Vellum Mosque Dome & Tulip Sash + Crisp 56px Gold Dome Wax Seal */
-.otc-pavilion-sash {
+.otc-portal-overlay.is-glow .otc-ov-sunburst {
+  opacity: 0.72;
+  transform: scale(0.92);
+}
+
+.otc-portal-overlay.is-part .otc-ov-sunburst {
+  opacity: 0.96;
+  transform: scale(1.55);
+}
+
+.otc-ov-stage {
   position: relative;
-  width: 100%;
-  height: 52px;
-  margin-top: 12px;
-  padding: 4px 72px 4px 14px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 254, 250, 0.94) 0%,
-    rgba(244, 239, 228, 0.9) 100%
-  );
-  border-top: 1px solid rgba(194, 151, 62, 0.56);
-  border-bottom: 1px solid rgba(194, 151, 62, 0.56);
-  box-shadow: 0 4px 12px rgba(24, 48, 79, 0.08);
+  width: min(100vw, 520px);
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.otc-pavilion-sash-art {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.otc-pavilion-sash-svg {
-  width: 100%;
-  height: 100%;
-  max-height: 44px;
-  display: block;
-}
-
-.otc-sash-seal-btn {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 6;
-  width: 56px;
-  height: 56px;
-  border: none;
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-}
-
-.otc-sash-seal-btn::before {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(232, 202, 126, 0.9);
-  box-shadow: 0 0 14px rgba(226, 188, 102, 0.56);
-  animation: otcSealHalo 3.6s ease-in-out infinite;
   pointer-events: none;
 }
 
-@keyframes otcSealHalo {
-  0%,
-  100% {
-    transform: scale(0.95);
-    opacity: 0.66;
-  }
-  50% {
-    transform: scale(1.07);
-    opacity: 1;
-  }
+.otc-ov-arch-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(1);
+  opacity: 1;
+  transition:
+    transform 1.5s cubic-bezier(0.32, 0.04, 0.22, 1),
+    opacity 1.1s ease 0.35s;
 }
 
-.otc-sash-seal-btn:hover {
-  transform: translateY(-50%) scale(1.08);
-}
-
-.otc-sash-seal-btn.is-unsealing {
-  transform: translateY(-50%) scale(1.24) rotate(22deg);
+.otc-portal-overlay.is-part .otc-ov-arch-wrap,
+.otc-portal-overlay.is-fadeout .otc-ov-arch-wrap {
+  transform: scale(2.45);
   opacity: 0;
 }
 
-.otc-sash-seal-img {
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 5px 8px rgba(18, 34, 56, 0.42));
+.otc-ov-arch-img {
+  width: 106%;
+  max-width: none;
+  height: 102%;
+  object-fit: cover;
+  object-position: center top;
+  filter: drop-shadow(0 16px 34px rgba(13, 29, 50, 0.42));
 }
 
-/* Crisp Imperial Porcelain Body Content */
-.otc-pavilion-body {
+.otc-ov-lantern-wrap {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  width: min(34vw, 152px);
+  transform: translate3d(-50%, 0, 0) scale(1);
+  transform-origin: top center;
+  z-index: 4;
+  transition:
+    transform 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.95s ease 0.3s;
+}
+
+.otc-portal-overlay.is-glow .otc-ov-lantern-wrap {
+  transform: translate3d(-50%, 4px, 0) scale(1.06);
+}
+
+.otc-portal-overlay.is-part .otc-ov-lantern-wrap,
+.otc-portal-overlay.is-fadeout .otc-ov-lantern-wrap {
+  transform: translate3d(-50%, -44vh, 0) scale(1.38);
+  opacity: 0;
+}
+
+.otc-ov-lantern-halo {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 160%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%) scale(0.7);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 241, 194, 0.92) 0%,
+    rgba(94, 178, 200, 0.45) 42%,
+    transparent 72%
+  );
+  opacity: 0.45;
+  transition:
+    transform 0.7s ease,
+    opacity 0.7s ease;
+}
+
+.otc-portal-overlay.is-glow .otc-ov-lantern-halo,
+.otc-portal-overlay.is-part .otc-ov-lantern-halo {
+  transform: translate(-50%, -50%) scale(1.35);
+  opacity: 1;
+}
+
+.otc-ov-lantern-img {
+  position: relative;
   width: 100%;
-  padding: 16px 22px 0;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(13, 29, 50, 0.46));
+}
+
+.otc-ov-prop-left,
+.otc-ov-prop-right {
+  position: absolute;
+  bottom: -14px;
+  z-index: 5;
+  height: auto;
+  filter: drop-shadow(0 14px 24px rgba(12, 26, 46, 0.46));
+  transition:
+    transform 1.38s cubic-bezier(0.25, 0.1, 0.25, 1),
+    opacity 0.95s ease 0.28s;
+}
+
+.otc-ov-prop-left {
+  left: -18px;
+  width: min(44vw, 200px);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.otc-ov-prop-right {
+  right: -18px;
+  width: min(46vw, 212px);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.otc-portal-overlay.is-part .otc-ov-prop-left,
+.otc-portal-overlay.is-fadeout .otc-ov-prop-left {
+  transform: translate3d(-44%, 14%, 0) scale(1.24);
+  opacity: 0;
+}
+
+.otc-portal-overlay.is-part .otc-ov-prop-right,
+.otc-portal-overlay.is-fadeout .otc-ov-prop-right {
+  transform: translate3d(44%, 14%, 0) scale(1.24);
+  opacity: 0;
+}
+
+.otc-ov-wash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 251, 240, 0.95) 0%,
+    rgba(248, 245, 238, 0.85) 60%,
+    rgba(220, 235, 242, 0.72) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s ease;
+}
+
+.otc-portal-overlay.is-part .otc-ov-wash {
+  opacity: 0.35;
+}
+
+.otc-portal-overlay.is-fadeout .otc-ov-wash {
+  opacity: 0.95;
+}
+
+/* ==========================================================================
+   1-SCREEN LIVING BLESSING PORTAL COVER (100dvh, Portrait Arch Framed)
+   ========================================================================== */
+.otc-cover-shell {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.otc-root.is-preview .otc-cover-shell {
+  min-height: 100%;
+  height: 100%;
+}
+
+.otc-cover-stage {
+  position: relative;
+  width: 100%;
+  max-width: 490px;
+  height: 100dvh;
+  max-height: 920px;
+  overflow: hidden;
+  background: #1a3658;
+  box-shadow:
+    0 24px 70px rgba(10, 22, 40, 0.56),
+    0 0 0 1px rgba(232, 202, 126, 0.42);
+}
+
+.otc-root.is-preview .otc-cover-stage {
+  height: 100%;
+  max-height: none;
+}
+
+@media (min-width: 640px) {
+  .otc-cover-shell {
+    padding: 18px 14px;
+  }
+  .otc-cover-stage {
+    height: min(calc(100dvh - 36px), 860px);
+    border-radius: 22px;
+  }
+}
+
+.otc-cover-world-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+  animation: otcWorldFloat 16s ease-in-out infinite alternate;
+  z-index: 1;
+}
+
+@keyframes otcWorldFloat {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.08) translate3d(0, -10px, 0);
+  }
+}
+
+.otc-cover-world-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 46, 77, 0.24) 0%,
+    rgba(22, 46, 77, 0.08) 38%,
+    rgba(22, 46, 77, 0.28) 74%,
+    rgba(16, 34, 58, 0.62) 100%
+  );
+  pointer-events: none;
+}
+
+.otc-cover-portal-arch {
+  position: absolute;
+  inset: -4px -10px -6px;
+  width: calc(100% + 20px);
+  height: calc(100% + 10px);
+  object-fit: fill;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 20px rgba(14, 30, 52, 0.34));
+}
+
+.otc-cover-lantern-anchor {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  width: clamp(82px, 21vw, 108px);
+  z-index: 4;
+  transform-origin: top center;
+  animation: otcLanternSway 5.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes otcLanternSway {
+  0%,
+  100% {
+    transform: translate3d(-50%, 0, 0) rotate(-2.2deg);
+  }
+  50% {
+    transform: translate3d(-50%, 0, 0) rotate(2.2deg);
+  }
+}
+
+.otc-cover-lantern-glow {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 145%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 240, 190, 0.68) 0%,
+    rgba(94, 178, 200, 0.28) 46%,
+    transparent 74%
+  );
+  animation: otcGlowPulse 4s ease-in-out infinite;
+}
+
+@keyframes otcGlowPulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+
+.otc-cover-lantern-img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 16px rgba(14, 30, 52, 0.42));
+}
+
+.otc-cover-prop-left,
+.otc-cover-prop-right {
+  position: absolute;
+  bottom: -10px;
+  z-index: 5;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 20px rgba(12, 26, 46, 0.46));
+}
+
+.otc-cover-prop-left {
+  left: -14px;
+  width: clamp(114px, 31vw, 152px);
+  animation: otcPropBreatheL 6.4s ease-in-out infinite;
+}
+
+.otc-cover-prop-right {
+  right: -12px;
+  width: clamp(122px, 33vw, 162px);
+  animation: otcPropBreatheR 6.8s ease-in-out infinite;
+}
+
+@keyframes otcPropBreatheL {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-0.8deg);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) rotate(0.8deg);
+  }
+}
+
+@keyframes otcPropBreatheR {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0.6deg);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) rotate(-0.6deg);
+  }
+}
+
+.otc-cover-content {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-end;
+  padding: clamp(128px, 24vh, 185px) 26px clamp(42px, 7.5vh, 66px);
+}
+
+.otc-cover-card {
+  width: 100%;
+  max-width: 318px;
+  padding: 20px 18px 18px;
+  border-radius: 140px 140px 18px 18px / 64px 64px 18px 18px;
+  background: linear-gradient(
+    180deg,
+    rgba(252, 251, 247, 0.93) 0%,
+    rgba(248, 245, 238, 0.95) 100%
+  );
+  border: 1.5px solid rgba(194, 151, 62, 0.72);
+  box-shadow:
+    0 18px 42px rgba(14, 30, 52, 0.36),
+    inset 0 0 0 3px rgba(63, 127, 148, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   text-align: center;
 }
 
-.otc-cover-title {
-  margin: 0;
-  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(1.26rem, 4.4vw, 1.62rem);
+.otc-cover-bismillah {
+  display: block;
+  font-family: "Amiri", Georgia, serif;
+  font-size: 0.98rem;
+  color: var(--otc-turquoise);
+  line-height: 1.45;
+  margin-bottom: 2px;
+}
+
+.otc-cover-kicker {
+  display: inline-block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.64rem;
   font-weight: 700;
-  line-height: 1.18;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--otc-coral);
+}
+
+.otc-cover-child-name {
+  margin: 6px 0 3px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.58rem, 6vw, 2.02rem);
+  font-weight: 700;
+  line-height: 1.12;
   color: var(--otc-cobalt-deep);
 }
 
 .otc-cover-parents {
-  margin-top: 4px;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(0.94rem, 2.5vw, 1.06rem);
-  font-weight: 600;
-  color: var(--otc-turquoise);
-  line-height: 1.3;
-}
-
-.otc-cover-ornament {
-  width: 140px;
-  margin: 10px 0 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.otc-orn-line {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(194, 151, 62, 0.8), transparent);
-}
-
-.otc-orn-diamond {
-  width: 7px;
-  height: 7px;
-  background: var(--otc-coral);
-  border: 1.2px solid var(--otc-gold);
-  transform: rotate(45deg);
-}
-
-.otc-cover-datetime {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--otc-cobalt-deep);
-  letter-spacing: 0.01em;
-}
-
-.otc-cover-venue {
-  margin-top: 3px;
+  margin: 0;
   font-size: 0.74rem;
   color: var(--otc-ink-soft);
   line-height: 1.4;
 }
 
-.otc-cover-dress {
-  margin-top: 5px;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-size: 0.82rem;
+.otc-cover-divider {
+  width: 144px;
+  height: 20px;
+  margin: 8px auto;
+  display: block;
+}
+
+.otc-cover-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 11px;
+}
+
+.otc-cover-date {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--otc-cobalt);
+}
+
+.otc-cover-time {
+  font-size: 0.72rem;
   font-weight: 600;
   color: var(--otc-turquoise);
 }
 
-/* High-Contrast Iznik Turquoise-Bordered Porcelain Guest Plaque */
-.otc-guest-plaque {
-  margin-top: 14px;
-  width: 100%;
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #f1f7f9 0%, #e9f2f6 100%);
-  border: 1.2px solid rgba(63, 127, 148, 0.45);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.82);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
+.otc-cover-guest-box {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(34, 67, 107, 0.06);
+  border: 1px solid rgba(63, 127, 148, 0.24);
+  margin-bottom: 13px;
 }
 
-.otc-guest-kicker {
-  font-size: 0.6rem;
+.otc-cover-guest-label {
+  display: block;
+  font-size: 0.64rem;
+  color: var(--otc-ink-soft);
+  margin-bottom: 2px;
+}
+
+.otc-cover-guest-name {
+  display: block;
+  font-size: 0.86rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--otc-turquoise);
-  text-transform: uppercase;
-}
-
-.otc-guest-name {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.38rem;
-  font-weight: 700;
-  color: #142b47;
-  line-height: 1.2;
-}
-
-.otc-guest-hint {
-  font-size: 0.63rem;
-  color: #466076;
-  line-height: 1.35;
+  color: var(--otc-cobalt-deep);
 }
 
 .otc-open-btn {
-  margin-top: 14px;
   width: 100%;
-  padding: 13px 20px;
+  padding: 11px 20px;
   border-radius: 999px;
-  border: 1.2px solid rgba(232, 202, 126, 0.88);
-  background: linear-gradient(135deg, #2d598a 0%, #1f4169 55%, #152e4d 100%);
-  color: #fdf4df;
+  border: 1.4px solid var(--otc-gold-light);
+  background: linear-gradient(135deg, #2b5788 0%, #1c3a5e 56%, #142a46 100%);
+  color: #fff8e6;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -852,273 +735,487 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   box-shadow:
-    0 12px 24px rgba(18, 38, 66, 0.34),
-    inset 0 1px 0 rgba(242, 214, 146, 0.48);
-  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    0 10px 22px rgba(20, 42, 70, 0.34),
+    inset 0 1px 0 rgba(255, 245, 214, 0.32);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .otc-open-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  filter: brightness(1.07);
-  box-shadow: 0 16px 28px rgba(18, 38, 66, 0.42);
+  box-shadow: 0 14px 28px rgba(20, 42, 70, 0.42);
 }
 
-.otc-open-btn:disabled {
-  opacity: 0.78;
-  cursor: default;
-}
-
-.otc-cta-caption {
-  margin-top: 8px;
-  font-size: 0.64rem;
-  line-height: 1.4;
-  color: var(--otc-ink-soft);
+.otc-open-btn-star {
+  color: var(--otc-gold-light);
+  font-size: 0.85rem;
 }
 
 /* ==========================================================================
-   OPENED INVITATION SHEET (Porcelain White & Iznik Gold Architectural Folio)
+   OPENED INVITATION SHEET & SCROLL MOTION REVEALS
    ========================================================================== */
-.otc-content-shell {
+.otc-main-wrap {
   position: relative;
   z-index: 5;
   width: 100%;
-  max-width: 720px;
+  max-width: 560px;
   margin: 0 auto;
-  padding: 26px 14px 96px;
+  padding: 18px 12px 104px;
 }
 
 .otc-sheet {
   position: relative;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(255, 254, 251, 0.98) 0%, rgba(248, 245, 238, 0.96) 100%);
-  border-radius: 18px;
-  padding: 34px 26px 32px;
-  border: 1.5px solid rgba(194, 151, 62, 0.48);
+  background: linear-gradient(180deg, #fcfbf7 0%, #f8f5ee 100%);
+  border-radius: 24px;
+  border: 1.5px solid rgba(194, 151, 62, 0.54);
   box-shadow:
-    0 24px 60px rgba(18, 34, 56, 0.36),
-    inset 0 0 0 8px rgba(248, 245, 238, 0.9),
-    inset 0 0 0 9.5px rgba(63, 127, 148, 0.34);
-  animation: otcSheetEnter 0.52s cubic-bezier(0.22, 0.84, 0.26, 1) both;
-  transition: transform 0.26s ease, opacity 0.26s ease;
+    0 24px 64px rgba(10, 22, 40, 0.45),
+    inset 0 0 0 4px rgba(63, 127, 148, 0.12);
+  overflow: hidden;
+  padding: 18px 18px 26px;
 }
 
-.otc-sheet::before {
-  content: "";
-  position: absolute;
-  inset: 14px;
-  border-radius: 10px;
-  border: 1px dashed rgba(194, 151, 62, 0.32);
-  pointer-events: none;
-}
-
-@keyframes otcSheetEnter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-.otc-sheet.is-turning-out-next {
+/* Scroll Motion States */
+[data-otc-reveal] {
   opacity: 0;
-  transform: translate3d(-24px, 0, 0);
+  will-change: transform, opacity;
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.otc-sheet.is-turning-out-prev {
-  opacity: 0;
-  transform: translate3d(24px, 0, 0);
+[data-otc-reveal="fade-up"] {
+  transform: translate3d(0, 26px, 0);
 }
 
-/* --- Hero Header --- */
-.otc-hero-banner {
-  text-align: center;
+[data-otc-reveal="zoom-in"] {
+  transform: scale(0.95) translate3d(0, 18px, 0);
+}
+
+[data-otc-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* --- 1. Hero Vista Banner --- */
+.otc-hero-vista {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  min-height: 300px;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-bottom: 24px;
-  border-bottom: 1px solid rgba(194, 151, 62, 0.26);
+  align-items: flex-end;
+  justify-content: center;
+  border: 1.5px solid rgba(194, 151, 62, 0.62);
+  box-shadow: 0 14px 32px rgba(20, 42, 70, 0.22);
+  margin-bottom: 22px;
 }
 
-.otc-hero-arch-frame {
-  width: 180px;
-  height: 190px;
-  border-radius: 90px 90px 14px 14px;
-  padding: 6px;
-  background: linear-gradient(155deg, #e8ca7e 0%, #3f7f94 52%, #1d3c63 100%);
-  box-shadow: 0 14px 28px rgba(22, 46, 77, 0.26);
-  margin-bottom: 16px;
-}
-
-.otc-hero-arch-img {
+.otc-hero-vista-bg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 84px 84px 10px 10px;
-  display: block;
-  background: #f8f5ee;
+  object-position: center 45%;
 }
 
-.otc-kicker {
+.otc-hero-vista-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(21, 44, 73, 0.28) 0%,
+    rgba(21, 44, 73, 0.14) 36%,
+    rgba(16, 36, 61, 0.78) 100%
+  );
+}
+
+.otc-hero-lantern {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 72px;
+  height: auto;
+  transform-origin: top center;
+  animation: otcLanternSway 6s ease-in-out infinite;
+  filter: drop-shadow(0 8px 16px rgba(10, 22, 40, 0.48));
+  pointer-events: none;
+  z-index: 2;
+}
+
+.otc-hero-vista-inner {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: 130px 18px 22px;
+  text-align: center;
+  color: #fcfbf7;
+}
+
+.otc-hero-region-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(21, 44, 73, 0.65);
+  border: 1px solid rgba(237, 210, 143, 0.62);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--otc-gold-light);
+  margin-bottom: 8px;
+}
+
+.otc-hero-kicker {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--otc-gold-deep);
+  color: #f6e0a9;
 }
 
-.otc-salam {
-  margin: 8px 0 6px;
+.otc-hero-name {
+  margin: 5px 0 6px;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-size: 1.24rem;
-  font-weight: 600;
-  color: var(--otc-turquoise);
+  font-size: clamp(1.9rem, 7vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.08;
+  color: #ffffff;
+  text-shadow: 0 3px 16px rgba(10, 22, 40, 0.56);
 }
 
-.otc-opening-copy {
+.otc-hero-date-line {
   margin: 0;
-  max-width: 500px;
-  font-size: 0.86rem;
-  line-height: 1.65;
-  color: var(--otc-ink-soft);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(248, 245, 238, 0.92);
 }
 
-.otc-hero-title {
-  margin: 14px 0 4px;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(1.44rem, 4.5vw, 2.02rem);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.04em;
-  color: var(--otc-gold-deep);
-}
-
-.otc-hero-parents {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.12rem;
-  font-weight: 600;
-  color: var(--otc-cobalt);
-}
-
-.otc-deco-divider {
-  width: 176px;
-  height: 24px;
-  margin: 10px auto 0;
-  display: block;
-}
-
-/* --- Countdown Grid --- */
-.otc-countdown-grid {
-  margin-top: 18px;
-  width: 100%;
-  max-width: 420px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-}
-
-.otc-countdown-box {
-  padding: 12px 6px;
-  border-radius: 14px 14px 10px 10px;
-  background: linear-gradient(160deg, #2a5280 0%, #193456 100%);
-  border: 1px solid rgba(232, 202, 126, 0.56);
-  box-shadow: 0 8px 18px rgba(22, 46, 77, 0.22);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.otc-countdown-num {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 1.32rem;
-  font-weight: 700;
-  color: #f6e2ae;
-  line-height: 1.1;
-}
-
-.otc-countdown-lbl {
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(248, 245, 238, 0.88);
-}
-
-/* --- Content Blocks --- */
+/* --- Common Content Blocks --- */
 .otc-block {
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid rgba(194, 151, 62, 0.22);
+  position: relative;
+  padding: 22px 18px;
+  margin-top: 18px;
+  border-radius: 18px;
+  background: rgba(255, 254, 251, 0.94);
+  border: 1px solid rgba(194, 151, 62, 0.36);
+  box-shadow: 0 10px 26px rgba(21, 44, 73, 0.08);
+}
+
+.otc-turut-top {
+  margin-top: 0;
+}
+
+.otc-corner {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+}
+
+.otc-corner.is-tl {
+  top: 8px;
+  left: 8px;
+}
+
+.otc-corner.is-tr {
+  top: 8px;
+  right: 8px;
+  transform: scaleX(-1);
 }
 
 .otc-section-head {
   text-align: center;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
+}
+
+.otc-kicker {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--otc-coral);
 }
 
 .otc-section-title {
-  margin: 4px 0 0;
+  margin: 4px 0 4px;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(1.45rem, 4vw, 1.85rem);
+  font-size: clamp(1.48rem, 5vw, 1.86rem);
   font-weight: 700;
+  color: var(--otc-cobalt-deep);
+  line-height: 1.18;
+}
+
+.otc-deco-divider {
+  width: 164px;
+  height: 22px;
+  margin: 4px auto 0;
+  display: block;
+}
+
+/* --- 2. Profile Putra Khitan --- */
+.otc-profile-section {
+  text-align: center;
+  margin-top: 0;
+}
+
+.otc-bismillah-ar {
+  margin: 0 0 6px;
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.38rem;
+  color: var(--otc-cobalt);
+  line-height: 1.5;
+}
+
+.otc-salam {
+  margin: 0 0 8px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--otc-turquoise);
+}
+
+.otc-intro-copy {
+  margin: 0 auto 18px;
+  max-width: 420px;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: var(--otc-ink-soft);
+}
+
+.otc-child-portrait-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 6px auto 12px;
+}
+
+.otc-child-arch-frame {
+  width: 178px;
+  height: 214px;
+  padding: 5px;
+  border-radius: 90px 90px 16px 16px;
+  background: linear-gradient(160deg, #e8ca7e 0%, #c2973e 48%, #3f7f94 100%);
+  box-shadow: 0 14px 28px rgba(21, 44, 73, 0.22);
+}
+
+.otc-child-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 85px 85px 12px 12px;
+  display: block;
+  background: #eae3d2;
+}
+
+.otc-dome-band {
+  width: min(100%, 280px);
+  height: auto;
+  margin-top: 8px;
+  display: block;
+}
+
+.otc-child-full-name {
+  margin: 4px 0 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.65rem, 6vw, 2.15rem);
+  font-weight: 700;
+  color: var(--otc-cobalt-deep);
+}
+
+.otc-child-son-of {
+  margin: 0;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--otc-coral);
+  font-weight: 700;
+}
+
+.otc-child-parents {
+  margin: 4px 0 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
   color: var(--otc-cobalt);
 }
 
-/* --- Event Grid & Mini Calendar --- */
+.otc-verse {
+  margin: 12px auto 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(34, 67, 107, 0.06) 0%, rgba(63, 127, 148, 0.09) 100%);
+  border-left: 3px solid var(--otc-gold);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: var(--otc-cobalt-deep);
+  text-align: center;
+}
+
+/* --- 3. Marble Ledge Bridge Card --- */
+.otc-ledge-bridge {
+  margin-top: 18px;
+}
+
+.otc-ledge-media {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  min-height: 220px;
+  display: flex;
+  align-items: flex-end;
+  border: 1.5px solid rgba(194, 151, 62, 0.48);
+  box-shadow: 0 14px 30px rgba(21, 44, 73, 0.16);
+}
+
+.otc-ledge-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.otc-ledge-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(21, 44, 73, 0.12) 0%,
+    rgba(21, 44, 73, 0.46) 52%,
+    rgba(16, 34, 58, 0.86) 100%
+  );
+}
+
+.otc-ledge-caption {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 24px 18px 20px;
+  text-align: center;
+  color: #fcfbf7;
+}
+
+.otc-ledge-kicker {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--otc-gold-light);
+}
+
+.otc-ledge-title {
+  margin: 4px 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.otc-ledge-text {
+  margin: 0 auto;
+  max-width: 400px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: rgba(248, 245, 238, 0.92);
+}
+
+/* --- 4. Countdown, Event Details & Mini Calendar --- */
+.otc-countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.otc-count-card {
+  padding: 12px 6px;
+  border-radius: 14px;
+  text-align: center;
+  background: linear-gradient(160deg, #274f7d 0%, #163050 100%);
+  border: 1px solid rgba(232, 202, 126, 0.56);
+  box-shadow: 0 8px 18px rgba(21, 44, 73, 0.18);
+}
+
+.otc-count-card strong {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: #fff6de;
+  line-height: 1.1;
+}
+
+.otc-count-card span {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #93d2e4;
+}
+
 .otc-event-grid {
   display: grid;
-  grid-template-columns: 1.25fr 0.95fr;
-  gap: 18px;
-  align-items: start;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 520px) {
+  .otc-event-grid {
+    grid-template-columns: 1.25fr 0.95fr;
+    align-items: start;
+  }
 }
 
 .otc-info-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .otc-info-row {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 13px 14px;
+  padding: 12px 13px;
   border-radius: 12px;
-  background: rgba(255, 254, 251, 0.95);
-  border: 1px solid rgba(63, 127, 148, 0.28);
+  background: rgba(248, 245, 238, 0.72);
+  border: 1px solid rgba(63, 127, 148, 0.25);
 }
 
-/* Bespoke Iznik Cobalt & Turquoise Beveled Arch Medallion for Event Icons */
 .otc-info-dot {
-  width: 44px;
-  height: 46px;
-  border-radius: 22px 22px 8px 8px;
+  width: 42px;
+  height: 44px;
+  border-radius: 21px 21px 8px 8px;
   background: linear-gradient(160deg, #326685 0%, #204269 62%, #152b47 100%);
-  border: 1.5px solid rgba(226, 188, 102, 0.9);
-  box-shadow:
-    0 6px 14px rgba(22, 46, 77, 0.26),
-    inset 0 0 0 2px rgba(21, 43, 71, 0.72),
-    inset 0 0 0 3px rgba(124, 200, 220, 0.4);
+  border: 1.5px solid rgba(226, 188, 102, 0.88);
+  box-shadow: 0 6px 14px rgba(22, 46, 77, 0.24);
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
 
 .otc-info-svg {
-  width: 24px;
-  height: 24px;
+  width: 23px;
+  height: 23px;
   display: block;
 }
 
 .otc-info-label {
   display: block;
-  font-size: 0.65rem;
+  font-size: 0.63rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1128,7 +1225,7 @@
 
 .otc-info-val {
   display: block;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--otc-cobalt-deep);
   line-height: 1.45;
@@ -1140,17 +1237,17 @@
   background: linear-gradient(165deg, #284f7b 0%, #183252 100%);
   border: 1px solid rgba(232, 202, 126, 0.52);
   color: #f8f5ee;
-  box-shadow: 0 12px 24px rgba(22, 46, 77, 0.22);
+  box-shadow: 0 12px 24px rgba(22, 46, 77, 0.2);
 }
 
 .otc-cal-month {
   text-align: center;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   color: #f0d594;
-  padding-bottom: 10px;
+  padding-bottom: 9px;
   margin-bottom: 8px;
   border-bottom: 1px solid rgba(124, 200, 220, 0.3);
 }
@@ -1158,20 +1255,20 @@
 .otc-cal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  gap: 3px;
   text-align: center;
 }
 
 .otc-cal-dow {
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 700;
   color: rgba(140, 208, 226, 0.88);
   padding-bottom: 4px;
 }
 
 .otc-cal-day {
-  font-size: 0.72rem;
-  line-height: 26px;
+  font-size: 0.7rem;
+  line-height: 25px;
   border-radius: 999px;
   color: rgba(248, 245, 238, 0.9);
 }
@@ -1180,11 +1277,11 @@
   background: linear-gradient(135deg, #df6e58 0%, #c24d3b 100%);
   color: #fffaf4;
   font-weight: 700;
-  box-shadow: 0 0 0 2px rgba(232, 202, 126, 0.75);
+  box-shadow: 0 0 0 2px rgba(232, 202, 126, 0.78);
 }
 
 .otc-action-row {
-  margin-top: 18px;
+  margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -1193,15 +1290,15 @@
 
 .otc-btn-primary,
 .otc-btn-secondary {
-  padding: 11px 20px;
+  padding: 10px 18px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -1209,11 +1306,11 @@
   background: linear-gradient(135deg, #2b5482 0%, #193558 100%);
   color: #fcf3de;
   border: 1px solid rgba(232, 202, 126, 0.64);
-  box-shadow: 0 8px 18px rgba(22, 46, 77, 0.24);
+  box-shadow: 0 8px 18px rgba(22, 46, 77, 0.22);
 }
 
 .otc-btn-secondary {
-  background: rgba(255, 254, 251, 0.95);
+  background: #fffefb;
   color: var(--otc-cobalt);
   border: 1px solid rgba(194, 151, 62, 0.56);
 }
@@ -1223,28 +1320,85 @@
   transform: translateY(-2px);
 }
 
-/* --- Hiburan Box --- */
-.otc-hiburan-box {
+/* --- 5. Panggung Walimah Banquet Showcase --- */
+.otc-banquet-showcase {
+  margin-top: 18px;
+}
+
+.otc-banquet-frame {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  min-height: 235px;
+  display: flex;
+  align-items: flex-end;
+  border: 1.5px solid rgba(194, 151, 62, 0.52);
+  box-shadow: 0 14px 30px rgba(21, 44, 73, 0.18);
+}
+
+.otc-banquet-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 54%;
+}
+
+.otc-banquet-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(21, 44, 73, 0.1) 0%,
+    rgba(21, 44, 73, 0.42) 55%,
+    rgba(16, 34, 58, 0.88) 100%
+  );
+}
+
+.otc-banquet-overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 24px 18px 18px;
   text-align: center;
-  padding: 20px 18px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(63, 127, 148, 0.1) 0%, rgba(210, 91, 71, 0.08) 100%);
-  border: 1px solid rgba(194, 151, 62, 0.34);
+  color: #fcfbf7;
 }
 
-.otc-hiburan-name {
-  margin-top: 6px;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-size: 1.28rem;
+.otc-banquet-kicker {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
   font-weight: 700;
-  color: var(--otc-cobalt);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--otc-gold-light);
 }
 
-/* --- Gallery --- */
+.otc-banquet-title {
+  margin: 4px 0 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.48rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.otc-banquet-hiburan {
+  margin: 4px auto 0;
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(210, 91, 71, 0.28);
+  border: 1px solid rgba(237, 210, 143, 0.55);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #fff6e0;
+}
+
+/* --- 6. Gallery (OttomanCourtyardGallery compatibility) --- */
 .otc-single-card {
   margin: 0 auto;
-  max-width: 420px;
+  max-width: 390px;
   text-align: center;
 }
 
@@ -1252,9 +1406,9 @@
   aspect-ratio: 4 / 5;
   border-radius: 160px 160px 16px 16px;
   overflow: hidden;
-  border: 2px solid rgba(194, 151, 62, 0.5);
+  border: 2px solid rgba(194, 151, 62, 0.52);
   background: #eae4d6;
-  box-shadow: 0 14px 28px rgba(22, 46, 77, 0.18);
+  box-shadow: 0 14px 28px rgba(22, 46, 77, 0.16);
 }
 
 .otc-single-media.is-clickable,
@@ -1280,14 +1434,14 @@
   margin-top: 10px;
   font-family: "Cormorant Garamond", Georgia, serif;
   font-style: italic;
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   color: var(--otc-turquoise);
 }
 
 .otc-family-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
+  gap: 12px;
 }
 
 .otc-family-card {
@@ -1296,7 +1450,7 @@
   overflow: hidden;
   background: #fffefb;
   border: 1px solid rgba(194, 151, 62, 0.34);
-  box-shadow: 0 8px 20px rgba(22, 46, 77, 0.08);
+  box-shadow: 0 8px 18px rgba(22, 46, 77, 0.08);
 }
 
 .otc-family-card.is-span2 {
@@ -1314,7 +1468,7 @@
 }
 
 .otc-family-caption {
-  padding: 10px 12px;
+  padding: 9px 11px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1322,20 +1476,20 @@
 
 .otc-family-num {
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   color: var(--otc-coral);
 }
 
 .otc-family-text {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--otc-ink-soft);
 }
 
 .otc-photo-empty {
   width: 100%;
   height: 100%;
-  padding: 18px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1344,11 +1498,11 @@
   text-align: center;
   color: var(--otc-cobalt);
   background: linear-gradient(155deg, #f4efe4 0%, #e7e0d0 100%);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
 
 .otc-photo-empty-badge {
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1358,7 +1512,7 @@
   color: var(--otc-cobalt);
 }
 
-/* --- Lightbox --- */
+/* Lightbox */
 .otc-lightbox {
   position: fixed;
   inset: 0;
@@ -1417,7 +1571,7 @@
   right: 16px;
 }
 
-/* --- Rundown & Dresscode --- */
+/* --- 7. Rundown & Dresscode --- */
 .otc-rundown-list {
   display: flex;
   flex-direction: column;
@@ -1425,145 +1579,74 @@
 }
 
 .otc-rundown-item {
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: rgba(255, 254, 251, 0.94);
-  border-left: 3px solid var(--otc-turquoise);
-  border-top: 1px solid rgba(194, 151, 62, 0.24);
-  border-right: 1px solid rgba(194, 151, 62, 0.24);
-  border-bottom: 1px solid rgba(194, 151, 62, 0.24);
+  position: relative;
+  padding: 13px 14px 13px 18px;
+  border-radius: 13px;
+  background: rgba(248, 245, 238, 0.72);
+  border: 1px solid rgba(63, 127, 148, 0.24);
+  border-left: 3.5px solid var(--otc-turquoise);
 }
 
 .otc-rundown-time {
   display: inline-block;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: rgba(63, 127, 148, 0.14);
-  color: var(--otc-cobalt);
+  font-family: "Cinzel", Georgia, serif;
   font-size: 0.68rem;
   font-weight: 700;
-  margin-bottom: 5px;
+  color: var(--otc-coral);
+  letter-spacing: 0.1em;
+  margin-bottom: 3px;
 }
 
 .otc-rundown-title {
+  font-size: 0.88rem;
   font-weight: 700;
-  font-size: 0.92rem;
   color: var(--otc-cobalt-deep);
 }
 
 .otc-rundown-desc {
   margin: 4px 0 0;
-  font-size: 0.8rem;
-  line-height: 1.55;
+  font-size: 0.78rem;
+  line-height: 1.5;
   color: var(--otc-ink-soft);
+}
+
+.otc-dress-section {
+  text-align: center;
 }
 
 .otc-swatches {
   display: flex;
   justify-content: center;
-  gap: 12px;
-  margin-bottom: 10px;
+  gap: 10px;
+  margin: 6px 0 12px;
 }
 
 .otc-swatch {
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  border: 2px solid #fffefb;
-  box-shadow: 0 4px 10px rgba(22, 46, 77, 0.22);
+  border: 2px solid #ffffff;
+  box-shadow:
+    0 0 0 1.5px rgba(194, 151, 62, 0.56),
+    0 6px 12px rgba(21, 44, 73, 0.18);
 }
 
 .otc-dress-note {
-  margin: 0;
-  text-align: center;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-size: 1.06rem;
-  color: var(--otc-turquoise);
-}
-
-/* --- Hosts Closing & Family Section --- */
-.otc-hosts-closing {
-  text-align: center;
-}
-
-.otc-honor-copy {
   margin: 0 auto;
-  max-width: 520px;
-  font-size: 0.86rem;
-  line-height: 1.65;
+  max-width: 380px;
+  font-size: 0.8rem;
+  line-height: 1.55;
   color: var(--otc-ink-soft);
 }
 
-.otc-hosts-grid {
-  margin-top: 16px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-.otc-host-card {
-  padding: 14px 12px;
-  border-radius: 12px;
-  background: rgba(255, 254, 251, 0.94);
-  border: 1px solid rgba(194, 151, 62, 0.3);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.otc-host-name {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.12rem;
-  color: var(--otc-cobalt);
-}
-
-.otc-host-desc {
-  font-size: 0.74rem;
-  line-height: 1.48;
-  color: var(--otc-ink-soft);
-  white-space: pre-line;
-}
-
-.otc-sekeluarga {
-  margin-top: 12px;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--otc-gold-deep);
-}
-
-.otc-family-cols {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.otc-family-cols.is-single {
-  grid-template-columns: 1fr;
-  max-width: 480px;
-  margin: 0 auto;
-}
-
-.otc-turut-card,
-.otc-berbahagia-card {
-  padding: 18px;
+/* ==========================================================================
+   SECTION 2: TURUT MENGUNDANG -> AMPLOP -> RSVP -> YANG BERBAHAGIA -> CLOSING
+   ========================================================================== */
+.otc-turut-card {
+  padding: 15px 16px;
   border-radius: 14px;
-  background: rgba(255, 254, 251, 0.94);
-  border: 1px solid rgba(194, 151, 62, 0.32);
-}
-
-.otc-sub-heading {
-  margin: 0 0 12px;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--otc-gold-deep);
-  text-align: center;
+  background: linear-gradient(155deg, rgba(34, 67, 107, 0.05) 0%, rgba(63, 127, 148, 0.08) 100%);
+  border: 1px solid rgba(63, 127, 148, 0.24);
 }
 
 .otc-turut-ol {
@@ -1572,172 +1655,124 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  font-size: 0.8rem;
-  line-height: 1.5;
-  color: var(--otc-cobalt-deep);
+  gap: 8px;
 }
 
-.otc-berbahagia-list {
+.otc-turut-ol li {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--otc-cobalt-deep);
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(194, 151, 62, 0.34);
+}
+
+.otc-turut-ol li:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.otc-amplop-intro {
+  margin: 0 auto 14px;
+  text-align: center;
+  max-width: 420px;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--otc-ink-soft);
+}
+
+.otc-account-grid {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  text-align: center;
-}
-
-.otc-berbahagia-item strong {
-  display: block;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.12rem;
-  color: var(--otc-cobalt);
-}
-
-.otc-berbahagia-item p {
-  margin: 2px 0 0;
-  font-size: 0.75rem;
-  line-height: 1.48;
-  color: var(--otc-ink-soft);
-  white-space: pre-line;
-}
-
-.otc-family-rule {
-  height: 1px;
-  margin: 14px auto;
-  width: 60%;
-  background: linear-gradient(90deg, transparent, rgba(194, 151, 62, 0.55), transparent);
-}
-
-.otc-family-address {
-  margin: 0;
-  text-align: center;
-  font-size: 0.76rem;
-  line-height: 1.55;
-  color: var(--otc-turquoise);
-  white-space: pre-line;
-}
-
-.otc-verse {
-  margin: 18px 0 0;
-  padding: 16px 20px;
-  border-radius: 14px;
-  background: linear-gradient(155deg, #284f7b 0%, #183252 100%);
-  border: 1px solid rgba(232, 202, 126, 0.54);
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-size: 1.04rem;
-  line-height: 1.65;
-  color: #f8f4e8;
-  text-align: center;
-}
-
-/* --- Amplop Digital --- */
-.otc-account-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 12px;
 }
 
 .otc-account-card {
-  padding: 15px 16px;
-  border-radius: 14px;
-  background: rgba(255, 254, 251, 0.95);
-  border: 1px solid rgba(194, 151, 62, 0.36);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding: 14px 15px;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #244a75 0%, #163050 100%);
+  border: 1px solid rgba(232, 202, 126, 0.56);
+  color: #fcfbf7;
+  box-shadow: 0 10px 22px rgba(21, 44, 73, 0.2);
 }
 
 .otc-account-bank {
-  font-size: 0.68rem;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--otc-coral);
+  color: var(--otc-gold-light);
 }
 
 .otc-account-no {
-  font-family: "Cinzel", Georgia, serif;
+  margin: 3px 0 2px;
   font-size: 1rem;
   font-weight: 700;
-  color: var(--otc-cobalt-deep);
-  margin: 2px 0;
+  letter-spacing: 0.06em;
+  color: #ffffff;
 }
 
 .otc-account-name {
   font-size: 0.74rem;
-  color: var(--otc-ink-soft);
+  color: rgba(248, 245, 238, 0.84);
 }
 
 .otc-copy-btn {
-  padding: 7px 14px;
+  padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(194, 151, 62, 0.62);
-  background: rgba(63, 127, 148, 0.12);
-  color: var(--otc-cobalt);
+  border: 1px solid rgba(237, 210, 143, 0.72);
+  background: rgba(255, 250, 236, 0.14);
+  color: #fff6de;
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.otc-copy-btn:hover {
+  background: rgba(255, 250, 236, 0.24);
+  transform: translateY(-1px);
 }
 
 .otc-copy-btn.is-copied {
-  background: var(--otc-cobalt);
-  color: #fcf3de;
+  background: var(--otc-coral);
+  border-color: #f6c2b6;
+  color: #ffffff;
 }
 
-/* --- RSVP Form --- */
-.otc-rsvp-section {
-  position: relative;
-  margin-top: 28px;
-  padding: 28px 22px 24px;
-  border-radius: 16px;
-  background: rgba(255, 254, 251, 0.95);
-  border: 1px solid rgba(194, 151, 62, 0.38);
-}
-
-.otc-rsvp-seal {
-  width: 56px;
-  height: 56px;
-  object-fit: contain;
-  display: block;
-  margin: 0 auto 8px;
-  filter: drop-shadow(0 5px 8px rgba(18, 34, 56, 0.28));
-}
-
+/* RSVP Form (Strictly 2 Options: Hadir / Tidak Hadir) */
 .otc-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  max-width: 480px;
-  margin: 0 auto;
+  gap: 13px;
 }
 
 .otc-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .otc-field-label {
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--otc-cobalt);
 }
 
 .otc-input,
 .otc-textarea {
   width: 100%;
-  padding: 11px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(194, 151, 62, 0.44);
-  background: #fdfcf9;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1.2px solid rgba(63, 127, 148, 0.34);
+  background: #ffffff;
   color: var(--otc-cobalt-deep);
   font-family: inherit;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -1745,7 +1780,7 @@
 .otc-input:focus,
 .otc-textarea:focus {
   border-color: var(--otc-turquoise);
-  box-shadow: 0 0 0 3px rgba(63, 127, 148, 0.16);
+  box-shadow: 0 0 0 3px rgba(63, 127, 148, 0.14);
 }
 
 .otc-attend-row {
@@ -1755,133 +1790,308 @@
 }
 
 .otc-attend-btn {
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(194, 151, 62, 0.42);
-  background: #fdfcf9;
-  color: var(--otc-ink-soft);
-  font-size: 0.78rem;
-  font-weight: 600;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.3px solid rgba(63, 127, 148, 0.36);
+  background: #f8f5ee;
+  color: var(--otc-cobalt);
+  font-size: 0.8rem;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .otc-attend-btn.is-active {
-  background: linear-gradient(135deg, #2b5482 0%, #193558 100%);
-  color: #f9eac6;
-  border-color: rgba(232, 202, 126, 0.72);
+  background: linear-gradient(135deg, #274f7d 0%, #173152 100%);
+  border-color: var(--otc-gold);
+  color: #fff6de;
+  box-shadow: 0 8px 16px rgba(21, 44, 73, 0.2);
+}
+
+.otc-rsvp-error {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.76rem;
+  font-weight: 600;
 }
 
 .otc-submit-btn {
   margin-top: 4px;
-  padding: 13px 20px;
+  padding: 12px 20px;
   border-radius: 999px;
-  border: 1px solid rgba(238, 210, 142, 0.84);
-  background: linear-gradient(135deg, #d6ad58 0%, #a57c28 100%);
-  color: #181104;
+  border: 1.4px solid var(--otc-gold-light);
+  background: linear-gradient(135deg, #d25b47 0%, #b54534 100%);
+  color: #fffaf4;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 10px 20px rgba(22, 46, 77, 0.24);
+  box-shadow: 0 10px 20px rgba(181, 69, 52, 0.28);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.otc-submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.otc-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .otc-rsvp-done {
+  padding: 18px 16px;
+  border-radius: 14px;
   text-align: center;
-  padding: 16px;
-  border-radius: 12px;
-  background: rgba(63, 127, 148, 0.1);
-  border: 1px solid rgba(63, 127, 148, 0.28);
+  background: linear-gradient(155deg, rgba(63, 127, 148, 0.12) 0%, rgba(194, 151, 62, 0.12) 100%);
+  border: 1px solid rgba(63, 127, 148, 0.36);
 }
 
 .otc-rsvp-done h4 {
   margin: 0 0 6px;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.3rem;
-  color: var(--otc-cobalt);
+  font-size: 1.32rem;
+  color: var(--otc-cobalt-deep);
 }
 
 .otc-rsvp-done p {
   margin: 0;
-  font-size: 0.84rem;
-  line-height: 1.6;
+  font-size: 0.8rem;
+  line-height: 1.55;
   color: var(--otc-ink-soft);
 }
 
-/* --- Section Nav & Closing --- */
+/* Yang Berbahagia */
+.otc-berbahagia-section {
+  text-align: center;
+}
+
+.otc-hosts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 480px) {
+  .otc-hosts-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.otc-host-card {
+  padding: 14px 12px;
+  border-radius: 13px;
+  background: rgba(248, 245, 238, 0.78);
+  border: 1px solid rgba(194, 151, 62, 0.32);
+}
+
+.otc-host-name {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.14rem;
+  font-weight: 700;
+  color: var(--otc-cobalt-deep);
+}
+
+.otc-host-desc {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.74rem;
+  line-height: 1.48;
+  color: var(--otc-ink-soft);
+  white-space: pre-line;
+}
+
+.otc-family-rule {
+  width: 68px;
+  height: 1.5px;
+  margin: 14px auto 10px;
+  background: linear-gradient(90deg, transparent, var(--otc-gold), transparent);
+}
+
+.otc-family-address {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--otc-ink-soft);
+  white-space: pre-line;
+}
+
+.otc-sekeluarga {
+  margin-top: 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--otc-coral);
+  text-transform: uppercase;
+}
+
+/* Grand Closing Vista */
+.otc-grand-closing {
+  position: relative;
+  margin-top: 18px;
+  border-radius: 18px;
+  overflow: hidden;
+  min-height: 270px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(194, 151, 62, 0.62);
+  box-shadow: 0 16px 34px rgba(21, 44, 73, 0.24);
+}
+
+.otc-closing-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+.otc-closing-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(21, 44, 73, 0.66) 0%,
+    rgba(16, 36, 61, 0.78) 60%,
+    rgba(13, 28, 48, 0.9) 100%
+  );
+}
+
+.otc-closing-prop-left,
+.otc-closing-prop-right {
+  position: absolute;
+  bottom: -8px;
+  z-index: 2;
+  opacity: 0.85;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 16px rgba(10, 22, 40, 0.5));
+}
+
+.otc-closing-prop-left {
+  left: -14px;
+  width: 96px;
+}
+
+.otc-closing-prop-right {
+  right: -12px;
+  width: 104px;
+}
+
+.otc-closing-inner {
+  position: relative;
+  z-index: 3;
+  padding: 28px 22px 30px;
+  text-align: center;
+  color: #fcfbf7;
+  max-width: 410px;
+}
+
+.otc-closing-dome-svg {
+  width: 210px;
+  height: auto;
+  margin: 0 auto 10px;
+  display: block;
+  filter: brightness(1.32);
+}
+
+.otc-closing-lead {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: rgba(248, 245, 238, 0.92);
+}
+
+.otc-closing-salam {
+  margin: 0 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.06rem;
+  color: var(--otc-gold-light);
+}
+
+.otc-closing-sign {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.68rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.otc-closing-host {
+  margin-top: 5px;
+  font-size: 0.74rem;
+  color: #9ed8e8;
+}
+
+/* Section CTA Button */
 .otc-nav-row {
-  margin-top: 24px;
+  margin-top: 18px;
   display: flex;
   justify-content: center;
 }
 
 .otc-nav-btn {
-  padding: 12px 24px;
+  padding: 11px 22px;
   border-radius: 999px;
-  border: 1px solid rgba(232, 202, 126, 0.65);
-  background: linear-gradient(135deg, #2b5482 0%, #193558 100%);
-  color: #fcf3de;
-  font-size: 0.8rem;
+  border: 1.3px solid rgba(232, 202, 126, 0.68);
+  background: linear-gradient(135deg, #27507e 0%, #173152 100%);
+  color: #fff6de;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  box-shadow: 0 10px 20px rgba(21, 44, 73, 0.22);
+  transition: transform 0.2s ease;
 }
 
 .otc-nav-btn.is-secondary {
-  background: rgba(255, 254, 251, 0.95);
+  background: #fffefb;
   color: var(--otc-cobalt);
+  border-color: rgba(194, 151, 62, 0.6);
+  box-shadow: 0 6px 14px rgba(21, 44, 73, 0.1);
 }
 
-.otc-closing {
-  margin-top: 26px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(194, 151, 62, 0.26);
-  text-align: center;
+.otc-nav-btn:hover {
+  transform: translateY(-2px);
 }
 
-.otc-closing-text {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--otc-ink-soft);
-}
-
-.otc-closing-host {
-  margin-top: 5px;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--otc-cobalt);
-}
-
-/* --- Sticky Bottom Navigation (NO Back-to-Cover button!) --- */
+/* ==========================================================================
+   STICKY BOTTOM 2-SECTION PILL BAR (NO Auto Scroll Badge)
+   ========================================================================== */
 .otc-bottom-nav {
   position: fixed;
   left: 50%;
   bottom: 16px;
   transform: translateX(-50%);
   z-index: 40;
-  display: inline-flex;
+  display: flex;
+  align-items: center;
   gap: 6px;
   padding: 6px;
   border-radius: 999px;
-  background: rgba(24, 48, 79, 0.93);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(232, 202, 126, 0.54);
-  box-shadow: 0 12px 28px rgba(16, 30, 48, 0.44);
+  background: rgba(21, 44, 73, 0.92);
+  border: 1.3px solid rgba(232, 202, 126, 0.65);
+  box-shadow: 0 14px 32px rgba(10, 22, 40, 0.44);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .otc-root.is-preview .otc-bottom-nav {
   position: sticky;
-  margin: 18px auto 0;
   left: auto;
   transform: none;
-  display: flex;
+  margin: 18px auto 0;
   width: fit-content;
 }
 
@@ -1890,67 +2100,30 @@
   border-radius: 999px;
   border: none;
   background: transparent;
-  color: rgba(248, 245, 238, 0.86);
-  font-size: 0.76rem;
+  color: rgba(248, 245, 238, 0.8);
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.22s ease;
 }
 
 .otc-nav-tab.is-active {
-  background: linear-gradient(135deg, #d8b05c 0%, #a57c28 100%);
-  color: #181104;
+  background: linear-gradient(135deg, #e2be69 0%, #c2973e 100%);
+  color: #152c49;
+  box-shadow: 0 4px 12px rgba(194, 151, 62, 0.36);
 }
 
-/* ==========================================================================
-   RESPONSIVE & PREVIEW COMPACT STACKING
-   ========================================================================== */
-.otc-root.is-preview .otc-mosaic-shell {
-  width: min(396px, 94%);
-  padding: 9px;
-}
-
-.otc-root.is-preview .otc-arch-viewport {
-  height: 236px;
-}
-
-@media (max-width: 640px) {
-  .otc-mosaic-shell {
-    padding: 8px;
-    border-radius: 24px;
-  }
-
-  .otc-pavilion-card {
-    border-radius: 17px;
-  }
-
-  .otc-pavilion-body {
-    padding: 14px 16px 0;
-  }
-
-  .otc-sheet {
-    padding: 26px 16px 24px;
-  }
-
-  .otc-event-grid,
-  .otc-hosts-grid,
-  .otc-family-cols,
-  .otc-family-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .otc-family-card.is-span2 {
-    grid-column: span 1;
-  }
-}
-
+/* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
-  .otc-particle,
-  .otc-mosaic-shell,
-  .otc-arch-dawn-sheen::after,
-  .otc-sash-seal-btn::before,
-  .otc-flank-tassel {
+  .otc-cover-world-bg,
+  .otc-cover-lantern-anchor,
+  .otc-cover-lantern-glow,
+  .otc-cover-prop-left,
+  .otc-cover-prop-right,
+  .otc-hero-lantern,
+  .otc-flank-tassel,
+  .otc-particle {
     animation: none !important;
   }
 }

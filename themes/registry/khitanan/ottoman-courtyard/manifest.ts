@@ -4,7 +4,7 @@ export const ottomanCourtyardManifest: ThemeManifest = {
   id: "ottoman-courtyard",
   name: "Ottoman Courtyard",
   category: "khitanan",
-  tags: "Mosaik Keramik Iznik · Kubah Blue Mosque · Tulip Koral · Bosphorus 3D",
+  tags: "Portal Keramik Iznik · Lentera Mozaik Turki · Tulip Koral · Bosphorus",
   priceLabel: "Mulai Rp 129.000",
   hasLiveDemo: true,
   bg: "#F8F5EE",
@@ -13,5 +13,5 @@ export const ottomanCourtyardManifest: ThemeManifest = {
   shape: "#3F7F94",
   radius: "6px",
   summary:
-    "Undangan walimatul khitan bernuansa Istana Utsmaniyah dengan bingkai keramik Iznik lukis tangan biru kobalt-pirus-koral, kubah Blue Mosque bertingkat, sabuk vellum kubah emas, dan animasi mekar tulip koral & kubah Bosphorus 3D.",
+    "Undangan walimatul khitan hidup bergaya Istana Utsmaniyah dengan portal keramik Iznik lukis tangan, lampu gantung mozaik Turki biru-pirus, vas tulip koral & ibrik kuningan, serta panorama marmer menghadap kubah Blue Mosque dan Selat Bosphorus.",
 };
