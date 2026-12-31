@@ -77,8 +77,9 @@
 }
 
 .qrImage {
-  width: 260px;
-  height: 260px;
+  width: min(260px, 100%);
+  height: auto;
+  aspect-ratio: 1 / 1;
   display: block;
 }
 
@@ -160,5 +161,31 @@
 @media (max-width: 900px) {
   .layout {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .qrBox {
+    padding: 12px;
+  }
+
+  .qrPlaceholder {
+    min-height: 200px;
+    padding: 18px;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .actions > :only-child {
+    grid-column: 1 / -1;
   }
 }

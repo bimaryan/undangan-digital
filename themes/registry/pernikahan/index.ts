@@ -8,6 +8,7 @@ import { keratonHeritageManifest } from "./keraton-heritage/manifest";
 import { verdantMinimalistManifest } from "./verdant-minimalist/manifest";
 import { royalAmethystManifest } from "./royal-amethyst/manifest";
 import { heirloomRomanceManifest } from "./heirloom-romance/manifest";
+import { cornflowerChildhoodManifest } from "./cornflower-childhood/manifest";
 
 export const pernikahanThemes: ThemeManifest[] = [
   wayangKulitHeritageManifest,
@@ -19,4 +20,5 @@ export const pernikahanThemes: ThemeManifest[] = [
   verdantMinimalistManifest,
   royalAmethystManifest,
   heirloomRomanceManifest,
+  cornflowerChildhoodManifest,
 ];

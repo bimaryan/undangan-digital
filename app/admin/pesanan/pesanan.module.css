@@ -838,21 +838,62 @@
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .statsGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
+  .statCard {
+    padding: 13px 14px;
+    border-radius: 14px;
+  }
+
+  .statVal {
+    font-size: 24px;
+  }
+
+  .panel,
   .mainCard {
-    padding: 16px;
+    padding: 15px 14px;
+    border-radius: 15px;
+    gap: 14px;
+    min-width: 0;
+    max-width: 100%;
   }
 
-  .orderCard {
-    padding: 14px 16px;
+  .toolbar {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 10px;
+    padding-bottom: 12px;
+    width: 100%;
+    min-width: 0;
   }
 
-  .orderGrid {
-    grid-template-columns: 1fr;
+  .filterGroup,
+  .tabs {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+
+  .filterGroup::-webkit-scrollbar,
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filterPill,
+  .tab {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 
   .searchWrap {
@@ -862,10 +903,111 @@
 
   .searchInput {
     width: 100%;
+    height: 40px;
+  }
+
+  .orderCard {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .orderHead {
+    gap: 8px;
+  }
+
+  .orderMetaLine {
+    gap: 6px;
+  }
+
+  .orderTheme {
+    white-space: normal;
+  }
+
+  .orderGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    margin-top: 10px;
+  }
+
+  .orderActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .orderActions > * {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 0 10px;
+    justify-content: center;
+  }
+
+  .orderActions > .btnPrimary,
+  .orderActions > .btnSage,
+  .orderActions > .btnIntakeHighlight,
+  .orderActions > :only-child {
+    grid-column: 1 / -1;
   }
 
   .orderItem {
-    padding: 14px 16px;
+    padding: 14px;
+  }
+
+  .modalBackdrop {
+    padding: 10px;
+  }
+
+  .modalCard {
+    padding: 18px 15px;
+    border-radius: 15px;
+    max-height: calc(100dvh - 20px);
+  }
+
+  .payMeta {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .inputRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .intakeTopBar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .intakeTopActions {
+    width: 100%;
+  }
+
+  .intakeTopActions > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .intakeFieldRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .intakeCopyBtn {
+    align-self: flex-start;
+  }
+
+  .intakePhotoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (max-width: 380px) {
+  .orderGrid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1110,4 +1252,39 @@
   display: flex;
   gap: 5px;
   flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .intakeModalCard {
+    gap: 12px;
+  }
+
+  .intakeTopBar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .intakeTopActions {
+    width: 100%;
+  }
+
+  .intakeTopActions > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .intakeFieldRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .intakeCopyBtn {
+    align-self: flex-start;
+  }
+
+  .intakePhotoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
 }

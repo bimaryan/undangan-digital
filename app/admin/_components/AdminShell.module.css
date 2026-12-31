@@ -19,6 +19,7 @@
   --ui-hover: #faf8f2;
   --sidebar-w: 264px;
   min-height: 100vh;
+  overflow-x: clip;
   background: var(--ui-page);
   color: var(--ui-ink);
   font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -259,7 +260,7 @@
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  width: 264px;
+  width: min(264px, calc(100vw - 24px));
   padding: 6px;
   border-radius: 16px;
   background: var(--ui-surface);
@@ -884,6 +885,7 @@
    ========================================= */
 .content {
   min-width: 0;
+  max-width: 100%;
   margin-left: var(--sidebar-w);
   padding: 92px 28px 56px;
   transition: margin-left 180ms ease;
@@ -1240,7 +1242,14 @@
 
 @media (max-width: 640px) {
   .topbar {
-    padding: 0 14px;
+    height: 60px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .topbarLeft,
+  .topbarRight {
+    gap: 7px;
   }
 
   .topbarSection {
@@ -1251,24 +1260,66 @@
     display: none;
   }
 
+  .brandText strong {
+    font-size: 13.5px;
+  }
+
+  .userBtn {
+    padding: 3px;
+  }
+
+  .sidebar {
+    top: 60px;
+    width: min(280px, 84vw) !important;
+  }
+
+  .overlay {
+    inset: 60px 0 0 0;
+  }
+
   .content {
-    padding: 86px 12px 40px;
+    padding: 74px 12px 36px;
   }
 
   .pageHeader {
-    padding: 16px 18px;
-    border-radius: 16px;
+    padding: 15px 15px;
+    margin-bottom: 14px;
+    border-radius: 15px;
+    gap: 12px;
+  }
+
+  .pageHeaderSide {
+    padding-top: 12px;
   }
 
   .actions {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .actions .btn {
-    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .actions .btnPrimary {
-    flex: 1 1 100%;
+  .actions .btnPrimary,
+  .actions > :only-child {
+    grid-column: 1 / -1;
+  }
+
+  .panelHead {
+    padding: 11px 14px;
+    flex-wrap: wrap;
+  }
+
+  .panelBody {
+    padding: 14px;
   }
 }

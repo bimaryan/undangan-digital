@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* =========================================
@@ -226,6 +228,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .toolbar {
@@ -1629,24 +1633,315 @@
   .requestFieldsGrid {
     grid-template-columns: 1fr;
   }
+
   .featuredModeGrid {
     grid-template-columns: 1fr;
   }
 
   .row {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 11px;
+    padding: 14px;
+  }
+
+  .row .fieldCol,
+  .row .priceInputWrap,
+  .row .select,
+  .row .statusToggle {
+    width: 100%;
+  }
+
+  .row .priceInput {
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .row .statusToggle {
+    justify-content: space-between;
   }
 
   .previewPill {
-    text-align: left;
+    width: 100%;
+    text-align: center;
+  }
+
+  .rowActions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .rowActions > * {
+    width: 100%;
+    height: 36px;
+    justify-content: center;
+    text-align: center;
   }
 
   .musicFooterExtra {
     margin-left: 0;
+    width: 100%;
   }
 
   .ytMiniItem {
     flex-wrap: wrap;
+  }
+
+  .ytMiniActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 820px) {
+  .toolbar {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .tabs {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tabBtn {
+    height: 32px;
+    padding: 0 11px;
+    font-size: 11.5px;
+    max-width: 100%;
+    white-space: nowrap;
+  }
+
+  .toolbarRight {
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .statusFilterGroup {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .statusFilterBtn {
+    width: 100%;
+    height: 34px;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .searchInput {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+  }
+
+  .bulkBar {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    padding: 14px;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .bulkControls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .bulkControls .fieldCol,
+  .bulkControls .priceInputWrap,
+  .bulkControls .select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .bulkControls .priceInput {
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .bulkControls .btnSecondary {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .inactiveReasonControls,
+  .metaEditControls,
+  .musicInputsGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .inactiveReasonControls > *,
+  .metaEditControls > *,
+  .musicInputsGrid > * {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  .hiddenToggleLabel {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .card,
+  .featuredCard {
+    padding: 16px 14px;
+    border-radius: 15px;
+    gap: 14px;
+  }
+
+  .featuredLiveBox {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .featuredFooter {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  .featuredFooter > * {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  .featuredFooter .btnPrimary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .scopeTabBtn {
+    padding: 13px 14px;
+  }
+
+  .catalogControlsBar {
+    padding: 10px 14px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .orderControlsGroup {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .orderBtn {
+    height: 32px;
+    padding: 0 11px;
+  }
+
+  .badgeControlGroup {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .badgeControlGroup .catalogControlsLabel {
+    grid-column: 1 / -1;
+  }
+
+  .badgeSelect {
+    width: 100%;
+    height: 34px;
+    min-width: 0;
+  }
+
+  .moveScopeBtn {
+    height: 34px;
+  }
+
+  .saveBar {
+    bottom: 10px;
+    padding: 12px 14px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .saveBarActions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .saveBarActions .btnPrimary,
+  .saveBarActions .btnGhost {
+    height: 40px;
+    justify-content: center;
+  }
+
+  .requestHeroBanner {
+    padding: 14px;
+  }
+
+  .requestCardTop {
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .requestCoverThumb {
+    width: 78px;
+  }
+
+  .requestFieldsGrid,
+  .requestCardFooter {
+    padding: 12px 14px;
+  }
+
+  .ytMiniSearchRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .ytMiniSearchRow input {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .bulkControls {
+    grid-template-columns: 1fr;
   }
 }

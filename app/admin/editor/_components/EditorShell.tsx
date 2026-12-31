@@ -233,6 +233,33 @@ export default function EditorShell({
         onLogout={logout}
         loggingOut={loggingOut}
       >
+        {/* Mobile/Tablet Quick Section Switcher Strip (<= 1023px) */}
+        <nav aria-label="Pindah bagian form" className={styles.editorMobileNav}>
+          {NAV_SECTIONS.map((item) => {
+            const inactive = isSectionInactive(item.id);
+            const resolvedLabel = getSectionLabel(item.id, item.label);
+            const isActive = section === item.id;
+            return (
+              <Link
+                key={item.id}
+                href={editorPath(slug, item.id)}
+                prefetch={false}
+                aria-current={isActive ? "page" : undefined}
+                className={`${styles.editorMobileTab} ${
+                  isActive ? styles.editorMobileTabActive : ""
+                }`}
+                style={inactive && !isActive ? { opacity: 0.65 } : undefined}
+              >
+                <span className={styles.editorMobileTabIcon}>
+                  {SECTION_ICONS[item.id] ?? item.num}
+                </span>
+                <span>{resolvedLabel}</span>
+                {inactive ? <span className={styles.editorMobileTabOff}>Off</span> : null}
+              </Link>
+            );
+          })}
+        </nav>
+
         {editing.status === "archived" ? (
           <div className={styles.archivedBanner} role="status">
             <div className={styles.archivedBannerText}>

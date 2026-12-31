@@ -17,6 +17,7 @@ import KeratonHeritageCover from "./registry/pernikahan/keraton-heritage/cover";
 import VerdantMinimalistCover from "./registry/pernikahan/verdant-minimalist/cover";
 import RoyalAmethystCover from "./registry/pernikahan/royal-amethyst/cover";
 import HeirloomRomanceCover from "./registry/pernikahan/heirloom-romance/cover";
+import CornflowerChildhoodCover from "./registry/pernikahan/cornflower-childhood/cover";
 import CrimsonSpiderCover from "./registry/ulangtahun/crimson-spider/cover";
 import ManOfSteelJuniorCover from "./registry/ulangtahun/man-of-steel-junior/cover";
 import MauveCoutureCover from "./registry/ulangtahun/mauve-couture/cover";
@@ -73,6 +74,7 @@ const THEME_COVERS: Record<string, ComponentType> = {
   "verdant-minimalist": VerdantMinimalistCover,
   "royal-amethyst": RoyalAmethystCover,
   "heirloom-romance": HeirloomRomanceCover,
+  "cornflower-childhood": CornflowerChildhoodCover,
   "crimson-spider": CrimsonSpiderCover,
   "man-of-steel-junior": ManOfSteelJuniorCover,
   "mauve-couture": MauveCoutureCover,
