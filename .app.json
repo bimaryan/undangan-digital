@@ -1,9 +1,0 @@
-{
-  "entry": "start-next.cjs",
-  "npm_script": null,
-  "args": [],
-  "port": 8061,
-  "node_env": "production",
-  "env_vars": {},
-  "started_at": "2026-12-30T07:53:50.548Z"
-}
