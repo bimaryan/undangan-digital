@@ -1,5 +1,4 @@
 import React from "react";
-import { TropicalCornerGarlandSvg, TropicalSkyLinerSvg } from "./TropicalOrnamentsSvg";
 
 export default function CeriaUpinIpinCover() {
   return (
@@ -11,12 +10,13 @@ export default function CeriaUpinIpinCover() {
         overflow: "hidden",
         background: "#ECE2D0",
         display: "flex",
+        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        padding: "16px 10px",
+        padding: "16px 12px 12px",
       }}
     >
-      {/* Woven Rattan, Frangipani & Traditional Gasing Flat-Lay Backdrop */}
+      {/* Preserved Woven Rattan & Tropical Flat-Lay Backdrop */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/images/ceria-upin-ipin-bg-portrait.jpg"
@@ -28,219 +28,199 @@ export default function CeriaUpinIpinCover() {
           width: "100%",
           height: "100%",
           objectFit: "cover",
+          filter: "brightness(0.95) saturate(1.06)",
         }}
       />
 
-      {/* Top-Left Open Sunny Yellow Envelope with Tropical Sky-Blue Liner */}
+      {/* Warm Tropical Sunlight Vignette */}
       <div
         aria-hidden="true"
         style={{
           position: "absolute",
-          top: 12,
-          left: -6,
-          width: 112,
-          height: 128,
-          transform: "rotate(-16deg)",
-          zIndex: 1,
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            inset: "0 0 50% 0",
-            clipPath: "polygon(0 100%, 50% 0, 100% 100%)",
-            background: "linear-gradient(180deg, #FFDD4A, #F5C31E)",
-          }}
-        >
-          <div
-            style={{
-              position: "absolute",
-              inset: "6px 8px 0 8px",
-              clipPath: "polygon(0 100%, 50% 0, 100% 100%)",
-              background: "#A9DCF8",
-            }}
-          >
-            <TropicalSkyLinerSvg />
-          </div>
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            inset: "49% 0 0 0",
-            background: "linear-gradient(160deg, #FFDE52, #E5AF12)",
-            borderRadius: "0 0 5px 5px",
-            boxShadow: "0 8px 18px rgba(96,62,18,0.3)",
-          }}
-        />
-      </div>
-
-      {/* Golden U&I Wax Seal */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/ceria-upin-ipin-wax-seal.png"
-        alt=""
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: "33%",
-          left: 34,
-          width: 30,
-          height: 30,
-          objectFit: "contain",
-          zIndex: 5,
-          filter: "drop-shadow(0 4px 6px rgba(128,78,8,0.4))",
+          inset: 0,
+          background:
+            "radial-gradient(circle at 50% 42%, rgba(255,250,232,0.14) 0%, rgba(74,52,35,0.42) 100%)",
+          pointerEvents: "none",
         }}
       />
 
-      {/* Bottom-Left Tropical Arch RSVP Card */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          bottom: 10,
-          left: 10,
-          width: 66,
-          borderRadius: "34px 34px 5px 5px",
-          background: "#FFFDF7",
-          padding: 4,
-          transform: "rotate(-10deg)",
-          boxShadow: "0 8px 16px rgba(96,62,24,0.28)",
-          zIndex: 4,
-        }}
-      >
-        <div
-          style={{
-            borderRadius: "30px 30px 4px 4px",
-            border: "1px dashed rgba(46,139,87,0.45)",
-            padding: "8px 4px 6px",
-            textAlign: "center",
-          }}
-        >
-          <div style={{ fontFamily: '"Fredoka", sans-serif', fontSize: 8.5, fontWeight: 700, color: "#E2A412" }}>
-            RSVP
-          </div>
-          <div style={{ fontSize: 5.5, fontWeight: 700, color: "#2980BE" }}>5TH PARTY</div>
-        </div>
-      </div>
-
-      {/* Bottom-Right Kampung Durian VIP Pass Lanyard Badge */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          bottom: 8,
-          right: 6,
-          width: 54,
-          transform: "rotate(14deg)",
-          zIndex: 5,
-        }}
-      >
-        <div
-          style={{
-            width: 10,
-            height: 16,
-            margin: "0 auto -2px",
-            background: "repeating-linear-gradient(90deg, #F7C927 0 3px, #4FA9E3 3px 6px)",
-          }}
-        />
-        <div
-          style={{
-            borderRadius: 6,
-            background: "linear-gradient(180deg, #98D8FB, #F8F2E2)",
-            border: "1.5px solid #FFFFFF",
-            padding: "4px 3px 3px",
-            textAlign: "center",
-            boxShadow: "0 6px 14px rgba(74,52,35,0.28)",
-          }}
-        >
-          <div style={{ fontFamily: '"Fredoka", sans-serif', fontSize: 5, fontWeight: 700, color: "#E6A810", lineHeight: 1.05 }}>
-            KAMPUNG DURIAN
-          </div>
-          <div style={{ fontFamily: '"Fredoka", sans-serif', fontSize: 5, fontWeight: 700, color: "#E85D4A" }}>
-            VIP PASS
-          </div>
-        </div>
-      </div>
-
-      {/* Center Die-Cut Warm Ivory Card with 3D Upin & Ipin + Drumsticks */}
+      {/* Miniature Living Kampung Durian Tropical Stage (Top-Right clear for catalog badges) */}
       <div
         style={{
           position: "relative",
-          zIndex: 3,
-          width: "68%",
-          maxWidth: 168,
-          marginLeft: 12,
-          transform: "rotate(3deg)",
-          borderRadius: 16,
-          background: "linear-gradient(175deg, #FFFDF8, #FAF3E4)",
-          border: "2px solid #FFFDF8",
-          boxShadow: "0 14px 26px rgba(96, 62, 24, 0.3)",
-          padding: "14px 10px 14px",
-          textAlign: "center",
-          overflow: "hidden",
+          zIndex: 2,
+          width: "90%",
+          maxWidth: 236,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          filter: "drop-shadow(0 12px 22px rgba(58,38,16,0.34))",
         }}
       >
-        <div style={{ position: "absolute", top: -6, left: -6, width: 46, height: 46 }}>
-          <TropicalCornerGarlandSvg hibiscusColor="coral" />
-        </div>
-        <div style={{ position: "absolute", top: -6, right: -6, width: 46, height: 46, transform: "scaleX(-1)" }}>
-          <TropicalCornerGarlandSvg hibiscusColor="yellow" />
-        </div>
-        <div style={{ position: "absolute", bottom: -6, left: -6, width: 46, height: 46, transform: "scaleY(-1)" }}>
-          <TropicalCornerGarlandSvg hibiscusColor="coral" />
-        </div>
-        <div style={{ position: "absolute", bottom: -6, right: -6, width: 46, height: 46, transform: "scale(-1,-1)" }}>
-          <TropicalCornerGarlandSvg hibiscusColor="coral" />
-        </div>
-
-        <div style={{ position: "relative", zIndex: 2 }}>
-          <div
-            style={{
-              fontFamily: '"Fredoka", sans-serif',
-              fontSize: 5.5,
-              fontWeight: 700,
-              letterSpacing: "0.1em",
-              color: "#E85D4A",
-            }}
-          >
-            YOU ARE INVITED TO
-          </div>
-
+        {/* Top Carved Bamboo Arch Crown (100% width, auto height — exact flush joinery) */}
+        <div style={{ width: "100%", lineHeight: 0, position: "relative", zIndex: 4, marginBottom: -1 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/ceria-upin-ipin-hero.png?v=2"
-            alt="Ceria Upin & Ipin"
+            src="/images/ceria-upin-ipin/cui-tropical-arch.png"
+            alt=""
+            aria-hidden="true"
+            style={{ width: "100%", height: "auto", display: "block" }}
+          />
+        </div>
+
+        {/* Flush Stage Body aligned 95.6% directly under 95.75% bamboo sill */}
+        <div
+          style={{
+            position: "relative",
+            width: "95.6%",
+            height: 158,
+            overflow: "hidden",
+            background: "#2F6C3D",
+            zIndex: 2,
+            boxShadow: "inset 0 4px 12px rgba(42,26,8,0.32)",
+          }}
+        >
+          {/* Sunlit Kampung Wooden Stilt House World */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/ceria-upin-ipin/cui-kampung-world.jpg"
+            alt=""
+            aria-hidden="true"
             style={{
-              width: "94%",
-              height: "auto",
-              display: "block",
-              margin: "3px auto 2px",
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center 44%",
             }}
           />
 
+          {/* Subtle Sky Scrim */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              background:
+                "linear-gradient(180deg, rgba(30,56,72,0.34) 0%, rgba(30,56,72,0.08) 50%, rgba(42,28,12,0.24) 100%)",
+            }}
+          />
+
+          {/* Mini Sunny Title Plaque (1-Line Theme Name) */}
           <div
             style={{
-              fontFamily: '"Fredoka", sans-serif',
-              fontSize: 17,
-              fontWeight: 700,
-              color: "#F4BE18",
-              lineHeight: 1.02,
-              textShadow: "0 1px 0 #FFFDF8",
+              position: "relative",
+              zIndex: 4,
+              margin: "8px auto 0",
+              width: "86%",
+              padding: "5px 6px",
+              borderRadius: 11,
+              background: "rgba(255,253,245,0.94)",
+              border: "1.5px solid rgba(247,201,39,0.88)",
+              textAlign: "center",
+              boxShadow: "0 4px 10px rgba(42,28,10,0.2)",
             }}
           >
-            KENZO&apos;S
+            <div
+              style={{
+                fontSize: 6.5,
+                fontWeight: 800,
+                letterSpacing: "0.14em",
+                color: "#2E8B57",
+                textTransform: "uppercase",
+              }}
+            >
+              KAMPUNG FIESTA
+            </div>
+            <div
+              style={{
+                fontFamily: '"Fredoka", "Nunito", sans-serif',
+                fontSize: 11.5,
+                fontWeight: 800,
+                color: "#4A3423",
+                whiteSpace: "nowrap",
+                lineHeight: 1.2,
+                marginTop: 1,
+              }}
+            >
+              Ceria Upin &amp; Ipin
+            </div>
           </div>
-          <div
+
+          {/* Twin Miniature Rattan Balloon Stools (Tucked cleanly behind outer edges) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/ceria-upin-ipin/cui-party-prop-left.png"
+            alt=""
+            aria-hidden="true"
             style={{
-              fontFamily: '"Fredoka", sans-serif',
-              fontSize: 7.5,
-              fontWeight: 700,
-              color: "#2980BE",
-              letterSpacing: "0.04em",
+              position: "absolute",
+              left: "-5%",
+              bottom: -2,
+              height: "68%",
+              width: "auto",
+              zIndex: 3,
             }}
-          >
-            5TH BIRTHDAY PARTY
-          </div>
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/ceria-upin-ipin/cui-party-prop-right.png"
+            alt=""
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              right: "-5%",
+              bottom: -2,
+              height: "68%",
+              width: "auto",
+              zIndex: 3,
+            }}
+          />
+
+          {/* Preserved Upin & Ipin 3D Waving Joyfully IN FRONT (Unobstructed!) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/ceria-upin-ipin-hero.png"
+            alt="Upin dan Ipin"
+            style={{
+              position: "absolute",
+              left: "50%",
+              bottom: -2,
+              transform: "translateX(-50%)",
+              width: "62%",
+              height: "auto",
+              zIndex: 5,
+              filter: "drop-shadow(0 3px 6px rgba(34,20,6,0.4))",
+            }}
+          />
+        </div>
+
+        {/* Woven Rattan & Hibiscus Veranda Ledge Base */}
+        <div
+          style={{
+            width: "98.4%",
+            height: 20,
+            overflow: "hidden",
+            borderRadius: "2px 2px 10px 10px",
+            borderTop: "1.5px solid #D49F52",
+            position: "relative",
+            zIndex: 4,
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/ceria-upin-ipin/cui-bamboo-ledge.jpg"
+            alt=""
+            aria-hidden="true"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center 48%",
+              display: "block",
+            }}
+          />
         </div>
       </div>
     </div>

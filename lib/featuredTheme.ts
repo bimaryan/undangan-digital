@@ -79,6 +79,7 @@ type RawThemeActivityRow = {
   tema_id: string;
   is_active: boolean | null;
   is_hidden: boolean | null;
+  is_custom_request: boolean | null;
   preview_views: number | null;
 };
 
@@ -128,7 +129,7 @@ export async function getFeaturedThemeBundle(): Promise<FeaturedThemeBundle> {
          LIMIT 1`
       ),
       pool.query<RawThemeActivityRow>(
-        `SELECT tema_id, is_active, is_hidden, COALESCE(preview_views, 0)::int AS preview_views
+        `SELECT tema_id, is_active, is_hidden, is_custom_request, COALESCE(preview_views, 0)::int AS preview_views
          FROM harga_tema`
       ),
       pool
@@ -153,7 +154,10 @@ export async function getFeaturedThemeBundle(): Promise<FeaturedThemeBundle> {
     const viewsMap = new Map<string, number>();
     for (const row of priceRes.rows) {
       const key = row.tema_id.toLowerCase();
-      activeMap.set(key, row.is_active !== false && row.is_hidden !== true);
+      activeMap.set(
+        key,
+        row.is_active !== false && row.is_hidden !== true && row.is_custom_request !== true
+      );
       viewsMap.set(key, Math.max(0, Number(row.preview_views) || 0));
     }
 
@@ -176,14 +180,15 @@ export async function getFeaturedThemeBundle(): Promise<FeaturedThemeBundle> {
       };
     }
 
-    // Kandidat yang layak tampil di Hero: tema aktif & memiliki demo langsung
-    const activeThemes = THEME_LIST.filter(
-      (t) => activeMap.get(t.id.toLowerCase()) !== false && t.hasLiveDemo
-    );
+    // Kandidat yang layak tampil di Hero: tema publik aktif & memiliki demo langsung (bukan tema request eksklusif)
+    const isPublicActive = (t: (typeof THEME_LIST)[number]) => {
+      const key = t.id.toLowerCase();
+      if (activeMap.has(key)) return activeMap.get(key) === true;
+      return !t.isCustomRequest;
+    };
+    const activeThemes = THEME_LIST.filter((t) => isPublicActive(t) && t.hasLiveDemo);
     const eligibleThemes =
-      activeThemes.length > 0
-        ? activeThemes
-        : THEME_LIST.filter((t) => activeMap.get(t.id.toLowerCase()) !== false);
+      activeThemes.length > 0 ? activeThemes : THEME_LIST.filter((t) => isPublicActive(t));
     const poolThemes = eligibleThemes.length > 0 ? eligibleThemes : THEME_LIST;
 
     const manualIsEligible = poolThemes.some((t) => t.id === validManual);
@@ -275,6 +280,20 @@ export async function updateFeaturedThemeConfig(input: {
   const resolvedTheme = getThemeById(input.manualThemeId);
   if (!resolvedTheme) {
     throw new Error(`Tema tidak ditemukan: ${input.manualThemeId}`);
+  }
+
+  const checkRes = await pool.query<{ is_custom_request: boolean | null }>(
+    `SELECT is_custom_request FROM harga_tema WHERE tema_id = $1 LIMIT 1`,
+    [resolvedTheme.id]
+  );
+  const isCustomReq =
+    checkRes.rows.length > 0
+      ? checkRes.rows[0].is_custom_request === true
+      : Boolean(resolvedTheme.isCustomRequest);
+  if (isCustomReq) {
+    throw new Error(
+      `Tema "${resolvedTheme.name}" berstatus Katalog Request (Eksklusif) sehingga tidak dapat ditampilkan di Hero publik.`
+    );
   }
 
   await pool.query(

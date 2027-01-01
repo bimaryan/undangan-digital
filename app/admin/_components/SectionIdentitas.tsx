@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   IconCheck,
   IconCopy,
@@ -57,6 +57,48 @@ export function SectionIdentitas({
 }: SectionIdentitasProps) {
   const activeCategory = (editing.kategori || "khitanan") as CategoryId;
   const catMeta = getCategoryEditorMeta(activeCategory);
+
+  const [themeMetaMap, setThemeMetaMap] = useState<
+    Record<string, { name: string; is_custom_request: boolean; request_client: string }>
+  >({});
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/admin/theme-prices", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data || !Array.isArray(data.items)) return;
+        const next: Record<
+          string,
+          { name: string; is_custom_request: boolean; request_client: string }
+        > = {};
+        for (const it of data.items) {
+          if (!it || typeof it.tema_id !== "string") continue;
+          next[it.tema_id] = {
+            name: typeof it.name === "string" ? it.name : "",
+            is_custom_request: it.is_custom_request === true,
+            request_client: typeof it.request_client === "string" ? it.request_client : "",
+          };
+        }
+        setThemeMetaMap(next);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const { publicThemes, requestThemes } = useMemo(() => {
+    const pub: typeof THEMES = [];
+    const req: typeof THEMES = [];
+    for (const theme of THEMES) {
+      const meta = themeMetaMap[theme.id];
+      const isReq = meta ? meta.is_custom_request : Boolean(theme.isCustomRequest);
+      if (isReq) req.push(theme);
+      else pub.push(theme);
+    }
+    return { publicThemes: pub, requestThemes: req };
+  }, [themeMetaMap]);
 
   const handleThemeChange = (nextThemeId: string) => {
     const chosenBuiltIn = THEMES.find((t) => t.id === nextThemeId);
@@ -352,17 +394,34 @@ export function SectionIdentitas({
               onChange={(e) => handleThemeChange(e.target.value)}
               className={styles.select}
             >
-              <optgroup label="Tema Bawaan Katalog">
-                {THEMES.map((theme) => {
+              <optgroup label="Katalog Publik">
+                {publicThemes.map((theme) => {
                   const cat = getCategoryById(theme.category);
+                  const displayName = themeMetaMap[theme.id]?.name || theme.name;
                   return (
                     <option key={theme.id} value={theme.id}>
-                      {theme.name} — {cat.label}
+                      {displayName} — {cat.label}
                       {theme.hasLiveDemo ? " (Aktif)" : " (Segera hadir)"}
                     </option>
                   );
                 })}
               </optgroup>
+              {requestThemes.length > 0 ? (
+                <optgroup label="✦ Tema Request / Eksklusif">
+                  {requestThemes.map((theme) => {
+                    const cat = getCategoryById(theme.category);
+                    const meta = themeMetaMap[theme.id];
+                    const displayName = meta?.name || theme.name;
+                    const clientNote = meta?.request_client ? ` · Klien: ${meta.request_client}` : "";
+                    return (
+                      <option key={theme.id} value={theme.id}>
+                        ✦ {displayName} — {cat.label}
+                        {clientNote}
+                      </option>
+                    );
+                  })}
+                </optgroup>
+              ) : null}
             </select>
             <p className={styles.fieldHint}>
               Berpindah ke tema kategori lain otomatis menyinkronkan fitur aktif, preset grid, dan teks default kategori.

@@ -1,226 +1,292 @@
 import React from "react";
-import { CrystalCrownMonogramSvg, IceConstellationLinerSvg } from "./FrostOrnamentsSvg";
 
-export default function PrincessElsaCover() {
+/**
+ * Katalog Card Sampul — Princess Elsa (6-Asset Living Crystal Ice Palace Wonderland)
+ * - Miniatur panggung Istana Es Kristal: mahkota lengkungan es (`pe-ice-arch.png`)
+ *   duduk presisi di atas badan panggung `95.4%`, latar jembatan Istana Es (`pe-ice-palace-world.jpg`),
+ *   plakat vellum salju 1 baris rapi, sepasang properti balon & pohon salju kristal,
+ *   serta langkan salju & pita organza di dasar.
+ * - Pojok kanan atas dijaga bersih untuk lencana katalog "DEMO AKTIF".
+ */
+export default function PrincessElsaCover({ className }: { className?: string }) {
   return (
     <div
+      className={className}
       style={{
         position: "relative",
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        background: "#DDEBF5",
+        backgroundColor: "#CFE6F5",
+        backgroundImage:
+          "radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.25) 0%, rgba(74, 118, 160, 0.44) 100%), url('/images/princess-elsa-bg-portrait.jpg')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        padding: "10px 10px 9px",
         display: "flex",
+        flexDirection: "column",
         alignItems: "center",
-        justifyContent: "center",
-        padding: "16px 10px",
+        justifyContent: "space-between",
+        userSelect: "none",
       }}
     >
-      {/* Glacier Ice Blue Silk, Quartz & Pearls Studio Flat-Lay Backdrop */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/princess-elsa-bg-portrait.jpg"
-        alt=""
-        aria-hidden="true"
+      {/* Top-left subtle Wonderland micro-index (keeps top-right clear for DEMO AKTIF badge) */}
+      <div
         style={{
-          position: "absolute",
-          inset: 0,
+          position: "relative",
+          zIndex: 4,
           width: "100%",
-          height: "100%",
-          objectFit: "cover",
-        }}
-      />
-
-      {/* Top-Left Open Matte Glacier Ice Blue Envelope with Constellation Liner */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: 10,
-          left: -8,
-          width: 110,
-          height: 126,
-          transform: "rotate(-16deg)",
-          zIndex: 1,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          gap: 4,
+          fontFamily: '"Cinzel", Georgia, serif',
+          fontSize: 5,
+          fontWeight: 700,
+          letterSpacing: "0.2em",
+          textTransform: "uppercase",
+          color: "#2C3F56",
+          paddingLeft: 2,
+          marginBottom: 2,
         }}
       >
-        <div
-          style={{
-            position: "absolute",
-            inset: "0 0 50% 0",
-            clipPath: "polygon(0 100%, 50% 0, 100% 100%)",
-            background: "linear-gradient(180deg, #D7EBF8, #B5D8EE)",
-          }}
-        >
-          <div
-            style={{
-              position: "absolute",
-              inset: "6px 8px 0 8px",
-              clipPath: "polygon(0 100%, 50% 0, 100% 100%)",
-            }}
-          >
-            <IceConstellationLinerSvg uid="thumb-env" />
-          </div>
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            inset: "49% 0 0 0",
-            background: "linear-gradient(160deg, #D4E9F7, #9DC7E4)",
-            borderRadius: "0 0 5px 5px",
-            boxShadow: "0 8px 18px rgba(58,88,122,0.25)",
-          }}
-        />
+        <span aria-hidden="true" style={{ color: "#5E8FBB", fontSize: 7 }}>
+          ❄
+        </span>
+        <span>PRINCESS ELSA</span>
       </div>
 
-      {/* Metallic Silver Snowflake Wax Seal */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/princess-elsa-wax-seal.png"
-        alt=""
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: "33%",
-          left: 30,
-          width: 30,
-          height: 30,
-          objectFit: "contain",
-          zIndex: 5,
-          filter: "drop-shadow(0 4px 6px rgba(62,92,126,0.34))",
-        }}
-      />
-
-      {/* Bottom-Right Mini Arendelle Royal Pass Badge */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          bottom: 8,
-          right: 6,
-          width: 52,
-          transform: "rotate(12deg)",
-          zIndex: 5,
-        }}
-      >
-        <div
-          style={{
-            width: 9,
-            height: 14,
-            margin: "0 auto -2px",
-            background: "linear-gradient(90deg, #FFFFFF, #C8E3F6, #E2DDF5)",
-          }}
-        />
-        <div
-          style={{
-            borderRadius: "8px 8px 22px 22px",
-            background: "linear-gradient(160deg, #FFFFFF, #DBEEFA, #E7E3F7)",
-            border: "1.5px solid #FFFFFF",
-            padding: "4px 3px 6px",
-            textAlign: "center",
-            boxShadow: "0 6px 12px rgba(62,92,126,0.26)",
-          }}
-        >
-          <div style={{ fontSize: 7, color: "#7EA8CE", lineHeight: 1 }}>❄</div>
-          <div style={{ fontFamily: '"Cinzel", serif', fontSize: 4.5, fontWeight: 700, color: "#2C3F56", lineHeight: 1.15 }}>
-            ARENDELLE
-            <br />
-            ROYAL PASS
-          </div>
-        </div>
-      </div>
-
-      {/* Center Scalloped Crystal-Arch Snow White Card */}
+      {/* Miniature Living Crystal Ice Palace Stage */}
       <div
         style={{
           position: "relative",
           zIndex: 3,
-          width: "68%",
-          maxWidth: 168,
-          marginLeft: 12,
-          borderRadius: "88px 88px 10px 10px",
-          backgroundColor: "#FAFDFE",
-          backgroundImage: 'url("/images/princess-elsa-emboss-tile.jpg")',
-          backgroundSize: "160px 160px",
-          border: "2px solid #FFFFFF",
-          boxShadow: "0 14px 28px rgba(62, 92, 126, 0.26)",
-          padding: "10px 8px 0",
-          textAlign: "center",
-          overflow: "hidden",
+          width: "92%",
+          flex: "1 1 auto",
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
         }}
       >
-        <div style={{ width: 64, margin: "0 auto 2px" }}>
-          <CrystalCrownMonogramSvg initial="E" age="6" uid="thumb-crown" />
-        </div>
+        {/* Sculpted Glacier Ice & Silver Snowflake Tiara Arch Crown */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/princess-elsa/pe-ice-arch.png"
+          alt=""
+          aria-hidden="true"
+          style={{
+            width: "100%",
+            height: "auto",
+            display: "block",
+            position: "relative",
+            zIndex: 4,
+            marginBottom: -4,
+            filter: "drop-shadow(0 4px 8px rgba(44, 63, 86, 0.34))",
+          }}
+        />
 
+        {/* Framed Crystal Ice Palace Window (95.4% flush under ice cornice) */}
         <div
           style={{
-            width: "76%",
-            aspectRatio: "1 / 1.02",
-            margin: "0 auto 4px",
-            borderRadius: "60px 60px 8px 8px",
-            padding: 2.5,
-            background: "linear-gradient(145deg, #FFFFFF, #B5D8EE, #D7D2EE)",
+            position: "relative",
+            width: "95.4%",
+            flex: "1 1 auto",
+            minHeight: 0,
+            background: "#EAF4FB",
+            borderLeft: "4px solid #8FAFD0",
+            borderRight: "4px solid #8FAFD0",
+            boxShadow: "inset 0 8px 12px -6px rgba(44, 63, 86, 0.28)",
             overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "flex-start",
+            paddingTop: 9,
+            textAlign: "center",
+          }}
+        >
+          {/* Ice Palace Bridge Background */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/princess-elsa/pe-ice-palace-world.jpg"
+            alt=""
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center 42%",
+              opacity: 0.85,
+              pointerEvents: "none",
+            }}
+          />
+
+          {/* Frosted Vellum Center Plaque (Single-Line Name) */}
+          <div
+            style={{
+              position: "relative",
+              zIndex: 2,
+              width: "82%",
+              padding: "5px 6px 6px",
+              borderRadius: 9,
+              background:
+                "radial-gradient(ellipse at 50% 28%, rgba(255, 255, 255, 0.94), rgba(232, 244, 252, 0.9))",
+              border: "1px solid rgba(143, 175, 208, 0.82)",
+              boxShadow: "0 4px 12px rgba(44, 63, 86, 0.2)",
+            }}
+          >
+            <div
+              style={{
+                fontFamily: '"Cinzel", Georgia, serif',
+                fontSize: 4.3,
+                fontWeight: 700,
+                letterSpacing: "0.2em",
+                color: "#5E8FBB",
+              }}
+            >
+              6TH ROYAL BIRTHDAY
+            </div>
+            <div
+              style={{
+                fontFamily: '"Cinzel", Georgia, serif',
+                fontSize: 13.5,
+                fontWeight: 700,
+                lineHeight: 1.12,
+                letterSpacing: "0.08em",
+                whiteSpace: "nowrap",
+                color: "#2C3F56",
+                marginTop: 1,
+              }}
+            >
+              ELSA
+            </div>
+            <div
+              style={{
+                fontFamily: '"Cinzel", Georgia, serif',
+                fontSize: 4.5,
+                letterSpacing: "0.14em",
+                color: "#536B85",
+                marginTop: 1,
+              }}
+            >
+              19 DES 2026
+            </div>
+          </div>
+
+          {/* Twin Festive Balloon & Snow-Pine Ice Pedestals + Princess Elsa Royal Cameo */}
+          <div
+            style={{
+              position: "absolute",
+              left: -6,
+              right: -6,
+              bottom: -2,
+              height: "54%",
+              zIndex: 3,
+              display: "flex",
+              alignItems: "flex-end",
+              justifyContent: "space-between",
+              pointerEvents: "none",
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/princess-elsa/pe-frost-prop-left.png"
+              alt=""
+              style={{
+                height: "92%",
+                width: "auto",
+                objectFit: "contain",
+                filter: "drop-shadow(0 2px 5px rgba(44, 63, 86, 0.34))",
+              }}
+            />
+            <div
+              style={{
+                position: "relative",
+                zIndex: 5,
+                width: 68,
+                height: 82,
+                marginBottom: 2,
+                padding: 2.5,
+                borderRadius: "999px 999px 10px 10px",
+                background:
+                  "linear-gradient(155deg, #FFFFFF 0%, #BFE0F5 45%, #D7D2EE 78%, #8FAFD0 100%)",
+                boxShadow:
+                  "0 5px 12px rgba(44, 63, 86, 0.34), 0 0 10px rgba(191, 224, 245, 0.65)",
+                overflow: "hidden",
+                flexShrink: 0,
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/princess-elsa-hero.jpg"
+                alt="Princess Elsa"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  borderRadius: "999px 999px 8px 8px",
+                  objectFit: "cover",
+                  objectPosition: "center 18%",
+                  display: "block",
+                }}
+              />
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/princess-elsa/pe-frost-prop-right.png"
+              alt=""
+              style={{
+                height: "92%",
+                width: "auto",
+                objectFit: "contain",
+                filter: "drop-shadow(0 2px 5px rgba(44, 63, 86, 0.34))",
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Sculpted Snow & Organza Ledge Base */}
+        <div
+          style={{
+            width: "98.4%",
+            height: 20,
+            overflow: "hidden",
+            borderRadius: "0 0 4px 4px",
+            borderTop: "1px solid rgba(255, 255, 255, 0.9)",
+            boxShadow: "0 6px 14px rgba(44, 63, 86, 0.3)",
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/princess-elsa-hero.jpg"
-            alt="Princess Elsa"
-            style={{
-              width: "100%",
-              height: "100%",
-              borderRadius: "58px 58px 6px 6px",
-              objectFit: "cover",
-              objectPosition: "center top",
-              display: "block",
-            }}
+            src="/images/princess-elsa/pe-snow-stage-ledge.jpg"
+            alt=""
+            aria-hidden="true"
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
           />
         </div>
+      </div>
 
-        <div
-          style={{
-            fontFamily: '"Cinzel", serif',
-            fontSize: 13.5,
-            fontWeight: 700,
-            letterSpacing: "0.1em",
-            color: "#4B698A",
-            lineHeight: 1.05,
-          }}
-        >
-          ELSA
-        </div>
-        <div
-          style={{
-            fontFamily: '"Cormorant Garamond", Georgia, serif',
-            fontStyle: "italic",
-            fontSize: 9,
-            fontWeight: 700,
-            color: "#5D7896",
-          }}
-        >
-          6th Royal Birthday
-        </div>
-
-        {/* Mini Frosted Vellum & Shimmer Organza Strip */}
-        <div
-          style={{
-            marginTop: 6,
-            marginLeft: -8,
-            marginRight: -8,
-            padding: "6px 6px 7px",
-            background: "linear-gradient(180deg, rgba(244,250,255,0.78), rgba(215,210,238,0.68))",
-            borderTop: "1px solid #FFFFFF",
-            fontSize: 5.5,
-            fontFamily: '"Cinzel", serif',
-            fontWeight: 700,
-            letterSpacing: "0.14em",
-            color: "#39526D",
-          }}
-        >
-          ❄ BUKA UNDANGAN
-        </div>
+      {/* Miniature Glacier Ice Pill */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 4,
+          marginTop: 5,
+          padding: "3px 10px",
+          borderRadius: 999,
+          background: "linear-gradient(135deg, #6FA3CF 0%, #3C6A99 100%)",
+          border: "1px solid rgba(255, 255, 255, 0.85)",
+          fontFamily: '"Cinzel", Georgia, serif',
+          fontSize: 5,
+          fontWeight: 700,
+          letterSpacing: "0.14em",
+          color: "#FFFFFF",
+          textTransform: "uppercase",
+        }}
+      >
+        ICE PALACE · WONDERLAND
       </div>
     </div>
   );

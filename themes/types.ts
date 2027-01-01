@@ -118,6 +118,7 @@ export type ThemeManifest = {
   shape: string;
   radius: string;
   hasLiveDemo?: boolean;
+  isCustomRequest?: boolean;
   coverImage?: string;
   summary: string;
 };
