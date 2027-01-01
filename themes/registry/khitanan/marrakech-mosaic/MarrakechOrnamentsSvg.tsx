@@ -247,3 +247,64 @@ export function MarrakechLocationIconSvg({ className }: { className?: string }) 
     </svg>
   );
 }
+
+/**
+ * Colorful Zellige 8-Point Star Corner Filigree (Teal, Apricot & Saffron Gold)
+ */
+export function MarrakechZelligeCornerSvg({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 42 42" fill="none" className={className} aria-hidden="true">
+      <path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="#C59638" strokeWidth="1.2" strokeOpacity="0.82" />
+      <path d="M6.5 34V8.5C6.5 7.4 7.4 6.5 8.5 6.5H34" stroke="#178C9A" strokeWidth="0.8" strokeOpacity="0.56" />
+      <g transform="translate(12.5, 12.5)">
+        <rect x="-4.8" y="-4.8" width="9.6" height="9.6" stroke="#178C9A" strokeWidth="0.9" fill="rgba(23,140,154,0.18)" />
+        <rect x="-4.8" y="-4.8" width="9.6" height="9.6" transform="rotate(45)" stroke="#C59638" strokeWidth="0.9" fill="rgba(230,182,64,0.22)" />
+        <circle cx="0" cy="0" r="1.6" fill="#D97736" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Rotating 8-Point Moroccan Zellige Geometric Prism Ring (Opening Overlay Accent)
+ */
+export function MarrakechStarHaloSvg({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 220 220" fill="none" className={className} aria-hidden="true">
+      <g transform="translate(110, 110)">
+        <circle r="98" stroke="#F4D37E" strokeWidth="1" strokeDasharray="4 5" strokeOpacity="0.72" />
+        <rect x="-66" y="-66" width="132" height="132" stroke="#53D2DC" strokeWidth="1.2" strokeOpacity="0.7" />
+        <rect
+          x="-66"
+          y="-66"
+          width="132"
+          height="132"
+          transform="rotate(45)"
+          stroke="#F4D37E"
+          strokeWidth="1.25"
+          strokeOpacity="0.85"
+        />
+        <rect
+          x="-48"
+          y="-48"
+          width="96"
+          height="96"
+          transform="rotate(22.5)"
+          stroke="#F09454"
+          strokeWidth="0.95"
+          strokeOpacity="0.72"
+        />
+        <rect
+          x="-48"
+          y="-48"
+          width="96"
+          height="96"
+          transform="rotate(67.5)"
+          stroke="#8AD8B0"
+          strokeWidth="0.95"
+          strokeOpacity="0.65"
+        />
+      </g>
+    </svg>
+  );
+}

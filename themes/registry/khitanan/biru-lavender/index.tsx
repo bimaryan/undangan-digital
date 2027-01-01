@@ -1,1301 +1,1057 @@
 "use client";
 
-import React, { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { FallingPetals } from "@/themes/shared/FallingPetals";
-import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import { PhotoFrame } from "@/themes/shared/PhotoFrame";
-import { SharedGallery } from "@/themes/shared/SharedGallery";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
-import { extractLocationRegion } from "../../reuni/locationMeta";
-import type { AccountItem, CategoryId, ThemeProps } from "@/themes/types";
-import { BiruLavenderDoorsOverlay } from "./BiruLavenderDoorsOverlay";
+import { FallingPetals } from "@/themes/shared/FallingPetals";
+import { MusicPlayer } from "@/themes/shared/MusicPlayer";
+import { SharedGallery } from "@/themes/shared/SharedGallery";
+import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
 import {
-  BiruLavenderCalendarIcon,
-  BiruLavenderClockIcon,
   BiruLavenderCrestSvg,
   BiruLavenderDividerSvg,
-  BiruLavenderEntertainmentIcon,
-  BiruLavenderLocationIcon,
-  BiruLavenderVellumBandSvg,
-  BiruLavenderWaxSealSvg,
+  BiruLavenderIconSvg,
 } from "./BiruLavenderOrnamentsSvg";
+import { BiruLavenderPortalOverlay } from "./BiruLavenderPortalOverlay";
 import "./biru-lavender.css";
 
-const defaultAccounts: AccountItem[] = [
-  { id: "bca", type: "bank", label: "BCA", no: "[NO. REKENING]", name: "[NAMA PEMILIK]" },
-  { id: "bri", type: "bank", label: "BRI", no: "[NO. REKENING]", name: "[NAMA PEMILIK]" },
-  { id: "mandiri", type: "bank", label: "Mandiri", no: "[NO. REKENING]", name: "[NAMA PEMILIK]" },
-  { id: "bni", type: "bank", label: "BNI", no: "[NO. REKENING]", name: "[NAMA PEMILIK]" },
-  { id: "bsi", type: "bank", label: "BSI", no: "[NO. REKENING]", name: "[NAMA PEMILIK]" },
-  { id: "dana", type: "wallet", label: "DANA", no: "[NO. HP]", name: "[NAMA PEMILIK]" },
-  { id: "ovo", type: "wallet", label: "OVO", no: "[NO. HP]", name: "[NAMA PEMILIK]" },
-  { id: "gopay", type: "wallet", label: "GoPay", no: "[NO. HP]", name: "[NAMA PEMILIK]" },
+const DEFAULT_ACCOUNTS: AccountItem[] = [
+  { id: "bsi", type: "bank", label: "BSI", no: "7189 4412 08", name: "Bpk. Ahmad Pratama" },
+  { id: "bca", type: "bank", label: "BCA", no: "5210 6639 41", name: "Ibu Siti Rahmawati" },
+  { id: "dana", type: "wallet", label: "DANA", no: "0812 3456 7890", name: "Bpk. Ahmad Pratama" },
 ];
 
-const defaultTurutMengundang = [
-  "Bpk. Sardi - Ibu Dariyah, Arahan Kidul",
-  "Bpk. Salim - Ibu Sat, Bangkir Gg. Macan",
-  "Bpk. Kusen, Alm. - Ibu Rofiah, Lobener Lor blok Masjid",
-  "Bpk. H. Tanya, Karanggetas",
+const DEFAULT_TURUT_MENGUNDANG = [
+  "Keluarga Besar Bpk. H. Abdullah — Indramayu",
+  "Keluarga Besar Bpk. H. Hasan Basri — Cirebon",
+  "KH. Muhammad Ridwan, Lc. — Pimpinan Majelis Ta'lim",
+  "Segenap Kerabat, Tetangga & Sahabat Keluarga",
 ];
 
-const defaultOrangBerbahagia = [
+const DEFAULT_ORANG_BERBAHAGIA: HostPerson[] = [
   {
-    nama: "Bpk. KASTAM",
-    keterangan: "Bin Bpk. Rekiwan, Alm. - Ibu Minah, Almh.\n(Telukagung)",
+    nama: "Bpk. Ahmad Pratama",
+    keterangan: "Bin Bpk. H. Abdullah, Alm. - Ibu Hj. Aminah\n(Indramayu)",
   },
   {
-    nama: "Ibu SARINIH",
-    keterangan: "Binti Bpk. Kartam, Alm. - Ibu Sari, Almh.\n(Rambatan Kulon-Bangkir)",
+    nama: "Ibu Siti Rahmawati",
+    keterangan: "Binti Bpk. H. Hasan Basri - Ibu Hj. Khadijah\n(Indramayu)",
   },
 ];
 
-type FloraVariant = "tl" | "tr" | "bl" | "br";
+const DEFAULT_RUNDOWN = [
+  {
+    time: "08.00",
+    title: "Penyambutan Tamu & Pembacaan Ayat Suci",
+    desc: "Penyambutan sanak saudara dan kerabat diiringi lantunan shalawat dan ayat suci Al-Qur'an.",
+  },
+  {
+    time: "09.30",
+    title: "Prosesi Walimatul Khitan & Doa Bersama",
+    desc: "Memohon keberkahan agar ananda tumbuh menjadi putra yang sholeh, sehat, dan berbakti.",
+  },
+  {
+    time: "11.00",
+    title: "Ramah Tamah, Hadroh & Foto Keluarga",
+    desc: "Santap siang bersama keluarga besar serta sesi dokumentasi kenangan bersama ananda.",
+  },
+];
 
-function Flora({ variant = "tl" }: { variant?: FloraVariant }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={`/images/flora-${variant}.png`}
-      alt=""
-      aria-hidden="true"
-      style={{ display: "block", width: "100%", height: "100%", objectFit: "contain" }}
-    />
-  );
+const DEFAULT_DRESSCODE_SWATCHES = ["#7A8CC2", "#8C7BB8", "#2B2F5E", "#F6F4FB", "#93A8BA"];
+
+const MONTH_NAMES_ID = [
+  "JANUARI",
+  "FEBRUARI",
+  "MARET",
+  "APRIL",
+  "MEI",
+  "JUNI",
+  "JULI",
+  "AGUSTUS",
+  "SEPTEMBER",
+  "OKTOBER",
+  "NOVEMBER",
+  "DESEMBER",
+];
+
+function parseEventDateObj(tanggal?: string | Date, jam?: string): Date {
+  const jamClean =
+    typeof jam === "string" && /^\d{1,2}:\d{2}/.test(jam.trim())
+      ? jam.trim().slice(0, 5)
+      : "08:00";
+  if (tanggal instanceof Date && !isNaN(tanggal.getTime())) {
+    const dateStr = tanggal.toISOString().slice(0, 10);
+    const parsed = new Date(`${dateStr}T${jamClean}:00+07:00`);
+    if (!isNaN(parsed.getTime())) return parsed;
+    return tanggal;
+  }
+  if (typeof tanggal === "string" && tanggal.trim()) {
+    const clean = tanggal.trim().slice(0, 10);
+    const parsed = new Date(`${clean}T${jamClean}:00+07:00`);
+    if (!isNaN(parsed.getTime())) return parsed;
+  }
+  return new Date("2026-11-18T08:00:00+07:00");
 }
 
-function GalleryFrame({
-  src,
-  caption,
-  badge,
-  className = "",
-}: {
-  src?: string;
-  caption: string;
-  badge?: string;
-  className?: string;
-}) {
-  return (
-    <div className={`frame bl-photo-tile ${className}`.trim()}>
-      {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={caption} />
-      ) : (
-        <div className="ph bl-photo-ph">
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.35"
-            aria-hidden="true"
-          >
-            <rect x="3" y="4" width="18" height="16" rx="3" />
-            <circle cx="9" cy="10" r="1.8" />
-            <path d="m21 16-5-5-9 9" />
-          </svg>
-          <span>{caption}</span>
-        </div>
-      )}
-      {badge ? <span className="bl-photo-badge">{badge}</span> : null}
-    </div>
-  );
+function buildCalendarMonth(dateObj: Date) {
+  const year = dateObj.getFullYear();
+  const month = dateObj.getMonth();
+  const highlightDay = dateObj.getDate();
+  const firstDow = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const cells: Array<number | null> = [];
+  for (let i = 0; i < firstDow; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  return {
+    monthYear: `${MONTH_NAMES_ID[month]} ${year}`,
+    highlightDay,
+    cells,
+  };
 }
 
 export default function BiruLavenderTheme({
   data,
-  guest: initialGuest,
+  guest,
   previewMode = false,
   previewSection,
   onPreviewSectionChange,
 }: ThemeProps) {
   const searchParams = useSearchParams();
-  const guestParam = previewMode ? null : searchParams.get("to");
-  const guestIdParam = previewMode ? null : searchParams.get("tid") || searchParams.get("tamu_id");
-  const guest = guestParam || initialGuest || "[Nama Tamu]";
-
-  const [internalSection, setInternalSection] = useState<1 | 2 | 3>(previewSection ?? 1);
-  const [doorsOpen, setDoorsOpen] = useState(false);
-  const section: 1 | 2 | 3 = previewMode && previewSection ? previewSection : internalSection;
-
-  const goToSection = useCallback(
-    (nextStep: 1 | 2 | 3) => {
-      setInternalSection(nextStep);
-      if (previewMode) {
-        onPreviewSectionChange?.(nextStep);
-        return;
-      }
-      if (typeof window !== "undefined") {
-        requestAnimationFrame(() => {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-      }
-    },
-    [previewMode, onPreviewSectionChange]
-  );
-
-  const handleOpenConservatory = useCallback(() => {
-    if (previewMode) {
-      goToSection(2);
-      return;
-    }
-    if (doorsOpen) return;
-    setDoorsOpen(true);
-    window.setTimeout(() => {
-      goToSection(2);
-    }, 520);
-  }, [doorsOpen, goToSection, previewMode]);
-
-  const handleDoorsComplete = useCallback(() => {
-    setDoorsOpen(false);
-  }, []);
-
   const dj = data?.data_json || {};
-  const rawFitur = Array.isArray(dj.fitur) && dj.fitur.length > 0 ? dj.fitur : null;
-  const fiturSet = useMemo(() => (rawFitur ? new Set(rawFitur) : null), [rawFitur]);
-  const hasFeature = (id: string, defaultOn = true) =>
-    fiturSet ? fiturSet.has(id) : defaultOn;
 
-  const category = (data?.kategori || dj.kategori || "khitanan") as CategoryId;
-  const layoutId: "ringkas" | "galeri" | "editorial" =
-    dj.layout_id === "galeri" || dj.layout_id === "editorial" ? dj.layout_id : "ringkas";
-  const gridSpec = useMemo(() => getCategoryGridSpec(category, layoutId), [category, layoutId]);
+  const guestName =
+    guest?.trim() ||
+    searchParams?.get("to")?.trim() ||
+    searchParams?.get("tamu")?.trim() ||
+    "Bapak/Ibu/Saudara/i";
 
-  const showCoupleProfile = hasFeature("profil_mempelai", false);
-  const showCountdown = hasFeature("countdown", true);
-  const showAkadResepsi = hasFeature("akad_resepsi", false);
-  const showHiburan = hasFeature("hiburan", true);
-  const showGallery =
-    gridSpec.galleryVariant !== "none" &&
-    (hasFeature("galeri", false) ||
-      (rawFitur !== null && (layoutId !== "ringkas" || gridSpec.gallerySlotCount >= 2)));
-  const showLoveStory = hasFeature("love_story", false);
-  const showRundown = hasFeature("rundown", false);
-  const showDresscode = hasFeature("dresscode", false);
-  const showTurutMengundang = hasFeature("turut_mengundang", true);
-  const showAmplop = hasFeature("amplop", true);
-  const showMusik = hasFeature("musik", true);
+  const [isOpen, setIsOpen] = useState(Boolean(previewMode && previewSection && previewSection > 1));
+  const [openingActive, setOpeningActive] = useState(false);
+  const [activeSection, setActiveSection] = useState<1 | 2>(previewSection === 3 ? 2 : 1);
 
-  const customCoverPhoto =
-    typeof data?.foto_cover === "string" && data.foto_cover.trim() ? data.foto_cover.trim() : "";
-  const coverPhotoSrc = customCoverPhoto || "/images/biru-lavender-editorial-cover.jpg";
-  const hasCustomCover = Boolean(customCoverPhoto);
+  const [selectedAccIdx, setSelectedAccIdx] = useState(0);
+  const [copiedAcc, setCopiedAcc] = useState(false);
 
-  const customEventPhoto =
-    typeof data?.foto_acara === "string" && data.foto_acara.trim() ? data.foto_acara.trim() : "";
-
-  const fotoMempelaiPria =
-    (typeof dj.foto_mempelai_pria === "string" && dj.foto_mempelai_pria.trim()) ||
-    customEventPhoto ||
-    "";
-  const fotoMempelaiWanita =
-    (typeof dj.foto_mempelai_wanita === "string" && dj.foto_mempelai_wanita.trim()) || "";
-
-  const akadJam = (typeof dj.akad_jam === "string" && dj.akad_jam.trim()) || "Pkl. 08.00 – 10.00 WIB";
-  const akadLokasi = (typeof dj.akad_lokasi === "string" && dj.akad_lokasi.trim()) || "";
-  const resepsiJam =
-    (typeof dj.resepsi_jam === "string" && dj.resepsi_jam.trim()) || "Pkl. 11.00 WIB s/d Selesai";
-  const resepsiLokasi = (typeof dj.resepsi_lokasi === "string" && dj.resepsi_lokasi.trim()) || "";
-  const dresscodeNote =
-    (typeof dj.dresscode_note === "string" && dj.dresscode_note.trim()) ||
-    "Nuansa lembut Biru Lavender, Ivory, atau Navy";
-  const dresscodeColors = useMemo(
-    () => resolveDresscodeColors(dj.dresscode_colors, dresscodeNote),
-    [dj.dresscode_colors, dresscodeNote]
+  const [rsvpNama, setRsvpNama] = useState(
+    guestName !== "Bapak/Ibu/Saudara/i" ? guestName : ""
   );
+  const [rsvpStatus, setRsvpStatus] = useState<"Hadir" | "Tidak Hadir">("Hadir");
+  const [rsvpUcapan, setRsvpUcapan] = useState("");
+  const [rsvpLoading, setRsvpLoading] = useState(false);
+  const [rsvpMsg, setRsvpMsg] = useState<string | null>(null);
 
-  const timelineItems = useMemo(() => {
-    if (Array.isArray(dj.timeline) && dj.timeline.length > 0) {
-      return dj.timeline;
-    }
-    return showLoveStory
-      ? [
-          { time: "2022", title: "Awal Pertemuan", desc: "Pertemuan pertama yang penuh makna." },
-          { time: "2025", title: "Lamaran", desc: "Mengikat janji bersama kedua keluarga." },
-          { time: "2026", title: "Hari Bahagia", desc: "Melangkah menuju lembaran baru." },
-        ]
-      : [
-          { time: "08.00", title: "Pembukaan & Doa", desc: "Penyambutan tamu & pembacaan doa." },
-          { time: "09.30", title: "Acara Inti", desc: "Prosesi utama bersama keluarga besar." },
-          { time: "11.30", title: "Ramah Tamah", desc: "Foto bersama & santap siang." },
-        ];
-  }, [dj.timeline, showLoveStory]);
+  const [countdown, setCountdown] = useState({
+    days: "00",
+    hours: "00",
+    mins: "00",
+    secs: "00",
+  });
 
-  const galleryItems = useMemo(() => {
-    const fromData = Array.isArray(dj.gallery) ? dj.gallery : [];
-    return fromData.map((item) => ({
-      url: typeof item?.url === "string" ? item.url : "",
-      caption: typeof item?.caption === "string" ? item.caption : "",
-    }));
-  }, [dj.gallery]);
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
-  const judulSampul = dj.judul_sampul || "WALIMATUL KHITAN";
-  const tanggalSampul = dj.tanggal_sampul || "Rabu, 18 November 2026";
-  const namaAnak = data?.nama_anak || "Rafa Pratama Putra";
-  const labelAcara = dj.label_acara || "Khitanan :";
-  const hiburan = data?.hiburan || "Hadroh & Musik Islami";
-  const tempatSingkat = dj.tempat_singkat || "Indramayu, November 2026";
-  const hariAcara = dj.hari_acara || "Rabu";
-  const tanggalAcara = dj.tanggal_acara || "18 November 2026";
-  const jamAcara =
+  // Sync previewSection safely without synchronous setState in effect
+  useEffect(() => {
+    if (!previewMode || !previewSection) return;
+    const tid = window.setTimeout(() => {
+      if (previewSection === 1) {
+        setIsOpen(false);
+        setOpeningActive(false);
+      } else {
+        setIsOpen(true);
+        setActiveSection(previewSection === 3 ? 2 : 1);
+      }
+    }, 0);
+    return () => window.clearTimeout(tid);
+  }, [previewMode, previewSection]);
+
+  const effectiveIsOpen = previewMode && previewSection ? previewSection > 1 : isOpen;
+  const effectiveSection: 1 | 2 =
+    previewMode && previewSection ? (previewSection === 3 ? 2 : 1) : activeSection;
+
+  // Feature flags
+  const rawFitur = Array.isArray(dj.fitur) ? dj.fitur : [];
+  const hasFitur = rawFitur.length > 0;
+  const fiturSet = new Set<string>(rawFitur);
+  const isOn = (id: string, defaultOn: boolean) => (hasFitur ? fiturSet.has(id) : defaultOn);
+
+  const activeCategory: CategoryId = (data?.kategori || dj.kategori || "khitanan") as CategoryId;
+  const layoutId =
+    dj.layout_id === "ringkas" || dj.layout_id === "editorial" || dj.layout_id === "galeri"
+      ? dj.layout_id
+      : "galeri";
+  const gridSpec = getCategoryGridSpec(activeCategory, layoutId);
+
+  const showCountdown = isOn("countdown", true);
+  const showHiburan = isOn("hiburan", true);
+  const showGallery = gridSpec.galleryVariant !== "none" && isOn("galeri", true);
+  const showRundown = isOn("rundown", true);
+  const showDresscode = isOn("dresscode", true);
+  const showTurutMengundang = isOn("turut_mengundang", true);
+  const showAmplop = isOn("amplop", true);
+  const showMusik = isOn("musik", true) && dj.musik_disabled !== true;
+
+  // Content fields
+  const judulSampul = (dj.judul_sampul || "WALIMATUL KHITAN").trim();
+  const namaAnak = (data?.nama_anak || "Rafa Pratama Putra").trim();
+  const namaOrangTua = (data?.nama_orang_tua || "Bpk. Ahmad Pratama & Ibu Siti Rahmawati").trim();
+  const hariAcara = (dj.hari_acara || "Rabu").trim();
+  const tanggalAcara = (dj.tanggal_acara || "18 November 2026").trim();
+  const tanggalSampul = (dj.tanggal_sampul || `${hariAcara}, ${tanggalAcara}`).trim();
+  const jamAcara = (
     dj.jam_acara ||
-    (data?.jam ? `Pkl. ${String(data.jam).slice(0, 5)} Wib s/d Selesai` : "Pkl. 08.00 Wib s/d Selesai");
-  const lokasi =
-    data?.lokasi || "Jl. Melati Indah No. 12, Kec. Indramayu, Kab. Indramayu";
-  const dynamicRegion = extractLocationRegion(dj.tempat_singkat, data?.lokasi, "BOTANICAL");
+    (data?.jam ? `Pkl. ${String(data.jam).slice(0, 5)} WIB s/d Selesai` : "Pkl. 08.00 WIB s/d Selesai")
+  ).trim();
+  const lokasi = (
+    data?.lokasi || "Jl. Melati Indah No. 12, Kec. Indramayu, Kab. Indramayu"
+  ).trim();
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lokasi)}`;
-  const sekeluarga = dj.sekeluarga || "Sekeluarga";
-  const alamatKeluarga =
-    dj.alamat_keluarga ||
-    "Jl. Melati Indah No. 12\nKec. Indramayu, Kab. Indramayu";
-  const ayat =
+  const hiburan = (data?.hiburan || "Hadroh & Musik Islami").trim();
+  const ayat = (
     data?.ayat ||
-    "Ya Tuhanku, anugerahkanlah kepadaku anak yang saleh, berbakti kepada orang tua, serta menjadi penyejuk hati keluarga.";
-  const footerText = dj.footer_text || "Terima kasih atas do'a restu Bapak/Ibu/Saudara/i";
+    "Ya Tuhanku, anugerahkanlah kepadaku anak yang sholeh, berbakti kepada orang tua, serta menjadi penyejuk hati keluarga."
+  ).trim();
+  const footerText = (
+    dj.footer_text || "Terima kasih atas doa restu dan kehadiran Bapak/Ibu/Saudara/i."
+  ).trim();
+
+  const coverPhotoUrl = (data?.foto_cover || "").trim();
+  const childPhotoUrl = (data?.foto_acara || data?.foto_cover || "").trim();
+
+  const eventDateObj = parseEventDateObj(data?.tanggal, data?.jam);
+  const eventTargetMs = eventDateObj.getTime();
+  const calendar = buildCalendarMonth(eventDateObj);
+
+  const rundownItems =
+    Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
+
+  const dresscodeNote = (
+    dj.dresscode_note || "Busana Muslim Rapi & Sopan — Biru Periwinkle, Lavender, Ivory, atau Navy"
+  ).trim();
+  const dresscodeSwatches = resolveDresscodeColors(
+    dj.dresscode_colors,
+    dresscodeNote,
+    DEFAULT_DRESSCODE_SWATCHES
+  );
+
+  const galleryItems = Array.isArray(dj.gallery)
+    ? dj.gallery.map((item) => ({
+        url: typeof item?.url === "string" ? item.url : "",
+        caption: typeof item?.caption === "string" ? item.caption : "",
+      }))
+    : [];
+
+  const turutList =
+    Array.isArray(data?.turut_mengundang) && data.turut_mengundang.some((s) => Boolean(s && s.trim()))
+      ? data.turut_mengundang.filter((s) => Boolean(s && s.trim()))
+      : DEFAULT_TURUT_MENGUNDANG;
+
+  const hostsList: HostPerson[] =
+    Array.isArray(data?.orang_berbahagia) && data.orang_berbahagia.length > 0
+      ? data.orang_berbahagia
+      : DEFAULT_ORANG_BERBAHAGIA;
+
+  const accounts =
+    Array.isArray(data?.rekening) && data.rekening.length > 0
+      ? data.rekening
+      : DEFAULT_ACCOUNTS;
+
   const musikUrl = typeof dj.musik_url === "string" ? dj.musik_url : "";
-  const musikJudul = typeof dj.musik_judul === "string" ? dj.musik_judul : "";
-  const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : "";
-  const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : "";
+  const musikJudul = typeof dj.musik_judul === "string" ? dj.musik_judul : "Shalawat Konservatori";
+  const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
+  const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
 
-  const rekeningData = data?.rekening;
-  const accountList = useMemo<AccountItem[]>(() => {
-    if (rekeningData && Array.isArray(rekeningData) && rekeningData.length > 0) {
-      return rekeningData.map((r, i) => ({
-        id: `acc-${i}-${r.label.toLowerCase().replace(/[^a-z0-9]/g, "")}`,
-        type: r.type,
-        label: r.label,
-        no: r.no,
-        name: r.name,
-      }));
-    }
-    return defaultAccounts;
-  }, [rekeningData]);
-
-  const [countdown, setCountdown] = useState({ days: "00", hours: "00", minutes: "00" });
-  const [selectedId, setSelectedId] = useState(defaultAccounts[0].id);
-  const [copied, setCopied] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [showCalendarModal, setShowCalendarModal] = useState(false);
-
-  const isIos = React.useSyncExternalStore(
-    () => () => {},
-    () =>
-      typeof window !== "undefined" &&
-      /iPad|iPhone|iPod/.test(window.navigator.userAgent) &&
-      !/CriOS/.test(window.navigator.userAgent),
-    () => false
-  );
-  const isAndroid = React.useSyncExternalStore(
-    () => () => {},
-    () => typeof window !== "undefined" && /Android/.test(window.navigator.userAgent),
-    () => false
-  );
-
-  const activeSelectedId = accountList.some((a) => a.id === selectedId)
-    ? selectedId
-    : accountList[0]?.id || "bca";
-  const selected = accountList.find((account) => account.id === activeSelectedId) ?? accountList[0];
-
+  // Countdown tick strictly keyed on primitive eventTargetMs
   useEffect(() => {
-    const tick = () => {
-      let targetTime = new Date("2026-11-18T08:00:00+07:00").getTime();
-      if (data?.tanggal && data?.jam) {
-        try {
-          const d = data.tanggal instanceof Date ? data.tanggal : new Date(data.tanggal);
-          if (!isNaN(d.getTime())) {
-            const dateStr = d.toISOString().slice(0, 10);
-            const jamStr = String(data.jam).slice(0, 5);
-            const customTime = new Date(`${dateStr}T${jamStr}:00+07:00`).getTime();
-            if (!isNaN(customTime)) {
-              targetTime = customTime;
-            }
-          }
-        } catch {}
-      }
-      const distance = Math.max(0, targetTime - Date.now());
-      const pad = (value: number) => String(value).padStart(2, "0");
+    const update = () => {
+      const diff = Math.max(0, eventTargetMs - Date.now());
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
       setCountdown({
-        days: pad(Math.floor(distance / 86400000)),
-        hours: pad(Math.floor((distance % 86400000) / 3600000)),
-        minutes: pad(Math.floor((distance % 3600000) / 60000)),
+        days: String(days).padStart(2, "0"),
+        hours: String(hours).padStart(2, "0"),
+        mins: String(mins).padStart(2, "0"),
+        secs: String(secs).padStart(2, "0"),
       });
     };
-    tick();
-    const timer = window.setInterval(tick, 30000);
-    return () => window.clearInterval(timer);
-  }, [data?.tanggal, data?.jam]);
+    update();
+    const id = window.setInterval(update, 1000);
+    return () => window.clearInterval(id);
+  }, [eventTargetMs]);
 
-  const getEventDates = () => {
-    let dateObj = new Date("2026-11-18T08:00:00+07:00");
-    if (data?.tanggal) {
-      try {
-        const d = data.tanggal instanceof Date ? data.tanggal : new Date(data.tanggal);
-        if (!isNaN(d.getTime())) {
-          const dateStr = d.toISOString().slice(0, 10);
-          const jamStr = data?.jam ? String(data.jam).slice(0, 5) : "08:00";
-          const parsed = new Date(`${dateStr}T${jamStr}:00+07:00`);
-          if (!isNaN(parsed.getTime())) {
-            dateObj = parsed;
-          }
-        }
-      } catch {}
+  // Smooth scroll-motion observer with 2-frame settle so Section 2 animates sequentially as user scrolls
+  useEffect(() => {
+    if (!effectiveIsOpen) return;
+    const rootEl = stageRef.current;
+    if (!rootEl) return;
+
+    const targets = Array.from(rootEl.querySelectorAll<HTMLElement>(".bl-reveal"));
+    if (targets.length === 0) return;
+
+    if (previewMode) {
+      targets.forEach((el) => el.classList.add("is-visible"));
+      return;
     }
-    const startUtc = new Date(dateObj.getTime());
-    const endUtc = new Date(dateObj.getTime() + 5 * 3600 * 1000);
-    return { startUtc, endUtc };
+
+    targets.forEach((el) => el.classList.remove("is-visible"));
+
+    let observer: IntersectionObserver | null = null;
+    let raf1 = 0;
+    let raf2 = 0;
+
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer?.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -36px 0px" }
+        );
+        targets.forEach((el) => observer?.observe(el));
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      observer?.disconnect();
+    };
+  }, [effectiveIsOpen, effectiveSection, previewMode]);
+
+  const handleOpenInvitation = () => {
+    if (openingActive || effectiveIsOpen) return;
+    setOpeningActive(true);
   };
 
-  const getGoogleCalendarUrl = () => {
-    const { startUtc, endUtc } = getEventDates();
-    const formatUtc = (d: Date) =>
-      d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const handleOverlayReveal = useCallback(() => {
+    if (!previewMode) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+    }
+    setIsOpen(true);
+    setActiveSection(1);
+    onPreviewSectionChange?.(2);
+  }, [onPreviewSectionChange, previewMode]);
 
-    const cleanTitle = `${labelAcara.replace(/:/g, "").trim()} ${namaAnak}`;
-    const title = encodeURIComponent(cleanTitle);
-    const dates = `${formatUtc(startUtc)}/${formatUtc(endUtc)}`;
-    const currentUrl = typeof window !== "undefined" ? window.location.href : "";
-    const details = encodeURIComponent(
-      `Syukuran ${cleanTitle}\n\n` +
-        `Lokasi:\n${lokasi}\n\n` +
-        (mapsUrl ? `Google Maps: ${mapsUrl}\n` : "") +
-        (currentUrl ? `Undangan Online: ${currentUrl}\n` : "") +
-        `\nKami menantikan kehadiran dan do'a restu Bapak/Ibu/Saudara/i.`
-    );
-    const loc = encodeURIComponent(lokasi);
+  const handleOverlayComplete = useCallback(() => {
+    setOpeningActive(false);
+  }, []);
 
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${loc}`;
+  const handleSwitchSection = (nextSec: 1 | 2) => {
+    if (nextSec === effectiveSection) return;
+    if (!previewMode) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+    }
+    setActiveSection(nextSec);
+    onPreviewSectionChange?.(nextSec === 1 ? 2 : 3);
   };
 
-  const submitRsvp = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSubmitted(true);
-    if (previewMode) return;
-
-    const form = new FormData(event.currentTarget);
+  const activeAccount = accounts[selectedAccIdx] || accounts[0];
+  const handleCopyAccount = async () => {
+    if (!activeAccount?.no) return;
     try {
-      await fetch("/api/rsvp", {
+      await navigator.clipboard.writeText(activeAccount.no.replace(/\s+/g, ""));
+      setCopiedAcc(true);
+      window.setTimeout(() => setCopiedAcc(false), 2000);
+    } catch {
+      // Ignore clipboard failure
+    }
+  };
+
+  const handleRsvpSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!rsvpNama.trim() || rsvpLoading) return;
+    if (previewMode) {
+      setRsvpMsg("Pratinjau: Konfirmasi kehadiran & doa restu berhasil dicatat!");
+      return;
+    }
+    setRsvpLoading(true);
+    setRsvpMsg(null);
+    try {
+      const res = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          slug: data?.slug || "khitanan-biru-lavender",
-          tamuId: guestIdParam ? Number(guestIdParam) : null,
-          nama: form.get("nama"),
-          hadir: form.get("hadir"),
-          ucapan: form.get("ucapan"),
+          slug: data?.slug || "biru-lavender",
+          nama: rsvpNama.trim(),
+          hadir: rsvpStatus === "Hadir" ? "Hadir" : "Berhalangan",
+          ucapan: rsvpUcapan.trim(),
         }),
       });
-    } catch {}
-  };
-
-  const copyNumber = async () => {
-    if (!selected) return;
-    try {
-      await navigator.clipboard.writeText(selected.no);
+      if (!res.ok) throw new Error("Gagal mengirim RSVP");
+      setRsvpMsg("Terima kasih! Konfirmasi kehadiran & doa restu Anda telah tercatat.");
+      setRsvpUcapan("");
+    } catch {
+      setRsvpMsg("Gagal mengirim ucapan. Silakan coba beberapa saat lagi.");
     } finally {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      setRsvpLoading(false);
     }
   };
 
-  const getWaConfirmTransferUrl = () => {
-    if (!selected) return "https://api.whatsapp.com/send?phone=6287892603030";
-    const cleanLabelAcara = labelAcara.replace(/:/g, "").trim();
-    const bankName = selected.type === "bank" ? `Bank ${selected.label}` : selected.label;
-    const pengirim = guest && guest !== "[Nama Tamu]" ? guest : "Tamu Undangan";
-    const msg =
-      `Assalamu'alaikum Warahmatullahi Wabarakatuh,\n\n` +
-      `Saya ingin konfirmasi bukti transfer tanda kasih untuk acara ${cleanLabelAcara} ananda *${namaAnak}*.\n\n` +
-      `Nama Pengirim: ${pengirim}\n` +
-      `Tujuan Transfer: ${bankName} (a.n. ${selected.name})\n\n` +
-      `Berikut bukti transfer terlampir. Terima kasih.`;
-    return `https://api.whatsapp.com/send?phone=6287892603030&text=${encodeURIComponent(msg)}`;
-  };
-
-  const turutMengundangList = useMemo(() => {
-    let list: unknown = data?.turut_mengundang;
-    if (typeof list === "string") {
-      try {
-        list = JSON.parse(list);
-      } catch {
-        list = [];
-      }
-    }
-    if (Array.isArray(list) && list.length > 0) {
-      return list as string[];
-    }
-    return defaultTurutMengundang;
-  }, [data]);
-
-  const orangBerbahagiaList = useMemo(() => {
-    let list: unknown = data?.orang_berbahagia;
-    if (typeof list === "string") {
-      try {
-        list = JSON.parse(list);
-      } catch {
-        list = [];
-      }
-    }
-    if (Array.isArray(list) && list.length > 0) {
-      return list as Array<{ nama: string; keterangan: string }>;
-    }
-    if (data?.nama_orang_tua) {
-      return [{ nama: data.nama_orang_tua, keterangan: "" }];
-    }
-    return defaultOrangBerbahagia;
-  }, [data]);
-
-  const coupleParts = useMemo(() => {
-    if (namaAnak.includes("&")) {
-      const [first, second] = namaAnak.split("&").map((s) => s.trim());
-      return { first: first || "Mempelai Pria", second: second || "Mempelai Wanita" };
-    }
-    return { first: "Raka Pratama", second: "Nadia Putri" };
-  }, [namaAnak]);
+  const gallerySectionBlock = showGallery ? (
+    <section className="bl-block bl-reveal is-up">
+      <div className="bl-section-head">
+        <span className="bl-kicker">{gridSpec.galleryKicker}</span>
+        <h3 className="bl-section-title">{gridSpec.galleryTitle}</h3>
+        <BiruLavenderDividerSvg />
+      </div>
+      <SharedGallery
+        items={galleryItems}
+        spec={gridSpec}
+        previewMode={previewMode}
+        tokens={{
+          ink: "#232A5C",
+          muted: "#5B6491",
+          accent: "#8C7BB8",
+          cardBg: "#FFFFFF",
+          cardBorder: "rgba(122, 140, 194, 0.36)",
+          photoBg: "#EFF2FB",
+          photoBorder: "rgba(122, 140, 194, 0.45)",
+          badgeBg: "#3B468C",
+          badgeInk: "#FFFFFF",
+          frameBg: "#FAF9FD",
+          frameInk: "#232A5C",
+          headingFont: '"Cormorant Garamond", Georgia, serif',
+          scriptFont: '"Pinyon Script", "Cormorant Garamond", cursive',
+        }}
+      />
+    </section>
+  ) : null;
 
   return (
-    <div
-      className={`theme-biru-lavender bl-layout-${layoutId}${previewMode ? " preview-mobile" : ""}`}
-    >
-      <FallingPetals contained={previewMode} count={previewMode ? 12 : 18} />
+    <div className={`theme-biru-lavender${previewMode ? " is-preview" : ""}`}>
+      {/* Preserved Watercolor Botanical Desktop Backdrop */}
+      <div className="bl-desktop-backdrop" aria-hidden="true" />
 
-      {/* Cinema-Grade 3D HD Hinged French Lavender Conservatory Double-Door Overlay */}
-      <BiruLavenderDoorsOverlay
-        open={doorsOpen}
-        contained={previewMode}
-        onComplete={handleDoorsComplete}
-      />
+      {/* Smooth Canvas Falling Blue, White & Lilac Petals */}
+      <FallingPetals count={previewMode ? 10 : 16} contained={previewMode} opacityScale={0.85} />
 
-      {musikUrl && showMusik && !previewMode && section > 1 && (
+      {/* Music Player mounted when opened or during portal transition */}
+      {showMusik && musikUrl && !previewMode && (effectiveIsOpen || openingActive) ? (
         <MusicPlayer
           src={musikUrl}
           title={musikJudul}
           startTime={musikStart}
           endTime={musikEnd}
         />
-      )}
+      ) : null}
 
-      {/* =================================================================
-          SECTION 1: PRESSED-LAVENDER BOTANICAL CONSERVATORY FOLIO COVER
-          ================================================================= */}
-      {section === 1 && (
-        <header className="bl-cover-stage section-animate" id="sampul">
-          <article className={`bl-folio-card${doorsOpen ? " is-opening" : ""}`}>
-            {/* Signature Watercolor Botanical Bouquets Framing Corners */}
-            <div className="flora bl-folio-flora-tr" aria-hidden="true">
-              <Flora variant="tr" />
-            </div>
-            <div className="flora bl-folio-flora-bl" aria-hidden="true">
-              <Flora variant="bl" />
+      {/* Distinct Khitanan ~2.70s Morning Crystal Lantern & Conservatory Portal Step-Through */}
+      <BiruLavenderPortalOverlay
+        active={openingActive}
+        childName={namaAnak}
+        eventTitle={judulSampul}
+        onReveal={handleOverlayReveal}
+        onComplete={handleOverlayComplete}
+      />
+
+      {/* ==================== SECTION 1: 1-SCREEN LIVING BLESSING PORTAL COVER ==================== */}
+      {!effectiveIsOpen ? (
+        <section
+          className={`bl-cover${openingActive ? " is-launching" : ""}`}
+          aria-label="Sampul Undangan Biru Lavender"
+        >
+          <div className="bl-portal-stage">
+            {/* Layer 1: Living Sunlit Botanical Glass Conservatory World inside the Arch */}
+            <div className="bl-portal-world-mask" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/biru-lavender/bl-conservatory-world.jpg"
+                alt=""
+                className="bl-portal-world-img"
+              />
+              <div className="bl-portal-world-glaze" />
             </div>
 
-            {/* Dynamic Location & Date Masthead Bar */}
-            <div className="bl-folio-topbar">
-              <span className="bl-folio-pill">{dynamicRegion}</span>
-              <span className="bl-folio-date-pill">{tanggalSampul}</span>
+            {/* Layer 2: Pointed Ivory Limestone & Dusty-Blue Iron Conservatory Portal Arch */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/biru-lavender/bl-portal-arch.png"
+              alt=""
+              aria-hidden="true"
+              className="bl-portal-arch-img"
+            />
+
+            {/* Layer 3: Swinging Silver-Crystal Conservatory Lantern at Arch Apex */}
+            <div className="bl-portal-lantern-wrap" aria-hidden="true">
+              <div className="bl-portal-lantern-halo" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/biru-lavender/bl-hanging-lantern.png"
+                alt=""
+                className="bl-portal-lantern-img"
+              />
             </div>
 
-            {/* Kicker & Crest */}
-            <div className="bl-folio-head">
-              <BiruLavenderCrestSvg className="bl-folio-crest" />
-              <p className="bl-folio-kicker">{judulSampul}</p>
-            </div>
+            {/* Layer 4: Foreground Left & Right Limestone Floral Urns (Depth Parallax!) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/biru-lavender/bl-urn-left.png"
+              alt=""
+              aria-hidden="true"
+              className="bl-portal-urn is-left"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/biru-lavender/bl-urn-right.png"
+              alt=""
+              aria-hidden="true"
+              className="bl-portal-urn is-right"
+            />
 
-            {/* Main Photo Composition (honors Ringkas / Galeri / Editorial layouts) */}
-            {layoutId === "galeri" ? (
-              <div className="bl-cover-galeri">
-                <div className="bl-cover-galeri-hero">
-                  <div className="bl-arch-photo-shell">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={coverPhotoSrc}
-                      alt={hasCustomCover ? `Foto ${namaAnak}` : "Taman Konservatori Biru Lavender"}
-                      style={hasCustomCover ? { objectPosition: "center 22%" } : undefined}
-                    />
-                  </div>
-                </div>
-                <div className="bl-cover-galeri-strip">
-                  <GalleryFrame src={galleryItems[0]?.url} caption="Momen 1" />
-                  <GalleryFrame src={galleryItems[1]?.url} caption="Momen 2" />
-                </div>
-              </div>
-            ) : layoutId === "editorial" ? (
-              <div className="bl-cover-editorial">
-                <div className="bl-cover-ed-grid">
-                  <div className="bl-cover-ed-copy">
-                    <span className="eyebrow bl-ed-kicker">
-                      {labelAcara.replace(/:/g, "").trim() || "Walimatul Khitan"}
-                    </span>
-                    <h1 className="script bl-ed-name">{namaAnak}</h1>
-                    <div className="bl-ed-rule" />
-                    <p className="small">{tempatSingkat}</p>
-                  </div>
-                  <div className="bl-cover-ed-photo">
-                    <div className="bl-arch-photo-shell">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={coverPhotoSrc}
-                        alt={hasCustomCover ? `Foto ${namaAnak}` : "Taman Konservatori Biru Lavender"}
-                        style={hasCustomCover ? { objectPosition: "center 22%" } : undefined}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div
-                className="bl-arch-showcase"
-                onClick={handleOpenConservatory}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleOpenConservatory();
-                  }
-                }}
-                aria-label="Ketuk bingkai taman Biru Lavender untuk membuka undangan"
-              >
-                {/* Signature Offset Dusty-Slate Backplate */}
-                <div className="bl-arch-plate" aria-hidden="true" />
-                {/* Sculpted Rounded Botanical Arch Photo Window */}
-                <div className="bl-arch-window">
+            {/* Layer 5: Floating Pearl-Vellum Walimatul Khitan Blessing Card */}
+            <div className="bl-cover-card">
+              {coverPhotoUrl ? (
+                <div className="bl-cover-cameo">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={coverPhotoSrc}
-                    alt={hasCustomCover ? `Foto ${namaAnak}` : "Taman Konservatori Biru Lavender"}
-                    className="bl-arch-img"
-                    style={hasCustomCover ? { objectPosition: "center 22%" } : undefined}
-                  />
-                  <div className="bl-arch-sheen" aria-hidden="true" />
-                </div>
-                <div className="flora bl-arch-flora-bl" aria-hidden="true">
-                  <Flora variant="bl" />
-                </div>
-              </div>
-            )}
-
-            {/* Split Frosted Vellum Lavender Ribbon + Clickable Periwinkle Wax Seal */}
-            <div className="bl-vellum-sash-wrap">
-              <div className="bl-vellum-half is-left" aria-hidden="true">
-                <BiruLavenderVellumBandSvg className="bl-vellum-svg" />
-              </div>
-              <div className="bl-vellum-half is-right" aria-hidden="true">
-                <BiruLavenderVellumBandSvg className="bl-vellum-svg" />
-              </div>
-              <button
-                type="button"
-                className={`bl-wax-seal-btn${doorsOpen ? " is-unsealing" : ""}`}
-                onClick={handleOpenConservatory}
-                aria-label="Ketuk segel lilin lavender untuk membuka undangan"
-              >
-                <BiruLavenderWaxSealSvg className="bl-wax-seal-svg" />
-              </button>
-            </div>
-
-            {/* Child's Name & Event Summary */}
-            {layoutId !== "editorial" && (
-              <div className="bl-folio-identity">
-                <span className="bl-folio-sublabel">
-                  {labelAcara.replace(/:/g, "").trim() || "Walimatul Khitan"}
-                </span>
-                <h1 className="script bl-folio-child-name">{namaAnak}</h1>
-                <BiruLavenderDividerSvg className="bl-folio-divider" />
-                <p className="bl-folio-schedule">
-                  {hariAcara}, {tanggalAcara} · {jamAcara}
-                </p>
-              </div>
-            )}
-
-            {/* Framed Guest Invitation Plaque & Open CTA */}
-            <div className="bl-folio-guest-block">
-              <p className="bl-guest-kicker">Kepada Yth. Bapak/Ibu/Saudara/i</p>
-              <div className="bl-guest-plaque" id="tamu">
-                {guest}
-              </div>
-              <p className="small bl-guest-note">
-                Mohon maaf apabila ada kesalahan penulisan nama/gelar
-              </p>
-              <button
-                type="button"
-                className="btn bl-open-cta"
-                onClick={handleOpenConservatory}
-                disabled={doorsOpen}
-              >
-                <span>{doorsOpen ? "Membuka Gerbang Taman..." : "Buka Undangan"}</span>
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
-          </article>
-        </header>
-      )}
-
-      {/* =================================================================
-          SECTION 2: DETAIL ACARA, WAKTU & LOKASI
-          ================================================================= */}
-      {section === 2 && (
-        <section id="acara" className="bl-interior-stage section-animate">
-          <div className="bl-folio-sheet">
-            <div className="flora acara-flora-tr" aria-hidden="true">
-              <Flora variant="tr" />
-            </div>
-            <div className="flora acara-flora-bl" aria-hidden="true">
-              <Flora variant="bl" />
-            </div>
-
-            <div className="bl-sheet-topbar">
-              <span>{dynamicRegion}</span>
-              <span>{tempatSingkat}</span>
-            </div>
-
-            <div className="bl-sheet-header">
-              <BiruLavenderCrestSvg className="bl-sheet-crest" />
-              {showCoupleProfile ? (
-                <div className="bl-couple-grid">
-                  <div className="bl-couple-card">
-                    <PhotoFrame round src={fotoMempelaiPria} />
-                    <h3 className="script bl-couple-name">{coupleParts.first}</h3>
-                    <p className="small">Putra Keluarga Besar</p>
-                  </div>
-                  <span className="script bl-couple-amp" aria-hidden="true">
-                    &amp;
-                  </span>
-                  <div className="bl-couple-card">
-                    <PhotoFrame round src={fotoMempelaiWanita} />
-                    <h3 className="script bl-couple-name">{coupleParts.second}</h3>
-                    <p className="small">Putri Keluarga Besar</p>
-                  </div>
+                  <img src={coverPhotoUrl} alt={namaAnak} className="bl-cover-cameo-img" />
                 </div>
               ) : (
-                <>
-                  {customEventPhoto ? (
-                    <div className="bl-portrait-medallion">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={customEventPhoto} alt={namaAnak} />
-                    </div>
-                  ) : hasCustomCover ? (
-                    <div className="bl-portrait-medallion">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={customCoverPhoto} alt={namaAnak} />
-                    </div>
-                  ) : null}
-                  <p className="khitan-label">{labelAcara.replace(/:/g, "").trim() || "Walimatul Khitan"}</p>
-                  <h2 className="couple script">{namaAnak}</h2>
-                  <BiruLavenderDividerSvg className="bl-sheet-divider" />
-                </>
+                <span className="bl-cover-bismillah" lang="ar">
+                  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                </span>
               )}
+
+              <span className="bl-cover-badge">{judulSampul}</span>
+              <h1 className="bl-cover-name">{namaAnak}</h1>
+              <p className="bl-cover-date">
+                {tanggalSampul}
+                <span> · </span>
+                {jamAcara.replace(/ s\/d Selesai/i, "")}
+              </p>
+
+              <div className="bl-cover-guest">
+                <span className="bl-cover-guest-lbl">Kepada Yth.</span>
+                <strong className="bl-cover-guest-val">{guestName}</strong>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleOpenInvitation}
+                className="bl-open-btn"
+              >
+                <span>Buka Undangan</span>
+                <span className="bl-open-arrow" aria-hidden="true">
+                  →
+                </span>
+              </button>
             </div>
+          </div>
+        </section>
+      ) : (
+        /* ==================== OPENED STAGE: SEAMLESS MORNING CONSERVATORY FOLIO ==================== */
+        <main ref={stageRef} className="bl-main-stage">
+          <div className="bl-folio-column">
+            {/* Top Living Sunlit Conservatory Hero Banner */}
+            <header className="bl-hero-banner">
+              <div className="bl-hero-world-wrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/biru-lavender/bl-conservatory-world.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="bl-hero-world-img"
+                />
+                <div className="bl-hero-scrim" aria-hidden="true" />
 
-            <div className="cols bl-interior-cols">
-              <div>
-                {showCountdown && (
-                  <div className="card countdown-card">
-                    <p className="eyebrow countdown-title">Menuju Hari Bahagia</p>
-                    <div className="count" aria-live="off">
-                      <div>
-                        <b>{countdown.days}</b>
-                        <small>Hari</small>
-                      </div>
-                      <div>
-                        <b>{countdown.hours}</b>
-                        <small>Jam</small>
-                      </div>
-                      <div>
-                        <b>{countdown.minutes}</b>
-                        <small>Menit</small>
-                      </div>
-                    </div>
-                  </div>
-                )}
+                {/* Swinging Crystal Lantern hanging gracefully at top-center of Hero */}
+                <div className="bl-hero-lantern-wrap" aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/biru-lavender/bl-hanging-lantern.png"
+                    alt=""
+                    className="bl-hero-lantern-img"
+                  />
+                </div>
 
-                {showHiburan && (
-                  <div className="card bl-entertainment-card">
-                    <div className="bl-icon-medallion">
-                      <BiruLavenderEntertainmentIcon className="bl-custom-icon" />
-                    </div>
-                    <p className="eyebrow bl-ent-kicker">Hiburan &amp; Semarak Acara</p>
-                    <p className="entertainment-name">“ {hiburan} ”</p>
-                  </div>
-                )}
-
-                <div className="bl-hosts-summary-card">
-                  <p className="closing-salam">Wassalamu&apos;alaikum Wr. Wb.</p>
-                  <div className="hosts-list">
-                    {orangBerbahagiaList.map((p, idx) => (
-                      <div key={idx} className="host-item">
-                        <p className="parent-names">{p.nama}</p>
-                        {p.keterangan && (
-                          <p className="host-desc" style={{ whiteSpace: "pre-line" }}>
-                            {p.keterangan}
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                  <p className="family-closing">{sekeluarga}</p>
+                <div className="bl-hero-copy">
+                  <span className="bl-hero-badge">{judulSampul}</span>
+                  <h1 className="bl-hero-name">{namaAnak}</h1>
+                  <p className="bl-hero-date">{tanggalSampul}</p>
                 </div>
               </div>
 
-              <div>
-                <p className="salam">Assalamu&apos;alaikum Wr. Wb.</p>
-                <p className="opening-copy">
-                  Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan{" "}
-                  {labelAcara.replace(/:/g, "").trim().toLowerCase() || "walimatul khitan"} putra
-                  kami, yang insya Allah akan dilaksanakan pada:
-                </p>
+              {/* Seamless Ceremonial Limestone, Silk Ribbon & Pearl Tasbih Ledge */}
+              <div className="bl-ledge-strip" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/biru-lavender/bl-ceremonial-ledge.jpg"
+                  alt=""
+                  className="bl-ledge-img"
+                />
+                <div className="bl-ledge-fade" />
+              </div>
+            </header>
 
-                {showAkadResepsi ? (
-                  <div className="bl-dual-schedule">
-                    <div className="card bl-schedule-card">
-                      <p className="eyebrow">Akad Nikah</p>
-                      <strong className="bl-schedule-day">{hariAcara}</strong>
-                      <p>{tanggalAcara}</p>
-                      <p className="bl-schedule-time">{akadJam}</p>
-                      <p className="small">{akadLokasi || lokasi}</p>
-                    </div>
-                    <div className="card bl-schedule-card">
-                      <p className="eyebrow">Resepsi</p>
-                      <strong className="bl-schedule-day">{hariAcara}</strong>
-                      <p>{tanggalAcara}</p>
-                      <p className="bl-schedule-time">{resepsiJam}</p>
-                      <p className="small">{resepsiLokasi || lokasi}</p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="card bl-detail-list">
-                    <div className="bl-detail-row">
-                      <span className="bl-icon-medallion" aria-hidden="true">
-                        <BiruLavenderCalendarIcon className="bl-custom-icon" />
-                      </span>
-                      <div className="bl-detail-body">
-                        <span className="bl-detail-label">Hari &amp; Tanggal</span>
-                        <strong className="bl-detail-val">
-                          {hariAcara}, {tanggalAcara}
-                        </strong>
-                      </div>
-                    </div>
-
-                    <div className="bl-detail-row">
-                      <span className="bl-icon-medallion" aria-hidden="true">
-                        <BiruLavenderClockIcon className="bl-custom-icon" />
-                      </span>
-                      <div className="bl-detail-body">
-                        <span className="bl-detail-label">Waktu Pelaksanaan</span>
-                        <strong className="bl-detail-val">{jamAcara}</strong>
-                      </div>
-                    </div>
-
-                    <div className="bl-detail-row">
-                      <span className="bl-icon-medallion" aria-hidden="true">
-                        <BiruLavenderLocationIcon className="bl-custom-icon" />
-                      </span>
-                      <div className="bl-detail-body">
-                        <span className="bl-detail-label">Tempat Acara</span>
-                        <strong className="bl-detail-val">{lokasi}</strong>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                <div className="stack">
-                  <a
-                    className="btn"
-                    href={previewMode ? undefined : mapsUrl}
-                    target={previewMode ? undefined : "_blank"}
-                    rel={previewMode ? undefined : "noopener noreferrer"}
-                    onClick={previewMode ? (e) => e.preventDefault() : undefined}
-                  >
-                    Lihat Lokasi di Google Maps
-                  </a>
-                  <button
-                    className="btn ghost"
-                    type="button"
-                    onClick={() => {
-                      if (!previewMode) setShowCalendarModal(true);
-                    }}
-                  >
-                    Simpan ke Kalender
-                  </button>
-                </div>
-
-                {/* GALERI FOTO DINAMIS */}
-                {showGallery && !gridSpec.timelineBeforeGallery && (
-                  <SharedGallery
-                    spec={gridSpec}
-                    items={galleryItems}
-                    previewMode={previewMode}
-                    isBannerSingle={category === "reuni"}
-                    tokens={{
-                      ink: "#1b1f4a",
-                      muted: "#4a5078",
-                      accent: "#b8164f",
-                      cardBg: "rgba(255, 255, 255, 0.94)",
-                      cardBorder: "#c5cde5",
-                      photoBg: "linear-gradient(155deg, #e2e8f6 0%, #d2dbf0 100%)",
-                      headingFont: '"Cormorant Garamond", Georgia, serif',
-                      scriptFont: '"Pinyon Script", "Cormorant Garamond", cursive',
-                    }}
-                  />
-                )}
-
-                {/* TIMELINE: KISAH CINTA / RUNDOWN */}
-                {(showLoveStory || showRundown) && (
-                  <div className="card bl-timeline-card">
-                    <p className="eyebrow">
-                      {showLoveStory && showRundown
-                        ? "Kisah & Rundown Acara"
-                        : showLoveStory
-                          ? "Kisah Cinta"
-                          : "Susunan Acara"}
+            {/* Continuous Seamless Ivory-Periwinkle Botanical Folio Body */}
+            <div key={`bl-sec-${effectiveSection}`} className="bl-folio-body">
+              {effectiveSection === 1 ? (
+                /* ==================== SECTION 1: DETAIL KHITANAN ==================== */
+                <>
+                  {/* PROFIL PUTRA KHITAN & DOA PEMBUKA */}
+                  <section className="bl-block bl-profile-block bl-reveal is-up">
+                    <BiruLavenderCrestSvg className="bl-crest-ornament" />
+                    <p className="bl-salam-ar" lang="ar">
+                      بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
                     </p>
-                    <div className="bl-timeline-list">
-                      {timelineItems.map((stepItem, idx) => (
-                        <div key={`${stepItem.time}-${idx}`} className="bl-timeline-item">
-                          <span className="bl-timeline-dot" aria-hidden="true" />
-                          <div>
-                            <strong>
-                              {stepItem.time ? `${stepItem.time} · ` : ""}
-                              {stepItem.title}
-                            </strong>
-                            {stepItem.desc ? <p className="small">{stepItem.desc}</p> : null}
+                    <p className="bl-salam-latin">Assalamu&apos;alaikum Warahmatullahi Wabarakatuh</p>
+                    <p className="bl-intro-text">
+                      Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan
+                      Walimatul Khitan putra tercinta kami:
+                    </p>
+
+                    {childPhotoUrl ? (
+                      <div className="bl-child-arch-frame">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={childPhotoUrl} alt={namaAnak} className="bl-child-arch-img" />
+                      </div>
+                    ) : null}
+
+                    <h2 className="bl-child-name">{namaAnak}</h2>
+                    <p className="bl-child-parents">
+                      Putra Tercinta dari
+                      <strong>{namaOrangTua}</strong>
+                    </p>
+
+                    <blockquote className="bl-doa-quote">
+                      <span className="bl-doa-ico">
+                        <BiruLavenderIconSvg name="book" size={16} />
+                      </span>
+                      <p>&ldquo;{ayat}&rdquo;</p>
+                    </blockquote>
+                  </section>
+
+                  {/* KARTU UNDANGAN & DOA BARAKALLAHU FIIKUM */}
+                  <section className="bl-block bl-reveal is-scale">
+                    <div className="bl-blessing-card">
+                      <div className="bl-blessing-head">
+                        <span className="bl-blessing-pill">BARAKALLAHU FIIKUM</span>
+                        <span className="bl-blessing-ar" lang="ar">
+                          بَارَكَ اللَّهُ فِيكُمْ
+                        </span>
+                      </div>
+                      <div className="bl-blessing-guest">
+                        <span className="bl-blessing-lbl">Kepada Yth. Tamu Kehormatan</span>
+                        <strong>{guestName}</strong>
+                      </div>
+                      <p className="bl-blessing-sub">
+                        Merupakan kehormatan dan kebahagiaan bagi kami sekeluarga apabila
+                        Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada putra
+                        kami.
+                      </p>
+                    </div>
+                  </section>
+
+                  {/* HITUNG MUNDUR, KALENDER & LOKASI */}
+                  <section className="bl-block bl-reveal is-up">
+                    <div className="bl-section-head">
+                      <span className="bl-kicker">Save The Blessed Day</span>
+                      <h3 className="bl-section-title">Waktu &amp; Lokasi</h3>
+                      <BiruLavenderDividerSvg />
+                    </div>
+
+                    {showCountdown ? (
+                      <div className="bl-countdown-grid" aria-label="Hitung mundur acara">
+                        <div className="bl-count-box">
+                          <span className="bl-count-val">{countdown.days}</span>
+                          <span className="bl-count-lbl">Hari</span>
+                        </div>
+                        <div className="bl-count-box">
+                          <span className="bl-count-val">{countdown.hours}</span>
+                          <span className="bl-count-lbl">Jam</span>
+                        </div>
+                        <div className="bl-count-box">
+                          <span className="bl-count-val">{countdown.mins}</span>
+                          <span className="bl-count-lbl">Menit</span>
+                        </div>
+                        <div className="bl-count-box">
+                          <span className="bl-count-val">{countdown.secs}</span>
+                          <span className="bl-count-lbl">Detik</span>
+                        </div>
+                      </div>
+                    ) : null}
+
+                    <div className="bl-event-card">
+                      <div className="bl-cal-head">{calendar.monthYear}</div>
+                      <div className="bl-cal-grid" aria-hidden="true">
+                        {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map((dow) => (
+                          <span key={dow} className="bl-cal-dow">
+                            {dow}
+                          </span>
+                        ))}
+                        {calendar.cells.map((day, idx) => (
+                          <span
+                            key={idx}
+                            className={`bl-cal-day${day === calendar.highlightDay ? " is-active" : ""}`}
+                          >
+                            {day ?? ""}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="bl-detail-list">
+                        <div className="bl-detail-row">
+                          <span className="bl-detail-ico">
+                            <BiruLavenderIconSvg name="calendar" size={15} />
+                          </span>
+                          <strong>{tanggalSampul}</strong>
+                        </div>
+                        <div className="bl-detail-row">
+                          <span className="bl-detail-ico">
+                            <BiruLavenderIconSvg name="clock" size={15} />
+                          </span>
+                          <span>{jamAcara}</span>
+                        </div>
+                        <div className="bl-detail-row">
+                          <span className="bl-detail-ico">
+                            <BiruLavenderIconSvg name="pin" size={15} />
+                          </span>
+                          <span>{lokasi}</span>
+                        </div>
+                      </div>
+
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bl-maps-btn"
+                      >
+                        <span>Petunjuk Arah Google Maps</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </div>
+                  </section>
+
+                  {/* PANGGUNG WALIMAH / JAMUAN KELUARGA SHOWCASE */}
+                  <section className="bl-block bl-reveal is-scale">
+                    <div className="bl-stage-card">
+                      <div className="bl-stage-media">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/biru-lavender/bl-banquet-stage.jpg"
+                          alt="Panggung Walimatul Khitan & Jamuan Keluarga"
+                          loading="lazy"
+                        />
+                        <div className="bl-stage-scrim" />
+                        <span className="bl-stage-tag">MAJLIS WALIMATUL KHITAN</span>
+                      </div>
+                      <div className="bl-stage-copy">
+                        <h4>Jamuan Syukuran &amp; Silaturahmi Keluarga</h4>
+                        <p>
+                          Mari berbagi kebahagiaan dalam suasana penuh syukur, kehangatan
+                          silaturahmi, dan doa terbaik untuk masa depan ananda.
+                        </p>
+                      </div>
+                    </div>
+                  </section>
+
+                  {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
+
+                  {/* RUNDOWN ACARA */}
+                  {showRundown ? (
+                    <section className="bl-block bl-reveal is-left">
+                      <div className="bl-section-head">
+                        <span className="bl-kicker">Rangkaian Acara</span>
+                        <h3 className="bl-section-title">Susunan Acara</h3>
+                        <BiruLavenderDividerSvg />
+                      </div>
+                      <div className="bl-rundown-list">
+                        {rundownItems.map((item, idx) => (
+                          <div key={idx} className="bl-rundown-item">
+                            {item.time ? (
+                              <span className="bl-rundown-time">{item.time} WIB</span>
+                            ) : null}
+                            <h4 className="bl-rundown-title">{item.title}</h4>
+                            {item.desc ? <p className="bl-rundown-desc">{item.desc}</p> : null}
                           </div>
+                        ))}
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
+
+                  {/* DRESSCODE */}
+                  {showDresscode ? (
+                    <section className="bl-block bl-reveal is-right">
+                      <div className="bl-section-head">
+                        <span className="bl-kicker">Nuansa Busana</span>
+                        <h3 className="bl-section-title">Dresscode</h3>
+                        <BiruLavenderDividerSvg />
+                      </div>
+                      <div className="bl-dresscode-box">
+                        <div className="bl-swatch-row">
+                          {dresscodeSwatches.map((hex, idx) => (
+                            <span
+                              key={`${hex}-${idx}`}
+                              className="bl-swatch-dot"
+                              style={{ backgroundColor: hex }}
+                              aria-hidden="true"
+                            />
+                          ))}
+                        </div>
+                        <p className="bl-dresscode-note">{dresscodeNote}</p>
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {/* HIBURAN ISLAMI */}
+                  {showHiburan ? (
+                    <section className="bl-block bl-reveal is-up">
+                      <div className="bl-section-head">
+                        <span className="bl-kicker">Pengiring Syukuran</span>
+                        <h3 className="bl-section-title">Hiburan</h3>
+                        <BiruLavenderDividerSvg />
+                      </div>
+                      <div className="bl-hiburan-box">
+                        <span className="bl-hiburan-ico">
+                          <BiruLavenderIconSvg name="sparkles" size={18} />
+                        </span>
+                        <p>{hiburan}</p>
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {/* CTA LANJUT KE SECTION 2 */}
+                  <div className="bl-block bl-reveal is-up">
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchSection(2)}
+                      className="bl-primary-btn"
+                    >
+                      <span>Tanda Kasih &amp; Konfirmasi Kehadiran</span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </>
+              ) : (
+                /* ==================== SECTION 2: TURUT MENGUNDANG, TANDA KASIH, RSVP & YANG BERBAHAGIA ==================== */
+                <>
+                  {/* TURUT MENGUNDANG (Paling atas Section 2!) */}
+                  {showTurutMengundang && turutList.length > 0 ? (
+                    <section className="bl-block bl-reveal is-up">
+                      <div className="bl-section-head">
+                        <span className="bl-kicker">Tamu Kehormatan &amp; Keluarga</span>
+                        <h3 className="bl-section-title">Turut Mengundang</h3>
+                        <BiruLavenderDividerSvg />
+                      </div>
+                      <div className="bl-turut-card">
+                        <ul className="bl-turut-list">
+                          {turutList.map((nama, idx) => (
+                            <li key={idx} className="bl-turut-item">
+                              <span className="bl-turut-ico">
+                                <BiruLavenderIconSvg name="users" size={14} />
+                              </span>
+                              <span>{nama}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {/* AMPLOP DIGITAL / TANDA KASIH */}
+                  {showAmplop ? (
+                    <section className="bl-block bl-reveal is-left">
+                      <div className="bl-section-head">
+                        <span className="bl-kicker">Tanda Kasih Digital</span>
+                        <h3 className="bl-section-title">Amplop Digital</h3>
+                        <BiruLavenderDividerSvg />
+                      </div>
+                      <p className="bl-gift-intro">
+                        Doa restu dan kehadiran Bapak/Ibu/Saudara/i adalah anugerah terindah bagi
+                        kami. Apabila berkenan memberikan tanda kasih secara digital, dapat melalui:
+                      </p>
+
+                      <div className="bl-acc-tabs" role="tablist" aria-label="Pilih rekening">
+                        {accounts.map((acc, idx) => (
+                          <button
+                            key={acc.id || idx}
+                            type="button"
+                            role="tab"
+                            aria-selected={selectedAccIdx === idx}
+                            onClick={() => {
+                              setSelectedAccIdx(idx);
+                              setCopiedAcc(false);
+                            }}
+                            className={`bl-acc-tab${selectedAccIdx === idx ? " is-active" : ""}`}
+                          >
+                            {acc.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {activeAccount ? (
+                        <div className="bl-acc-card">
+                          <div className="bl-acc-head">
+                            <span className="bl-acc-badge">{activeAccount.label}</span>
+                            <span className="bl-acc-ico">
+                              <BiruLavenderIconSvg name="gift" size={16} />
+                            </span>
+                          </div>
+                          <div className="bl-acc-no">{activeAccount.no}</div>
+                          <div className="bl-acc-name">a.n. {activeAccount.name}</div>
+                          <button
+                            type="button"
+                            onClick={handleCopyAccount}
+                            className="bl-copy-btn"
+                          >
+                            <BiruLavenderIconSvg name={copiedAcc ? "check" : "copy"} size={14} />
+                            <span>{copiedAcc ? "Nomor Tersalin!" : "Salin Nomor Rekening"}</span>
+                          </button>
+                        </div>
+                      ) : null}
+                    </section>
+                  ) : null}
+
+                  {/* KONFIRMASI KEHADIRAN & DOA RESTU (2 OPSI: HADIR / TIDAK HADIR) */}
+                  <section className="bl-block bl-reveal is-right">
+                    <div className="bl-section-head">
+                      <span className="bl-kicker">R.S.V.P &amp; Doa Restu</span>
+                      <h3 className="bl-section-title">Konfirmasi Kehadiran</h3>
+                      <BiruLavenderDividerSvg />
+                    </div>
+
+                    <form onSubmit={handleRsvpSubmit} className="bl-rsvp-form">
+                      <div className="bl-field">
+                        <label htmlFor="bl-rsvp-nama" className="bl-label">
+                          Nama Lengkap
+                        </label>
+                        <input
+                          id="bl-rsvp-nama"
+                          type="text"
+                          required
+                          value={rsvpNama}
+                          onChange={(e) => setRsvpNama(e.target.value)}
+                          placeholder="Masukkan nama Anda"
+                          className="bl-input"
+                        />
+                      </div>
+
+                      <div className="bl-field">
+                        <span className="bl-label">Konfirmasi Kehadiran</span>
+                        <div className="bl-rsvp-toggle" role="radiogroup" aria-label="Status kehadiran">
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={rsvpStatus === "Hadir"}
+                            onClick={() => setRsvpStatus("Hadir")}
+                            className={`bl-rsvp-choice${rsvpStatus === "Hadir" ? " is-active" : ""}`}
+                          >
+                            Hadir
+                          </button>
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={rsvpStatus === "Tidak Hadir"}
+                            onClick={() => setRsvpStatus("Tidak Hadir")}
+                            className={`bl-rsvp-choice${rsvpStatus === "Tidak Hadir" ? " is-active" : ""}`}
+                          >
+                            Tidak Hadir
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="bl-field">
+                        <label htmlFor="bl-rsvp-ucapan" className="bl-label">
+                          Ucapan &amp; Doa untuk Ananda
+                        </label>
+                        <textarea
+                          id="bl-rsvp-ucapan"
+                          rows={3}
+                          value={rsvpUcapan}
+                          onChange={(e) => setRsvpUcapan(e.target.value)}
+                          placeholder="Tulis doa terbaik agar ananda menjadi putra yang sholeh..."
+                          className="bl-textarea"
+                        />
+                      </div>
+
+                      <button type="submit" disabled={rsvpLoading} className="bl-primary-btn">
+                        {rsvpLoading ? "Mengirim..." : "Kirim Konfirmasi & Doa"}
+                      </button>
+
+                      {rsvpMsg ? <p className="bl-rsvp-msg">{rsvpMsg}</p> : null}
+                    </form>
+                  </section>
+
+                  {/* YANG BERBAHAGIA (ORANG TUA) */}
+                  <section className="bl-block bl-reveal is-up">
+                    <div className="bl-section-head">
+                      <span className="bl-kicker">Keluarga Besar</span>
+                      <h3 className="bl-section-title">Yang Berbahagia</h3>
+                      <BiruLavenderDividerSvg />
+                    </div>
+                    <div className="bl-hosts-grid">
+                      {hostsList.map((host, idx) => (
+                        <div key={idx} className="bl-host-card">
+                          <span className="bl-host-ico">
+                            <BiruLavenderIconSvg name="heart" size={14} />
+                          </span>
+                          <h4 className="bl-host-name">{host.nama}</h4>
+                          {host.keterangan ? (
+                            <p className="bl-host-desc">{host.keterangan}</p>
+                          ) : null}
                         </div>
                       ))}
                     </div>
-                  </div>
-                )}
+                  </section>
 
-                {/* DRESSCODE */}
-                {showDresscode && (
-                  <div className="card bl-dresscode-card">
-                    <p className="eyebrow">Dresscode Tamu</p>
-                    <p className="small" style={{ marginTop: 6 }}>
-                      {dresscodeNote}
-                    </p>
-                    <div className="bl-swatches" aria-hidden="true">
-                      {dresscodeColors.map((hex, idx) => (
-                        <span key={`${hex}-${idx}`} style={{ background: hex }} />
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {showGallery && gridSpec.timelineBeforeGallery && (
-                  <SharedGallery
-                    spec={gridSpec}
-                    items={galleryItems}
-                    previewMode={previewMode}
-                    isBannerSingle={category === "reuni"}
-                    tokens={{
-                      ink: "#1b1f4a",
-                      muted: "#4a5078",
-                      accent: "#b8164f",
-                      cardBg: "rgba(255, 255, 255, 0.94)",
-                      cardBorder: "#c5cde5",
-                      photoBg: "linear-gradient(155deg, #e2e8f6 0%, #d2dbf0 100%)",
-                      headingFont: '"Cormorant Garamond", Georgia, serif',
-                      scriptFont: '"Pinyon Script", "Cormorant Garamond", cursive',
-                    }}
-                  />
-                )}
-
-                <p className="honor-copy">
-                  Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i
-                  berkenan hadir untuk memberikan do&apos;a restu.
-                </p>
-                <p className="thanks-copy">
-                  Atas kehadiran serta do&apos;a restunya kami ucapkan terima kasih.
-                </p>
-              </div>
-            </div>
-
-            <div className="nav-section-bar">
-              <button type="button" className="btn ghost" onClick={() => goToSection(1)}>
-                ← Sampul
-              </button>
-              <button type="button" className="btn" onClick={() => goToSection(3)}>
-                Keluarga, Doa &amp; RSVP →
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* =================================================================
-          SECTION 3: KELUARGA, DOA, RSVP & AMPLOP DIGITAL
-          ================================================================= */}
-      {section === 3 && (
-        <section id="keluarga" className="bl-interior-stage section-animate">
-          <div className="bl-folio-sheet">
-            <div className="flora family-flora" aria-hidden="true">
-              <Flora variant="tl" />
-            </div>
-            <div className="flora acara-flora-bl" aria-hidden="true">
-              <Flora variant="br" />
-            </div>
-
-            <div className="bl-sheet-header">
-              <BiruLavenderCrestSvg className="bl-sheet-crest" />
-              <p className="eyebrow">Keluarga &amp; Doa Restu</p>
-              <h2 className="couple script">{namaAnak}</h2>
-              <BiruLavenderDividerSvg className="bl-sheet-divider" />
-            </div>
-
-            <div
-              className="cols bl-interior-cols"
-              style={
-                showTurutMengundang
-                  ? undefined
-                  : { gridTemplateColumns: "1fr", maxWidth: 520, margin: "0 auto" }
-              }
-            >
-              {showTurutMengundang && (
-                <div>
-                  <h3 className="eyebrow family-title">Turut Mengundang</h3>
-                  <ol className="card list">
-                    {turutMengundangList.map((item, idx) => (
-                      <li key={idx}>
-                        {item.startsWith(`${idx + 1}.`) ? item : `${idx + 1}. ${item}`}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
-              <div>
-                <h3 className="eyebrow family-title">Kami yang Berbahagia</h3>
-                <div className="card bl-family-card">
-                  {orangBerbahagiaList.map((p, idx) => (
-                    <div
-                      key={idx}
-                      className={idx === 0 ? "parent first-parent" : "parent next-parent"}
-                    >
-                      <b>{p.nama}</b>
-                      <p style={{ whiteSpace: "pre-line" }}>{p.keterangan}</p>
-                    </div>
-                  ))}
-                  <div className="rule" />
-                  <p className="family-address" style={{ whiteSpace: "pre-line" }}>
-                    {alamatKeluarga}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <blockquote className="verse">“ {ayat} ”</blockquote>
-
-            {/* RSVP */}
-            <div id="rsvp" className="bl-rsvp-block">
-              {previewMode ? (
-                <div className="card rsvp-form">
-                  <h2>Konfirmasi Kehadiran</h2>
-                  <label htmlFor="preview-rsvp-nama">Nama</label>
-                  <input
-                    id="preview-rsvp-nama"
-                    name="nama"
-                    type="text"
-                    placeholder="Nama lengkap"
-                    defaultValue={guest !== "[Nama Tamu]" ? guest : ""}
-                  />
-                  <div className="radios" role="radiogroup" aria-label="Kehadiran">
-                    <label>
-                      <input type="radio" name="preview-hadir" value="Hadir" defaultChecked />
-                      Hadir
-                    </label>
-                    <label>
-                      <input type="radio" name="preview-hadir" value="Berhalangan" />
-                      Berhalangan
-                    </label>
-                  </div>
-                  <label htmlFor="preview-rsvp-ucapan">Ucapan dan do&apos;a</label>
-                  <textarea
-                    id="preview-rsvp-ucapan"
-                    name="ucapan"
-                    placeholder={`Tulis ucapan dan do'a untuk ${namaAnak.split(" ")[0] || "Rafa"}`}
-                  />
-                  <button className="btn" type="button" onClick={() => setSubmitted(true)}>
-                    Kirim Konfirmasi
-                  </button>
-                  {submitted && <p id="thanks">Terima kasih, konfirmasi Anda sudah tercatat.</p>}
-                </div>
-              ) : (
-                <form className="card rsvp-form" onSubmit={submitRsvp}>
-                  <h2>Konfirmasi Kehadiran</h2>
-                  <label htmlFor="nama">Nama</label>
-                  <input
-                    id="nama"
-                    name="nama"
-                    type="text"
-                    placeholder="Nama lengkap"
-                    autoComplete="name"
-                    required
-                    defaultValue={guest !== "[Nama Tamu]" ? guest : ""}
-                  />
-                  <div className="radios" role="radiogroup" aria-label="Kehadiran">
-                    <label>
-                      <input type="radio" name="hadir" value="Hadir" defaultChecked />
-                      Hadir
-                    </label>
-                    <label>
-                      <input type="radio" name="hadir" value="Berhalangan" />
-                      Berhalangan
-                    </label>
-                  </div>
-                  <label htmlFor="ucapan">Ucapan dan do&apos;a</label>
-                  <textarea
-                    id="ucapan"
-                    name="ucapan"
-                    placeholder={`Tulis ucapan dan do'a untuk ${namaAnak.split(" ")[0] || "Rafa"}`}
-                  />
-                  <button className="btn" type="submit">
-                    Kirim Konfirmasi
-                  </button>
-                  {submitted && <p id="thanks">Terima kasih, konfirmasi Anda sudah tercatat.</p>}
-                </form>
-              )}
-            </div>
-
-            {/* AMPLOP DIGITAL */}
-            {showAmplop && (
-              <div id="amplop" className="bl-amplop-block">
-                <div className="ico">
-                  <svg
-                    width="28"
-                    height="28"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#fff"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="3" y="5" width="18" height="14" rx="2" />
-                    <path d="M3 7l9 6 9-6" />
-                  </svg>
-                </div>
-                <h2 className="gift-title">Amplop Digital</h2>
-                <div className="gift-rule" />
-                <p className="bl-gift-desc">
-                  Do&apos;a restu Bapak/Ibu/Saudara/i adalah hadiah terbaik bagi kami. Bagi yang
-                  berkenan memberikan tanda kasih, dapat melalui rekening berikut:
-                </p>
-                <p className="eyebrow transfer-title">Pilih Transfer Melalui</p>
-                <p className="account-type-title">Bank</p>
-                <div className="chips">
-                  {accountList
-                    .filter((item) => item.type === "bank")
-                    .map((item) => (
-                      <button
-                        className="chip"
-                        type="button"
-                        key={item.id}
-                        aria-pressed={activeSelectedId === item.id}
-                        onClick={() => setSelectedId(item.id)}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                </div>
-                <p className="account-type-title wallet-title">E-Wallet</p>
-                <div className="chips">
-                  {accountList
-                    .filter((item) => item.type === "wallet")
-                    .map((item) => (
-                      <button
-                        className="chip"
-                        type="button"
-                        key={item.id}
-                        aria-pressed={activeSelectedId === item.id}
-                        onClick={() => setSelectedId(item.id)}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                </div>
-                {selected && (
-                  <div className="acc" aria-live="polite">
-                    <div className="flora" aria-hidden="true">
-                      <Flora variant="br" />
-                    </div>
-                    <div className="g">
-                      <span>{selected.type === "bank" ? "Transfer Bank" : "E-Wallet"}</span>
-                    </div>
-                    <div className="l">
-                      {selected.type === "bank" ? `Bank ${selected.label}` : selected.label}
-                    </div>
-                    <div className="n">{selected.no}</div>
-                    <p className="account-owner">
-                      a.n. <span>{selected.name}</span>
-                    </p>
-                    <button className="btn" type="button" onClick={copyNumber}>
-                      {copied
-                        ? "Tersalin"
-                        : selected.type === "bank"
-                          ? "Salin Nomor Rekening"
-                          : "Salin Nomor"}
-                    </button>
-                    <a
-                      href={previewMode ? undefined : getWaConfirmTransferUrl()}
-                      target={previewMode ? undefined : "_blank"}
-                      rel={previewMode ? undefined : "noopener noreferrer"}
-                      onClick={previewMode ? (e) => e.preventDefault() : undefined}
-                      className="btn btn-wa-confirm"
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="20"
-                        height="20"
-                        fill="currentColor"
-                        aria-hidden="true"
-                      >
-                        <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm.01 1.67c4.54 0 8.24 3.7 8.24 8.24 0 2.2-.86 4.28-2.42 5.84a8.19 8.19 0 01-5.82 2.41c-1.45 0-2.88-.38-4.14-1.11l-.3-.17-3.12.82.83-3.04-.2-.31a8.19 8.19 0 01-1.26-4.44c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.64c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.14.17-.25.25-.41.08-.17.04-.32-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.61c.13.17 1.78 2.71 4.31 3.8.6.26 1.07.41 1.44.53.61.19 1.16.17 1.6.1.49-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.07-.1-.23-.17-.48-.29z" />
-                      </svg>
-                      <span>Konfirmasi Bukti Transfer</span>
-                    </a>
-                  </div>
-                )}
-                <p className="small gift-note">
-                  Setelah mengirim, boleh memberi kabar melalui kolom ucapan di atas. Terima kasih
-                  atas kebaikan dan do&apos;a Bapak/Ibu/Saudara/i.
-                </p>
-              </div>
-            )}
-
-            <div className="nav-section-bar">
-              <button type="button" className="btn ghost" onClick={() => goToSection(2)}>
-                ← Kembali ke Acara &amp; Lokasi
-              </button>
-            </div>
-
-            <footer>{footerText}</footer>
-          </div>
-        </section>
-      )}
-
-      {/* Sticky Floating Botanical Section Nav (Sections 2 & 3) */}
-      {section > 1 && !previewMode && (
-        <nav className="bl-floating-nav" aria-label="Navigasi Undangan">
-          <button
-            type="button"
-            className={section === 2 ? "is-active" : ""}
-            onClick={() => goToSection(2)}
-          >
-            Acara &amp; Lokasi
-          </button>
-          <button
-            type="button"
-            className={section === 3 ? "is-active" : ""}
-            onClick={() => goToSection(3)}
-          >
-            Keluarga, RSVP &amp; Amplop
-          </button>
-        </nav>
-      )}
-
-      {/* Modal Simpan ke Kalender */}
-      {showCalendarModal && (
-        <div
-          className="calendar-modal-overlay"
-          onClick={() => setShowCalendarModal(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="calendar-modal-title"
-        >
-          <div className="calendar-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="calendar-modal-header">
-              <h3 id="calendar-modal-title">Simpan Acara ke Kalender</h3>
-              <button
-                type="button"
-                className="calendar-modal-close"
-                onClick={() => setShowCalendarModal(false)}
-                aria-label="Tutup"
-              >
-                ✕
-              </button>
-            </div>
-            <p className="calendar-modal-desc">
-              Pilih kalender yang biasa Anda gunakan agar tersimpan otomatis dan ada pengingat
-              menjelang hari acara:
-            </p>
-
-            <div className="calendar-options">
-              <a
-                href={getGoogleCalendarUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`cal-btn gcal-btn${!isIos ? " cal-btn-recommended" : ""}`}
-                onClick={() => setShowCalendarModal(false)}
-              >
-                <span className="cal-icon" aria-hidden="true" />
-                <div style={{ flex: 1 }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: "6px",
-                    }}
-                  >
-                    <strong>Google Calendar</strong>
-                    {!isIos && (
-                      <span className="cal-badge">
-                        {isAndroid ? "Direkomendasikan ✓" : "Direkomendasikan"}
+                  {/* GRAND CLOSING SUNLIT CONSERVATORY VISTA */}
+                  <footer className="bl-closing-vista bl-reveal is-scale">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/biru-lavender/bl-conservatory-world.jpg"
+                      alt=""
+                      aria-hidden="true"
+                      className="bl-closing-bg"
+                    />
+                    <div className="bl-closing-scrim" aria-hidden="true" />
+                    <div className="bl-closing-content">
+                      <span className="bl-closing-salam">
+                        Wassalamu&apos;alaikum Warahmatullahi Wabarakatuh
                       </span>
-                    )}
-                  </div>
-                  <small>
-                    {isAndroid
-                      ? "Ketuk untuk buka langsung di Google Calendar"
-                      : "Cocok untuk HP Android & Laptop/PC"}
-                  </small>
-                </div>
-              </a>
-
-              <a
-                href={`/api/calendar/${data?.slug || "khitanan-biru-lavender"}`}
-                {...(!isIos
-                  ? { download: `undangan-${data?.slug || "khitanan-biru-lavender"}.ics` }
-                  : {})}
-                className={`cal-btn ics-btn${isIos ? " cal-btn-recommended" : ""}`}
-                onClick={() => setShowCalendarModal(false)}
-              >
-                <span className="cal-icon" aria-hidden="true" />
-                <div style={{ flex: 1 }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: "6px",
-                    }}
-                  >
-                    <strong>
-                      {isIos ? "Apple Calendar (iPhone/iPad)" : "Apple / Outlook Calendar"}
-                    </strong>
-                    {isIos && <span className="cal-badge">Direkomendasikan ✓</span>}
-                  </div>
-                  <small>
-                    {isIos
-                      ? "Ketuk untuk langsung tambah ke Kalender iPhone dengan pengingat H-1 & 2 jam sebelum"
-                      : "Untuk iPhone, iPad, atau Outlook — unduh file .ics lalu buka"}
-                  </small>
-                </div>
-              </a>
+                      <h4 className="bl-closing-name">{namaAnak}</h4>
+                      <p className="bl-closing-note">{footerText}</p>
+                    </div>
+                  </footer>
+                </>
+              )}
             </div>
+          </div>
 
+          {/* STICKY 2-SECTION NAVIGATION PILL (NO AUTO SCROLL BADGE) */}
+          <nav className="bl-bottom-nav" aria-label="Navigasi bagian undangan">
             <button
               type="button"
-              className="calendar-cancel-btn"
-              onClick={() => setShowCalendarModal(false)}
+              onClick={() => handleSwitchSection(1)}
+              className={`bl-bottom-pill${effectiveSection === 1 ? " is-active" : ""}`}
             >
-              Batal
+              <BiruLavenderIconSvg name="calendar" size={14} />
+              <span>Detail Khitanan</span>
             </button>
-          </div>
-        </div>
+            <button
+              type="button"
+              onClick={() => handleSwitchSection(2)}
+              className={`bl-bottom-pill${effectiveSection === 2 ? " is-active" : ""}`}
+            >
+              <BiruLavenderIconSvg name="gift" size={14} />
+              <span>Tanda Kasih &amp; RSVP</span>
+            </button>
+          </nav>
+        </main>
       )}
     </div>
   );

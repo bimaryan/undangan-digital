@@ -54,6 +54,7 @@ export function BiruLavenderDividerSvg({ className }: { className?: string }) {
       fill="none"
       className={className}
       aria-hidden="true"
+      style={{ width: "100%", maxWidth: 210, height: 20, display: "block", margin: "8px auto 0" }}
     >
       <path d="M12 12 H92" stroke="url(#bl-div-l)" strokeWidth="1" />
       <path d="M148 12 H228" stroke="url(#bl-div-r)" strokeWidth="1" />
@@ -116,102 +117,117 @@ export function BiruLavenderWaxSealSvg({ className }: { className?: string }) {
           <stop offset="72%" stopColor="#262C5D" />
           <stop offset="100%" stopColor="#191D42" />
         </radialGradient>
-        <linearGradient id="bl-wax-silver" x1="18" y1="16" x2="70" y2="72" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="45%" stopColor="#E1D8F6" />
-          <stop offset="100%" stopColor="#A9B8DF" />
-        </linearGradient>
       </defs>
-
-      {/* Organic hand-pressed wax seal silhouette */}
+      <circle cx="44" cy="44" r="40" fill="url(#bl-wax-outer)" />
+      <circle cx="44" cy="44" r="32" fill="url(#bl-wax-inner)" stroke="#D9E0F7" strokeWidth="1.2" opacity="0.9" />
+      <circle cx="44" cy="44" r="27" fill="none" stroke="#BFC9EE" strokeWidth="0.8" strokeDasharray="2.5 2.5" opacity="0.7" />
       <path
-        d="M44 5 C54 4 64 9 72 16 C79 23 84 34 83 45 C82 56 77 67 69 74 C60 81 50 84 39 83 C28 82 17 77 11 67 C5 57 4 45 7 34 C10 22 19 12 30 8 C35 6 40 5 44 5 Z"
-        fill="url(#bl-wax-outer)"
-      />
-      {/* Raised wax rim */}
-      <circle cx="44" cy="44" r="32" fill="url(#bl-wax-inner)" stroke="rgba(225, 216, 246, 0.52)" strokeWidth="2.2" />
-      <circle cx="44" cy="44" r="27" fill="none" stroke="rgba(255, 255, 255, 0.25)" strokeWidth="1" strokeDasharray="2.5 2.5" />
-
-      {/* Embossed Lavender Sprig & Crescent Emblem */}
-      <path
-        d="M44 61 V29"
-        stroke="url(#bl-wax-silver)"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-      />
-      <ellipse cx="38.5" cy="45" rx="4.2" ry="2.2" transform="rotate(-32 38.5 45)" fill="url(#bl-wax-silver)" />
-      <ellipse cx="49.5" cy="45" rx="4.2" ry="2.2" transform="rotate(32 49.5 45)" fill="url(#bl-wax-silver)" />
-      <ellipse cx="39.2" cy="37.5" rx="3.8" ry="2" transform="rotate(-30 39.2 37.5)" fill="url(#bl-wax-silver)" />
-      <ellipse cx="48.8" cy="37.5" rx="3.8" ry="2" transform="rotate(30 48.8 37.5)" fill="url(#bl-wax-silver)" />
-      <ellipse cx="44" cy="27.5" rx="2.6" ry="4" fill="url(#bl-wax-silver)" />
-      {/* Tiny rose-berry jewel dot at stem base */}
-      <circle cx="44" cy="54" r="2.6" fill="#E87C9E" />
-    </svg>
-  );
-}
-
-export function BiruLavenderCalendarIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-      <rect x="4" y="7" width="28" height="24" rx="6" fill="#F2EFFA" stroke="#2B2F5E" strokeWidth="1.5" />
-      <path d="M4 14 H32" stroke="#7A8CC2" strokeWidth="1.3" />
-      <path d="M12 4.5 V9.5 M24 4.5 V9.5" stroke="#2B2F5E" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="18" cy="22.5" r="4.5" fill="#B8164F" opacity="0.16" />
-      <path
-        d="M18 18.8 L19.1 21.4 L21.7 22.5 L19.1 23.6 L18 26.2 L16.9 23.6 L14.3 22.5 L16.9 21.4 Z"
-        fill="#B8164F"
+        d="M44 26 L47.6 38.4 L60 42 L47.6 45.6 L44 58 L40.4 45.6 L28 42 L40.4 38.4 Z"
+        fill="#F4F1FC"
       />
     </svg>
   );
 }
 
-export function BiruLavenderClockIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-      <circle cx="18" cy="19" r="12" fill="#F2EFFA" stroke="#2B2F5E" strokeWidth="1.5" />
-      <circle cx="18" cy="19" r="9" fill="none" stroke="#8C7BB8" strokeWidth="0.9" strokeDasharray="2 2.2" />
-      <path d="M15 5 H21 M18 5 V7" stroke="#2B2F5E" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M18 13 V19 L22.5 21.5" stroke="#B8164F" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="18" cy="19" r="1.6" fill="#2B2F5E" />
-    </svg>
-  );
+export function BiruLavenderIconSvg({
+  name,
+  size = 16,
+}: {
+  name: "calendar" | "clock" | "pin" | "sparkles" | "gift" | "users" | "copy" | "check" | "heart" | "book";
+  size?: number;
+}) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.75,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+
+  switch (name) {
+    case "calendar":
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="18" height="17" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      );
+    case "clock":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15.5 14" />
+        </svg>
+      );
+    case "pin":
+      return (
+        <svg {...common}>
+          <path d="M12 21s-6.5-5.2-6.5-11a6.5 6.5 0 1 1 13 0c0 5.8-6.5 11-6.5 11z" />
+          <circle cx="12" cy="10" r="2.3" />
+        </svg>
+      );
+    case "gift":
+      return (
+        <svg {...common}>
+          <rect x="3" y="8" width="18" height="4" rx="1" />
+          <path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8" />
+          <line x1="12" y1="8" x2="12" y2="21" />
+          <path d="M12 8H8.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8z" />
+          <path d="M12 8h3.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z" />
+        </svg>
+      );
+    case "users":
+      return (
+        <svg {...common}>
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="3.5" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.85" />
+          <path d="M16.5 3.6a3.5 3.5 0 0 1 0 6.8" />
+        </svg>
+      );
+    case "copy":
+      return (
+        <svg {...common}>
+          <rect x="9" y="9" width="12" height="12" rx="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+      );
+    case "check":
+      return (
+        <svg {...common}>
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      );
+    case "heart":
+      return (
+        <svg {...common}>
+          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
+        </svg>
+      );
+    case "book":
+      return (
+        <svg {...common}>
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+      );
+    case "sparkles":
+    default:
+      return (
+        <svg {...common}>
+          <path d="M12 2l2.1 6.2L20 10.3l-5.9 2.1L12 18.6l-2.1-6.2L4 10.3l5.9-2.1L12 2z" />
+        </svg>
+      );
+  }
 }
 
-export function BiruLavenderLocationIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-      <path
-        d="M18 4.5 C 11.4 4.5 6.5 9.6 6.5 16 C 6.5 23.8 18 32 18 32 C 18 32 29.5 23.8 29.5 16 C 29.5 9.6 24.6 4.5 18 4.5 Z"
-        fill="#F2EFFA"
-        stroke="#2B2F5E"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M13.5 17.5 C 13.5 13.5 15.6 11 18 10 C 20.4 11 22.5 13.5 22.5 17.5 V20 H13.5 Z"
-        fill="#8C7BB8"
-        opacity="0.32"
-        stroke="#2B2F5E"
-        strokeWidth="1.2"
-      />
-      <circle cx="18" cy="14.6" r="1.8" fill="#B8164F" />
-    </svg>
-  );
-}
-
-export function BiruLavenderEntertainmentIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-      <circle cx="18" cy="18" r="12.5" fill="#F2EFFA" stroke="#2B2F5E" strokeWidth="1.4" />
-      <circle cx="18" cy="18" r="8.2" fill="none" stroke="#8C7BB8" strokeWidth="1.1" strokeDasharray="2.2 2" />
-      <path
-        d="M15 22.5 V13.5 L23 11.5 V20.5"
-        stroke="#2B2F5E"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="13.2" cy="22.8" r="2.2" fill="#B8164F" />
-      <circle cx="21.2" cy="20.8" r="2.2" fill="#8C7BB8" />
-    </svg>
-  );
-}
+export const BiruLavenderCalendarIcon = () => <BiruLavenderIconSvg name="calendar" size={16} />;
+export const BiruLavenderClockIcon = () => <BiruLavenderIconSvg name="clock" size={16} />;
+export const BiruLavenderLocationIcon = () => <BiruLavenderIconSvg name="pin" size={16} />;
+export const BiruLavenderEntertainmentIcon = () => <BiruLavenderIconSvg name="sparkles" size={16} />;

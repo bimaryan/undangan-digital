@@ -4,7 +4,7 @@ export const celestialPrinceGoldManifest: ThemeManifest = {
   id: "celestial-prince-gold",
   name: "Celestial Prince & Gold",
   category: "khitanan",
-  tags: "Storybook Bintang · Portal Bulan Emas · Pintu Istana 3D · Biru Malam",
+  tags: "Portal Astrolabe Emas · Bulan Sabit Gantung · Istana Bintang · Biru Malam",
   priceLabel: "Mulai Rp 129.000",
   hasLiveDemo: true,
   bg: "#162844",
@@ -13,5 +13,5 @@ export const celestialPrinceGoldManifest: ThemeManifest = {
   shape: "#223A5E",
   radius: "6px",
   summary:
-    "Undangan walimatul khitan bergaya buku dongeng beludru biru malam berbintang dengan portal bulat astrolabe emas, diorama 3D mahkota pangeran di atas bukit hijau sage, segel lilin mahkota, dan pintu istana bintang 3D HD.",
+    "Undangan walimatul khitan bergaya istana bintang biru malam & emas dengan portal lingkaran astrolabe 7 aset hidup, bulan sabit bermahkota berayun, animasi putar orbital (Astrolabe Ring Spin), scroll motion, RSVP, dan amplop digital.",
 };

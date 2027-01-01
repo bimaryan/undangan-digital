@@ -1,931 +1,1049 @@
-@import url("https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+/* ============================================================================
+   MAN OF STEEL JUNIOR — "Metropolis Sky-High Superhero HQ"
+   6-Asset Living Party Stage + Preserved Superman Metropolis Emblem Front Stage
+   Palette: Royal Hero Blue (#1459B6), Sky Blue (#6FD3F7), Crimson Red (#D9202B),
+            Golden Yellow (#FFD13B), Brushed Steel (#DCE8F6), Midnight Navy (#0F2B5B)
+============================================================================ */
 
-.theme-man-of-steel {
-  --mos-royal: #1459b6;
-  --mos-royal-dark: #0e3d84;
-  --mos-navy: #102548;
+.mos-root {
+  --mos-blue: #1459b6;
+  --mos-blue-deep: #0e3a7d;
+  --mos-navy: #0f264f;
   --mos-sky: #6fd3f7;
-  --mos-crimson: #d9202b;
-  --mos-crimson-dark: #a6141f;
+  --mos-sky-soft: #eaf6fe;
+  --mos-red: #d9202b;
+  --mos-red-deep: #a3131d;
   --mos-gold: #ffd13b;
-  --mos-gold-deep: #f0ae14;
-  --mos-white: #ffffff;
-  --mos-paper: #f7f9fc;
+  --mos-gold-deep: #d69d08;
+  --mos-steel: #eef4fb;
+  --mos-ink: #13294b;
+  --mos-ink-soft: #435c80;
+  --mos-font-display: "Bangers", "Oswald", "Fredoka", system-ui, sans-serif;
+  --mos-font-heading: "Fredoka", "Plus Jakarta Sans", system-ui, sans-serif;
+  --mos-font-body: "Plus Jakarta Sans", "Nunito", system-ui, sans-serif;
 
   position: relative;
-  min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
-  color: var(--mos-white);
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #6fd3f7;
-  overflow-x: hidden;
-  isolation: isolate;
+  overflow-x: clip;
+  background-color: #1459b6;
+  color: var(--mos-ink);
+  font-family: var(--mos-font-body);
+  -webkit-font-smoothing: antialiased;
 }
 
-.theme-man-of-steel.is-preview {
-  min-height: 700px;
-}
-
-/* ===== FIXED DUAL-RESPONSIVE STUDIO FLAT-LAY BACKDROP ===== */
-.theme-man-of-steel::before {
-  content: "";
+/* ----------------------------------------------------------------------------
+   PRESERVED DESKTOP METROPOLIS SUPERHERO STUDIO BACKDROP
+---------------------------------------------------------------------------- */
+.mos-desktop-bg {
   position: fixed;
   inset: 0;
-  background-image: url("/images/man-of-steel-bg-portrait.jpg");
-  background-size: cover;
-  background-position: center top;
-  background-repeat: no-repeat;
   z-index: 0;
   pointer-events: none;
+  overflow: hidden;
 }
 
-@media (min-width: 768px) {
-  .theme-man-of-steel::before {
-    background-image: url("/images/man-of-steel-bg-wide.jpg");
-    background-position: center center;
+.mos-desktop-bg-wide,
+.mos-desktop-bg-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(1.06) brightness(0.95);
+}
+
+.mos-desktop-bg-wide {
+  display: block;
+}
+
+.mos-desktop-bg-portrait {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mos-desktop-bg-wide {
+    display: none;
+  }
+  .mos-desktop-bg-portrait {
+    display: block;
   }
 }
 
-.theme-man-of-steel.is-preview::before {
+.mos-desktop-bg-vignette {
   position: absolute;
-  background-image: url("/images/man-of-steel-bg-portrait.jpg");
-  background-position: center top;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(12, 34, 74, 0.42) 100%
+  );
 }
 
-/* ===== MAIN STAGE ===== */
-.mos-stage {
+/* ----------------------------------------------------------------------------
+   1-SCREEN (100dvh) LIVING METROPOLIS SUPERHERO COVER STAGE
+---------------------------------------------------------------------------- */
+.mos-cover-screen {
   position: relative;
-  z-index: 5;
+  z-index: 15;
+  height: 100dvh;
+  max-height: 100dvh;
   width: 100%;
-  min-height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2vh, 20px) 12px;
+  transition: opacity 0.4s ease, transform 0.54s ease;
+}
+
+.mos-cover-screen.is-launching {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.mos-cover-column {
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 20px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 28px 14px 48px;
+  gap: clamp(8px, 1.4vh, 14px);
 }
 
-.theme-man-of-steel.is-preview .mos-stage {
-  min-height: 700px;
-  padding: 18px 12px 28px;
-}
-
-/* ===== 3D LAYERED CRIMSON-BACKED ROYAL BLUE POP-UP CARD ===== */
-.mos-card-outer {
+/* Shared Architectural Brushed-Steel Stage Shell */
+.mos-stage-shell {
   position: relative;
   width: 100%;
-  max-width: 472px;
-  border-radius: 18px;
-  background: var(--mos-white);
-  padding: 8px;
-  box-shadow:
-    -8px 10px 0 var(--mos-crimson),
-    -8px 10px 0 3px var(--mos-navy),
-    0 24px 52px rgba(10, 38, 86, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 18px 36px rgba(10, 28, 66, 0.42));
 }
 
-.theme-man-of-steel.is-preview .mos-card-outer {
-  padding: 6px;
-  box-shadow:
-    -5px 7px 0 var(--mos-crimson),
-    -5px 7px 0 2px var(--mos-navy),
-    0 14px 30px rgba(10, 38, 86, 0.28);
-}
-
-.mos-card {
+/* Top Brushed-Steel Arch Crown: ALWAYS width 100% + height auto (exact joinery!) */
+.mos-arch-crown-wrap {
   position: relative;
+  z-index: 6;
   width: 100%;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #1459b6 0%, #124fa4 58%, #0e3f87 100%);
-  overflow: hidden;
-  padding-bottom: 30px;
+  line-height: 0;
+  margin-bottom: -1px;
 }
 
-/* Subtle halftone comic dots overlay in lower card */
-.mos-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.2px, transparent 1.2px);
-  background-size: 14px 14px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* ===== 3D CHIBI HERO + METROPOLIS + CLOUDS BANNER ===== */
-.mos-hero-wrap {
-  position: relative;
-  width: 100%;
-  z-index: 2;
-  overflow: hidden;
-}
-
-.mos-hero-img {
+.mos-arch-crown-img {
   width: 100%;
   height: auto;
   display: block;
   user-select: none;
-}
-
-.mos-hero-wrap.is-compact {
-  max-height: 278px;
-}
-
-.mos-hero-wrap.is-compact .mos-hero-img {
-  width: 100%;
-  height: 278px;
-  object-fit: cover;
-  object-position: center 44%;
-}
-
-/* ===== 1:1 LAYERED STATIONERY DIORAMA COVER (MATCHING REFERENCE COMPOSITION IN CURRENT PALETTE) ===== */
-.mos-cover {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 18px 12px 24px;
-  overflow-y: auto;
-  transition: opacity 0.65s ease, transform 0.65s ease;
-}
-
-.theme-man-of-steel.is-preview .mos-cover {
-  position: relative;
-  min-height: 700px;
-  padding: 16px 8px 20px;
-}
-
-.mos-cover.is-unsealing {
-  opacity: 0;
   pointer-events: none;
 }
 
-.mos-diorama-stage {
-  position: relative;
-  z-index: 5;
-  width: 100%;
-  max-width: 460px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 58px 24px 36px;
-}
-
-.theme-man-of-steel.is-preview .mos-diorama-stage {
-  max-width: 374px;
-  padding: 46px 14px 28px;
-}
-
-/* 1. TOP-LEFT PEEKING ARCH CARD ("Details & Activities") */
-.mos-dio-arch {
-  position: absolute;
-  top: 14px;
-  left: 6px;
-  width: 152px;
-  height: 204px;
-  border-radius: 82px 82px 10px 10px;
-  background: linear-gradient(180deg, #1762c7 0%, #10499d 100%);
-  border: 2px solid var(--mos-gold);
-  box-shadow:
-    inset 0 0 0 4px #1456b2,
-    inset 0 0 0 5.5px rgba(255, 209, 59, 0.78),
-    0 14px 28px rgba(10, 36, 82, 0.36);
-  transform: rotate(-11deg);
-  z-index: 2;
-  padding: 18px 12px 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 5px;
-  pointer-events: none;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
-}
-
-.theme-man-of-steel.is-preview .mos-dio-arch {
-  width: 122px;
-  height: 166px;
-  top: 10px;
-  left: 2px;
-  padding: 14px 8px 10px;
-}
-
-.mos-cover.is-unsealing .mos-dio-arch {
-  transform: translate(-54px, -34px) rotate(-22deg);
-  opacity: 0;
-}
-
-.mos-dio-arch-emblems {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-}
-
-.mos-dio-arch-star {
-  color: var(--mos-gold);
-  font-size: 10px;
-}
-
-.mos-dio-arch-shield {
-  width: 24px;
-  height: 20px;
-  background: var(--mos-crimson);
-  border: 1.5px solid var(--mos-gold);
-  clip-path: polygon(18% 0, 82% 0, 100% 34%, 50% 100%, 0 34%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--mos-gold);
-  font-family: "Bangers", sans-serif;
-  font-size: 12px;
-  line-height: 1;
-}
-
-.mos-dio-arch-title {
-  font-family: "Fredoka", sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--mos-gold);
-  text-shadow: 0 1.5px 0 var(--mos-navy);
-}
-
-.theme-man-of-steel.is-preview .mos-dio-arch-title {
-  font-size: 12px;
-}
-
-/* 2. TOP-RIGHT OPEN ROYAL BLUE ENVELOPE WITH METROPOLIS SUNBURST LINER & WAX SEAL */
-.mos-dio-envelope {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 214px;
-  height: 214px;
-  z-index: 2;
-  transform: rotate(3deg);
-  pointer-events: none;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
-}
-
-.theme-man-of-steel.is-preview .mos-dio-envelope {
-  width: 174px;
-  height: 174px;
-  top: 0;
-  right: 0;
-}
-
-.mos-cover.is-unsealing .mos-dio-envelope {
-  transform: translate(58px, -36px) rotate(14deg);
-  opacity: 0;
-}
-
-.mos-dio-env-flap {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 52%;
-  clip-path: polygon(0 100%, 50% 0, 100% 100%);
-  background: linear-gradient(180deg, #0e469a 0%, #155bc0 100%);
-  filter: drop-shadow(0 8px 16px rgba(10, 32, 72, 0.28));
-}
-
-.mos-dio-env-liner {
-  position: absolute;
-  inset: 7px 11px 0 11px;
-  clip-path: polygon(0 100%, 50% 0, 100% 100%);
-  background: repeating-conic-gradient(
-    from -8deg at 50% 100%,
-    #ffd747 0deg 14deg,
-    #ed9e14 14deg 28deg
-  );
-  overflow: hidden;
-}
-
-.mos-dio-skyline-svg {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  width: 100%;
-  height: 66%;
-  display: block;
-}
-
-.mos-dio-env-body {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 51%;
-  bottom: 0;
-  background: linear-gradient(160deg, #1b6bd4 0%, #114ea4 100%);
-  border-radius: 0 0 8px 8px;
-  box-shadow: 0 14px 28px rgba(10, 36, 82, 0.34);
-  overflow: hidden;
-}
-
-.mos-dio-env-body::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #2175e0 0%, #1455b0 100%);
-  clip-path: polygon(0 100%, 50% 18%, 100% 100%);
-}
-
-/* Clickable Red S-Shield Wax Seal nestled at envelope & poster junction (like reference!) */
-.mos-dio-wax-btn {
-  position: absolute;
-  top: 136px;
-  right: 36px;
-  z-index: 9;
-  width: 60px;
-  height: 60px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  animation: mosSealPulse 2.6s ease-in-out infinite;
-  transition: transform 0.35s ease, opacity 0.35s ease;
-}
-
-.theme-man-of-steel.is-preview .mos-dio-wax-btn {
-  top: 108px;
-  right: 22px;
-  width: 50px;
-  height: 50px;
-}
-
-.mos-dio-wax-btn:hover {
-  transform: scale(1.08);
-}
-
-.mos-cover.is-unsealing .mos-dio-wax-btn {
-  animation: none;
-  transform: scale(1.25) rotate(18deg);
-  opacity: 0;
-}
-
-.mos-wax-seal-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 8px 14px rgba(10, 22, 52, 0.45));
-}
-
-@keyframes mosSealPulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.06);
-  }
-}
-
-/* 3. CENTER HERO POSTER CARD (Exact reference structure in vibrant Royal Blue / Gold / Crimson!) */
-.mos-dio-poster-outer {
-  position: relative;
-  z-index: 5;
-  width: 100%;
-  max-width: 318px;
-  border-radius: 12px;
-  background: var(--mos-white);
-  padding: 5px;
-  transform: rotate(-3.2deg);
-  box-shadow:
-    -6px 8px 0 var(--mos-crimson),
-    -6px 8px 0 2.5px var(--mos-navy),
-    0 24px 48px rgba(10, 36, 82, 0.44);
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
-}
-
-.theme-man-of-steel.is-preview .mos-dio-poster-outer {
-  max-width: 278px;
-  transform: rotate(-2deg);
-}
-
-.mos-cover.is-unsealing .mos-dio-poster-outer {
-  transform: translateY(-28px) rotate(0deg) scale(1.04);
-  opacity: 0;
-}
-
-.mos-dio-poster {
-  position: relative;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #165ec2 0%, #124da6 62%, #0e3d85 100%);
-  overflow: hidden;
-  text-align: center;
-  padding: 12px 0 16px;
-}
-
-.mos-dio-poster::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.1px, transparent 1.1px);
-  background-size: 12px 12px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.mos-dio-poster-top {
-  position: relative;
-  z-index: 3;
-  padding: 0 14px;
-}
-
-.mos-super-kicker {
-  display: block;
-  font-family: "Fredoka", sans-serif;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.94);
-  text-shadow: 0 1px 2px rgba(10, 24, 58, 0.5);
-}
-
-/* Iconic 3D Extruded Golden-Crimson Display Name (matching reference KENZO'S!) */
-.mos-hero-name {
-  margin: 1px 0 0;
-  font-family: "Bangers", "Fredoka", sans-serif;
-  font-size: clamp(42px, 10.5vw, 54px);
-  font-weight: 400;
-  line-height: 0.92;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--mos-gold);
-  text-shadow:
-    -2px -2px 0 var(--mos-crimson-dark),
-    2px -2px 0 var(--mos-crimson-dark),
-    -2px 2px 0 var(--mos-crimson-dark),
-    2px 2px 0 var(--mos-crimson-dark),
-    0 4px 0 var(--mos-crimson),
-    0 6px 0 var(--mos-navy),
-    0 10px 18px rgba(8, 22, 54, 0.45);
-}
-
-.theme-man-of-steel.is-preview .mos-hero-name {
-  font-size: 38px;
-}
-
-.mos-dio-poster-art {
-  position: relative;
-  z-index: 2;
-  margin-top: -10px;
-  width: 100%;
-  max-height: 224px;
-  overflow: hidden;
-}
-
-.theme-man-of-steel.is-preview .mos-dio-poster-art {
-  max-height: 186px;
-}
-
-.mos-dio-poster-art img {
-  width: 100%;
-  height: 224px;
-  object-fit: cover;
-  object-position: center 42%;
-  display: block;
-}
-
-.theme-man-of-steel.is-preview .mos-dio-poster-art img {
-  height: 186px;
-}
-
-.mos-dio-poster-bottom {
+/* Stage Body aligned EXACTLY to underside brushed-steel sill span of mos-hero-arch.png (98.0%) */
+.mos-stage-body {
   position: relative;
   z-index: 4;
-  margin-top: -14px;
-  padding: 0 14px;
+  width: 98%;
+  height: clamp(308px, 50dvh, 428px);
+  overflow: hidden;
+  background: #1459b6;
+  box-shadow: inset 0 8px 22px rgba(10, 28, 66, 0.36);
 }
 
-.mos-hero-sub {
-  margin: 4px 0 0;
-  font-family: "Fredoka", sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--mos-white);
-  text-shadow: 0 2px 0 var(--mos-navy);
+.mos-stage-body.is-hero {
+  height: clamp(326px, 52vh, 434px);
 }
 
-.mos-dio-meta {
-  margin: 6px 0 0;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--mos-gold);
-  line-height: 1.42;
-  text-shadow: 0 1px 0 var(--mos-navy);
+.mos-stage-body.is-closing {
+  height: clamp(270px, 40vh, 340px);
 }
 
-.mos-dio-loc {
-  margin: 2px 0 0;
-  font-size: 11px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.92);
-}
-
-/* 4. BOTTOM-LEFT LANYARD SUPERHERO MISSION PASS WITH MINI RED FELT CAPE (GUEST NAME!) */
-.mos-dio-pass-wrap {
+/* Living Sunlit Metropolis Skyline Background */
+.mos-stage-world {
   position: absolute;
-  bottom: 18px;
-  left: -4px;
-  width: 146px;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.mos-stage-world-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  animation: mosWorldGlide 15s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes mosWorldGlide {
+  0% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.08) translate3d(0, -1.6%, 0);
+  }
+}
+
+.mos-stage-sunflare {
+  position: absolute;
+  inset: -10%;
+  z-index: 2;
+  background: radial-gradient(
+    ellipse at 50% 18%,
+    rgba(255, 240, 172, 0.42) 0%,
+    rgba(111, 211, 247, 0.16) 44%,
+    rgba(111, 211, 247, 0) 72%
+  );
+  animation: mosFlarePulse 5.8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes mosFlarePulse {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+.mos-stage-sky-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 36, 78, 0.42) 0%,
+    rgba(12, 36, 78, 0.16) 40%,
+    rgba(12, 36, 78, 0.04) 68%,
+    rgba(12, 36, 78, 0.28) 100%
+  );
+  pointer-events: none;
+}
+
+/* Brushed-Steel Art-Deco Side Pillars */
+.mos-stage-pillar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(10px, 2.8%, 14px);
+  height: 100%;
   z-index: 8;
-  transform: rotate(-10deg);
-  padding-top: 12px;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+  pointer-events: none;
 }
 
-.theme-man-of-steel.is-preview .mos-dio-pass-wrap {
-  width: 128px;
-  bottom: 16px;
-  left: -2px;
+.mos-stage-pillar.is-left {
+  left: 0;
 }
 
-.mos-cover.is-unsealing .mos-dio-pass-wrap {
-  transform: translate(-56px, 38px) rotate(-22deg);
-  opacity: 0;
+.mos-stage-pillar.is-right {
+  right: 0;
 }
 
-.mos-lanyard-strap {
+/* Upper Heroic Title Plaque (positioned cleanly above Superman!) */
+.mos-cover-plaque {
+  position: relative;
+  z-index: 6;
+  margin: clamp(10px, 2vh, 20px) auto 0;
+  width: min(82%, 312px);
+  padding: clamp(8px, 1.4vh, 12px) 14px;
+  border-radius: 18px;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 89, 182, 0.92) 0%,
+    rgba(13, 55, 122, 0.9) 100%
+  );
+  border: 2px solid var(--mos-gold);
+  box-shadow:
+    0 10px 24px rgba(10, 28, 66, 0.36),
+    inset 0 0 0 1px rgba(111, 211, 247, 0.45);
+  text-align: center;
+  backdrop-filter: blur(4px);
+}
+
+.mos-cover-plaque.is-hero {
+  margin-top: clamp(12px, 2.2vh, 22px);
+}
+
+.mos-cover-kicker {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--mos-sky);
+  text-transform: uppercase;
+}
+
+.mos-cover-title {
+  margin: 1px 0 3px;
+  font-family: var(--mos-font-display);
+  font-size: clamp(1.75rem, 6.8vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--mos-gold);
+  text-shadow:
+    -1.5px -1.5px 0 #a3131d,
+    1.5px -1.5px 0 #a3131d,
+    -1.5px 1.5px 0 #a3131d,
+    1.5px 1.5px 0 #a3131d,
+    0 3px 0 #0a1f44;
+}
+
+.mos-cover-age-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--mos-red), var(--mos-red-deep));
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.mos-cover-age-pill span {
+  color: var(--mos-gold);
+}
+
+.mos-cover-schedule {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e6f4ff;
+}
+
+.mos-cover-dot {
+  color: var(--mos-gold);
+}
+
+/* Twin Steel Balloon Pedestals (Tucked cleanly behind outer left/right edges) */
+.mos-stage-prop {
   position: absolute;
-  top: -30px;
-  left: 16px;
-  width: 12px;
-  height: 44px;
-  background: linear-gradient(90deg, #1b6bd4 0%, #0f489a 100%);
-  transform: rotate(-28deg);
-  border-radius: 4px;
-  box-shadow: 0 4px 10px rgba(8, 24, 58, 0.35);
+  bottom: -4px;
+  height: 68%;
+  width: auto;
+  max-width: 30%;
+  object-fit: contain;
+  object-position: bottom center;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 6px 14px rgba(10, 26, 58, 0.42));
+  will-change: transform;
 }
 
-.mos-lanyard-clip {
+.mos-stage-prop.is-left {
+  left: -5%;
+  transform-origin: bottom left;
+  animation: mosPropSwayL 5s ease-in-out infinite;
+}
+
+.mos-stage-prop.is-right {
+  right: -5%;
+  transform-origin: bottom right;
+  animation: mosPropSwayR 5.4s ease-in-out infinite;
+}
+
+@keyframes mosPropSwayL {
+  0%,
+  100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(1.5deg) translate3d(0, -2px, 0);
+  }
+}
+
+@keyframes mosPropSwayR {
+  0%,
+  100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(-1.5deg) translate3d(0, -2px, 0);
+  }
+}
+
+/* Preserved Superman Metropolis Emblem IN FRONT (z-index: 7 — 100% unobstructed!) */
+.mos-cover-hero {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 66%;
+  max-width: 268px;
+  z-index: 7;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+}
+
+.mos-cover-hero.is-hero {
+  width: 66%;
+  max-width: 268px;
+}
+
+.mos-cover-hero.is-closing {
+  width: 60%;
+  max-width: 232px;
+}
+
+.mos-cover-hero-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(10, 26, 58, 0.48));
+  animation: mosHeroHover 3.8s ease-in-out infinite;
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+@keyframes mosHeroHover {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) scale(1.022);
+  }
+}
+
+/* Brushed-Steel & Crimson Ribbon Ledge Base */
+.mos-stage-ledge-wrap {
+  position: relative;
+  z-index: 6;
+  width: 99.4%;
+  height: clamp(32px, 5.2vh, 46px);
+  overflow: hidden;
+  border-radius: 2px 2px 16px 16px;
+  border-top: 2px solid var(--mos-gold);
+  box-shadow: 0 10px 20px rgba(10, 28, 66, 0.36);
+}
+
+.mos-stage-ledge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  display: block;
+}
+
+/* Cover Guest Plate & Hero CTA */
+.mos-cover-footer {
+  width: 98%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+
+.mos-guest-plate {
+  width: 100%;
+  padding: 9px 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(235, 245, 255, 0.94));
+  border: 1.5px solid rgba(255, 209, 59, 0.85);
+  box-shadow: 0 8px 20px rgba(10, 28, 66, 0.24);
+  text-align: center;
+}
+
+.mos-guest-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mos-blue);
+}
+
+.mos-guest-name {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--mos-font-heading);
+  font-size: clamp(1.02rem, 4vw, 1.22rem);
+  font-weight: 800;
+  color: var(--mos-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mos-open-btn {
+  width: 100%;
+  padding: 13px 20px;
+  border: 2px solid var(--mos-gold);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ef2b37 0%, #d9202b 52%, #9e121b 100%);
+  color: #ffffff;
+  font-family: var(--mos-font-heading);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(158, 18, 27, 0.42);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+}
+
+.mos-open-btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.018);
+  box-shadow: 0 14px 28px rgba(158, 18, 27, 0.5);
+}
+
+.mos-open-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.mos-open-btn-star {
+  color: var(--mos-gold);
+  font-size: 14px;
+}
+
+/* ----------------------------------------------------------------------------
+   SONIC BOOM SKY-LAUNCH & METROPOLIS ZOOM OPENING OVERLAY (~2.55s)
+---------------------------------------------------------------------------- */
+.mos-sb-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  overflow: hidden;
+  background: #0f3272;
+  pointer-events: all;
+  opacity: 1;
+  transition: opacity 0.58s ease;
+}
+
+.mos-sb-overlay.is-fadeout {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mos-sb-world {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.mos-sb-world-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  transform: scale(1.03);
+  transition: transform 1.15s cubic-bezier(0.22, 0.85, 0.32, 1), filter 0.8s ease;
+  will-change: transform;
+}
+
+.mos-sb-overlay.is-sky-launch .mos-sb-world-img {
+  transform: scale(1.16);
+}
+
+.mos-sb-overlay.is-metro-zoom .mos-sb-world-img,
+.mos-sb-overlay.is-fadeout .mos-sb-world-img {
+  transform: scale(1.72);
+  filter: brightness(1.18) saturate(1.12);
+}
+
+.mos-sb-sky-flare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(111, 211, 247, 0.22) 0%,
+    rgba(14, 58, 125, 0.45) 100%
+  );
+  transition: opacity 0.6s ease;
+}
+
+.mos-sb-overlay.is-metro-zoom .mos-sb-sky-flare {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 244, 186, 0.68) 0%,
+    rgba(111, 211, 247, 0.32) 50%,
+    rgba(20, 89, 182, 0.14) 100%
+  );
+}
+
+/* Rising Steel & Gold Arch Crown */
+.mos-sb-arch-wrap {
   position: absolute;
   top: 0;
   left: 50%;
-  transform: translateX(-50%);
-  width: 26px;
-  height: 16px;
-  border-radius: 5px 5px 3px 3px;
-  background: linear-gradient(180deg, #e5ebf3 0%, #99abc4 100%);
-  border: 2px solid var(--mos-navy);
+  width: min(560px, 104vw);
+  transform: translate3d(-50%, 0, 0) scale(1);
   z-index: 4;
+  transition: transform 0.78s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.52s ease;
+  will-change: transform, opacity;
 }
 
-.mos-mini-cape {
+.mos-sb-arch-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.mos-sb-overlay.is-sky-launch .mos-sb-arch-wrap {
+  transform: translate3d(-50%, -28%, 0) scale(1.08);
+}
+
+.mos-sb-overlay.is-metro-zoom .mos-sb-arch-wrap,
+.mos-sb-overlay.is-fadeout .mos-sb-arch-wrap {
+  transform: translate3d(-50%, -120%, 0) scale(1.26);
+  opacity: 0;
+}
+
+/* Superman Emblem Launching Skyward! */
+.mos-sb-hero-wrap {
   position: absolute;
-  top: 16px;
-  left: -14px;
-  width: 96px;
-  height: 112px;
-  background: linear-gradient(155deg, #e42432 0%, #ab1320 100%);
-  clip-path: polygon(22% 0, 96% 8%, 88% 98%, 0% 96%, 10% 44%);
-  transform: rotate(-6deg);
-  filter: drop-shadow(-3px 6px 10px rgba(10, 26, 60, 0.36));
-  z-index: 1;
+  left: 50%;
+  bottom: 4vh;
+  width: min(360px, 72vw);
+  transform: translate3d(-50%, 0, 0) scale(1);
+  z-index: 6;
+  transition: transform 0.76s cubic-bezier(0.34, 1.44, 0.64, 1), opacity 0.52s ease;
+  will-change: transform, opacity;
+}
+
+.mos-sb-hero-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 14px 26px rgba(10, 26, 58, 0.52));
+}
+
+.mos-sb-overlay.is-sky-launch .mos-sb-hero-wrap {
+  transform: translate3d(-50%, -26px, 0) scale(1.12);
+}
+
+.mos-sb-overlay.is-metro-zoom .mos-sb-hero-wrap,
+.mos-sb-overlay.is-fadeout .mos-sb-hero-wrap {
+  transform: translate3d(-50%, -140%, 0) scale(1.36);
+  opacity: 0;
+}
+
+/* Twin Steel Balloon Pedestals Blasting Outward */
+.mos-sb-props {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
   pointer-events: none;
 }
 
-.mos-mission-pass {
-  position: relative;
-  z-index: 2;
-  background: var(--mos-white);
-  border-radius: 12px;
-  border: 2.5px solid var(--mos-navy);
-  overflow: hidden;
-  box-shadow: 0 12px 24px rgba(8, 28, 68, 0.38);
-}
-
-.mos-mission-pass-top {
-  background: repeating-conic-gradient(from 0deg at 50% 62%, #1968ce 0deg 15deg, #1050a8 15deg 30deg);
-  padding: 6px 8px 5px;
-  color: var(--mos-gold);
-  font-family: "Fredoka", sans-serif;
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-shadow: 0 1px 0 var(--mos-navy);
-  border-bottom: 2px solid var(--mos-navy);
-}
-
-.mos-mission-pass-body {
-  padding: 7px 8px 9px;
-  background: var(--mos-white);
-  color: var(--mos-navy);
-}
-
-.mos-mission-pass-label {
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #5b6e8c;
-}
-
-.mos-mission-pass-guest {
-  margin-top: 2px;
-  font-family: "Fredoka", sans-serif;
-  font-size: 13.5px;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--mos-navy);
-  word-break: break-word;
-}
-
-/* 5. RIGHT-CENTER CLICKABLE JAGGED COMIC BURST ("COUNT ME IN!") */
-.mos-dio-burst-btn {
+.mos-sb-prop {
   position: absolute;
-  top: 256px;
-  right: -6px;
-  width: 112px;
-  height: 92px;
-  z-index: 8;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  transform: rotate(7deg);
-  filter: drop-shadow(0 8px 14px rgba(10, 32, 72, 0.36));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.35s ease, opacity 0.45s ease;
+  bottom: -2vh;
+  height: clamp(230px, 56vh, 500px);
+  width: auto;
+  max-width: 40vw;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 12px 24px rgba(10, 26, 58, 0.44));
+  transition: transform 0.8s cubic-bezier(0.34, 1.46, 0.64, 1), opacity 0.52s ease;
+  will-change: transform, opacity;
 }
 
-.theme-man-of-steel.is-preview .mos-dio-burst-btn {
-  top: 212px;
-  right: -6px;
-  width: 96px;
-  height: 78px;
+.mos-sb-prop.is-left {
+  left: -3vw;
+  transform-origin: bottom left;
 }
 
-.mos-dio-burst-btn:hover {
-  transform: rotate(3deg) scale(1.07);
+.mos-sb-prop.is-right {
+  right: -3vw;
+  transform-origin: bottom right;
 }
 
-.mos-cover.is-unsealing .mos-dio-burst-btn {
-  transform: translate(56px, 24px) rotate(20deg) scale(1.1);
+.mos-sb-overlay.is-sky-launch .mos-sb-prop.is-left {
+  transform: translate3d(-52%, 0, 0) rotate(-14deg) scale(1.08);
+}
+
+.mos-sb-overlay.is-sky-launch .mos-sb-prop.is-right {
+  transform: translate3d(52%, 0, 0) rotate(14deg) scale(1.08);
+}
+
+.mos-sb-overlay.is-metro-zoom .mos-sb-prop.is-left,
+.mos-sb-overlay.is-fadeout .mos-sb-prop.is-left {
+  transform: translate3d(-130%, 0, 0) rotate(-22deg) scale(1.22);
   opacity: 0;
 }
 
-.mos-cover-burst-svg {
+.mos-sb-overlay.is-metro-zoom .mos-sb-prop.is-right,
+.mos-sb-overlay.is-fadeout .mos-sb-prop.is-right {
+  transform: translate3d(130%, 0, 0) rotate(22deg) scale(1.22);
+  opacity: 0;
+}
+
+/* Center Red-Gold S Wax Seal + Sonic Boom Shockwave Rings */
+.mos-sb-center {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  pointer-events: none;
+  transition: opacity 0.42s ease, transform 0.5s ease;
 }
 
-.mos-cover-burst-text {
+.mos-sb-seal-badge {
   position: relative;
-  z-index: 2;
-  font-family: "Bangers", sans-serif;
-  font-size: 18px;
-  line-height: 0.94;
-  letter-spacing: 0.05em;
-  color: var(--mos-crimson);
-  text-shadow:
-    -1px -1px 0 var(--mos-navy),
-    1px -1px 0 var(--mos-navy),
-    -1px 1px 0 var(--mos-navy),
-    1px 1px 0 var(--mos-navy);
-  text-align: center;
-}
-
-.theme-man-of-steel.is-preview .mos-cover-burst-text {
-  font-size: 15px;
-}
-
-/* 6. BOTTOM STICKERS ROW (S-SHIELD + POW! + STAR) & OPEN CTA BUTTON */
-.mos-dio-bottom-stickers {
-  position: relative;
-  z-index: 6;
-  margin-top: 14px;
+  width: 110px;
+  height: 110px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  transition: transform 0.55s ease, opacity 0.45s ease;
+  transition: transform 0.46s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.36s ease;
 }
 
-.mos-cover.is-unsealing .mos-dio-bottom-stickers {
-  transform: translateY(28px);
+.mos-sb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--mos-gold);
   opacity: 0;
 }
 
-.mos-mini-sticker-pow {
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: var(--mos-white);
-  border: 2px solid var(--mos-navy);
-  color: var(--mos-crimson);
-  font-family: "Bangers", sans-serif;
-  font-size: 15px;
-  letter-spacing: 0.08em;
-  transform: rotate(-8deg);
-  box-shadow: 0 3px 0 var(--mos-gold), 0 6px 12px rgba(10, 32, 72, 0.25);
+.mos-sb-ring.is-inner {
+  border-color: var(--mos-sky);
 }
 
-.mos-mini-sticker-shield {
-  width: 34px;
-  height: 28px;
-  background: var(--mos-crimson);
-  border: 2px solid var(--mos-white);
-  clip-path: polygon(18% 0, 82% 0, 100% 34%, 50% 100%, 0 34%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--mos-gold);
-  font-family: "Bangers", sans-serif;
-  font-size: 15px;
-  transform: rotate(9deg);
-  filter: drop-shadow(0 4px 8px rgba(10, 32, 72, 0.3));
+.mos-sb-overlay.is-sonic-charge .mos-sb-ring.is-outer {
+  animation: mosSonicRing 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Primary Comic Action Button */
-.mos-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 0 22px;
-  border-radius: 999px;
-  border: 2.5px solid var(--mos-navy);
-  background: linear-gradient(180deg, #ffda4a 0%, #f5b618 100%);
-  color: var(--mos-navy);
-  font-family: "Fredoka", sans-serif;
-  font-size: 14.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-decoration: none;
-  cursor: pointer;
-  box-shadow: 0 4px 0 var(--mos-navy), 0 10px 20px rgba(8, 24, 58, 0.32);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+.mos-sb-overlay.is-sonic-charge .mos-sb-ring.is-inner {
+  animation: mosSonicRing 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
 }
 
-.mos-btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 0 var(--mos-navy), 0 14px 24px rgba(8, 24, 58, 0.36);
+@keyframes mosSonicRing {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.2);
+  }
 }
 
-.mos-btn-crimson {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 0 22px;
-  border-radius: 999px;
-  border: 2.5px solid var(--mos-navy);
-  background: linear-gradient(180deg, #e72936 0%, #bd1724 100%);
-  color: var(--mos-white);
-  font-family: "Fredoka", sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-decoration: none;
-  cursor: pointer;
-  box-shadow: 0 4px 0 var(--mos-navy), 0 10px 20px rgba(8, 24, 58, 0.32);
-  transition: transform 0.18s ease;
-}
-
-.mos-btn-crimson:hover {
-  transform: translateY(-2px);
-}
-
-.mos-btn-white {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 2px solid var(--mos-navy);
-  background: var(--mos-white);
-  color: var(--mos-navy);
-  font-family: "Fredoka", sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  text-decoration: none;
-  cursor: pointer;
-  box-shadow: 0 3px 0 var(--mos-navy);
-}
-
-/* ===== INNER SECTIONS ===== */
-.mos-body {
+.mos-sb-seal-img {
   position: relative;
-  z-index: 3;
-  padding: 16px 20px 6px;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 24px rgba(128, 12, 22, 0.52));
+}
+
+.mos-sb-overlay.is-sonic-charge .mos-sb-seal-badge {
+  animation: mosSealCharge 0.46s cubic-bezier(0.34, 1.6, 0.64, 1) forwards;
+}
+
+@keyframes mosSealCharge {
+  0% {
+    transform: scale(0.76) rotate(-8deg);
+  }
+  58% {
+    transform: scale(1.2) rotate(6deg);
+  }
+  100% {
+    transform: scale(1.04) rotate(0deg);
+  }
+}
+
+.mos-sb-overlay.is-sky-launch .mos-sb-seal-badge {
+  transform: scale(1.32);
+  opacity: 0;
+}
+
+.mos-sb-overlay.is-metro-zoom .mos-sb-center,
+.mos-sb-overlay.is-fadeout .mos-sb-center {
+  opacity: 0;
+  transform: scale(1.14);
+}
+
+.mos-sb-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mos-sb-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--sz, 10px);
+  height: var(--sz, 10px);
+  border-radius: 999px;
+  background: var(--col, #ffd13b);
+  box-shadow: 0 0 12px var(--col, #ffd13b);
+  opacity: 0;
+  animation: mosSparkBlast 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes mosSparkBlast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.18);
+  }
+}
+
+.mos-sb-title-pill {
+  padding: 9px 22px;
+  border-radius: 999px;
+  background: rgba(15, 42, 92, 0.92);
+  border: 2px solid var(--mos-gold);
+  box-shadow: 0 10px 26px rgba(8, 22, 52, 0.44);
+  text-align: center;
+}
+
+.mos-sb-kicker {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mos-sky);
+}
+
+.mos-sb-name {
+  display: block;
+  font-family: var(--mos-font-heading);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--mos-gold);
+}
+
+.mos-sb-flash-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(232, 244, 255, 0.98) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.56s ease;
+}
+
+.mos-sb-overlay.is-metro-zoom .mos-sb-flash-wash {
+  opacity: 0.52;
+}
+
+.mos-sb-overlay.is-fadeout .mos-sb-flash-wash {
+  opacity: 1;
+}
+
+/* ----------------------------------------------------------------------------
+   OPENED INVITATION — 1 SEAMLESS SKY-STEEL FOLIO (NO INNER BORDERS/CORNERS)
+---------------------------------------------------------------------------- */
+.mos-folio-shell {
+  position: relative;
+  z-index: 15;
+  width: 100%;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  align-items: center;
+  padding: 18px 10px 104px;
+}
+
+.mos-folio-canvas {
+  width: min(468px, 100%);
+  border-radius: 28px;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f1f7fe 34%,
+    #f9fcff 68%,
+    #eaf3fc 100%
+  );
+  box-shadow: 0 24px 60px rgba(10, 28, 66, 0.34);
+  overflow: hidden;
+  padding: 18px 18px 28px;
+}
+
+@media (max-width: 480px) {
+  .mos-folio-shell {
+    padding: 0 0 96px;
+  }
+  .mos-folio-canvas {
+    border-radius: 0;
+    padding: 14px 14px 28px;
+  }
+}
+
+.mos-section-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mos-hero-block,
+.mos-closing-block {
+  width: 100%;
+  margin: 0 auto 6px;
+}
+
+.mos-band {
+  padding: 16px 6px;
   text-align: center;
 }
 
-.theme-man-of-steel.is-preview .mos-body {
-  padding: 14px 15px 4px;
-  gap: 18px;
+.mos-divider {
+  width: min(300px, 88%);
+  height: auto;
+  margin: 2px auto;
+  display: block;
 }
 
-.mos-section-head {
-  text-align: center;
+/* Scroll Motion Animations */
+.mos-reveal {
+  opacity: 0;
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.mos-reveal[data-reveal="up"] {
+  transform: translate3d(0, 26px, 0);
+}
+
+.mos-reveal[data-reveal="left"] {
+  transform: translate3d(-24px, 0, 0);
+}
+
+.mos-reveal[data-reveal="right"] {
+  transform: translate3d(24px, 0, 0);
+}
+
+.mos-reveal[data-reveal="scale"] {
+  transform: scale(0.94);
+}
+
+.mos-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Typography */
+.mos-kicker {
+  margin: 0 0 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mos-red);
+}
+
+.mos-heading {
+  margin: 0;
+  font-family: var(--mos-font-heading);
+  font-size: clamp(1.75rem, 6.4vw, 2.2rem);
+  font-weight: 800;
+  color: var(--mos-blue-deep);
+  line-height: 1.15;
+}
+
+.mos-heading-sm {
+  margin: 0 0 12px;
+  font-family: var(--mos-font-heading);
+  font-size: clamp(1.34rem, 5vw, 1.62rem);
+  font-weight: 800;
+  color: var(--mos-blue-deep);
+  line-height: 1.2;
+}
+
+.mos-subheading {
+  margin: 6px 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mos-blue);
+}
+
+.mos-body-copy {
+  margin: 0 auto 12px;
+  max-width: 38ch;
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--mos-ink-soft);
+}
+
+.mos-host-line {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--mos-ink);
+}
+
+/* Portrait & Wax Seal */
+.mos-portrait-wrap {
+  display: flex;
+  justify-content: center;
   margin-bottom: 12px;
 }
 
-.mos-kicker {
-  display: block;
-  font-family: "Fredoka", sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--mos-gold);
-}
-
-.mos-section-title {
-  margin: 3px 0 0;
-  font-family: "Bangers", "Fredoka", sans-serif;
-  font-size: 30px;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--mos-white);
-  text-shadow: 0 3px 0 var(--mos-navy);
-  line-height: 1.05;
-}
-
-.mos-star-rule {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin: 8px auto 0;
-  max-width: 180px;
-}
-
-.mos-star-rule-line {
-  flex: 1;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--mos-gold), transparent);
-}
-
-.mos-star-rule-icon {
-  color: var(--mos-gold);
-  font-size: 15px;
-  line-height: 1;
-}
-
-/* ===== PROFILE PHOTO & QUOTE ===== */
-.mos-profile-photo-wrap {
-  width: 138px;
-  height: 138px;
-  margin: 4px auto 12px;
+.mos-child-portrait-ring {
+  width: 118px;
+  height: 118px;
   border-radius: 50%;
-  padding: 4px;
-  background: linear-gradient(135deg, var(--mos-gold), var(--mos-crimson), var(--mos-sky));
-  box-shadow: 0 8px 20px rgba(10, 26, 62, 0.38);
+  padding: 5px;
+  background: linear-gradient(135deg, var(--mos-blue), var(--mos-gold), var(--mos-red));
+  box-shadow: 0 10px 24px rgba(20, 89, 182, 0.26);
 }
 
-.mos-profile-photo {
+.mos-child-portrait-img {
   width: 100%;
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
+  border: 3px solid #ffffff;
   display: block;
-  border: 3px solid var(--mos-white);
 }
 
-.mos-welcome-quote {
-  margin: 10px auto 0;
-  max-width: 360px;
-  font-size: 13.5px;
-  line-height: 1.62;
-  color: rgba(255, 255, 255, 0.94);
+.mos-wax-seal-crest {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(163, 19, 29, 0.28));
 }
 
-/* ===== COUNTDOWN ===== */
-.mos-countdown-card {
-  background: rgba(14, 38, 86, 0.48);
-  border: 2px solid rgba(255, 255, 255, 0.28);
-  border-radius: 16px;
-  padding: 15px 14px;
+.mos-mini-seal,
+.mos-done-seal {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(163, 19, 29, 0.28));
 }
 
+/* Countdown Grid */
 .mos-countdown-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -933,712 +1051,763 @@
   margin-top: 10px;
 }
 
-.mos-cd-box {
-  background: var(--mos-white);
-  border: 2.5px solid var(--mos-navy);
-  border-radius: 12px;
-  padding: 9px 4px;
-  box-shadow: 0 4px 0 var(--mos-crimson);
+.mos-countdown-cell {
+  padding: 12px 6px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #1762c7, #0e3f87);
+  border: 1.5px solid var(--mos-gold);
+  box-shadow: 0 8px 18px rgba(14, 58, 125, 0.22);
 }
 
-.mos-cd-num {
+.mos-countdown-cell strong {
   display: block;
-  font-family: "Bangers", "Fredoka", sans-serif;
-  font-size: 28px;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  color: var(--mos-crimson);
+  font-family: var(--mos-font-heading);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--mos-gold);
+  line-height: 1.1;
 }
 
-.mos-cd-label {
+.mos-countdown-cell span {
   display: block;
   margin-top: 3px;
-  font-family: "Fredoka", sans-serif;
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--mos-navy);
+  color: #e6f4ff;
 }
 
-/* ===== EVENT DETAILS & CALENDAR ===== */
-.mos-cloud-panel {
-  background: var(--mos-white);
-  color: var(--mos-navy);
-  border-radius: 18px;
-  border: 2.5px solid var(--mos-navy);
-  padding: 18px 16px;
-  text-align: left;
-  box-shadow: 0 6px 0 var(--mos-gold), 0 14px 28px rgba(8, 28, 68, 0.28);
+/* Party Hall Showcase Card */
+.mos-hall-card {
+  margin: 0 0 16px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 12px 26px rgba(14, 58, 125, 0.16);
 }
 
-.mos-detail-row {
+.mos-hall-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+
+.mos-hall-caption {
+  padding: 10px 14px;
   display: flex;
-  gap: 12px;
-  padding: 8px 0;
-  border-top: 1.5px dashed rgba(20, 89, 182, 0.2);
-}
-
-.mos-detail-row:first-child {
-  border-top: none;
-  padding-top: 0;
-}
-
-.mos-detail-key {
-  width: 76px;
-  flex-shrink: 0;
-  font-family: "Fredoka", sans-serif;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 800;
+  color: var(--mos-blue-deep);
+  background: var(--mos-sky-soft);
+}
+
+/* Event Info Rows */
+.mos-info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.mos-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 89, 182, 0.18);
+  box-shadow: 0 4px 12px rgba(14, 58, 125, 0.06);
+}
+
+.mos-info-icon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mos-info-icon.is-blue {
+  background: #e0f2fe;
+  color: var(--mos-blue);
+}
+
+.mos-info-icon.is-gold {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.mos-info-icon.is-red {
+  background: #fee2e2;
+  color: var(--mos-red);
+}
+
+.mos-info-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--mos-crimson);
+  color: var(--mos-blue);
 }
 
-.mos-detail-val {
-  flex: 1;
+.mos-info-value {
+  display: block;
+  margin-top: 2px;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--mos-navy);
-  line-height: 1.48;
+  font-weight: 800;
+  color: var(--mos-ink);
 }
 
-/* Mini Calendar */
-.mos-calendar {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 2px solid rgba(20, 89, 182, 0.14);
-  text-align: center;
-}
-
-.mos-cal-month {
-  font-family: "Fredoka", sans-serif;
+.mos-info-sub {
+  margin: 3px 0 0;
   font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--mos-royal);
-  margin-bottom: 8px;
+  line-height: 1.5;
+  color: var(--mos-ink-soft);
 }
 
-.mos-cal-grid {
+/* Mini Metropolis Calendar */
+.mos-calendar-card {
+  margin: 0 auto 16px;
+  max-width: 310px;
+  padding: 14px 14px 12px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1.5px solid rgba(20, 89, 182, 0.25);
+  box-shadow: 0 8px 20px rgba(14, 58, 125, 0.08);
+}
+
+.mos-calendar-head {
+  margin-bottom: 10px;
+  font-family: var(--mos-font-heading);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--mos-blue-deep);
+}
+
+.mos-calendar-days {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 3px;
-  max-width: 248px;
-  margin: 0 auto;
-  font-size: 11.5px;
+  gap: 4px;
 }
 
 .mos-cal-dow {
+  font-size: 10px;
   font-weight: 800;
-  color: #6b7d9b;
-  padding: 3px 0;
+  color: var(--mos-red);
+  padding-bottom: 4px;
 }
 
-.mos-cal-day {
-  height: 26px;
+.mos-cal-cell {
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  font-weight: 600;
-  color: var(--mos-navy);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mos-ink);
 }
 
-.mos-cal-day.is-highlight {
-  background: var(--mos-crimson);
-  color: var(--mos-white);
-  font-weight: 800;
-  box-shadow: 0 0 0 2px var(--mos-gold);
+.mos-cal-cell.is-today {
+  background: linear-gradient(135deg, var(--mos-red), var(--mos-red-deep));
+  color: #ffffff;
+  font-weight: 900;
+  box-shadow: 0 4px 10px rgba(217, 32, 43, 0.36);
 }
 
-.mos-btn-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+/* Buttons */
+.mos-primary-btn {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  margin-top: 16px;
-}
-
-/* ===== RUNDOWN ACARA — METROPOLIS MISSION SCHEDULE CARD ===== */
-.mos-rundown-card {
-  position: relative;
-  background: var(--mos-white);
-  color: var(--mos-navy);
-  border-radius: 18px;
-  border: 2.5px solid var(--mos-navy);
-  padding: 20px 16px 18px;
-  box-shadow: -5px 6px 0 var(--mos-gold), 0 14px 28px rgba(8, 28, 68, 0.3);
-}
-
-.mos-pow-badge {
-  position: absolute;
-  top: -13px;
-  right: 16px;
-  padding: 3px 12px;
+  gap: 8px;
+  padding: 12px 22px;
   border-radius: 999px;
-  background: var(--mos-gold);
-  border: 2px solid var(--mos-navy);
-  color: var(--mos-crimson);
-  font-family: "Bangers", sans-serif;
-  font-size: 16px;
-  letter-spacing: 0.1em;
-  transform: rotate(5deg);
-  box-shadow: 0 3px 0 var(--mos-navy);
+  border: 2px solid var(--mos-gold);
+  background: linear-gradient(135deg, #1b6bd6, #114aa1);
+  color: #ffffff;
+  font-family: var(--mos-font-heading);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(17, 74, 161, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.mos-rundown-title {
-  margin: 0;
-  font-family: "Bangers", "Fredoka", sans-serif;
-  font-size: 27px;
-  letter-spacing: 0.06em;
-  color: var(--mos-royal);
+.mos-primary-btn.is-full {
+  width: 100%;
 }
 
-.mos-rundown-sub {
-  margin: 2px 0 0;
+.mos-primary-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(17, 74, 161, 0.4);
+}
+
+.mos-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--mos-blue);
+  background: #ffffff;
+  color: var(--mos-blue-deep);
   font-size: 12.5px;
-  font-weight: 600;
-  color: #5b6e8c;
+  font-weight: 800;
+  cursor: pointer;
 }
 
-.mos-rundown-list {
-  margin-top: 15px;
+.mos-next-section-btn {
+  margin-top: 18px;
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 2px solid var(--mos-gold);
+  background: linear-gradient(135deg, #ef2b37, #b81520);
+  color: #ffffff;
+  font-family: var(--mos-font-heading);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(184, 21, 32, 0.3);
+  transition: transform 0.2s ease;
+}
+
+.mos-next-section-btn:hover {
+  transform: translateY(-2px);
+}
+
+/* Timeline */
+.mos-timeline {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 10px;
   text-align: left;
 }
 
-.mos-rundown-item {
+.mos-timeline-item {
   display: flex;
-  gap: 11px;
-  align-items: flex-start;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #f1f7ff;
-  border: 1.5px solid rgba(20, 89, 182, 0.18);
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 89, 182, 0.18);
 }
 
-.mos-rundown-time {
-  flex-shrink: 0;
-  min-width: 60px;
-  padding: 4px 8px;
+.mos-timeline-badge {
+  align-self: flex-start;
+  padding: 3px 11px;
   border-radius: 999px;
-  background: var(--mos-crimson);
-  color: var(--mos-white);
-  font-family: "Fredoka", sans-serif;
+  background: var(--mos-sky-soft);
+  color: var(--mos-blue-deep);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.mos-timeline-body h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--mos-ink);
+}
+
+.mos-timeline-body p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--mos-ink-soft);
+}
+
+/* Gallery */
+.mos-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.mos-gallery-card {
+  margin: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 8px 18px rgba(14, 58, 125, 0.12);
+}
+
+.mos-gallery-card.is-featured {
+  grid-column: span 2;
+}
+
+.mos-gallery-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.mos-gallery-card.is-featured img {
+  aspect-ratio: 16 / 10;
+}
+
+.mos-gallery-card figcaption {
+  padding: 7px 10px;
   font-size: 11.5px;
   font-weight: 700;
-  text-align: center;
-  border: 1.5px solid var(--mos-navy);
+  color: var(--mos-ink-soft);
 }
 
-.mos-rundown-name {
-  font-family: "Fredoka", sans-serif;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--mos-navy);
+/* Dresscode & Hero Mission Pass */
+.mos-dresscode-box {
+  margin-bottom: 18px;
 }
 
-.mos-rundown-desc {
-  margin-top: 2px;
-  font-size: 12.5px;
-  color: #4b5e7c;
-  line-height: 1.45;
-}
-
-/* ===== DRESSCODE & HIBURAN ===== */
-.mos-dresscode-card {
-  background: rgba(14, 38, 86, 0.48);
-  border: 2px solid rgba(255, 255, 255, 0.28);
-  border-radius: 16px;
-  padding: 16px;
-}
-
-.mos-dresscode-note {
-  margin: 6px 0 14px;
-  font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.mos-swatch-row {
+.mos-swatches {
   display: flex;
+  align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
   gap: 10px;
+  margin-bottom: 8px;
 }
 
 .mos-swatch {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  border: 2.5px solid var(--mos-white);
-  box-shadow: 0 4px 10px rgba(8, 22, 54, 0.38);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 3px 8px rgba(14, 58, 125, 0.24);
 }
 
-.mos-hiburan-pill {
-  background: var(--mos-gold);
-  color: var(--mos-navy);
-  border: 2.5px solid var(--mos-navy);
-  border-radius: 14px;
-  padding: 12px 16px;
-  box-shadow: 0 4px 0 var(--mos-navy);
-}
-
-.mos-hiburan-label {
-  font-family: "Fredoka", sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--mos-crimson);
-}
-
-.mos-hiburan-val {
-  margin-top: 3px;
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--mos-navy);
-}
-
-/* ===== POLAROID & HIGHLIGHT GALLERY ===== */
-.mos-gallery-wrap {
-  margin-top: 2px;
-}
-
-.mos-highlight-frame {
-  background: var(--mos-white);
-  padding: 10px 10px 16px;
-  border-radius: 12px;
-  border: 2.5px solid var(--mos-navy);
-  box-shadow: 0 6px 0 var(--mos-gold), 0 14px 28px rgba(8, 28, 68, 0.3);
-}
-
-.mos-highlight-photo {
-  position: relative;
-  width: 100%;
-  height: 230px;
-  border-radius: 8px;
-  overflow: hidden;
-  background: linear-gradient(145deg, #2b80e4 0%, #1454a8 100%);
-}
-
-.mos-highlight-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.mos-highlight-photo.is-clickable,
-.mos-polaroid-card.is-clickable {
-  cursor: pointer;
-}
-
-.mos-highlight-caption {
-  margin-top: 10px;
-  font-family: "Fredoka", sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--mos-navy);
-}
-
-.mos-polaroid-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px 12px;
-  padding: 8px 4px;
-}
-
-.mos-polaroid-card {
-  position: relative;
+.mos-dresscode-note {
   margin: 0;
-  background: var(--mos-white);
-  padding: 8px 8px 18px;
-  border-radius: 6px;
-  border: 2px solid var(--mos-navy);
-  box-shadow: 0 10px 22px rgba(8, 28, 68, 0.34);
-  transition: transform 0.24s ease;
-}
-
-.mos-polaroid-card:hover {
-  transform: rotate(0deg) translateY(-3px) !important;
-  z-index: 4;
-}
-
-.mos-polaroid-tape {
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  transform: translateX(-50%) rotate(-2deg);
-  width: 44px;
-  height: 15px;
-  border-radius: 2px;
-  z-index: 2;
-}
-
-.mos-polaroid-tape.is-red {
-  background: rgba(217, 32, 43, 0.9);
-}
-
-.mos-polaroid-tape.is-gold {
-  background: rgba(255, 209, 59, 0.94);
-}
-
-.mos-polaroid-tape.is-sky {
-  background: rgba(111, 211, 247, 0.92);
-}
-
-.mos-polaroid-media {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: 3px;
-  overflow: hidden;
-  background: linear-gradient(145deg, #2c82e6 0%, #1454a8 100%);
-}
-
-.mos-polaroid-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.mos-polaroid-caption {
-  margin-top: 8px;
-  font-family: "Fredoka", sans-serif;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--mos-navy);
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--mos-ink-soft);
 }
 
-.mos-photo-empty {
-  width: 100%;
-  height: 100%;
+.mos-vip-pass {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 12px;
-  font-weight: 700;
-  padding: 8px;
-  text-align: center;
 }
 
-.mos-photo-empty-icon {
-  font-size: 20px;
-  color: var(--mos-gold);
-}
-
-/* Lightbox */
-.mos-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: rgba(10, 26, 58, 0.9);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.mos-lightbox-inner {
-  position: relative;
-  width: 100%;
-  max-width: 560px;
-  background: var(--mos-navy);
-  border: 3px solid var(--mos-gold);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-}
-
-.mos-lightbox-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
+.mos-vip-lanyard {
   width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 2px solid var(--mos-white);
-  background: var(--mos-crimson);
-  color: var(--mos-white);
-  font-size: 22px;
-  line-height: 1;
-  cursor: pointer;
-  z-index: 2;
+  height: 22px;
+  border-left: 3.5px solid var(--mos-red);
+  border-right: 3.5px solid var(--mos-blue);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
 }
 
-.mos-lightbox-img {
+.mos-vip-clip {
+  width: 22px;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffe072, #c98f06);
+}
+
+.mos-vip-card {
+  width: min(302px, 92%);
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff, #eaf4fe);
+  border: 1.5px solid rgba(20, 89, 182, 0.34);
+  box-shadow: 0 12px 26px rgba(14, 58, 125, 0.16);
+}
+
+.mos-vip-band {
   width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
+  height: 12px;
   display: block;
-  background: #0a1834;
 }
 
-.mos-lightbox-bar {
-  display: flex;
+.mos-vip-inner {
+  padding: 12px 16px 14px;
+  text-align: center;
+}
+
+.mos-vip-seal {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  margin: 0 auto 4px;
+  display: block;
+}
+
+.mos-vip-tag {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  color: var(--mos-white);
-  font-size: 13.5px;
-  font-weight: 700;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: var(--mos-red-deep);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
 }
 
-.mos-lightbox-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.mos-vip-guest {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--mos-font-heading);
+  font-size: 1.24rem;
+  font-weight: 800;
+  color: var(--mos-blue-deep);
 }
 
-.mos-lightbox-nav button {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1.5px solid var(--mos-gold);
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--mos-white);
-  font-size: 18px;
-  cursor: pointer;
+.mos-vip-meta {
+  margin: 4px 0 2px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--mos-blue);
 }
 
-/* ===== SECTION 3: TURUT MENGUNDANG, COMIC SPEECH-BUBBLE RSVP ("COUNT ME IN!"), KADO DIGITAL ===== */
-.mos-turut-card {
-  background: rgba(14, 38, 86, 0.5);
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-radius: 16px;
-  padding: 16px;
+.mos-vip-date {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--mos-ink-soft);
 }
 
+/* Turut Mengundang */
 .mos-turut-list {
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mos-turut-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 89, 182, 0.2);
   font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.94);
+  font-weight: 700;
+  color: var(--mos-ink);
 }
 
-/* Comic Speech-Bubble RSVP Card ("COUNT ME IN!" matching reference bottom-right!) */
-.mos-comic-rsvp-frame {
-  position: relative;
-  border-radius: 18px;
-  padding: 12px;
-  background: var(--mos-white);
-  border: 2.5px solid var(--mos-navy);
-  box-shadow: -6px 7px 0 var(--mos-crimson), 0 16px 32px rgba(8, 28, 68, 0.36);
-}
-
-.mos-comic-rsvp-backdrop {
-  position: relative;
-  border-radius: 12px;
-  border: 2.5px solid var(--mos-navy);
-  overflow: hidden;
-  padding: 20px 16px 22px;
-  background:
-    linear-gradient(122deg, #1b72d8 0%, #1b72d8 38%, #e02532 38.4%, #e02532 68%, #ffd23d 68.4%, #ffd23d 100%);
-}
-
-.mos-comic-rsvp-backdrop::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(16, 37, 72, 0.16) 1.5px, transparent 1.5px);
-  background-size: 10px 10px;
-  pointer-events: none;
-}
-
-.mos-speech-bubble {
-  position: relative;
-  z-index: 2;
-  background: var(--mos-white);
-  color: var(--mos-navy);
-  border-radius: 26px;
-  border: 3px solid var(--mos-navy);
-  padding: 20px 18px 20px;
-  box-shadow: 0 6px 0 var(--mos-navy);
-}
-
-.mos-speech-bubble::after {
-  content: "";
-  position: absolute;
-  bottom: -15px;
-  left: 34px;
-  width: 24px;
-  height: 24px;
-  background: var(--mos-white);
-  border-right: 3px solid var(--mos-navy);
-  border-bottom: 3px solid var(--mos-navy);
-  transform: rotate(45deg);
-}
-
-.mos-comic-rsvp-heading {
-  margin: 0;
-  font-family: "Bangers", "Fredoka", sans-serif;
-  font-size: 34px;
-  letter-spacing: 0.06em;
+.mos-turut-dot {
   color: var(--mos-gold-deep);
-  text-shadow:
-    -1.5px -1.5px 0 var(--mos-navy),
-    1.5px -1.5px 0 var(--mos-navy),
-    -1.5px 1.5px 0 var(--mos-navy),
-    1.5px 1.5px 0 var(--mos-navy),
-    0 3px 0 var(--mos-navy);
-  line-height: 1;
+  font-size: 12px;
 }
 
-.mos-comic-rsvp-sub {
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #4f6282;
-}
-
+/* RSVP Form (Strictly 2 Options) */
 .mos-rsvp-form {
-  margin-top: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   text-align: left;
+  margin-top: 12px;
 }
 
+.mos-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mos-field label,
 .mos-field-label {
-  display: block;
-  font-family: "Fredoka", sans-serif;
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mos-navy);
-  margin-bottom: 5px;
+  font-weight: 800;
+  color: var(--mos-ink);
 }
 
-.mos-input,
-.mos-textarea {
+.mos-field input,
+.mos-field textarea {
   width: 100%;
-  border: 2px solid rgba(16, 37, 72, 0.28);
-  border-radius: 10px;
+  padding: 11px 13px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(20, 89, 182, 0.3);
   background: #ffffff;
-  color: var(--mos-navy);
-  font-family: inherit;
-  font-size: 14px;
-  padding: 10px 12px;
+  color: var(--mos-ink);
+  font-family: var(--mos-font-body);
+  font-size: 13.5px;
   outline: none;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.mos-input:focus,
-.mos-textarea:focus {
-  border-color: var(--mos-royal);
+.mos-field input:focus,
+.mos-field textarea:focus {
+  border-color: var(--mos-blue);
+  box-shadow: 0 0 0 3px rgba(20, 89, 182, 0.16);
 }
 
-.mos-radio-row {
+.mos-status-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
 }
 
-.mos-radio-pill {
+.mos-status-btn {
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(20, 89, 182, 0.3);
+  background: #ffffff;
+  color: var(--mos-ink);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mos-status-btn.is-active {
+  border-color: var(--mos-red-deep);
+  background: linear-gradient(135deg, #ef2b37, #c21622);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(194, 22, 34, 0.3);
+}
+
+.mos-form-error {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.mos-rsvp-done {
+  margin-top: 10px;
+  padding: 20px 16px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1.5px solid rgba(20, 89, 182, 0.32);
+}
+
+.mos-rsvp-done h3 {
+  margin: 0 0 6px;
+  font-family: var(--mos-font-heading);
+  font-size: 1.25rem;
+  color: var(--mos-blue-deep);
+}
+
+.mos-rsvp-done p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--mos-ink-soft);
+}
+
+/* Digital Gift Cards */
+.mos-gift-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.mos-gift-card {
+  padding: 15px 16px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff, #edf5fe);
+  border: 1px solid rgba(20, 89, 182, 0.22);
+  text-align: left;
+}
+
+.mos-gift-top {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 9px 10px;
-  border-radius: 10px;
-  border: 2px solid rgba(16, 37, 72, 0.24);
-  background: #ffffff;
-  color: var(--mos-navy);
-  font-family: "Fredoka", sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.mos-radio-pill.is-active {
-  background: var(--mos-royal);
-  border-color: var(--mos-navy);
-  color: var(--mos-white);
-}
-
-.mos-rsvp-feedback {
-  margin: 4px 0 0;
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: #eaf3ff;
-  border: 1.5px solid var(--mos-royal);
-  color: var(--mos-navy);
-  font-size: 12.5px;
-  font-weight: 700;
-  text-align: center;
-}
-
-/* Kado / Amplop Digital */
-.mos-gift-card {
-  background: linear-gradient(145deg, #e02532 0%, #b01522 100%);
-  border: 2.5px solid var(--mos-navy);
-  border-radius: 16px;
-  padding: 18px 16px;
-  box-shadow: 0 6px 0 var(--mos-gold), 0 14px 28px rgba(8, 28, 68, 0.34);
-}
-
-.mos-bank-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  justify-content: space-between;
   gap: 8px;
-  margin: 12px 0 14px;
 }
 
-.mos-bank-tab {
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 2px solid rgba(255, 255, 255, 0.55);
-  background: transparent;
-  color: var(--mos-white);
-  font-family: "Fredoka", sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.mos-bank-tab.is-active {
-  background: var(--mos-gold);
-  color: var(--mos-navy);
-  border-color: var(--mos-navy);
-}
-
-.mos-bank-box {
-  background: rgba(16, 37, 72, 0.55);
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-radius: 12px;
-  padding: 14px;
-}
-
-.mos-bank-no {
-  font-family: "Bangers", monospace;
-  font-size: 27px;
-  letter-spacing: 0.08em;
-  color: var(--mos-gold);
-  margin: 4px 0;
-}
-
-.mos-footer {
-  padding-top: 10px;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.25);
+.mos-gift-bank {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12.5px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.88);
+  font-weight: 800;
+  color: var(--mos-blue-deep);
+}
+
+.mos-gift-type {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: var(--mos-red-deep);
+}
+
+.mos-gift-no {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--mos-font-heading);
+  font-size: 1.22rem;
+  letter-spacing: 0.05em;
+  color: var(--mos-ink);
+}
+
+.mos-gift-name {
+  margin: 2px 0 10px;
+  font-size: 12.5px;
+  color: var(--mos-ink-soft);
+}
+
+.mos-copy-btn {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(20, 89, 182, 0.34);
+  background: #ffffff;
+  color: var(--mos-blue-deep);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mos-copy-btn.is-copied {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #ffffff;
+}
+
+/* Grand Closing Theater Overlay Copy */
+.mos-closing-copy {
+  position: relative;
+  z-index: 6;
+  margin: 12px auto 0;
+  width: min(84%, 290px);
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(15, 42, 92, 0.9);
+  border: 1.5px solid var(--mos-gold);
+  text-align: center;
+  backdrop-filter: blur(4px);
+}
+
+.mos-closing-kicker {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--mos-sky);
+}
+
+.mos-closing-name {
+  margin: 2px 0;
+  font-family: var(--mos-font-heading);
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--mos-gold);
+}
+
+.mos-closing-host {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #e6f4ff;
+}
+
+/* Bottom 2-Section Dock */
+.mos-bottom-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1.5px solid rgba(20, 89, 182, 0.34);
+  box-shadow: 0 12px 28px rgba(10, 28, 66, 0.28);
+  backdrop-filter: blur(8px);
+}
+
+.mos-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--mos-ink);
+  font-family: var(--mos-font-heading);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.22s ease;
+}
+
+.mos-dock-btn.is-active {
+  background: linear-gradient(135deg, #1b6bd6, #0f4596);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(15, 69, 150, 0.36);
+}
+
+.mos-dock-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Icon utility sizes */
+.mos-icon-xs {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.mos-icon-sm {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.mos-icon-md {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+/* Short-screen mobile fit guarantee (100dvh without scroll on compact phones) */
+@media (max-height: 700px) {
+  .mos-stage-body {
+    height: clamp(248px, 47dvh, 326px);
+  }
+  .mos-cover-plaque {
+    margin-top: 7px;
+    padding: 6px 10px;
+  }
+  .mos-cover-title {
+    font-size: 1.5rem;
+  }
+  .mos-stage-ledge-wrap {
+    height: 26px;
+  }
+  .mos-guest-plate {
+    padding: 6px 12px;
+  }
+  .mos-open-btn {
+    padding: 10px 16px;
+    font-size: 13px;
+  }
 }

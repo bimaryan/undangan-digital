@@ -11,6 +11,7 @@ import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/t
 import { OttomanCourtyardGallery } from "./OttomanCourtyardGallery";
 import { OttomanCourtyardOverlay } from "./OttomanCourtyardOverlay";
 import {
+  OttomanCornerFiligreeSvg,
   OttomanDateIconSvg,
   OttomanIznikDividerSvg,
   OttomanLocationIconSvg,
@@ -30,7 +31,7 @@ const DEFAULT_RUNDOWN = [
   {
     time: "09.00",
     title: "Penyambutan Tamu, Tilawah Al-Qur'an & Qasidah",
-    desc: "Penyambutan keluarga dan kerabat di halaman pavilion disertai lantunan doa dan shalawat.",
+    desc: "Penyambutan keluarga dan kerabat di pelataran marmer disertai lantunan doa dan shalawat.",
   },
   {
     time: "10.00",
@@ -47,11 +48,11 @@ const DEFAULT_RUNDOWN = [
 const DEFAULT_HOSTS: HostPerson[] = [
   {
     nama: "Bpk. Farhan Hakim",
-    keterangan: "Bin Bpk. H. Sulaiman Hakim, Alm. - Ibu Hj. Maryam\n(Kebayoran Baru, Jakarta Selatan)",
+    keterangan: "Bin Bpk. H. Sulaiman Hakim (Alm.) — Ibu Hj. Maryam\n(Kebayoran Baru, Jakarta Selatan)",
   },
   {
     nama: "Ibu Aisyah Putri",
-    keterangan: "Binti Bpk. H. Yusuf Pratama - Ibu Hj. Rahmawati\n(Pondok Indah, Jakarta Selatan)",
+    keterangan: "Binti Bpk. H. Yusuf Pratama — Ibu Hj. Rahmawati\n(Pondok Indah, Jakarta Selatan)",
   },
 ];
 
@@ -133,57 +134,70 @@ export default function OttomanCourtyardTheme({
     "Tamu Undangan";
 
   const [isOpen, setIsOpen] = useState(Boolean(previewMode && previewSection && previewSection > 1));
-  const [isOpening, setIsOpening] = useState(false);
-  const [doorsActive, setDoorsActive] = useState(false);
-  const [doorsOrigin, setDoorsOrigin] = useState<{ x: number; y: number } | null>(null);
-  const sealBtnRef = useRef<HTMLButtonElement | null>(null);
-  const [activeSection, setActiveSection] = useState<"event" | "family">(
-    previewSection === 3 ? "family" : "event"
-  );
-  const [turnAnim, setTurnAnim] = useState<"idle" | "out-next" | "out-prev">("idle");
-  const [veilKey, setVeilKey] = useState(0);
-  const [veilActive, setVeilActive] = useState(false);
+  const [openingActive, setOpeningActive] = useState(false);
+  const [activeSection, setActiveSection] = useState<1 | 2>(previewSection === 3 ? 2 : 1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // RSVP state
+  // RSVP state — strictly 2 options: "hadir" | "tidak"
   const [rsvpName, setRsvpName] = useState(guestName !== "Tamu Undangan" ? guestName : "");
-  const [rsvpHadir, setRsvpHadir] = useState(true);
+  const [rsvpStatus, setRsvpStatus] = useState<"hadir" | "tidak">("hadir");
   const [rsvpMessage, setRsvpMessage] = useState("");
   const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
   const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
   const [rsvpError, setRsvpError] = useState<string | null>(null);
 
-  const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
+  const [countdown, setCountdown] = useState({
+    days: "00",
+    hours: "00",
+    mins: "00",
+    secs: "00",
+  });
+
+  const mainStageRef = useRef<HTMLDivElement | null>(null);
   const timerRefs = useRef<number[]>([]);
 
-  const effectiveIsOpen = previewMode && previewSection ? previewSection > 1 : isOpen;
-  const effectiveSection: "event" | "family" =
-    previewMode && previewSection
-      ? previewSection >= 3
-        ? "family"
-        : "event"
-      : activeSection;
+  // Sync admin previewMode section switcher cleanly
+  useEffect(() => {
+    if (!previewMode || !previewSection) return;
+    const tid = window.setTimeout(() => {
+      if (previewSection === 1) {
+        setIsOpen(false);
+        setActiveSection(1);
+      } else {
+        setIsOpen(true);
+        setActiveSection(previewSection === 3 ? 2 : 1);
+      }
+    }, 0);
+    return () => window.clearTimeout(tid);
+  }, [previewMode, previewSection]);
 
-  // Khitanan Feature Flags (matches Biru Lavender mandatory + recommended defaults, plus optional features)
+  const effectiveIsOpen = previewMode && previewSection ? previewSection > 1 : isOpen;
+  const effectiveSection: 1 | 2 =
+    previewMode && previewSection ? (previewSection === 3 ? 2 : 1) : activeSection;
+
+  // Khitanan Feature Flags
   const rawFitur = Array.isArray(dj.fitur) ? dj.fitur : [];
   const hasFitur = rawFitur.length > 0;
   const fiturSet = new Set<string>(rawFitur);
   const isOn = (id: string, defaultOn: boolean) => (hasFitur ? fiturSet.has(id) : defaultOn);
 
-  const showTurutMengundang = isOn("turut_mengundang", true);
-  const showHiburan = isOn("hiburan", true);
-  const showAmplop = isOn("amplop", true);
-  const showMusik = isOn("musik", true) && dj.musik_disabled !== true;
-  const showGallery = isOn("galeri", false);
-  const showRundown = isOn("rundown", false);
-  const showDresscode = isOn("dresscode", false);
-
   const activeCategory: CategoryId = (data?.kategori || dj.kategori || "khitanan") as CategoryId;
   const layoutId =
-    dj.layout_id === "galeri" || dj.layout_id === "editorial" ? dj.layout_id : "ringkas";
+    dj.layout_id === "ringkas" || dj.layout_id === "editorial" || dj.layout_id === "galeri"
+      ? dj.layout_id
+      : "galeri";
   const gridSpec = getCategoryGridSpec(activeCategory, layoutId);
 
-  // Content fields matching Khitanan standard (default persona from Ottoman Courtyard reference)
+  const showCountdown = isOn("countdown", true);
+  const showGallery = gridSpec.galleryVariant !== "none" && isOn("galeri", true);
+  const showRundown = isOn("rundown", true);
+  const showDresscode = isOn("dresscode", true);
+  const showHiburan = isOn("hiburan", true);
+  const showTurutMengundang = isOn("turut_mengundang", true);
+  const showAmplop = isOn("amplop", true);
+  const showMusik = isOn("musik", true) && dj.musik_disabled !== true;
+
+  // Content fields (preserving Ottoman Courtyard defaults)
   const judulSampul = (dj.judul_sampul || "WALIMATUL KHITAN").trim();
   const labelAcara = (dj.label_acara || "Walimatul Khitan").replace(/:$/, "").trim();
   const namaAnak = (data?.nama_anak || "Zayn Al-Faruq Hakim").trim();
@@ -221,14 +235,12 @@ export default function OttomanCourtyardTheme({
   ).trim();
 
   const hostList: HostPerson[] =
-    Array.isArray(data?.orang_berbahagia) &&
-    data.orang_berbahagia.some((p) => p?.nama?.trim())
+    Array.isArray(data?.orang_berbahagia) && data.orang_berbahagia.some((p) => p?.nama?.trim())
       ? data.orang_berbahagia.filter((p) => p?.nama?.trim())
       : DEFAULT_HOSTS;
 
   const turutList =
-    Array.isArray(data?.turut_mengundang) &&
-    data.turut_mengundang.some((t) => Boolean(t && t.trim()))
+    Array.isArray(data?.turut_mengundang) && data.turut_mengundang.some((t) => Boolean(t && t.trim()))
       ? data.turut_mengundang.filter((t) => Boolean(t && t.trim()))
       : DEFAULT_TURUT_MENGUNDANG;
 
@@ -240,7 +252,9 @@ export default function OttomanCourtyardTheme({
 
   const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
 
-  const dresscodeNote = (dj.dresscode_note || "Cobalt, Porcelain White & Modest Smart Attire").trim();
+  const dresscodeNote = (
+    dj.dresscode_note || "Busana Muslim Rapi & Elegan — Biru Kobalt, Pirus Iznik, Emas, atau Putih Gading"
+  ).trim();
   const dresscodeSwatches = resolveDresscodeColors(
     dj.dresscode_colors,
     dresscodeNote,
@@ -249,10 +263,17 @@ export default function OttomanCourtyardTheme({
 
   const coverPhoto = (data?.foto_cover || "").trim();
   const childPhoto = (data?.foto_acara || coverPhoto || "").trim();
-  const heroDisplayPhoto = coverPhoto || "/images/ottoman-courtyard-editorial-cover.jpg";
-  const eventYear = String(eventDateObj.getFullYear());
   const locationBadge = extractLocationRegion(tempatSingkat, lokasi, "IZNIK PALACE");
 
+  const musicSrc = typeof dj.musik_url === "string" ? dj.musik_url.trim() : "";
+  const musicTitle =
+    typeof dj.musik_judul === "string" && dj.musik_judul.trim()
+      ? dj.musik_judul.trim()
+      : "Oud Anatolia & Shalawat";
+  const musicStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
+  const musicEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
+
+  // Countdown tick keyed strictly on primitive eventTargetMs
   useEffect(() => {
     const tick = () => {
       const diff = Math.max(0, eventTargetMs - Date.now());
@@ -260,7 +281,12 @@ export default function OttomanCourtyardTheme({
       const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
       const mins = Math.floor((diff / (1000 * 60)) % 60);
       const secs = Math.floor((diff / 1000) % 60);
-      setCountdown({ days, hours, mins, secs });
+      setCountdown({
+        days: String(days).padStart(2, "0"),
+        hours: String(hours).padStart(2, "0"),
+        mins: String(mins).padStart(2, "0"),
+        secs: String(secs).padStart(2, "0"),
+      });
     };
     tick();
     const id = window.setInterval(tick, 1000);
@@ -274,54 +300,85 @@ export default function OttomanCourtyardTheme({
     };
   }, []);
 
-  const handleOpenCourtyard = () => {
+  // Scroll-motion IntersectionObserver with 2-frame settle so both Section 1 & Section 2 reveal cleanly
+  useEffect(() => {
+    if (!effectiveIsOpen) return;
+    const container = mainStageRef.current;
+    if (!container) return;
+
+    const targets = Array.from(container.querySelectorAll<HTMLElement>("[data-otc-reveal]"));
+    if (targets.length === 0) return;
+
+    if (previewMode) {
+      targets.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      targets.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    targets.forEach((el) => el.classList.remove("is-revealed"));
+
+    let observer: IntersectionObserver | null = null;
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-revealed");
+                observer?.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -32px 0px" }
+        );
+        targets.forEach((el) => observer?.observe(el));
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      observer?.disconnect();
+    };
+  }, [effectiveIsOpen, effectiveSection, previewMode]);
+
+  const handleOpenPortal = () => {
     if (previewMode) {
       onPreviewSectionChange?.(2);
       return;
     }
-    if (isOpening || effectiveIsOpen) return;
-    if (sealBtnRef.current) {
-      const rect = sealBtnRef.current.getBoundingClientRect();
-      setDoorsOrigin({
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-      });
-    } else {
-      setDoorsOrigin(null);
-    }
-    setIsOpening(true);
-    setDoorsActive(true);
+    if (openingActive || effectiveIsOpen) return;
+    setOpeningActive(true);
   };
 
   const handleDoorsPeak = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
     setIsOpen(true);
-    setIsOpening(false);
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   };
 
   const handleDoorsComplete = () => {
-    setDoorsActive(false);
+    setOpeningActive(false);
   };
 
-  const handleSwitchSection = (target: "event" | "family") => {
+  const handleSwitchSection = (target: 1 | 2) => {
     if (previewMode) {
-      onPreviewSectionChange?.(target === "family" ? 3 : 2);
+      onPreviewSectionChange?.(target === 2 ? 3 : 2);
       return;
     }
-    if (target === effectiveSection || turnAnim !== "idle") return;
-    setTurnAnim(target === "family" ? "out-next" : "out-prev");
-    setVeilKey((k) => k + 1);
-    setVeilActive(true);
-
-    const t1 = window.setTimeout(() => {
-      setActiveSection(target);
-      setTurnAnim("idle");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 260);
-    const t2 = window.setTimeout(() => {
-      setVeilActive(false);
-    }, 660);
-    timerRefs.current.push(t1, t2);
+    if (target === effectiveSection) return;
+    // Instant scroll reset BEFORE switching section so Section 2 reveals cleanly from top to bottom
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    setActiveSection(target);
   };
 
   const handleCopy = async (id: string, text: string) => {
@@ -335,7 +392,7 @@ export default function OttomanCourtyardTheme({
     }
   };
 
-  const handleBuildGoogleCalendarUrl = () => {
+  const buildGoogleCalendarUrl = () => {
     const startIso = eventDateObj.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
     const endDate = new Date(eventDateObj.getTime() + 4 * 60 * 60 * 1000);
     const endIso = endDate.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
@@ -374,7 +431,7 @@ export default function OttomanCourtyardTheme({
         body: JSON.stringify({
           slug: data.slug,
           nama: rsvpName.trim(),
-          hadir: rsvpHadir,
+          hadir: rsvpStatus === "hadir" ? "Hadir" : "Berhalangan",
           ucapan: rsvpMessage.trim(),
         }),
       });
@@ -387,275 +444,287 @@ export default function OttomanCourtyardTheme({
     }
   };
 
-  const musicSrc = typeof dj.musik_url === "string" ? dj.musik_url.trim() : "";
-  const musicTitle =
-    typeof dj.musik_judul === "string" && dj.musik_judul.trim()
-      ? dj.musik_judul.trim()
-      : "Oud Anatolia & Shalawat";
-
   return (
     <div className={`otc-root${previewMode ? " is-preview" : ""}`}>
-      {/* Full-Bleed Imperial Iznik Ceramic Tile Palace Wall & Bosphorus Colonnade Backdrop */}
+      {/* Preserved Full-Bleed Imperial Iznik Ceramic Tile Palace Desktop Backdrop */}
       <div className="otc-backdrop" aria-hidden="true" />
 
       {/* Desktop Flanking Hanging Iznik Turquoise-Gold Porcelain Medallion Tassels */}
       <div className="otc-palace-flanks" aria-hidden="true">
         <div className="otc-flank-tassel is-left">
-          <svg viewBox="0 0 88 260" fill="none" className="otc-tassel-svg">
-            <line x1="44" y1="0" x2="44" y2="74" stroke="#E8CA7E" strokeWidth="1.4" strokeDasharray="3 3" />
-            <circle cx="44" cy="78" r="5" fill="#D25B47" stroke="#F2D488" strokeWidth="1.2" />
-            <g transform="translate(44, 122)">
-              <rect x="-24" y="-24" width="48" height="48" rx="4" fill="rgba(26,56,88,0.86)" stroke="#E8CA7E" strokeWidth="1.5" />
-              <rect x="-24" y="-24" width="48" height="48" rx="4" transform="rotate(45)" fill="rgba(63,127,148,0.72)" stroke="#F2D488" strokeWidth="1.3" />
-              <circle cx="0" cy="0" r="14" fill="#FCFBF7" stroke="#C2973E" strokeWidth="1.2" />
-              <path d="M0 7 C-7 3 -8 -5 -3 -11 C-1 -7 0 -4 0 -2 C0 -4 1 -7 3 -11 C8 -5 7 3 0 7 Z" fill="#D25B47" />
+          <svg viewBox="0 0 88 240" fill="none" className="otc-tassel-svg">
+            <line x1="44" y1="0" x2="44" y2="68" stroke="#E8CA7E" strokeWidth="1.4" strokeDasharray="3 3" />
+            <circle cx="44" cy="72" r="5" fill="#D25B47" stroke="#F2D488" strokeWidth="1.2" />
+            <g transform="translate(44, 114)">
+              <rect x="-22" y="-22" width="44" height="44" rx="4" fill="rgba(26,56,88,0.86)" stroke="#E8CA7E" strokeWidth="1.4" />
+              <rect x="-22" y="-22" width="44" height="44" rx="4" transform="rotate(45)" fill="rgba(63,127,148,0.72)" stroke="#F2D488" strokeWidth="1.2" />
+              <circle cx="0" cy="0" r="12" fill="#FCFBF7" stroke="#C2973E" strokeWidth="1.2" />
+              <circle cx="0" cy="0" r="4.5" fill="#D25B47" />
             </g>
-            <line x1="44" y1="158" x2="44" y2="184" stroke="#E8CA7E" strokeWidth="1.4" />
-            <path d="M36 184 L52 184 L48 238 L44 252 L40 238 Z" fill="url(#otcTasselGradL)" stroke="#E8CA7E" strokeWidth="0.9" />
-            <defs>
-              <linearGradient id="otcTasselGradL" x1="44" y1="184" x2="44" y2="252" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#E8CA7E" />
-                <stop offset="55%" stopColor="#3F7F94" />
-                <stop offset="100%" stopColor="#1B395C" />
-              </linearGradient>
-            </defs>
+            <path d="M44 146V198M38 150V190M50 150V190" stroke="#E8CA7E" strokeWidth="1.1" strokeOpacity="0.82" />
           </svg>
         </div>
-
         <div className="otc-flank-tassel is-right">
-          <svg viewBox="0 0 88 260" fill="none" className="otc-tassel-svg">
-            <line x1="44" y1="0" x2="44" y2="88" stroke="#E8CA7E" strokeWidth="1.4" strokeDasharray="3 3" />
-            <circle cx="44" cy="92" r="5" fill="#D25B47" stroke="#F2D488" strokeWidth="1.2" />
-            <g transform="translate(44, 136)">
-              <rect x="-24" y="-24" width="48" height="48" rx="4" fill="rgba(26,56,88,0.86)" stroke="#E8CA7E" strokeWidth="1.5" />
-              <rect x="-24" y="-24" width="48" height="48" rx="4" transform="rotate(45)" fill="rgba(63,127,148,0.72)" stroke="#F2D488" strokeWidth="1.3" />
-              <circle cx="0" cy="0" r="14" fill="#FCFBF7" stroke="#C2973E" strokeWidth="1.2" />
-              <path d="M0 7 C-7 3 -8 -5 -3 -11 C-1 -7 0 -4 0 -2 C0 -4 1 -7 3 -11 C8 -5 7 3 0 7 Z" fill="#D25B47" />
+          <svg viewBox="0 0 88 240" fill="none" className="otc-tassel-svg">
+            <line x1="44" y1="0" x2="44" y2="68" stroke="#E8CA7E" strokeWidth="1.4" strokeDasharray="3 3" />
+            <circle cx="44" cy="72" r="5" fill="#D25B47" stroke="#F2D488" strokeWidth="1.2" />
+            <g transform="translate(44, 114)">
+              <rect x="-22" y="-22" width="44" height="44" rx="4" fill="rgba(26,56,88,0.86)" stroke="#E8CA7E" strokeWidth="1.4" />
+              <rect x="-22" y="-22" width="44" height="44" rx="4" transform="rotate(45)" fill="rgba(63,127,148,0.72)" stroke="#F2D488" strokeWidth="1.2" />
+              <circle cx="0" cy="0" r="12" fill="#FCFBF7" stroke="#C2973E" strokeWidth="1.2" />
+              <circle cx="0" cy="0" r="4.5" fill="#D25B47" />
             </g>
-            <line x1="44" y1="172" x2="44" y2="196" stroke="#E8CA7E" strokeWidth="1.4" />
-            <path d="M36 196 L52 196 L48 244 L44 256 L40 244 Z" fill="url(#otcTasselGradR)" stroke="#E8CA7E" strokeWidth="0.9" />
-            <defs>
-              <linearGradient id="otcTasselGradR" x1="44" y1="196" x2="44" y2="256" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#E8CA7E" />
-                <stop offset="55%" stopColor="#3F7F94" />
-                <stop offset="100%" stopColor="#1B395C" />
-              </linearGradient>
-            </defs>
+            <path d="M44 146V198M38 150V190M50 150V190" stroke="#E8CA7E" strokeWidth="1.1" strokeOpacity="0.82" />
           </svg>
         </div>
       </div>
 
-      {/* Gently Drifting Coral Tulip Petals, Iznik 8-Point Stars & Golden Dawn Motes */}
+      {/* Preserved Ambient Falling Coral Tulip Petals & Iznik Stars */}
       <FallingOttomanTulips />
 
-      {/* Living 3D Bosphorus Blue Mosque Dome & Blooming Coral Tulip Opening Sequence */}
+      {/* Signature 7-Asset Opening Overlay: Mosaic Lantern Glow & Iznik Courtyard Glide */}
       <OttomanCourtyardOverlay
-        active={doorsActive}
-        origin={doorsOrigin}
-        heroImage={heroDisplayPhoto}
+        active={openingActive}
         onDoorsPeak={handleDoorsPeak}
         onComplete={handleDoorsComplete}
       />
 
-      {/* 60fps Iznik Cobalt & Gold Bosphorus Veil for Section 2 <-> Section 3 Turn */}
-      <div
-        key={veilKey}
-        className={`otc-iznik-veil${veilActive ? " is-sweeping" : ""}`}
-        aria-hidden="true"
-      />
-
-      {/* Music Player (Default ON for Khitanan when audio URL is set, toggleable) */}
-      {showMusik && musicSrc && effectiveIsOpen && !previewMode ? (
+      {/* Conditional Audio Player (starts immediately on opening/open) */}
+      {showMusik && musicSrc && !previewMode && (effectiveIsOpen || openingActive) ? (
         <MusicPlayer
           src={musicSrc}
           title={musicTitle}
-          startTime={dj.musik_start}
-          endTime={dj.musik_end}
+          startTime={musicStart}
+          endTime={musicEnd}
         />
       ) : null}
 
-      {/* ================================================================
-          SECTION 1: IMPERIAL IZNIK CERAMIC MOSAIC & BLUE MOSQUE PAVILION COVER
-          Outer Hand-Painted Iznik Ceramic Tile Border framing a crisp Porcelain-White
-          Imperial Pavilion Card with Pointed Ottoman Arch, Mosque Dome Vellum Sash,
-          Gold Dome Wax Seal, High-Contrast Guest Plaque & Living 3D Entrance CTA.
-         ================================================================ */}
+      {/* =====================================================================
+          1-SCREEN LIVING BLESSING PORTAL COVER (Iznik Ceramic Arch & Bosphorus)
+          ===================================================================== */}
       {!effectiveIsOpen ? (
-        <main className="otc-cover-stage">
-          <section
-            className={`otc-mosaic-shell${isOpening ? " is-opening" : ""}`}
-            aria-label="Sampul Undangan Khitanan Ottoman Courtyard"
-          >
-            <div className="otc-pavilion-card">
-              {/* Top Dynamic Location & Year Header Strip (Zero Hardcoded Cities) */}
-              <div className="otc-pavilion-topbar">
-                <span className="otc-loc-pill">
-                  <span className="otc-loc-star" aria-hidden="true">✦</span>
-                  <span>{locationBadge}</span>
+        <section className="otc-cover-shell" aria-label="Sampul Undangan Ottoman Courtyard">
+          <div className="otc-cover-stage">
+            {/* Layer 1: Sunlit Ottoman Palace Courtyard & Blue Mosque World */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/ottoman-courtyard/oc-courtyard-world.jpg"
+              alt="Pelataran Marmer Istana Utsmaniyah & Kubah Bosphorus"
+              className="otc-cover-world-bg"
+            />
+            <div className="otc-cover-world-scrim" aria-hidden="true" />
+
+            {/* Layer 2: Hand-Painted Iznik Ceramic Pointed Arch Portal */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/ottoman-courtyard/oc-iznik-portal.png"
+              alt=""
+              aria-hidden="true"
+              className="otc-cover-portal-arch"
+            />
+
+            {/* Layer 3: Gently Swinging Turkish Mosaic Chandelier Lantern at Arch Apex */}
+            <div className="otc-cover-lantern-anchor" aria-hidden="true">
+              <div className="otc-cover-lantern-glow" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/ottoman-courtyard/oc-mosaic-lantern.png"
+                alt=""
+                className="otc-cover-lantern-img"
+              />
+            </div>
+
+            {/* Layer 4: Foreground Left (Iznik Vase & Coral Tulips) & Right (Brass Ibrik & Mosaic Lantern) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/ottoman-courtyard/oc-iznik-vase-left.png"
+              alt=""
+              aria-hidden="true"
+              className="otc-cover-prop-left"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/ottoman-courtyard/oc-ibrik-lantern-right.png"
+              alt=""
+              aria-hidden="true"
+              className="otc-cover-prop-right"
+            />
+
+            {/* Layer 5: Central Porcelain-Ivory & Gold Invitation Card Inside Arch */}
+            <div className="otc-cover-content">
+              <div className="otc-cover-card">
+                <span className="otc-cover-bismillah" lang="ar">
+                  بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
                 </span>
-                <span className="otc-year-pill">{eventYear}</span>
-              </div>
+                <span className="otc-cover-kicker">{judulSampul}</span>
 
-              {/* Full-Width Symmetric Pointed Ottoman Arch Window */}
-              <div className="otc-arch-viewport">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={heroDisplayPhoto}
-                  alt={coverPhoto ? `Potret ${namaAnak}` : "Halaman & Kubah Blue Mosque Ottoman Courtyard"}
-                  className="otc-arch-photo"
-                  style={{ objectPosition: coverPhoto ? "center 22%" : "center 58%" }}
-                />
-                <div className="otc-arch-dawn-sheen" aria-hidden="true" />
-                <div className="otc-arch-kicker-badge">{judulSampul}</div>
-              </div>
+                <h1 className="otc-cover-child-name">{namaAnak}</h1>
+                <p className="otc-cover-parents">Putra dari {namaOrangTua}</p>
 
-              {/* Frosted Vellum Mosque Dome & Tulip Sash + Interactive 56px Gold Dome Wax Seal */}
-              <div className="otc-pavilion-sash">
-                <div className="otc-pavilion-sash-art" aria-hidden="true">
-                  <VellumOttomanDomeBandSvg className="otc-pavilion-sash-svg" />
-                </div>
-                <button
-                  ref={sealBtnRef}
-                  type="button"
-                  className={`otc-sash-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                  onClick={handleOpenCourtyard}
-                  aria-label="Ketuk segel lilin kubah emas untuk membuka undangan"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/ottoman-courtyard-wax-seal.png"
-                    alt="Segel Lilin Kubah Masjid & Tulip Emas"
-                    className="otc-sash-seal-img"
-                  />
-                </button>
-              </div>
+                <OttomanIznikDividerSvg className="otc-cover-divider" />
 
-              {/* Crisp Imperial Porcelain Content Area */}
-              <div className="otc-pavilion-body">
-                <h1 className="otc-cover-title">{namaAnak}</h1>
-                <div className="otc-cover-parents">Putra dari {namaOrangTua}</div>
-
-                <div className="otc-cover-ornament" aria-hidden="true">
-                  <span className="otc-orn-line" />
-                  <span className="otc-orn-diamond" />
-                  <span className="otc-orn-line" />
+                <div className="otc-cover-schedule">
+                  <span className="otc-cover-date">{dateDisplay}</span>
+                  <span className="otc-cover-time">{timeDisplay}</span>
                 </div>
 
-                <div className="otc-cover-datetime">
-                  {dateDisplay} · {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
-                </div>
-                <div className="otc-cover-venue">{tempatSingkat}</div>
-                {showDresscode ? (
-                  <div className="otc-cover-dress">Dress Code: {dresscodeNote}</div>
-                ) : null}
-
-                {/* High-Contrast Iznik Turquoise-Bordered Porcelain Guest Plaque */}
-                <div className="otc-guest-plaque" aria-label="Penerima Undangan">
-                  <span className="otc-guest-kicker">KEPADA YTH. BAPAK / IBU / SAUDARA/I</span>
-                  <strong className="otc-guest-name">{guestName}</strong>
-                  <span className="otc-guest-hint">
-                    Mohon maaf apabila ada kesalahan dalam penulisan nama/gelar
-                  </span>
+                <div className="otc-cover-guest-box">
+                  <span className="otc-cover-guest-label">Kepada Yth. Bapak/Ibu/Saudara/i</span>
+                  <strong className="otc-cover-guest-name">{guestName}</strong>
                 </div>
 
-                {/* Imperial Cobalt & Gold CTA Button */}
                 <button
                   type="button"
                   className="otc-open-btn"
-                  onClick={handleOpenCourtyard}
-                  disabled={isOpening}
+                  onClick={handleOpenPortal}
+                  disabled={openingActive}
                 >
-                  <span>{isOpening ? "Membuka Halaman Istana..." : "Masuki Halaman Istana"}</span>
-                  <span aria-hidden="true">→</span>
+                  <span className="otc-open-btn-star" aria-hidden="true">
+                    ✦
+                  </span>
+                  <span>Buka Undangan</span>
                 </button>
-                <span className="otc-cta-caption">
-                  Ketuk segel kubah emas atau tombol di atas untuk membuka undangan
-                </span>
               </div>
             </div>
-          </section>
-        </main>
+          </div>
+        </section>
       ) : (
-        /* ================================================================
-           OPENED INVITATION: SECTION 2 (ACARA & PROFIL) & SECTION 3 (KELUARGA, AMPLOP & RSVP)
-           ================================================================ */
-        <main className="otc-content-shell">
-          {effectiveSection === "event" ? (
-            <article
-              key="section-event"
-              className={`otc-sheet${
-                turnAnim === "out-next"
-                  ? " is-turning-out-next"
-                  : turnAnim === "out-prev"
-                    ? " is-turning-out-prev"
-                    : ""
-              }`}
-            >
-              {/* Hero Welcome Header — Profil Ananda & Doa Pembuka (Required) */}
-              <header className="otc-hero-banner">
-                <div className="otc-hero-arch-frame">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={childPhoto || "/images/ottoman-courtyard-editorial-cover.jpg"}
-                    alt={childPhoto ? `Potret ${namaAnak}` : "Diorama 3D Halaman & Kubah Blue Mosque"}
-                    className="otc-hero-arch-img"
-                  />
-                </div>
-                <span className="otc-kicker">{judulSampul}</span>
-                <p className="otc-salam">Assalamu&apos;alaikum Wr. Wb.</p>
-                <p className="otc-opening-copy">
-                  Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan{" "}
-                  <strong>{labelAcara.toLowerCase()}</strong> putra kami tercinta:
-                </p>
+        /* ===================================================================
+           OPENED INVITATION STAGE (2 CONSISTENT KHITANAN SECTIONS)
+           =================================================================== */
+        <main className="otc-main-wrap" ref={mainStageRef}>
+          {effectiveSection === 1 ? (
+            /* ---------------------------------------------------------------
+               SECTION 1: DETAIL KHITANAN
+               --------------------------------------------------------------- */
+            <article key="otc-sec-1" className="otc-sheet">
+              {/* 1. Living Ottoman Palace Hero Banner */}
+              <header className="otc-hero-vista" data-otc-reveal="fade-up">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/ottoman-courtyard/oc-courtyard-world.jpg"
+                  alt="Pelataran Istana Utsmaniyah & Kubah Bosphorus"
+                  className="otc-hero-vista-bg"
+                />
+                <div className="otc-hero-vista-overlay" />
 
-                <h1 className="otc-hero-title">{namaAnak}</h1>
-                <div className="otc-hero-parents">Putra dari {namaOrangTua}</div>
-                <OttomanIznikDividerSvg className="otc-deco-divider" />
+                {/* Swinging Mosaic Lantern suspended inside top arch */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/ottoman-courtyard/oc-mosaic-lantern.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="otc-hero-lantern"
+                />
 
-                {/* Hitung Mundur Menuju Hari Acara (Required) */}
-                <div className="otc-countdown-grid" aria-label="Hitung mundur hari acara">
-                  <div className="otc-countdown-box">
-                    <span className="otc-countdown-num">{countdown.days}</span>
-                    <span className="otc-countdown-lbl">Hari</span>
-                  </div>
-                  <div className="otc-countdown-box">
-                    <span className="otc-countdown-num">{countdown.hours}</span>
-                    <span className="otc-countdown-lbl">Jam</span>
-                  </div>
-                  <div className="otc-countdown-box">
-                    <span className="otc-countdown-num">{countdown.mins}</span>
-                    <span className="otc-countdown-lbl">Menit</span>
-                  </div>
-                  <div className="otc-countdown-box">
-                    <span className="otc-countdown-num">{countdown.secs}</span>
-                    <span className="otc-countdown-lbl">Detik</span>
-                  </div>
+                <div className="otc-hero-vista-inner">
+                  <span className="otc-hero-region-pill">{locationBadge}</span>
+                  <span className="otc-hero-kicker">{judulSampul}</span>
+                  <h1 className="otc-hero-name">{namaAnak}</h1>
+                  <p className="otc-hero-date-line">
+                    {dateDisplay} · {timeDisplay}
+                  </p>
                 </div>
               </header>
 
-              {/* Detail Acara & Lokasi (Required — format lengkap Khitanan + Custom Iznik Medallion Icons!) */}
-              <section className="otc-block">
+              {/* 2. Salam Pembuka, Profil Putra Khitan & Doa */}
+              <section className="otc-block otc-profile-section" data-otc-reveal="fade-up">
+                <OttomanCornerFiligreeSvg className="otc-corner is-tl" />
+                <OttomanCornerFiligreeSvg className="otc-corner is-tr" />
+
+                <p className="otc-bismillah-ar" lang="ar">
+                  بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
+                </p>
+                <p className="otc-salam">Assalamu&apos;alaikum Warahmatullahi Wabarakatuh</p>
+                <p className="otc-intro-copy">
+                  Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i
+                  untuk menghadiri acara {labelAcara} putra tercinta kami:
+                </p>
+
+                {/* Pointed Ottoman Arch Portrait Frame for Putra Khitan */}
+                <div className="otc-child-portrait-wrap">
+                  <div className="otc-child-arch-frame">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={childPhoto || "/images/ottoman-courtyard/oc-courtyard-world.jpg"}
+                      alt={`Potret ${namaAnak}`}
+                      className="otc-child-photo"
+                    />
+                  </div>
+                  <VellumOttomanDomeBandSvg className="otc-dome-band" />
+                </div>
+
+                <h2 className="otc-child-full-name">{namaAnak}</h2>
+                <p className="otc-child-son-of">Putra tercinta dari</p>
+                <p className="otc-child-parents">{namaOrangTua}</p>
+
+                <blockquote className="otc-verse">&ldquo;{ayat}&rdquo;</blockquote>
+              </section>
+
+              {/* 3. Ceremonial Marble Ledge Bridge Card (Asset 6) */}
+              <section className="otc-ledge-bridge" data-otc-reveal="zoom-in">
+                <div className="otc-ledge-media">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/ottoman-courtyard/oc-marble-ledge.jpg"
+                    alt="Meja Marmer Iznik, Tasbih Pirus & Tulip Koral"
+                    className="otc-ledge-img"
+                  />
+                  <div className="otc-ledge-scrim" />
+                  <div className="otc-ledge-caption">
+                    <span className="otc-ledge-kicker">Doa &amp; Harapan Orang Tua</span>
+                    <h3 className="otc-ledge-title">Barakallahu Fiikum</h3>
+                    <p className="otc-ledge-text">
+                      Semoga ananda tumbuh menjadi generasi Qur&apos;ani yang berbakti kepada orang
+                      tua, berilmu luas, dan membawa keberkahan bagi sesama.
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              {/* 4. Countdown, Detail Waktu/Tempat & Mini Calendar */}
+              <section className="otc-block" data-otc-reveal="fade-up">
                 <div className="otc-section-head">
-                  <span className="otc-kicker">{tempatSingkat}</span>
-                  <h2 className="otc-section-title">Waktu &amp; Lokasi Acara</h2>
+                  <span className="otc-kicker">Waktu &amp; Tempat Pelaksanaan</span>
+                  <h2 className="otc-section-title">Rangkaian Walimatul Khitan</h2>
                   <OttomanIznikDividerSvg className="otc-deco-divider" />
                 </div>
+
+                {showCountdown ? (
+                  <div className="otc-countdown-grid" aria-label="Hitung mundur acara">
+                    <div className="otc-count-card">
+                      <strong>{countdown.days}</strong>
+                      <span>Hari</span>
+                    </div>
+                    <div className="otc-count-card">
+                      <strong>{countdown.hours}</strong>
+                      <span>Jam</span>
+                    </div>
+                    <div className="otc-count-card">
+                      <strong>{countdown.mins}</strong>
+                      <span>Menit</span>
+                    </div>
+                    <div className="otc-count-card">
+                      <strong>{countdown.secs}</strong>
+                      <span>Detik</span>
+                    </div>
+                  </div>
+                ) : null}
 
                 <div className="otc-event-grid">
                   <div className="otc-info-list">
                     <div className="otc-info-row">
-                      <span className="otc-info-dot" aria-hidden="true">
+                      <span className="otc-info-dot">
                         <OttomanDateIconSvg className="otc-info-svg" />
                       </span>
                       <div>
                         <span className="otc-info-label">Hari &amp; Tanggal</span>
-                        <span className="otc-info-val">
-                          {hariAcara}, {tanggalAcara}
-                        </span>
+                        <span className="otc-info-val">{dateDisplay}</span>
                       </div>
                     </div>
+
                     <div className="otc-info-row">
-                      <span className="otc-info-dot" aria-hidden="true">
+                      <span className="otc-info-dot">
                         <OttomanTimeIconSvg className="otc-info-svg" />
                       </span>
                       <div>
@@ -663,24 +732,25 @@ export default function OttomanCourtyardTheme({
                         <span className="otc-info-val">{timeDisplay}</span>
                       </div>
                     </div>
+
                     <div className="otc-info-row">
-                      <span className="otc-info-dot" aria-hidden="true">
+                      <span className="otc-info-dot">
                         <OttomanLocationIconSvg className="otc-info-svg" />
                       </span>
                       <div>
-                        <span className="otc-info-label">Tempat Acara</span>
+                        <span className="otc-info-label">Lokasi Acara</span>
                         <span className="otc-info-val">{lokasi}</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Mini Calendar */}
+                  {/* Imperial Cobalt & Gold Mini Calendar */}
                   <div className="otc-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
                     <div className="otc-cal-month">{calendarData.monthYear}</div>
                     <div className="otc-cal-grid">
-                      {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
-                        <span key={i} className="otc-cal-dow">
-                          {dow}
+                      {["M", "S", "S", "R", "K", "J", "S"].map((d, idx) => (
+                        <span key={idx} className="otc-cal-dow">
+                          {d}
                         </span>
                       ))}
                       {calendarData.cells.map((day, idx) => (
@@ -699,20 +769,17 @@ export default function OttomanCourtyardTheme({
 
                 <div className="otc-action-row">
                   <a
-                    href={previewMode ? undefined : mapsUrl}
-                    target={previewMode ? undefined : "_blank"}
-                    rel={previewMode ? undefined : "noreferrer"}
-                    onClick={previewMode ? (e) => e.preventDefault() : undefined}
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="otc-btn-primary"
                   >
-                    <span>Lihat Lokasi di Google Maps</span>
-                    <span aria-hidden="true">↗</span>
+                    <span>Petunjuk Lokasi</span>
                   </a>
                   <a
-                    href={previewMode ? undefined : handleBuildGoogleCalendarUrl()}
-                    target={previewMode ? undefined : "_blank"}
-                    rel={previewMode ? undefined : "noreferrer"}
-                    onClick={previewMode ? (e) => e.preventDefault() : undefined}
+                    href={buildGoogleCalendarUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="otc-btn-secondary"
                   >
                     <span>Simpan ke Kalender</span>
@@ -720,26 +787,40 @@ export default function OttomanCourtyardTheme({
                 </div>
               </section>
 
-              {/* INFO HIBURAN (Recommended Default ON) */}
-              {showHiburan && hiburan ? (
-                <section className="otc-block otc-hiburan-box">
-                  <span className="otc-kicker">Hiburan Acara</span>
-                  <div className="otc-hiburan-name">&ldquo; {hiburan} &rdquo;</div>
-                </section>
-              ) : null}
+              {/* 5. Panggung Walimah Showcase (Asset 7) & Hiburan */}
+              <section className="otc-banquet-showcase" data-otc-reveal="zoom-in">
+                <div className="otc-banquet-frame">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/ottoman-courtyard/oc-walimah-banquet.jpg"
+                    alt="Panggung Perjamuan Walimatul Khitan Istana Marmer Utsmaniyah"
+                    className="otc-banquet-img"
+                  />
+                  <div className="otc-banquet-gradient" />
+                  <div className="otc-banquet-overlay">
+                    <span className="otc-banquet-kicker">Panggung Walimah &amp; Ramah Tamah</span>
+                    <h3 className="otc-banquet-title">{tempatSingkat}</h3>
+                    {showHiburan && hiburan ? (
+                      <p className="otc-banquet-hiburan">Hiburan: {hiburan}</p>
+                    ) : null}
+                  </div>
+                </div>
+              </section>
 
-              {/* GALERI FOTO ANANDA & KELUARGA (Optional — tampil otomatis bila aktif) */}
+              {/* 6. Galeri Foto Keluarga (Optional) */}
               {showGallery ? (
-                <OttomanCourtyardGallery
-                  spec={gridSpec}
-                  items={galleryItems}
-                  previewMode={previewMode}
-                />
+                <div data-otc-reveal="fade-up">
+                  <OttomanCourtyardGallery
+                    spec={gridSpec}
+                    items={galleryItems}
+                    previewMode={previewMode}
+                  />
+                </div>
               ) : null}
 
-              {/* RUNDOWN ACARA (Optional — tampil otomatis bila aktif) */}
+              {/* 7. Rundown Acara (Optional) */}
               {showRundown ? (
-                <section className="otc-block">
+                <section className="otc-block" data-otc-reveal="fade-up">
                   <div className="otc-section-head">
                     <span className="otc-kicker">Rangkaian Acara Syukuran</span>
                     <h2 className="otc-section-title">Susunan Acara</h2>
@@ -748,7 +829,9 @@ export default function OttomanCourtyardTheme({
                   <div className="otc-rundown-list">
                     {rundownItems.map((item, idx) => (
                       <div key={idx} className="otc-rundown-item">
-                        {item.time ? <span className="otc-rundown-time">{item.time} WIB</span> : null}
+                        {item.time ? (
+                          <span className="otc-rundown-time">{item.time} WIB</span>
+                        ) : null}
                         <div className="otc-rundown-title">{item.title}</div>
                         {item.desc ? <p className="otc-rundown-desc">{item.desc}</p> : null}
                       </div>
@@ -757,9 +840,9 @@ export default function OttomanCourtyardTheme({
                 </section>
               ) : null}
 
-              {/* DRESSCODE TAMU (Optional — tampil otomatis bila aktif) */}
+              {/* 8. Dresscode Tamu (Optional) */}
               {showDresscode ? (
-                <section className="otc-block">
+                <section className="otc-block otc-dress-section" data-otc-reveal="fade-up">
                   <div className="otc-section-head">
                     <span className="otc-kicker">Nuansa Busana Tamu</span>
                     <h2 className="otc-section-title">Dresscode</h2>
@@ -779,100 +862,58 @@ export default function OttomanCourtyardTheme({
                 </section>
               ) : null}
 
-              {/* Penutup Salam & Kami yang Berbahagia (Required) */}
-              <section className="otc-block otc-hosts-closing">
-                <p className="otc-honor-copy">{footerText}</p>
-                <p className="otc-salam" style={{ marginTop: 10 }}>
-                  Wassalamu&apos;alaikum Wr. Wb.
-                </p>
-                <div className="otc-hosts-grid">
-                  {hostList.map((host, idx) => (
-                    <div key={idx} className="otc-host-card">
-                      <strong className="otc-host-name">{host.nama}</strong>
-                      {host.keterangan ? (
-                        <span className="otc-host-desc">{host.keterangan}</span>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
-                <div className="otc-sekeluarga">{sekeluarga}</div>
-              </section>
-
-              <div className="otc-nav-row">
+              {/* CTA Switch to Section 2 */}
+              <div className="otc-nav-row" data-otc-reveal="fade-up">
                 <button
                   type="button"
                   className="otc-nav-btn"
-                  onClick={() => handleSwitchSection("family")}
+                  onClick={() => handleSwitchSection(2)}
                 >
-                  <span>Keluarga, Doa &amp; RSVP</span>
+                  <span>Tanda Kasih &amp; RSVP</span>
                   <span aria-hidden="true">→</span>
                 </button>
               </div>
             </article>
           ) : (
-            /* ============================================================
-               SECTION 3: KELUARGA, TURUT MENGUNDANG, AYAT, AMPLOP & RSVP
-               ============================================================ */
-            <article
-              key="section-family"
-              className={`otc-sheet${
-                turnAnim === "out-next"
-                  ? " is-turning-out-next"
-                  : turnAnim === "out-prev"
-                    ? " is-turning-out-prev"
-                    : ""
-              }`}
-            >
-              {/* Keluarga & Turut Mengundang + Kutipan Ayat / Doa */}
-              <section className="otc-block" style={{ marginTop: 0 }}>
-                <div className="otc-section-head">
-                  <span className="otc-kicker">Keluarga Besar &amp; Doa Restu</span>
-                  <h2 className="otc-section-title">
-                    {showTurutMengundang ? "Turut Mengundang & Keluarga" : "Kami yang Berbahagia"}
-                  </h2>
-                  <OttomanIznikDividerSvg className="otc-deco-divider" />
-                </div>
-
-                <div className={`otc-family-cols${showTurutMengundang ? "" : " is-single"}`}>
-                  {showTurutMengundang ? (
-                    <div className="otc-turut-card">
-                      <h3 className="otc-sub-heading">Turut Mengundang</h3>
-                      <ol className="otc-turut-ol">
-                        {turutList.map((item, idx) => (
-                          <li key={idx}>
-                            {item.startsWith(`${idx + 1}.`) ? item : `${idx + 1}. ${item}`}
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                  ) : null}
-
-                  <div className="otc-berbahagia-card">
-                    <h3 className="otc-sub-heading">Kami yang Berbahagia</h3>
-                    <div className="otc-berbahagia-list">
-                      {hostList.map((host, idx) => (
-                        <div key={idx} className="otc-berbahagia-item">
-                          <strong>{host.nama}</strong>
-                          {host.keterangan ? <p>{host.keterangan}</p> : null}
-                        </div>
-                      ))}
-                    </div>
-                    <div className="otc-family-rule" />
-                    <p className="otc-family-address">{alamatKeluarga}</p>
+            /* ---------------------------------------------------------------
+               SECTION 2: TURUT MENGUNDANG (TOP) -> AMPLOP -> RSVP -> YANG BERBAHAGIA -> GRAND CLOSING
+               --------------------------------------------------------------- */
+            <article key="otc-sec-2" className="otc-sheet">
+              {/* 1. Turut Mengundang — STRICTLY AT TOP OF SECTION 2 */}
+              {showTurutMengundang ? (
+                <section className="otc-block otc-turut-top" data-otc-reveal="fade-up">
+                  <OttomanCornerFiligreeSvg className="otc-corner is-tl" />
+                  <OttomanCornerFiligreeSvg className="otc-corner is-tr" />
+                  <div className="otc-section-head">
+                    <span className="otc-kicker">Tamu Khusus &amp; Keluarga Besar</span>
+                    <h2 className="otc-section-title">Turut Mengundang</h2>
+                    <OttomanIznikDividerSvg className="otc-deco-divider" />
                   </div>
-                </div>
+                  <div className="otc-turut-card">
+                    <ol className="otc-turut-ol">
+                      {turutList.map((item, idx) => (
+                        <li key={idx}>
+                          {item.startsWith(`${idx + 1}.`) ? item : `${idx + 1}. ${item}`}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </section>
+              ) : null}
 
-                <blockquote className="otc-verse">&ldquo; {ayat} &rdquo;</blockquote>
-              </section>
-
-              {/* Amplop Digital (Recommended Default ON, toggleable) */}
+              {/* 2. Amplop Digital / Tanda Kasih */}
               {showAmplop ? (
-                <section className="otc-block">
+                <section className="otc-block" data-otc-reveal="fade-up">
                   <div className="otc-section-head">
                     <span className="otc-kicker">Tanda Kasih &amp; Doa</span>
                     <h2 className="otc-section-title">Amplop Digital</h2>
                     <OttomanIznikDividerSvg className="otc-deco-divider" />
                   </div>
+                  <p className="otc-amplop-intro">
+                    Doa restu Bapak/Ibu/Saudara/i merupakan karunia yang sangat berarti bagi kami.
+                    Bila berkenan menyampaikan tanda kasih untuk ananda, dapat melalui rekening
+                    berikut:
+                  </p>
                   <div className="otc-account-grid">
                     {accounts.map((acc, idx) => {
                       const accKey = acc.id || `${acc.label}-${idx}`;
@@ -898,17 +939,11 @@ export default function OttomanCourtyardTheme({
                 </section>
               ) : null}
 
-              {/* RSVP & Ucapan Doa (Required) */}
-              <section className="otc-rsvp-section">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/ottoman-courtyard-wax-seal.png"
-                  alt="Segel Lilin Kubah Masjid & Tulip Emas"
-                  className="otc-rsvp-seal"
-                />
+              {/* 3. Doa Restu & Konfirmasi Kehadiran (Strictly 2 Options: Hadir / Tidak Hadir, NO Dummy Wishes) */}
+              <section className="otc-block otc-rsvp-section" data-otc-reveal="fade-up">
                 <div className="otc-section-head">
                   <span className="otc-kicker">Konfirmasi Kehadiran &amp; Doa Restu</span>
-                  <h2 className="otc-section-title">Doa &amp; RSVP</h2>
+                  <h2 className="otc-section-title">Doa Restu &amp; RSVP</h2>
                   <OttomanIznikDividerSvg className="otc-deco-divider" />
                 </div>
 
@@ -916,8 +951,9 @@ export default function OttomanCourtyardTheme({
                   <div className="otc-rsvp-done">
                     <h4>Jazakumullahu Khairan, {rsvpName || guestName}</h4>
                     <p>
-                      Terima kasih atas konfirmasi kehadiran serta untaian doa restu yang tulus untuk{" "}
-                      <strong>{namaAnak}</strong>. Semoga Allah SWT melimpahkan keberkahan bagi Anda sekeluarga.
+                      Terima kasih atas konfirmasi kehadiran serta untaian doa restu untuk{" "}
+                      <strong>{namaAnak}</strong>. Semoga Allah SWT melimpahkan keberkahan bagi
+                      Anda sekeluarga.
                     </p>
                   </div>
                 ) : (
@@ -942,17 +978,17 @@ export default function OttomanCourtyardTheme({
                       <div className="otc-attend-row">
                         <button
                           type="button"
-                          className={`otc-attend-btn${rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(true)}
+                          className={`otc-attend-btn${rsvpStatus === "hadir" ? " is-active" : ""}`}
+                          onClick={() => setRsvpStatus("hadir")}
                         >
-                          ✓ Insya Allah Hadir
+                          Hadir
                         </button>
                         <button
                           type="button"
-                          className={`otc-attend-btn${!rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(false)}
+                          className={`otc-attend-btn${rsvpStatus === "tidak" ? " is-active" : ""}`}
+                          onClick={() => setRsvpStatus("tidak")}
                         >
-                          Maaf Berhalangan
+                          Tidak Hadir
                         </button>
                       </div>
                     </div>
@@ -971,60 +1007,105 @@ export default function OttomanCourtyardTheme({
                       />
                     </div>
 
-                    {rsvpError ? (
-                      <p style={{ color: "#991b1b", fontSize: "0.78rem", fontWeight: 600 }}>
-                        {rsvpError}
-                      </p>
-                    ) : null}
+                    {rsvpError ? <p className="otc-rsvp-error">{rsvpError}</p> : null}
 
-                    <button
-                      type="submit"
-                      className="otc-submit-btn"
-                      disabled={rsvpSubmitting}
-                    >
+                    <button type="submit" className="otc-submit-btn" disabled={rsvpSubmitting}>
                       {rsvpSubmitting ? "Mengirim..." : "Kirim Doa & Konfirmasi"}
                     </button>
                   </form>
                 )}
               </section>
 
-              <div className="otc-nav-row">
+              {/* 4. Yang Berbahagia (Orang Tua & Keluarga) */}
+              <section className="otc-block otc-berbahagia-section" data-otc-reveal="fade-up">
+                <div className="otc-section-head">
+                  <span className="otc-kicker">Keluarga Tuan Rumah</span>
+                  <h2 className="otc-section-title">Yang Berbahagia</h2>
+                  <OttomanIznikDividerSvg className="otc-deco-divider" />
+                </div>
+
+                <div className="otc-hosts-grid">
+                  {hostList.map((host, idx) => (
+                    <div key={idx} className="otc-host-card">
+                      <strong className="otc-host-name">{host.nama}</strong>
+                      {host.keterangan ? (
+                        <span className="otc-host-desc">{host.keterangan}</span>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="otc-family-rule" />
+                <p className="otc-family-address">{alamatKeluarga}</p>
+                <div className="otc-sekeluarga">{sekeluarga}</div>
+              </section>
+
+              {/* 5. Grand Closing Vista with Ottoman Courtyard World & Foreground Props */}
+              <footer className="otc-grand-closing" data-otc-reveal="zoom-in">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/ottoman-courtyard/oc-courtyard-world.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="otc-closing-bg"
+                />
+                <div className="otc-closing-scrim" aria-hidden="true" />
+
+                {/* Subtle foreground Ottoman accents flanking the grand closing */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/ottoman-courtyard/oc-iznik-vase-left.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="otc-closing-prop-left"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/ottoman-courtyard/oc-ibrik-lantern-right.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="otc-closing-prop-right"
+                />
+
+                <div className="otc-closing-inner">
+                  <VellumOttomanDomeBandSvg className="otc-closing-dome-svg" />
+                  <p className="otc-closing-lead">{footerText}</p>
+                  <p className="otc-closing-salam">Wassalamu&apos;alaikum Wr. Wb.</p>
+                  <div className="otc-closing-sign">{namaAnak}</div>
+                  <div className="otc-closing-host">
+                    {namaOrangTua} · {sekeluarga}
+                  </div>
+                </div>
+              </footer>
+
+              <div className="otc-nav-row" data-otc-reveal="fade-up">
                 <button
                   type="button"
                   className="otc-nav-btn is-secondary"
-                  onClick={() => handleSwitchSection("event")}
+                  onClick={() => handleSwitchSection(1)}
                 >
                   <span aria-hidden="true">←</span>
-                  <span>Kembali ke Acara &amp; Profil</span>
+                  <span>Kembali ke Detail Khitanan</span>
                 </button>
               </div>
-
-              <footer className="otc-closing">
-                <p className="otc-closing-text">
-                  Terima kasih atas do&apos;a restu Bapak/Ibu/Saudara/i
-                </p>
-                <div className="otc-closing-host">
-                  {namaOrangTua} · {sekeluarga}
-                </div>
-              </footer>
             </article>
           )}
 
-          {/* Sticky Bottom Navigation (NO Back-to-Cover button!) */}
-          <nav className="otc-bottom-nav" aria-label="Navigasi halaman undangan">
+          {/* Sticky Bottom 2-Section Pill Bar (NO Auto Scroll Badge, NO Back-to-Cover) */}
+          <nav className="otc-bottom-nav" aria-label="Navigasi bagian undangan">
             <button
               type="button"
-              className={`otc-nav-tab${effectiveSection === "event" ? " is-active" : ""}`}
-              onClick={() => handleSwitchSection("event")}
+              className={`otc-nav-tab${effectiveSection === 1 ? " is-active" : ""}`}
+              onClick={() => handleSwitchSection(1)}
             >
-              Acara &amp; Profil
+              Detail Khitanan
             </button>
             <button
               type="button"
-              className={`otc-nav-tab${effectiveSection === "family" ? " is-active" : ""}`}
-              onClick={() => handleSwitchSection("family")}
+              className={`otc-nav-tab${effectiveSection === 2 ? " is-active" : ""}`}
+              onClick={() => handleSwitchSection(2)}
             >
-              Keluarga &amp; RSVP
+              Tanda Kasih &amp; RSVP
             </button>
           </nav>
         </main>

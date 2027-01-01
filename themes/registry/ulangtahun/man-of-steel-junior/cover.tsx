@@ -8,15 +8,15 @@ export default function ManOfSteelJuniorCover() {
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        background:
-          "linear-gradient(108deg, #6FD3F7 0%, #5AC3EE 54%, #F6F7FA 54.4%, #EEF0F5 100%)",
+        background: "#1459B6",
         display: "flex",
+        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        padding: "16px 12px",
+        padding: "16px 12px 12px",
       }}
     >
-      {/* Studio flat-lay backdrop */}
+      {/* Preserved Studio Metropolis Backdrop */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/images/man-of-steel-bg-portrait.jpg"
@@ -28,161 +28,200 @@ export default function ManOfSteelJuniorCover() {
           width: "100%",
           height: "100%",
           objectFit: "cover",
-          opacity: 0.94,
+          filter: "brightness(0.95) saturate(1.06)",
         }}
       />
 
-      {/* Top-Left Peeking Arch Details Card */}
+      {/* Soft Sky-Navy Vignette */}
       <div
         aria-hidden="true"
         style={{
           position: "absolute",
-          top: 22,
-          left: 10,
-          width: 70,
-          height: 92,
-          borderRadius: "40px 40px 6px 6px",
-          background: "linear-gradient(180deg, #1762C7 0%, #10499D 100%)",
-          border: "1.5px solid #FFD13B",
-          transform: "rotate(-11deg)",
-          padding: "10px 6px",
-          textAlign: "center",
-          boxShadow: "0 8px 16px rgba(10, 36, 82, 0.34)",
-          zIndex: 1,
+          inset: 0,
+          background:
+            "radial-gradient(circle at 50% 42%, rgba(255,255,255,0.08) 0%, rgba(12,34,74,0.44) 100%)",
+          pointerEvents: "none",
         }}
-      >
-        <div style={{ fontSize: 6.5, fontWeight: 800, color: "#FFD13B", lineHeight: 1.15 }}>
-          Details &amp;
-          <br />
-          Activities
-        </div>
-      </div>
+      />
 
-      {/* Center Tilted Epic Superman Poster Card */}
+      {/* Miniature Living Metropolis Superhero Stage (Top-Right clear for catalog badges) */}
       <div
         style={{
           position: "relative",
-          zIndex: 3,
-          width: "74%",
-          maxWidth: 186,
-          borderRadius: 9,
-          background: "#FFFFFF",
-          padding: 3.5,
-          transform: "rotate(-3deg)",
-          boxShadow: "-4px 6px 0 #C81D29, 0 14px 26px rgba(10, 38, 86, 0.4)",
+          zIndex: 2,
+          width: "90%",
+          maxWidth: 236,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          filter: "drop-shadow(0 12px 24px rgba(10,28,66,0.44))",
         }}
       >
-        <div
-          style={{
-            borderRadius: 6,
-            background: "linear-gradient(180deg, #165EC2 0%, #0E3D85 100%)",
-            overflow: "hidden",
-            textAlign: "center",
-            padding: "7px 0 9px",
-          }}
-        >
-          <div
-            style={{
-              fontSize: 6,
-              fontWeight: 700,
-              letterSpacing: "0.14em",
-              color: "#FFFFFF",
-              textTransform: "uppercase",
-            }}
-          >
-            YOU ARE INVITED
-          </div>
-          <div
-            style={{
-              fontFamily: '"Bangers", "Oswald", sans-serif',
-              fontSize: 24,
-              fontWeight: 400,
-              lineHeight: 0.94,
-              letterSpacing: "0.05em",
-              color: "#FFD13B",
-              textShadow:
-                "-1px -1px 0 #A6141F, 1px -1px 0 #A6141F, -1px 1px 0 #A6141F, 1px 1px 0 #A6141F, 0 2.5px 0 #102548",
-            }}
-          >
-            KENZO&apos;S
-          </div>
+        {/* Top Brushed-Steel Arch Crown (100% width, auto height — exact flush joinery) */}
+        <div style={{ width: "100%", lineHeight: 0, position: "relative", zIndex: 4, marginBottom: -1 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/man-of-steel-hero.png?v=2"
-            alt="Man of Steel Junior"
+            src="/images/man-of-steel-junior/mos-hero-arch.png"
+            alt=""
+            aria-hidden="true"
+            style={{ width: "100%", height: "auto", display: "block" }}
+          />
+        </div>
+
+        {/* Flush Stage Body aligned 98.0% directly under 98.17% brushed-steel sill */}
+        <div
+          style={{
+            position: "relative",
+            width: "98%",
+            height: 158,
+            overflow: "hidden",
+            background: "#1459B6",
+            zIndex: 2,
+            boxShadow: "inset 0 4px 12px rgba(10,28,66,0.36)",
+          }}
+        >
+          {/* Sunlit Metropolis Skyline Above Clouds */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/man-of-steel-junior/mos-metropolis-world.jpg"
+            alt=""
+            aria-hidden="true"
             style={{
+              position: "absolute",
+              inset: 0,
               width: "100%",
-              height: 102,
+              height: "100%",
               objectFit: "cover",
               objectPosition: "center 42%",
-              display: "block",
-              marginTop: -4,
             }}
           />
+
+          {/* Subtle Sky Scrim */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              background:
+                "linear-gradient(180deg, rgba(12,36,78,0.42) 0%, rgba(12,36,78,0.1) 50%, rgba(12,36,78,0.28) 100%)",
+            }}
+          />
+
+          {/* Mini Heroic Title Plaque (1-Line Theme Name) */}
           <div
             style={{
-              marginTop: -2,
-              fontSize: 8.5,
-              fontWeight: 800,
-              letterSpacing: "0.1em",
-              color: "#FFFFFF",
-              textTransform: "uppercase",
+              position: "relative",
+              zIndex: 4,
+              margin: "8px auto 0",
+              width: "86%",
+              padding: "5px 6px",
+              borderRadius: 10,
+              background: "linear-gradient(180deg, rgba(20,89,182,0.92), rgba(13,55,122,0.92))",
+              border: "1.5px solid #FFD13B",
+              textAlign: "center",
+              boxShadow: "0 4px 10px rgba(10,28,66,0.32)",
             }}
           >
-            5TH BIRTHDAY PARTY
+            <div
+              style={{
+                fontSize: 6.2,
+                fontWeight: 800,
+                letterSpacing: "0.14em",
+                color: "#6FD3F7",
+                textTransform: "uppercase",
+              }}
+            >
+              METROPOLIS HERO
+            </div>
+            <div
+              style={{
+                fontFamily: '"Fredoka", "Nunito", sans-serif',
+                fontSize: 11,
+                fontWeight: 800,
+                color: "#FFD13B",
+                whiteSpace: "nowrap",
+                lineHeight: 1.2,
+                marginTop: 1,
+              }}
+            >
+              Man of Steel Junior
+            </div>
           </div>
-          <div
+
+          {/* Twin Miniature Brushed-Steel Balloon Pedestals (Tucked cleanly behind outer edges) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/man-of-steel-junior/mos-hero-prop-left.png"
+            alt=""
+            aria-hidden="true"
             style={{
-              marginTop: 2,
-              fontSize: 6,
-              color: "#FFD13B",
-              fontWeight: 700,
+              position: "absolute",
+              left: "-5%",
+              bottom: -2,
+              height: "68%",
+              width: "auto",
+              zIndex: 3,
             }}
-          >
-            Sabtu, 19 September 2026
-          </div>
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/man-of-steel-junior/mos-hero-prop-right.png"
+            alt=""
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              right: "-5%",
+              bottom: -2,
+              height: "68%",
+              width: "auto",
+              zIndex: 3,
+            }}
+          />
+
+          {/* Preserved Superman Metropolis Emblem IN FRONT (Unobstructed!) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/man-of-steel-junior/mos-superman-emblem.png"
+            alt="Superman"
+            style={{
+              position: "absolute",
+              left: "50%",
+              bottom: 0,
+              transform: "translateX(-50%)",
+              width: "66%",
+              height: "auto",
+              zIndex: 5,
+              filter: "drop-shadow(0 4px 8px rgba(10,26,58,0.48))",
+            }}
+          />
         </div>
-      </div>
 
-      {/* Mini Red S-Shield Wax Seal */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/man-of-steel-wax-seal.png"
-        alt=""
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: 58,
-          right: 12,
-          width: 34,
-          height: 34,
-          objectFit: "contain",
-          filter: "drop-shadow(0 4px 8px rgba(10, 32, 72, 0.42))",
-          zIndex: 4,
-        }}
-      />
-
-      {/* Mini Jagged COUNT ME IN! Burst on right */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          bottom: 42,
-          right: 6,
-          padding: "4px 7px",
-          borderRadius: 999,
-          background: "#FFFFFF",
-          border: "1.5px solid #102548",
-          color: "#D9202B",
-          fontFamily: '"Bangers", sans-serif',
-          fontSize: 9,
-          letterSpacing: "0.05em",
-          transform: "rotate(8deg)",
-          boxShadow: "0 3px 8px rgba(10, 32, 72, 0.3)",
-          zIndex: 4,
-        }}
-      >
-        COUNT ME IN!
+        {/* Brushed-Steel & Crimson Cape Ribbon Ledge Base */}
+        <div
+          style={{
+            width: "99.4%",
+            height: 20,
+            overflow: "hidden",
+            borderRadius: "2px 2px 10px 10px",
+            borderTop: "1.5px solid #FFD13B",
+            position: "relative",
+            zIndex: 4,
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/man-of-steel-junior/mos-steel-ledge.jpg"
+            alt=""
+            aria-hidden="true"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center 48%",
+              display: "block",
+            }}
+          />
+        </div>
       </div>
     </div>
   );

@@ -1,30 +1,24 @@
 "use client";
 
-import React, { FormEvent, useEffect, useRef, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { FallingOliveLantern } from "@/themes/shared/FallingOliveLantern";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import { extractLocationRegion } from "../../reuni/locationMeta";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
 import { OliveGroveGallery } from "./OliveGroveGallery";
-import {
-  OliveDateIconSvg,
-  OliveLanternDividerSvg,
-  OliveLocationIconSvg,
-  OliveTimeIconSvg,
-  VellumBarakallahuBandSvg,
-} from "./OliveOrnamentsSvg";
+import { OliveIconSvg, OliveLanternDividerSvg } from "./OliveOrnamentsSvg";
 import { OliveSanctuaryOverlay } from "./OliveSanctuaryOverlay";
 import "./olive-grove-lantern.css";
 
 const DEFAULT_ACCOUNTS: AccountItem[] = [
   { id: "bsi", type: "bank", label: "BSI", no: "7189 4412 08", name: "Bpk. Ahmad Fauzan" },
   { id: "bca", type: "bank", label: "BCA", no: "5210 6639 41", name: "Ibu Fatimah Az-Zahra" },
+  { id: "dana", type: "wallet", label: "DANA", no: "0812 3456 7890", name: "Bpk. Ahmad Fauzan" },
 ];
 
-const DEFAULT_DRESSCODE_SWATCHES = ["#6E7F5E", "#8B9C79", "#B38A42", "#F6F1E6", "#314434"];
+const DEFAULT_DRESSCODE_SWATCHES = ["#314434", "#6E7F5E", "#C49A4B", "#F6F1E6", "#8B9C79"];
 
 const DEFAULT_RUNDOWN = [
   {
@@ -91,10 +85,10 @@ function parseEventDateObj(tanggal?: string | Date): Date {
   if (tanggal instanceof Date && !isNaN(tanggal.getTime())) return tanggal;
   if (typeof tanggal === "string" && tanggal.trim()) {
     const clean = tanggal.trim().slice(0, 10);
-    const parsed = new Date(`${clean}T10:00:00+07:00`);
+    const parsed = new Date(`${clean}T09:00:00+07:00`);
     if (!isNaN(parsed.getTime())) return parsed;
   }
-  return new Date("2026-09-19T10:00:00+07:00");
+  return new Date("2026-09-19T09:00:00+07:00");
 }
 
 function buildCalendarMonth(dateObj: Date) {
@@ -130,966 +124,896 @@ export default function OliveGroveLanternTheme({
     guest?.trim() ||
     searchParams?.get("to")?.trim() ||
     searchParams?.get("tamu")?.trim() ||
-    "Tamu Undangan";
+    "Bapak/Ibu/Saudara/i";
 
   const [isOpen, setIsOpen] = useState(Boolean(previewMode && previewSection && previewSection > 1));
-  const [isOpening, setIsOpening] = useState(false);
-  const [doorsActive, setDoorsActive] = useState(false);
-  const [doorsOrigin, setDoorsOrigin] = useState<{ x: number; y: number } | null>(null);
-  const sealBtnRef = useRef<HTMLButtonElement | null>(null);
-  const [activeSection, setActiveSection] = useState<"event" | "family">(
-    previewSection === 3 ? "family" : "event"
+  const [openingActive, setOpeningActive] = useState(false);
+  const [activeSection, setActiveSection] = useState<1 | 2>(previewSection === 3 ? 2 : 1);
+
+  const [selectedAccIdx, setSelectedAccIdx] = useState(0);
+  const [copiedAcc, setCopiedAcc] = useState(false);
+
+  const [rsvpNama, setRsvpNama] = useState(
+    guestName !== "Bapak/Ibu/Saudara/i" ? guestName : ""
   );
-  const [turnAnim, setTurnAnim] = useState<"idle" | "out-next" | "out-prev">("idle");
-  const [veilKey, setVeilKey] = useState(0);
-  const [veilActive, setVeilActive] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [rsvpStatus, setRsvpStatus] = useState<"Hadir" | "Tidak Hadir">("Hadir");
+  const [rsvpUcapan, setRsvpUcapan] = useState("");
+  const [rsvpLoading, setRsvpLoading] = useState(false);
+  const [rsvpMsg, setRsvpMsg] = useState<string | null>(null);
 
-  // RSVP state
-  const [rsvpName, setRsvpName] = useState(guestName !== "Tamu Undangan" ? guestName : "");
-  const [rsvpHadir, setRsvpHadir] = useState(true);
-  const [rsvpMessage, setRsvpMessage] = useState("");
-  const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
-  const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
-  const [rsvpError, setRsvpError] = useState<string | null>(null);
+  const [countdown, setCountdown] = useState({
+    days: "00",
+    hours: "00",
+    mins: "00",
+    secs: "00",
+  });
 
-  const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
-  const timerRefs = useRef<number[]>([]);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  // Sync previewSection safely without synchronous setState in effect
+  useEffect(() => {
+    if (!previewMode || !previewSection) return;
+    const tid = window.setTimeout(() => {
+      if (previewSection === 1) {
+        setIsOpen(false);
+        setOpeningActive(false);
+      } else {
+        setIsOpen(true);
+        setActiveSection(previewSection === 3 ? 2 : 1);
+      }
+    }, 0);
+    return () => window.clearTimeout(tid);
+  }, [previewMode, previewSection]);
 
   const effectiveIsOpen = previewMode && previewSection ? previewSection > 1 : isOpen;
-  const effectiveSection: "event" | "family" =
-    previewMode && previewSection
-      ? previewSection >= 3
-        ? "family"
-        : "event"
-      : activeSection;
+  const effectiveSection: 1 | 2 =
+    previewMode && previewSection ? (previewSection === 3 ? 2 : 1) : activeSection;
 
-  // Khitanan Feature Flags (matches Biru Lavender mandatory + recommended defaults, plus optional features)
+  // Feature flags
   const rawFitur = Array.isArray(dj.fitur) ? dj.fitur : [];
   const hasFitur = rawFitur.length > 0;
   const fiturSet = new Set<string>(rawFitur);
   const isOn = (id: string, defaultOn: boolean) => (hasFitur ? fiturSet.has(id) : defaultOn);
 
-  const showTurutMengundang = isOn("turut_mengundang", true);
-  const showHiburan = isOn("hiburan", true);
-  const showAmplop = isOn("amplop", true);
-  const showMusik = isOn("musik", true) && dj.musik_disabled !== true;
-  const showGallery = isOn("galeri", false);
-  const showRundown = isOn("rundown", false);
-  const showDresscode = isOn("dresscode", false);
-
   const activeCategory: CategoryId = (data?.kategori || dj.kategori || "khitanan") as CategoryId;
   const layoutId =
-    dj.layout_id === "galeri" || dj.layout_id === "editorial" ? dj.layout_id : "ringkas";
+    dj.layout_id === "ringkas" || dj.layout_id === "editorial" || dj.layout_id === "galeri"
+      ? dj.layout_id
+      : "galeri";
   const gridSpec = getCategoryGridSpec(activeCategory, layoutId);
 
-  // Content fields matching Khitanan standard (default persona from Olive Grove & Lantern reference)
+  const showCountdown = isOn("countdown", true);
+  const showGallery = gridSpec.galleryVariant !== "none" && isOn("galeri", true);
+  const showRundown = isOn("rundown", true);
+  const showDresscode = isOn("dresscode", true);
+  const showHiburan = isOn("hiburan", true);
+  const showTurutMengundang = isOn("turut_mengundang", true);
+  const showAmplop = isOn("amplop", true);
+  const showMusik = isOn("musik", true) && dj.musik_disabled !== true;
+
+  // Content fields
   const judulSampul = (dj.judul_sampul || "WALIMATUL KHITAN").trim();
-  const labelAcara = (dj.label_acara || "Walimatul Khitan").replace(/:$/, "").trim();
-  const namaAnak = (data?.nama_anak || "Ibrahim Zayn Al-Ghifari").trim();
+  const namaAnak = (data?.nama_anak || "Ananda Zayd Al-Fauzan").trim();
   const namaOrangTua = (data?.nama_orang_tua || "Bpk. Ahmad Fauzan & Ibu Fatimah Az-Zahra").trim();
-  const sekeluarga = (dj.sekeluarga || "Sekeluarga").trim();
-
-  const eventDateObj = parseEventDateObj(data?.tanggal);
-  const eventTargetMs = eventDateObj.getTime();
-  const calendarData = buildCalendarMonth(eventDateObj);
-
   const hariAcara = (dj.hari_acara || "Sabtu").trim();
   const tanggalAcara = (dj.tanggal_acara || "19 September 2026").trim();
-  const dateDisplay = (dj.tanggal_sampul || `${hariAcara}, ${tanggalAcara}`).trim();
-  const timeDisplay = formatEventTime(dj.jam_acara || data?.jam, "Pukul 10.00 WIB s/d Selesai");
-  const tempatSingkat = (dj.tempat_singkat || "The Olive Courtyard Pavilion, Jakarta").trim();
+  const tanggalSampul = (dj.tanggal_sampul || `${hariAcara}, ${tanggalAcara}`).trim();
+  const jamAcara = formatEventTime(dj.jam_acara || data?.jam, "Pukul 09.00 WIB s/d Selesai");
   const lokasi = (
-    data?.lokasi || "The Olive Courtyard Pavilion, Jl. Teuku Umar No. 18, Menteng, Jakarta Pusat"
+    data?.lokasi || "Paviliun Taman Zaitun Al-Hidayah, Menteng, Jakarta Pusat"
   ).trim();
-  const dynamicRegion = extractLocationRegion(dj.tempat_singkat, data?.lokasi, "OLIVE SANCTUARY");
-  const eventYear = eventDateObj.getFullYear();
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lokasi)}`;
-
-  const hiburan = (data?.hiburan || "Gambus & Hadroh Syukuran").trim();
-  const alamatKeluarga = (
-    dj.alamat_keluarga || "Jl. Teuku Umar No. 18, Menteng\nJakarta Pusat"
-  ).trim();
+  const hiburan = (data?.hiburan || "Gambus Syukuran, Shalawat & Rebana Akustik").trim();
   const ayat = (
-    data?.ayat?.trim() ||
-    "Ya Tuhanku, anugerahkanlah kepadaku dari sisi-Mu seorang anak yang baik (sholeh). Sesungguhnya Engkau Maha Pendengar do'a. (QS. Ali Imran: 38)"
+    data?.ayat ||
+    "Ya Allah, berkahilah putra kami dalam ilmu dan imannya, jadikanlah ia anak yang sholeh, penyejuk hati orang tua, dan penerang bagi sesama."
   ).trim();
   const footerText = (
-    dj.footer_text ||
-    "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan do'a restu kepada putra kami."
+    dj.footer_text || "Jazakumullahu khairan katsiran atas doa restu dan kehadiran Bapak/Ibu/Saudara/i."
   ).trim();
 
-  const hostList: HostPerson[] =
-    Array.isArray(data?.orang_berbahagia) &&
-    data.orang_berbahagia.some((p) => p?.nama?.trim())
-      ? data.orang_berbahagia.filter((p) => p?.nama?.trim())
-      : DEFAULT_HOSTS;
+  const coverPhotoUrl = (data?.foto_cover || "").trim();
+  const childPhotoUrl = (data?.foto_acara || data?.foto_cover || "").trim();
 
-  const turutList =
-    Array.isArray(data?.turut_mengundang) &&
-    data.turut_mengundang.some((t) => Boolean(t && t.trim()))
-      ? data.turut_mengundang.filter((t) => Boolean(t && t.trim()))
-      : DEFAULT_TURUT_MENGUNDANG;
-
-  const accounts: AccountItem[] =
-    Array.isArray(data?.rekening) && data.rekening.length > 0 ? data.rekening : DEFAULT_ACCOUNTS;
+  const eventDateObj = parseEventDateObj(data?.tanggal);
+  const eventTargetMs = eventDateObj.getTime();
+  const calendar = buildCalendarMonth(eventDateObj);
 
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
 
-  const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
-
-  const dresscodeNote = (dj.dresscode_note || "Sage Olive, Cream & Modest Smart Attire").trim();
+  const dresscodeNote = (
+    dj.dresscode_note || "Busana Muslim Rapi & Teduh — Hijau Zaitun, Sage, Kuningan Emas, atau Gading"
+  ).trim();
   const dresscodeSwatches = resolveDresscodeColors(
     dj.dresscode_colors,
     dresscodeNote,
     DEFAULT_DRESSCODE_SWATCHES
   );
 
-  const coverChildPhoto = (data?.foto_cover || "").trim();
-  const coverPhotoSrc = coverChildPhoto || "/images/olive-grove-editorial-cover.jpg";
-  const hasCustomCover = Boolean(coverChildPhoto);
-  const childPhoto = (data?.foto_acara || data?.foto_cover || "").trim();
+  const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
 
+  const turutList =
+    Array.isArray(data?.turut_mengundang) && data.turut_mengundang.some((s) => Boolean(s && s.trim()))
+      ? data.turut_mengundang.filter((s) => Boolean(s && s.trim()))
+      : DEFAULT_TURUT_MENGUNDANG;
+
+  const hostsList: HostPerson[] =
+    Array.isArray(data?.orang_berbahagia) && data.orang_berbahagia.length > 0
+      ? data.orang_berbahagia
+      : DEFAULT_HOSTS;
+
+  const accounts =
+    Array.isArray(data?.rekening) && data.rekening.length > 0
+      ? data.rekening
+      : DEFAULT_ACCOUNTS;
+
+  const musikUrl = typeof dj.musik_url === "string" ? dj.musik_url : "";
+  const musikJudul = typeof dj.musik_judul === "string" ? dj.musik_judul : "Shalawat Taman Zaitun";
+  const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
+  const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
+
+  // Countdown tick keyed strictly on primitive eventTargetMs
   useEffect(() => {
-    const tick = () => {
+    const update = () => {
       const diff = Math.max(0, eventTargetMs - Date.now());
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
       const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
       const mins = Math.floor((diff / (1000 * 60)) % 60);
       const secs = Math.floor((diff / 1000) % 60);
-      setCountdown({ days, hours, mins, secs });
+      setCountdown({
+        days: String(days).padStart(2, "0"),
+        hours: String(hours).padStart(2, "0"),
+        mins: String(mins).padStart(2, "0"),
+        secs: String(secs).padStart(2, "0"),
+      });
     };
-    tick();
-    const id = window.setInterval(tick, 1000);
+    update();
+    const id = window.setInterval(update, 1000);
     return () => window.clearInterval(id);
   }, [eventTargetMs]);
 
+  // Smooth scroll-motion observer with 2-frame settle so Section 2 animates sequentially as user scrolls
   useEffect(() => {
-    const timers = timerRefs.current;
+    if (!effectiveIsOpen) return;
+    const rootEl = stageRef.current;
+    if (!rootEl) return;
+
+    const targets = Array.from(rootEl.querySelectorAll<HTMLElement>(".ogl-reveal"));
+    if (targets.length === 0) return;
+
+    if (previewMode) {
+      targets.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    targets.forEach((el) => el.classList.remove("is-visible"));
+
+    let observer: IntersectionObserver | null = null;
+    let raf1 = 0;
+    let raf2 = 0;
+
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer?.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -36px 0px" }
+        );
+        targets.forEach((el) => observer?.observe(el));
+      });
+    });
+
     return () => {
-      timers.forEach((id) => window.clearTimeout(id));
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      observer?.disconnect();
     };
+  }, [effectiveIsOpen, effectiveSection, previewMode]);
+
+  const handleOpenInvitation = () => {
+    if (openingActive || effectiveIsOpen) return;
+    setOpeningActive(true);
+  };
+
+  const handleOverlayReveal = useCallback(() => {
+    if (!previewMode) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+    }
+    setIsOpen(true);
+    setActiveSection(1);
+    onPreviewSectionChange?.(2);
+  }, [onPreviewSectionChange, previewMode]);
+
+  const handleOverlayComplete = useCallback(() => {
+    setOpeningActive(false);
   }, []);
 
-  const handleOpenSanctuary = () => {
-    if (previewMode) {
-      onPreviewSectionChange?.(2);
-      return;
+  const handleSwitchSection = (nextSec: 1 | 2) => {
+    if (nextSec === effectiveSection) return;
+    if (!previewMode) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
     }
-    if (isOpening || effectiveIsOpen) return;
-    if (sealBtnRef.current) {
-      const rect = sealBtnRef.current.getBoundingClientRect();
-      setDoorsOrigin({
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-      });
-    } else {
-      setDoorsOrigin(null);
-    }
-    setIsOpening(true);
-    setDoorsActive(true);
+    setActiveSection(nextSec);
+    onPreviewSectionChange?.(nextSec === 1 ? 2 : 3);
   };
 
-  const handleDoorsPeak = () => {
-    setIsOpen(true);
-    setIsOpening(false);
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-  };
-
-  const handleDoorsComplete = () => {
-    setDoorsActive(false);
-  };
-
-  const handleSwitchSection = (target: "event" | "family") => {
-    if (previewMode) {
-      onPreviewSectionChange?.(target === "family" ? 3 : 2);
-      return;
-    }
-    if (target === effectiveSection || turnAnim !== "idle") return;
-    setTurnAnim(target === "family" ? "out-next" : "out-prev");
-    setVeilKey((k) => k + 1);
-    setVeilActive(true);
-
-    const t1 = window.setTimeout(() => {
-      setActiveSection(target);
-      setTurnAnim("idle");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 260);
-    const t2 = window.setTimeout(() => {
-      setVeilActive(false);
-    }, 660);
-    timerRefs.current.push(t1, t2);
-  };
-
-  const handleCopy = async (id: string, text: string) => {
+  const activeAccount = accounts[selectedAccIdx] || accounts[0];
+  const handleCopyAccount = async () => {
+    if (!activeAccount?.no) return;
     try {
-      await navigator.clipboard.writeText(text.replace(/\s+/g, ""));
-      setCopiedId(id);
-      const t = window.setTimeout(() => setCopiedId(null), 1800);
-      timerRefs.current.push(t);
+      await navigator.clipboard.writeText(activeAccount.no.replace(/\s+/g, ""));
+      setCopiedAcc(true);
+      window.setTimeout(() => setCopiedAcc(false), 2000);
     } catch {
-      setCopiedId(id);
+      // Ignore clipboard failure
     }
-  };
-
-  const handleBuildGoogleCalendarUrl = () => {
-    const startIso = eventDateObj.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-    const endDate = new Date(eventDateObj.getTime() + 4 * 60 * 60 * 1000);
-    const endIso = endDate.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-    const params = new URLSearchParams({
-      action: "TEMPLATE",
-      text: `${labelAcara} ${namaAnak}`,
-      dates: `${startIso}/${endIso}`,
-      location: lokasi,
-      details: `${labelAcara} ${namaAnak}, Putra dari ${namaOrangTua}`,
-    });
-    return `https://calendar.google.com/calendar/render?${params.toString()}`;
   };
 
   const handleRsvpSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!rsvpName.trim()) {
-      setRsvpError("Mohon tulis nama Anda terlebih dahulu.");
+    if (!rsvpNama.trim() || rsvpLoading) return;
+    if (previewMode) {
+      setRsvpMsg("Pratinjau: Konfirmasi kehadiran & doa restu berhasil dicatat!");
       return;
     }
-    setRsvpError(null);
-    setRsvpSubmitting(true);
-
-    if (previewMode || !data?.slug) {
-      const t = window.setTimeout(() => {
-        setRsvpSubmitting(false);
-        setRsvpSubmitted(true);
-      }, 360);
-      timerRefs.current.push(t);
-      return;
-    }
-
+    setRsvpLoading(true);
+    setRsvpMsg(null);
     try {
       const res = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          slug: data.slug,
-          nama: rsvpName.trim(),
-          hadir: rsvpHadir,
-          ucapan: rsvpMessage.trim(),
+          slug: data?.slug || "olive-grove-lantern",
+          nama: rsvpNama.trim(),
+          hadir: rsvpStatus === "Hadir" ? "Hadir" : "Berhalangan",
+          ucapan: rsvpUcapan.trim(),
         }),
       });
-      if (!res.ok) throw new Error("Gagal mengirim konfirmasi.");
-      setRsvpSubmitted(true);
+      if (!res.ok) throw new Error("Gagal mengirim RSVP");
+      setRsvpMsg("Jazakumullahu khairan! Konfirmasi kehadiran & doa restu Anda telah tercatat.");
+      setRsvpUcapan("");
     } catch {
-      setRsvpError("Konfirmasi belum terkirim, silakan coba lagi sebentar.");
+      setRsvpMsg("Gagal mengirim ucapan. Silakan coba beberapa saat lagi.");
     } finally {
-      setRsvpSubmitting(false);
+      setRsvpLoading(false);
     }
   };
 
-  const musicSrc = typeof dj.musik_url === "string" ? dj.musik_url.trim() : "";
-  const musicTitle =
-    typeof dj.musik_judul === "string" && dj.musik_judul.trim()
-      ? dj.musik_judul.trim()
-      : "Gambus & Shalawat Taman Zaitun";
+  const gallerySectionBlock = showGallery ? (
+    <div className="ogl-reveal is-up">
+      <OliveGroveGallery spec={gridSpec} items={galleryItems} previewMode={previewMode} />
+    </div>
+  ) : null;
 
   return (
-    <div className={`ogl-root${previewMode ? " is-preview" : ""}`}>
-      {/* Full-Bleed Atmospheric Twilight Olive Grove & Hanging Lantern Sanctuary Backdrop */}
-      <div className="ogl-backdrop" aria-hidden="true">
-        {/* Left Swaying Antique-Brass Fanoos Lantern Suspended Inside Left Sanctuary Arch */}
-        <div className="ogl-bg-lantern is-left">
-          <span className="ogl-bg-lantern-chain" />
-          <div className="ogl-bg-lantern-halo" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/olive-grove-fanoos-fly.png"
-            alt=""
-            className="ogl-bg-lantern-img"
-          />
-        </div>
+    <div className={`theme-olive-grove-lantern${previewMode ? " is-preview" : ""}`}>
+      {/* Preserved Olive Twilight Sanctuary Desktop Backdrops */}
+      <div className="ogl-desktop-backdrop" aria-hidden="true" />
 
-        {/* Right Swaying Antique-Brass Fanoos Lantern Suspended Inside Right Sanctuary Arch */}
-        <div className="ogl-bg-lantern is-right">
-          <span className="ogl-bg-lantern-chain" />
-          <div className="ogl-bg-lantern-halo" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/olive-grove-fanoos-fly.png"
-            alt=""
-            className="ogl-bg-lantern-img"
-          />
-        </div>
-
-        {/* Upper-Left & Upper-Right Framing Olive Tree Canopies With Green Olives */}
-        <svg viewBox="0 0 280 220" className="ogl-bg-canopy is-tl" aria-hidden="true">
-          <path
-            d="M-10 18 C 58 26, 126 54, 198 106 C 228 128, 250 148, 266 168"
-            fill="none"
-            stroke="#596E4D"
-            strokeWidth="4.2"
-            strokeLinecap="round"
-          />
-          {[
-            [42, 34, 18],
-            [86, 48, -28],
-            [118, 66, 26],
-            [156, 86, -24],
-            [192, 110, 22],
-            [224, 134, -22],
-          ].map(([cx, cy, rot], idx) => (
-            <ellipse
-              key={idx}
-              cx={cx}
-              cy={cy}
-              rx="22"
-              ry="8.5"
-              transform={`rotate(${rot} ${cx} ${cy})`}
-              fill={idx % 2 === 0 ? "#6C825D" : "#4E6344"}
-              stroke="#C9A55A"
-              strokeWidth="0.9"
-              opacity="0.88"
-            />
-          ))}
-          <circle cx="98" cy="64" r="6.8" fill="#92A670" stroke="#36482F" strokeWidth="1.2" />
-          <circle cx="174" cy="108" r="6.2" fill="#92A670" stroke="#36482F" strokeWidth="1.2" />
-        </svg>
-
-        <svg viewBox="0 0 280 220" className="ogl-bg-canopy is-tr" aria-hidden="true">
-          <path
-            d="M290 18 C 222 26, 154 54, 82 106 C 52 128, 30 148, 14 168"
-            fill="none"
-            stroke="#596E4D"
-            strokeWidth="4.2"
-            strokeLinecap="round"
-          />
-          {[
-            [238, 34, -18],
-            [194, 48, 28],
-            [162, 66, -26],
-            [124, 86, 24],
-            [88, 110, -22],
-            [56, 134, 22],
-          ].map(([cx, cy, rot], idx) => (
-            <ellipse
-              key={idx}
-              cx={cx}
-              cy={cy}
-              rx="22"
-              ry="8.5"
-              transform={`rotate(${rot} ${cx} ${cy})`}
-              fill={idx % 2 === 0 ? "#6C825D" : "#4E6344"}
-              stroke="#C9A55A"
-              strokeWidth="0.9"
-              opacity="0.88"
-            />
-          ))}
-          <circle cx="182" cy="64" r="6.8" fill="#92A670" stroke="#36482F" strokeWidth="1.2" />
-          <circle cx="106" cy="108" r="6.2" fill="#92A670" stroke="#36482F" strokeWidth="1.2" />
-        </svg>
-      </div>
-
-      {/* Gently Drifting Olive Leaves, Glowing Lantern Embers & 8-Point Islamic Stars */}
+      {/* GPU-Composited Falling Olive Leaves, Lantern Glows & Islamic Stars */}
       <FallingOliveLantern />
 
-      {/* 60–120fps Sage Olive Sanctuary Doors & Glowing Brass Fanoos Opening Engine */}
-      <OliveSanctuaryOverlay
-        active={doorsActive}
-        origin={doorsOrigin}
-        onDoorsPeak={handleDoorsPeak}
-        onComplete={handleDoorsComplete}
-      />
-
-      {/* 60fps Warm Lantern & Sage Veil for Section 2 <-> Section 3 Turn */}
-      <div
-        key={veilKey}
-        className={`ogl-lantern-veil${veilActive ? " is-sweeping" : ""}`}
-        aria-hidden="true"
-      />
-
-      {/* Music Player (Default ON for Khitanan when audio URL is set, toggleable) */}
-      {showMusik && musicSrc && effectiveIsOpen && !previewMode ? (
+      {/* Music Player mounted when opened or during Fanoos transition */}
+      {showMusik && musikUrl && !previewMode && (effectiveIsOpen || openingActive) ? (
         <MusicPlayer
-          src={musicSrc}
-          title={musicTitle}
-          startTime={dj.musik_start}
-          endTime={dj.musik_end}
+          src={musikUrl}
+          title={musikJudul}
+          startTime={musikStart}
+          endTime={musikEnd}
         />
       ) : null}
 
-      {/* ================================================================
-          SECTION 1: SCULPTED DEEP-OLIVE DOME PAVILION & LIVE HANGING FANOOS COVER
-         ================================================================ */}
+      {/* Distinct ~2.75s Fanoos Lantern Approach & Mihrab Step-Through Overlay */}
+      <OliveSanctuaryOverlay
+        active={openingActive}
+        childName={namaAnak}
+        eventTitle={judulSampul}
+        onReveal={handleOverlayReveal}
+        onComplete={handleOverlayComplete}
+      />
+
+      {/* ==================== SECTION 1: 1-SCREEN SCALLOPED MIHRAB & FANOOS PORTAL COVER ==================== */}
       {!effectiveIsOpen ? (
-        <main className="ogl-cover-stage">
-          <div className={`ogl-dome-pavilion-wrap${isOpening ? " is-opening" : ""}`}>
-            <article
-              className="ogl-dome-pavilion"
-              aria-label="Sampul Undangan Khitanan Olive Grove & Lantern"
-            >
-              {/* Sculpted Deep Forest-Olive Pointed-Arch Sanctuary Dome Window */}
-              <div
-                className="ogl-dome-viewport"
-                onClick={handleOpenSanctuary}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleOpenSanctuary();
-                  }
-                }}
-                aria-label="Ketuk lentera Fanoos taman zaitun untuk menyalakan cahaya dan membuka undangan"
-              >
-                {/* Admin Child Cover Photo or Crisp Twilight Olive Courtyard & Fanoos Lantern */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={coverPhotoSrc}
-                  alt={
-                    hasCustomCover
-                      ? `Potret ${namaAnak}`
-                      : "Taman Zaitun & Lentera Fanoos Olive Grove & Lantern"
-                  }
-                  className={`ogl-dome-photo${hasCustomCover ? " is-custom" : ""}`}
-                  style={hasCustomCover ? { objectPosition: "center 22%" } : undefined}
-                />
+        <section
+          className={`ogl-cover${openingActive ? " is-launching" : ""}`}
+          aria-label="Sampul Undangan Olive Grove & Lantern"
+        >
+          <div className="ogl-portal-stage">
+            {/* Layer 1: Living Twilight Olive Grove Sanctuary World behind Scalloped Mihrab */}
+            <div className="ogl-portal-world-mask" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/olive-grove-lantern/ogl-courtyard-world.jpg"
+                alt=""
+                className="ogl-portal-world-img"
+              />
+              <div className="ogl-portal-world-glaze" />
+            </div>
 
-                {/* Living Warm Candlelight Flicker Over the Hanging Brass Fanoos */}
-                {!hasCustomCover ? (
-                  <div
-                    className={`ogl-dome-lantern-halo${isOpening ? " is-kindling" : ""}`}
-                    aria-hidden="true"
-                  />
-                ) : null}
+            {/* Layer 2: Sculpted Limestone Scalloped Mihrab Portal Arch with Olive Branches */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/olive-grove-lantern/ogl-mihrab-portal.png"
+              alt=""
+              aria-hidden="true"
+              className="ogl-portal-mihrab-img"
+            />
 
-                {/* Top Dynamic Sanctuary Location & Year Crown Pill */}
-                <div className="ogl-dome-crown-bar">
-                  <span className="ogl-dome-pill">☪ {dynamicRegion}</span>
-                  <span className="ogl-dome-pill is-gold">{eventYear}</span>
-                </div>
+            {/* Layer 3: Swinging Pierced-Brass Fanoos Lantern at Mihrab Arch Apex */}
+            <div className="ogl-portal-fanoos-wrap" aria-hidden="true">
+              <div className="ogl-portal-fanoos-halo" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/olive-grove-lantern/ogl-hanging-fanoos.png"
+                alt=""
+                className="ogl-portal-fanoos-img"
+              />
+            </div>
 
-                <div className="ogl-dome-arch-rim" aria-hidden="true" />
-              </div>
+            {/* Layer 4: Foreground Left Olive Tree & Right Glowing Floor Fanoos Pair */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/olive-grove-lantern/ogl-olive-tree-left.png"
+              alt=""
+              aria-hidden="true"
+              className="ogl-portal-prop is-left"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/olive-grove-lantern/ogl-lanterns-right.png"
+              alt=""
+              aria-hidden="true"
+              className="ogl-portal-prop is-right"
+            />
 
-              {/* Frosted Vellum Arabic "Barakallahu Fiikum" Ribbon + Interactive Brass Fanoos Wax Seal */}
-              <div className="ogl-dome-sash-wrap">
-                <div className="ogl-sash-vellum" aria-hidden="true">
-                  <VellumBarakallahuBandSvg className="ogl-sash-vellum-svg" />
-                </div>
-                <button
-                  ref={sealBtnRef}
-                  type="button"
-                  className={`ogl-folio-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                  onClick={handleOpenSanctuary}
-                  aria-label="Ketuk segel lilin lentera kuningan untuk membuka undangan"
-                >
+            {/* Layer 5: Floating Deep Olive & Brushed Brass Sanctuary Blessing Card */}
+            <div className="ogl-cover-card">
+              {coverPhotoUrl ? (
+                <div className="ogl-cover-cameo">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/olive-grove-wax-seal.png"
-                    alt="Segel Lilin Lentera Kuningan Antik"
-                    className="ogl-folio-seal-img"
-                  />
-                </button>
-              </div>
-
-              {/* Deep Forest-Olive & Antique-Gold Sanctuary Pedestal Base */}
-              <section
-                className="ogl-dome-pedestal"
-                aria-label="Informasi Utama Walimatul Khitan Olive Grove & Lantern"
-              >
-                <div className="ogl-dome-kicker">{labelAcara}</div>
-                <h1 className="ogl-dome-title">{namaAnak}</h1>
-                <div className="ogl-dome-parents">Putra dari {namaOrangTua}</div>
-                <OliveLanternDividerSvg className="ogl-dome-divider" />
-                <div className="ogl-dome-datetime">
-                  {dateDisplay} · {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
+                  <img src={coverPhotoUrl} alt={namaAnak} className="ogl-cover-cameo-img" />
                 </div>
-                <div className="ogl-dome-venue">{tempatSingkat}</div>
-                {showDresscode ? (
-                  <div className="ogl-dome-dress">Dress Code: {dresscodeNote}</div>
-                ) : null}
-
-                {/* Warm Cream Parchment High-Contrast Guest Plaque */}
-                <div className="ogl-dome-guest">
-                  <span className="ogl-dome-guest-kicker">Kepada Yth. Bapak / Ibu / Saudara/i</span>
-                  <strong className="ogl-dome-guest-name">{guestName}</strong>
-                  <span className="ogl-dome-guest-note">
-                    Mohon maaf apabila ada kesalahan dalam penulisan nama/gelar
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  className="ogl-dome-open-btn"
-                  onClick={handleOpenSanctuary}
-                  disabled={isOpening}
-                >
-                  <span>
-                    {isOpening ? "Menyalakan Lentera Fanoos..." : "Nyalakan Lentera & Buka"}
-                  </span>
-                  <span aria-hidden="true">→</span>
-                </button>
-                <span className="ogl-dome-hint">
-                  Ketuk lentera Fanoos, segel lilin, atau tombol di atas untuk membuka undangan
+              ) : (
+                <span className="ogl-cover-bismillah" lang="ar">
+                  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
                 </span>
-              </section>
-            </article>
-          </div>
-        </main>
-      ) : (
-        /* ================================================================
-           OPENED INVITATION: SECTION 2 (ACARA & PROFIL) & SECTION 3 (KELUARGA, AMPLOP & RSVP)
-           ================================================================ */
-        <main className="ogl-content-shell">
-          {effectiveSection === "event" ? (
-            <article
-              key="section-event"
-              className={`ogl-sheet${
-                turnAnim === "out-next"
-                  ? " is-turning-out-next"
-                  : turnAnim === "out-prev"
-                    ? " is-turning-out-prev"
-                    : ""
-              }`}
-            >
-              {/* Hero Welcome Header — Profil Ananda & Doa Pembuka (Required) */}
-              <header className="ogl-hero-banner">
-                <div className="ogl-hero-arch-frame">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={childPhoto || "/images/olive-grove-editorial-cover.jpg"}
-                    alt={childPhoto ? `Potret ${namaAnak}` : "Lentera Fanoos & Taman Zaitun"}
-                    className="ogl-hero-arch-img"
-                    style={childPhoto ? { objectPosition: "center 22%" } : undefined}
-                  />
-                </div>
-                <span className="ogl-kicker">{judulSampul}</span>
-                <p className="ogl-arabic-blessing" lang="ar" dir="rtl">
-                  بَارَكَ اللَّهُ فِيكُمْ
-                </p>
-                <p className="ogl-salam">Assalamu&apos;alaikum Wr. Wb.</p>
-                <p className="ogl-opening-copy">
-                  Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan{" "}
-                  <strong>{labelAcara.toLowerCase()}</strong> putra kami tercinta:
-                </p>
+              )}
 
-                <h1 className="ogl-hero-title">{namaAnak}</h1>
-                <div className="ogl-hero-parents">Putra dari {namaOrangTua}</div>
-                <OliveLanternDividerSvg className="ogl-deco-divider" />
+              <span className="ogl-cover-badge">{judulSampul}</span>
+              <h1 className="ogl-cover-name">{namaAnak}</h1>
+              <p className="ogl-cover-date">
+                {tanggalSampul}
+                <span> · </span>
+                {jamAcara.replace(/ s\/d Selesai/i, "")}
+              </p>
 
-                {/* Hitung Mundur Menuju Hari Acara (Required) */}
-                <div className="ogl-countdown-grid" aria-label="Hitung mundur hari acara">
-                  <div className="ogl-countdown-box">
-                    <span className="ogl-countdown-num">{countdown.days}</span>
-                    <span className="ogl-countdown-lbl">Hari</span>
-                  </div>
-                  <div className="ogl-countdown-box">
-                    <span className="ogl-countdown-num">{countdown.hours}</span>
-                    <span className="ogl-countdown-lbl">Jam</span>
-                  </div>
-                  <div className="ogl-countdown-box">
-                    <span className="ogl-countdown-num">{countdown.mins}</span>
-                    <span className="ogl-countdown-lbl">Menit</span>
-                  </div>
-                  <div className="ogl-countdown-box">
-                    <span className="ogl-countdown-num">{countdown.secs}</span>
-                    <span className="ogl-countdown-lbl">Detik</span>
-                  </div>
-                </div>
-              </header>
-
-              {/* Detail Acara & Lokasi (Required — format lengkap Khitanan + Custom Pointed-Arch Icons!) */}
-              <section className="ogl-block">
-                <div className="ogl-section-head">
-                  <span className="ogl-kicker">{tempatSingkat}</span>
-                  <h2 className="ogl-section-title">Waktu &amp; Lokasi Acara</h2>
-                  <OliveLanternDividerSvg className="ogl-deco-divider" />
-                </div>
-
-                <div className="ogl-event-grid">
-                  <div className="ogl-info-list">
-                    <div className="ogl-info-row">
-                      <span className="ogl-info-dot" aria-hidden="true">
-                        <OliveDateIconSvg className="ogl-info-svg" />
-                      </span>
-                      <div>
-                        <span className="ogl-info-label">Hari &amp; Tanggal</span>
-                        <span className="ogl-info-val">
-                          {hariAcara}, {tanggalAcara}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="ogl-info-row">
-                      <span className="ogl-info-dot" aria-hidden="true">
-                        <OliveTimeIconSvg className="ogl-info-svg" />
-                      </span>
-                      <div>
-                        <span className="ogl-info-label">Waktu Pelaksanaan</span>
-                        <span className="ogl-info-val">{timeDisplay}</span>
-                      </div>
-                    </div>
-                    <div className="ogl-info-row">
-                      <span className="ogl-info-dot" aria-hidden="true">
-                        <OliveLocationIconSvg className="ogl-info-svg" />
-                      </span>
-                      <div>
-                        <span className="ogl-info-label">Tempat Acara</span>
-                        <span className="ogl-info-val">{lokasi}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Mini Calendar */}
-                  <div className="ogl-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
-                    <div className="ogl-cal-month">{calendarData.monthYear}</div>
-                    <div className="ogl-cal-grid">
-                      {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
-                        <span key={i} className="ogl-cal-dow">
-                          {dow}
-                        </span>
-                      ))}
-                      {calendarData.cells.map((day, idx) => (
-                        <span
-                          key={idx}
-                          className={`ogl-cal-day${
-                            day === calendarData.highlightDay ? " is-today" : ""
-                          }`}
-                        >
-                          {day ?? ""}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="ogl-action-row">
-                  <a
-                    href={previewMode ? undefined : mapsUrl}
-                    target={previewMode ? undefined : "_blank"}
-                    rel={previewMode ? undefined : "noreferrer"}
-                    onClick={previewMode ? (e) => e.preventDefault() : undefined}
-                    className="ogl-btn-primary"
-                  >
-                    <span>Lihat Lokasi di Google Maps</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                  <a
-                    href={previewMode ? undefined : handleBuildGoogleCalendarUrl()}
-                    target={previewMode ? undefined : "_blank"}
-                    rel={previewMode ? undefined : "noreferrer"}
-                    onClick={previewMode ? (e) => e.preventDefault() : undefined}
-                    className="ogl-btn-secondary"
-                  >
-                    <span>Simpan ke Kalender</span>
-                  </a>
-                </div>
-              </section>
-
-              {/* INFO HIBURAN (Recommended Default ON) */}
-              {showHiburan && hiburan ? (
-                <section className="ogl-block ogl-hiburan-box">
-                  <span className="ogl-kicker">Hiburan Acara</span>
-                  <div className="ogl-hiburan-name">&ldquo; {hiburan} &rdquo;</div>
-                </section>
-              ) : null}
-
-              {/* GALERI FOTO ANANDA & KELUARGA (Optional — tampil otomatis bila aktif) */}
-              {showGallery ? (
-                <OliveGroveGallery
-                  spec={gridSpec}
-                  items={galleryItems}
-                  previewMode={previewMode}
-                />
-              ) : null}
-
-              {/* RUNDOWN ACARA (Optional — tampil otomatis bila aktif) */}
-              {showRundown ? (
-                <section className="ogl-block">
-                  <div className="ogl-section-head">
-                    <span className="ogl-kicker">Rangkaian Acara Syukuran</span>
-                    <h2 className="ogl-section-title">Susunan Acara</h2>
-                    <OliveLanternDividerSvg className="ogl-deco-divider" />
-                  </div>
-                  <div className="ogl-rundown-list">
-                    {rundownItems.map((item, idx) => (
-                      <div key={idx} className="ogl-rundown-item">
-                        {item.time ? <span className="ogl-rundown-time">{item.time} WIB</span> : null}
-                        <div className="ogl-rundown-title">{item.title}</div>
-                        {item.desc ? <p className="ogl-rundown-desc">{item.desc}</p> : null}
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              {/* DRESSCODE TAMU (Optional — tampil otomatis bila aktif) */}
-              {showDresscode ? (
-                <section className="ogl-block">
-                  <div className="ogl-section-head">
-                    <span className="ogl-kicker">Nuansa Busana Tamu</span>
-                    <h2 className="ogl-section-title">Dresscode</h2>
-                    <OliveLanternDividerSvg className="ogl-deco-divider" />
-                  </div>
-                  <div className="ogl-swatches" aria-label="Palet warna busana">
-                    {dresscodeSwatches.map((hex, idx) => (
-                      <span
-                        key={`${hex}-${idx}`}
-                        className="ogl-swatch"
-                        style={{ backgroundColor: hex }}
-                        title={hex}
-                      />
-                    ))}
-                  </div>
-                  <p className="ogl-dress-note">{dresscodeNote}</p>
-                </section>
-              ) : null}
-
-              {/* Penutup Salam & Kami yang Berbahagia (Required) */}
-              <section className="ogl-block ogl-hosts-closing">
-                <p className="ogl-honor-copy">{footerText}</p>
-                <p className="ogl-salam" style={{ marginTop: 10 }}>
-                  Wassalamu&apos;alaikum Wr. Wb.
-                </p>
-                <div className="ogl-hosts-grid">
-                  {hostList.map((host, idx) => (
-                    <div key={idx} className="ogl-host-card">
-                      <strong className="ogl-host-name">{host.nama}</strong>
-                      {host.keterangan ? (
-                        <span className="ogl-host-desc">{host.keterangan}</span>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
-                <div className="ogl-sekeluarga">{sekeluarga}</div>
-              </section>
-
-              <div className="ogl-nav-row">
-                <button
-                  type="button"
-                  className="ogl-nav-btn"
-                  onClick={() => handleSwitchSection("family")}
-                >
-                  <span>Keluarga, Doa &amp; RSVP</span>
-                  <span aria-hidden="true">→</span>
-                </button>
+              <div className="ogl-cover-guest">
+                <span className="ogl-cover-guest-lbl">Kepada Yth.</span>
+                <strong className="ogl-cover-guest-val">{guestName}</strong>
               </div>
-            </article>
-          ) : (
-            /* ============================================================
-               SECTION 3: KELUARGA, TURUT MENGUNDANG, AYAT, AMPLOP & RSVP
-               ============================================================ */
-            <article
-              key="section-family"
-              className={`ogl-sheet${
-                turnAnim === "out-next"
-                  ? " is-turning-out-next"
-                  : turnAnim === "out-prev"
-                    ? " is-turning-out-prev"
-                    : ""
-              }`}
-            >
-              {/* Keluarga & Turut Mengundang + Kutipan Ayat / Doa */}
-              <section className="ogl-block" style={{ marginTop: 0 }}>
-                <div className="ogl-section-head">
-                  <span className="ogl-kicker">Keluarga Besar &amp; Doa Restu</span>
-                  <h2 className="ogl-section-title">
-                    {showTurutMengundang ? "Turut Mengundang & Keluarga" : "Kami yang Berbahagia"}
-                  </h2>
-                  <OliveLanternDividerSvg className="ogl-deco-divider" />
-                </div>
 
-                <div className={`ogl-family-cols${showTurutMengundang ? "" : " is-single"}`}>
-                  {showTurutMengundang ? (
-                    <div className="ogl-turut-card">
-                      <h3 className="ogl-sub-heading">Turut Mengundang</h3>
-                      <ol className="ogl-turut-ol">
-                        {turutList.map((item, idx) => (
-                          <li key={idx}>
-                            {item.startsWith(`${idx + 1}.`) ? item : `${idx + 1}. ${item}`}
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                  ) : null}
-
-                  <div className="ogl-berbahagia-card">
-                    <h3 className="ogl-sub-heading">Kami yang Berbahagia</h3>
-                    <div className="ogl-berbahagia-list">
-                      {hostList.map((host, idx) => (
-                        <div key={idx} className="ogl-berbahagia-item">
-                          <strong>{host.nama}</strong>
-                          {host.keterangan ? <p>{host.keterangan}</p> : null}
-                        </div>
-                      ))}
-                    </div>
-                    <div className="ogl-family-rule" />
-                    <p className="ogl-family-address">{alamatKeluarga}</p>
-                  </div>
-                </div>
-
-                <blockquote className="ogl-verse">&ldquo; {ayat} &rdquo;</blockquote>
-              </section>
-
-              {/* Amplop Digital (Recommended Default ON, toggleable) */}
-              {showAmplop ? (
-                <section className="ogl-block">
-                  <div className="ogl-section-head">
-                    <span className="ogl-kicker">Tanda Kasih &amp; Doa</span>
-                    <h2 className="ogl-section-title">Amplop Digital</h2>
-                    <OliveLanternDividerSvg className="ogl-deco-divider" />
-                  </div>
-                  <div className="ogl-account-grid">
-                    {accounts.map((acc, idx) => {
-                      const accKey = acc.id || `${acc.label}-${idx}`;
-                      const isCopied = copiedId === accKey;
-                      return (
-                        <div key={accKey} className="ogl-account-card">
-                          <div>
-                            <div className="ogl-account-bank">{acc.label}</div>
-                            <div className="ogl-account-no">{acc.no}</div>
-                            <div className="ogl-account-name">a.n. {acc.name}</div>
-                          </div>
-                          <button
-                            type="button"
-                            className={`ogl-copy-btn${isCopied ? " is-copied" : ""}`}
-                            onClick={() => handleCopy(accKey, acc.no)}
-                          >
-                            {isCopied ? "Tersalin ✓" : "Salin"}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              ) : null}
-
-              {/* RSVP & Ucapan Doa (Required) */}
-              <section className="ogl-rsvp-section">
+              <button
+                type="button"
+                onClick={handleOpenInvitation}
+                className="ogl-open-btn"
+              >
+                <span>Buka Undangan</span>
+                <span className="ogl-open-arrow" aria-hidden="true">
+                  →
+                </span>
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : (
+        /* ==================== OPENED STAGE: SEAMLESS DEEP OLIVE SANCTUARY & BRASS FOLIO ==================== */
+        <main ref={stageRef} className="ogl-main-stage">
+          <div className="ogl-folio-column">
+            {/* Top Living Twilight Olive Grove Hero Banner */}
+            <header className="ogl-hero-banner">
+              <div className="ogl-hero-world-wrap">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/olive-grove-wax-seal.png"
-                  alt="Segel Lilin Lentera Kuningan Antik"
-                  className="ogl-rsvp-seal"
+                  src="/images/olive-grove-lantern/ogl-courtyard-world.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="ogl-hero-world-img"
                 />
-                <div className="ogl-section-head">
-                  <span className="ogl-kicker">Barakallahu Fiikum · Konfirmasi Kehadiran</span>
-                  <h2 className="ogl-section-title">Doa &amp; RSVP</h2>
-                  <OliveLanternDividerSvg className="ogl-deco-divider" />
+                <div className="ogl-hero-scrim" aria-hidden="true" />
+
+                {/* Swinging Pierced-Brass Fanoos hanging at top of Hero */}
+                <div className="ogl-hero-fanoos-wrap" aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/olive-grove-lantern/ogl-hanging-fanoos.png"
+                    alt=""
+                    className="ogl-hero-fanoos-img"
+                  />
                 </div>
 
-                {rsvpSubmitted ? (
-                  <div className="ogl-rsvp-done">
-                    <h4>Jazakumullahu Khairan, {rsvpName || guestName}</h4>
-                    <p>
-                      Terima kasih atas konfirmasi kehadiran serta untaian doa restu yang tulus untuk{" "}
-                      <strong>{namaAnak}</strong>. Semoga Allah SWT melimpahkan keberkahan bagi Anda sekeluarga.
+                <div className="ogl-hero-copy">
+                  <span className="ogl-hero-badge">{judulSampul}</span>
+                  <h1 className="ogl-hero-name">{namaAnak}</h1>
+                  <p className="ogl-hero-date">{tanggalSampul}</p>
+                </div>
+              </div>
+
+              {/* Seamless Travertine, Olive Raw Silk & Olive-Wood Tasbih Ledge */}
+              <div className="ogl-ledge-strip" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/olive-grove-lantern/ogl-olive-ledge.jpg"
+                  alt=""
+                  className="ogl-ledge-img"
+                />
+                <div className="ogl-ledge-fade" />
+              </div>
+            </header>
+
+            {/* Continuous Seamless Deep Olive Sanctuary & Warm Brass Folio Body */}
+            <div key={`ogl-sec-${effectiveSection}`} className="ogl-folio-body">
+              {effectiveSection === 1 ? (
+                /* ==================== SECTION 1: DETAIL KHITANAN ==================== */
+                <>
+                  {/* PROFIL PUTRA KHITAN & DOA PEMBUKA */}
+                  <section className="ogl-block ogl-profile-block ogl-reveal is-up">
+                    <p className="ogl-salam-ar" lang="ar">
+                      بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
                     </p>
-                  </div>
-                ) : (
-                  <form className="ogl-form" onSubmit={handleRsvpSubmit}>
-                    <div className="ogl-field">
-                      <label htmlFor="ogl-rsvp-name" className="ogl-field-label">
-                        Nama Lengkap
-                      </label>
-                      <input
-                        id="ogl-rsvp-name"
-                        type="text"
-                        className="ogl-input"
-                        placeholder="Tuliskan nama lengkap Anda"
-                        value={rsvpName}
-                        onChange={(e) => setRsvpName(e.target.value)}
-                        required
-                      />
-                    </div>
+                    <p className="ogl-salam-latin">Assalamu&apos;alaikum Warahmatullahi Wabarakatuh</p>
+                    <p className="ogl-intro-text">
+                      Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i
+                      untuk menghadiri tasyakuran Walimatul Khitan putra tercinta kami:
+                    </p>
 
-                    <div className="ogl-field">
-                      <span className="ogl-field-label">Konfirmasi Kehadiran</span>
-                      <div className="ogl-attend-row">
-                        <button
-                          type="button"
-                          className={`ogl-attend-btn${rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(true)}
-                        >
-                          ✓ Insya Allah Hadir
-                        </button>
-                        <button
-                          type="button"
-                          className={`ogl-attend-btn${!rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(false)}
-                        >
-                          Maaf Berhalangan
-                        </button>
+                    {childPhotoUrl ? (
+                      <div className="ogl-child-arch-frame">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={childPhotoUrl} alt={namaAnak} className="ogl-child-arch-img" />
                       </div>
-                    </div>
-
-                    <div className="ogl-field">
-                      <label htmlFor="ogl-rsvp-msg" className="ogl-field-label">
-                        Ucapan &amp; Doa untuk {namaAnak.split(" ")[0] || "Ananda"}
-                      </label>
-                      <textarea
-                        id="ogl-rsvp-msg"
-                        rows={3}
-                        className="ogl-textarea"
-                        placeholder={`Tuliskan ucapan dan doa terbaik untuk ${namaAnak}...`}
-                        value={rsvpMessage}
-                        onChange={(e) => setRsvpMessage(e.target.value)}
-                      />
-                    </div>
-
-                    {rsvpError ? (
-                      <p style={{ color: "#991b1b", fontSize: "0.78rem", fontWeight: 600 }}>
-                        {rsvpError}
-                      </p>
                     ) : null}
 
+                    <h2 className="ogl-child-name">{namaAnak}</h2>
+                    <OliveLanternDividerSvg />
+                    <p className="ogl-child-parents">
+                      Putra Tercinta dari
+                      <strong>{namaOrangTua}</strong>
+                    </p>
+
+                    <blockquote className="ogl-doa-quote">
+                      <span className="ogl-doa-ico">
+                        <OliveIconSvg name="book" size={16} />
+                      </span>
+                      <p>&ldquo;{ayat}&rdquo;</p>
+                    </blockquote>
+                  </section>
+
+                  {/* KARTU KEHORMATAN BARAKALLAHU FIIKUM */}
+                  <section className="ogl-block ogl-reveal is-scale">
+                    <div className="ogl-blessing-pass">
+                      <div className="ogl-blessing-head">
+                        <span className="ogl-blessing-pill">BARAKALLAHU FIIKUM</span>
+                        <span className="ogl-blessing-ar" lang="ar">
+                          بَارَكَ اللَّهُ فِيكُمْ
+                        </span>
+                      </div>
+                      <div className="ogl-blessing-guest">
+                        <span className="ogl-blessing-lbl">Kepada Yth. Tamu Kehormatan</span>
+                        <strong>{guestName}</strong>
+                      </div>
+                      <p className="ogl-blessing-sub">
+                        Kehadiran dan doa restu Bapak/Ibu/Saudara/i menjadi keberkahan dan
+                        kebahagiaan terdalam bagi kami sekeluarga.
+                      </p>
+                    </div>
+                  </section>
+
+                  {/* HITUNG MUNDUR, KALENDER & LOKASI */}
+                  <section className="ogl-block ogl-reveal is-up">
+                    <div className="ogl-section-head">
+                      <span className="ogl-kicker">Save The Blessed Day</span>
+                      <h2 className="ogl-section-title">Waktu &amp; Lokasi</h2>
+                      <OliveLanternDividerSvg />
+                    </div>
+
+                    {showCountdown ? (
+                      <div className="ogl-countdown-grid" aria-label="Hitung mundur acara">
+                        <div className="ogl-count-box">
+                          <span className="ogl-count-val">{countdown.days}</span>
+                          <span className="ogl-count-lbl">Hari</span>
+                        </div>
+                        <div className="ogl-count-box">
+                          <span className="ogl-count-val">{countdown.hours}</span>
+                          <span className="ogl-count-lbl">Jam</span>
+                        </div>
+                        <div className="ogl-count-box">
+                          <span className="ogl-count-val">{countdown.mins}</span>
+                          <span className="ogl-count-lbl">Menit</span>
+                        </div>
+                        <div className="ogl-count-box">
+                          <span className="ogl-count-val">{countdown.secs}</span>
+                          <span className="ogl-count-lbl">Detik</span>
+                        </div>
+                      </div>
+                    ) : null}
+
+                    <div className="ogl-event-card">
+                      <div className="ogl-cal-head">{calendar.monthYear}</div>
+                      <div className="ogl-cal-grid" aria-hidden="true">
+                        {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map((dow) => (
+                          <span key={dow} className="ogl-cal-dow">
+                            {dow}
+                          </span>
+                        ))}
+                        {calendar.cells.map((day, idx) => (
+                          <span
+                            key={idx}
+                            className={`ogl-cal-day${day === calendar.highlightDay ? " is-active" : ""}`}
+                          >
+                            {day ?? ""}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="ogl-detail-list">
+                        <div className="ogl-detail-row">
+                          <span className="ogl-detail-ico">
+                            <OliveIconSvg name="calendar" size={15} />
+                          </span>
+                          <strong>{tanggalSampul}</strong>
+                        </div>
+                        <div className="ogl-detail-row">
+                          <span className="ogl-detail-ico">
+                            <OliveIconSvg name="clock" size={15} />
+                          </span>
+                          <span>{jamAcara}</span>
+                        </div>
+                        <div className="ogl-detail-row">
+                          <span className="ogl-detail-ico">
+                            <OliveIconSvg name="pin" size={15} />
+                          </span>
+                          <span>{lokasi}</span>
+                        </div>
+                      </div>
+
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ogl-maps-btn"
+                      >
+                        <span>Petunjuk Arah Google Maps</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </div>
+                  </section>
+
+                  {/* PANGGUNG JAMUAN TAMAN ZAITUN SHOWCASE */}
+                  <section className="ogl-block ogl-reveal is-scale">
+                    <div className="ogl-stage-card">
+                      <div className="ogl-stage-media">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/olive-grove-lantern/ogl-banquet-stage.jpg"
+                          alt="Panggung Walimatul Khitan Taman Zaitun"
+                          loading="lazy"
+                        />
+                        <div className="ogl-stage-scrim" />
+                        <span className="ogl-stage-tag">MAJLIS TAMAN ZAITUN</span>
+                      </div>
+                      <div className="ogl-stage-copy">
+                        <h4>Jamuan Taman Zaitun &amp; Silaturahmi</h4>
+                        <p>
+                          Ketenangan di bawah naungan pepohonan zaitun dan hangatnya cahaya lentera
+                          Fanoos menemani doa syukur bersama keluarga tercinta.
+                        </p>
+                      </div>
+                    </div>
+                  </section>
+
+                  {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
+
+                  {/* RUNDOWN ACARA */}
+                  {showRundown ? (
+                    <section className="ogl-block ogl-reveal is-left">
+                      <div className="ogl-section-head">
+                        <span className="ogl-kicker">Rangkaian Acara</span>
+                        <h2 className="ogl-section-title">Susunan Acara</h2>
+                        <OliveLanternDividerSvg />
+                      </div>
+                      <div className="ogl-rundown-list">
+                        {rundownItems.map((item, idx) => (
+                          <div key={idx} className="ogl-rundown-item">
+                            {item.time ? (
+                              <span className="ogl-rundown-time">{item.time} WIB</span>
+                            ) : null}
+                            <h4 className="ogl-rundown-title">{item.title}</h4>
+                            {item.desc ? <p className="ogl-rundown-desc">{item.desc}</p> : null}
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
+
+                  {/* DRESSCODE */}
+                  {showDresscode ? (
+                    <section className="ogl-block ogl-reveal is-right">
+                      <div className="ogl-section-head">
+                        <span className="ogl-kicker">Nuansa Busana</span>
+                        <h2 className="ogl-section-title">Dresscode</h2>
+                        <OliveLanternDividerSvg />
+                      </div>
+                      <div className="ogl-dresscode-box">
+                        <div className="ogl-swatch-row">
+                          {dresscodeSwatches.map((hex, idx) => (
+                            <span
+                              key={`${hex}-${idx}`}
+                              className="ogl-swatch-dot"
+                              style={{ backgroundColor: hex }}
+                              aria-hidden="true"
+                            />
+                          ))}
+                        </div>
+                        <p className="ogl-dresscode-note">{dresscodeNote}</p>
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {/* HIBURAN */}
+                  {showHiburan ? (
+                    <section className="ogl-block ogl-reveal is-up">
+                      <div className="ogl-section-head">
+                        <span className="ogl-kicker">Pengiring Syukuran</span>
+                        <h2 className="ogl-section-title">Hiburan</h2>
+                        <OliveLanternDividerSvg />
+                      </div>
+                      <div className="ogl-hiburan-box">
+                        <span className="ogl-hiburan-ico">
+                          <OliveIconSvg name="sparkles" size={18} />
+                        </span>
+                        <p>{hiburan}</p>
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {/* CTA LANJUT KE SECTION 2 */}
+                  <div className="ogl-block ogl-reveal is-up">
                     <button
-                      type="submit"
-                      className="ogl-submit-btn"
-                      disabled={rsvpSubmitting}
+                      type="button"
+                      onClick={() => handleSwitchSection(2)}
+                      className="ogl-primary-btn"
                     >
-                      {rsvpSubmitting ? "Mengirim..." : "Kirim Doa & Konfirmasi"}
+                      <span>Tanda Kasih &amp; Konfirmasi Kehadiran</span>
+                      <span aria-hidden="true">→</span>
                     </button>
-                  </form>
-                )}
-              </section>
+                  </div>
+                </>
+              ) : (
+                /* ==================== SECTION 2: TURUT MENGUNDANG, TANDA KASIH, RSVP & YANG BERBAHAGIA ==================== */
+                <>
+                  {/* TURUT MENGUNDANG (Paling atas Section 2!) */}
+                  {showTurutMengundang && turutList.length > 0 ? (
+                    <section className="ogl-block ogl-reveal is-up">
+                      <div className="ogl-section-head">
+                        <span className="ogl-kicker">Tamu Kehormatan &amp; Keluarga</span>
+                        <h2 className="ogl-section-title">Turut Mengundang</h2>
+                        <OliveLanternDividerSvg />
+                      </div>
+                      <div className="ogl-turut-card">
+                        <ul className="ogl-turut-list">
+                          {turutList.map((nama, idx) => (
+                            <li key={idx} className="ogl-turut-item">
+                              <span className="ogl-turut-ico">
+                                <OliveIconSvg name="users" size={14} />
+                              </span>
+                              <span>{nama}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </section>
+                  ) : null}
 
-              <div className="ogl-nav-row">
-                <button
-                  type="button"
-                  className="ogl-nav-btn is-secondary"
-                  onClick={() => handleSwitchSection("event")}
-                >
-                  <span aria-hidden="true">←</span>
-                  <span>Kembali ke Acara &amp; Profil</span>
-                </button>
-              </div>
+                  {/* AMPLOP DIGITAL / TANDA KASIH */}
+                  {showAmplop ? (
+                    <section className="ogl-block ogl-reveal is-left">
+                      <div className="ogl-section-head">
+                        <span className="ogl-kicker">Tanda Kasih Digital</span>
+                        <h2 className="ogl-section-title">Amplop Digital</h2>
+                        <OliveLanternDividerSvg />
+                      </div>
+                      <p className="ogl-gift-intro">
+                        Doa restu dan kehadiran Bapak/Ibu/Saudara/i merupakan hadiah terindah bagi
+                        putra kami. Bila berkenan mengirimkan tanda kasih secara digital, dapat
+                        melalui rekening berikut:
+                      </p>
 
-              <footer className="ogl-closing">
-                <p className="ogl-closing-text">
-                  Terima kasih atas do&apos;a restu Bapak/Ibu/Saudara/i
-                </p>
-                <div className="ogl-closing-host">
-                  {namaOrangTua} · {sekeluarga}
-                </div>
-              </footer>
-            </article>
-          )}
+                      <div className="ogl-acc-tabs" role="tablist" aria-label="Pilih rekening">
+                        {accounts.map((acc, idx) => (
+                          <button
+                            key={acc.id || idx}
+                            type="button"
+                            role="tab"
+                            aria-selected={selectedAccIdx === idx}
+                            onClick={() => {
+                              setSelectedAccIdx(idx);
+                              setCopiedAcc(false);
+                            }}
+                            className={`ogl-acc-tab${selectedAccIdx === idx ? " is-active" : ""}`}
+                          >
+                            {acc.label}
+                          </button>
+                        ))}
+                      </div>
 
-          {/* Sticky Bottom Navigation (NO Back-to-Cover button!) */}
-          <nav className="ogl-bottom-nav" aria-label="Navigasi halaman undangan">
+                      {activeAccount ? (
+                        <div className="ogl-acc-card">
+                          <div className="ogl-acc-head">
+                            <span className="ogl-acc-badge">{activeAccount.label}</span>
+                            <span className="ogl-acc-ico">
+                              <OliveIconSvg name="gift" size={16} />
+                            </span>
+                          </div>
+                          <div className="ogl-acc-no">{activeAccount.no}</div>
+                          <div className="ogl-acc-name">a.n. {activeAccount.name}</div>
+                          <button
+                            type="button"
+                            onClick={handleCopyAccount}
+                            className="ogl-copy-btn"
+                          >
+                            <OliveIconSvg name={copiedAcc ? "check" : "copy"} size={14} />
+                            <span>{copiedAcc ? "Nomor Tersalin!" : "Salin Nomor Rekening"}</span>
+                          </button>
+                        </div>
+                      ) : null}
+                    </section>
+                  ) : null}
+
+                  {/* KONFIRMASI KEHADIRAN & DOA RESTU (2 OPSI: HADIR / TIDAK HADIR) */}
+                  <section className="ogl-block ogl-reveal is-right">
+                    <div className="ogl-section-head">
+                      <span className="ogl-kicker">R.S.V.P &amp; Doa Restu</span>
+                      <h2 className="ogl-section-title">Konfirmasi Kehadiran</h2>
+                      <OliveLanternDividerSvg />
+                    </div>
+
+                    <form onSubmit={handleRsvpSubmit} className="ogl-rsvp-form">
+                      <div className="ogl-field">
+                        <label htmlFor="ogl-rsvp-nama" className="ogl-label">
+                          Nama Lengkap
+                        </label>
+                        <input
+                          id="ogl-rsvp-nama"
+                          type="text"
+                          required
+                          value={rsvpNama}
+                          onChange={(e) => setRsvpNama(e.target.value)}
+                          placeholder="Masukkan nama Anda"
+                          className="ogl-input"
+                        />
+                      </div>
+
+                      <div className="ogl-field">
+                        <span className="ogl-label">Konfirmasi Kehadiran</span>
+                        <div className="ogl-rsvp-toggle" role="radiogroup" aria-label="Status kehadiran">
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={rsvpStatus === "Hadir"}
+                            onClick={() => setRsvpStatus("Hadir")}
+                            className={`ogl-rsvp-choice${rsvpStatus === "Hadir" ? " is-active" : ""}`}
+                          >
+                            Hadir
+                          </button>
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={rsvpStatus === "Tidak Hadir"}
+                            onClick={() => setRsvpStatus("Tidak Hadir")}
+                            className={`ogl-rsvp-choice${rsvpStatus === "Tidak Hadir" ? " is-active" : ""}`}
+                          >
+                            Tidak Hadir
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="ogl-field">
+                        <label htmlFor="ogl-rsvp-ucapan" className="ogl-label">
+                          Ucapan &amp; Doa untuk Ananda
+                        </label>
+                        <textarea
+                          id="ogl-rsvp-ucapan"
+                          rows={3}
+                          value={rsvpUcapan}
+                          onChange={(e) => setRsvpUcapan(e.target.value)}
+                          placeholder="Tulis doa terbaik untuk ananda..."
+                          className="ogl-textarea"
+                        />
+                      </div>
+
+                      <button type="submit" disabled={rsvpLoading} className="ogl-primary-btn">
+                        {rsvpLoading ? "Mengirim..." : "Kirim Konfirmasi & Doa"}
+                      </button>
+
+                      {rsvpMsg ? <p className="ogl-rsvp-msg">{rsvpMsg}</p> : null}
+                    </form>
+                  </section>
+
+                  {/* YANG BERBAHAGIA (ORANG TUA) */}
+                  <section className="ogl-block ogl-reveal is-up">
+                    <div className="ogl-section-head">
+                      <span className="ogl-kicker">Keluarga Besar</span>
+                      <h2 className="ogl-section-title">Yang Berbahagia</h2>
+                      <OliveLanternDividerSvg />
+                    </div>
+                    <div className="ogl-hosts-grid">
+                      {hostsList.map((host, idx) => (
+                        <div key={idx} className="ogl-host-card">
+                          <span className="ogl-host-ico">
+                            <OliveIconSvg name="heart" size={14} />
+                          </span>
+                          <h4 className="ogl-host-name">{host.nama}</h4>
+                          {host.keterangan ? (
+                            <p className="ogl-host-desc">{host.keterangan}</p>
+                          ) : null}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* GRAND CLOSING TWILIGHT OLIVE SANCTUARY VISTA */}
+                  <footer className="ogl-closing-vista ogl-reveal is-scale">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/olive-grove-lantern/ogl-courtyard-world.jpg"
+                      alt=""
+                      aria-hidden="true"
+                      className="ogl-closing-bg"
+                    />
+                    <div className="ogl-closing-scrim" aria-hidden="true" />
+                    <div className="ogl-closing-content">
+                      <span className="ogl-closing-salam">
+                        Wassalamu&apos;alaikum Warahmatullahi Wabarakatuh
+                      </span>
+                      <h4 className="ogl-closing-name">{namaAnak}</h4>
+                      <p className="ogl-closing-note">{footerText}</p>
+                    </div>
+                  </footer>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* STICKY 2-SECTION NAVIGATION PILL (NO AUTO SCROLL BADGE) */}
+          <nav className="ogl-bottom-nav" aria-label="Navigasi bagian undangan">
             <button
               type="button"
-              className={`ogl-nav-tab${effectiveSection === "event" ? " is-active" : ""}`}
-              onClick={() => handleSwitchSection("event")}
+              onClick={() => handleSwitchSection(1)}
+              className={`ogl-bottom-pill${effectiveSection === 1 ? " is-active" : ""}`}
             >
-              Acara &amp; Profil
+              <OliveIconSvg name="flame" size={14} />
+              <span>Detail Khitanan</span>
             </button>
             <button
               type="button"
-              className={`ogl-nav-tab${effectiveSection === "family" ? " is-active" : ""}`}
-              onClick={() => handleSwitchSection("family")}
+              onClick={() => handleSwitchSection(2)}
+              className={`ogl-bottom-pill${effectiveSection === 2 ? " is-active" : ""}`}
             >
-              Keluarga &amp; RSVP
+              <OliveIconSvg name="gift" size={14} />
+              <span>Tanda Kasih &amp; RSVP</span>
             </button>
           </nav>
         </main>

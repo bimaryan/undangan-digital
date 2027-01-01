@@ -195,3 +195,23 @@ export function OttomanLocationIconSvg({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/**
+ * Delicate Iznik Ceramic Corner Filigree (Cobalt, Turquoise & Gold)
+ */
+export function OttomanCornerFiligreeSvg({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 42 42" fill="none" className={className} aria-hidden="true">
+      <path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="#C2973E" strokeWidth="1.15" strokeOpacity="0.82" />
+      <path d="M6.5 34V8.5C6.5 7.4 7.4 6.5 8.5 6.5H34" stroke="#3F7F94" strokeWidth="0.78" strokeOpacity="0.58" />
+      <path
+        d="M8.5 8.5C12.5 8.5 16.5 10 18.5 13.5C15 15.5 13.5 12.5 11.5 11.5C12.5 13.5 15.5 15 13.5 18.5C10 16.5 8.5 12.5 8.5 8.5Z"
+        fill="#22436B"
+        fillOpacity="0.18"
+        stroke="#C2973E"
+        strokeWidth="0.75"
+      />
+      <circle cx="11.5" cy="11.5" r="1.5" fill="#D25B47" fillOpacity="0.82" />
+    </svg>
+  );
+}

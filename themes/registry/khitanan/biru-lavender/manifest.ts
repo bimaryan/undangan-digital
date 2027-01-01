@@ -4,7 +4,7 @@ export const biruLavenderManifest: ThemeManifest = {
   id: "biru-lavender",
   name: "Biru Lavender",
   category: "khitanan",
-  tags: "Taman Konservatori · Cat Air Biru Lavender · Pintu 3D · Segel Lilin",
+  tags: "Taman Konservatori · Portal Gerbang Hidup · Lentera Kristal · Biru Lavender",
   priceLabel: "Mulai Rp 99.000",
   bg: "#E8EEF8",
   ink: "#2B2F5E",
@@ -13,5 +13,5 @@ export const biruLavenderManifest: ThemeManifest = {
   radius: "999px 999px 8px 8px",
   hasLiveDemo: true,
   summary:
-    "Folio taman konservatori bernuansa biru periwinkle & lavender lembut dengan buket cat air, pintu ganda 3D, segel lilin lavender, hitung mundur, RSVP, dan amplop digital.",
+    "Undangan walimatul khitan bergaya taman konservatori pagi biru periwinkle & lavender dengan portal gerbang hidup 7 aset, lentera kristal berayun, animasi melangkah masuk gerbang (step-through), scroll motion, RSVP, dan amplop digital.",
 };

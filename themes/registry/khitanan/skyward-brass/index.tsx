@@ -12,6 +12,7 @@ import { SkywardBrassGallery } from "./SkywardBrassGallery";
 import { SkywardCompassOverlay } from "./SkywardCompassOverlay";
 import {
   SkywardCompassDividerSvg,
+  SkywardCornerRivetSvg,
   SkywardDateIconSvg,
   SkywardLocationIconSvg,
   SkywardTimeIconSvg,
@@ -47,11 +48,11 @@ const DEFAULT_RUNDOWN = [
 const DEFAULT_HOSTS: HostPerson[] = [
   {
     nama: "Bpk. Dimas Pratama",
-    keterangan: "Bin Bpk. H. Santoso Pradipta, Alm. - Ibu Hj. Kartini\n(Kemang, Jakarta Selatan)",
+    keterangan: "Bin Bpk. H. Santoso Pradipta (Alm.) — Ibu Hj. Kartini\n(Kemang, Jakarta Selatan)",
   },
   {
     nama: "Ibu Clara Wijaya",
-    keterangan: "Binti Bpk. Ir. Hendro Wijaya - Ibu Melati Kusuma\n(Pondok Indah, Jakarta Selatan)",
+    keterangan: "Binti Bpk. Ir. Hendro Wijaya — Ibu Melati Kusuma\n(Pondok Indah, Jakarta Selatan)",
   },
 ];
 
@@ -133,58 +134,70 @@ export default function SkywardBrassTheme({
     "Tamu Undangan";
 
   const [isOpen, setIsOpen] = useState(Boolean(previewMode && previewSection && previewSection > 1));
-  const [isOpening, setIsOpening] = useState(false);
-  const [doorsActive, setDoorsActive] = useState(false);
-  const [doorsOrigin, setDoorsOrigin] = useState<{ x: number; y: number } | null>(null);
-  const sealBtnRef = useRef<HTMLButtonElement | null>(null);
-  const cockpitRef = useRef<HTMLDivElement | null>(null);
-  const [activeSection, setActiveSection] = useState<"event" | "family">(
-    previewSection === 3 ? "family" : "event"
-  );
-  const [turnAnim, setTurnAnim] = useState<"idle" | "out-next" | "out-prev">("idle");
-  const [veilKey, setVeilKey] = useState(0);
-  const [veilActive, setVeilActive] = useState(false);
+  const [openingActive, setOpeningActive] = useState(false);
+  const [activeSection, setActiveSection] = useState<1 | 2>(previewSection === 3 ? 2 : 1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // RSVP state
+  // RSVP state — strictly 2 options: "hadir" | "tidak"
   const [rsvpName, setRsvpName] = useState(guestName !== "Tamu Undangan" ? guestName : "");
-  const [rsvpHadir, setRsvpHadir] = useState(true);
+  const [rsvpStatus, setRsvpStatus] = useState<"hadir" | "tidak">("hadir");
   const [rsvpMessage, setRsvpMessage] = useState("");
   const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
   const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
   const [rsvpError, setRsvpError] = useState<string | null>(null);
 
-  const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
+  const [countdown, setCountdown] = useState({
+    days: "00",
+    hours: "00",
+    mins: "00",
+    secs: "00",
+  });
+
+  const mainStageRef = useRef<HTMLDivElement | null>(null);
   const timerRefs = useRef<number[]>([]);
 
-  const effectiveIsOpen = previewMode && previewSection ? previewSection > 1 : isOpen;
-  const effectiveSection: "event" | "family" =
-    previewMode && previewSection
-      ? previewSection >= 3
-        ? "family"
-        : "event"
-      : activeSection;
+  // Sync admin previewMode section switcher cleanly
+  useEffect(() => {
+    if (!previewMode || !previewSection) return;
+    const tid = window.setTimeout(() => {
+      if (previewSection === 1) {
+        setIsOpen(false);
+        setActiveSection(1);
+      } else {
+        setIsOpen(true);
+        setActiveSection(previewSection === 3 ? 2 : 1);
+      }
+    }, 0);
+    return () => window.clearTimeout(tid);
+  }, [previewMode, previewSection]);
 
-  // Khitanan Feature Flags (matches Biru Lavender mandatory + recommended defaults, plus optional features)
+  const effectiveIsOpen = previewMode && previewSection ? previewSection > 1 : isOpen;
+  const effectiveSection: 1 | 2 =
+    previewMode && previewSection ? (previewSection === 3 ? 2 : 1) : activeSection;
+
+  // Khitanan Feature Flags
   const rawFitur = Array.isArray(dj.fitur) ? dj.fitur : [];
   const hasFitur = rawFitur.length > 0;
   const fiturSet = new Set<string>(rawFitur);
   const isOn = (id: string, defaultOn: boolean) => (hasFitur ? fiturSet.has(id) : defaultOn);
 
-  const showTurutMengundang = isOn("turut_mengundang", true);
-  const showHiburan = isOn("hiburan", true);
-  const showAmplop = isOn("amplop", true);
-  const showMusik = isOn("musik", true) && dj.musik_disabled !== true;
-  const showGallery = isOn("galeri", false);
-  const showRundown = isOn("rundown", false);
-  const showDresscode = isOn("dresscode", false);
-
   const activeCategory: CategoryId = (data?.kategori || dj.kategori || "khitanan") as CategoryId;
   const layoutId =
-    dj.layout_id === "galeri" || dj.layout_id === "editorial" ? dj.layout_id : "ringkas";
+    dj.layout_id === "ringkas" || dj.layout_id === "editorial" || dj.layout_id === "galeri"
+      ? dj.layout_id
+      : "galeri";
   const gridSpec = getCategoryGridSpec(activeCategory, layoutId);
 
-  // Content fields matching Khitanan standard
+  const showCountdown = isOn("countdown", true);
+  const showGallery = gridSpec.galleryVariant !== "none" && isOn("galeri", true);
+  const showRundown = isOn("rundown", true);
+  const showDresscode = isOn("dresscode", true);
+  const showHiburan = isOn("hiburan", true);
+  const showTurutMengundang = isOn("turut_mengundang", true);
+  const showAmplop = isOn("amplop", true);
+  const showMusik = isOn("musik", true) && dj.musik_disabled !== true;
+
+  // Content fields (preserving Skyward & Brass defaults)
   const judulSampul = (dj.judul_sampul || "WALIMATUL KHITAN").trim();
   const labelAcara = (dj.label_acara || "Walimatul Khitan").replace(/:$/, "").trim();
   const namaAnak = (data?.nama_anak || "Kaisar Alvaro Pradipta").trim();
@@ -193,6 +206,7 @@ export default function SkywardBrassTheme({
 
   const eventDateObj = parseEventDateObj(data?.tanggal);
   const eventTargetMs = eventDateObj.getTime();
+  const eventYear = eventDateObj.getFullYear();
   const calendarData = buildCalendarMonth(eventDateObj);
 
   const hariAcara = (dj.hari_acara || "Sabtu").trim();
@@ -205,7 +219,6 @@ export default function SkywardBrassTheme({
   ).trim();
   const dynamicRegion = extractLocationRegion(dj.tempat_singkat, data?.lokasi, "SKYWARD");
   const mapsCoords = extractCoordsFromMapsUrl(data?.maps_url);
-  const eventYear = eventDateObj.getFullYear();
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lokasi)}`;
@@ -224,14 +237,12 @@ export default function SkywardBrassTheme({
   ).trim();
 
   const hostList: HostPerson[] =
-    Array.isArray(data?.orang_berbahagia) &&
-    data.orang_berbahagia.some((p) => p?.nama?.trim())
+    Array.isArray(data?.orang_berbahagia) && data.orang_berbahagia.some((p) => p?.nama?.trim())
       ? data.orang_berbahagia.filter((p) => p?.nama?.trim())
       : DEFAULT_HOSTS;
 
   const turutList =
-    Array.isArray(data?.turut_mengundang) &&
-    data.turut_mengundang.some((t) => Boolean(t && t.trim()))
+    Array.isArray(data?.turut_mengundang) && data.turut_mengundang.some((t) => Boolean(t && t.trim()))
       ? data.turut_mengundang.filter((t) => Boolean(t && t.trim()))
       : DEFAULT_TURUT_MENGUNDANG;
 
@@ -243,18 +254,27 @@ export default function SkywardBrassTheme({
 
   const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
 
-  const dresscodeNote = (dj.dresscode_note || "Sky Blue, Khaki & Smart Casual").trim();
+  const dresscodeNote = (
+    dj.dresscode_note || "Busana Rapi & Klasik — Biru Langit Slate, Cokelat Cognac, Kuningan, atau Krem"
+  ).trim();
   const dresscodeSwatches = resolveDresscodeColors(
     dj.dresscode_colors,
     dresscodeNote,
     DEFAULT_DRESSCODE_SWATCHES
   );
 
-  const coverChildPhoto = (data?.foto_cover || "").trim();
-  const coverPhotoSrc = coverChildPhoto || "/images/skyward-brass-editorial-cover.jpg";
-  const hasCustomCover = Boolean(coverChildPhoto);
-  const childPhoto = (data?.foto_acara || data?.foto_cover || "").trim();
+  const coverPhoto = (data?.foto_cover || "").trim();
+  const childPhoto = (data?.foto_acara || coverPhoto || "").trim();
 
+  const musicSrc = typeof dj.musik_url === "string" ? dj.musik_url.trim() : "";
+  const musicTitle =
+    typeof dj.musik_judul === "string" && dj.musik_judul.trim()
+      ? dj.musik_judul.trim()
+      : "Skyward Acoustic & Shalawat";
+  const musicStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
+  const musicEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
+
+  // Countdown tick keyed strictly on primitive eventTargetMs
   useEffect(() => {
     const tick = () => {
       const diff = Math.max(0, eventTargetMs - Date.now());
@@ -262,7 +282,12 @@ export default function SkywardBrassTheme({
       const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
       const mins = Math.floor((diff / (1000 * 60)) % 60);
       const secs = Math.floor((diff / 1000) % 60);
-      setCountdown({ days, hours, mins, secs });
+      setCountdown({
+        days: String(days).padStart(2, "0"),
+        hours: String(hours).padStart(2, "0"),
+        mins: String(mins).padStart(2, "0"),
+        secs: String(secs).padStart(2, "0"),
+      });
     };
     tick();
     const id = window.setInterval(tick, 1000);
@@ -276,55 +301,85 @@ export default function SkywardBrassTheme({
     };
   }, []);
 
-  const handleOpenExpedition = () => {
+  // Scroll-motion observer with 2-frame settle so both Section 1 & Section 2 reveal cleanly
+  useEffect(() => {
+    if (!effectiveIsOpen) return;
+    const container = mainStageRef.current;
+    if (!container) return;
+
+    const targets = Array.from(container.querySelectorAll<HTMLElement>("[data-swb-reveal]"));
+    if (targets.length === 0) return;
+
+    if (previewMode) {
+      targets.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      targets.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    targets.forEach((el) => el.classList.remove("is-revealed"));
+
+    let observer: IntersectionObserver | null = null;
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-revealed");
+                observer?.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -32px 0px" }
+        );
+        targets.forEach((el) => observer?.observe(el));
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      observer?.disconnect();
+    };
+  }, [effectiveIsOpen, effectiveSection, previewMode]);
+
+  const handleOpenPortal = () => {
     if (previewMode) {
       onPreviewSectionChange?.(2);
       return;
     }
-    if (isOpening || effectiveIsOpen) return;
-    const targetEl = cockpitRef.current ?? sealBtnRef.current;
-    if (targetEl) {
-      const rect = targetEl.getBoundingClientRect();
-      setDoorsOrigin({
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-      });
-    } else {
-      setDoorsOrigin(null);
-    }
-    setIsOpening(true);
-    setDoorsActive(true);
+    if (openingActive || effectiveIsOpen) return;
+    setOpeningActive(true);
   };
 
   const handleDoorsPeak = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
     setIsOpen(true);
-    setIsOpening(false);
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   };
 
   const handleDoorsComplete = () => {
-    setDoorsActive(false);
+    setOpeningActive(false);
   };
 
-  const handleSwitchSection = (target: "event" | "family") => {
+  const handleSwitchSection = (target: 1 | 2) => {
     if (previewMode) {
-      onPreviewSectionChange?.(target === "family" ? 3 : 2);
+      onPreviewSectionChange?.(target === 2 ? 3 : 2);
       return;
     }
-    if (target === effectiveSection || turnAnim !== "idle") return;
-    setTurnAnim(target === "family" ? "out-next" : "out-prev");
-    setVeilKey((k) => k + 1);
-    setVeilActive(true);
-
-    const t1 = window.setTimeout(() => {
-      setActiveSection(target);
-      setTurnAnim("idle");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 260);
-    const t2 = window.setTimeout(() => {
-      setVeilActive(false);
-    }, 660);
-    timerRefs.current.push(t1, t2);
+    if (target === effectiveSection) return;
+    // Instant scroll reset BEFORE switching section so Section 2 reveals cleanly from top to bottom
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    setActiveSection(target);
   };
 
   const handleCopy = async (id: string, text: string) => {
@@ -338,7 +393,7 @@ export default function SkywardBrassTheme({
     }
   };
 
-  const handleBuildGoogleCalendarUrl = () => {
+  const buildGoogleCalendarUrl = () => {
     const startIso = eventDateObj.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
     const endDate = new Date(eventDateObj.getTime() + 4 * 60 * 60 * 1000);
     const endIso = endDate.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
@@ -377,7 +432,7 @@ export default function SkywardBrassTheme({
         body: JSON.stringify({
           slug: data.slug,
           nama: rsvpName.trim(),
-          hadir: rsvpHadir,
+          hadir: rsvpStatus === "hadir" ? "Hadir" : "Berhalangan",
           ucapan: rsvpMessage.trim(),
         }),
       });
@@ -390,255 +445,266 @@ export default function SkywardBrassTheme({
     }
   };
 
-  const musicSrc = typeof dj.musik_url === "string" ? dj.musik_url.trim() : "";
-  const musicTitle =
-    typeof dj.musik_judul === "string" && dj.musik_judul.trim()
-      ? dj.musik_judul.trim()
-      : "Skyward Acoustic & Sholawat";
-
   return (
     <div className={`swb-root${previewMode ? " is-preview" : ""}`}>
-      {/* Full-Bleed Vintage Cognac Trunk Leather & Sky Slate Linen Flat-Lay Backdrop (Zero VIP Pass) */}
+      {/* Preserved Full-Bleed Vintage Cognac Leather & Slate Sky Desktop Backdrop */}
       <div className="swb-backdrop" aria-hidden="true" />
 
-      {/* Gently Drifting Compass Stars & Paper Cloud Wisps */}
+      {/* Preserved Ambient Drifting Brass Compass Stars & Cloud Wisps */}
       <FallingSkywardBrass />
 
-      {/* 60–120fps Sky Slate Aviation Chart Folios & Rotating Brass Compass Opening Engine */}
+      {/* Signature 7-Asset Opening Overlay: Compass Lock & Biplane Skyward Takeoff */}
       <SkywardCompassOverlay
-        active={doorsActive}
-        origin={doorsOrigin}
+        active={openingActive}
         onDoorsPeak={handleDoorsPeak}
         onComplete={handleDoorsComplete}
       />
 
-      {/* 60fps Sky Slate & Antique Brass Horizon Veil for Section 2 <-> Section 3 Turn */}
-      <div
-        key={veilKey}
-        className={`swb-horizon-veil${veilActive ? " is-sweeping" : ""}`}
-        aria-hidden="true"
-      />
-
-      {/* Music Player (Default ON for Khitanan when audio URL is set, toggleable) */}
-      {showMusik && musicSrc && effectiveIsOpen && !previewMode ? (
+      {/* Conditional Audio Player */}
+      {showMusik && musicSrc && !previewMode && (effectiveIsOpen || openingActive) ? (
         <MusicPlayer
           src={musicSrc}
           title={musicTitle}
-          startTime={dj.musik_start}
-          endTime={dj.musik_end}
+          startTime={musicStart}
+          endTime={musicEnd}
         />
       ) : null}
 
-      {/* ================================================================
-          SECTION 1: COGNAC-LEATHER AVIATOR CASE & PERFORATED BOARDING PASS COVER
-         ================================================================ */}
+      {/* =====================================================================
+          1-SCREEN LIVING BLESSING PORTAL COVER (Riveted Brass Hangar & Biplane)
+          ===================================================================== */}
       {!effectiveIsOpen ? (
-        <main className="swb-cover-stage">
-          <div className={`swb-boarding-wrap${isOpening ? " is-opening" : ""}`}>
-            <article
-              className="swb-leather-case"
-              aria-label="Sampul Undangan Khitanan Skyward & Brass"
-            >
-              {/* Brass Corner Rivets */}
-              <span className="swb-rivet is-tl" aria-hidden="true" />
-              <span className="swb-rivet is-tr" aria-hidden="true" />
-              <span className="swb-rivet is-bl" aria-hidden="true" />
-              <span className="swb-rivet is-br" aria-hidden="true" />
+        <section className="swb-cover-shell" aria-label="Sampul Undangan Skyward & Brass">
+          <div className="swb-cover-stage">
+            {/* Layer 1: Sunlit Mountain Clouds & Aviation Terrace World */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/skyward-brass/sb-skyward-world.jpg"
+              alt="Cakrawala Awan Pagi & Teras Hanggar Klasik"
+              className="swb-cover-world-bg"
+            />
+            <div className="swb-cover-world-scrim" aria-hidden="true" />
 
-              {/* Inner Perforated Parchment Aviation Boarding Pass */}
-              <div className="swb-pass-sheet">
-                {/* Top Dynamic Route & Flight Index Strip */}
-                <header className="swb-pass-topbar">
-                  <span className="swb-pass-route">✈ {dynamicRegion}</span>
-                  <span className="swb-pass-coords">{mapsCoords || `FLIGHT ${eventYear}`}</span>
-                </header>
+            {/* Layer 2: Riveted Antique Brass Truss & Cognac Leather Hangar Portal */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/skyward-brass/sb-hangar-portal.png"
+              alt=""
+              aria-hidden="true"
+              className="swb-cover-portal-arch"
+            />
 
-                {/* Wide Brass-Riveted Cockpit Horizon Viewport */}
-                <div
-                  ref={cockpitRef}
-                  className={`swb-cockpit-viewport${isOpening ? " is-igniting" : ""}`}
-                  onClick={handleOpenExpedition}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      handleOpenExpedition();
-                    }
-                  }}
-                  aria-label="Ketuk jendela penerbangan Skyward & Brass untuk membuka undangan"
+            {/* Layer 3: Hero Soaring Classic Vintage Biplane inside Upper Arch */}
+            <div className="swb-cover-biplane-anchor" aria-hidden="true">
+              <div className="swb-cover-biplane-glow" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/skyward-brass/sb-vintage-biplane.png"
+                alt=""
+                className="swb-cover-biplane-img"
+              />
+            </div>
+
+            {/* Layer 4: Foreground Left (Cognac Leather Trunks) & Right (Brass Globe & Compass) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/skyward-brass/sb-leather-trunk-left.png"
+              alt=""
+              aria-hidden="true"
+              className="swb-cover-prop-left"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/skyward-brass/sb-brass-globe-right.png"
+              alt=""
+              aria-hidden="true"
+              className="swb-cover-prop-right"
+            />
+
+            {/* Layer 5: Vintage Parchment & Brass Flight Boarding Pass Invitation Card */}
+            <div className="swb-cover-content">
+              <div className="swb-cover-card">
+                <div className="swb-cover-flight-meta">
+                  <span>{dynamicRegion}</span>
+                  <span aria-hidden="true">✈</span>
+                  <span>EXPEDITION {eventYear}</span>
+                </div>
+
+                <span className="swb-cover-bismillah" lang="ar">
+                  بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
+                </span>
+                <span className="swb-cover-kicker">{judulSampul}</span>
+
+                <h1 className="swb-cover-child-name">{namaAnak}</h1>
+                <p className="swb-cover-parents">Putra dari {namaOrangTua}</p>
+
+                <SkywardCompassDividerSvg className="swb-cover-divider" />
+
+                <div className="swb-cover-schedule">
+                  <span className="swb-cover-date">{dateDisplay}</span>
+                  <span className="swb-cover-time">{timeDisplay}</span>
+                </div>
+
+                <div className="swb-cover-guest-box">
+                  <span className="swb-cover-guest-label">Kepada Yth. Bapak/Ibu/Saudara/i</span>
+                  <strong className="swb-cover-guest-name">{guestName}</strong>
+                </div>
+
+                <button
+                  type="button"
+                  className="swb-open-btn"
+                  onClick={handleOpenPortal}
+                  disabled={openingActive}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={coverPhotoSrc}
-                    alt={
-                      hasCustomCover
-                        ? `Potret ${namaAnak}`
-                        : "Pesawat Baling-Baling Klasik & Awan Skyward & Brass"
-                    }
-                    className="swb-cockpit-photo"
-                    style={hasCustomCover ? { objectPosition: "center 22%" } : undefined}
-                  />
-                  <div className="swb-sky-sheen" aria-hidden="true" />
-                  <span className="swb-cockpit-tag">{judulSampul}</span>
-                </div>
-
-                {/* Authentic Perforated Boarding-Pass Tear Line + Vellum Sash + Compass Wax Seal */}
-                <div className="swb-pass-tear-row">
-                  <span className="swb-notch is-left" aria-hidden="true" />
-                  <span className="swb-notch is-right" aria-hidden="true" />
-                  <div className="swb-tear-vellum" aria-hidden="true">
-                    <VellumBiplaneCompassBandSvg className="swb-tear-vellum-svg" />
-                  </div>
-                  <button
-                    ref={sealBtnRef}
-                    type="button"
-                    className={`swb-pass-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                    onClick={handleOpenExpedition}
-                    aria-label="Ketuk segel lilin kompas kuningan untuk membuka undangan"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/skyward-brass-wax-seal.png"
-                      alt="Segel Lilin Kompas Kuningan Antik"
-                      className="swb-pass-seal-img"
-                    />
-                  </button>
-                </div>
-
-                {/* Flight Manifest Identity & Passenger Stub */}
-                <section className="swb-pass-body" aria-label="Detail Penerbangan Walimatul Khitan">
-                  <div className="swb-pass-kicker">{labelAcara}</div>
-                  <h1 className="swb-pass-title">{namaAnak}</h1>
-                  <div className="swb-pass-parents">Putra dari {namaOrangTua}</div>
-                  <SkywardCompassDividerSvg className="swb-pass-divider" />
-
-                  <div className="swb-pass-manifest-grid">
-                    <div>
-                      <span className="swb-manifest-lbl">TANGGAL &amp; WAKTU</span>
-                      <strong className="swb-manifest-val">
-                        {dateDisplay} · {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
-                      </strong>
-                    </div>
-                    <div>
-                      <span className="swb-manifest-lbl">TUJUAN / LOKASI</span>
-                      <strong className="swb-manifest-val">{tempatSingkat}</strong>
-                    </div>
-                  </div>
-                  {showDresscode ? (
-                    <div className="swb-pass-dress">Dress Code: {dresscodeNote}</div>
-                  ) : null}
-
-                  {/* High-Contrast Passenger Boarding Box */}
-                  <div className="swb-pass-guest">
-                    <span className="swb-pass-guest-kicker">
-                      PASSENGER · KEPADA YTH. BAPAK / IBU / SAUDARA/I
-                    </span>
-                    <strong className="swb-pass-guest-name">{guestName}</strong>
-                    <span className="swb-pass-guest-note">
-                      Mohon maaf apabila ada kesalahan dalam penulisan nama/gelar
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="swb-pass-open-btn"
-                    onClick={handleOpenExpedition}
-                    disabled={isOpening}
-                  >
-                    <span>{isOpening ? "Pesawat Lepas Landas..." : "Buka Flight Plan"}</span>
-                    <span aria-hidden="true">→</span>
-                  </button>
-                  <span className="swb-pass-hint">
-                    Ketuk segel kompas kuningan atau tombol di atas untuk membuka undangan khitanan
+                  <span className="swb-open-btn-icon" aria-hidden="true">
+                    ✈
                   </span>
-                </section>
+                  <span>Buka Undangan</span>
+                </button>
               </div>
-            </article>
+            </div>
           </div>
-        </main>
+        </section>
       ) : (
-        /* ================================================================
-           OPENED INVITATION: SECTION 2 (ACARA & PROFIL) & SECTION 3 (KELUARGA, AMPLOP & RSVP)
-           ================================================================ */
-        <main className="swb-content-shell">
-          {effectiveSection === "event" ? (
-            <article
-              key="section-event"
-              className={`swb-sheet${
-                turnAnim === "out-next"
-                  ? " is-turning-out-next"
-                  : turnAnim === "out-prev"
-                    ? " is-turning-out-prev"
-                    : ""
-              }`}
-            >
-              {/* Hero Welcome Header — Profil Ananda & Doa Pembuka (Required) */}
-              <header className="swb-hero-banner">
-                <div className="swb-hero-arch-frame">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={childPhoto || "/images/skyward-brass-editorial-cover.jpg"}
-                    alt={childPhoto ? `Potret ${namaAnak}` : "Pesawat Baling-Baling Klasik & Awan"}
-                    className="swb-hero-arch-img"
-                    style={childPhoto ? { objectPosition: "center 22%" } : undefined}
-                  />
-                </div>
-                <span className="swb-kicker">{judulSampul}</span>
-                <p className="swb-salam">Assalamu&apos;alaikum Wr. Wb.</p>
-                <p className="swb-opening-copy">
-                  Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan{" "}
-                  <strong>{labelAcara.toLowerCase()}</strong> putra kami tercinta:
-                </p>
+        /* ===================================================================
+           OPENED INVITATION STAGE (2 CONSISTENT KHITANAN SECTIONS)
+           =================================================================== */
+        <main className="swb-main-wrap" ref={mainStageRef}>
+          {effectiveSection === 1 ? (
+            /* ---------------------------------------------------------------
+               SECTION 1: DETAIL KHITANAN
+               --------------------------------------------------------------- */
+            <article key="swb-sec-1" className="swb-sheet">
+              {/* 1. Sunlit Skyward Horizon Hero Banner with Soaring Vintage Biplane */}
+              <header className="swb-hero-vista" data-swb-reveal="fade-up">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/skyward-brass/sb-skyward-world.jpg"
+                  alt="Cakrawala Awan Pagi & Teras Hanggar Klasik"
+                  className="swb-hero-vista-bg"
+                />
+                <div className="swb-hero-vista-overlay" />
 
-                <h1 className="swb-hero-title">{namaAnak}</h1>
-                <div className="swb-hero-parents">Putra dari {namaOrangTua}</div>
-                <SkywardCompassDividerSvg className="swb-deco-divider" />
+                {/* Hero Biplane soaring above the clouds */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/skyward-brass/sb-vintage-biplane.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="swb-hero-biplane"
+                />
 
-                {/* Hitung Mundur Menuju Hari Acara (Required) */}
-                <div className="swb-countdown-grid" aria-label="Hitung mundur hari acara">
-                  <div className="swb-countdown-box">
-                    <span className="swb-countdown-num">{countdown.days}</span>
-                    <span className="swb-countdown-lbl">Hari</span>
-                  </div>
-                  <div className="swb-countdown-box">
-                    <span className="swb-countdown-num">{countdown.hours}</span>
-                    <span className="swb-countdown-lbl">Jam</span>
-                  </div>
-                  <div className="swb-countdown-box">
-                    <span className="swb-countdown-num">{countdown.mins}</span>
-                    <span className="swb-countdown-lbl">Menit</span>
-                  </div>
-                  <div className="swb-countdown-box">
-                    <span className="swb-countdown-num">{countdown.secs}</span>
-                    <span className="swb-countdown-lbl">Detik</span>
-                  </div>
+                <div className="swb-hero-vista-inner">
+                  <span className="swb-hero-region-pill">
+                    {dynamicRegion}
+                    {mapsCoords ? ` · ${mapsCoords}` : ` · ${eventYear}`}
+                  </span>
+                  <span className="swb-hero-kicker">{judulSampul}</span>
+                  <h1 className="swb-hero-name">{namaAnak}</h1>
+                  <p className="swb-hero-date-line">
+                    {dateDisplay} · {timeDisplay}
+                  </p>
                 </div>
               </header>
 
-              {/* Detail Acara & Lokasi (Required — format lengkap Khitanan) */}
-              <section className="swb-block">
+              {/* 2. Salam Pembuka, Profil Putra Khitan & Doa */}
+              <section className="swb-block swb-profile-section" data-swb-reveal="fade-up">
+                <SkywardCornerRivetSvg className="swb-corner is-tl" />
+                <SkywardCornerRivetSvg className="swb-corner is-tr" />
+
+                <p className="swb-bismillah-ar" lang="ar">
+                  بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
+                </p>
+                <p className="swb-salam">Assalamu&apos;alaikum Warahmatullahi Wabarakatuh</p>
+                <p className="swb-intro-copy">
+                  Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i
+                  untuk menghadiri acara {labelAcara} putra tercinta kami:
+                </p>
+
+                {/* Aviation Arch Portrait Frame */}
+                <div className="swb-child-portrait-wrap">
+                  <div className="swb-child-arch-frame">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={childPhoto || "/images/skyward-brass/sb-skyward-world.jpg"}
+                      alt={`Potret ${namaAnak}`}
+                      className="swb-child-photo"
+                    />
+                  </div>
+                  <VellumBiplaneCompassBandSvg className="swb-compass-band" />
+                </div>
+
+                <h2 className="swb-child-full-name">{namaAnak}</h2>
+                <p className="swb-child-son-of">Putra tercinta dari</p>
+                <p className="swb-child-parents">{namaOrangTua}</p>
+
+                <blockquote className="swb-verse">&ldquo;{ayat}&rdquo;</blockquote>
+              </section>
+
+              {/* 3. Ceremonial Navigator's Leather Desk Bridge Card (Asset 6) */}
+              <section className="swb-ledge-bridge" data-swb-reveal="zoom-in">
+                <div className="swb-ledge-media">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/skyward-brass/sb-navigator-ledge.jpg"
+                    alt="Meja Kulit Navigator, Kompas Kuningan & Tasbih Kayu"
+                    className="swb-ledge-img"
+                  />
+                  <div className="swb-ledge-scrim" />
+                  <div className="swb-ledge-caption">
+                    <span className="swb-ledge-kicker">Doa &amp; Harapan Orang Tua</span>
+                    <h3 className="swb-ledge-title">Barakallahu Fiikum</h3>
+                    <p className="swb-ledge-text">
+                      Semoga ananda tumbuh menjadi anak yang sholeh, berani bermimpi setinggi
+                      langit, berilmu luas, dan senantiasa berada dalam lindungan Allah SWT.
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              {/* 4. Countdown, Detail Waktu/Tempat & Mini Calendar */}
+              <section className="swb-block" data-swb-reveal="fade-up">
                 <div className="swb-section-head">
-                  <span className="swb-kicker">{tempatSingkat}</span>
-                  <h2 className="swb-section-title">Waktu &amp; Lokasi Acara</h2>
+                  <span className="swb-kicker">Jadwal Penerbangan &amp; Koordinat</span>
+                  <h2 className="swb-section-title">Rangkaian Walimatul Khitan</h2>
                   <SkywardCompassDividerSvg className="swb-deco-divider" />
                 </div>
+
+                {showCountdown ? (
+                  <div className="swb-countdown-grid" aria-label="Hitung mundur acara">
+                    <div className="swb-count-card">
+                      <strong>{countdown.days}</strong>
+                      <span>Hari</span>
+                    </div>
+                    <div className="swb-count-card">
+                      <strong>{countdown.hours}</strong>
+                      <span>Jam</span>
+                    </div>
+                    <div className="swb-count-card">
+                      <strong>{countdown.mins}</strong>
+                      <span>Menit</span>
+                    </div>
+                    <div className="swb-count-card">
+                      <strong>{countdown.secs}</strong>
+                      <span>Detik</span>
+                    </div>
+                  </div>
+                ) : null}
 
                 <div className="swb-event-grid">
                   <div className="swb-info-list">
                     <div className="swb-info-row">
-                      <span className="swb-info-dot" aria-hidden="true">
+                      <span className="swb-info-dot">
                         <SkywardDateIconSvg className="swb-info-svg" />
                       </span>
                       <div>
                         <span className="swb-info-label">Hari &amp; Tanggal</span>
-                        <span className="swb-info-val">
-                          {hariAcara}, {tanggalAcara}
-                        </span>
+                        <span className="swb-info-val">{dateDisplay}</span>
                       </div>
                     </div>
+
                     <div className="swb-info-row">
-                      <span className="swb-info-dot" aria-hidden="true">
+                      <span className="swb-info-dot">
                         <SkywardTimeIconSvg className="swb-info-svg" />
                       </span>
                       <div>
@@ -646,24 +712,25 @@ export default function SkywardBrassTheme({
                         <span className="swb-info-val">{timeDisplay}</span>
                       </div>
                     </div>
+
                     <div className="swb-info-row">
-                      <span className="swb-info-dot" aria-hidden="true">
+                      <span className="swb-info-dot">
                         <SkywardLocationIconSvg className="swb-info-svg" />
                       </span>
                       <div>
-                        <span className="swb-info-label">Tempat Acara</span>
+                        <span className="swb-info-label">Lokasi Acara</span>
                         <span className="swb-info-val">{lokasi}</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Mini Calendar */}
+                  {/* Slate-Blue & Burnished Brass Mini Calendar */}
                   <div className="swb-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
                     <div className="swb-cal-month">{calendarData.monthYear}</div>
                     <div className="swb-cal-grid">
-                      {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
-                        <span key={i} className="swb-cal-dow">
-                          {dow}
+                      {["M", "S", "S", "R", "K", "J", "S"].map((d, idx) => (
+                        <span key={idx} className="swb-cal-dow">
+                          {d}
                         </span>
                       ))}
                       {calendarData.cells.map((day, idx) => (
@@ -682,20 +749,17 @@ export default function SkywardBrassTheme({
 
                 <div className="swb-action-row">
                   <a
-                    href={previewMode ? undefined : mapsUrl}
-                    target={previewMode ? undefined : "_blank"}
-                    rel={previewMode ? undefined : "noreferrer"}
-                    onClick={previewMode ? (e) => e.preventDefault() : undefined}
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="swb-btn-primary"
                   >
-                    <span>Lihat Lokasi di Google Maps</span>
-                    <span aria-hidden="true">↗</span>
+                    <span>Petunjuk Lokasi</span>
                   </a>
                   <a
-                    href={previewMode ? undefined : handleBuildGoogleCalendarUrl()}
-                    target={previewMode ? undefined : "_blank"}
-                    rel={previewMode ? undefined : "noreferrer"}
-                    onClick={previewMode ? (e) => e.preventDefault() : undefined}
+                    href={buildGoogleCalendarUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="swb-btn-secondary"
                   >
                     <span>Simpan ke Kalender</span>
@@ -703,35 +767,51 @@ export default function SkywardBrassTheme({
                 </div>
               </section>
 
-              {/* INFO HIBURAN (Recommended Default ON) */}
-              {showHiburan && hiburan ? (
-                <section className="swb-block swb-hiburan-box">
-                  <span className="swb-kicker">Hiburan Acara</span>
-                  <div className="swb-hiburan-name">&ldquo; {hiburan} &rdquo;</div>
-                </section>
-              ) : null}
+              {/* 5. Panggung Walimah Sky Conservatory Showcase (Asset 7) & Hiburan */}
+              <section className="swb-banquet-showcase" data-swb-reveal="zoom-in">
+                <div className="swb-banquet-frame">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/skyward-brass/sb-walimah-banquet.jpg"
+                    alt="Paviliun Hanggar Aviasi & Perjamuan Keluarga Langit Pagi"
+                    className="swb-banquet-img"
+                  />
+                  <div className="swb-banquet-gradient" />
+                  <div className="swb-banquet-overlay">
+                    <span className="swb-banquet-kicker">Panggung Walimah &amp; Ramah Tamah</span>
+                    <h3 className="swb-banquet-title">{tempatSingkat}</h3>
+                    {showHiburan && hiburan ? (
+                      <p className="swb-banquet-hiburan">Hiburan: {hiburan}</p>
+                    ) : null}
+                  </div>
+                </div>
+              </section>
 
-              {/* GALERI FOTO ANANDA & KELUARGA (Optional — tampil otomatis bila aktif) */}
+              {/* 6. Galeri Foto Keluarga (Optional) */}
               {showGallery ? (
-                <SkywardBrassGallery
-                  spec={gridSpec}
-                  items={galleryItems}
-                  previewMode={previewMode}
-                />
+                <div data-swb-reveal="fade-up">
+                  <SkywardBrassGallery
+                    spec={gridSpec}
+                    items={galleryItems}
+                    previewMode={previewMode}
+                  />
+                </div>
               ) : null}
 
-              {/* RUNDOWN / FLIGHT PLAN ACARA (Optional — tampil otomatis bila aktif) */}
+              {/* 7. Rundown Acara (Optional) */}
               {showRundown ? (
-                <section className="swb-block">
+                <section className="swb-block" data-swb-reveal="fade-up">
                   <div className="swb-section-head">
-                    <span className="swb-kicker">Flight Plan · Rangkaian Acara</span>
+                    <span className="swb-kicker">Flight Itinerary Syukuran</span>
                     <h2 className="swb-section-title">Susunan Acara</h2>
                     <SkywardCompassDividerSvg className="swb-deco-divider" />
                   </div>
                   <div className="swb-rundown-list">
                     {rundownItems.map((item, idx) => (
                       <div key={idx} className="swb-rundown-item">
-                        {item.time ? <span className="swb-rundown-time">{item.time} WIB</span> : null}
+                        {item.time ? (
+                          <span className="swb-rundown-time">{item.time} WIB</span>
+                        ) : null}
                         <div className="swb-rundown-title">{item.title}</div>
                         {item.desc ? <p className="swb-rundown-desc">{item.desc}</p> : null}
                       </div>
@@ -740,9 +820,9 @@ export default function SkywardBrassTheme({
                 </section>
               ) : null}
 
-              {/* DRESSCODE TAMU (Optional — tampil otomatis bila aktif) */}
+              {/* 8. Dresscode Tamu (Optional) */}
               {showDresscode ? (
-                <section className="swb-block">
+                <section className="swb-block swb-dress-section" data-swb-reveal="fade-up">
                   <div className="swb-section-head">
                     <span className="swb-kicker">Nuansa Busana Tamu</span>
                     <h2 className="swb-section-title">Dresscode</h2>
@@ -762,100 +842,57 @@ export default function SkywardBrassTheme({
                 </section>
               ) : null}
 
-              {/* Penutup Salam & Kami yang Berbahagia (Required) */}
-              <section className="swb-block swb-hosts-closing">
-                <p className="swb-honor-copy">{footerText}</p>
-                <p className="swb-salam" style={{ marginTop: 10 }}>
-                  Wassalamu&apos;alaikum Wr. Wb.
-                </p>
-                <div className="swb-hosts-grid">
-                  {hostList.map((host, idx) => (
-                    <div key={idx} className="swb-host-card">
-                      <strong className="swb-host-name">{host.nama}</strong>
-                      {host.keterangan ? (
-                        <span className="swb-host-desc">{host.keterangan}</span>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
-                <div className="swb-sekeluarga">{sekeluarga}</div>
-              </section>
-
-              <div className="swb-nav-row">
+              {/* CTA Switch to Section 2 */}
+              <div className="swb-nav-row" data-swb-reveal="fade-up">
                 <button
                   type="button"
                   className="swb-nav-btn"
-                  onClick={() => handleSwitchSection("family")}
+                  onClick={() => handleSwitchSection(2)}
                 >
-                  <span>Keluarga, Doa &amp; RSVP</span>
+                  <span>Tanda Kasih &amp; RSVP</span>
                   <span aria-hidden="true">→</span>
                 </button>
               </div>
             </article>
           ) : (
-            /* ============================================================
-               SECTION 3: KELUARGA, TURUT MENGUNDANG, AYAT, AMPLOP & RSVP
-               ============================================================ */
-            <article
-              key="section-family"
-              className={`swb-sheet${
-                turnAnim === "out-next"
-                  ? " is-turning-out-next"
-                  : turnAnim === "out-prev"
-                    ? " is-turning-out-prev"
-                    : ""
-              }`}
-            >
-              {/* Keluarga & Turut Mengundang + Kutipan Ayat / Doa */}
-              <section className="swb-block" style={{ marginTop: 0 }}>
-                <div className="swb-section-head">
-                  <span className="swb-kicker">Keluarga Besar &amp; Doa Restu</span>
-                  <h2 className="swb-section-title">
-                    {showTurutMengundang ? "Turut Mengundang & Keluarga" : "Kami yang Berbahagia"}
-                  </h2>
-                  <SkywardCompassDividerSvg className="swb-deco-divider" />
-                </div>
-
-                <div className={`swb-family-cols${showTurutMengundang ? "" : " is-single"}`}>
-                  {showTurutMengundang ? (
-                    <div className="swb-turut-card">
-                      <h3 className="swb-sub-heading">Turut Mengundang</h3>
-                      <ol className="swb-turut-ol">
-                        {turutList.map((item, idx) => (
-                          <li key={idx}>
-                            {item.startsWith(`${idx + 1}.`) ? item : `${idx + 1}. ${item}`}
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                  ) : null}
-
-                  <div className="swb-berbahagia-card">
-                    <h3 className="swb-sub-heading">Kami yang Berbahagia</h3>
-                    <div className="swb-berbahagia-list">
-                      {hostList.map((host, idx) => (
-                        <div key={idx} className="swb-berbahagia-item">
-                          <strong>{host.nama}</strong>
-                          {host.keterangan ? <p>{host.keterangan}</p> : null}
-                        </div>
-                      ))}
-                    </div>
-                    <div className="swb-family-rule" />
-                    <p className="swb-family-address">{alamatKeluarga}</p>
+            /* ---------------------------------------------------------------
+               SECTION 2: TURUT MENGUNDANG (TOP) -> AMPLOP -> RSVP -> YANG BERBAHAGIA -> GRAND CLOSING
+               --------------------------------------------------------------- */
+            <article key="swb-sec-2" className="swb-sheet">
+              {/* 1. Turut Mengundang — STRICTLY AT TOP OF SECTION 2 */}
+              {showTurutMengundang ? (
+                <section className="swb-block swb-turut-top" data-swb-reveal="fade-up">
+                  <SkywardCornerRivetSvg className="swb-corner is-tl" />
+                  <SkywardCornerRivetSvg className="swb-corner is-tr" />
+                  <div className="swb-section-head">
+                    <span className="swb-kicker">Tamu Khusus &amp; Keluarga Besar</span>
+                    <h2 className="swb-section-title">Turut Mengundang</h2>
+                    <SkywardCompassDividerSvg className="swb-deco-divider" />
                   </div>
-                </div>
+                  <div className="swb-turut-card">
+                    <ol className="swb-turut-ol">
+                      {turutList.map((item, idx) => (
+                        <li key={idx}>
+                          {item.startsWith(`${idx + 1}.`) ? item : `${idx + 1}. ${item}`}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </section>
+              ) : null}
 
-                <blockquote className="swb-verse">&ldquo; {ayat} &rdquo;</blockquote>
-              </section>
-
-              {/* Amplop Digital (Recommended Default ON, toggleable) */}
+              {/* 2. Amplop Digital / Tanda Kasih */}
               {showAmplop ? (
-                <section className="swb-block">
+                <section className="swb-block" data-swb-reveal="fade-up">
                   <div className="swb-section-head">
                     <span className="swb-kicker">Tanda Kasih &amp; Doa</span>
                     <h2 className="swb-section-title">Amplop Digital</h2>
                     <SkywardCompassDividerSvg className="swb-deco-divider" />
                   </div>
+                  <p className="swb-amplop-intro">
+                    Doa restu Bapak/Ibu/Saudara/i merupakan hadiah terindah bagi kami. Apabila
+                    berkenan menyampaikan tanda kasih untuk ananda, dapat melalui rekening berikut:
+                  </p>
                   <div className="swb-account-grid">
                     {accounts.map((acc, idx) => {
                       const accKey = acc.id || `${acc.label}-${idx}`;
@@ -881,17 +918,11 @@ export default function SkywardBrassTheme({
                 </section>
               ) : null}
 
-              {/* RSVP & Ucapan Doa (Required) */}
-              <section className="swb-rsvp-section">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/skyward-brass-wax-seal.png"
-                  alt="Segel Lilin Kompas Kuningan Antik"
-                  className="swb-rsvp-seal"
-                />
+              {/* 3. Doa Restu & Konfirmasi Kehadiran (Strictly 2 Options: Hadir / Tidak Hadir, NO Dummy Wishes) */}
+              <section className="swb-block swb-rsvp-section" data-swb-reveal="fade-up">
                 <div className="swb-section-head">
-                  <span className="swb-kicker">Flight Plan &amp; Konfirmasi Kehadiran</span>
-                  <h2 className="swb-section-title">RSVP &amp; Ucapan Doa</h2>
+                  <span className="swb-kicker">Konfirmasi Boarding &amp; Doa Restu</span>
+                  <h2 className="swb-section-title">Doa Restu &amp; RSVP</h2>
                   <SkywardCompassDividerSvg className="swb-deco-divider" />
                 </div>
 
@@ -899,8 +930,9 @@ export default function SkywardBrassTheme({
                   <div className="swb-rsvp-done">
                     <h4>Jazakumullahu Khairan, {rsvpName || guestName}</h4>
                     <p>
-                      Terima kasih atas konfirmasi kehadiran serta untaian doa restu yang tulus untuk{" "}
-                      <strong>{namaAnak}</strong>. Semoga Allah SWT membalas segala kebaikan Anda.
+                      Terima kasih atas konfirmasi kehadiran serta untaian doa restu untuk{" "}
+                      <strong>{namaAnak}</strong>. Semoga Allah SWT melimpahkan keberkahan bagi
+                      Anda sekeluarga.
                     </p>
                   </div>
                 ) : (
@@ -925,17 +957,17 @@ export default function SkywardBrassTheme({
                       <div className="swb-attend-row">
                         <button
                           type="button"
-                          className={`swb-attend-btn${rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(true)}
+                          className={`swb-attend-btn${rsvpStatus === "hadir" ? " is-active" : ""}`}
+                          onClick={() => setRsvpStatus("hadir")}
                         >
-                          ✓ Insya Allah Hadir
+                          Hadir
                         </button>
                         <button
                           type="button"
-                          className={`swb-attend-btn${!rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(false)}
+                          className={`swb-attend-btn${rsvpStatus === "tidak" ? " is-active" : ""}`}
+                          onClick={() => setRsvpStatus("tidak")}
                         >
-                          Maaf Berhalangan
+                          Tidak Hadir
                         </button>
                       </div>
                     </div>
@@ -954,60 +986,105 @@ export default function SkywardBrassTheme({
                       />
                     </div>
 
-                    {rsvpError ? (
-                      <p style={{ color: "#991b1b", fontSize: "0.78rem", fontWeight: 600 }}>
-                        {rsvpError}
-                      </p>
-                    ) : null}
+                    {rsvpError ? <p className="swb-rsvp-error">{rsvpError}</p> : null}
 
-                    <button
-                      type="submit"
-                      className="swb-submit-btn"
-                      disabled={rsvpSubmitting}
-                    >
+                    <button type="submit" className="swb-submit-btn" disabled={rsvpSubmitting}>
                       {rsvpSubmitting ? "Mengirim..." : "Kirim Doa & Konfirmasi"}
                     </button>
                   </form>
                 )}
               </section>
 
-              <div className="swb-nav-row">
+              {/* 4. Yang Berbahagia (Orang Tua & Keluarga) */}
+              <section className="swb-block swb-berbahagia-section" data-swb-reveal="fade-up">
+                <div className="swb-section-head">
+                  <span className="swb-kicker">Keluarga Tuan Rumah</span>
+                  <h2 className="swb-section-title">Yang Berbahagia</h2>
+                  <SkywardCompassDividerSvg className="swb-deco-divider" />
+                </div>
+
+                <div className="swb-hosts-grid">
+                  {hostList.map((host, idx) => (
+                    <div key={idx} className="swb-host-card">
+                      <strong className="swb-host-name">{host.nama}</strong>
+                      {host.keterangan ? (
+                        <span className="swb-host-desc">{host.keterangan}</span>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="swb-family-rule" />
+                <p className="swb-family-address">{alamatKeluarga}</p>
+                <div className="swb-sekeluarga">{sekeluarga}</div>
+              </section>
+
+              {/* 5. Grand Closing Vista with Skyward Terrace & Aviator Props */}
+              <footer className="swb-grand-closing" data-swb-reveal="zoom-in">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/skyward-brass/sb-skyward-world.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="swb-closing-bg"
+                />
+                <div className="swb-closing-scrim" aria-hidden="true" />
+
+                {/* Foreground Cognac Trunks & Brass Globe Accents */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/skyward-brass/sb-leather-trunk-left.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="swb-closing-prop-left"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/skyward-brass/sb-brass-globe-right.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="swb-closing-prop-right"
+                />
+
+                <div className="swb-closing-inner">
+                  <VellumBiplaneCompassBandSvg className="swb-closing-band-svg" />
+                  <p className="swb-closing-lead">{footerText}</p>
+                  <p className="swb-closing-salam">Wassalamu&apos;alaikum Wr. Wb.</p>
+                  <div className="swb-closing-sign">{namaAnak}</div>
+                  <div className="swb-closing-host">
+                    {namaOrangTua} · {sekeluarga}
+                  </div>
+                </div>
+              </footer>
+
+              <div className="swb-nav-row" data-swb-reveal="fade-up">
                 <button
                   type="button"
                   className="swb-nav-btn is-secondary"
-                  onClick={() => handleSwitchSection("event")}
+                  onClick={() => handleSwitchSection(1)}
                 >
                   <span aria-hidden="true">←</span>
-                  <span>Kembali ke Acara &amp; Profil</span>
+                  <span>Kembali ke Detail Khitanan</span>
                 </button>
               </div>
-
-              <footer className="swb-closing">
-                <p className="swb-closing-text">
-                  Terima kasih atas do&apos;a restu Bapak/Ibu/Saudara/i
-                </p>
-                <div className="swb-closing-host">
-                  {namaOrangTua} · {sekeluarga}
-                </div>
-              </footer>
             </article>
           )}
 
-          {/* Sticky Bottom Navigation (NO Back-to-Cover button!) */}
-          <nav className="swb-bottom-nav" aria-label="Navigasi halaman undangan">
+          {/* Sticky Bottom 2-Section Pill Bar (NO Auto Scroll Badge, NO Back-to-Cover) */}
+          <nav className="swb-bottom-nav" aria-label="Navigasi bagian undangan">
             <button
               type="button"
-              className={`swb-nav-tab${effectiveSection === "event" ? " is-active" : ""}`}
-              onClick={() => handleSwitchSection("event")}
+              className={`swb-nav-tab${effectiveSection === 1 ? " is-active" : ""}`}
+              onClick={() => handleSwitchSection(1)}
             >
-              Acara &amp; Profil
+              Detail Khitanan
             </button>
             <button
               type="button"
-              className={`swb-nav-tab${effectiveSection === "family" ? " is-active" : ""}`}
-              onClick={() => handleSwitchSection("family")}
+              className={`swb-nav-tab${effectiveSection === 2 ? " is-active" : ""}`}
+              onClick={() => handleSwitchSection(2)}
             >
-              Keluarga &amp; RSVP
+              Tanda Kasih &amp; RSVP
             </button>
           </nav>
         </main>

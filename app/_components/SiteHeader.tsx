@@ -30,6 +30,8 @@ export default function SiteHeader({
 }: Props) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [activeNavId, setActiveNavId] = useState<string>("");
   const headerRef = useRef<HTMLElement>(null);
 
   const hasSearch = !!onSearchQueryChange;
@@ -59,6 +61,51 @@ export default function SiteHeader({
   };
 
   useEffect(() => {
+    let rafId = 0;
+    const sectionIds = ["kategori", "katalog", "fitur", "cara", "bantuan"];
+
+    const updateHeaderState = () => {
+      rafId = 0;
+      const y = window.scrollY;
+      setIsScrolled(y > 24);
+
+      if (basePath !== "") return;
+
+      // Scroll-spy: highlight the section currently in view below the sticky header
+      const offset = 150;
+      let current = "";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= offset && rect.bottom > 90) {
+          current = id;
+        }
+      }
+      // Near page bottom, highlight Bantuan
+      if (
+        window.innerHeight + y >= document.documentElement.scrollHeight - 40 &&
+        document.getElementById("bantuan")
+      ) {
+        current = "bantuan";
+      }
+      setActiveNavId(current);
+    };
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateHeaderState);
+    };
+
+    updateHeaderState();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [basePath]);
+
+  useEffect(() => {
     if (searchOpen) searchInputRef?.current?.focus();
   }, [searchOpen, searchInputRef]);
 
@@ -86,7 +133,10 @@ export default function SiteHeader({
   }, [searchOpen, mobileMenuOpen]);
 
   return (
-    <header ref={headerRef} className={styles.siteHeader}>
+    <header
+      ref={headerRef}
+      className={`${styles.siteHeader} ${isScrolled ? styles.siteHeaderScrolled : ""}`}
+    >
       <div className={styles.headerInner}>
         <Link href="/" className={styles.brand} onClick={closePanels}>
           <span className={styles.brandMark} aria-hidden="true">
@@ -96,19 +146,34 @@ export default function SiteHeader({
         </Link>
 
         <nav aria-label="Navigasi utama" className={styles.desktopNav}>
-          <a href={anchor("kategori")} className={styles.navLink}>
+          <a
+            href={anchor("kategori")}
+            className={`${styles.navLink} ${activeNavId === "kategori" ? styles.navLinkActive : ""}`}
+          >
             Kategori
           </a>
-          <a href={anchor("katalog")} className={styles.navLink}>
+          <a
+            href={anchor("katalog")}
+            className={`${styles.navLink} ${activeNavId === "katalog" ? styles.navLinkActive : ""}`}
+          >
             Katalog Tema
           </a>
-          <a href={anchor("fitur")} className={styles.navLink}>
+          <a
+            href={anchor("fitur")}
+            className={`${styles.navLink} ${activeNavId === "fitur" ? styles.navLinkActive : ""}`}
+          >
             Fitur
           </a>
-          <a href={anchor("cara")} className={styles.navLink}>
+          <a
+            href={anchor("cara")}
+            className={`${styles.navLink} ${activeNavId === "cara" ? styles.navLinkActive : ""}`}
+          >
             Cara Pesan
           </a>
-          <a href={anchor("bantuan")} className={styles.navLink}>
+          <a
+            href={anchor("bantuan")}
+            className={`${styles.navLink} ${activeNavId === "bantuan" ? styles.navLinkActive : ""}`}
+          >
             Bantuan
           </a>
           <Link href="/cek-pembayaran" prefetch={false} className={styles.navLink}>
@@ -189,19 +254,39 @@ export default function SiteHeader({
 
       {mobileMenuOpen ? (
         <nav id="site-mobile-menu" aria-label="Navigasi seluler" className={styles.mobileDrawer}>
-          <a href={anchor("kategori")} onClick={closePanels} className={styles.mobileDrawerLink}>
+          <a
+            href={anchor("kategori")}
+            onClick={closePanels}
+            className={`${styles.mobileDrawerLink} ${activeNavId === "kategori" ? styles.mobileDrawerLinkActive : ""}`}
+          >
             Kategori
           </a>
-          <a href={anchor("katalog")} onClick={closePanels} className={styles.mobileDrawerLink}>
+          <a
+            href={anchor("katalog")}
+            onClick={closePanels}
+            className={`${styles.mobileDrawerLink} ${activeNavId === "katalog" ? styles.mobileDrawerLinkActive : ""}`}
+          >
             Katalog Tema
           </a>
-          <a href={anchor("fitur")} onClick={closePanels} className={styles.mobileDrawerLink}>
+          <a
+            href={anchor("fitur")}
+            onClick={closePanels}
+            className={`${styles.mobileDrawerLink} ${activeNavId === "fitur" ? styles.mobileDrawerLinkActive : ""}`}
+          >
             Fitur
           </a>
-          <a href={anchor("cara")} onClick={closePanels} className={styles.mobileDrawerLink}>
+          <a
+            href={anchor("cara")}
+            onClick={closePanels}
+            className={`${styles.mobileDrawerLink} ${activeNavId === "cara" ? styles.mobileDrawerLinkActive : ""}`}
+          >
             Cara Pesan
           </a>
-          <a href={anchor("bantuan")} onClick={closePanels} className={styles.mobileDrawerLink}>
+          <a
+            href={anchor("bantuan")}
+            onClick={closePanels}
+            className={`${styles.mobileDrawerLink} ${activeNavId === "bantuan" ? styles.mobileDrawerLinkActive : ""}`}
+          >
             Bantuan
           </a>
           <Link href="/cek-pembayaran" prefetch={false} onClick={closePanels} className={styles.mobileDrawerLink}>

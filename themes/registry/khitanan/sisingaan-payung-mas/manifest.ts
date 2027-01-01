@@ -4,7 +4,7 @@ export const sisingaanPayungMasManifest: ThemeManifest = {
   id: "sisingaan-payung-mas",
   name: "Sisingaan & Payung Mas",
   category: "khitanan",
-  tags: "Sisingaan Sunda · Payung Kebesaran Mas · Tenun Songket Marigold · Melati",
+  tags: "Gapura Bambu Sunda · Payung Mas 3 Tingkat · Sisingaan · Songket Marigold",
   priceLabel: "Mulai Rp 129.000",
   hasLiveDemo: true,
   bg: "#FCF8EE",
@@ -13,5 +13,5 @@ export const sisingaanPayungMasManifest: ThemeManifest = {
   shape: "#D65C3B",
   radius: "6px",
   summary:
-    "Undangan walimatul khitan penuh semarak budaya Sunda Nusantara dengan visual nyata arak-arakan Sisingaan & Payung Kebesaran Mas bertingkat, tenun songket kuning marigold-kunyit, ronce melati segar, sabuk vellum Barakallahu Fiikum, dan animasi Payung Mas mengembang 3D.",
+    "Undangan walimatul khitan semarak budaya Sunda dengan Gapura Bambu & Janur Kuning 7 aset hidup, Payung Kebesaran Mas 3 tingkat yang mekar, Sisingaan Subang & Kendang-Angklung, animasi step-through, scroll motion, RSVP, dan amplop digital.",
 };
