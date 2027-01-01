@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
 } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -208,6 +209,7 @@ export default function HomeClient({
 
   const [notice, setNotice] = useState("");
 
+  const pageRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const catDropdownRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -338,6 +340,53 @@ export default function HomeClient({
       tabsDragRef.current.dragged = false;
     }
   };
+
+  // Editorial Calm Scroll-Reveal (once: true, zero-blink above-the-fold, respects reduced motion)
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-home-reveal]"));
+    if (targets.length === 0) return;
+
+    const viewportH = window.innerHeight || 800;
+    const toObserve: HTMLElement[] = [];
+
+    for (const el of targets) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < viewportH * 0.94) {
+        el.dataset.revealed = "true";
+      } else {
+        el.dataset.revealPending = "true";
+        toObserve.push(el);
+      }
+    }
+
+    if (toObserve.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const node = entry.target as HTMLElement;
+            node.dataset.revealed = "true";
+            delete node.dataset.revealPending;
+            observer.unobserve(node);
+          }
+        }
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    for (const el of toObserve) observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!catDropdownOpen) return;
@@ -742,7 +791,7 @@ export default function HomeClient({
   };
 
   return (
-    <div className={styles.page}>
+    <div ref={pageRef} className={styles.page}>
       <SiteHeader
         isAdmin={isAdmin}
         hostSlug={hostSlug}
@@ -791,9 +840,9 @@ export default function HomeClient({
         />
 
         <div className={styles.heroInner}>
-          <div>
-            <p className={styles.heroEyebrow}>Undangan Digital</p>
-            <h1 className={styles.heroTitle}>
+          <div className={styles.heroCopy}>
+            <p className={`${styles.heroEyebrow} ${styles.heroEnter1}`}>Undangan Digital</p>
+            <h1 className={`${styles.heroTitle} ${styles.heroEnter2}`}>
               Untuk momen
               <br />
               yang{" "}
@@ -815,15 +864,15 @@ export default function HomeClient({
                 <span className={styles.heroEmText}>berarti.</span>
               </em>
             </h1>
-            <p className={styles.heroLead}>
+            <p className={`${styles.heroLead} ${styles.heroEnter3}`}>
               Pilih tema undangan yang sesuai dengan acara Anda, pesan melalui konfirmasi admin,
               lalu kelola daftar tamu dan bagikan tautan undangan khusus dari satu halaman.
             </p>
 
-            <div className={styles.heroCtas}>
+            <div className={`${styles.heroCtas} ${styles.heroEnter4}`}>
               <a href="#katalog" className={styles.heroPrimaryBtn}>
                 <span>Lihat Katalog Tema</span>
-                <span aria-hidden="true">→</span>
+                <span aria-hidden="true" className={styles.btnArrow}>→</span>
               </a>
               <button
                 type="button"
@@ -834,7 +883,7 @@ export default function HomeClient({
               </button>
             </div>
 
-            <div className={styles.heroMeta}>
+            <div className={`${styles.heroMeta} ${styles.heroEnter5}`}>
               <span>Pratinjau terbuka untuk semua</span>
               <span>Panel khusus kelola tamu &amp; RSVP</span>
               <a
@@ -946,7 +995,7 @@ export default function HomeClient({
           className={styles.catPetalThree}
         />
         <div className={styles.container}>
-          <div className={styles.sectionHeader}>
+          <div className={styles.sectionHeader} data-home-reveal="up">
             <div className={styles.sectionTitleWrap}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -974,12 +1023,14 @@ export default function HomeClient({
           </div>
 
           <div className={styles.categoryGrid}>
-            {CATEGORIES.map((category) => (
+            {CATEGORIES.map((category, idx) => (
               <a
                 key={category.id}
                 href="#katalog"
                 onClick={() => handleCategoryPick(category.id)}
                 className={styles.categoryCard}
+                data-home-reveal="up"
+                style={{ "--reveal-delay": `${idx * 55}ms` } as CSSProperties}
               >
                 <div className={styles.categoryTop}>
                   <span className={styles.categoryNo}>{category.no}</span>
@@ -1022,7 +1073,7 @@ export default function HomeClient({
           className={styles.catalogPetalTop}
         />
         <div className={styles.container}>
-          <div className={styles.sectionHeader}>
+          <div className={styles.sectionHeader} data-home-reveal="up">
             <div>
               <p className={styles.sectionEyebrow}>Katalog Tema</p>
               <h2 className={styles.sectionTitle}>
@@ -1048,7 +1099,11 @@ export default function HomeClient({
             </p>
           </div>
 
-          <div className={styles.catalogToolbar}>
+          <div
+            className={styles.catalogToolbar}
+            data-home-reveal="up"
+            style={{ "--reveal-delay": "70ms" } as CSSProperties}
+          >
             {/* DESKTOP: 1-row scrollable category pills with drag, wheel & arrows */}
             <div className={styles.tabsShell}>
               {tabsScrollState.left ? (
@@ -1346,13 +1401,17 @@ export default function HomeClient({
 
           {displayedThemes.length > 0 ? (
             <>
-              <div className={styles.themeGrid}>
-                {displayedThemes.map((theme) => {
+              <div className={styles.themeGrid} data-home-reveal="up">
+                {displayedThemes.map((theme, idx) => {
                   const cat = getCategoryById(theme.category);
                   const previewMusicUrl = themePrices?.[theme.id]?.preview_musik_url;
                   const warmPreviewMusic = () => prefetchMusicAsset(previewMusicUrl);
                   return (
-                    <article key={theme.id} className={styles.themeCard}>
+                    <article
+                      key={`${selectedCategory}-${theme.id}`}
+                      className={styles.themeCard}
+                      style={{ "--card-stagger": `${Math.min(idx, 7) * 40}ms` } as CSSProperties}
+                    >
                       <a
                         href={getThemePreviewPath(theme)}
                         target="_blank"
@@ -1581,7 +1640,7 @@ export default function HomeClient({
           )}
 
           {/* BANNER REQUEST TEMA KUSTOM (MENGGUNAKAN PROPORSI & GAYA IDENTIK CTA BANNER) */}
-          <aside className={styles.ctaBanner} aria-label="Request tema undangan kustom">
+          <aside className={styles.ctaBanner} aria-label="Request tema undangan kustom" data-home-reveal="scale">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/flora-tr.png"
@@ -1661,7 +1720,7 @@ export default function HomeClient({
           className={styles.featuresPetalLeftTwo}
         />
         <div className={styles.container}>
-          <div className={styles.sectionHeader}>
+          <div className={styles.sectionHeader} data-home-reveal="up">
             <div>
               <p className={styles.sectionEyebrow}>Fitur Lengkap</p>
               <h2 className={styles.sectionTitle}>
@@ -1690,8 +1749,13 @@ export default function HomeClient({
           </div>
 
           <div className={styles.featuresGrid}>
-            {PLATFORM_FEATURES.map((feature) => (
-              <div key={feature.no} className={styles.featureItem}>
+            {PLATFORM_FEATURES.map((feature, idx) => (
+              <div
+                key={feature.no}
+                className={styles.featureItem}
+                data-home-reveal="up"
+                style={{ "--reveal-delay": `${idx * 60}ms` } as CSSProperties}
+              >
                 <span className={styles.featureNo}>{feature.no}</span>
                 <b className={styles.featureItemTitle}>{feature.title}</b>
                 <p className={styles.featureItemDesc}>{feature.desc}</p>
@@ -1718,7 +1782,7 @@ export default function HomeClient({
           className={styles.stepsPetalRight}
         />
         <div className={styles.container}>
-          <div className={styles.sectionHeader}>
+          <div className={styles.sectionHeader} data-home-reveal="up">
             <div>
               <p className={styles.sectionEyebrow}>
                 Alur Pemesanan
@@ -1748,8 +1812,13 @@ export default function HomeClient({
           </div>
 
           <div className={styles.stepsGrid}>
-            {ORDER_STEPS.map((step) => (
-              <div key={step.no} className={styles.stepCard}>
+            {ORDER_STEPS.map((step, idx) => (
+              <div
+                key={step.no}
+                className={styles.stepCard}
+                data-home-reveal="up"
+                style={{ "--reveal-delay": `${idx * 85}ms` } as CSSProperties}
+              >
                 <span className={styles.stepNo}>{step.no}</span>
                 <h3 className={styles.stepTitle}>{step.title}</h3>
                 <p className={styles.stepDesc}>{step.desc}</p>
@@ -1757,7 +1826,7 @@ export default function HomeClient({
             ))}
           </div>
 
-          <div className={styles.ctaBanner}>
+          <div className={styles.ctaBanner} data-home-reveal="scale">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/flora-tr.png"

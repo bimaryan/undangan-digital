@@ -4,7 +4,7 @@ export const oliveGroveLanternManifest: ThemeManifest = {
   id: "olive-grove-lantern",
   name: "Olive Grove & Lantern",
   category: "khitanan",
-  tags: "Kubah Mihrab Zaitun · Lentera Fanoos Hidup · Kaligrafi Barakallahu Fiikum",
+  tags: "Kubah Mihrab Zaitun · Lentera Fanoos Hidup · Taman Senja · Barakallahu Fiikum",
   priceLabel: "Mulai Rp 129.000",
   hasLiveDemo: true,
   bg: "#263829",
@@ -13,5 +13,5 @@ export const oliveGroveLanternManifest: ThemeManifest = {
   shape: "#6E7F5E",
   radius: "6px",
   summary:
-    "Undangan walimatul khitan bergaya paviliun kubah Mihrab zaitun dengan lentera Fanoos kuningan berayun, kaligrafi Barakallahu Fiikum, segel lilin lentera, serta animasi lentera menyala dan mendekat ke layar 3D.",
+    "Undangan walimatul khitan bergaya taman zaitun senja dengan Kubah Mihrab Islami 7 aset hidup, lentera Fanoos kuningan menyala & mendekat (Fanoos Approach), pohon zaitun & lentera lantai, scroll motion, RSVP, dan amplop digital.",
 };

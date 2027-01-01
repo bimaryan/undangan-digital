@@ -593,12 +593,22 @@
 
 @media (max-width: 600px) {
   .topBarInner {
-    padding: 13px 16px;
+    padding: 12px 14px;
   }
 
   .page .card,
   .profileCard,
   .sessionCard {
-    padding: 20px;
+    padding: 18px 15px;
+    border-radius: 16px;
+  }
+
+  .cardHeader {
+    gap: 11px;
+    padding-bottom: 14px;
+  }
+
+  .cardTitle {
+    font-size: 19px;
   }
 }

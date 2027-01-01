@@ -2254,4 +2254,139 @@
     flex-direction: column;
     align-items: stretch;
   }
+
+  .repeaterItem {
+    padding: 14px 12px;
+    border-radius: 13px;
+  }
+
+  .simpleRow {
+    gap: 8px;
+  }
+
+  .simpleRow .input {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+
+  .widePreviewImg,
+  .widePreviewEmpty,
+  .rectPreviewImg,
+  .rectPreviewEmpty {
+    max-width: 100%;
+  }
+
+  .prefixTag {
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .archivedBanner {
+    padding: 14px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .archivedBanner .btnPrimary {
+    width: 100%;
+  }
+
+  .dangerBox {
+    padding: 14px;
+  }
+
+  .modalBackdrop {
+    padding: 10px;
+  }
+
+  .modalBox {
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+    border-radius: 16px;
+  }
+
+  .modalHeader {
+    padding: 16px 16px 12px;
+  }
+
+  .modalBody {
+    padding: 14px 16px;
+  }
+
+  .modalFooter {
+    padding: 12px 16px 16px;
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .modalFooter > * {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .emptyStateCard {
+    padding: 28px 20px;
+  }
+}
+
+/* Mobile/Tablet Horizontal Section Switcher inside EditorShell */
+.editorMobileNav {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .editorMobileNav {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 0 14px;
+    margin-bottom: 4px;
+  }
+
+  .editorMobileNav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .editorMobileTab {
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+  }
+
+  .editorMobileTabActive {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--cream);
+  }
+
+  .editorMobileTabIcon {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.85;
+  }
+
+  .editorMobileTabOff {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(19, 27, 46, 0.08);
+    color: var(--ink-muted);
+  }
 }

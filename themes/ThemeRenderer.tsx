@@ -89,6 +89,13 @@ const HeirloomRomanceTheme = dynamic(() => import("./registry/pernikahan/heirloo
   loading: () => <ThemeFallback />,
 });
 
+const CornflowerChildhoodTheme = dynamic(
+  () => import("./registry/pernikahan/cornflower-childhood"),
+  {
+    loading: () => <ThemeFallback />,
+  }
+);
+
 const RoyalAmethystTheme = dynamic(() => import("./registry/pernikahan/royal-amethyst"), {
   loading: () => <ThemeFallback />,
 });
@@ -275,6 +282,7 @@ const THEME_COMPONENTS: Record<string, ComponentType<ThemeProps>> = {
   "marrakech-mosaic": MarrakechMosaicTheme,
   "sisingaan-payung-mas": SisingaanPayungMasTheme,
   "heirloom-romance": HeirloomRomanceTheme,
+  "cornflower-childhood": CornflowerChildhoodTheme,
   "royal-amethyst": RoyalAmethystTheme,
   "verdant-minimalist": VerdantMinimalistTheme,
   "keraton-heritage": KeratonHeritageTheme,

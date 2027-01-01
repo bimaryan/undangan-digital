@@ -23,6 +23,8 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+  max-width: 100%;
   color: var(--ink);
   font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
   font-variant-numeric: tabular-nums;
@@ -178,6 +180,8 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+  max-width: 100%;
 }
 .toolbar {
   display: flex;
@@ -923,25 +927,9 @@
 }
 
 /* =========================================
-<<<<<<< HEAD
-   RESPONSIVE
-   ========================================= */
-@media (max-width: 960px) {
-  .featuredModeGrid { grid-template-columns: 1fr; }
-  .row { grid-template-columns: 1fr; gap: 10px; }
-  .previewPill { text-align: left; }
-  .musicFooterExtra { margin-left: 0; }
-  .ytMiniItem { flex-wrap: wrap; }
-}
-
-@media (max-width: 640px) {
-  .tabs { display: flex; width: 100%; overflow-x: auto; }
-  .tabBtn { flex: 1 0 auto; justify-content: center; }
-  .toolbarRight, .searchInput { width: 100%; }
-  .statusFilterGroup { display: flex; width: 100%; }
-  .statusFilterBtn { flex: 1; }
-=======
    2-TAB UTAMA: KATALOG PUBLIK VS KATALOG REQUEST (EKSKLUSIF)
+   Blok dari feature/chaidar, diselaraskan ke bahasa visual flat di atas
+   (token --ink/--line/--surface, radius kecil, tanpa gradien/shadow besar).
    ========================================= */
 .scopeTabs {
   display: grid;
@@ -951,11 +939,11 @@
 
 .scopeTabBtn {
   text-align: left;
-  padding: 15px 18px;
-  border-radius: 16px;
-  border: 1.5px solid #e2d9c6;
-  background: #ffffff;
-  color: #27324a;
+  padding: 13px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-2);
   cursor: pointer;
   display: flex;
   flex-wrap: wrap;
@@ -965,26 +953,24 @@
 }
 
 .scopeTabBtn:hover {
-  border-color: #131b2e;
+  border-color: var(--ink);
 }
 
 .scopeTabBtnActive {
-  border-color: #131b2e;
-  background: linear-gradient(180deg, #17223a 0%, #111829 100%);
-  color: #f7f4ec;
-  box-shadow: 0 10px 24px rgba(19, 27, 46, 0.16);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
 }
 
 .scopeTabBtnRequestActive {
-  border-color: #8c5a2b;
-  background: linear-gradient(180deg, #3c1922 0%, #260d14 100%);
+  border-color: #3c1922;
+  background: #3c1922;
   color: #fbf5ea;
-  box-shadow: 0 10px 24px rgba(60, 25, 34, 0.22);
 }
 
 .scopeTabTitle {
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 600;
 }
 
 .scopeTabBadge {
@@ -995,7 +981,7 @@
   height: 22px;
   padding: 0 7px;
   border-radius: 999px;
-  background: rgba(19, 27, 46, 0.09);
+  background: rgba(22, 25, 29, 0.08);
   font-size: 11px;
   font-weight: 700;
 }
@@ -1003,13 +989,13 @@
 .scopeTabBtnActive .scopeTabBadge,
 .scopeTabBtnRequestActive .scopeTabBadge {
   background: rgba(247, 244, 236, 0.18);
-  color: #f5dfab;
+  color: #f7f4ec;
 }
 
 .scopeTabDesc {
   width: 100%;
   font-size: 12px;
-  color: #6b7285;
+  color: var(--muted);
 }
 
 .scopeTabBtnActive .scopeTabDesc,
@@ -1021,9 +1007,9 @@
   height: 30px;
   padding: 0 10px;
   border-radius: 8px;
-  border: 1px dashed #b98b55;
-  background: #fffaf0;
-  color: #7a4b19;
+  border: 1px dashed var(--warn);
+  background: var(--surface);
+  color: var(--warn);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -1033,8 +1019,8 @@
 
 .moveScopeBtn:hover {
   border-style: solid;
-  border-color: #7a4b19;
-  background: #7a4b19;
+  border-color: var(--warn);
+  background: var(--warn);
   color: #ffffff;
 }
 
@@ -1044,10 +1030,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px 20px;
-  padding: 18px 20px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #fdf8f0 0%, #f7ecdc 100%);
-  border: 1px solid #e2cfa9;
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
   margin-bottom: 16px;
 }
 
@@ -1063,28 +1049,28 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #8c4b23;
+  color: var(--warn);
 }
 
 .requestHeroTitle {
   margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  color: #2b1319;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .requestHeroDesc {
   margin: 0;
   font-size: 12.5px;
-  line-height: 1.55;
-  color: #5a464b;
+  line-height: 1.5;
+  color: var(--muted);
 }
 
 .requestEmptyBox {
   padding: 40px 24px;
-  border-radius: 14px;
-  border: 1.5px dashed #dcd2be;
-  background: #faf8f2;
+  border-radius: 8px;
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-2);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -1096,8 +1082,8 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(140, 75, 35, 0.12);
-  color: #8c4b23;
+  background: var(--line-soft);
+  color: var(--warn);
   font-size: 20px;
   display: flex;
   align-items: center;
@@ -1106,9 +1092,9 @@
 
 .requestEmptyTitle {
   margin: 0;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: #131b2e;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .requestEmptyDesc {
@@ -1116,7 +1102,7 @@
   max-width: 520px;
   font-size: 12.5px;
   line-height: 1.6;
-  color: #5a6378;
+  color: var(--muted);
 }
 
 .requestGrid {
@@ -1126,9 +1112,9 @@
 }
 
 .requestCard {
-  border: 1px solid #e6decb;
-  border-radius: 16px;
-  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1139,16 +1125,15 @@
   grid-template-columns: 112px minmax(0, 1fr);
   gap: 14px;
   padding: 14px 16px;
-  border-bottom: 1px solid #f0eadc;
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .requestCoverThumb {
   width: 112px;
   aspect-ratio: 3 / 4;
-  border-radius: 10px;
+  border-radius: 6px;
   overflow: hidden;
-  border: 1px solid #e2d8c5;
-  box-shadow: 0 6px 14px rgba(19, 27, 46, 0.1);
+  border: 1px solid var(--line);
   flex-shrink: 0;
 }
 
@@ -1183,17 +1168,17 @@
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(110, 17, 25, 0.1);
-  border: 1px solid rgba(110, 17, 25, 0.3);
-  color: #6e1119;
+  background: rgba(180, 35, 24, 0.06);
+  border: 1px solid rgba(180, 35, 24, 0.35);
+  color: var(--neg);
   white-space: nowrap;
 }
 
 .requestCardName {
   margin: 0;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: #131b2e;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
   line-height: 1.25;
 }
 
@@ -1208,9 +1193,9 @@
 .requestActionBtnPrimary {
   height: 30px;
   padding: 0 11px;
-  border-radius: 8px;
-  background: #131b2e;
-  color: #f7f4ec;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #ffffff;
   font-size: 11px;
   font-weight: 600;
   text-decoration: none;
@@ -1226,18 +1211,18 @@
 .requestActionBtn {
   height: 30px;
   padding: 0 11px;
-  border-radius: 8px;
-  border: 1px solid #d4cdbd;
-  background: #ffffff;
-  color: #27324a;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-2);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .requestActionBtn:hover {
-  border-color: #131b2e;
-  color: #131b2e;
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 .requestFieldsGrid {
@@ -1250,8 +1235,8 @@
 .requestCardFooter {
   margin-top: auto;
   padding: 10px 16px;
-  border-top: 1px solid #f0eadc;
-  background: #faf8f2;
+  border-top: 1px solid var(--line-soft);
+  background: var(--surface-2);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1262,10 +1247,10 @@
 .promotePublicBtn {
   height: 30px;
   padding: 0 11px;
-  border-radius: 8px;
-  border: 1px solid #9dc5a8;
-  background: #f1f9f3;
-  color: #1d5b33;
+  border-radius: 6px;
+  border: 1px solid var(--pos-border);
+  background: var(--pos-bg);
+  color: var(--pos);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -1273,47 +1258,47 @@
 }
 
 .promotePublicBtn:hover {
-  background: #1d5b33;
-  border-color: #1d5b33;
+  background: var(--pos);
+  border-color: var(--pos);
   color: #ffffff;
 }
 
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+@media (max-width: 960px) {
+  .featuredModeGrid { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 1fr; gap: 10px; }
+  .previewPill { text-align: left; }
+  .musicFooterExtra { margin-left: 0; }
+  .ytMiniItem { flex-wrap: wrap; }
+}
+
+@media (max-width: 640px) {
+  .tabs { display: flex; width: 100%; overflow-x: auto; }
+  .tabBtn { flex: 1 0 auto; justify-content: center; }
+  .toolbarRight, .searchInput { width: 100%; }
+  .statusFilterGroup { display: flex; width: 100%; }
+  .statusFilterBtn { flex: 1; }
+}
+
+/* Responsif katalog request (dari feature/chaidar, hanya untuk class baru di atas;
+   override mobile untuk class lama tidak dibawa karena menimpa responsive flat di atas) */
 @media (max-width: 960px) {
   .scopeTabs,
-  .requestGrid {
-    grid-template-columns: 1fr;
-  }
+  .requestGrid { grid-template-columns: 1fr; }
+  .requestCardTop { grid-template-columns: 92px minmax(0, 1fr); }
+  .requestCoverThumb { width: 92px; }
+  .requestFieldsGrid { grid-template-columns: 1fr; }
+}
 
-  .requestCardTop {
-    grid-template-columns: 92px minmax(0, 1fr);
-  }
-
-  .requestCoverThumb {
-    width: 92px;
-  }
-
-  .requestFieldsGrid {
-    grid-template-columns: 1fr;
-  }
-  .featuredModeGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .row {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .previewPill {
-    text-align: left;
-  }
-
-  .musicFooterExtra {
-    margin-left: 0;
-  }
-
-  .ytMiniItem {
-    flex-wrap: wrap;
-  }
->>>>>>> c9b35559e053ff1db0d453d5369c3dfe0ff394b2
+@media (max-width: 640px) {
+  .scopeTabBtn { padding: 12px 14px; }
+  .requestHeroBanner { padding: 14px; }
+  .requestCardTop { grid-template-columns: 78px minmax(0, 1fr); gap: 12px; padding: 12px 14px; }
+  .requestCoverThumb { width: 78px; }
+  .requestFieldsGrid,
+  .requestCardFooter { padding: 12px 14px; }
+  .ytMiniSearchRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .ytMiniSearchRow input { min-width: 0; width: 100%; }
 }

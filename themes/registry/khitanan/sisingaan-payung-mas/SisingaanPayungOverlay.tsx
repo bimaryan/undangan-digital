@@ -1,159 +1,149 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 
 type SisingaanPayungOverlayProps = {
   active: boolean;
-  onDoorsPeak?: () => void;
-  onComplete?: () => void;
+  childName: string;
+  eventTitle: string;
+  onReveal: () => void;
+  onComplete: () => void;
 };
 
-type Stage = "idle" | "unfurl" | "lift" | "fadeout";
+type PayungPhase = "idle" | "payung-bloom" | "gapura-pass" | "courtyard-zoom" | "fadeout";
+
+const FESTIVE_SPARKS = [
+  { tx: "-142px", ty: "-92px", sz: "8px", c: "#FFE99E", d: "0s" },
+  { tx: "146px", ty: "-88px", sz: "7px", c: "#F2AE26", d: "0.03s" },
+  { tx: "-162px", ty: "16px", sz: "8px", c: "#FFFDF7", d: "0.05s" },
+  { tx: "164px", ty: "20px", sz: "7px", c: "#E87A48", d: "0.04s" },
+  { tx: "-104px", ty: "102px", sz: "6px", c: "#FFE99E", d: "0.07s" },
+  { tx: "108px", ty: "96px", sz: "7px", c: "#F2AE26", d: "0.06s" },
+  { tx: "0px", ty: "-146px", sz: "8px", c: "#FFFFFF", d: "0.02s" },
+  { tx: "-62px", ty: "-122px", sz: "6px", c: "#F2AE26", d: "0.04s" },
+  { tx: "66px", ty: "-118px", sz: "6px", c: "#FFFDF7", d: "0.03s" },
+];
 
 /**
- * Signature Sisingaan & Payung Mas Opening — Unfurling Royal Golden Ceremonial Umbrella
- * (Payung Kebesaran Mas) & Sweeping Sundanese Festival Bunting Canopy.
- *
- * 100% unique mechanic across ALL 8 Khitanan themes:
- * 1. "unfurl" (0–460ms): Warm sunlit marigold-songket radiance expands as the real
- *    studio-photographed Royal Golden Ceremonial Umbrella (Payung Kebesaran Mas) unfurls
- *    majestically from below with a gentle ceremonial spin, accompanied by festive marigold &
- *    terracotta triangular Sundanese bunting pennants sweeping across the top.
- * 2. "lift" (460–1520ms): Section 2 mounts cleanly underneath (560ms) as the golden Payung Mas
- *    rises overhead like sheltering an honored Khitanan prince entering the pendopo, parting the
- *    festive bunting & golden jasmine starburst upward to unveil the invitation sheet.
- * 3. "fadeout" (1520–1900ms): Warm sunlight dissolves cleanly and unmounts.
- *
- * Mounts inner stage only while active & uses useRef callbacks so 1-second countdown
- * re-renders NEVER cancel timers.
+ * Dominant Sundanese ~2.80s "Arak-Arakan Sisingaan & Payung Mas Procession":
+ *   1. payung-bloom   (0 - 780ms)    : Sisingaan Subang parades proudly right at CENTER STAGE sheltered under the blooming 3-Tier Payung Kebesaran Mas + golden sparks & Bismillah
+ *   2. gapura-pass    (780 - 1500ms) : Festive bamboo-janur Gapura Sunda scales PAST camera while Sisingaan marches forward into the spotlight & Kendang glides aside
+ *   3. courtyard-zoom (1500 - 2200ms): Bright morning dolly zoom down the penjor-lined Sundanese courtyard toward the sunlit pendopo
+ *   4. fadeout        (2200 - 2800ms): Warm sunlit marigold-ivory glow dissolves cleanly into the Sisingaan & Payung Mas folio
  */
 export function SisingaanPayungOverlay({
   active,
-  onDoorsPeak,
+  childName,
+  eventTitle,
+  onReveal,
   onComplete,
 }: SisingaanPayungOverlayProps) {
-  if (!active) return null;
-
-  return (
-    <SisingaanPayungStage
-      onDoorsPeak={onDoorsPeak}
-      onComplete={onComplete}
-    />
-  );
-}
-
-function SisingaanPayungStage({
-  onDoorsPeak,
-  onComplete,
-}: {
-  onDoorsPeak?: () => void;
-  onComplete?: () => void;
-}) {
-  const [stage, setStage] = useState<Stage>("idle");
-  const peakRef = useRef(onDoorsPeak);
-  const completeRef = useRef(onComplete);
+  const [phase, setPhase] = useState<PayungPhase>("idle");
 
   useEffect(() => {
-    peakRef.current = onDoorsPeak;
-    completeRef.current = onComplete;
-  }, [onDoorsPeak, onComplete]);
+    if (!active) return;
 
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReduced) {
-      const raf = window.requestAnimationFrame(() => setStage("lift"));
-      const tPeak = window.setTimeout(() => peakRef.current?.(), 140);
-      const tFade = window.setTimeout(() => setStage("fadeout"), 240);
-      const tDone = window.setTimeout(() => completeRef.current?.(), 460);
-      return () => {
-        window.cancelAnimationFrame(raf);
-        window.clearTimeout(tPeak);
-        window.clearTimeout(tFade);
-        window.clearTimeout(tDone);
-      };
-    }
-
-    const raf = window.requestAnimationFrame(() => setStage("unfurl"));
-    const tLift = window.setTimeout(() => setStage("lift"), 460);
-    const tPeak = window.setTimeout(() => peakRef.current?.(), 580);
-    const tFade = window.setTimeout(() => setStage("fadeout"), 1520);
-    const tDone = window.setTimeout(() => completeRef.current?.(), 1900);
+    const t0 = window.setTimeout(() => setPhase("payung-bloom"), 16);
+    const t1 = window.setTimeout(() => setPhase("gapura-pass"), 780);
+    const t2 = window.setTimeout(() => setPhase("courtyard-zoom"), 1500);
+    const tReveal = window.setTimeout(() => onReveal(), 2020);
+    const t3 = window.setTimeout(() => setPhase("fadeout"), 2200);
+    const tDone = window.setTimeout(() => {
+      setPhase("idle");
+      onComplete();
+    }, 2800);
 
     return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(tLift);
-      window.clearTimeout(tPeak);
-      window.clearTimeout(tFade);
+      window.clearTimeout(t0);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(tReveal);
+      window.clearTimeout(t3);
       window.clearTimeout(tDone);
     };
-  }, []);
+  }, [active, onReveal, onComplete]);
+
+  if (!active && phase === "idle") return null;
 
   return (
-    <div
-      className={`spm-payung-overlay is-${stage}`}
-      aria-hidden="true"
-      role="presentation"
-    >
-      {/* Royal Marigold Songket Curtain Raising Upward Like a Ceremonial Canopy */}
-      <div className="spm-payung-curtain" />
-
-      {/* Warm Golden Marigold Sunburst Halo Behind the Payung Mas */}
-      <div className="spm-payung-sunburst" />
-
-      {/* Festive Sundanese Marigold, Terracotta & Emerald Bunting Pennants Sweeping Upward */}
-      <svg
-        viewBox="0 0 800 130"
-        preserveAspectRatio="none"
-        className="spm-payung-bunting"
-        aria-hidden="true"
-      >
-        <path
-          d="M0 16 Q 200 72 400 32 Q 600 72 800 16"
-          stroke="#FFE696"
-          strokeWidth="2.4"
-          fill="none"
+    <div className={`spm-po-overlay is-${phase}`} role="presentation" aria-hidden="true">
+      {/* Layer 1: Sunlit Festive Sundanese Courtyard World (Morning Dolly Zoom!) */}
+      <div className="spm-po-world">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/sisingaan-payung-mas/spm-courtyard-world.jpg"
+          alt=""
+          className="spm-po-world-img"
         />
-        {[
-          { x: 40, y: 27, c: "#E8A21C" },
-          { x: 100, y: 41, c: "#D65C3B" },
-          { x: 162, y: 50, c: "#266945" },
-          { x: 224, y: 52, c: "#F4C244" },
-          { x: 286, y: 46, c: "#D65C3B" },
-          { x: 346, y: 36, c: "#E8A21C" },
-          { x: 454, y: 36, c: "#E8A21C" },
-          { x: 514, y: 46, c: "#D65C3B" },
-          { x: 576, y: 52, c: "#F4C244" },
-          { x: 638, y: 50, c: "#266945" },
-          { x: 700, y: 41, c: "#D65C3B" },
-          { x: 760, y: 27, c: "#E8A21C" },
-        ].map((flag, idx) => (
-          <polygon
-            key={idx}
-            points={`${flag.x - 24},${flag.y} ${flag.x + 24},${flag.y} ${flag.x},${flag.y + 52}`}
-            fill={flag.c}
-            stroke="#FFF4CC"
-            strokeWidth="1.2"
-          />
-        ))}
-      </svg>
+        <div className="spm-po-sunlight" />
+      </div>
 
-      {/* Real Studio-Photographed Royal Golden Ceremonial Umbrella (Payung Kebesaran Mas) */}
-      <div className="spm-payung-rig">
-        <div className="spm-payung-spin-wrap">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/sisingaan-payung-hd.png"
-            alt=""
-            className="spm-payung-photo"
-          />
-        </div>
-        <div className="spm-payung-banner">
-          <span>SISINGAAN &amp; PAYUNG MAS</span>
+      {/* Layer 2: Festive Bamboo & Janur Kuning Gapura Sunda (Fly-Through!) */}
+      <div className="spm-po-gapura-wrap">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/sisingaan-payung-mas/spm-gapura-portal.png"
+          alt=""
+          className="spm-po-gapura-img"
+        />
+      </div>
+
+      {/* Layer 3: Kendang & Angklung Accompanying on Lower-Right */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/sisingaan-payung-mas/spm-kendang-right.png"
+        alt=""
+        className="spm-po-prop is-right"
+      />
+
+      {/* Layer 4: HERO CENTERPIECE DUO — Sisingaan Subang Sheltered Under Blooming 3-Tier Payung Mas! */}
+      <div className="spm-po-duo-stage">
+        <div className="spm-po-duo-glow" />
+
+        {/* 3-Tier Payung Kebesaran Mas Sheltering from Above-Right */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/sisingaan-payung-mas/spm-payung-mas.png"
+          alt=""
+          className="spm-po-payung-img"
+        />
+
+        {/* Dominant Sisingaan Subang Lion Palanquin Parading Front & Center! */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/sisingaan-payung-mas/spm-sisingaan-left.png"
+          alt=""
+          className="spm-po-sisingaan-img"
+        />
+
+        <div className="spm-po-sparks">
+          {FESTIVE_SPARKS.map((sp, i) => (
+            <span
+              key={i}
+              className="spm-po-spark"
+              style={
+                {
+                  "--tx": sp.tx,
+                  "--ty": sp.ty,
+                  "--sz": sp.sz,
+                  "--col": sp.c,
+                  animationDelay: sp.d,
+                } as React.CSSProperties
+              }
+            />
+          ))}
         </div>
       </div>
+
+      {/* Layer 5: Blessing Calligraphy & Celebrant Name Caption */}
+      <div className="spm-po-caption">
+        <span className="spm-po-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
+        <span className="spm-po-kicker">{eventTitle}</span>
+        <span className="spm-po-name">{childName}</span>
+      </div>
+
+      {/* Layer 6: Warm Sunlit Marigold-Ivory Dissolve Wash */}
+      <div className="spm-po-wash" />
     </div>
   );
 }

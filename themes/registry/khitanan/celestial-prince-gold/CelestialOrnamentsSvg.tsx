@@ -1,208 +1,141 @@
 import React from "react";
 
-/**
- * Frosted Vellum Belly Band Artwork:
- * Champagne-gold celestial constellations, crescent moon, botanical olive wreath
- * & twinkling stars echoing the translucent Doa & RSVP belly band.
- */
+export function CelestialCrownDividerSvg({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 220 24"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+      style={{ width: "100%", maxWidth: 204, height: 20, display: "block", margin: "8px auto 0" }}
+    >
+      <defs>
+        <linearGradient id="cpgDivL" x1="10" y1="12" x2="86" y2="12" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#C5A059" stopOpacity="0" />
+          <stop offset="100%" stopColor="#E5C67E" stopOpacity="0.9" />
+        </linearGradient>
+        <linearGradient id="cpgDivR" x1="134" y1="12" x2="210" y2="12" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#E5C67E" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#C5A059" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <line x1="10" y1="12" x2="86" y2="12" stroke="url(#cpgDivL)" strokeWidth="1" />
+      <line x1="134" y1="12" x2="210" y2="12" stroke="url(#cpgDivR)" strokeWidth="1" />
+      <path d="M110 4 L112.4 9.6 L118 12 L112.4 14.4 L110 20 L107.6 14.4 L102 12 L107.6 9.6 Z" fill="#E5C67E" />
+      <circle cx="94" cy="12" r="1.6" fill="#C5A059" />
+      <circle cx="126" cy="12" r="1.6" fill="#C5A059" />
+    </svg>
+  );
+}
+
+export function CelestialIconSvg({
+  name,
+  size = 16,
+}: {
+  name: "calendar" | "clock" | "pin" | "sparkles" | "gift" | "users" | "copy" | "check" | "heart" | "book" | "star";
+  size?: number;
+}) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.75,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+
+  switch (name) {
+    case "calendar":
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="18" height="17" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      );
+    case "clock":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15.5 14" />
+        </svg>
+      );
+    case "pin":
+      return (
+        <svg {...common}>
+          <path d="M12 21s-6.5-5.2-6.5-11a6.5 6.5 0 1 1 13 0c0 5.8-6.5 11-6.5 11z" />
+          <circle cx="12" cy="10" r="2.3" />
+        </svg>
+      );
+    case "gift":
+      return (
+        <svg {...common}>
+          <rect x="3" y="8" width="18" height="4" rx="1" />
+          <path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8" />
+          <line x1="12" y1="8" x2="12" y2="21" />
+          <path d="M12 8H8.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8z" />
+          <path d="M12 8h3.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z" />
+        </svg>
+      );
+    case "users":
+      return (
+        <svg {...common}>
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="3.5" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.85" />
+          <path d="M16.5 3.6a3.5 3.5 0 0 1 0 6.8" />
+        </svg>
+      );
+    case "copy":
+      return (
+        <svg {...common}>
+          <rect x="9" y="9" width="12" height="12" rx="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+      );
+    case "check":
+      return (
+        <svg {...common}>
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      );
+    case "heart":
+      return (
+        <svg {...common}>
+          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
+        </svg>
+      );
+    case "book":
+      return (
+        <svg {...common}>
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+      );
+    case "star":
+      return (
+        <svg {...common}>
+          <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2" />
+        </svg>
+      );
+    case "sparkles":
+    default:
+      return (
+        <svg {...common}>
+          <path d="M12 2l2.1 6.2L20 10.3l-5.9 2.1L12 18.6l-2.1-6.2L4 10.3l5.9-2.1L12 2z" />
+        </svg>
+      );
+  }
+}
+
 export function VellumCelestialBandSvg({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 420 58"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-      preserveAspectRatio="xMidYMid slice"
-    >
-      {/* Delicate champagne-gold top & bottom hairline rails */}
-      <line x1="0" y1="5" x2="420" y2="5" stroke="#BA954E" strokeWidth="0.7" strokeOpacity="0.56" />
-      <line x1="0" y1="53" x2="420" y2="53" stroke="#BA954E" strokeWidth="0.7" strokeOpacity="0.56" />
-
-      {/* Left constellation lines & stars */}
-      <g stroke="#B38D47" strokeWidth="0.8" strokeOpacity="0.72">
-        <path d="M18 38L42 22L68 30L94 16L118 28" />
-        <path d="M42 22L54 44L84 42" strokeOpacity="0.52" />
-      </g>
-      <g fill="#C49E56" fillOpacity="0.86">
-        <circle cx="18" cy="38" r="1.8" />
-        <circle cx="42" cy="22" r="2.1" />
-        <circle cx="68" cy="30" r="1.7" />
-        <circle cx="94" cy="16" r="2.2" />
-        <circle cx="118" cy="28" r="1.6" />
-        <circle cx="54" cy="44" r="1.4" />
-        <circle cx="84" cy="42" r="1.6" />
-      </g>
-
-      {/* Left olive sprig curving toward center */}
-      <g stroke="#8F9E84" strokeWidth="0.95" strokeLinecap="round" strokeOpacity="0.85">
-        <path d="M132 46C144 38 154 28 164 16" />
-        <path d="M142 38C136 35 133 31 132 27C137 28 141 32 142 38Z" />
-        <path d="M150 30C156 28 160 25 162 21C157 22 152 25 150 30Z" />
-      </g>
-
-      {/* Center delicate crescent & star burst behind the golden crown seal */}
-      <g stroke="#B8924C" strokeWidth="0.9" strokeOpacity="0.65">
-        <circle cx="210" cy="29" r="20" strokeDasharray="2 3" />
-      </g>
-
-      {/* Right olive sprig curving toward center */}
-      <g stroke="#8F9E84" strokeWidth="0.95" strokeLinecap="round" strokeOpacity="0.85">
-        <path d="M288 46C276 38 266 28 256 16" />
-        <path d="M278 38C284 35 287 31 288 27C283 28 279 32 278 38Z" />
-        <path d="M270 30C264 28 260 25 258 21C263 22 268 25 270 30Z" />
-      </g>
-
-      {/* Right constellation lines & stars */}
-      <g stroke="#B38D47" strokeWidth="0.8" strokeOpacity="0.72">
-        <path d="M302 28L326 16L352 30L378 22L402 38" />
-        <path d="M378 22L366 44L336 42" strokeOpacity="0.52" />
-      </g>
-      <g fill="#C49E56" fillOpacity="0.86">
-        <circle cx="302" cy="28" r="1.6" />
-        <circle cx="326" cy="16" r="2.2" />
-        <circle cx="352" cy="30" r="1.7" />
-        <circle cx="378" cy="22" r="2.1" />
-        <circle cx="402" cy="38" r="1.8" />
-        <circle cx="366" cy="44" r="1.4" />
-        <circle cx="336" cy="42" r="1.6" />
-      </g>
-    </svg>
-  );
+  return <CelestialCrownDividerSvg className={className} />;
 }
 
-/**
- * Champagne-Gold Little Prince Crown, Crescent & Olive Sprig Hairline Divider
- */
-export function CelestialCrownDividerSvg({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 180 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      <line x1="8" y1="13" x2="68" y2="13" stroke="#C5A059" strokeWidth="0.95" strokeOpacity="0.74" />
-      <line x1="112" y1="13" x2="172" y2="13" stroke="#C5A059" strokeWidth="0.95" strokeOpacity="0.74" />
-      {/* Tiny sage olive leaf flourishes */}
-      <path d="M56 13C59 9.5 63 8.5 67 9.5C64 12.5 60 14 56 13Z" fill="#7D9477" fillOpacity="0.72" />
-      <path d="M124 13C121 9.5 117 8.5 113 9.5C116 12.5 120 14 124 13Z" fill="#7D9477" fillOpacity="0.72" />
-      {/* Center delicate golden prince crown */}
-      <path
-        d="M80 17L78 9L84 12.5L90 6.5L96 12.5L102 9L100 17H80Z"
-        stroke="#B89047"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-        fill="rgba(212, 178, 106, 0.24)"
-      />
-      <line x1="79.5" y1="19.5" x2="100.5" y2="19.5" stroke="#B89047" strokeWidth="1.1" strokeLinecap="round" />
-      <circle cx="90" cy="4.2" r="1.2" fill="#C5A059" />
-    </svg>
-  );
-}
-
-/**
- * Custom Celestial Date Icon (Hari & Tanggal):
- * Starlit arched calendar tablet with golden crescent moon & twinkling star.
- */
-export function CelestialDateIconSvg({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 28 28" fill="none" className={className} aria-hidden="true">
-      <rect
-        x="4.5"
-        y="6.5"
-        width="19"
-        height="17"
-        rx="3.2"
-        stroke="#E7CA88"
-        strokeWidth="1.35"
-        fill="rgba(231, 202, 136, 0.08)"
-      />
-      <path d="M4.5 11.5H23.5" stroke="#E7CA88" strokeWidth="1.15" />
-      <path d="M9.5 4.2V8M18.5 4.2V8" stroke="#E7CA88" strokeWidth="1.45" strokeLinecap="round" />
-      {/* Miniature golden crescent moon & 4-point star inside calendar */}
-      <path
-        d="M15.4 14.3C13.6 14.3 12.1 15.8 12.1 17.6C12.1 19.4 13.6 20.9 15.4 20.9C16.2 20.9 16.9 20.6 17.5 20.1C16.9 20.2 16.3 20.1 15.8 19.8C14.7 19.1 14.3 17.7 14.9 16.5C15.2 15.9 15.8 15.4 16.5 15.2C16.1 14.6 15.8 14.3 15.4 14.3Z"
-        fill="#F4DC9E"
-      />
-      <path
-        d="M18.3 13.6L18.8 15.1L20.3 15.6L18.8 16.1L18.3 17.6L17.8 16.1L16.3 15.6L17.8 15.1L18.3 13.6Z"
-        fill="#F4DC9E"
-      />
-      <circle cx="9.2" cy="17.5" r="1.1" fill="#A9BFA2" />
-    </svg>
-  );
-}
-
-/**
- * Custom Celestial Time Icon (Waktu Pelaksanaan):
- * Starlight astrolabe timepiece with crescent accent & golden star hands.
- */
-export function CelestialTimeIconSvg({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 28 28" fill="none" className={className} aria-hidden="true">
-      <circle
-        cx="14"
-        cy="14.5"
-        r="9.2"
-        stroke="#E7CA88"
-        strokeWidth="1.35"
-        fill="rgba(231, 202, 136, 0.08)"
-      />
-      <circle
-        cx="14"
-        cy="14.5"
-        r="6.8"
-        stroke="#A9BFA2"
-        strokeWidth="0.75"
-        strokeDasharray="1.6 2.2"
-      />
-      {/* Top crown ring */}
-      <path d="M12.2 4.2H15.8M14 4.2V5.3" stroke="#E7CA88" strokeWidth="1.3" strokeLinecap="round" />
-      {/* Cardinal star ticks */}
-      <circle cx="14" cy="7.6" r="0.9" fill="#F4DC9E" />
-      <circle cx="20.9" cy="14.5" r="0.9" fill="#F4DC9E" />
-      <circle cx="14" cy="21.4" r="0.9" fill="#F4DC9E" />
-      <circle cx="7.1" cy="14.5" r="0.9" fill="#F4DC9E" />
-      {/* Clock hands */}
-      <path d="M14 14.5V10.1" stroke="#F6E2AE" strokeWidth="1.45" strokeLinecap="round" />
-      <path d="M14 14.5L17.4 16.4" stroke="#E7CA88" strokeWidth="1.35" strokeLinecap="round" />
-      <circle cx="14" cy="14.5" r="1.4" fill="#F4DC9E" />
-    </svg>
-  );
-}
-
-/**
- * Custom Celestial Location Icon (Tempat Acara):
- * Royal arched pavilion pin crowned with a miniature prince crown & sage olive sprigs.
- */
-export function CelestialLocationIconSvg({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 28 28" fill="none" className={className} aria-hidden="true">
-      {/* Miniature prince crown above pin */}
-      <path
-        d="M10.4 7.8L9.8 5.2L12.1 6.4L14 4.2L15.9 6.4L18.2 5.2L17.6 7.8H10.4Z"
-        fill="#F4DC9E"
-        stroke="#E7CA88"
-        strokeWidth="0.6"
-        strokeLinejoin="round"
-      />
-      {/* Royal arch location teardrop */}
-      <path
-        d="M14 9.2C10.3 9.2 7.5 12 7.5 15.6C7.5 19.8 14 24.4 14 24.4C14 24.4 20.5 19.8 20.5 15.6C20.5 12 17.7 9.2 14 9.2Z"
-        stroke="#E7CA88"
-        strokeWidth="1.35"
-        fill="rgba(231, 202, 136, 0.1)"
-      />
-      {/* Starlight 4-point spark inside location pin */}
-      <path
-        d="M14 12.3L14.9 14.7L17.3 15.6L14.9 16.5L14 18.9L13.1 16.5L10.7 15.6L13.1 14.7L14 12.3Z"
-        fill="#F4DC9E"
-      />
-      {/* Subtle sage olive leaves cradling the base */}
-      <path d="M6.4 22.8C7.8 21.8 9.4 21.8 10.6 22.8C9.2 23.8 7.6 23.8 6.4 22.8Z" fill="#9BB594" />
-      <path d="M21.6 22.8C20.2 21.8 18.6 21.8 17.4 22.8C18.8 23.8 20.4 23.8 21.6 22.8Z" fill="#9BB594" />
-    </svg>
-  );
-}
+export const CelestialDateIconSvg = () => <CelestialIconSvg name="calendar" size={16} />;
+export const CelestialTimeIconSvg = () => <CelestialIconSvg name="clock" size={16} />;
+export const CelestialLocationIconSvg = () => <CelestialIconSvg name="pin" size={16} />;

@@ -1,182 +1,144 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 
 type OliveSanctuaryOverlayProps = {
   active: boolean;
-  origin?: { x: number; y: number } | null;
-  onDoorsPeak?: () => void;
-  onComplete?: () => void;
+  childName: string;
+  eventTitle: string;
+  onReveal: () => void;
+  onComplete: () => void;
 };
 
-function OliveFanoosAwakenInner({
-  onDoorsPeak,
+type SanctuaryPhase = "idle" | "fanoos-ignite" | "mihrab-pass" | "grove-zoom" | "fadeout";
+
+const AMBER_MOTES = [
+  { tx: "-134px", ty: "-88px", sz: "7px", c: "#FFF3CE", d: "0s" },
+  { tx: "138px", ty: "-84px", sz: "6px", c: "#DFB86B", d: "0.03s" },
+  { tx: "-152px", ty: "16px", sz: "8px", c: "#F7DF9C", d: "0.05s" },
+  { tx: "156px", ty: "20px", sz: "7px", c: "#C49A4B", d: "0.04s" },
+  { tx: "-96px", ty: "96px", sz: "6px", c: "#FFF3CE", d: "0.07s" },
+  { tx: "102px", ty: "90px", sz: "7px", c: "#DFB86B", d: "0.06s" },
+  { tx: "0px", ty: "-138px", sz: "8px", c: "#FFFFFF", d: "0.02s" },
+  { tx: "-58px", ty: "-118px", sz: "5px", c: "#F7DF9C", d: "0.04s" },
+  { tx: "62px", ty: "-114px", sz: "6px", c: "#DFB86B", d: "0.03s" },
+];
+
+/**
+ * Distinct Islamic Sanctuary ~2.75s "Fanoos Lantern Approach & Mihrab Step-Through":
+ *   1. fanoos-ignite (0 - 660ms)    : Hanging pierced-brass Fanoos ignites with warm golden candlelight & glides closer to viewer above Bismillah
+ *   2. mihrab-pass   (660 - 1400ms) : Sculpted limestone scalloped Mihrab Portal scales PAST camera while olive tree & floor lanterns glide outward
+ *   3. grove-zoom    (1400 - 2120ms): Serene golden-twilight dolly zoom down the stone walkway beneath ancient olive trees & hanging Fanoos lanterns
+ *   4. fadeout       (2120 - 2750ms): Warm amber-olive twilight dissolve reveals the Olive Grove & Lantern folio
+ */
+export function OliveSanctuaryOverlay({
+  active,
+  childName,
+  eventTitle,
+  onReveal,
   onComplete,
-}: {
-  onDoorsPeak?: () => void;
-  onComplete?: () => void;
-}) {
-  const [stage, setStage] = useState<"kindle" | "approach" | "fadeout">("kindle");
-  const peakRef = useRef(onDoorsPeak);
-  const completeRef = useRef(onComplete);
+}: OliveSanctuaryOverlayProps) {
+  const [phase, setPhase] = useState<SanctuaryPhase>("idle");
 
   useEffect(() => {
-    peakRef.current = onDoorsPeak;
-    completeRef.current = onComplete;
-  });
+    if (!active) return;
 
-  useEffect(() => {
-    // 0–380ms: Lantern sways alive and candlelight flame kindles with Khatam starlight
-    const tApproach = window.setTimeout(() => setStage("approach"), 380);
-    // 1360ms: Glowing Fanoos lantern glides past camera — mount Section 2 cleanly underneath
-    const tPeak = window.setTimeout(() => peakRef.current?.(), 1360);
-    // 1560ms: Golden sanctuary light veil dissolves cleanly
-    const tFade = window.setTimeout(() => setStage("fadeout"), 1560);
-    // 2040ms: Unmount overlay cleanly
-    const tDone = window.setTimeout(() => completeRef.current?.(), 2040);
+    const t0 = window.setTimeout(() => setPhase("fanoos-ignite"), 16);
+    const t1 = window.setTimeout(() => setPhase("mihrab-pass"), 660);
+    const t2 = window.setTimeout(() => setPhase("grove-zoom"), 1400);
+    const tReveal = window.setTimeout(() => onReveal(), 1960);
+    const t3 = window.setTimeout(() => setPhase("fadeout"), 2120);
+    const tDone = window.setTimeout(() => {
+      setPhase("idle");
+      onComplete();
+    }, 2750);
 
     return () => {
-      window.clearTimeout(tApproach);
-      window.clearTimeout(tPeak);
-      window.clearTimeout(tFade);
+      window.clearTimeout(t0);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(tReveal);
+      window.clearTimeout(t3);
       window.clearTimeout(tDone);
     };
-  }, []);
+  }, [active, onReveal, onComplete]);
+
+  if (!active && phase === "idle") return null;
 
   return (
-    <div className={`ogl-lantern-overlay is-${stage}`} aria-hidden="true">
-      {/* Twilight Olive-Grove & Warm Dusk Sanctuary Atmosphere */}
-      <div className="ogl-sanctuary-sky" />
-
-      {/* Rotating 8-Point Islamic Geometric Khatam Starlight Mandala Projected by the Lantern */}
-      <div className="ogl-khatam-rays">
-        <svg viewBox="0 0 420 420" className="ogl-khatam-svg" aria-hidden="true">
-          <defs>
-            <radialGradient id="ogl-ray-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#FFF7DC" stopOpacity="0.95" />
-              <stop offset="40%" stopColor="#E4BE6D" stopOpacity="0.48" />
-              <stop offset="100%" stopColor="#B38A42" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <circle cx="210" cy="210" r="196" fill="url(#ogl-ray-glow)" />
-          <g
-            transform="translate(210 210)"
-            fill="none"
-            stroke="#F6DFA2"
-            strokeWidth="1.2"
-            opacity="0.72"
-          >
-            <rect x="-112" y="-112" width="224" height="224" />
-            <rect x="-112" y="-112" width="224" height="224" transform="rotate(45)" />
-            <rect x="-148" y="-148" width="296" height="296" strokeDasharray="6 6" opacity="0.55" />
-            <rect
-              x="-148"
-              y="-148"
-              width="296"
-              height="296"
-              transform="rotate(45)"
-              strokeDasharray="6 6"
-              opacity="0.55"
-            />
-            <circle cx="0" cy="0" r="82" strokeDasharray="3 5" />
-          </g>
-        </svg>
+    <div className={`ogl-so-overlay is-${phase}`} role="presentation" aria-hidden="true">
+      {/* Layer 1: Tranquil Twilight Olive Grove Sanctuary Courtyard (Twilight Dolly Zoom!) */}
+      <div className="ogl-so-world">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/olive-grove-lantern/ogl-courtyard-world.jpg"
+          alt=""
+          className="ogl-so-world-img"
+        />
+        <div className="ogl-so-twilight" />
       </div>
 
-      {/* Parting Olive Foliage Silhouettes Sweeping Left & Right */}
-      <svg viewBox="0 0 260 420" className="ogl-branch-curtain is-left" aria-hidden="true">
-        <path
-          d="M-10 380 C45 300, 95 210, 155 120 C180 80, 215 48, 245 20"
-          fill="none"
-          stroke="#465A3D"
-          strokeWidth="6"
-          strokeLinecap="round"
+      {/* Layer 2: Sculpted Limestone Scalloped Mihrab Portal Arch (Fly-Through!) */}
+      <div className="ogl-so-mihrab-wrap">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/olive-grove-lantern/ogl-mihrab-portal.png"
+          alt=""
+          className="ogl-so-mihrab-img"
         />
-        {[
-          [60, 285, -35],
-          [98, 232, 24],
-          [120, 188, -32],
-          [154, 140, 22],
-          [184, 96, -28],
-          [214, 58, 18],
-        ].map(([cx, cy, rot], idx) => (
-          <ellipse
-            key={idx}
-            cx={cx}
-            cy={cy}
-            rx="28"
-            ry="11"
-            transform={`rotate(${rot} ${cx} ${cy})`}
-            fill={idx % 2 === 0 ? "#6A7F5C" : "#4E6345"}
-            stroke="#B9944A"
-            strokeWidth="1"
-          />
-        ))}
-        <circle cx="108" cy="248" r="9" fill="#8B9E6D" stroke="#3B4E34" strokeWidth="1.5" />
-        <circle cx="164" cy="158" r="8.5" fill="#8B9E6D" stroke="#3B4E34" strokeWidth="1.5" />
-      </svg>
+      </div>
 
-      <svg viewBox="0 0 260 420" className="ogl-branch-curtain is-right" aria-hidden="true">
-        <path
-          d="M270 380 C215 300, 165 210, 105 120 C80 80, 45 48, 15 20"
-          fill="none"
-          stroke="#465A3D"
-          strokeWidth="6"
-          strokeLinecap="round"
+      {/* Layer 3: Left Potted Olive Tree & Right Glowing Floor Fanoos Pair Gliding Outward */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/olive-grove-lantern/ogl-olive-tree-left.png"
+        alt=""
+        className="ogl-so-prop is-left"
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/olive-grove-lantern/ogl-lanterns-right.png"
+        alt=""
+        className="ogl-so-prop is-right"
+      />
+
+      {/* Layer 4: Hanging Pierced-Brass Fanoos Approaching & Illuminating */}
+      <div className="ogl-so-fanoos-stage">
+        <div className="ogl-so-fanoos-glow" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/olive-grove-lantern/ogl-hanging-fanoos.png"
+          alt=""
+          className="ogl-so-fanoos-img"
         />
-        {[
-          [200, 285, 35],
-          [162, 232, -24],
-          [140, 188, 32],
-          [106, 140, -22],
-          [76, 96, 28],
-          [46, 58, -18],
-        ].map(([cx, cy, rot], idx) => (
-          <ellipse
-            key={idx}
-            cx={cx}
-            cy={cy}
-            rx="28"
-            ry="11"
-            transform={`rotate(${rot} ${cx} ${cy})`}
-            fill={idx % 2 === 0 ? "#6A7F5C" : "#4E6345"}
-            stroke="#B9944A"
-            strokeWidth="1"
-          />
-        ))}
-        <circle cx="152" cy="248" r="9" fill="#8B9E6D" stroke="#3B4E34" strokeWidth="1.5" />
-        <circle cx="96" cy="158" r="8.5" fill="#8B9E6D" stroke="#3B4E34" strokeWidth="1.5" />
-      </svg>
-
-      {/* 3D Perspective Stage for the Living Glowing Brass Fanoos Lantern Approaching Screen */}
-      <div className="ogl-fanoos-stage">
-        <div className="ogl-fanoos-approach-rig">
-          <div className="ogl-fanoos-sway-wrap">
-            {/* Subtle Warm Candlelight Glow Behind the Translucent Glass & Pierced Brass Filigree */}
-            <div className="ogl-fanoos-candle-aura" />
-
-            {/* Razor-Sharp Studio-Photographed Antique-Brass Fanoos Lantern (Zero Overlay Washout) */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/olive-grove-fanoos-fly.png"
-              alt=""
-              className="ogl-fanoos-sprite"
+        <div className="ogl-so-motes">
+          {AMBER_MOTES.map((m, i) => (
+            <span
+              key={i}
+              className="ogl-so-mote"
+              style={
+                {
+                  "--tx": m.tx,
+                  "--ty": m.ty,
+                  "--sz": m.sz,
+                  "--col": m.c,
+                  animationDelay: m.d,
+                } as React.CSSProperties
+              }
             />
-          </div>
+          ))}
         </div>
       </div>
 
-      {/* Warm Golden Sanctuary Radiance Veil at Peak Approach Before Clean Reveal */}
-      <div className="ogl-sanctuary-veil" />
+      {/* Layer 5: Blessing Calligraphy & Celebrant Name Caption */}
+      <div className="ogl-so-caption">
+        <span className="ogl-so-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
+        <span className="ogl-so-kicker">{eventTitle}</span>
+        <span className="ogl-so-name">{childName}</span>
+      </div>
+
+      {/* Layer 6: Warm Olive-Amber Dissolve Wash */}
+      <div className="ogl-so-wash" />
     </div>
   );
-}
-
-export function OliveSanctuaryOverlay({
-  active,
-  onDoorsPeak,
-  onComplete,
-}: OliveSanctuaryOverlayProps) {
-  if (!active) return null;
-  return <OliveFanoosAwakenInner onDoorsPeak={onDoorsPeak} onComplete={onComplete} />;
 }

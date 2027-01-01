@@ -1,5 +1,10 @@
 import React from "react";
-import { CopperOakLinerSvg, OakShieldCrestSvg } from "./GentlemensCrestSvg";
+
+const OCTAGON_OUTER =
+  "polygon(14px 0%, calc(100% - 14px) 0%, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0% calc(100% - 14px), 0% 14px)";
+
+const OCTAGON_INNER =
+  "polygon(12px 0%, calc(100% - 12px) 0%, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0% calc(100% - 12px), 0% 12px)";
 
 export default function GentlemensHeritageCover() {
   return (
@@ -9,14 +14,14 @@ export default function GentlemensHeritageCover() {
         width: "100%",
         height: "100%",
         overflow: "hidden",
-        background: "#161818",
+        background: "#131b19",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: "16px 12px",
+        padding: "20px 15px 14px",
       }}
     >
-      {/* Walnut & Charcoal Linen Flat-Lay Studio Backdrop */}
+      {/* Preserved Walnut & Charcoal Linen Studio Backdrop */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/images/gentlemens-heritage-bg-portrait.jpg"
@@ -28,205 +33,245 @@ export default function GentlemensHeritageCover() {
           width: "100%",
           height: "100%",
           objectFit: "cover",
+          filter: "brightness(0.86) saturate(1.04)",
         }}
       />
 
-      {/* Top-Left Peeking Matte Charcoal Black Envelope with Copper Oak-Leaf Liner */}
+      {/* Deep Emerald & Copper Vignette */}
       <div
         aria-hidden="true"
         style={{
           position: "absolute",
-          top: 10,
-          left: -10,
-          width: 112,
-          height: 138,
-          transform: "rotate(-16deg)",
-          zIndex: 1,
+          inset: 0,
+          background:
+            "radial-gradient(circle at 50% 45%, rgba(200,132,84,0.12) 0%, rgba(12,20,18,0.62) 100%)",
+          pointerEvents: "none",
         }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            inset: "0 0 50% 0",
-            clipPath: "polygon(0 100%, 50% 0, 100% 100%)",
-            background: "linear-gradient(180deg, #27292B, #181A1B)",
-          }}
-        >
-          <div
-            style={{
-              position: "absolute",
-              inset: "6px 8px 0 8px",
-              clipPath: "polygon(0 100%, 50% 0, 100% 100%)",
-              background: "#141617",
-            }}
-          >
-            <CopperOakLinerSvg />
-          </div>
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            inset: "49% 0 0 0",
-            background: "linear-gradient(160deg, #2B2D30, #161819)",
-            borderRadius: "0 0 4px 4px",
-            boxShadow: "0 10px 20px rgba(0,0,0,0.5)",
-          }}
-        />
-      </div>
+      />
 
-      {/* Bottom-Left Warm Ivory Arch Card ("Details & R.S.V.P.") */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          bottom: 12,
-          left: 8,
-          width: 72,
-          borderRadius: "38px 38px 4px 4px",
-          background: "#EFE6D5",
-          padding: 3.5,
-          boxShadow: "0 10px 20px rgba(0, 0, 0, 0.5)",
-          zIndex: 4,
-        }}
-      >
-        <div
-          style={{
-            borderRadius: "35px 35px 3px 3px",
-            border: "1px solid #B8764C",
-            padding: "10px 4px 7px",
-            textAlign: "center",
-          }}
-        >
-          <div
-            style={{
-              fontFamily: '"Cormorant Garamond", Georgia, serif',
-              fontSize: 8,
-              fontWeight: 700,
-              color: "#1B2A25",
-              lineHeight: 1.05,
-            }}
-          >
-            Details &amp;
-            <br />
-            R.S.V.P.
-          </div>
-        </div>
-      </div>
-
-      {/* Antique Bronze Wax Seal with R/40 Crest */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: "43%",
-          left: 10,
-          width: 34,
-          height: 34,
-          zIndex: 5,
-        }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/gentlemens-heritage-wax-seal.png"
-          alt=""
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "contain",
-            filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.6))",
-          }}
-        />
-      </div>
-
-      {/* Center Deep Hunter Green Deckle-Edge Card with R/40 Copper Shield Crest */}
+      {/* Distinct Chamfered Octagonal Emerald-Copper Crest Frame (Young Gentleman Edition) */}
       <div
         style={{
           position: "relative",
-          zIndex: 3,
-          width: "68%",
-          maxWidth: 168,
-          marginLeft: 14,
-          backgroundColor: "#1B2A25",
-          backgroundImage: 'url("/images/gentlemens-heritage-cotton-tile.jpg")',
-          backgroundSize: "180px 180px",
-          padding: 7,
-          boxShadow: "0 14px 30px rgba(0, 0, 0, 0.62)",
-          borderRadius: 2,
+          zIndex: 2,
+          width: "80%",
+          maxWidth: 200,
+          filter: "drop-shadow(0 14px 28px rgba(0,0,0,0.62))",
         }}
       >
         <div
           style={{
-            border: "1px solid rgba(184, 118, 76, 0.8)",
-            padding: 3.5,
+            padding: 3,
+            clipPath: OCTAGON_OUTER,
+            background:
+              "linear-gradient(145deg, #F0C298 0%, #B8764C 38%, #4F301D 66%, #D99464 100%)",
           }}
         >
+          {/* Inner Twilight Rooftop Glasshouse Window */}
           <div
             style={{
-              border: "0.7px solid rgba(184, 118, 76, 0.45)",
-              padding: "10px 6px 12px",
-              textAlign: "center",
+              position: "relative",
+              width: "100%",
+              height: 214,
+              clipPath: OCTAGON_INNER,
+              overflow: "hidden",
               display: "flex",
-              flexDirection: "column",
               alignItems: "center",
+              justifyContent: "center",
+              padding: "12px 9px",
+              background: "#131d1a",
             }}
           >
-            <div style={{ width: 66, marginBottom: 4 }}>
-              <OakShieldCrestSvg initial="R" age="40" variant="card" uid="thumb-cover" />
-            </div>
-
-            <span
+            {/* Living Twilight Rooftop Glasshouse World */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/gentlemens-heritage/gh-rooftop-world.jpg"
+              alt=""
+              aria-hidden="true"
               style={{
-                fontFamily: '"Cinzel", Georgia, serif',
-                fontSize: 4.8,
-                letterSpacing: "0.18em",
-                color: "rgba(239,230,213,0.75)",
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: "center 44%",
               }}
-            >
-              YOU ARE INVITED TO
-            </span>
+            />
 
+            {/* Moody Emerald Twilight Scrim */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                inset: 0,
+                background:
+                  "linear-gradient(180deg, rgba(13,21,19,0.44) 0%, rgba(16,26,23,0.28) 48%, rgba(12,19,17,0.7) 100%)",
+              }}
+            />
+
+            {/* Floating Dark Emerald & Copper Editorial Pane (1-Line Theme Name) */}
             <div
               style={{
-                marginTop: 3,
-                fontFamily: '"Oswald", "Cinzel", serif',
-                fontSize: 12.5,
-                fontWeight: 700,
-                letterSpacing: "0.08em",
-                color: "#D99464",
-                lineHeight: 1.05,
+                position: "relative",
+                zIndex: 4,
+                width: "94%",
+                padding: "9px 6px 11px",
+                background: "rgba(18, 30, 26, 0.89)",
+                border: "1px solid rgba(217, 148, 100, 0.66)",
+                boxShadow: "0 8px 20px rgba(0,0,0,0.45)",
+                textAlign: "center",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
               }}
             >
-              40TH BIRTHDAY
-            </div>
+              {/* 3D Burnished Copper & Emerald Shield Crest with R / 17 Monogram */}
+              <div
+                style={{
+                  position: "relative",
+                  width: 40,
+                  height: 43,
+                  marginBottom: 4,
+                  filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.5))",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/gentlemens-heritage/gh-crest-shield.png"
+                  alt=""
+                  aria-hidden="true"
+                  style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+                />
+                <svg
+                  viewBox="0 0 120 128"
+                  fill="none"
+                  aria-hidden="true"
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+                >
+                  <line x1="74" y1="52" x2="46" y2="84" stroke="#E7AE80" strokeWidth="3" />
+                  <text
+                    x="48"
+                    y="67"
+                    textAnchor="middle"
+                    fill="#FBF5EA"
+                    fontFamily='"Cinzel", Georgia, serif'
+                    fontSize="24"
+                    fontWeight="700"
+                  >
+                    R
+                  </text>
+                  <text
+                    x="70"
+                    y="89"
+                    textAnchor="middle"
+                    fill="#E7AE80"
+                    fontFamily='"Cinzel", Georgia, serif'
+                    fontSize="20"
+                    fontWeight="700"
+                  >
+                    17
+                  </text>
+                </svg>
+              </div>
 
-            <div
-              style={{
-                marginTop: 4,
-                fontFamily: '"Oswald", "Cinzel", serif',
-                fontSize: 11.5,
-                fontWeight: 600,
-                letterSpacing: "0.06em",
-                color: "#F7F1E5",
-                lineHeight: 1.1,
-              }}
-            >
-              RAYMOND ADITYA
-            </div>
+              <div
+                style={{
+                  fontFamily: '"Cinzel", Georgia, serif',
+                  fontSize: 4.8,
+                  fontWeight: 700,
+                  letterSpacing: "0.2em",
+                  color: "#E7AE80",
+                  textTransform: "uppercase",
+                }}
+              >
+                YOUNG GENTLEMAN
+              </div>
 
-            <div
-              style={{
-                marginTop: 5,
-                fontSize: 5.5,
-                color: "rgba(239,230,213,0.78)",
-                lineHeight: 1.4,
-              }}
-            >
-              Sabtu, 19 September 2026
-              <br />
-              The Oakroom Lounge, Jakarta
+              <div
+                style={{
+                  fontFamily: '"Cinzel", Georgia, serif',
+                  fontSize: 9.6,
+                  fontWeight: 700,
+                  letterSpacing: "0.03em",
+                  color: "#FBF5EA",
+                  whiteSpace: "nowrap",
+                  lineHeight: 1.2,
+                  marginTop: 4,
+                }}
+              >
+                Gentlemen&apos;s Heritage
+              </div>
+
+              <div
+                style={{
+                  fontFamily: '"Cormorant Garamond", Georgia, serif',
+                  fontStyle: "italic",
+                  fontSize: 10.5,
+                  fontWeight: 600,
+                  color: "#E7AE80",
+                  marginTop: 2,
+                }}
+              >
+                17th Rooftop Soirée
+              </div>
+
+              <div
+                style={{
+                  width: 36,
+                  height: 1,
+                  margin: "6px auto 5px",
+                  background: "linear-gradient(90deg, transparent, #D99464, transparent)",
+                }}
+              />
+
+              <div
+                style={{
+                  fontFamily: '"Cinzel", Georgia, serif',
+                  fontSize: 6.1,
+                  fontWeight: 700,
+                  letterSpacing: "0.14em",
+                  color: "rgba(244,236,224,0.84)",
+                }}
+              >
+                19 · 09 · 2026
+              </div>
             </div>
           </div>
         </div>
+
+        {/* Diagonal Top-Left Copper Oak & Eucalyptus Spray (Top-Right stays clear for badge!) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/gentlemens-heritage/gh-foliage-corner-tl.png"
+          alt=""
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            top: -12,
+            left: -13,
+            width: 82,
+            height: "auto",
+            zIndex: 6,
+            filter: "drop-shadow(0 5px 10px rgba(0,0,0,0.52))",
+          }}
+        />
+
+        {/* Diagonal Bottom-Right Copper Oak, Pine & Hunter Velvet Bow */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/gentlemens-heritage/gh-foliage-corner-br.png"
+          alt=""
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            bottom: -11,
+            right: -13,
+            width: 88,
+            height: "auto",
+            zIndex: 6,
+            filter: "drop-shadow(0 5px 10px rgba(0,0,0,0.52))",
+          }}
+        />
       </div>
     </div>
   );

@@ -1,30 +1,24 @@
 "use client";
 
-import React, { FormEvent, useEffect, useRef, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { resolveDresscodeColors } from "@/lib/dresscodeColors";
 import { getCategoryGridSpec } from "@/lib/orderPresets";
 import { MusicPlayer } from "@/themes/shared/MusicPlayer";
-import { extractLocationRegion } from "../../reuni/locationMeta";
 import type { AccountItem, CategoryId, HostPerson, ThemeProps } from "@/themes/types";
 import { FallingSisingaanPetals } from "./FallingSisingaanPetals";
 import { SisingaanGallery } from "./SisingaanGallery";
-import {
-  SisingaanDateIconSvg,
-  SisingaanDividerSvg,
-  SisingaanLocationIconSvg,
-  SisingaanTimeIconSvg,
-  VellumSisingaanBarakallahuBandSvg,
-} from "./SisingaanOrnamentsSvg";
+import { SisingaanDividerSvg, SisingaanIconSvg } from "./SisingaanOrnamentsSvg";
 import { SisingaanPayungOverlay } from "./SisingaanPayungOverlay";
 import "./sisingaan-payung-mas.css";
 
 const DEFAULT_ACCOUNTS: AccountItem[] = [
   { id: "bsi", type: "bank", label: "BSI", no: "7194 2281 05", name: "Bpk. H. Dedi Kusuma" },
   { id: "bca", type: "bank", label: "BCA", no: "5210 8842 19", name: "Ibu Hj. Rina Kartika" },
+  { id: "dana", type: "wallet", label: "DANA", no: "0812 3456 7890", name: "Bpk. H. Dedi Kusuma" },
 ];
 
-const DEFAULT_DRESSCODE_SWATCHES = ["#E09F1F", "#D65C3B", "#266945", "#FCF8EE", "#B58220"];
+const DEFAULT_DRESSCODE_SWATCHES = ["#E09F1F", "#D65C3B", "#1E5135", "#FCF8EE", "#B58220"];
 
 const DEFAULT_RUNDOWN = [
   {
@@ -91,10 +85,10 @@ function parseEventDateObj(tanggal?: string | Date): Date {
   if (tanggal instanceof Date && !isNaN(tanggal.getTime())) return tanggal;
   if (typeof tanggal === "string" && tanggal.trim()) {
     const clean = tanggal.trim().slice(0, 10);
-    const parsed = new Date(`${clean}T10:00:00+07:00`);
+    const parsed = new Date(`${clean}T08:30:00+07:00`);
     if (!isNaN(parsed.getTime())) return parsed;
   }
-  return new Date("2026-09-19T10:00:00+07:00");
+  return new Date("2026-09-19T08:30:00+07:00");
 }
 
 function buildCalendarMonth(dateObj: Date) {
@@ -130,890 +124,901 @@ export default function SisingaanPayungMasTheme({
     guest?.trim() ||
     searchParams?.get("to")?.trim() ||
     searchParams?.get("tamu")?.trim() ||
-    "Tamu Undangan";
+    "Bapak/Ibu/Saudara/i";
 
   const [isOpen, setIsOpen] = useState(Boolean(previewMode && previewSection && previewSection > 1));
-  const [isOpening, setIsOpening] = useState(false);
-  const [payungActive, setPayungActive] = useState(false);
-  const [activeSection, setActiveSection] = useState<"event" | "family">(
-    previewSection === 3 ? "family" : "event"
+  const [openingActive, setOpeningActive] = useState(false);
+  const [activeSection, setActiveSection] = useState<1 | 2>(previewSection === 3 ? 2 : 1);
+
+  const [selectedAccIdx, setSelectedAccIdx] = useState(0);
+  const [copiedAcc, setCopiedAcc] = useState(false);
+
+  const [rsvpNama, setRsvpNama] = useState(
+    guestName !== "Bapak/Ibu/Saudara/i" ? guestName : ""
   );
-  const [turnAnim, setTurnAnim] = useState<"idle" | "out-next" | "out-prev">("idle");
-  const [veilKey, setVeilKey] = useState(0);
-  const [veilActive, setVeilActive] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [rsvpStatus, setRsvpStatus] = useState<"Hadir" | "Tidak Hadir">("Hadir");
+  const [rsvpUcapan, setRsvpUcapan] = useState("");
+  const [rsvpLoading, setRsvpLoading] = useState(false);
+  const [rsvpMsg, setRsvpMsg] = useState<string | null>(null);
 
-  // RSVP state
-  const [rsvpName, setRsvpName] = useState(guestName !== "Tamu Undangan" ? guestName : "");
-  const [rsvpHadir, setRsvpHadir] = useState(true);
-  const [rsvpMessage, setRsvpMessage] = useState("");
-  const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
-  const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
-  const [rsvpError, setRsvpError] = useState<string | null>(null);
+  const [countdown, setCountdown] = useState({
+    days: "00",
+    hours: "00",
+    mins: "00",
+    secs: "00",
+  });
 
-  const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
-  const timerRefs = useRef<number[]>([]);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  // Sync previewSection safely without synchronous setState in effect
+  useEffect(() => {
+    if (!previewMode || !previewSection) return;
+    const tid = window.setTimeout(() => {
+      if (previewSection === 1) {
+        setIsOpen(false);
+        setOpeningActive(false);
+      } else {
+        setIsOpen(true);
+        setActiveSection(previewSection === 3 ? 2 : 1);
+      }
+    }, 0);
+    return () => window.clearTimeout(tid);
+  }, [previewMode, previewSection]);
 
   const effectiveIsOpen = previewMode && previewSection ? previewSection > 1 : isOpen;
-  const effectiveSection: "event" | "family" =
-    previewMode && previewSection
-      ? previewSection >= 3
-        ? "family"
-        : "event"
-      : activeSection;
+  const effectiveSection: 1 | 2 =
+    previewMode && previewSection ? (previewSection === 3 ? 2 : 1) : activeSection;
 
-  // Khitanan Feature Flags (mandatory + recommended defaults + optional features)
+  // Feature flags
   const rawFitur = Array.isArray(dj.fitur) ? dj.fitur : [];
   const hasFitur = rawFitur.length > 0;
   const fiturSet = new Set<string>(rawFitur);
   const isOn = (id: string, defaultOn: boolean) => (hasFitur ? fiturSet.has(id) : defaultOn);
 
-  const showTurutMengundang = isOn("turut_mengundang", true);
-  const showHiburan = isOn("hiburan", true);
-  const showAmplop = isOn("amplop", true);
-  const showMusik = isOn("musik", true) && dj.musik_disabled !== true;
-  const showGallery = isOn("galeri", false);
-  const showRundown = isOn("rundown", false);
-  const showDresscode = isOn("dresscode", false);
-
   const activeCategory: CategoryId = (data?.kategori || dj.kategori || "khitanan") as CategoryId;
   const layoutId =
-    dj.layout_id === "galeri" || dj.layout_id === "editorial" ? dj.layout_id : "ringkas";
+    dj.layout_id === "ringkas" || dj.layout_id === "editorial" || dj.layout_id === "galeri"
+      ? dj.layout_id
+      : "galeri";
   const gridSpec = getCategoryGridSpec(activeCategory, layoutId);
 
-  // Content fields matching Khitanan standard
+  const showCountdown = isOn("countdown", true);
+  const showGallery = gridSpec.galleryVariant !== "none" && isOn("galeri", true);
+  const showRundown = isOn("rundown", true);
+  const showDresscode = isOn("dresscode", true);
+  const showHiburan = isOn("hiburan", true);
+  const showTurutMengundang = isOn("turut_mengundang", true);
+  const showAmplop = isOn("amplop", true);
+  const showMusik = isOn("musik", true) && dj.musik_disabled !== true;
+
+  // Content fields
   const judulSampul = (dj.judul_sampul || "WALIMATUL KHITAN").trim();
-  const labelAcara = (dj.label_acara || "Walimatul Khitan").replace(/:$/, "").trim();
-  const namaAnak = (data?.nama_anak || "Prabu Rayyan Al-Farizy").trim();
+  const namaAnak = (data?.nama_anak || "Ananda Arkan Kusuma").trim();
   const namaOrangTua = (data?.nama_orang_tua || "Bpk. H. Dedi Kusuma & Ibu Hj. Rina Kartika").trim();
-  const sekeluarga = (dj.sekeluarga || "Sekeluarga").trim();
-
-  const eventDateObj = parseEventDateObj(data?.tanggal);
-  const eventTargetMs = eventDateObj.getTime();
-  const calendarData = buildCalendarMonth(eventDateObj);
-
   const hariAcara = (dj.hari_acara || "Sabtu").trim();
   const tanggalAcara = (dj.tanggal_acara || "19 September 2026").trim();
-  const dateDisplay = (dj.tanggal_sampul || `${hariAcara}, ${tanggalAcara}`).trim();
-  const timeDisplay = formatEventTime(dj.jam_acara || data?.jam, "Pukul 10.00 WIB s/d Selesai");
-  const tempatSingkat = (dj.tempat_singkat || "Pendopo Sisingaan Mas, Subang, Jawa Barat").trim();
+  const tanggalSampul = (dj.tanggal_sampul || `${hariAcara}, ${tanggalAcara}`).trim();
+  const jamAcara = formatEventTime(dj.jam_acara || data?.jam, "Pukul 08.30 WIB s/d Selesai");
   const lokasi = (
-    data?.lokasi ||
-    "Pendopo Sisingaan Mas, Jl. Otto Iskandardinata No. 45, Subang, Jawa Barat"
+    data?.lokasi || "Saung Pendopo Priangan, Subang, Jawa Barat"
   ).trim();
   const mapsUrl =
     data?.maps_url?.trim() ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lokasi)}`;
-
-  const hiburan = (data?.hiburan || "Arak-Arakan Sisingaan Subang & Kacapi Suling").trim();
-  const alamatKeluarga = (
-    dj.alamat_keluarga || "Jl. Otto Iskandardinata No. 45, Karanganyar\nSubang, Jawa Barat"
-  ).trim();
+  const hiburan = (data?.hiburan || "Arak-Arakan Sisingaan Subang, Kacapi Suling & Rebana").trim();
   const ayat = (
-    data?.ayat?.trim() ||
-    "Ya Tuhanku, anugerahkanlah kepadaku dari sisi-Mu seorang anak yang baik (sholeh). Sesungguhnya Engkau Maha Pendengar do'a. (QS. Ali Imran: 38)"
+    data?.ayat ||
+    "Ya Allah, limpahkanlah keberkahan kepada putra kami, jadikanlah ia anak yang sholeh, berani dalam kebaikan, cerdas, serta berbakti kepada orang tua."
   ).trim();
   const footerText = (
-    dj.footer_text ||
-    "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan do'a restu kepada putra kami."
+    dj.footer_text || "Hatur nuhun atas doa restu dan kehadiran Bapak/Ibu/Saudara/i."
   ).trim();
 
-  const hostList: HostPerson[] =
-    Array.isArray(data?.orang_berbahagia) &&
-    data.orang_berbahagia.some((p) => p?.nama?.trim())
-      ? data.orang_berbahagia.filter((p) => p?.nama?.trim())
-      : DEFAULT_HOSTS;
+  const coverPhotoUrl = (data?.foto_cover || "").trim();
+  const childPhotoUrl = (data?.foto_acara || data?.foto_cover || "").trim();
 
-  const turutList =
-    Array.isArray(data?.turut_mengundang) &&
-    data.turut_mengundang.some((t) => Boolean(t && t.trim()))
-      ? data.turut_mengundang.filter((t) => Boolean(t && t.trim()))
-      : DEFAULT_TURUT_MENGUNDANG;
-
-  const accounts: AccountItem[] =
-    Array.isArray(data?.rekening) && data.rekening.length > 0 ? data.rekening : DEFAULT_ACCOUNTS;
+  const eventDateObj = parseEventDateObj(data?.tanggal);
+  const eventTargetMs = eventDateObj.getTime();
+  const calendar = buildCalendarMonth(eventDateObj);
 
   const rundownItems =
     Array.isArray(dj.timeline) && dj.timeline.length > 0 ? dj.timeline : DEFAULT_RUNDOWN;
 
-  const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
-
-  const dresscodeNote = (dj.dresscode_note || "Royal Marigold, Emerald Leaf & Warm Ivory").trim();
+  const dresscodeNote = (
+    dj.dresscode_note || "Busana Muslim / Kebaya & Batik Sunda — Kuning Marigold, Hijau Zamrud, Terakota, atau Gading"
+  ).trim();
   const dresscodeSwatches = resolveDresscodeColors(
     dj.dresscode_colors,
     dresscodeNote,
     DEFAULT_DRESSCODE_SWATCHES
   );
 
-  const coverPhoto = (data?.foto_cover || "").trim();
-  const childPhoto = (data?.foto_acara || coverPhoto || "").trim();
-  const heroDisplayPhoto = coverPhoto || "/images/sisingaan-editorial-cover.jpg";
-  const eventYear = String(eventDateObj.getFullYear());
-  const locationBadge = extractLocationRegion(tempatSingkat, lokasi, "SUNDA HERITAGE");
+  const galleryItems = Array.isArray(dj.gallery) ? dj.gallery : [];
 
+  const turutList =
+    Array.isArray(data?.turut_mengundang) && data.turut_mengundang.some((s) => Boolean(s && s.trim()))
+      ? data.turut_mengundang.filter((s) => Boolean(s && s.trim()))
+      : DEFAULT_TURUT_MENGUNDANG;
+
+  const hostsList: HostPerson[] =
+    Array.isArray(data?.orang_berbahagia) && data.orang_berbahagia.length > 0
+      ? data.orang_berbahagia
+      : DEFAULT_HOSTS;
+
+  const accounts =
+    Array.isArray(data?.rekening) && data.rekening.length > 0
+      ? data.rekening
+      : DEFAULT_ACCOUNTS;
+
+  const musikUrl = typeof dj.musik_url === "string" ? dj.musik_url : "";
+  const musikJudul = typeof dj.musik_judul === "string" ? dj.musik_judul : "Kacapi Suling Syukuran";
+  const musikStart = typeof dj.musik_start === "string" ? dj.musik_start : undefined;
+  const musikEnd = typeof dj.musik_end === "string" ? dj.musik_end : undefined;
+
+  // Countdown tick keyed strictly on primitive eventTargetMs
   useEffect(() => {
-    const tick = () => {
+    const update = () => {
       const diff = Math.max(0, eventTargetMs - Date.now());
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
       const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
       const mins = Math.floor((diff / (1000 * 60)) % 60);
       const secs = Math.floor((diff / 1000) % 60);
-      setCountdown({ days, hours, mins, secs });
+      setCountdown({
+        days: String(days).padStart(2, "0"),
+        hours: String(hours).padStart(2, "0"),
+        mins: String(mins).padStart(2, "0"),
+        secs: String(secs).padStart(2, "0"),
+      });
     };
-    tick();
-    const id = window.setInterval(tick, 1000);
+    update();
+    const id = window.setInterval(update, 1000);
     return () => window.clearInterval(id);
   }, [eventTargetMs]);
 
+  // Smooth scroll-motion observer with 2-frame settle so Section 2 animates sequentially as user scrolls
   useEffect(() => {
-    const timers = timerRefs.current;
+    if (!effectiveIsOpen) return;
+    const rootEl = stageRef.current;
+    if (!rootEl) return;
+
+    const targets = Array.from(rootEl.querySelectorAll<HTMLElement>(".spm-reveal"));
+    if (targets.length === 0) return;
+
+    if (previewMode) {
+      targets.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    targets.forEach((el) => el.classList.remove("is-visible"));
+
+    let observer: IntersectionObserver | null = null;
+    let raf1 = 0;
+    let raf2 = 0;
+
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer?.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -36px 0px" }
+        );
+        targets.forEach((el) => observer?.observe(el));
+      });
+    });
+
     return () => {
-      timers.forEach((id) => window.clearTimeout(id));
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      observer?.disconnect();
     };
+  }, [effectiveIsOpen, effectiveSection, previewMode]);
+
+  const handleOpenInvitation = () => {
+    if (openingActive || effectiveIsOpen) return;
+    setOpeningActive(true);
+  };
+
+  const handleOverlayReveal = useCallback(() => {
+    if (!previewMode) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+    }
+    setIsOpen(true);
+    setActiveSection(1);
+    onPreviewSectionChange?.(2);
+  }, [onPreviewSectionChange, previewMode]);
+
+  const handleOverlayComplete = useCallback(() => {
+    setOpeningActive(false);
   }, []);
 
-  const handleOpenPayung = () => {
-    if (previewMode) {
-      onPreviewSectionChange?.(2);
-      return;
+  const handleSwitchSection = (nextSec: 1 | 2) => {
+    if (nextSec === effectiveSection) return;
+    if (!previewMode) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
     }
-    if (isOpening || effectiveIsOpen) return;
-    setIsOpening(true);
-    setPayungActive(true);
+    setActiveSection(nextSec);
+    onPreviewSectionChange?.(nextSec === 1 ? 2 : 3);
   };
 
-  const handlePayungPeak = () => {
-    setIsOpen(true);
-    setIsOpening(false);
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-  };
-
-  const handlePayungComplete = () => {
-    setPayungActive(false);
-  };
-
-  const handleSwitchSection = (target: "event" | "family") => {
-    if (previewMode) {
-      onPreviewSectionChange?.(target === "family" ? 3 : 2);
-      return;
-    }
-    if (target === effectiveSection || turnAnim !== "idle") return;
-    setTurnAnim(target === "family" ? "out-next" : "out-prev");
-    setVeilKey((k) => k + 1);
-    setVeilActive(true);
-
-    const t1 = window.setTimeout(() => {
-      setActiveSection(target);
-      setTurnAnim("idle");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 260);
-    const t2 = window.setTimeout(() => {
-      setVeilActive(false);
-    }, 660);
-    timerRefs.current.push(t1, t2);
-  };
-
-  const handleCopy = async (id: string, text: string) => {
+  const activeAccount = accounts[selectedAccIdx] || accounts[0];
+  const handleCopyAccount = async () => {
+    if (!activeAccount?.no) return;
     try {
-      await navigator.clipboard.writeText(text.replace(/\s+/g, ""));
-      setCopiedId(id);
-      const t = window.setTimeout(() => setCopiedId(null), 1800);
-      timerRefs.current.push(t);
+      await navigator.clipboard.writeText(activeAccount.no.replace(/\s+/g, ""));
+      setCopiedAcc(true);
+      window.setTimeout(() => setCopiedAcc(false), 2000);
     } catch {
-      setCopiedId(id);
+      // Ignore clipboard failure
     }
-  };
-
-  const handleBuildGoogleCalendarUrl = () => {
-    const startIso = eventDateObj.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-    const endDate = new Date(eventDateObj.getTime() + 4 * 60 * 60 * 1000);
-    const endIso = endDate.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-    const params = new URLSearchParams({
-      action: "TEMPLATE",
-      text: `${labelAcara} ${namaAnak}`,
-      dates: `${startIso}/${endIso}`,
-      location: lokasi,
-      details: `${labelAcara} ${namaAnak}, Putra dari ${namaOrangTua}`,
-    });
-    return `https://calendar.google.com/calendar/render?${params.toString()}`;
   };
 
   const handleRsvpSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!rsvpName.trim()) {
-      setRsvpError("Mohon tulis nama Anda terlebih dahulu.");
+    if (!rsvpNama.trim() || rsvpLoading) return;
+    if (previewMode) {
+      setRsvpMsg("Pratinjau: Konfirmasi kehadiran & doa restu berhasil dicatat!");
       return;
     }
-    setRsvpError(null);
-    setRsvpSubmitting(true);
-
-    if (previewMode || !data?.slug) {
-      const t = window.setTimeout(() => {
-        setRsvpSubmitting(false);
-        setRsvpSubmitted(true);
-      }, 360);
-      timerRefs.current.push(t);
-      return;
-    }
-
+    setRsvpLoading(true);
+    setRsvpMsg(null);
     try {
       const res = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          slug: data.slug,
-          nama: rsvpName.trim(),
-          hadir: rsvpHadir,
-          ucapan: rsvpMessage.trim(),
+          slug: data?.slug || "sisingaan-payung-mas",
+          nama: rsvpNama.trim(),
+          hadir: rsvpStatus === "Hadir" ? "Hadir" : "Berhalangan",
+          ucapan: rsvpUcapan.trim(),
         }),
       });
-      if (!res.ok) throw new Error("Gagal mengirim konfirmasi.");
-      setRsvpSubmitted(true);
+      if (!res.ok) throw new Error("Gagal mengirim RSVP");
+      setRsvpMsg("Hatur nuhun! Konfirmasi kehadiran & doa restu Anda telah tercatat.");
+      setRsvpUcapan("");
     } catch {
-      setRsvpError("Konfirmasi belum terkirim, silakan coba lagi sebentar.");
+      setRsvpMsg("Gagal mengirim ucapan. Silakan coba beberapa saat lagi.");
     } finally {
-      setRsvpSubmitting(false);
+      setRsvpLoading(false);
     }
   };
 
-  const musicSrc = typeof dj.musik_url === "string" ? dj.musik_url.trim() : "";
-  const musicTitle =
-    typeof dj.musik_judul === "string" && dj.musik_judul.trim()
-      ? dj.musik_judul.trim()
-      : "Kacapi Suling Sunda & Shalawat";
+  const gallerySectionBlock = showGallery ? (
+    <div className="spm-reveal is-up">
+      <SisingaanGallery spec={gridSpec} items={galleryItems} previewMode={previewMode} />
+    </div>
+  ) : null;
 
   return (
-    <div className={`spm-root${previewMode ? " is-preview" : ""}`}>
-      {/* Full-Bleed Royal Marigold & Turmeric Woven Tenun Songket Backdrop */}
-      <div className="spm-backdrop" aria-hidden="true" />
+    <div className={`theme-sisingaan-payung-mas${previewMode ? " is-preview" : ""}`}>
+      {/* Preserved Marigold Songket Desktop Backdrop */}
+      <div className="spm-desktop-backdrop" aria-hidden="true" />
 
-      {/* Desktop Flanking Hanging Fresh White Melati (Jasmine) & Marigold Ronce Garlands */}
-      <div className="spm-ronce-flanks" aria-hidden="true">
-        <div className="spm-ronce-unit is-left">
-          <svg viewBox="0 0 84 310" fill="none" className="spm-ronce-svg">
-            <path d="M42 0 V272" stroke="#E9C86E" strokeWidth="1.5" strokeDasharray="3 3" />
-            {[36, 72, 108, 144, 180, 216].map((y, idx) => (
-              <g key={idx} transform={`translate(42, ${y})`}>
-                <ellipse cx="-12" cy="4" rx="9" ry="4" transform="rotate(-24 -12 4)" fill="#266945" />
-                <ellipse cx="12" cy="4" rx="9" ry="4" transform="rotate(24 12 4)" fill="#266945" />
-                <circle cx="0" cy="-6" r="5" fill="#FFFDF7" />
-                <circle cx="6" cy="0" r="5" fill="#FFFDF7" />
-                <circle cx="0" cy="6" r="5" fill="#FFFDF7" />
-                <circle cx="-6" cy="0" r="5" fill="#FFFDF7" />
-                <circle cx="0" cy="0" r="3" fill={idx % 2 === 0 ? "#E8A21C" : "#D65C3B"} />
-              </g>
-            ))}
-            {/* Marigold-Terracotta Festive Tassel Drop */}
-            <circle cx="42" cy="250" r="8" fill="#D65C3B" stroke="#FFE28C" strokeWidth="1.4" />
-            <path d="M35 258 H49 L46 296 L42 306 L38 296 Z" fill="#F2AE26" stroke="#FFE696" strokeWidth="1" />
-          </svg>
-        </div>
+      {/* GPU-Composited Falling Melati Buds, Marigold Petals & Gold Sparkles */}
+      <FallingSisingaanPetals density={previewMode ? "calm" : "normal"} />
 
-        <div className="spm-ronce-unit is-right">
-          <svg viewBox="0 0 84 310" fill="none" className="spm-ronce-svg">
-            <path d="M42 0 V272" stroke="#E9C86E" strokeWidth="1.5" strokeDasharray="3 3" />
-            {[50, 86, 122, 158, 194, 230].map((y, idx) => (
-              <g key={idx} transform={`translate(42, ${y})`}>
-                <ellipse cx="-12" cy="4" rx="9" ry="4" transform="rotate(-24 -12 4)" fill="#266945" />
-                <ellipse cx="12" cy="4" rx="9" ry="4" transform="rotate(24 12 4)" fill="#266945" />
-                <circle cx="0" cy="-6" r="5" fill="#FFFDF7" />
-                <circle cx="6" cy="0" r="5" fill="#FFFDF7" />
-                <circle cx="0" cy="6" r="5" fill="#FFFDF7" />
-                <circle cx="-6" cy="0" r="5" fill="#FFFDF7" />
-                <circle cx="0" cy="0" r="3" fill={idx % 2 === 0 ? "#D65C3B" : "#E8A21C"} />
-              </g>
-            ))}
-            <circle cx="42" cy="260" r="8" fill="#266945" stroke="#FFE28C" strokeWidth="1.4" />
-            <path d="M35 268 H49 L46 298 L42 308 L38 298 Z" fill="#D65C3B" stroke="#FFE696" strokeWidth="1" />
-          </svg>
-        </div>
-      </div>
-
-      {/* Gently Drifting White Melati Blossoms, Marigold Petals & Gold Sparkles */}
-      <FallingSisingaanPetals density={effectiveIsOpen ? "calm" : "normal"} />
-
-      {/* Signature Opening: Unfurling Royal Golden Ceremonial Umbrella (Payung Mas) & Bunting */}
-      <SisingaanPayungOverlay
-        active={payungActive}
-        onDoorsPeak={handlePayungPeak}
-        onComplete={handlePayungComplete}
-      />
-
-      {/* Golden Marigold Veil for Section 2 <-> Section 3 Turn */}
-      <div
-        key={veilKey}
-        className={`spm-songket-veil${veilActive ? " is-sweeping" : ""}`}
-        aria-hidden="true"
-      />
-
-      {/* Music Player (Default ON for Khitanan when audio URL is set, toggleable) */}
-      {showMusik && musicSrc && effectiveIsOpen && !previewMode ? (
+      {/* Music Player mounted when opened or during Payung Mas transition */}
+      {showMusik && musikUrl && !previewMode && (effectiveIsOpen || openingActive) ? (
         <MusicPlayer
-          src={musicSrc}
-          title={musicTitle}
-          startTime={dj.musik_start}
-          endTime={dj.musik_end}
+          src={musikUrl}
+          title={musikJudul}
+          startTime={musikStart}
+          endTime={musikEnd}
         />
       ) : null}
 
-      {/* ================================================================
-          SECTION 1: FESTIVE SUNDANESE SISINGAAN & PAYUNG MAS PAVILION COVER
-          Top Scalloped Golden Payung Kebesaran Fringe Valance + Songket Border,
-          Dynamic Location & Year Header, Full-Width Arched Ceremonial Window,
-          Frosted Vellum Barakallahu Sash + 56px Gold Gunungan-Payung Wax Seal,
-          High-Contrast Ivory-Emerald Guest Plaque & Opening CTA. (Zero VIP Pass!)
-         ================================================================ */}
+      {/* Distinct Sundanese ~2.70s Payung Kebesaran Mas Bloom & Gapura Sunda Step-Through */}
+      <SisingaanPayungOverlay
+        active={openingActive}
+        childName={namaAnak}
+        eventTitle={judulSampul}
+        onReveal={handleOverlayReveal}
+        onComplete={handleOverlayComplete}
+      />
+
+      {/* ==================== SECTION 1: 1-SCREEN GAPURA SUNDA & PAYUNG MAS PORTAL COVER ==================== */}
       {!effectiveIsOpen ? (
-        <main className="spm-cover-stage">
-          <section
-            className={`spm-canopy-shell${isOpening ? " is-opening" : ""}`}
-            aria-label="Sampul Undangan Khitanan Sisingaan & Payung Mas"
-          >
-            {/* Top Scalloped Royal Golden Payung Mas Valance Fringe */}
-            <div className="spm-payung-valance" aria-hidden="true">
-              <div className="spm-payung-valance-band" />
-              <div className="spm-payung-valance-scallops" />
+        <section
+          className={`spm-cover${openingActive ? " is-launching" : ""}`}
+          aria-label="Sampul Undangan Sisingaan & Payung Mas"
+        >
+          <div className="spm-portal-stage">
+            {/* Layer 1: Living Sunlit Sundanese Courtyard behind Bamboo Gapura opening */}
+            <div className="spm-portal-world-mask" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/sisingaan-payung-mas/spm-courtyard-world.jpg"
+                alt=""
+                className="spm-portal-world-img"
+              />
+              <div className="spm-portal-world-glaze" />
             </div>
 
-            <div className="spm-canopy-card">
-              {/* Top Dynamic Location & Year Strip (Zero Hardcoded Cities) */}
-              <div className="spm-canopy-topbar">
-                <span className="spm-loc-pill">
-                  <span className="spm-loc-star" aria-hidden="true">✦</span>
-                  <span>{locationBadge}</span>
-                </span>
-                <span className="spm-year-pill">{eventYear}</span>
-              </div>
+            {/* Layer 2: Festive Bamboo & Janur Kuning Gapura Sunda Portal Arch */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/sisingaan-payung-mas/spm-gapura-portal.png"
+              alt=""
+              aria-hidden="true"
+              className="spm-portal-gapura-img"
+            />
 
-              {/* Full-Width Symmetric Sundanese Ceremonial Arch Viewport */}
-              <div className="spm-arch-viewport">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={heroDisplayPhoto}
-                  alt={coverPhoto ? `Potret ${namaAnak}` : "Arak-Arakan Sisingaan & Payung Kebesaran Mas"}
-                  className="spm-arch-photo"
-                  style={{ objectPosition: coverPhoto ? "center 22%" : "center 44%" }}
-                />
-                <div className="spm-arch-sun-sheen" aria-hidden="true" />
-                <div className="spm-arch-kicker-badge">{judulSampul}</div>
-              </div>
+            {/* Layer 3: HERO CENTERPIECE DUO — Sisingaan Subang Sheltered Under 3-Tier Payung Kebesaran Mas! */}
+            <div className="spm-portal-duo-wrap" aria-hidden="true">
+              <div className="spm-portal-payung-halo" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/sisingaan-payung-mas/spm-payung-mas.png"
+                alt=""
+                className="spm-portal-payung-img"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/sisingaan-payung-mas/spm-sisingaan-left.png"
+                alt=""
+                className="spm-portal-sisingaan-img"
+              />
+            </div>
 
-              {/* Frosted Vellum Barakallahu Fiikum Sash + Centered Interactive 56px Gold Wax Seal */}
-              <div className="spm-canopy-sash">
-                <div className="spm-canopy-sash-art" aria-hidden="true">
-                  <VellumSisingaanBarakallahuBandSvg className="spm-canopy-sash-svg" />
-                </div>
-                <button
-                  type="button"
-                  className={`spm-sash-seal-btn${isOpening ? " is-unsealing" : ""}`}
-                  onClick={handleOpenPayung}
-                  aria-label="Ketuk segel lilin gunungan dan payung mas untuk membuka undangan"
-                >
+            {/* Layer 4: Kendang & Angklung Accompanying on Lower-Right */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/sisingaan-payung-mas/spm-kendang-right.png"
+              alt=""
+              aria-hidden="true"
+              className="spm-portal-prop is-right"
+            />
+
+            {/* Layer 5: Floating Sunlit Ivory & Marigold Sundanese Blessing Card */}
+            <div className="spm-cover-card">
+              {coverPhotoUrl ? (
+                <div className="spm-cover-cameo">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/sisingaan-wax-seal.png"
-                    alt="Segel Lilin Gunungan & Payung Mas"
-                    className="spm-sash-seal-img"
-                  />
-                </button>
-              </div>
-
-              {/* Crisp Warm Ivory Cotton Folio Content */}
-              <div className="spm-canopy-body">
-                <h1 className="spm-cover-title">{namaAnak}</h1>
-                <div className="spm-cover-parents">Putra dari {namaOrangTua}</div>
-
-                <div className="spm-cover-ornament" aria-hidden="true">
-                  <span className="spm-orn-line" />
-                  <span className="spm-orn-gem" />
-                  <span className="spm-orn-line" />
+                  <img src={coverPhotoUrl} alt={namaAnak} className="spm-cover-cameo-img" />
                 </div>
-
-                <div className="spm-cover-datetime">
-                  {dateDisplay} · {timeDisplay.replace(/\s*s\/d\s*Selesai/i, "")}
-                </div>
-                <div className="spm-cover-venue">{tempatSingkat}</div>
-                {showDresscode ? (
-                  <div className="spm-cover-dress">Dress Code: {dresscodeNote}</div>
-                ) : null}
-
-                {/* High-Contrast Emerald-Gold Bordered Warm Ivory Guest Plaque */}
-                <div className="spm-guest-plaque" aria-label="Penerima Undangan">
-                  <span className="spm-guest-kicker">KEPADA YTH. BAPAK / IBU / SAUDARA/I</span>
-                  <strong className="spm-guest-name">{guestName}</strong>
-                  <span className="spm-guest-note">
-                    Mohon maaf apabila ada kesalahan dalam penulisan nama/gelar
-                  </span>
-                </div>
-
-                {/* Emerald Leaf & Polished Gold Entrance CTA Button */}
-                <button
-                  type="button"
-                  className="spm-open-btn"
-                  onClick={handleOpenPayung}
-                  disabled={isOpening}
-                >
-                  <span>{isOpening ? "Membuka Payung Kebesaran..." : "Buka Payung & Masuk"}</span>
-                  <span aria-hidden="true">→</span>
-                </button>
-                <span className="spm-cta-caption">
-                  Ketuk segel gunungan emas atau tombol di atas untuk membuka undangan
+              ) : (
+                <span className="spm-cover-bismillah" lang="ar">
+                  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
                 </span>
+              )}
+
+              <span className="spm-cover-badge">{judulSampul}</span>
+              <h1 className="spm-cover-name">{namaAnak}</h1>
+              <p className="spm-cover-date">
+                {tanggalSampul}
+                <span> · </span>
+                {jamAcara.replace(/ s\/d Selesai/i, "")}
+              </p>
+
+              <div className="spm-cover-guest">
+                <span className="spm-cover-guest-lbl">Kepada Yth.</span>
+                <strong className="spm-cover-guest-val">{guestName}</strong>
               </div>
+
+              <button
+                type="button"
+                onClick={handleOpenInvitation}
+                className="spm-open-btn"
+              >
+                <span>Buka Undangan</span>
+                <span className="spm-open-arrow" aria-hidden="true">
+                  →
+                </span>
+              </button>
             </div>
-          </section>
-        </main>
+          </div>
+        </section>
       ) : (
-        /* ================================================================
-           OPENED INVITATION: SECTION 2 (ACARA & PROFIL) & SECTION 3 (KELUARGA, AMPLOP & RSVP)
-           ================================================================ */
-        <main className="spm-content-shell">
-          {effectiveSection === "event" ? (
-            <article
-              key="section-event"
-              className={`spm-sheet${
-                turnAnim === "out-next"
-                  ? " is-turning-out-next"
-                  : turnAnim === "out-prev"
-                    ? " is-turning-out-prev"
-                    : ""
-              }`}
-            >
-              {/* Hero Welcome Header — Profil Ananda & Doa Pembuka (Required) */}
-              <header className="spm-hero-banner">
-                <div className="spm-hero-arch-frame">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={childPhoto || "/images/sisingaan-editorial-cover.jpg"}
-                    alt={childPhoto ? `Potret ${namaAnak}` : "Sisingaan & Payung Mas Sunda"}
-                    className="spm-hero-arch-img"
-                  />
-                </div>
-                <span className="spm-kicker">{judulSampul}</span>
-                <p className="spm-arabic-blessing" lang="ar" dir="rtl">
-                  بَارَكَ اللَّهُ فِيكُمْ
-                </p>
-                <p className="spm-salam">Assalamu&apos;alaikum Wr. Wb.</p>
-                <p className="spm-opening-copy">
-                  Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan{" "}
-                  <strong>{labelAcara.toLowerCase()}</strong> putra kami tercinta:
-                </p>
-
-                <h1 className="spm-hero-title">{namaAnak}</h1>
-                <div className="spm-hero-parents">Putra dari {namaOrangTua}</div>
-                <SisingaanDividerSvg className="spm-deco-divider" />
-
-                {/* Hitung Mundur Menuju Hari Acara (Required) */}
-                <div className="spm-countdown-grid" aria-label="Hitung mundur hari acara">
-                  <div className="spm-countdown-box">
-                    <span className="spm-countdown-num">{countdown.days}</span>
-                    <span className="spm-countdown-lbl">Hari</span>
-                  </div>
-                  <div className="spm-countdown-box">
-                    <span className="spm-countdown-num">{countdown.hours}</span>
-                    <span className="spm-countdown-lbl">Jam</span>
-                  </div>
-                  <div className="spm-countdown-box">
-                    <span className="spm-countdown-num">{countdown.mins}</span>
-                    <span className="spm-countdown-lbl">Menit</span>
-                  </div>
-                  <div className="spm-countdown-box">
-                    <span className="spm-countdown-num">{countdown.secs}</span>
-                    <span className="spm-countdown-lbl">Detik</span>
-                  </div>
-                </div>
-              </header>
-
-              {/* Detail Acara & Lokasi (Required — Custom Sisingaan & Payung Mas Medallion Icons!) */}
-              <section className="spm-block">
-                <div className="spm-section-head">
-                  <span className="spm-kicker">{tempatSingkat}</span>
-                  <h2 className="spm-section-title">Waktu &amp; Lokasi Acara</h2>
-                  <SisingaanDividerSvg className="spm-deco-divider" />
-                </div>
-
-                <div className="spm-event-grid">
-                  <div className="spm-info-list">
-                    <div className="spm-info-row">
-                      <span className="spm-info-dot" aria-hidden="true">
-                        <SisingaanDateIconSvg className="spm-info-svg" />
-                      </span>
-                      <div>
-                        <span className="spm-info-label">Hari &amp; Tanggal</span>
-                        <span className="spm-info-val">
-                          {hariAcara}, {tanggalAcara}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="spm-info-row">
-                      <span className="spm-info-dot" aria-hidden="true">
-                        <SisingaanTimeIconSvg className="spm-info-svg" />
-                      </span>
-                      <div>
-                        <span className="spm-info-label">Waktu Pelaksanaan</span>
-                        <span className="spm-info-val">{timeDisplay}</span>
-                      </div>
-                    </div>
-                    <div className="spm-info-row">
-                      <span className="spm-info-dot" aria-hidden="true">
-                        <SisingaanLocationIconSvg className="spm-info-svg" />
-                      </span>
-                      <div>
-                        <span className="spm-info-label">Tempat Acara</span>
-                        <span className="spm-info-val">{lokasi}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Mini Calendar */}
-                  <div className="spm-cal-card" aria-label={`Kalender ${calendarData.monthYear}`}>
-                    <div className="spm-cal-month">{calendarData.monthYear}</div>
-                    <div className="spm-cal-grid">
-                      {["M", "S", "S", "R", "K", "J", "S"].map((dow, i) => (
-                        <span key={i} className="spm-cal-dow">
-                          {dow}
-                        </span>
-                      ))}
-                      {calendarData.cells.map((day, idx) => (
-                        <span
-                          key={idx}
-                          className={`spm-cal-day${
-                            day === calendarData.highlightDay ? " is-today" : ""
-                          }`}
-                        >
-                          {day ?? ""}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="spm-action-row">
-                  <a
-                    href={previewMode ? undefined : mapsUrl}
-                    target={previewMode ? undefined : "_blank"}
-                    rel={previewMode ? undefined : "noreferrer"}
-                    onClick={previewMode ? (e) => e.preventDefault() : undefined}
-                    className="spm-btn-primary"
-                  >
-                    <span>Lihat Lokasi di Google Maps</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                  <a
-                    href={previewMode ? undefined : handleBuildGoogleCalendarUrl()}
-                    target={previewMode ? undefined : "_blank"}
-                    rel={previewMode ? undefined : "noreferrer"}
-                    onClick={previewMode ? (e) => e.preventDefault() : undefined}
-                    className="spm-btn-secondary"
-                  >
-                    <span>Simpan ke Kalender</span>
-                  </a>
-                </div>
-              </section>
-
-              {/* INFO HIBURAN (Recommended Default ON) */}
-              {showHiburan && hiburan ? (
-                <section className="spm-block spm-hiburan-box">
-                  <span className="spm-kicker">Hiburan Acara</span>
-                  <div className="spm-hiburan-name">&ldquo; {hiburan} &rdquo;</div>
-                </section>
-              ) : null}
-
-              {/* GALERI FOTO ANANDA & KELUARGA (Optional) */}
-              {showGallery ? (
-                <SisingaanGallery
-                  spec={gridSpec}
-                  items={galleryItems}
-                  previewMode={previewMode}
-                />
-              ) : null}
-
-              {/* RUNDOWN ACARA (Optional) */}
-              {showRundown ? (
-                <section className="spm-block">
-                  <div className="spm-section-head">
-                    <span className="spm-kicker">Rangkaian Prosesi Khitanan</span>
-                    <h2 className="spm-section-title">Susunan Acara</h2>
-                    <SisingaanDividerSvg className="spm-deco-divider" />
-                  </div>
-                  <div className="spm-rundown-list">
-                    {rundownItems.map((item, idx) => (
-                      <div key={idx} className="spm-rundown-item">
-                        {item.time ? <span className="spm-rundown-time">{item.time} WIB</span> : null}
-                        <div className="spm-rundown-title">{item.title}</div>
-                        {item.desc ? <p className="spm-rundown-desc">{item.desc}</p> : null}
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              {/* DRESSCODE TAMU (Optional) */}
-              {showDresscode ? (
-                <section className="spm-block">
-                  <div className="spm-section-head">
-                    <span className="spm-kicker">Nuansa Busana Tamu</span>
-                    <h2 className="spm-section-title">Dresscode</h2>
-                    <SisingaanDividerSvg className="spm-deco-divider" />
-                  </div>
-                  <div className="spm-swatches" aria-label="Palet warna busana">
-                    {dresscodeSwatches.map((hex, idx) => (
-                      <span
-                        key={`${hex}-${idx}`}
-                        className="spm-swatch"
-                        style={{ backgroundColor: hex }}
-                        title={hex}
-                      />
-                    ))}
-                  </div>
-                  <p className="spm-dress-note">{dresscodeNote}</p>
-                </section>
-              ) : null}
-
-              {/* Penutup Salam & Kami yang Berbahagia (Required) */}
-              <section className="spm-block spm-hosts-closing">
-                <p className="spm-honor-copy">{footerText}</p>
-                <p className="spm-salam" style={{ marginTop: 10 }}>
-                  Wassalamu&apos;alaikum Wr. Wb.
-                </p>
-                <div className="spm-hosts-grid">
-                  {hostList.map((host, idx) => (
-                    <div key={idx} className="spm-host-card">
-                      <strong className="spm-host-name">{host.nama}</strong>
-                      {host.keterangan ? (
-                        <span className="spm-host-desc">{host.keterangan}</span>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
-                <div className="spm-sekeluarga">{sekeluarga}</div>
-              </section>
-
-              <div className="spm-nav-row">
-                <button
-                  type="button"
-                  className="spm-nav-btn"
-                  onClick={() => handleSwitchSection("family")}
-                >
-                  <span>Keluarga, Doa &amp; RSVP</span>
-                  <span aria-hidden="true">→</span>
-                </button>
-              </div>
-            </article>
-          ) : (
-            /* ============================================================
-               SECTION 3: KELUARGA, TURUT MENGUNDANG, AYAT, AMPLOP & RSVP
-               ============================================================ */
-            <article
-              key="section-family"
-              className={`spm-sheet${
-                turnAnim === "out-next"
-                  ? " is-turning-out-next"
-                  : turnAnim === "out-prev"
-                    ? " is-turning-out-prev"
-                    : ""
-              }`}
-            >
-              <section className="spm-block" style={{ marginTop: 0 }}>
-                <div className="spm-section-head">
-                  <span className="spm-kicker">Keluarga Besar &amp; Doa Restu</span>
-                  <h2 className="spm-section-title">
-                    {showTurutMengundang ? "Turut Mengundang & Keluarga" : "Kami yang Berbahagia"}
-                  </h2>
-                  <SisingaanDividerSvg className="spm-deco-divider" />
-                </div>
-
-                <div className={`spm-family-cols${showTurutMengundang ? "" : " is-single"}`}>
-                  {showTurutMengundang ? (
-                    <div className="spm-turut-card">
-                      <h3 className="spm-sub-heading">Turut Mengundang</h3>
-                      <ol className="spm-turut-ol">
-                        {turutList.map((item, idx) => (
-                          <li key={idx}>
-                            {item.startsWith(`${idx + 1}.`) ? item : `${idx + 1}. ${item}`}
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                  ) : null}
-
-                  <div className="spm-berbahagia-card">
-                    <h3 className="spm-sub-heading">Kami yang Berbahagia</h3>
-                    <div className="spm-berbahagia-list">
-                      {hostList.map((host, idx) => (
-                        <div key={idx} className="spm-berbahagia-item">
-                          <strong>{host.nama}</strong>
-                          {host.keterangan ? <p>{host.keterangan}</p> : null}
-                        </div>
-                      ))}
-                    </div>
-                    <div className="spm-family-rule" />
-                    <p className="spm-family-address">{alamatKeluarga}</p>
-                  </div>
-                </div>
-
-                <blockquote className="spm-verse">&ldquo; {ayat} &rdquo;</blockquote>
-              </section>
-
-              {showAmplop ? (
-                <section className="spm-block">
-                  <div className="spm-section-head">
-                    <span className="spm-kicker">Tanda Kasih &amp; Doa</span>
-                    <h2 className="spm-section-title">Amplop Digital</h2>
-                    <SisingaanDividerSvg className="spm-deco-divider" />
-                  </div>
-                  <div className="spm-account-grid">
-                    {accounts.map((acc, idx) => {
-                      const accKey = acc.id || `${acc.label}-${idx}`;
-                      const isCopied = copiedId === accKey;
-                      return (
-                        <div key={accKey} className="spm-account-card">
-                          <div>
-                            <div className="spm-account-bank">{acc.label}</div>
-                            <div className="spm-account-no">{acc.no}</div>
-                            <div className="spm-account-name">a.n. {acc.name}</div>
-                          </div>
-                          <button
-                            type="button"
-                            className={`spm-copy-btn${isCopied ? " is-copied" : ""}`}
-                            onClick={() => handleCopy(accKey, acc.no)}
-                          >
-                            {isCopied ? "Tersalin ✓" : "Salin"}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              ) : null}
-
-              {/* RSVP & Ucapan Doa (Required) */}
-              <section className="spm-rsvp-section">
+        /* ==================== OPENED STAGE: SEAMLESS SUNLIT IVORY & MARIGOLD FOLIO ==================== */
+        <main ref={stageRef} className="spm-main-stage">
+          <div className="spm-folio-column">
+            {/* Top Living Sundanese Courtyard Hero Banner */}
+            <header className="spm-hero-banner">
+              <div className="spm-hero-world-wrap">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/sisingaan-wax-seal.png"
-                  alt="Segel Lilin Gunungan & Payung Mas"
-                  className="spm-rsvp-seal"
+                  src="/images/sisingaan-payung-mas/spm-courtyard-world.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="spm-hero-world-img"
                 />
-                <div className="spm-section-head">
-                  <span className="spm-kicker">Barakallahu Fiikum · Konfirmasi Kehadiran</span>
-                  <h2 className="spm-section-title">Doa &amp; RSVP</h2>
-                  <SisingaanDividerSvg className="spm-deco-divider" />
+                <div className="spm-hero-scrim" aria-hidden="true" />
+
+                {/* Dominant Sisingaan & 3-Tier Payung Kebesaran Mas Procession Duo */}
+                <div className="spm-hero-duo-wrap" aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/sisingaan-payung-mas/spm-payung-mas.png"
+                    alt=""
+                    className="spm-hero-payung-img"
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/sisingaan-payung-mas/spm-sisingaan-left.png"
+                    alt=""
+                    className="spm-hero-sisingaan-img"
+                  />
                 </div>
 
-                {rsvpSubmitted ? (
-                  <div className="spm-rsvp-done">
-                    <h4>Jazakumullahu Khairan, {rsvpName || guestName}</h4>
-                    <p>
-                      Terima kasih atas konfirmasi kehadiran serta untaian doa restu yang tulus untuk{" "}
-                      <strong>{namaAnak}</strong>. Semoga Allah SWT melimpahkan keberkahan bagi Anda sekeluarga.
+                <div className="spm-hero-copy">
+                  <span className="spm-hero-badge">{judulSampul}</span>
+                  <h1 className="spm-hero-name">{namaAnak}</h1>
+                  <p className="spm-hero-date">{tanggalSampul}</p>
+                </div>
+              </div>
+
+              {/* Seamless Honey-Teak, Marigold Songket, Ketupat & Amber Tasbih Ledge */}
+              <div className="spm-ledge-strip" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/sisingaan-payung-mas/spm-songket-ledge.jpg"
+                  alt=""
+                  className="spm-ledge-img"
+                />
+                <div className="spm-ledge-fade" />
+              </div>
+            </header>
+
+            {/* Continuous Seamless Sunlit Ivory & Marigold Songket Folio Body */}
+            <div key={`spm-sec-${effectiveSection}`} className="spm-folio-body">
+              {effectiveSection === 1 ? (
+                /* ==================== SECTION 1: DETAIL KHITANAN ==================== */
+                <>
+                  {/* PROFIL PUTRA KHITAN & DOA PEMBUKA */}
+                  <section className="spm-block spm-profile-block spm-reveal is-up">
+                    <p className="spm-salam-ar" lang="ar">
+                      بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
                     </p>
-                  </div>
-                ) : (
-                  <form className="spm-form" onSubmit={handleRsvpSubmit}>
-                    <div className="spm-field">
-                      <label htmlFor="spm-rsvp-name" className="spm-field-label">
-                        Nama Lengkap
-                      </label>
-                      <input
-                        id="spm-rsvp-name"
-                        type="text"
-                        className="spm-input"
-                        placeholder="Tuliskan nama lengkap Anda"
-                        value={rsvpName}
-                        onChange={(e) => setRsvpName(e.target.value)}
-                        required
-                      />
-                    </div>
+                    <p className="spm-salam-latin">Assalamu&apos;alaikum Warahmatullahi Wabarakatuh</p>
+                    <p className="spm-intro-text">
+                      Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i
+                      untuk menghadiri tasyakuran Walimatul Khitan putra tercinta kami:
+                    </p>
 
-                    <div className="spm-field">
-                      <span className="spm-field-label">Konfirmasi Kehadiran</span>
-                      <div className="spm-attend-row">
-                        <button
-                          type="button"
-                          className={`spm-attend-btn${rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(true)}
-                        >
-                          ✓ Insya Allah Hadir
-                        </button>
-                        <button
-                          type="button"
-                          className={`spm-attend-btn${!rsvpHadir ? " is-active" : ""}`}
-                          onClick={() => setRsvpHadir(false)}
-                        >
-                          Maaf Berhalangan
-                        </button>
+                    {childPhotoUrl ? (
+                      <div className="spm-child-arch-frame">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={childPhotoUrl} alt={namaAnak} className="spm-child-arch-img" />
                       </div>
-                    </div>
-
-                    <div className="spm-field">
-                      <label htmlFor="spm-rsvp-msg" className="spm-field-label">
-                        Ucapan &amp; Doa untuk {namaAnak.split(" ")[0] || "Ananda"}
-                      </label>
-                      <textarea
-                        id="spm-rsvp-msg"
-                        rows={3}
-                        className="spm-textarea"
-                        placeholder={`Tuliskan ucapan dan doa terbaik untuk ${namaAnak}...`}
-                        value={rsvpMessage}
-                        onChange={(e) => setRsvpMessage(e.target.value)}
-                      />
-                    </div>
-
-                    {rsvpError ? (
-                      <p style={{ color: "#991b1b", fontSize: "0.78rem", fontWeight: 600 }}>
-                        {rsvpError}
-                      </p>
                     ) : null}
 
+                    <h2 className="spm-child-name">{namaAnak}</h2>
+                    <SisingaanDividerSvg />
+                    <p className="spm-child-parents">
+                      Putra Tercinta dari
+                      <strong>{namaOrangTua}</strong>
+                    </p>
+
+                    <blockquote className="spm-doa-quote">
+                      <span className="spm-doa-ico">
+                        <SisingaanIconSvg name="book" size={16} />
+                      </span>
+                      <p>&ldquo;{ayat}&rdquo;</p>
+                    </blockquote>
+                  </section>
+
+                  {/* KARTU KEHORMATAN SUNDA */}
+                  <section className="spm-block spm-reveal is-scale">
+                    <div className="spm-blessing-pass">
+                      <div className="spm-blessing-head">
+                        <span className="spm-blessing-pill">BARAKALLAHU FIIKUM</span>
+                        <span className="spm-blessing-ar" lang="ar">
+                          بَارَكَ اللَّهُ فِيكُمْ
+                        </span>
+                      </div>
+                      <div className="spm-blessing-guest">
+                        <span className="spm-blessing-lbl">Kepada Yth. Tamu Kehormatan</span>
+                        <strong>{guestName}</strong>
+                      </div>
+                      <p className="spm-blessing-sub">
+                        Wilujeng sumping, kehadiran dan doa restu Bapak/Ibu/Saudara/i merupakan
+                        kehormatan dan kebahagiaan besar bagi kami sekeluarga.
+                      </p>
+                    </div>
+                  </section>
+
+                  {/* HITUNG MUNDUR, KALENDER & LOKASI */}
+                  <section className="spm-block spm-reveal is-up">
+                    <div className="spm-section-head">
+                      <span className="spm-kicker">Save The Joyful Day</span>
+                      <h2 className="spm-section-title">Waktu &amp; Lokasi</h2>
+                      <SisingaanDividerSvg />
+                    </div>
+
+                    {showCountdown ? (
+                      <div className="spm-countdown-grid" aria-label="Hitung mundur acara">
+                        <div className="spm-count-box">
+                          <span className="spm-count-val">{countdown.days}</span>
+                          <span className="spm-count-lbl">Hari</span>
+                        </div>
+                        <div className="spm-count-box">
+                          <span className="spm-count-val">{countdown.hours}</span>
+                          <span className="spm-count-lbl">Jam</span>
+                        </div>
+                        <div className="spm-count-box">
+                          <span className="spm-count-val">{countdown.mins}</span>
+                          <span className="spm-count-lbl">Menit</span>
+                        </div>
+                        <div className="spm-count-box">
+                          <span className="spm-count-val">{countdown.secs}</span>
+                          <span className="spm-count-lbl">Detik</span>
+                        </div>
+                      </div>
+                    ) : null}
+
+                    <div className="spm-event-card">
+                      <div className="spm-cal-head">{calendar.monthYear}</div>
+                      <div className="spm-cal-grid" aria-hidden="true">
+                        {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map((dow) => (
+                          <span key={dow} className="spm-cal-dow">
+                            {dow}
+                          </span>
+                        ))}
+                        {calendar.cells.map((day, idx) => (
+                          <span
+                            key={idx}
+                            className={`spm-cal-day${day === calendar.highlightDay ? " is-active" : ""}`}
+                          >
+                            {day ?? ""}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="spm-detail-list">
+                        <div className="spm-detail-row">
+                          <span className="spm-detail-ico">
+                            <SisingaanIconSvg name="calendar" size={15} />
+                          </span>
+                          <strong>{tanggalSampul}</strong>
+                        </div>
+                        <div className="spm-detail-row">
+                          <span className="spm-detail-ico">
+                            <SisingaanIconSvg name="clock" size={15} />
+                          </span>
+                          <span>{jamAcara}</span>
+                        </div>
+                        <div className="spm-detail-row">
+                          <span className="spm-detail-ico">
+                            <SisingaanIconSvg name="pin" size={15} />
+                          </span>
+                          <span>{lokasi}</span>
+                        </div>
+                      </div>
+
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="spm-maps-btn"
+                      >
+                        <span>Petunjuk Arah Google Maps</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </div>
+                  </section>
+
+                  {/* PANGGUNG JAMUAN & PAYUNG MAS SHOWCASE */}
+                  <section className="spm-block spm-reveal is-scale">
+                    <div className="spm-stage-card">
+                      <div className="spm-stage-media">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/sisingaan-payung-mas/spm-banquet-stage.jpg"
+                          alt="Panggung Walimatul Khitan & Payung Mas"
+                          loading="lazy"
+                        />
+                        <div className="spm-stage-scrim" />
+                        <span className="spm-stage-tag">SAUNG WALIMATUL KHITAN</span>
+                      </div>
+                      <div className="spm-stage-copy">
+                        <h4>Jamuan Sunda &amp; Semarak Payung Mas</h4>
+                        <p>
+                          Suasana penuh kegembiraan bersama keluarga besar, diiringi arak-arakan
+                          Sisingaan dan kuliner khas Sunda yang hangat.
+                        </p>
+                      </div>
+                    </div>
+                  </section>
+
+                  {!gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
+
+                  {/* RUNDOWN ACARA */}
+                  {showRundown ? (
+                    <section className="spm-block spm-reveal is-left">
+                      <div className="spm-section-head">
+                        <span className="spm-kicker">Rangkaian Acara</span>
+                        <h2 className="spm-section-title">Susunan Acara</h2>
+                        <SisingaanDividerSvg />
+                      </div>
+                      <div className="spm-rundown-list">
+                        {rundownItems.map((item, idx) => (
+                          <div key={idx} className="spm-rundown-item">
+                            {item.time ? (
+                              <span className="spm-rundown-time">{item.time} WIB</span>
+                            ) : null}
+                            <h4 className="spm-rundown-title">{item.title}</h4>
+                            {item.desc ? <p className="spm-rundown-desc">{item.desc}</p> : null}
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {gridSpec.timelineBeforeGallery ? gallerySectionBlock : null}
+
+                  {/* DRESSCODE */}
+                  {showDresscode ? (
+                    <section className="spm-block spm-reveal is-right">
+                      <div className="spm-section-head">
+                        <span className="spm-kicker">Nuansa Busana</span>
+                        <h2 className="spm-section-title">Dresscode</h2>
+                        <SisingaanDividerSvg />
+                      </div>
+                      <div className="spm-dresscode-box">
+                        <div className="spm-swatch-row">
+                          {dresscodeSwatches.map((hex, idx) => (
+                            <span
+                              key={`${hex}-${idx}`}
+                              className="spm-swatch-dot"
+                              style={{ backgroundColor: hex }}
+                              aria-hidden="true"
+                            />
+                          ))}
+                        </div>
+                        <p className="spm-dresscode-note">{dresscodeNote}</p>
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {/* HIBURAN */}
+                  {showHiburan ? (
+                    <section className="spm-block spm-reveal is-up">
+                      <div className="spm-section-head">
+                        <span className="spm-kicker">Kesenian &amp; Pengiring</span>
+                        <h2 className="spm-section-title">Hiburan</h2>
+                        <SisingaanDividerSvg />
+                      </div>
+                      <div className="spm-hiburan-box">
+                        <span className="spm-hiburan-ico">
+                          <SisingaanIconSvg name="sparkles" size={18} />
+                        </span>
+                        <p>{hiburan}</p>
+                      </div>
+                    </section>
+                  ) : null}
+
+                  {/* CTA LANJUT KE SECTION 2 */}
+                  <div className="spm-block spm-reveal is-up">
                     <button
-                      type="submit"
-                      className="spm-submit-btn"
-                      disabled={rsvpSubmitting}
+                      type="button"
+                      onClick={() => handleSwitchSection(2)}
+                      className="spm-primary-btn"
                     >
-                      {rsvpSubmitting ? "Mengirim..." : "Kirim Doa & Konfirmasi"}
+                      <span>Tanda Kasih &amp; Konfirmasi Kehadiran</span>
+                      <span aria-hidden="true">→</span>
                     </button>
-                  </form>
-                )}
-              </section>
+                  </div>
+                </>
+              ) : (
+                /* ==================== SECTION 2: TURUT MENGUNDANG, TANDA KASIH, RSVP & YANG BERBAHAGIA ==================== */
+                <>
+                  {/* TURUT MENGUNDANG (Paling atas Section 2!) */}
+                  {showTurutMengundang && turutList.length > 0 ? (
+                    <section className="spm-block spm-reveal is-up">
+                      <div className="spm-section-head">
+                        <span className="spm-kicker">Tamu Kehormatan &amp; Keluarga</span>
+                        <h2 className="spm-section-title">Turut Mengundang</h2>
+                        <SisingaanDividerSvg />
+                      </div>
+                      <div className="spm-turut-card">
+                        <ul className="spm-turut-list">
+                          {turutList.map((nama, idx) => (
+                            <li key={idx} className="spm-turut-item">
+                              <span className="spm-turut-ico">
+                                <SisingaanIconSvg name="users" size={14} />
+                              </span>
+                              <span>{nama}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </section>
+                  ) : null}
 
-              <div className="spm-nav-row">
-                <button
-                  type="button"
-                  className="spm-nav-btn is-secondary"
-                  onClick={() => handleSwitchSection("event")}
-                >
-                  <span aria-hidden="true">←</span>
-                  <span>Kembali ke Acara &amp; Profil</span>
-                </button>
-              </div>
+                  {/* AMPLOP DIGITAL / TANDA KASIH */}
+                  {showAmplop ? (
+                    <section className="spm-block spm-reveal is-left">
+                      <div className="spm-section-head">
+                        <span className="spm-kicker">Tanda Kasih Digital</span>
+                        <h2 className="spm-section-title">Amplop Digital</h2>
+                        <SisingaanDividerSvg />
+                      </div>
+                      <p className="spm-gift-intro">
+                        Doa restu dan kehadiran Bapak/Ibu/Saudara/i merupakan kebahagiaan terbesar
+                        bagi kami. Apabila berkenan mengirimkan tanda kasih secara digital, dapat
+                        melalui rekening berikut:
+                      </p>
 
-              <footer className="spm-closing">
-                <p className="spm-closing-text">
-                  Terima kasih atas do&apos;a restu Bapak/Ibu/Saudara/i
-                </p>
-                <div className="spm-closing-host">
-                  {namaOrangTua} · {sekeluarga}
-                </div>
-              </footer>
-            </article>
-          )}
+                      <div className="spm-acc-tabs" role="tablist" aria-label="Pilih rekening">
+                        {accounts.map((acc, idx) => (
+                          <button
+                            key={acc.id || idx}
+                            type="button"
+                            role="tab"
+                            aria-selected={selectedAccIdx === idx}
+                            onClick={() => {
+                              setSelectedAccIdx(idx);
+                              setCopiedAcc(false);
+                            }}
+                            className={`spm-acc-tab${selectedAccIdx === idx ? " is-active" : ""}`}
+                          >
+                            {acc.label}
+                          </button>
+                        ))}
+                      </div>
 
-          {/* Sticky Bottom Navigation (NO Back-to-Cover button!) */}
-          <nav className="spm-bottom-nav" aria-label="Navigasi halaman undangan">
+                      {activeAccount ? (
+                        <div className="spm-acc-card">
+                          <div className="spm-acc-head">
+                            <span className="spm-acc-badge">{activeAccount.label}</span>
+                            <span className="spm-acc-ico">
+                              <SisingaanIconSvg name="gift" size={16} />
+                            </span>
+                          </div>
+                          <div className="spm-acc-no">{activeAccount.no}</div>
+                          <div className="spm-acc-name">a.n. {activeAccount.name}</div>
+                          <button
+                            type="button"
+                            onClick={handleCopyAccount}
+                            className="spm-copy-btn"
+                          >
+                            <SisingaanIconSvg name={copiedAcc ? "check" : "copy"} size={14} />
+                            <span>{copiedAcc ? "Nomor Tersalin!" : "Salin Nomor Rekening"}</span>
+                          </button>
+                        </div>
+                      ) : null}
+                    </section>
+                  ) : null}
+
+                  {/* KONFIRMASI KEHADIRAN & DOA RESTU (2 OPSI: HADIR / TIDAK HADIR) */}
+                  <section className="spm-block spm-reveal is-right">
+                    <div className="spm-section-head">
+                      <span className="spm-kicker">R.S.V.P &amp; Doa Restu</span>
+                      <h2 className="spm-section-title">Konfirmasi Kehadiran</h2>
+                      <SisingaanDividerSvg />
+                    </div>
+
+                    <form onSubmit={handleRsvpSubmit} className="spm-rsvp-form">
+                      <div className="spm-field">
+                        <label htmlFor="spm-rsvp-nama" className="spm-label">
+                          Nama Lengkap
+                        </label>
+                        <input
+                          id="spm-rsvp-nama"
+                          type="text"
+                          required
+                          value={rsvpNama}
+                          onChange={(e) => setRsvpNama(e.target.value)}
+                          placeholder="Masukkan nama Anda"
+                          className="spm-input"
+                        />
+                      </div>
+
+                      <div className="spm-field">
+                        <span className="spm-label">Konfirmasi Kehadiran</span>
+                        <div className="spm-rsvp-toggle" role="radiogroup" aria-label="Status kehadiran">
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={rsvpStatus === "Hadir"}
+                            onClick={() => setRsvpStatus("Hadir")}
+                            className={`spm-rsvp-choice${rsvpStatus === "Hadir" ? " is-active" : ""}`}
+                          >
+                            Hadir
+                          </button>
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={rsvpStatus === "Tidak Hadir"}
+                            onClick={() => setRsvpStatus("Tidak Hadir")}
+                            className={`spm-rsvp-choice${rsvpStatus === "Tidak Hadir" ? " is-active" : ""}`}
+                          >
+                            Tidak Hadir
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="spm-field">
+                        <label htmlFor="spm-rsvp-ucapan" className="spm-label">
+                          Ucapan &amp; Doa untuk Ananda
+                        </label>
+                        <textarea
+                          id="spm-rsvp-ucapan"
+                          rows={3}
+                          value={rsvpUcapan}
+                          onChange={(e) => setRsvpUcapan(e.target.value)}
+                          placeholder="Tulis doa terbaik untuk ananda..."
+                          className="spm-textarea"
+                        />
+                      </div>
+
+                      <button type="submit" disabled={rsvpLoading} className="spm-primary-btn">
+                        {rsvpLoading ? "Mengirim..." : "Kirim Konfirmasi & Doa"}
+                      </button>
+
+                      {rsvpMsg ? <p className="spm-rsvp-msg">{rsvpMsg}</p> : null}
+                    </form>
+                  </section>
+
+                  {/* YANG BERBAHAGIA (ORANG TUA) */}
+                  <section className="spm-block spm-reveal is-up">
+                    <div className="spm-section-head">
+                      <span className="spm-kicker">Keluarga Besar</span>
+                      <h2 className="spm-section-title">Yang Berbahagia</h2>
+                      <SisingaanDividerSvg />
+                    </div>
+                    <div className="spm-hosts-grid">
+                      {hostsList.map((host, idx) => (
+                        <div key={idx} className="spm-host-card">
+                          <span className="spm-host-ico">
+                            <SisingaanIconSvg name="heart" size={14} />
+                          </span>
+                          <h4 className="spm-host-name">{host.nama}</h4>
+                          {host.keterangan ? (
+                            <p className="spm-host-desc">{host.keterangan}</p>
+                          ) : null}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* GRAND CLOSING SUNLIT SUNDANESE COURTYARD VISTA */}
+                  <footer className="spm-closing-vista spm-reveal is-scale">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/sisingaan-payung-mas/spm-courtyard-world.jpg"
+                      alt=""
+                      aria-hidden="true"
+                      className="spm-closing-bg"
+                    />
+                    <div className="spm-closing-scrim" aria-hidden="true" />
+                    <div className="spm-closing-content">
+                      <span className="spm-closing-salam">
+                        Wassalamu&apos;alaikum Warahmatullahi Wabarakatuh
+                      </span>
+                      <h4 className="spm-closing-name">{namaAnak}</h4>
+                      <p className="spm-closing-note">{footerText}</p>
+                    </div>
+                  </footer>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* STICKY 2-SECTION NAVIGATION PILL (NO AUTO SCROLL BADGE) */}
+          <nav className="spm-bottom-nav" aria-label="Navigasi bagian undangan">
             <button
               type="button"
-              className={`spm-nav-tab${effectiveSection === "event" ? " is-active" : ""}`}
-              onClick={() => handleSwitchSection("event")}
+              onClick={() => handleSwitchSection(1)}
+              className={`spm-bottom-pill${effectiveSection === 1 ? " is-active" : ""}`}
             >
-              Acara &amp; Profil
+              <SisingaanIconSvg name="sun" size={14} />
+              <span>Detail Khitanan</span>
             </button>
             <button
               type="button"
-              className={`spm-nav-tab${effectiveSection === "family" ? " is-active" : ""}`}
-              onClick={() => handleSwitchSection("family")}
+              onClick={() => handleSwitchSection(2)}
+              className={`spm-bottom-pill${effectiveSection === 2 ? " is-active" : ""}`}
             >
-              Keluarga &amp; RSVP
+              <SisingaanIconSvg name="gift" size={14} />
+              <span>Tanda Kasih &amp; RSVP</span>
             </button>
           </nav>
         </main>

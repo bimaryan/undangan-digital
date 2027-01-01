@@ -305,36 +305,45 @@ export default function ManOfSteelJuniorTheme({
     return () => window.clearInterval(timer);
   }, [eventTargetMs]);
 
-  // Scroll-motion IntersectionObserver (re-observes per section switch)
+  // 2-Frame Settled Scroll-motion IntersectionObserver (guarantees y=0 before observing!)
   useEffect(() => {
     if (!isOpen) return;
     const container = folioRef.current;
     if (!container) return;
 
+    if (!previewMode && typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+    }
+
     const nodes = Array.from(container.querySelectorAll<HTMLElement>(".mos-reveal"));
     nodes.forEach((n) => n.classList.remove("is-visible"));
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -36px 0px" }
-    );
-
-    const timer = window.setTimeout(() => {
-      nodes.forEach((node) => observer.observe(node));
-    }, 60);
+    let observer: IntersectionObserver | null = null;
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer?.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -36px 0px" }
+        );
+        nodes.forEach((node) => observer?.observe(node));
+      });
+    });
 
     return () => {
-      window.clearTimeout(timer);
-      observer.disconnect();
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      observer?.disconnect();
     };
-  }, [isOpen, activeSection, sectionKey]);
+  }, [isOpen, activeSection, sectionKey, previewMode]);
 
   const handleOpenInvitation = () => {
     if (isOpening || isOpen) return;
@@ -361,10 +370,13 @@ export default function ManOfSteelJuniorTheme({
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+    }
     setActiveSection(target);
     setSectionKey((k) => k + 1);
     onPreviewSectionChange?.(target === "event" ? 2 : 3);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleCopyAccount = async (id: string, no: string) => {

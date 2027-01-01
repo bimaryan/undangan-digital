@@ -426,9 +426,68 @@
 }
 
 @media (max-width: 560px) {
-  .statsGrid,
+  .statsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .statCard {
+    padding: 12px 10px;
+    border-radius: 13px;
+  }
+
+  .statLabel {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .statVal {
+    font-size: 22px;
+  }
+
+  .card {
+    padding: 16px 14px;
+    border-radius: 15px;
+  }
+
   .formGrid,
   .editGrid {
     grid-template-columns: 1fr;
+  }
+
+  .createFooter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .createFooter .btnPrimary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .rowMain {
+    padding: 14px;
+  }
+
+  .rowActions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .rowActions > * {
+    width: 100%;
+    height: 36px;
+    justify-content: center;
+  }
+
+  .editActions {
+    flex-direction: column-reverse;
+  }
+
+  .editActions > * {
+    width: 100%;
+    justify-content: center;
   }
 }

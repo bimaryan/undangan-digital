@@ -2,30 +2,239 @@ import React from "react";
 
 /**
  * Extracts dynamic monogram initial + birthday age from celebrant name & event label.
- * Example: ("Raymond Aditya", "40TH BIRTHDAY") -> { initial: "R", age: "40" }
- * Example: ("Bpk. Hendra Wijaya", "Ulang Tahun ke-50") -> { initial: "H", age: "50" }
+ * Tailored for young gentleman / remaja pria defaults (17th milestone):
+ * Example: ("Rafael Aditya", "17TH BIRTHDAY") -> { initial: "R", age: "17" }
+ * Example: ("Dimas Pratama", "Ulang Tahun ke-18") -> { initial: "D", age: "18" }
  */
 export function extractHeritageMonogram(
   celebrantName?: string,
   labelAcara?: string
 ): { initial: string; age: string } {
-  const cleanName = (celebrantName || "Raymond Aditya")
-    .replace(/^(bpk\.?|bapak|bp\.?|mr\.?|dr\.?|ir\.?|prof\.?|h\.?|hj\.?)\s+/i, "")
+  const cleanName = (celebrantName || "Rafael Aditya")
+    .replace(/^(bpk\.?|bapak|bp\.?|mr\.?|dr\.?|ir\.?|prof\.?|h\.?|hj\.?|ananda|sdr\.?)\s+/i, "")
     .trim();
   const initialMatch = cleanName.match(/[A-Za-z]/);
   const initial = (initialMatch ? initialMatch[0] : "R").toUpperCase();
 
-  // Prefer explicit age number in labelAcara (e.g. "40TH BIRTHDAY", "Ulang Tahun ke-35"), then celebrantName
+  // Prefer explicit age number in labelAcara (e.g. "17TH BIRTHDAY", "Ulang Tahun ke-18"), then celebrantName
   const ageFromLabel = (labelAcara || "").match(/\b(\d{1,3})\b/);
   const ageFromName = (celebrantName || "").match(/\b(\d{1,3})\b/);
-  const age = ageFromLabel?.[1] || ageFromName?.[1] || "40";
+  const age = ageFromLabel?.[1] || ageFromName?.[1] || "17";
 
   return { initial, age };
 }
 
 /**
- * Dynamic Oak Leaf & Shield Monogram Crest ([INITIAL] / [AGE]) with Copper Sunburst Rays.
- * Matches the reference Gentlemen's Heritage emblem 1:1 and adapts dynamically to any name & age!
+ * Photorealistic 3D Burnished Copper & Dark Emerald Enamel Shield Crest
+ * with dynamic engraved copper monogram ([INITIAL] / [AGE]) centered on the enamel shield.
+ */
+export function HeritageCrestMedallion({
+  initial,
+  age,
+  size = 112,
+  className = "",
+}: {
+  initial: string;
+  age: string;
+  size?: number;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`gh-crest-medallion ${className}`.trim()}
+      style={{ width: size, height: Math.round(size * 1.06) }}
+      aria-label={`Monogram ${initial} / ${age}`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/gentlemens-heritage/gh-crest-shield.png"
+        alt=""
+        aria-hidden="true"
+        className="gh-crest-medallion-img"
+      />
+      <svg
+        viewBox="0 0 120 128"
+        fill="none"
+        className="gh-crest-medallion-mono"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="ghMonoCopper" x1="25" y1="36" x2="95" y2="96" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#F5CFA8" />
+            <stop offset="50%" stopColor="#D69463" />
+            <stop offset="100%" stopColor="#A6653A" />
+          </linearGradient>
+        </defs>
+        <line
+          x1="74"
+          y1="52"
+          x2="46"
+          y2="84"
+          stroke="url(#ghMonoCopper)"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          opacity="0.9"
+        />
+        <text
+          x="48"
+          y="67"
+          textAnchor="middle"
+          fill="#F7EBD9"
+          fontFamily='"Cinzel", "Cormorant Garamond", Georgia, serif'
+          fontSize="22"
+          fontWeight="700"
+        >
+          {initial}
+        </text>
+        <text
+          x="70"
+          y="88"
+          textAnchor="middle"
+          fill="#E8AF82"
+          fontFamily='"Cinzel", "Cormorant Garamond", Georgia, serif'
+          fontSize={age.length > 2 ? "15" : "19"}
+          fontWeight="700"
+        >
+          {age}
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * Architectural Compass-Diamond Copper Divider Rule
+ */
+export function HeritageCompassRuleSvg({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 220 20"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+      style={{ width: "100%", maxWidth: 196, height: 18, display: "block", margin: "8px auto 0" }}
+    >
+      <defs>
+        <linearGradient id="ghRuleCopper" x1="0" y1="10" x2="220" y2="10" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#B8764C" stopOpacity="0" />
+          <stop offset="28%" stopColor="#D99464" stopOpacity="0.85" />
+          <stop offset="50%" stopColor="#F0C298" stopOpacity="1" />
+          <stop offset="72%" stopColor="#D99464" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="#B8764C" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <line x1="8" y1="10" x2="88" y2="10" stroke="url(#ghRuleCopper)" strokeWidth="1" />
+      <line x1="132" y1="10" x2="212" y2="10" stroke="url(#ghRuleCopper)" strokeWidth="1" />
+      <polygon
+        points="110,2 117,10 110,18 103,10"
+        stroke="#E4A777"
+        strokeWidth="1.2"
+        fill="rgba(184,118,76,0.22)"
+      />
+      <circle cx="110" cy="10" r="2" fill="#F0C298" />
+      <circle cx="94" cy="10" r="1.4" fill="#C9885A" />
+      <circle cx="126" cy="10" r="1.4" fill="#C9885A" />
+    </svg>
+  );
+}
+
+/**
+ * Crisp Thin-Stroke Copper Icons for Young Gentleman Editorial Sections
+ */
+export function HeritageIconSvg({
+  name,
+  size = 16,
+}: {
+  name: "calendar" | "clock" | "pin" | "compass" | "gift" | "sparkles" | "users" | "copy" | "check";
+  size?: number;
+}) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.75,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+
+  switch (name) {
+    case "calendar":
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="18" height="17" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      );
+    case "clock":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15.5 14" />
+        </svg>
+      );
+    case "pin":
+      return (
+        <svg {...common}>
+          <path d="M12 21s-6.5-5.2-6.5-11a6.5 6.5 0 1 1 13 0c0 5.8-6.5 11-6.5 11z" />
+          <circle cx="12" cy="10" r="2.3" />
+        </svg>
+      );
+    case "compass":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2" />
+        </svg>
+      );
+    case "gift":
+      return (
+        <svg {...common}>
+          <rect x="3" y="8" width="18" height="4" rx="1" />
+          <path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8" />
+          <line x1="12" y1="8" x2="12" y2="21" />
+          <path d="M12 8H8.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8z" />
+          <path d="M12 8h3.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z" />
+        </svg>
+      );
+    case "users":
+      return (
+        <svg {...common}>
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="3.5" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.85" />
+          <path d="M16.5 3.6a3.5 3.5 0 0 1 0 6.8" />
+        </svg>
+      );
+    case "copy":
+      return (
+        <svg {...common}>
+          <rect x="9" y="9" width="12" height="12" rx="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+      );
+    case "check":
+      return (
+        <svg {...common}>
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      );
+    case "sparkles":
+    default:
+      return (
+        <svg {...common}>
+          <path d="M12 2l2.1 6.2L20 10.3l-5.9 2.1L12 18.6l-2.1-6.2L4 10.3l5.9-2.1L12 2z" />
+        </svg>
+      );
+  }
+}
+
+/**
+ * Legacy SVG Oak Shield Crest kept exported for any external imports.
  */
 export function OakShieldCrestSvg({
   initial,
@@ -61,67 +270,18 @@ export function OakShieldCrestSvg({
           <stop offset="100%" stopColor="#8E5330" />
         </linearGradient>
       </defs>
-
-      {/* Copper Sunburst Rays behind top of shield */}
       <g stroke={strokeMain} strokeWidth="1.5" strokeLinecap="round" opacity={isSeal ? 0.72 : 0.88}>
         <line x1="110" y1="7" x2="110" y2="21" />
         <line x1="94" y1="11" x2="98" y2="23" />
         <line x1="126" y1="11" x2="122" y2="23" />
-        <line x1="79" y1="18" x2="86" y2="28" />
-        <line x1="141" y1="18" x2="134" y2="28" />
-        <line x1="66" y1="29" x2="75" y2="37" />
-        <line x1="154" y1="29" x2="145" y2="37" />
       </g>
-
-      {/* Left Sculpted Oak Leaf Cluster */}
-      <g fill={leafFill} stroke={isSeal ? "#6E3E22" : "#15211D"} strokeWidth="0.9">
-        <path d="M68 108 C54 106, 44 98, 48 88 C41 85, 39 74, 48 69 C45 60, 54 52, 62 58 C65 51, 74 52, 74 62 C78 72, 76 92, 68 108 Z" />
-        <path d="M58 114 C44 114, 34 106, 39 96 C32 94, 30 85, 39 81 C44 85, 52 98, 58 114 Z" opacity="0.88" />
-        <path d="M77 116 L54 100" stroke={strokeMain} strokeWidth="1.8" strokeLinecap="round" />
-      </g>
-
-      {/* Right Sculpted Oak Leaf Cluster (mirrored) */}
-      <g fill={leafFill} stroke={isSeal ? "#6E3E22" : "#15211D"} strokeWidth="0.9">
-        <path d="M152 108 C166 106, 176 98, 172 88 C179 85, 181 74, 172 69 C175 60, 166 52, 158 58 C155 51, 146 52, 146 62 C142 72, 144 92, 152 108 Z" />
-        <path d="M162 114 C176 114, 186 106, 181 96 C188 94, 190 85, 181 81 C176 85, 168 98, 162 114 Z" opacity="0.88" />
-        <path d="M143 116 L166 100" stroke={strokeMain} strokeWidth="1.8" strokeLinecap="round" />
-      </g>
-
-      {/* Tiny 4-point Copper Stars flanking the crest */}
-      <g fill={leafFill} opacity="0.9">
-        <path d="M54 44 L55.5 47.5 L59 49 L55.5 50.5 L54 54 L52.5 50.5 L49 49 L52.5 47.5 Z" />
-        <path d="M166 44 L167.5 47.5 L171 49 L167.5 50.5 L166 54 L164.5 50.5 L161 49 L164.5 47.5 Z" />
-      </g>
-
-      {/* Outer Geometric Heritage Shield */}
       <path
         d="M110 22 L147 38 L147 90 L110 124 L73 90 L73 38 Z"
         fill={shieldBg}
         stroke={strokeMain}
         strokeWidth="2.4"
-        strokeLinejoin="miter"
       />
-      {/* Inner Double Shield Hairline */}
-      <path
-        d="M110 28 L141 42 L141 87 L110 116 L79 87 L79 42 Z"
-        fill="none"
-        stroke={strokeMain}
-        strokeWidth="1.15"
-        opacity="0.82"
-      />
-
-      {/* Diagonal Copper Monogram Slash */}
-      <line
-        x1="130"
-        y1="49"
-        x2="89"
-        y2="92"
-        stroke={strokeMain}
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-
-      {/* Dynamic Initial Letter (Top-Left inside shield) */}
+      <line x1="130" y1="49" x2="89" y2="92" stroke={strokeMain} strokeWidth="1.8" strokeLinecap="round" />
       <text
         x="96"
         y="68"
@@ -133,13 +293,11 @@ export function OakShieldCrestSvg({
       >
         {initial}
       </text>
-
-      {/* Dynamic Age Number (Bottom-Right inside shield) */}
       <text
         x="121"
         y="97"
         textAnchor="middle"
-        fill={textFill}
+        fill={leafFill}
         fontFamily='"Cinzel", "Cormorant Garamond", Georgia, serif'
         fontSize={age.length > 2 ? "18" : "22"}
         fontWeight="700"
@@ -150,10 +308,6 @@ export function OakShieldCrestSvg({
   );
 }
 
-/**
- * Metallic Copper Oak-Leaf & Starburst Inner Envelope Liner SVG
- * (Matches the open Matte Charcoal Black Envelope in the reference 1:1!)
- */
 export function CopperOakLinerSvg() {
   return (
     <svg
@@ -169,8 +323,6 @@ export function CopperOakLinerSvg() {
           <stop offset="100%" stopColor="#854E2D" />
         </linearGradient>
       </defs>
-
-      {/* Geometric copper border echoing the triangular flap */}
       <polygon
         points="150,12 284,188 16,188"
         fill="none"
@@ -178,49 +330,6 @@ export function CopperOakLinerSvg() {
         strokeWidth="1.4"
         opacity="0.82"
       />
-      <polygon
-        points="150,20 274,183 26,183"
-        fill="none"
-        stroke="url(#ghLinerCopper)"
-        strokeWidth="0.8"
-        opacity="0.55"
-      />
-
-      {/* Radiating Sunburst Arc at lower apex */}
-      <g stroke="url(#ghLinerCopper)" strokeWidth="0.9" opacity="0.52">
-        <path d="M98 184 A52 52 0 0 1 202 184" />
-        <line x1="150" y1="184" x2="150" y2="114" />
-        <line x1="150" y1="184" x2="112" y2="124" />
-        <line x1="150" y1="184" x2="188" y2="124" />
-        <line x1="150" y1="184" x2="88" y2="148" />
-        <line x1="150" y1="184" x2="212" y2="148" />
-      </g>
-
-      {/* Ornate Copper Oak Leaves arrayed symmetrically along both flap sides */}
-      <g fill="url(#ghLinerCopper)" opacity="0.72">
-        {/* Top-left leaf */}
-        <path d="M138 78 C118 66, 108 50, 122 44 C132 48, 142 62, 138 78 Z" />
-        {/* Mid-left leaf */}
-        <path d="M110 116 C86 106, 74 90, 88 82 C100 86, 112 100, 110 116 Z" />
-        {/* Lower-left leaf */}
-        <path d="M84 156 C58 148, 48 134, 62 126 C74 130, 86 142, 84 156 Z" />
-        {/* Top-right leaf */}
-        <path d="M162 78 C182 66, 192 50, 178 44 C168 48, 158 62, 162 78 Z" />
-        {/* Mid-right leaf */}
-        <path d="M190 116 C214 106, 226 90, 212 82 C200 86, 188 100, 190 116 Z" />
-        {/* Lower-right leaf */}
-        <path d="M216 156 C242 148, 252 134, 238 126 C226 130, 214 142, 216 156 Z" />
-      </g>
-
-      {/* Copper 8-point & 4-point Stars */}
-      <g fill="#E4A777" opacity="0.88">
-        <path d="M150 42 L152.2 48.8 L159 51 L152.2 53.2 L150 60 L147.8 53.2 L141 51 L147.8 48.8 Z" />
-        <path d="M126 102 L127.6 106.4 L132 108 L127.6 109.6 L126 114 L124.4 109.6 L120 108 L124.4 106.4 Z" />
-        <path d="M174 102 L175.6 106.4 L180 108 L175.6 109.6 L174 114 L172.4 109.6 L168 108 L172.4 106.4 Z" />
-        <circle cx="150" cy="82" r="2.2" />
-        <circle cx="104" cy="144" r="1.8" />
-        <circle cx="196" cy="144" r="1.8" />
-      </g>
     </svg>
   );
 }
